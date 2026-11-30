@@ -81,6 +81,28 @@ fn fixed_prompts() -> Vec<(String, Vec<u32>)> {
     ]
 }
 
+fn render_prompt(
+    tok: &memra_tokenizer::Tokenizer,
+    text: &str,
+    chat: bool,
+) -> Result<String, String> {
+    if !chat {
+        return Ok(text.to_string());
+    }
+    let turns = [memra_tokenizer::chat::Turn {
+        role: "user".into(),
+        content: text.trim().into(),
+        ..Default::default()
+    }];
+    tok.apply_chat_template_tools(
+        &turns,
+        true,
+        &[],
+        memra_tokenizer::chat::ThinkMode::Default,
+        None,
+    )
+}
+
 fn validate_prompt_floor(prompts: &[(String, Vec<u32>)]) -> Result<(), String> {
     if prompts.is_empty() {
         return Err("DFlash2 gate found no prompts".to_string());
@@ -164,14 +186,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         files.sort();
         for fp in &files {
             let text = std::fs::read_to_string(fp)?;
-            let to_encode = if chat {
-                format!(
-                    "<|im_start|>user\n{}<|im_end|>\n<|im_start|>assistant\n",
-                    text.trim()
-                )
-            } else {
-                text
-            };
+            let to_encode = render_prompt(&tok, &text, chat)
+                .map_err(|err| format!("{}: chat render failed: {err}", fp.display()))?;
             let ids = tok.encode(&to_encode, true);
             prompts.push((fp.file_name().unwrap().to_string_lossy().into_owned(), ids));
         }
@@ -246,7 +262,37 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 #[cfg(test)]
 mod tests {
-    use super::{fixed_prompts, validate_prompt_floor};
+    use super::{fixed_prompts, render_prompt, validate_prompt_floor};
+    use memra_tokenizer::{HfTokenizerFiles, Tokenizer};
+    use std::path::Path;
+
+    fn test_tokenizer(chat_template_jinja: Option<&str>) -> Tokenizer {
+        let tokenizer_json = r#"{
+            "version": "1.0",
+            "added_tokens": [],
+            "pre_tokenizer": {
+                "type": "Sequence",
+                "pretokenizers": [
+                    {"type": "Split", "pattern": {"Regex": "(?i:'s|'t|'re|'ve|'m|'ll|'d)|[^\\r\\n\\p{L}\\p{N}]?[\\p{L}\\p{M}]+|\\p{N}| ?[^\\s\\p{L}\\p{M}\\p{N}]+[\\r\\n]*|\\s*[\\r\\n]+|\\s+(?!\\S)|\\s+"}, "behavior": "Isolated"},
+                    {"type": "ByteLevel", "add_prefix_space": false, "trim_offsets": false}
+                ]
+            },
+            "model": {
+                "type": "BPE",
+                "vocab": {"a": 0, "b": 1},
+                "merges": []
+            }
+        }"#;
+        let files = HfTokenizerFiles {
+            origin: Path::new("test-tok"),
+            tokenizer_json,
+            tokenizer_config: None,
+            generation_config: Some(r#"{"eos_token_id": 0}"#),
+            config: None,
+            chat_template_jinja,
+        };
+        Tokenizer::from_hf_files(&files).expect("test tokenizer")
+    }
 
     #[test]
     fn every_builtin_prompt_clears_the_dflash_prime_floor() {
@@ -265,5 +311,50 @@ mod tests {
     fn empty_prompt_directory_cannot_false_green() {
         let err = validate_prompt_floor(&[]).unwrap_err();
         assert_eq!(err, "DFlash2 gate found no prompts");
+    }
+
+    #[test]
+    fn chat_mode_uses_qwen38_reasoning_effort_and_think_template() {
+        let q38_template = concat!(
+            "{%- if add_generation_prompt -%}<|im_start|>assistant\n<think>\n{%- endif -%}",
+            "Reasoning effort is set to xhigh. Please think carefully through the task, ",
+            "validate key assumptions, consider plausible alternatives, and prioritize ",
+            "correctness, consistency, and clarity in the final answer.",
+            "Reasoning effort is set to low. Keep your thinking brief and focused, ",
+            "moving directly to the conclusion without unnecessary elaboration."
+        );
+        let tok = test_tokenizer(Some(q38_template));
+        let rendered = render_prompt(&tok, "  Solve 2+2.  \n", true).unwrap();
+        assert!(
+            rendered.starts_with(
+                "<|im_start|>system\nReasoning effort is set to xhigh. Please think carefully"
+            ),
+            "expected Qwen3.8 xhigh system turn, got: {rendered:?}"
+        );
+        assert!(
+            rendered.contains("<|im_start|>user\nSolve 2+2.<|im_end|>\n"),
+            "expected trimmed user turn, got: {rendered:?}"
+        );
+        assert!(
+            rendered.ends_with("<|im_start|>assistant\n<think>\n"),
+            "expected open think generation tail, got: {rendered:?}"
+        );
+    }
+
+    #[test]
+    fn chat_mode_falls_back_to_plain_chatml_without_template() {
+        let tok = test_tokenizer(None);
+        let rendered = render_prompt(&tok, "  hello  ", true).unwrap();
+        assert_eq!(
+            rendered,
+            "<|im_start|>user\nhello<|im_end|>\n<|im_start|>assistant\n"
+        );
+    }
+
+    #[test]
+    fn raw_mode_preserves_prompt_verbatim() {
+        let tok = test_tokenizer(None);
+        let rendered = render_prompt(&tok, "  keep whitespace \n", false).unwrap();
+        assert_eq!(rendered, "  keep whitespace \n");
     }
 }
