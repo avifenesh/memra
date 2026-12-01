@@ -293,7 +293,8 @@ release independently of each other ([HARDWARE-PACKAGES.md](decisions/HARDWARE-P
    and `.github/workflows/release-package.yml` runs `ci.yml`, builds and publishes that package's
    signed prebuilt GitHub release tarball (crates.io publishing of new package versions runs on
    core `vX.Y.Z` tags through `publish.yml`, where `tools/release-guard.sh` keeps all hardware
-   package versions aligned with the workspace bump).
+   package versions aligned with the workspace bump; pick independent `<pkg>-vX.Y.Z` versions
+   distinct from future core `vX.Y.Z` tags so binstall tarball URLs never collide).
 
 ## History
 

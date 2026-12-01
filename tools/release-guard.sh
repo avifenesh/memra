@@ -99,14 +99,14 @@ fi
 
 # Hardware packages carry their own [package].version so they may also cut independent
 # `<pkg>-vX.Y.Z` releases; on a full workspace `vX.Y.Z` tag they must match `ws_version`
-# (or be bumped past it) so `publish.yml` never silently skips publishing them against the new core.
+# so `publish.yml` never silently skips publishing them against the new core.
 root_dir=$(dirname "$manifest")
 for hw_pkg in memra-5090 memra-6k memra-spark; do
   hw_cm="$root_dir/crates/$hw_pkg/Cargo.toml"
   [ -f "$hw_cm" ] || continue
   hw_ver=$(awk -F'"' '/^\[package\]/{s=1;next} /^\[/{s=0} s && /^version[ =]/{print $2; exit}' "$hw_cm")
   if [ -n "$hw_ver" ] && [ "$hw_ver" != "$ws_version" ]; then
-    echo "::error::release-guard: $hw_cm version $hw_ver != workspace version $ws_version — bump hardware package versions with the core release tag $tag so publish.yml does not skip them against the new core pins"
+    echo "::error::release-guard: $hw_cm version $hw_ver != workspace version $ws_version: bump hardware package versions with the core release tag $tag so publish.yml does not skip them against the new core pins"
     exit 1
   fi
 done

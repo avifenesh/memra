@@ -167,7 +167,7 @@ impl DetectedGpu {
     }
 
     pub fn is_pro6000_max_q(&self) -> bool {
-        self.name.contains("RTX PRO 6000") && self.name.contains("Max-Q")
+        self.is_rtx_pro_6000_blackwell() && self.name.contains("Max-Q")
     }
 
     pub fn is_gb10(&self) -> bool {
@@ -712,6 +712,19 @@ mod tests {
 
         let err = (target_spark::SPEC.admits)(&g5090).unwrap_err();
         assert!(err.message.contains("memra-5090"), "{err}");
+    }
+
+    #[test]
+    fn non_blackwell_pro6000_max_q_is_not_classified_as_blackwell_max_q() {
+        let ada = DetectedGpu::from_name("NVIDIA RTX PRO 6000 Ada Generation Max-Q");
+        assert!(!ada.is_rtx_pro_6000_blackwell());
+        assert!(!ada.is_pro6000_max_q());
+        assert_eq!(ada.recommended_package(), None);
+
+        let bw = DetectedGpu::from_name("NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition");
+        assert!(bw.is_rtx_pro_6000_blackwell());
+        assert!(bw.is_pro6000_max_q());
+        assert_eq!(bw.recommended_package(), Some(HardwarePackageId::Rtx6k));
     }
 
     #[cfg(all(feature = "pkg-5090", feature = "pkg-6k", feature = "pkg-spark"))]
