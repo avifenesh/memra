@@ -738,7 +738,7 @@ pub(crate) fn bind(
     });
     request.tx.link_prompt(entry.0.prompt.clone());
     if let Some(parser) = parser {
-        parser.link_request_log(entry.clone());
+        crate::toolcall::link_request_log(parser, entry.clone());
     }
     rx.link_observer(Link::observer(entry));
 }

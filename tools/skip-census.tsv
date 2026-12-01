@@ -23,7 +23,7 @@
 # tools/skip-census.py run counts the protocol lines a run ACTUALLY printed against a named
 # budget, default 0, and every line must match a row for its test in full. Where the budgets live:
 #   .github/workflows/ci.yml  MEMRA_GGUF_SKIP_BUDGET for the CUDA-free --lib run over memra-quant,
-#                             memra-spec, memra-admit, memra-gguf, memra-vocab, memra-reference, memra-tokenizer, memra-validate, memra-sampling.
+#                             memra-spec, memra-admit, memra-toolcall, memra-gguf, memra-vocab, memra-reference, memra-tokenizer, memra-validate, memra-sampling.
 #                             A hosted runner has no /data and no model checkpoints, so every
 #                             artifact-gated row of those crates skips; the budget is the count
 #                             of model-backed assertions CI is blind to, stated rather than hidden.

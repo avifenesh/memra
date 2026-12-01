@@ -1184,6 +1184,7 @@ dependencies = [
  "memra-lanes",
  "memra-net-guard",
  "memra-tokenizer",
+ "memra-toolcall",
  "memra-vocab",
  "reqwest",
  "serde",
@@ -1219,6 +1220,13 @@ dependencies = [
  "serde_json",
  "sha2",
  "unicode-normalization-alignments",
+]
+
+[[package]]
+name = "memra-toolcall"
+version = "0.141.1"
+dependencies = [
+ "serde_json",
 ]
 
 [[package]]
