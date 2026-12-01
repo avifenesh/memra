@@ -132,7 +132,9 @@ jobs:
       #
       # Order below is topological over internal deps; memra-probe is excluded by design
       # (publish = false, dev spike). Adding a workspace member means adding it HERE.
-      #   gguf        <- (nothing)
+      #   tier        <- (nothing)
+      #   quant       <- (nothing)
+      #   gguf        <- quant
       #   reference   <- gguf
       #   kv          <- gguf
       #   runtime     <- gguf

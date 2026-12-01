@@ -345,7 +345,7 @@ jobs:
       # and any other skip-shaped print fails as unstructured; then `run` counts the protocol
       # lines that actually printed against the NAMED budget. A hosted runner has no /data and
       # no model checkpoints, so 20 is the number of model-backed assertions this executor is
-      # blind to, stated out loud: 13 memra-gguf rows (the two qwen4exp census fixtures are
+      # blind to, stated out loud: 1 memra-quant row, 12 memra-gguf rows (the two qwen4exp census fixtures are
       # committed and run), 2 detokenize rows and 3 staged-tokenizer cases in memra-tokenizer,
       # and 2 Whisper transcript rows in memra-reference. Before #484 the census counted only
       # capital `SKIP` prints and this number read 12 while 8 skips went uncounted.

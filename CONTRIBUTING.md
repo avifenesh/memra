@@ -174,7 +174,8 @@ helps even if you never touch the code. Correctness output alone is useful.
 |---|---|
 | `memra-engine` | CUDA kernels (`cu/`), forward passes, batched and graph decode, speculative decoding, MoE, PP/TP/EP, and the gate and bench binaries |
 | `memra-server` | `memra-server`: the axum HTTP server, GPU worker thread, scheduler, API dialects and admission |
-| `memra-gguf` | GGUF and safetensors loading, quant decode, `ModelPlan`, tensor contracts, model packs, execution manifests, `hf:` specs |
+| `memra-quant` | Quantized tensor format definitions (`GgmlType`), CPU dequantization reference, NVFP4 repacking, and ModelOpt quantization maps |
+| `memra-gguf` | GGUF and safetensors loading, `ModelPlan`, tensor contracts, model packs, execution manifests, `hf:` specs |
 | `memra-reference` | The portable CPU reference executor for `ModelPlan`, with its speech, audio and vision stages and checkpoint runners |
 | `memra-cli` | `memra model inspect`, `scaffold`, `verify` and `qualify` |
 | `memra-tokenizer` | GGUF-native BPE and SPM tokenizers and chat templates |

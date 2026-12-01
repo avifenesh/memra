@@ -7,9 +7,10 @@
 pub mod dequant;
 pub mod modelopt_quant;
 pub mod nvfp4_repack;
+#[doc(hidden)]
 pub mod strict_json;
 
-/// ggml_type ids — values are the on-disk integers (`ggml/include/ggml.h`).
+/// `ggml_type` ids: values are the on-disk integers (`ggml/include/ggml.h`).
 /// Variant names mirror ggml's C enum exactly (`Q4_0`, `Q8_K`, ...) by design.
 #[allow(non_camel_case_types)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -115,6 +116,8 @@ impl GgmlType {
         (elements / block).checked_mul(type_size)
     }
 
+    /// Fallible form of [`Self::block_and_type_size`], returning `None` for storage formats
+    /// without an implemented block layout (`TQ1_0`, `TQ2_0`, `Q1_0`).
     pub fn try_block_and_type_size(self) -> Option<(u64, u64)> {
         use GgmlType::*;
         Some(match self {
@@ -141,7 +144,7 @@ impl GgmlType {
             Q8_K => (256, 292),
             IQ4_NL => (32, 18),
             IQ4_XS => (256, 136),
-            // i-quants (all QK_K=256 super-blocks) — sizes from ggml-common.h static_asserts
+            // i-quants (all QK_K=256 super-blocks), sizes from ggml-common.h static_asserts
             IQ2_XXS => (256, 66),
             IQ2_XS => (256, 74),
             IQ2_S => (256, 82),
