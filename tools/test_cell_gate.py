@@ -110,14 +110,18 @@ class Repo:
 
     def record(self, commit, kinds, *, device_class="rtx5090", device=DEVICE, target="120a", slowdown=0.0,
                name=None, accept=None, serve_tail="serve-smoke: 0 failed", perf_base=None, models=("model-a", "model-b"),
-               batch_log=BATCH_LOG, argmax_log=None):
+               batch_log=BATCH_LOG, argmax_log=None, package=None, package_bytes=b"fixture-package-binary"):
         argmax_log = argmax_log or ("SUMMARY flips=0 bad=0\n" + STORED_LINE + "  PASS: CPU fixture calibrated verdict\n")
         out = self.root / f"evidence-{len(list(self.root.glob('evidence-*')))}"
         (out / "battery").mkdir(parents=True)
         shutil.copy2(self.repo / "tools/release-roster.tsv", out / "roster.tsv")
+        binaries = {}
+        if package is not None:
+            binaries[package] = {"bytes": len(package_bytes), "sha256": ce.digest(package_bytes)}
         meta = {"commit": commit, "inputs": ce.inputs_digest(self.repo, commit), "target": target,
                 "device_class": device_class, "device": dict(device), "kinds": list(kinds),
-                "src": str(self.repo), "binaries": {}, "started": "fixture", "accept_regression": accept}
+                "src": str(self.repo), "binaries": binaries, "started": "fixture",
+                "accept_regression": accept, "package": package}
         if "battery" in kinds:
             coverage = ce.coverage_module()
             required = coverage.required_cells([self.repo / m for m in ce.MANIFESTS])
@@ -332,10 +336,10 @@ class CellGate(unittest.TestCase):
                      'pub fn step(n: &str) { if n.contains("RTX PRO 6000 Blackwell") { vmm(); } }\n')
         code = self.f.commit("PRO 6000 default")
         self.f.record(code, ["battery", "serving", "perf"])
-        with self.assertRaisesRegex(q.GateError, r"defaults keyed on rtxpro6000\] needs battery\+perf evidence from rtxpro6000"):
+        with self.assertRaisesRegex(q.GateError, r"defaults keyed on rtxpro6000\] needs battery\+perf\+serving evidence from rtxpro6000"):
             self.f.push()
         pro = {**DEVICE, "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition"}
-        self.f.record(code, ["battery", "perf"], device_class="rtxpro6000", device=pro)
+        self.f.record(code, ["battery", "serving", "perf"], device_class="rtxpro6000", device=pro)
         self.assertIn("CELL-QUALIFIED", self.f.push())
 
     def test_tags_still_need_the_full_record_and_development_is_unchanged(self):
@@ -860,6 +864,85 @@ class ShownCommand(unittest.TestCase):
         shown = ce.shown_command(command)
         self.assertEqual(shown, "flock ~/.cache/memra-rig-build.lock nice -n 15 cargo")
         self.assertNotIn(str(Path.home()), shown)
+
+
+class PackageTagGate(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.f = Repo(Path(self.tmp.name))
+
+    def test_package_tag_requires_its_own_device_and_rejects_cross_card_and_self_compare(self):
+        # Create a real child commit so `self.f.base` is a strict ancestor of `head`.
+        self.f.write("crates/memra-server/src/worker.rs", "pub fn step() { let _ = 1; }\n")
+        head = self.f.commit("feat: change worker")
+
+        # No record -> refuses memra-5090 tag
+        with self.assertRaisesRegex(q.GateError, "memra-5090.*rtx5090"):
+            self.f.push(remote="refs/tags/memra-5090-v0.141.1", oid=head)
+
+        # Self-comparison perf record (`perf_base == head`) MUST be refused
+        self.f.record(head, ("battery", "serving", "perf"), device_class="rtx5090", device=DEVICE,
+                      target="120a", perf_base=head, name="self-compare", package="memra-5090")
+        with self.assertRaisesRegex(q.GateError, "memra-5090.*perf"):
+            self.f.push(remote="refs/tags/memra-5090-v0.141.1")
+
+        # Docs-only ancestor (`research_drift` is non-None) MUST also be refused as a perf base
+        self.f.write("docs/note.md", "docs-only change\n")
+        docs_head = self.f.commit("docs: add note")
+        self.f.record(docs_head, ("battery", "serving", "perf"), device_class="rtx5090", device=DEVICE,
+                      target="120a", perf_base=head, name="docs-only-ancestor", package="memra-5090")
+        with self.assertRaisesRegex(q.GateError, "memra-5090.*perf"):
+            self.f.push(remote="refs/tags/memra-5090-v0.141.1")
+
+        # Generic memra-server serving record (no `--package memra-5090`) MUST be refused
+        self.f.record(docs_head, ("battery", "serving", "perf"), device_class="rtx5090", device=DEVICE,
+                      target="120a", perf_base=self.f.base, name="generic-serving")
+        with self.assertRaisesRegex(q.GateError, "no admitted serving record.*--package memra-5090"):
+            self.f.push(remote="refs/tags/memra-5090-v0.141.1")
+
+        # Valid strict-ancestor perf + battery + package-bound serving on rtx5090 -> admits
+        # memra-5090 tag, still refuses memra-6k tag, and enforces binary hash match
+        pkg_bytes = b"memra-5090-qualified-elf-bytes"
+        self.f.record(docs_head, ("battery", "serving", "perf"), device_class="rtx5090", device=DEVICE,
+                      target="120a", perf_base=self.f.base, name="valid-5090",
+                      package="memra-5090", package_bytes=pkg_bytes)
+        out = self.f.push(remote="refs/tags/memra-5090-v0.141.1")
+        self.assertIn("PACKAGE-QUALIFIED: memra-5090", out)
+        self.assertNotIn("against push base ancestor", out)
+        with self.assertRaisesRegex(q.GateError, "memra-6k.*rtxpro6000"):
+            self.f.push(remote="refs/tags/memra-6k-v0.141.1")
+
+        good_bin = self.f.root / "memra-5090-good"
+        bad_bin = self.f.root / "memra-5090-bad"
+        good_bin.write_bytes(pkg_bytes)
+        bad_bin.write_bytes(b"tampered-bytes")
+        info = ce.gate_package_tag(self.f.repo, self.f.head(), "memra-5090", binary_path=good_bin, log=lambda _: None)
+        self.assertEqual(info["tested_commit"], docs_head)
+        self.assertEqual(info["package_binary_sha256"], ce.digest(pkg_bytes))
+        with self.assertRaisesRegex(ce.EvidenceError, "does not match qualified package binary digest"):
+            ce.gate_package_tag(self.f.repo, self.f.head(), "memra-5090", binary_path=bad_bin, log=lambda _: None)
+
+    def test_device_scoped_serving_change_requires_serving_from_that_device(self):
+        self.f.write("Cargo.toml", '[workspace]\nmembers = ["crates/memra-engine", "crates/memra-server", "crates/memra-5090"]\n')
+        self.f.write("crates/memra-5090/Cargo.toml", '[package]\nname = "memra-5090"\nversion = "0.1.0"\nedition = "2021"\n')
+        self.f.write("crates/memra-5090/src/lib.rs", "pub fn a() {}\n")
+        base = self.f.commit("add memra-5090")
+        self.f.write("crates/memra-5090/src/lib.rs", "pub fn a() { let _ = 1; }\n")
+        head = self.f.commit("edit memra-5090")
+        pro = {"name": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition", "uuid_sha256": "1" * 64,
+               "compute_cap": "12.0", "driver": "CPU fixture"}
+        # PRO 6000 supplies serving, RTX 5090 supplies only battery+perf -> MUST still refuse
+        self.f.record(head, ("serving",), device_class="rtxpro6000", device=pro, target="120a",
+                      perf_base=base, name="pro-serving")
+        self.f.record(head, ("battery", "perf"), device_class="rtx5090", device=DEVICE, target="120a",
+                      perf_base=base, name="rtx5090-bp")
+        with self.assertRaisesRegex(q.GateError, "defaults keyed on rtx5090.*serving"):
+            self.f.push(base=base)
+        # Adding rtx5090 serving passes
+        self.f.record(head, ("serving",), device_class="rtx5090", device=DEVICE, target="120a",
+                      perf_base=base, name="rtx5090-serving")
+        self.f.push(base=base)
 
 
 if __name__ == "__main__":

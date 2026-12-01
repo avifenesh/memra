@@ -32,8 +32,22 @@ pub enum HardwareTarget {
 impl HardwareTarget {
     fn max_cards(self) -> usize {
         match self {
-            Self::Rtx5090 => 1,
-            Self::RtxPro6000Blackwell => PRODUCT_MAX_CARDS,
+            Self::Rtx5090 => {
+                let p = memra_profile::resolve_auto(&memra_profile::DetectedGpu::from_name(
+                    "NVIDIA GeForce RTX 5090",
+                ));
+                p.engine.max_cards
+            }
+            Self::RtxPro6000Blackwell => {
+                let p = memra_profile::resolve_auto(&memra_profile::DetectedGpu::from_name(
+                    "NVIDIA RTX PRO 6000 Blackwell Workstation Edition",
+                ));
+                if p.engine.multi_card_distributed_qualified {
+                    p.engine.max_cards
+                } else {
+                    PRODUCT_MAX_CARDS
+                }
+            }
         }
     }
 

@@ -1,0 +1,23 @@
+[package]
+name = "memra-spark"
+description = "DGX Spark / GB10 (sm_121a) hardware package built on top of memra core - unified-memory defaults, hardware guard and independent feature adoption"
+version = "0.141.1"
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+categories.workspace = true
+keywords.workspace = true
+rust-version.workspace = true
+edition = "2024"
+
+[dependencies]
+memra-profile = { workspace = true, features = ["pkg-spark"] }
+memra-engine = { workspace = true, features = ["pkg-spark"] }
+memra-server = { workspace = true, features = ["pkg-spark"] }
+
+[dev-dependencies]
+serde_json = "1"
+
+[[bin]]
+name = "memra-spark"
+path = "src/main.rs"

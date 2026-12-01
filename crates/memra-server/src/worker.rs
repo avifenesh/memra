@@ -1162,7 +1162,28 @@ static DSPARK_RESTORE_DEVICE_DEFAULT: std::sync::OnceLock<bool> = std::sync::Onc
 /// The devices whose restore switch defaults ON: GB10 (unified-memory 120a family) and the RTX
 /// PRO 6000 Blackwell Max-Q.
 fn dspark_restore_default_for_device(device_name: &str, gb10: bool) -> bool {
-    gb10 || (device_name.contains("RTX PRO 6000") && device_name.contains("Max-Q"))
+    if gb10 {
+        return memra_profile::resolve_auto(&memra_profile::DetectedGpu::from_name("NVIDIA GB10"))
+            .server
+            .dspark_restore_default;
+    }
+    if device_name.contains("GB10") {
+        // Explicit `gb10 = false` means the caller already ruled out a 120a-family unified GB10.
+        return false;
+    }
+    let normalized = if device_name.contains("RTX PRO 6000")
+        && device_name.contains("Max-Q")
+        && !device_name.contains("Blackwell")
+    {
+        format!("{device_name} Blackwell")
+    } else {
+        device_name.to_string()
+    };
+    memra_profile::resolve_auto(
+        &memra_profile::DetectedGpu::from_name(normalized).with_unified_memory(false),
+    )
+    .server
+    .dspark_restore_default
 }
 
 /// The switch: an explicit `1` or `0` decides; anything else follows the device default.
@@ -3545,11 +3566,9 @@ fn reuse_pool_global_cap() -> usize {
 /// variants, every other card and an unreadable name park the ladder-cap cache whole until a
 /// cell on them reads the same. No environment variable.
 fn park_compact_for_device(device_name: &str) -> bool {
-    use memra_engine::parallel::HardwareTarget;
-    matches!(
-        HardwareTarget::from_device_name(device_name),
-        Ok(HardwareTarget::Rtx5090)
-    ) || HardwareTarget::is_pro6000_workstation(device_name)
+    memra_profile::resolve_auto(&memra_profile::DetectedGpu::from_name(device_name))
+        .server
+        .park_compact
 }
 
 /// Park-time compaction eligibility for a PLAIN continuation-pool entry (Arc C1).
@@ -3784,12 +3803,8 @@ impl PrimeHold {
 /// graph with a chunk graph kept per session, which no cell measured; it, every other card and
 /// unified memory keep the cold charge until their own cell reads.
 fn prefill_held_for_device(device_name: &str, unified: bool) -> bool {
-    !unified
-        && device_name.contains("Laptop")
-        && matches!(
-            memra_engine::parallel::HardwareTarget::from_device_name(device_name),
-            Ok(memra_engine::parallel::HardwareTarget::Rtx5090)
-        )
+    let gpu = memra_profile::DetectedGpu::from_name(device_name).with_unified_memory(unified);
+    memra_profile::resolve_auto(&gpu).server.prefill_held_charge
 }
 
 /// The boot receipt of [`prefill_held_for_device`], one line.
@@ -7537,12 +7552,9 @@ const SPEC_K_COLD_LONG_MEASURED: usize = 2;
 /// the same cell (K=2 over K=3 at T=1: 0.987 at 1.3k tokens, 0.969 at 3.6k, 0.968 at 5.8k;
 /// `research/gb10-decode-20261109/kcl-unit1/`). An unreadable name keeps the older values.
 fn spec_k_cold_long_measured(device_name: &str) -> bool {
-    use memra_engine::parallel::HardwareTarget;
-    match HardwareTarget::from_device_name(device_name) {
-        Ok(HardwareTarget::Rtx5090) => device_name.contains("Laptop"),
-        Ok(HardwareTarget::RtxPro6000Blackwell) => device_name.contains("Max-Q"),
-        _ => false,
-    }
+    memra_profile::resolve_auto(&memra_profile::DetectedGpu::from_name(device_name))
+        .server
+        .spec_k_cold_long_measured
 }
 const SPEC_K_CACHED_LONG: usize = 2;
 /// Cached-long depth when the loaded MTP head is rank-TRIMMED (d2t present): the trim drops
@@ -8093,11 +8105,9 @@ fn spec_expected_tokens(t: &memra_engine::spec::SpecTelemetry, k: usize) -> Opti
 /// (`research/gb10-decode-20261109/kcl-unit1/`), which is what its model picks with the older
 /// pricing, and the two extra calibration bursts were not timed there.
 fn spec_cost_fits_draft_step(device_name: &str) -> bool {
-    use memra_engine::parallel::HardwareTarget;
-    matches!(
-        HardwareTarget::from_device_name(device_name),
-        Ok(HardwareTarget::RtxPro6000Blackwell)
-    ) && device_name.contains("Max-Q")
+    memra_profile::resolve_auto(&memra_profile::DetectedGpu::from_name(device_name))
+        .server
+        .spec_cost_fits_draft_step
 }
 
 /// One speculative round's wall for `n` sessions at draft length `k`.
@@ -15067,8 +15077,9 @@ fn host_demote_prefix_entry(engine: &Engine, host: &mut HostPrefixCache, mut dea
 /// read the same on 2026-11-08 (research/c8-workspace-20261108); every other card, the desktop
 /// RTX 5090 included, keeps the chunk's error arm.
 fn batch_oom_recover_default(device_name: &str) -> bool {
-    memra_engine::parallel::HardwareTarget::is_pro6000_workstation(device_name)
-        || batch_oom_recover_laptop(device_name)
+    memra_profile::resolve_auto(&memra_profile::DetectedGpu::from_name(device_name))
+        .server
+        .batch_oom_recover
 }
 
 /// The RTX 5090 Laptop GPU arm of [`batch_oom_recover_default`].
@@ -15150,7 +15161,9 @@ fn batch_oom_reclaim(
 /// release cell (the RTX 5090 class's DAY45 and DAY46 enforce-wrel halves never ran), so they
 /// keep the whole-life booking. No environment variable.
 fn w_release_for_device(device_name: &str) -> bool {
-    memra_engine::parallel::HardwareTarget::is_pro6000_workstation(device_name)
+    memra_profile::resolve_auto(&memra_profile::DetectedGpu::from_name(device_name))
+        .server
+        .admit_w_release
 }
 
 /// The prime-completion release (DAY45 1.1): every active session with `prefill_done` and its
@@ -36558,27 +36571,23 @@ fn advance_sample_emit(
 /// the PRO 6000 Server Edition has a measured win in the same receipt but no default of its
 /// own yet.
 fn serve_devpenalty_from(v: Option<&str>, device_name: &str, arch: &Arch, moe: bool) -> bool {
-    use memra_engine::parallel::HardwareTarget;
     match v.map(str::trim) {
         Some("1") => true,
         Some("0") => false,
         _ => {
             let dense = matches!(arch, Arch::Qwen35) && !moe;
             let moe_class = matches!(arch, Arch::Qwen35Moe);
-            (dense
-                && matches!(
-                    HardwareTarget::from_device_name(device_name),
-                    Ok(HardwareTarget::Rtx5090 | HardwareTarget::RtxPro6000Blackwell)
-                ))
-                || ((dense || moe_class) && devpenalty_gb10(device_name))
+            let scope =
+                memra_profile::resolve_auto(&memra_profile::DetectedGpu::from_name(device_name))
+                    .server
+                    .serve_devpenalty;
+            match scope {
+                memra_profile::DevPenaltyScope::Off => false,
+                memra_profile::DevPenaltyScope::DenseQwen35 => dense,
+                memra_profile::DevPenaltyScope::DenseAndMoeQwen35 => dense || moe_class,
+            }
         }
     }
-}
-
-/// GB10 (DGX Spark) by the worker device's name, the key the other pairs of this default use
-/// (the default is a pure function of the name, so its tests need no device).
-fn devpenalty_gb10(device_name: &str) -> bool {
-    device_name.contains("GB10")
 }
 
 /// Does the plan's trunk route any layer through an MoE MLP? The devpenalty class test.
@@ -36716,6 +36725,21 @@ mod dspark_restore_default_tests {
             "NVIDIA H100 80GB HBM3",
             false
         ));
+        assert!(
+            !dspark_restore_default_for_device("NVIDIA GB10", false),
+            "gb10=false (non-120a build or non-unified) keeps restore off"
+        );
+        assert!(
+            dspark_restore_default_for_device(
+                "NVIDIA RTX PRO 6000 Blackwell Workstation Edition",
+                true
+            ),
+            "explicit gb10=true arms restore regardless of device label"
+        );
+        assert!(
+            dspark_restore_default_for_device("NVIDIA RTX PRO 6000 Max-Q", false),
+            "PRO 6000 Max-Q without the Blackwell token stays armed"
+        );
         assert!(dspark_door(None, true));
         assert!(!dspark_door(None, false));
         assert!(!dspark_door(Some("0"), true), "0 rolls a gated device back");

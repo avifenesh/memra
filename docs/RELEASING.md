@@ -277,6 +277,27 @@ Known gaps:
   `cargo test` on a downloaded crate fails. `cargo publish --verify` builds without tests, so the
   publish is not blocked.
 
+## Independent hardware package releases
+
+`memra-5090`, `memra-6k` and `memra-spark` sit on top of `memra` core and may advance and
+release independently of each other ([HARDWARE-PACKAGES.md](decisions/HARDWARE-PACKAGES.md)):
+
+1. Claim the package tag on origin:
+   `git push --force-with-lease=refs/heads/release/claim-<pkg>-vX.Y.Z: origin HEAD:refs/heads/release/claim-<pkg>-vX.Y.Z`
+   where `<pkg>` is `memra-5090`, `memra-6k` or `memra-spark`.
+2. Set `[package].version` in `crates/<pkg>/Cargo.toml` to `X.Y.Z` and refresh `Cargo.lock`.
+3. Bank `battery`, `serving` and `perf` cell evidence (`tools/cell_evidence.py run --package <pkg>`)
+   from that package's own device class (`rtx5090`, `rtxpro6000` or `gb10`) so the serving
+   qualification record exercises `<pkg>` itself and records its binary hash.
+4. Tag `<pkg>-vX.Y.Z` and push. `tools/package-release-guard.sh` checks the version and claim
+   branch, `tools/cell_evidence.py verify-package` checks that device's package-bound evidence,
+   and `.github/workflows/release-package.yml` runs `ci.yml`, checks out the qualified revision,
+   builds `<pkg>`, verifies its rebuilt binary hash against the qualified record, and publishes
+   the signed prebuilt GitHub release tarball with `--latest=false` so `/releases/latest` stays
+   pinned to core `vX.Y.Z` releases (crates.io publishing of new package versions runs on core
+   `vX.Y.Z` tags through `publish.yml`, where `tools/release-guard.sh` keeps all hardware
+   package versions aligned with the workspace bump).
+
 ## History
 
 The previous text of this page is in [history/RELEASING.md](history/RELEASING.md): the per-release

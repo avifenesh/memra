@@ -49,6 +49,13 @@ class ImpactError(ValueError):
     """The change cannot be classified; callers refuse rather than guess."""
 
 
+HW_LOCK_PACKAGES = {
+    "memra-5090": ("120a", "rtx5090"),
+    "memra-6k": ("120a", "rtxpro6000"),
+    "memra-spark": ("121a", "gb10"),
+}
+
+
 @dataclass(frozen=True)
 class Change:
     path: str
@@ -56,6 +63,40 @@ class Change:
     new_mode: str = "100644"
     added: tuple = ()
     removed: tuple = ()
+    lock_hw_packages: tuple = ()
+
+
+def cargo_lock_only_hw_version_bumps(old_text, new_text):
+    """If a Cargo.lock change modifies ONLY `version` on one or more hardware-package
+    stanzas (`memra-5090`, `memra-6k`, `memra-spark`) and changes no other package,
+    dependency list, checksum, or top-level field, return those sorted package names.
+    Otherwise return () so the full unrestricted build gate applies."""
+    try:
+        old_doc = tomllib.loads(old_text)
+        new_doc = tomllib.loads(new_text)
+    except (tomllib.TOMLDecodeError, TypeError, ValueError):
+        return ()
+    if ({k: v for k, v in old_doc.items() if k != "package"}
+            != {k: v for k, v in new_doc.items() if k != "package"}):
+        return ()
+    old_pkgs = old_doc.get("package", [])
+    new_pkgs = new_doc.get("package", [])
+    if len(old_pkgs) != len(new_pkgs):
+        return ()
+    changed = set()
+    for op, np in zip(old_pkgs, new_pkgs):
+        if op == np:
+            continue
+        name = op.get("name")
+        if name != np.get("name") or name not in HW_LOCK_PACKAGES:
+            return ()
+        if ({k: v for k, v in op.items() if k != "version"}
+                != {k: v for k, v in np.items() if k != "version"}):
+            return ()
+        if not isinstance(op.get("version"), str) or not isinstance(np.get("version"), str):
+            return ()
+        changed.add(name)
+    return tuple(sorted(changed))
 
 
 @dataclass(frozen=True)
@@ -137,6 +178,16 @@ def load_rules(text, arch=None):
     for rule in rules.get("rule", []):
         if rule.get("class") not in CLASSES or not isinstance(rule.get("pattern"), str):
             raise ImpactError(f"{RULES_PATH}: invalid rule {rule!r}")
+        for dev in rule.get("devices", ()):
+            if dev not in rules.get("device", {}):
+                raise ImpactError(f"{RULES_PATH}: rule {rule['pattern']!r} names unknown device {dev!r}")
+            if arch is not None and rule.get("targets") and set(rule["targets"]) <= set(arch.accepted):
+                dev_t = device_target(rules, arch, dev)
+                if dev_t not in rule["targets"]:
+                    raise ImpactError(
+                        f"{RULES_PATH}: rule {rule['pattern']!r} names device {dev!r} "
+                        f"(target {dev_t}) outside rule targets {rule['targets']}"
+                    )
         try:
             rule["_re"] = re.compile(rule["pattern"])
         except re.error as error:
@@ -271,6 +322,23 @@ def classify_file(change, rules, arch, *, owners=None, crate_inputs=None):
     rule, match = _match_rule(rules, path)
     packages = rules.get("package", {})
     perf_packages = set(packages.get("perf_packages", ()))
+    if path == "Cargo.lock" and change.lock_hw_packages:
+        hw_targets = sorted({HW_LOCK_PACKAGES[p][0] for p in change.lock_hw_packages
+                             if HW_LOCK_PACKAGES[p][0] in arch.accepted})
+        hw_devices = sorted({HW_LOCK_PACKAGES[p][1] for p in change.lock_hw_packages
+                             if HW_LOCK_PACKAGES[p][1] in rules.get("device", {})})
+        if hw_targets and hw_devices:
+            return {
+                "path": path,
+                "class": "serving",
+                "targets": hw_targets,
+                "perf": True,
+                "defaults": True,
+                "devices": hw_devices,
+                "pack": None,
+                "route": None,
+                "why": f"Cargo.lock version bump limited to {', '.join(change.lock_hw_packages)}",
+            }
     if any(p.startswith("<") for p in consumers):
         return {**result, "why": next(p for p in consumers if p.startswith("<")).strip("<>")}
     if consumers:
@@ -290,6 +358,10 @@ def classify_file(change, rules, arch, *, owners=None, crate_inputs=None):
         if targets or families:
             result["targets"] = sorted(t for t in arch.accepted
                                        if t in targets or arch.family(t) in families)
+        rule_devices = sorted(set(rule.get("devices", ())))
+        if rule_devices:
+            result["devices"] = rule_devices
+            result["defaults"] = True
         if (package is not None and rule["class"] not in ("tests", "diagnostic", "gate")
                 and package not in packages):
             result.update({"class": UNKNOWN, "why": f"workspace package {package} has no class in {RULES_PATH}"})
@@ -303,16 +375,20 @@ def classify_file(change, rules, arch, *, owners=None, crate_inputs=None):
     if result["class"] in (*PROGRAM, "gate") and change.old_mode == change.new_mode != "000000":
         lines = [l for l in (*change.added, *change.removed)]
         if path.endswith(rules["_comment_suffixes"]) and (change.added or change.removed) and all(map(_comment_line, lines)):
-            return {**result, "class": "comment", "perf": False,
+            return {**result, "class": "comment", "perf": False, "defaults": False, "devices": [],
                     "why": "comment-only edit: the compiled program is unchanged"}
     if result["class"] in PROGRAM:
         code = [l for l in (*change.added, *change.removed) if l.strip() and not _comment_line(l)]
         keyed = [l for l in code if rules["_device_key"].search(l)]
         if keyed:
             result.update({"defaults": True, "perf": True})
-            # A line that names a card keys a default on that card's device class.
-            result["devices"] = sorted(name for name, row in rules.get("device", {}).items()
-                                       if any(row["name"].lower() in l.lower() for l in keyed))
+            # A line that names a card keys a default on that card's device class, except inside
+            # target-isolated package/profile files whose rule already pins the exact device class
+            # (mentioning another card in an adoption reason string must not leak cross-card gates).
+            if not (rule is not None and rule.get("devices")):
+                content_devices = {name for name, row in rules.get("device", {}).items()
+                                   if any(row["name"].lower() in l.lower() for l in keyed)}
+                result["devices"] = sorted(set(result["devices"]) | content_devices)
     return result
 
 
@@ -499,7 +575,17 @@ def diff_changes(repo, base, head, suffixes=(".rs", ".cu", ".cuh", ".h", ".c", "
                     raise ImpactError(f"unparseable hunk header in {current}")
                 old_left = int(header.group(1) if header.group(1) is not None else 1)
                 new_left = int(header.group(2) if header.group(2) is not None else 1)
-    return [Change(p, *modes[p], tuple(hunks.get(p, ((), ()))[0]), tuple(hunks.get(p, ((), ()))[1]))
+    lock_hw = ()
+    if "Cargo.lock" in modes and modes["Cargo.lock"] == ("100644", "100644") and base != ZERO:
+        old_lock = _git(repo, "show", f"{base}:Cargo.lock", check=False)
+        new_lock = _git(repo, "show", f"{head}:Cargo.lock", check=False)
+        if old_lock.returncode == 0 and new_lock.returncode == 0:
+            lock_hw = cargo_lock_only_hw_version_bumps(
+                old_lock.stdout.decode(errors="replace"),
+                new_lock.stdout.decode(errors="replace"),
+            )
+    return [Change(p, *modes[p], tuple(hunks.get(p, ((), ()))[0]), tuple(hunks.get(p, ((), ()))[1]),
+                   lock_hw if p == "Cargo.lock" else ())
             for p in sorted(modes)]
 
 

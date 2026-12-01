@@ -383,10 +383,33 @@ def verify_record(record, evidence, repo, candidate, rules, arch, candidate_inpu
         # The baseline is the push base's program: an older ancestor or a commit inside the
         # pushed range would compare against the wrong program. A base that differs from the
         # push base only in research or docs paths no crate reads is that same program.
-        require(isinstance(base, str) and COMMIT.fullmatch(base) and isinstance(push_base, str)
-                and (base == push_base or research_drift(repo, base, push_base) is not None),
-                f"perf base {str(base)[:12]} is not this push's base {str(push_base)[:12]} (or "
-                "differs from it in more than research or docs paths no crate or gate tool reads)")
+        # For immutable package tags (`push_base == "ancestor"`), require a strict ancestor commit
+        # with distinct source inputs AND a real interleaved A/B baseline (never self-comparison
+        # against tested_commit, same-inputs drift, or baseline=none).
+        if push_base == "ancestor":
+            require(
+                perf.get("baseline") != "none",
+                "hardware package tags require an interleaved A/B perf baseline (baseline=none refused)",
+            )
+            tested_commit = record.get("tested_commit")
+            require(
+                isinstance(base, str)
+                and COMMIT.fullmatch(base)
+                and base != candidate
+                and base != tested_commit
+                and subprocess.run(
+                    ["git", "-C", str(repo), "merge-base", "--is-ancestor", base, candidate],
+                    capture_output=True,
+                ).returncode == 0
+                and inputs_digest(repo, base) != candidate_inputs
+                and research_drift(repo, base, candidate) is None,
+                f"perf base {str(base)[:12]} is not a distinct-program strict ancestor of {candidate[:12]}",
+            )
+        else:
+            require(isinstance(base, str) and COMMIT.fullmatch(base) and isinstance(push_base, str)
+                    and (base == push_base or research_drift(repo, base, push_base) is not None),
+                    f"perf base {str(base)[:12]} is not this push's base {str(push_base)[:12]} (or "
+                    "differs from it in more than research or docs paths no crate or gate tool reads)")
         roster = {mid for _, mid in roster_ids(git(repo, "show", f"{candidate}:tools/release-roster.tsv").decode())}
         arms = {"none": {"B": 3}}.get(perf.get("baseline"), {"A": PERF_ORDER.count("A"), "B": PERF_ORDER.count("B")})
         counts = {}
@@ -454,12 +477,14 @@ def proven_full_records(repo, candidate, rules, arch, log=print):
     return proven, by_device
 
 
-def proven_cells(repo, candidate, rules, arch, log=print, push_base=None):
-    """-> ({target: kinds}, {device class: kinds}) proven for the candidate's inputs: a record of
-    the exact inputs, or of a commit that differs from the candidate in `research_drift` alone."""
+def proven_cells_detailed(repo, candidate, rules, arch, log, push_base=None):
+    """-> (proven_by_target, proven_by_device, admitted_records) for the candidate's inputs:
+    a record of the exact inputs, or of a commit that differs from the candidate in
+    `research_drift` alone."""
     import release_qualification as q
     candidate_inputs = inputs_digest(repo, candidate)
     proven, by_device = proven_full_records(repo, candidate, rules, arch, log)
+    admitted = []
     for path in records_in_tree(repo, candidate):
         root = path.rsplit("/", 1)[0]
         try:
@@ -485,15 +510,21 @@ def proven_cells(repo, candidate, rules, arch, log=print, push_base=None):
             continue
         proven.setdefault(target, set()).update(kinds)
         by_device.setdefault(record["device"]["class"], set()).update(kinds)
+        admitted.append((record, target, kinds))
         notes = []
         if across:
             notes.append(f"tested {record['tested_commit'][:12]}; since then {drift_note(across)}")
         base = record.get("kinds", {}).get("perf", {}).get("base_commit")
-        if "perf" in kinds and push_base and base and base != push_base:
+        if "perf" in kinds and push_base and push_base != "ancestor" and base and base != push_base:
             notes.append(f"perf base {base[:12]}: against push base {push_base[:12]}, "
                          + drift_note(research_drift(repo, base, push_base) or ()))
         log(f"  record {root}: {ci.target_name(rules, target)} {','.join(sorted(kinds))} "
             f"on {record['device']['class']}" + "".join(f" ({n})" for n in notes))
+    return proven, by_device, admitted
+
+
+def proven_cells(repo, candidate, rules, arch, log, push_base=None):
+    proven, by_device, _ = proven_cells_detailed(repo, candidate, rules, arch, log, push_base=push_base)
     return proven, by_device
 
 
@@ -502,6 +533,71 @@ def proven_cells(repo, candidate, rules, arch, log=print, push_base=None):
 def devices_for(rules, arch, target):
     return sorted(name for name, row in rules.get("device", {}).items()
                   if arch.target_for_cap(row["compute_cap"]) == target)
+
+
+PACKAGE_DEVICES = {
+    "memra-5090": ("rtx5090", "120a"),
+    "memra-6k": ("rtxpro6000", "120a"),
+    "memra-spark": ("gb10", "121a"),
+}
+
+
+def gate_package_tag(repo, oid, package, *, binary_path=None, log=print):
+    """Verify content-bound native evidence for one hardware package release tag.
+
+    A hardware package tag (`memra-5090-v*`, `memra-6k-v*`, `memra-spark-v*`) requires
+    battery + serving + perf cell evidence from THAT package's own device class, including an
+    admitted serving record built and exercised with the selected package binary itself. When
+    `binary_path` is provided, its SHA-256 must match the qualified package binary digest.
+    """
+    require(package in PACKAGE_DEVICES, f"unknown hardware package {package!r}")
+    device, target = PACKAGE_DEVICES[package]
+    arch = ci.arch_table_at(repo, oid)
+    rules = ci.rules_at(repo, oid, arch)
+    _, by_device, admitted = proven_cells_detailed(repo, oid, rules, arch, log, push_base="ancestor")
+    have = by_device.get(device, set())
+    lack = sorted(set(KINDS) - have)
+    if lack:
+        raise EvidenceError(
+            f"hardware package tag {package} (sm_{target}) needs {'+'.join(lack)} evidence "
+            f"from device {device} itself (found: {','.join(sorted(have)) or 'none'})"
+        )
+    pkg_serving = []
+    for rec, rec_target, rec_kinds in admitted:
+        if rec["device"]["class"] != device or rec_target != target or "serving" not in rec_kinds:
+            continue
+        build_info = rec.get("build", {})
+        bin_info = build_info.get("binaries", {}).get(package)
+        sha = bin_info.get("sha256") if isinstance(bin_info, dict) else None
+        if build_info.get("package") == package and isinstance(sha, str) and SHA.fullmatch(sha):
+            pkg_serving.append((rec, sha))
+    if not pkg_serving:
+        raise EvidenceError(
+            f"hardware package tag {package} (sm_{target}) has no admitted serving record built "
+            f"and exercised with --package {package} on {device}"
+        )
+    qualified_rec, expected_sha = pkg_serving[-1]
+    tested_commit = qualified_rec["tested_commit"]
+    if binary_path is not None:
+        actual_sha = digest(Path(binary_path).read_bytes())
+        matched = {sha for _, sha in pkg_serving}
+        if actual_sha not in matched:
+            raise EvidenceError(
+                f"rebuilt {package} binary sha256 {actual_sha[:12]} does not match qualified "
+                f"package binary digest {expected_sha[:12]}"
+            )
+        expected_sha = actual_sha
+    log(f"PACKAGE-QUALIFIED: {package} at {oid[:12]} via {device} ({','.join(sorted(have))}, "
+        f"tested={tested_commit[:12]}, bin={expected_sha[:12]})")
+    return {
+        "package": package,
+        "device": device,
+        "target": target,
+        "kinds": sorted(have),
+        "commit": oid,
+        "tested_commit": tested_commit,
+        "package_binary_sha256": expected_sha,
+    }
 
 
 def gate(repo, base, oid, log=print):
@@ -530,8 +626,9 @@ def gate(repo, base, oid, log=print):
         if lack:
             missing.append(f"{need['name']} [{cells}] needs {'+'.join(lack)} evidence from one of: "
                            f"{', '.join(devices_for(rules, arch, target)) or 'no registered device'}")
+        device_need = {"battery", "perf"} | ({"serving"} if "serving" in need["kinds"] else set())
         for device in sorted(need["devices"]):
-            lack = sorted({"battery", "perf"} - by_device.get(device, set()))
+            lack = sorted(device_need - by_device.get(device, set()))
             if lack:
                 missing.append(f"{need['name']} [defaults keyed on {device}] needs {'+'.join(lack)} "
                                f"evidence from {device} itself")
@@ -686,9 +783,12 @@ def build_env(target, tree):
     return clean_env({**BUILD_ENV, "MEMRA_CUDA_ARCH": target, "CARGO_TARGET_DIR": str(tree / "target")})
 
 
-def binary_ids(directory):
+def binary_ids(directory, package=None):
+    names = list(BINARIES)
+    if package and package not in names:
+        names.append(package)
     return {n: {"bytes": (directory / n).stat().st_size, "sha256": digest((directory / n).read_bytes())}
-            for n in BINARIES}
+            for n in names}
 
 
 def shown_command(command):
@@ -697,9 +797,10 @@ def shown_command(command):
     return " ".join(command).replace(str(Path.home()), "~")
 
 
-def build(repo, commit, target, work, log, role="tree", bins=None):
-    """Build the six battery binaries in work/<role>-<target> at `commit`; copy them to a
-    per-commit cache under `bins` (default work/bins). Returns (tree, cache)."""
+def build(repo, commit, target, work, log, role="tree", bins=None, package=None):
+    """Build the six battery binaries (plus optional hardware package binary) in
+    work/<role>-<target> at `commit`; copy them to a per-commit cache under `bins`
+    (default work/bins). Returns (tree, cache)."""
     tree = tree_at(repo, commit, work / f"{role}-{target}")
     BUILD_LOCK.parent.mkdir(parents=True, exist_ok=True)
     command = ["flock", str(BUILD_LOCK), "nice", "-n", "15", *BUILD_COMMAND]
@@ -708,9 +809,18 @@ def build(repo, commit, target, work, log, role="tree", bins=None):
         out.flush()
         result = subprocess.run(command, cwd=tree, env=build_env(target, tree), stdout=out, stderr=subprocess.STDOUT)
     require(result.returncode == 0, f"build failed for {commit[:12]} (see {log})")
+    if package:
+        pkg_cmd = ["flock", str(BUILD_LOCK), "nice", "-n", "15", "cargo", "build", "--release", "--locked",
+                   "-p", package, "--bin", package]
+        with open(log, "ab") as out:
+            out.write(f"$ {shown_command(pkg_cmd)}  (commit {commit}, target {target}, package {package})\n".encode())
+            out.flush()
+            result = subprocess.run(pkg_cmd, cwd=tree, env=build_env(target, tree), stdout=out, stderr=subprocess.STDOUT)
+        require(result.returncode == 0, f"package build failed for {package} at {commit[:12]} (see {log})")
     cache = Path(bins or work / "bins") / f"{commit}-{target}"
     cache.mkdir(parents=True, exist_ok=True)
-    for name in BINARIES:
+    names = list(BINARIES) + ([package] if package and package not in BINARIES else [])
+    for name in names:
         shutil.copy2(tree / "target/release" / name, cache / name)
     return tree, cache
 
@@ -761,10 +871,19 @@ def shown_bytes(line, src):
     return line.replace(str(src).encode(), b"<tree>").replace(str(Path.home()).encode(), b"~")
 
 
-def run_serving(src, row, out, env):
+def run_serving(src, row, out, env, package=None):
     args = [a for a in (row.get("serve_model"), row.get("serve_draft")) if a]
+    run_env = dict(env)
+    if package:
+        run_env["SERVE_SMOKE_PACKAGE"] = package
     with open(out / "serving.log", "wb") as log:
-        proc = subprocess.Popen(["bash", "tools/serve-smoke.sh", *args], cwd=src, env=env,
+        if package:
+            chk = subprocess.run([str(src / "target/release" / package), "check"],
+                                 cwd=src, env=run_env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+            log.write(shown_bytes(chk.stdout, src))
+            if chk.returncode != 0:
+                return chk.returncode
+        proc = subprocess.Popen(["bash", "tools/serve-smoke.sh", *args], cwd=src, env=run_env,
                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         for line in proc.stdout:
             log.write(shown_bytes(line, src))
@@ -851,11 +970,14 @@ def seal(out, meta):
             failures.append(f"perf: {error}")
         kinds["perf"] = entry
     failures.extend(meta.get("binary_drift", []))
+    build_record = {"target": meta["target"], "env": BUILD_ENV, "binaries": meta["binaries"],
+                    "toolchain": meta.get("toolchain", {})}
+    if meta.get("package"):
+        build_record["package"] = meta["package"]
     record = {"schema": SCHEMA, "status": "fail" if failures else "pass", "failures": failures,
               "tested_commit": meta["commit"], "inputs_sha256": meta["inputs"], "target": meta["target"],
               "device": {"class": meta["device_class"], **meta["device"]},
-              "build": {"target": meta["target"], "env": BUILD_ENV, "binaries": meta["binaries"],
-                        "toolchain": meta.get("toolchain", {})},
+              "build": build_record,
               "kinds": kinds, "started": meta["started"], "finished": dt.datetime.now(dt.timezone.utc).isoformat(),
               "payloads": {name: digest((out / name).read_bytes()) for name in files}}
     (out / "record.json").write_text(json.dumps(record, indent=1, sort_keys=True) + "\n")
@@ -863,7 +985,7 @@ def seal(out, meta):
 
 
 def produce(repo, commit, device_class, kinds, out, *, base=None, work=None, bins=None, accept_regression=None,
-            lock=True, log=print, reference_perf=False):
+            lock=True, log=print, reference_perf=False, package=None):
     """Build, run the requested kinds on this device under its lock, seal. Returns the record.
     `bins` is the binary cache root (default work/bins); a caller that prunes its cache passes
     its own, so it never deletes what other runs left in a shared work dir."""
@@ -873,6 +995,11 @@ def produce(repo, commit, device_class, kinds, out, *, base=None, work=None, bin
     row = rules["device"].get(device_class)
     require(row is not None, f"unknown device class {device_class}")
     target = arch.target_for_cap(row["compute_cap"])
+    if package is not None:
+        require(package in PACKAGE_DEVICES, f"unknown hardware package {package!r}")
+        expected_dev, expected_target = PACKAGE_DEVICES[package]
+        require(device_class == expected_dev and target == expected_target,
+                f"package {package} binds to device {expected_dev} (sm_{expected_target}), not {device_class} (sm_{target})")
     require(set(kinds) <= set(KINDS) and kinds, f"kinds must be a subset of {KINDS}")
     # Push evidence compares against the push base; only the daily run's first day may
     # record reference rates with no base (that record never satisfies the push gate).
@@ -885,10 +1012,11 @@ def produce(repo, commit, device_class, kinds, out, *, base=None, work=None, bin
     out.mkdir(parents=True, exist_ok=False)
     meta = {"commit": commit, "inputs": inputs_digest(repo, commit), "target": target, "device_class": device_class,
             "kinds": list(kinds), "started": dt.datetime.now(dt.timezone.utc).isoformat(),
-            "accept_regression": accept_regression}
-    log(f"cell evidence: {device_class} ({ci.target_name(rules, target)}) {','.join(kinds)} at {commit[:12]}")
-    tree, head_bins = build(repo, commit, target, work, out / "build.log", bins=bins)
-    meta["binaries"] = binary_ids(head_bins)
+            "accept_regression": accept_regression, "package": package}
+    log(f"cell evidence: {device_class} ({ci.target_name(rules, target)}) {','.join(kinds)} at {commit[:12]}"
+        + (f" [{package}]" if package else ""))
+    tree, head_bins = build(repo, commit, target, work, out / "build.log", bins=bins, package=package)
+    meta["binaries"] = binary_ids(head_bins, package=package)
     meta["toolchain"] = toolchain(tree, build_env(target, tree))
     base_bins = None
     if "perf" in kinds and base:
@@ -938,7 +1066,7 @@ def gpu_phase(plan_path):
     drift = []
 
     def unchanged(stage):
-        if binary_ids(release) != meta["binaries"]:
+        if binary_ids(release, package=meta.get("package")) != meta["binaries"]:
             drift.append(f"binaries changed during {stage}; the tested bytes are not the hashed build")
     unchanged("staging")
     roster = tree / row.get("roster", "tools/release-roster.tsv")
@@ -947,7 +1075,7 @@ def gpu_phase(plan_path):
         meta["battery_exit"] = run_battery(tree, roster, out, env)
         unchanged("battery")
     if "serving" in meta["kinds"]:
-        meta["serving_exit"] = run_serving(tree, row, out, env)
+        meta["serving_exit"] = run_serving(tree, row, out, env, package=meta.get("package"))
         unchanged("serve-smoke")
     if "perf" in meta["kinds"]:
         sources = {"B": release / "run-gen",
@@ -995,16 +1123,31 @@ def main():
     p.add_argument("--work", type=Path)
     p.add_argument("--accept-regression", help="record a known, reviewed perf regression and why")
     p.add_argument("--no-lock", action="store_true", help="the caller already holds the device lock")
+    p.add_argument("--package", choices=sorted(PACKAGE_DEVICES),
+                   help="build and exercise a specific hardware package binary for serving qualification")
     p = sub.add_parser("bank")
     p.add_argument("--repo", type=Path, default=HERE.parent)
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--name")
+    p = sub.add_parser("verify-package")
+    p.add_argument("--repo", type=Path, default=HERE.parent)
+    p.add_argument("--package", required=True, choices=sorted(PACKAGE_DEVICES))
+    p.add_argument("--head", default="HEAD")
+    p.add_argument("--binary", type=Path, help="verify rebuilt package binary sha256 matches qualified evidence")
+    p.add_argument("--json", action="store_true", help="emit qualified package summary as JSON on stdout")
     p = sub.add_parser("gpu-phase")
     p.add_argument("--plan", required=True)
     args = parser.parse_args()
     try:
         if args.mode == "gpu-phase":
             return gpu_phase(args.plan)
+        if args.mode == "verify-package":
+            head = resolve(args.repo, args.head)
+            log = (lambda msg: print(msg, file=sys.stderr)) if args.json else print
+            info = gate_package_tag(args.repo, head, args.package, binary_path=args.binary, log=log)
+            if args.json:
+                print(json.dumps(info, sort_keys=True))
+            return 0
         if args.mode in ("need", "check"):
             base = git(args.repo, "merge-base", args.base, args.head).decode().strip()
             head = resolve(args.repo, args.head)
@@ -1020,7 +1163,7 @@ def main():
         if args.mode == "run":
             record = produce(args.repo, args.commit, args.device, args.kinds.split(","), args.out,
                              base=args.base, work=args.work, accept_regression=args.accept_regression,
-                             lock=not args.no_lock)
+                             lock=not args.no_lock, package=args.package)
             return 0 if record["status"] == "pass" else 1
         print(bank(args.repo, args.out, args.name))
         return 0

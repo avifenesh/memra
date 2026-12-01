@@ -117,11 +117,15 @@ lock = ["flock", "-w", "7200", "/tmp/memra-gpu.lock"]
 # A workspace package with no row here classifies as unknown (every scope, every target).
 
 [package]
+memra-profile = "numeric"
 memra-engine = "numeric"
 memra-runtime = "numeric"
 memra-kv = "numeric"
 memra-gguf = "numeric"
 memra-server = "serving"
+memra-5090 = "serving"
+memra-6k = "serving"
+memra-spark = "serving"
 memra-lanes = "serving"
 memra-tier = "serving"
 # Linked into the served binaries: device-independent code, but it changes served tokens
@@ -135,7 +139,7 @@ memra-cli = "cpu"
 memra-probe = "diagnostic"
 
 # Package classes that are performance-relevant by default.
-perf_packages = ["memra-engine", "memra-runtime", "memra-kv", "memra-server", "memra-lanes", "memra-tier"]
+perf_packages = ["memra-profile", "memra-engine", "memra-runtime", "memra-kv", "memra-server", "memra-5090", "memra-6k", "memra-spark", "memra-lanes", "memra-tier"]
 
 # ---- model packs ---------------------------------------------------------------------
 # A pack is COVERED when the device battery runs one of its models (by roster id).
@@ -239,6 +243,36 @@ why = "GPU build script, manifest or CUDA target table"
 pattern = '^crates/memra-probe/'
 class = "diagnostic"
 why = "memra-probe is a diagnostic binary, not a served path"
+
+# --- hardware-scoped packages, profiles and staging targets ---------------------------
+# Each hardware package (memra-5090, memra-6k, memra-spark) sits on top of memra core and
+# compiles only its own target profile and staging hooks (`pkg-5090`, `pkg-6k`, `pkg-spark`).
+# A change inside one hardware package, its target profile file or its engine staging slot
+# reaches ONLY that hardware's build target and device class, so one card can introduce or
+# adopt a capability without waiting on or re-gating the other two.
+[[rule]]
+pattern = '^(crates/memra-5090/|crates/memra-profile/src/target_5090\.rs$|crates/memra-engine/src/targets/rtx5090(\.rs$|/))'
+class = "serving"
+targets = ["120a"]
+devices = ["rtx5090"]
+perf = true
+why = "RTX 5090 hardware package, profile or target-scoped engine staging"
+
+[[rule]]
+pattern = '^(crates/memra-6k/|crates/memra-profile/src/target_6k\.rs$|crates/memra-engine/src/targets/rtx6k(\.rs$|/))'
+class = "serving"
+targets = ["120a"]
+devices = ["rtxpro6000"]
+perf = true
+why = "RTX PRO 6000 Blackwell hardware package, profile or target-scoped engine staging"
+
+[[rule]]
+pattern = '^(crates/memra-spark/|crates/memra-profile/src/target_spark\.rs$|crates/memra-engine/src/targets/spark(\.rs$|/))'
+class = "serving"
+targets = ["121a"]
+devices = ["gb10"]
+perf = true
+why = "DGX Spark (GB10) hardware package, profile or target-scoped engine staging"
 
 # --- kernels --------------------------------------------------------------------------
 # Arch-specific translation units, read from build.rs:

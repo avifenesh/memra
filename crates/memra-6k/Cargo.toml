@@ -1,0 +1,23 @@
+[package]
+name = "memra-6k"
+description = "RTX PRO 6000 Blackwell (sm_120a) hardware package built on top of memra core - Workstation, Max-Q, Server and multi-card TP/EP defaults"
+version = "0.141.1"
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+categories.workspace = true
+keywords.workspace = true
+rust-version.workspace = true
+edition = "2024"
+
+[dependencies]
+memra-profile = { workspace = true, features = ["pkg-6k"] }
+memra-engine = { workspace = true, features = ["pkg-6k"] }
+memra-server = { workspace = true, features = ["pkg-6k"] }
+
+[dev-dependencies]
+serde_json = "1"
+
+[[bin]]
+name = "memra-6k"
+path = "src/main.rs"
