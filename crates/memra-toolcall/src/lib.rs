@@ -2458,11 +2458,20 @@ flexible:true,note:<|\"|>a{b,c}:d<|\"|>,workdir:None}<tool_call|>";
     /// is discarded.
     #[test]
     fn hy4_parses_match_the_vendor_parser() {
+        let text = include_str!("../fixtures/hy4_parses.json");
         let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(
             "../../research/modelplan-onboarding-hy4flash-20261119/chat/fixtures/parses.json",
         );
-        let text = std::fs::read_to_string(&path).unwrap();
-        let fixtures: serde_json::Value = serde_json::from_str(&text).unwrap();
+        if path.exists() {
+            let repo_text = std::fs::read_to_string(&path).unwrap();
+            assert_eq!(
+                text,
+                repo_text,
+                "bundled fixture drifted from {}",
+                path.display()
+            );
+        }
+        let fixtures: serde_json::Value = serde_json::from_str(text).unwrap();
         let cases = fixtures["cases"].as_array().unwrap();
         assert!(cases.len() >= 24, "fixture set shrank");
         let mut divergent = 0;
