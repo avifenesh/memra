@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/memra-net-guard", "crates/memra-cli", "crates/memra-probe", "crates/memra-quant", "crates/memra-gguf", "crates/memra-vocab", "crates/memra-reference", "crates/memra-runtime", "crates/memra-engine", "crates/memra-tokenizer", "crates/memra-sampling", "crates/memra-validate", "crates/memra-kv", "crates/memra-tier", "crates/memra-lanes", "crates/memra-server"]
+members = ["crates/memra-net-guard", "crates/memra-cli", "crates/memra-probe", "crates/memra-quant", "crates/memra-spec", "crates/memra-gguf", "crates/memra-vocab", "crates/memra-reference", "crates/memra-runtime", "crates/memra-engine", "crates/memra-tokenizer", "crates/memra-sampling", "crates/memra-validate", "crates/memra-kv", "crates/memra-tier", "crates/memra-lanes", "crates/memra-server"]
 
 # Shared crates.io metadata (docs/RELEASING.md "Publishing to crates.io"): every member
 # inherits via `<field>.workspace = true`. The version is the release tag — bump it as
@@ -26,6 +26,7 @@ keywords = ["llm", "inference", "cuda", "gguf", "safetensors"]
 [workspace.dependencies]
 memra-tier = { path = "crates/memra-tier", version = "=0.141.1" }
 memra-quant = { path = "crates/memra-quant", version = "=0.141.1" }
+memra-spec = { path = "crates/memra-spec", version = "=0.141.1" }
 memra-gguf = { path = "crates/memra-gguf", version = "=0.141.1" }
 memra-sampling = { path = "crates/memra-sampling", version = "=0.141.1" }
 memra-validate = { path = "crates/memra-validate", version = "=0.141.1" }

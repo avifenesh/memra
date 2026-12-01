@@ -16,6 +16,7 @@ exclude = ["env-registry.txt"]
 
 [dependencies]
 memra-sampling = { workspace = true }
+memra-spec = { workspace = true }
 memra-validate = { workspace = true }
 memra-kv = { workspace = true }
 memra-tier = { workspace = true }

@@ -65,15 +65,16 @@ Build notes per target: [docs/INSTALLATION.md](docs/INSTALLATION.md); per-card s
 
 ## 3. Crate map
 
-Sixteen workspace members. Fifteen share one version, the release tag, and publish to
+Seventeen workspace members. Sixteen share one version, the release tag, and publish to
 crates.io; `memra-probe` (version 0.0.0) is unpublished.
 
 | Crate | Role | Workspace deps |
 |---|---|---|
 | `memra-server` | HTTP surfaces, auth, admission, the GPU worker thread and its scheduler, metering seams; bins `memra-server` and `kv-handoff-gate` | engine, gguf, lanes, net-guard, tokenizer, vocab |
-| `memra-engine` | CUDA kernels (`cu/`), FFI, forward passes, batched decode, CUDA graphs, speculative decoding, MoE and expert spill, PP/TP/EP runtimes; gate and bench bins (`kernel-check`, `run-gen`, `run-spec`, ...) | gguf, kv, reference, runtime, sampling, tier, tokenizer, validate, vocab |
+| `memra-engine` | CUDA kernels (`cu/`), FFI, forward passes, batched decode, CUDA graphs, speculative decoding, MoE and expert spill, PP/TP/EP runtimes; gate and bench bins (`kernel-check`, `run-gen`, `run-spec`, ...) | gguf, kv, reference, runtime, sampling, spec, tier, tokenizer, validate, vocab |
 | `memra-quant` | Quantized tensor format definitions (`GgmlType`), CPU reference dequantization, NVFP4 repacking, and ModelOpt quantization maps; re-exported through `memra-gguf` | none |
-| `memra-gguf` | GGUF and HF safetensors readers, tensor census, `hf:` resolution, and the model compiler: `ModelPlan`, tensor contract, model packs, op registry, execution manifests | quant |
+| `memra-spec` | Pure-CPU speculative decoding primitives: family-agnostic greedy oracle loop, DSpark/DFlash2 harvest/window policies and selector walks, draft-KV ring and tap-carry scheduling | none |
+| `memra-gguf` | GGUF and HF safetensors readers, tensor census, `hf:` resolution, and the model compiler: `ModelPlan`, tensor contract, model packs, op registry, execution manifests | quant, spec |
 | `memra-reference` | Portable unfused `ModelPlan` executor with no CUDA and no external fallback; the correctness oracle. Unsupported operations return a named error | gguf, tokenizer |
 | `memra-cli` | The `memra model inspect / scaffold / verify / qualify` onboarding commands | gguf, reference, tokenizer |
 | `memra-tokenizer` | GPT-2 BPE and Gemma SPM tokenizers built from GGUF metadata or an HF `tokenizer.json`, plus chat-template rendering. Unknown pre-tokenizers refuse at load | gguf |

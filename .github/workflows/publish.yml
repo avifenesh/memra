@@ -134,7 +134,8 @@ jobs:
       # (publish = false, dev spike). Adding a workspace member means adding it HERE.
       #   tier        <- (nothing)
       #   quant       <- (nothing)
-      #   gguf        <- quant
+      #   spec        <- (nothing)
+      #   gguf        <- quant spec
       #   reference   <- gguf
       #   kv          <- gguf
       #   runtime     <- gguf
@@ -142,7 +143,7 @@ jobs:
       #   tokenizer   <- gguf
       #   vocab       <- gguf tokenizer
       #   validate    <- (nothing)
-      #   engine      <- sampling validate kv gguf runtime tokenizer vocab reference
+      #   engine      <- sampling spec validate kv gguf runtime tokenizer vocab reference
       #   lanes       <- (nothing)
       #   server      <- engine gguf lanes tokenizer vocab
       #   cli         <- gguf reference
@@ -157,7 +158,7 @@ jobs:
           version=$(cargo metadata --format-version 1 --no-deps \
             | python3 -c "import json,sys; m=json.load(sys.stdin); print(next(p['version'] for p in m['packages'] if p['name']=='memra-server'))")
           echo "publishing workspace version $version"
-          for crate in memra-tier memra-quant memra-gguf memra-tokenizer memra-reference memra-vocab memra-kv memra-runtime \
+          for crate in memra-tier memra-quant memra-spec memra-gguf memra-tokenizer memra-reference memra-vocab memra-kv memra-runtime \
                        memra-sampling memra-validate memra-net-guard memra-engine memra-lanes memra-server \
                        memra-cli; do
             python3 tools/crates_publish.py --version "$version" "$crate"

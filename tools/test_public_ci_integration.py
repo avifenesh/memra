@@ -782,7 +782,7 @@ class PublicCiIntegration(unittest.TestCase):
                     legacy_fixtures(repo)
             finally:
                 manifest_path.write_bytes(manifest_original)
-            self.assertEqual(len(vp.workspace(vp.Tree(repo, source))[0]), 16)
+            self.assertEqual(len(vp.workspace(vp.Tree(repo, source))[0]), 17)
             # Materialize the exact existing support evidence for the live guard.
             # This is source transport, never model/runtime qualification.
             owned_children.event("public-ci direct phase support/source census START")

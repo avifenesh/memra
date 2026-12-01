@@ -12,6 +12,7 @@ edition = "2024"
 
 [dependencies]
 memra-quant = { workspace = true }
+memra-spec = { workspace = true }
 libc = "0.2"
 memmap2 = "0.9"
 # fixture-integrity hashing for the dsv4-forward gate (already in the workspace lockfile

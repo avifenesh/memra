@@ -50,7 +50,7 @@ pub mod op_registry;
 pub mod placement;
 pub mod safetensors;
 pub mod source;
-pub mod spec_oracle;
+pub use memra_spec::oracle as spec_oracle;
 pub mod tensor_contract;
 
 pub const GGUF_MAGIC: u32 = 0x4655_4747; // "GGUF" little-endian
