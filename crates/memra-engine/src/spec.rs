@@ -1245,58 +1245,16 @@ pub(crate) fn skey_probe() -> bool {
     *ON.get_or_init(|| std::env::var("MEMRA_SKEY_PROBE").as_deref() == Ok("1"))
 }
 
-/// GRAMMAR HOOK for constrained spec decode (lane/constrained-full, 2026-08-03). The engine
+/// Grammar hook for constrained spec decode (lane/constrained-full, 2026-08-03). The engine
 /// stays llguidance-agnostic: the server adapts its per-session grammar state behind this
-/// trait. CONTRACT (the verify-side truncation rule — token-identical to constrained plain
-/// greedy decode): the exactness walk runs UNMASKED first; the hook then (a) truncates
-/// acceptance at the first grammar-illegal accepted token, and (b) when the truncation fired
-/// or the bonus is illegal, the engine recomputes that slot as the MASKED argmax of the
-/// target's own verify column (an unmasked argmax that is grammar-legal IS the masked argmax
-/// — masking only removes tokens — so the common case pays nothing). `consume` advances the
-/// state with each EMITTED token in order; EOS handling is the implementor's job (skip).
-pub trait SpecConstraint {
-    /// -inf the current state's banned ids on a HOST logits row (prompt-tail / init-feed
-    /// masked argmax).
-    fn mask_logits(&mut self, logits: &mut [f32]) -> Result<(), String>;
-    /// Is `tok` consumable in the CURRENT state?
-    fn is_allowed(&mut self, tok: u32) -> Result<bool, String>;
-    /// Advance the state with an emitted token.
-    fn consume(&mut self, tok: u32) -> Result<(), String>;
-
-    // --- DRAFT-SIDE MASKING (lane/draft-mask, 2026-08-04) ---
-    // The drafter proposed grammar-illegal tokens under tight schemas, so verify-side
-    // truncation cut nearly every round (measured acceptance 0.467-0.513 tight vs 0.62-0.82
-    // loose, research/constrained-full-20260803). These three methods let the engine mask the
-    // DRAFT model's own sampling with the grammar's legal set, so proposals are legal by
-    // construction. The state they walk is a SPECULATIVE CLONE of the session matcher — the
-    // real state is advanced only by `consume` (emitted tokens), so verify-side truncation
-    // stays the correctness backstop and the emitted stream is unchanged by construction
-    // (an accepted draft is the target's unmasked argmax AND grammar-legal, hence the masked
-    // argmax; a cut slot is recomputed as the masked argmax either way).
-    // Default impls = feature OFF (pre-lane behaviour: unmasked drafts).
-
-    /// Is draft-side masking available on this hook? Probed ONCE per burst, before the draft
-    /// graph is captured (the mask is an in-graph node — its presence is a capture-time shape).
-    fn draft_mask_enabled(&self) -> bool {
-        false
-    }
-    /// Start a draft chain: clone the CURRENT (committed) grammar state into the speculative
-    /// slot. Called once per spec round, before the first draft position.
-    fn draft_begin(&mut self) -> Result<(), String> {
-        Ok(())
-    }
-    /// Packed 32-bit bitset words of the SPECULATIVE state's allowed set (target-vocab ids),
-    /// for the draft position about to be sampled. `None` = draft masking off (no-op).
-    fn draft_mask_words(&mut self) -> Result<Option<Vec<u32>>, String> {
-        Ok(None)
-    }
-    /// Advance the SPECULATIVE state with a PROPOSED draft token. `false` = the chain cannot
-    /// continue (EOS proposed, or an unmasked position proposed something illegal) — the
-    /// engine stops drafting; the token already pushed still goes through verify.
-    fn draft_advance(&mut self, _tok: u32) -> Result<bool, String> {
-        Ok(false)
-    }
-}
+/// trait. Contract (verify-side truncation rule, token-identical to constrained plain greedy
+/// decode): the exactness walk runs unmasked first; the hook then (a) truncates acceptance at
+/// the first grammar-illegal accepted token, and (b) when truncation fired or the bonus is
+/// illegal, the engine recomputes that slot as the masked argmax of the target's own verify
+/// column (an unmasked argmax that is grammar-legal is already the masked argmax, since masking
+/// only removes tokens). `consume` advances state with each emitted token in order. Defined in
+/// `memra-vocab` and re-exported here for callers using `memra_engine::spec`.
+pub use memra_vocab::SpecConstraint;
 
 /// DRAFT-MASK UPLOAD (lane/draft-mask): pull the speculative state's allowed set (TARGET-id
 /// space) from the hook, project it into the DRAFT head's vocab space, and upload it into the

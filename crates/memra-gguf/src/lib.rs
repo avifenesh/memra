@@ -30,7 +30,6 @@ use std::sync::Arc;
 pub mod checkpoint_binding;
 pub mod config;
 mod config_json;
-pub mod d2t;
 pub mod dequant;
 pub mod dsv4;
 pub mod dsv41_forward;

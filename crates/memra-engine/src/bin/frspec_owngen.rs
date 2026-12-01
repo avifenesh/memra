@@ -396,7 +396,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     drop(model);
 
     // ---- rank + write the artifact ----
-    let d2t = memra_gguf::d2t::rank_top_n(&counts, top_n);
+    let d2t = memra_vocab::d2t::rank_top_n(&counts, top_n);
     let covered: u64 = d2t.iter().map(|&i| counts[i as usize]).sum();
     let distinct = counts.iter().filter(|&&c| c > 0).count();
     eprintln!(
@@ -415,7 +415,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             4 * top_n
         );
     }
-    memra_gguf::d2t::write_d2t(&out_path, &d2t)?;
+    memra_vocab::d2t::write_d2t(&out_path, &d2t)?;
     eprintln!("[frspec-owngen] wrote {out_path} + {out_path}.txt");
 
     // ---- phase 2 (--validate): reload with the trim applied, A/B acceptance ----

@@ -65,17 +65,18 @@ Build notes per target: [docs/INSTALLATION.md](docs/INSTALLATION.md); per-card s
 
 ## 3. Crate map
 
-Fourteen workspace members. Thirteen share one version, the release tag, and publish to
+Fifteen workspace members. Fourteen share one version, the release tag, and publish to
 crates.io; `memra-probe` (version 0.0.0) is unpublished.
 
 | Crate | Role | Workspace deps |
 |---|---|---|
-| `memra-server` | HTTP surfaces, auth, admission, the GPU worker thread and its scheduler, metering seams; bins `memra-server` and `kv-handoff-gate` | engine, gguf, lanes, net-guard, tokenizer |
-| `memra-engine` | CUDA kernels (`cu/`), FFI, forward passes, batched decode, CUDA graphs, speculative decoding, MoE and expert spill, PP/TP/EP runtimes; gate and bench bins (`kernel-check`, `run-gen`, `run-spec`, ...) | gguf, kv, reference, runtime, sampling, tier, tokenizer, validate |
+| `memra-server` | HTTP surfaces, auth, admission, the GPU worker thread and its scheduler, metering seams; bins `memra-server` and `kv-handoff-gate` | engine, gguf, lanes, net-guard, tokenizer, vocab |
+| `memra-engine` | CUDA kernels (`cu/`), FFI, forward passes, batched decode, CUDA graphs, speculative decoding, MoE and expert spill, PP/TP/EP runtimes; gate and bench bins (`kernel-check`, `run-gen`, `run-spec`, ...) | gguf, kv, reference, runtime, sampling, tier, tokenizer, validate, vocab |
 | `memra-gguf` | GGUF and HF safetensors readers, quant decode, tensor census, `hf:` resolution, and the model compiler: `ModelPlan`, tensor contract, model packs, op registry, execution manifests | none |
 | `memra-reference` | Portable unfused `ModelPlan` executor with no CUDA and no external fallback; the correctness oracle. Unsupported operations return a named error | gguf, tokenizer |
 | `memra-cli` | The `memra model inspect / scaffold / verify / qualify` onboarding commands | gguf, reference, tokenizer |
 | `memra-tokenizer` | GPT-2 BPE and Gemma SPM tokenizers built from GGUF metadata or an HF `tokenizer.json`, plus chat-template rendering. Unknown pre-tokenizers refuse at load | gguf |
+| `memra-vocab` | Vocabulary trimming (FR-Spec `d2t` rank maps), `SpecConstraint` trait, and optional `llguidance`-backed constrained/tool-call token masking | gguf, tokenizer (optional) |
 | `memra-sampling` | Host sampler chain with llama.cpp CPU semantics; greedy is argmax | none |
 | `memra-kv` | KV and recurrent-state cache structure, sizing, the KV format policy, on-demand KV planes and the host prefix tier; re-exported as `memra_engine::cache` | gguf, tier |
 | `memra-tier` | Frozen exact-byte tiering contracts (budgets, leases, pools, placement, peers) | none |

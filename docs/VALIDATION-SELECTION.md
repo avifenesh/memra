@@ -32,7 +32,7 @@ plan.
 
 - Cargo normal, development, build and target-specific dependencies all count. An edit to
   `memra-server` selects its checks without rerunning its unchanged dependencies' suites; an edit to
-  `memra-gguf` reaches its consumers. Package groups: core (`memra-gguf`, `-reference`, `-tokenizer`,
+  `memra-gguf` reaches its consumers. Package groups: core (`memra-gguf`, `-vocab`, `-reference`, `-tokenizer`,
   `-validate`, `-sampling`, `-net-guard`), portable (`memra-tier`, `-kv`, `-cli`), native
   (`memra-engine`, `-server`, `-probe`).
 - Cargo manifests, toolchains, workflow changes, unresolved input expressions and unregistered

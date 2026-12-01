@@ -132,6 +132,7 @@
 ^crates/memra-kv/	synthetic	q35,g31	-
 ^crates/memra-gguf/	synthetic	g12,q35,e4b,kat	-
 ^crates/memra-tokenizer/	none	g12,q35	-
+^crates/memra-vocab/	none	g12,q35	q35spec
 # memra-sampling: greedy goldens collapse to argmax and never run the sampler transforms —
 # sampt (the crate's own unit tests) + samp (device sampler oracle) are the real gates here.
 ^crates/memra-sampling/	synthetic	g12,sampt,samp	q35spec

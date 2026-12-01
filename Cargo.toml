@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/memra-net-guard", "crates/memra-cli", "crates/memra-probe", "crates/memra-gguf", "crates/memra-reference", "crates/memra-runtime", "crates/memra-engine", "crates/memra-tokenizer", "crates/memra-sampling", "crates/memra-validate", "crates/memra-kv", "crates/memra-tier", "crates/memra-lanes", "crates/memra-server"]
+members = ["crates/memra-net-guard", "crates/memra-cli", "crates/memra-probe", "crates/memra-gguf", "crates/memra-vocab", "crates/memra-reference", "crates/memra-runtime", "crates/memra-engine", "crates/memra-tokenizer", "crates/memra-sampling", "crates/memra-validate", "crates/memra-kv", "crates/memra-tier", "crates/memra-lanes", "crates/memra-server"]
 
 # Shared crates.io metadata (docs/RELEASING.md "Publishing to crates.io"): every member
 # inherits via `<field>.workspace = true`. The version is the release tag — bump it as
@@ -31,6 +31,7 @@ memra-validate = { path = "crates/memra-validate", version = "=0.141.1" }
 memra-kv = { path = "crates/memra-kv", version = "=0.141.1" }
 memra-lanes = { path = "crates/memra-lanes", version = "=0.141.1" }
 memra-tokenizer = { path = "crates/memra-tokenizer", version = "=0.141.1" }
+memra-vocab = { path = "crates/memra-vocab", version = "=0.141.1", default-features = false }
 memra-runtime = { path = "crates/memra-runtime", version = "=0.141.1" }
 memra-engine = { path = "crates/memra-engine", version = "=0.141.1" }
 memra-reference = { path = "crates/memra-reference", version = "=0.141.1" }
