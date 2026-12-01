@@ -93,6 +93,7 @@ line here.
 | [DSV4-SAMPLER-RADIX-DEFAULT.md](DSV4-SAMPLER-RADIX-DEFAULT.md) | 2026-09-07 | Adopted | The DSv4 sampler orders candidates by radix when `MEMRA_DSV4_SAMPLE_SORT` is unset; `comparison` stays the explicit oracle arm. |
 | [GB10-DEVICE-PENALTY-DEFAULT.md](GB10-DEVICE-PENALTY-DEFAULT.md) | 2026-11-10 | Adopted | The device penalty arm is on for the dense and MoE Qwen3.5 classes on GB10, keyed by device name; every other family stays off there. |
 | [FA-VERIFY-ROWS.md](FA-VERIFY-ROWS.md) | 2026-11-10 | Adopted | A speculative verify reads the KV once through the rows walk from a measured depth floor per GQA shape, on every device, with no flag. |
+| [DFLASH2-SELECTOR-VT.md](DFLASH2-SELECTOR-VT.md) | 2026-12-01 | Adopted | Head-less DFlash2 checkpoints default to cumulative selector-q verify-window sizing (`DsparkVtPolicy::Confidence { tau: 0.25 }`) across standalone and HTTP serving for greedy and sampled decoding, with zero new flags. |
 
 ## Prefill, attention and GEMM kernels
 

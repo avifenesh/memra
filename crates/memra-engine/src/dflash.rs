@@ -834,20 +834,13 @@ pub enum DsparkVtPolicy {
     /// The shipped reactive ladder: `vt = ladder_vt(m, vt_cap)` per round
     /// (`MEMRA_DFLASH_ADAPT=0` pins vt at `vt_cap` = the fixed-window arm).
     Ladder,
-    /// `MEMRA_DSPARK_VT=confidence`: per-round window from cumprod survival of the
-    /// confidence head's sigmoid scores, thresholded at `tau`
-    /// (`MEMRA_DSPARK_VT_TAU`, default 0.5). Raw sigmoid — no STS sidecar
-    /// calibration exists for this export; the postmortem names this the starting
-    /// policy.
+    /// `MEMRA_DSPARK_VT=confidence`: per-round window from cumulative survival
+    /// (`prod p_j >= tau`) of the accept-rate head's sigmoid scores (default tau 0.5)
+    /// or DFlash2's pre-sample selector top-1 probabilities (default tau 0.25).
     Confidence { tau: f32 },
-    /// `MEMRA_DSPARK_VT=confidence-slot` (owner directive, 2026-08-20: "take only
-    /// high confidence offers"): submit only the longest draft PREFIX whose every
-    /// slot clears `tau` on its own sigmoid — the low-confidence tail never enters
-    /// verify. Same tau env. vs `Confidence`: if the head's per-row score is the
-    /// MARGINAL accept probability (it already sinks with depth), cumprod survival
-    /// double-counts the decay and over-truncates; if it is the CONDITIONAL,
-    /// per-slot under-truncates. Which statistic the q38 head emits is empirical —
-    /// both arms ride the A/B.
+    /// `MEMRA_DSPARK_VT=confidence-slot`: submit the longest draft prefix whose
+    /// every slot clears `tau` (default 0.5) on the accept-rate head's sigmoid or
+    /// DFlash2's pre-sample selector top-1 probability.
     ConfidenceSlot { tau: f32 },
 }
 
@@ -4891,8 +4884,8 @@ impl crate::hybrid::HybridModel {
             }
             ns_ingest += clock(stats, e).duration_since(t4).as_nanos() as u64;
             last = next;
-            // Ladder update only — under the confidence policies vt is recomputed
-            // from the head every round, post-draft pre-verify.
+            // Ladder update only: under confidence policies vt is recomputed
+            // from the accept-rate head or DFlash2 selector-q every round.
             if !vt_policy.is_confidence() && adapt {
                 vt = ladder_vt(m, vt_cap);
             }
@@ -7345,9 +7338,9 @@ impl crate::hybrid::HybridModel {
             return Ok(());
         }
         sess.last = next;
-        // Ladder update only — the confidence policies recompute vt from the
-        // head every round, post-draft pre-verify; their carry just keeps
-        // observability (sess.vt = the last confidence-sized window).
+        // Ladder update only: confidence policies recompute vt from the
+        // accept-rate head or DFlash2 selector-q every round; their carry
+        // keeps observability (sess.vt = the last confidence-sized window).
         if burst.vt_policy.is_confidence() {
             sess.vt = vt;
         } else if burst.adapt {
@@ -8926,28 +8919,61 @@ mod dspark_harvest_tests {
             DsparkVtPolicy::resolve_for_draft_value(None, None, None, false, false),
             DsparkVtPolicy::Ladder
         );
-        // Contradictory explicit confidence + ADAPT=0 still refuses on DFlash2.
-        assert!(
-            std::panic::catch_unwind(|| DsparkVtPolicy::resolve_for_draft_value(
-                Some("confidence"),
-                None,
-                Some("0"),
-                false,
-                true
-            ))
-            .is_err()
+        assert_eq!(
+            DsparkVtPolicy::resolve_for_draft_value(Some(""), None, None, false, true),
+            DsparkVtPolicy::Confidence {
+                tau: DsparkVtPolicy::DFLASH2_DEFAULT_TAU
+            },
+            "empty MEMRA_DSPARK_VT behaves identically to unset on DFlash2"
         );
+        assert_eq!(
+            DsparkVtPolicy::resolve_for_draft_value(Some("confidence"), None, None, true, true),
+            DsparkVtPolicy::Confidence { tau: 0.5 }
+        );
+        // Invalid tau under unset DFlash2 default and contradictory ADAPT=0 refuse loudly.
+        for bad in ["0", "1", "1.5", "-0.1", "nan", "bad"] {
+            assert!(
+                std::panic::catch_unwind(|| DsparkVtPolicy::resolve_for_draft_value(
+                    None,
+                    Some(bad),
+                    None,
+                    false,
+                    true
+                ))
+                .is_err(),
+                "invalid MEMRA_DSPARK_VT_TAU={bad} must refuse under DFlash2 default"
+            );
+        }
+        for mode in ["confidence", "confidence-slot"] {
+            assert!(
+                std::panic::catch_unwind(|| DsparkVtPolicy::resolve_for_draft_value(
+                    Some(mode),
+                    None,
+                    Some("0"),
+                    false,
+                    true
+                ))
+                .is_err()
+            );
+        }
     }
 
     #[test]
     fn dflash2_selector_vt_sizing_and_sampled_max_probs() {
-        use super::{dflash2_sampled_max_probs, dflash2_selector_cum_vt, dflash2_selector_slot_vt};
-        // High-confidence streak keeps full block.
+        use super::{
+            dflash2_sampled_max_probs, dflash2_selector_cum_vt, dflash2_selector_slot_vt,
+            dflash2_walk_sampled,
+        };
+        // High-confidence streak keeps full block; vt_cap=2 (and <2) never panics.
         assert_eq!(dflash2_selector_cum_vt(&[0.98; 7], 0.25, 8), 8);
         assert_eq!(dflash2_selector_cum_vt(&[0.98; 7], 0.25, 5), 5);
-        // Low-confidence first slot hits floor=2 (anchor + 1 draft).
+        assert_eq!(dflash2_selector_cum_vt(&[0.98; 7], 0.25, 2), 2);
+        assert_eq!(dflash2_selector_cum_vt(&[0.98; 7], 0.25, 1), 2);
+        // Low-confidence first slot and empty input hit floor=2 (anchor + 1 draft).
         assert_eq!(dflash2_selector_cum_vt(&[0.2, 0.99, 0.99], 0.25, 8), 2);
         assert_eq!(dflash2_selector_cum_vt(&[], 0.25, 8), 2);
+        // Exact == tau boundary keeps the slot; strictly below tau stops.
+        assert_eq!(dflash2_selector_cum_vt(&[0.5, 0.5], 0.25, 8), 3);
         // Cumprod survival stops once product falls under tau:
         // 0.8 (0.80 >= 0.25), 0.7 (0.56 >= 0.25), 0.5 (0.28 >= 0.25), 0.8 (0.224 < 0.25) -> 3 kept -> vt=4.
         let probs = [0.8f32, 0.7, 0.5, 0.8, 0.99];
@@ -8956,17 +8982,72 @@ mod dspark_harvest_tests {
             DsparkVtPolicy::Confidence { tau: 0.25 }.size_window_probs(&probs, 8),
             Some(4)
         );
-        // Per-slot threshold keeps prefix while each p >= tau.
+        // Per-slot threshold boundary, floor, empty, and cap behavior.
         assert_eq!(dflash2_selector_slot_vt(&[0.9, 0.6, 0.4, 0.95], 0.5, 8), 3);
+        assert_eq!(dflash2_selector_slot_vt(&[0.5, 0.5], 0.5, 8), 3);
+        assert_eq!(dflash2_selector_slot_vt(&[0.1, 0.99], 0.5, 8), 2);
+        assert_eq!(dflash2_selector_slot_vt(&[], 0.5, 8), 2);
+        assert_eq!(dflash2_selector_slot_vt(&[0.99; 7], 0.5, 2), 2);
         assert_eq!(
             DsparkVtPolicy::ConfidenceSlot { tau: 0.5 }
                 .size_window_probs(&[0.9, 0.6, 0.4, 0.95], 8),
             Some(3)
         );
         assert_eq!(DsparkVtPolicy::Ladder.size_window_probs(&probs, 8), None);
-        // Sampled max-prob helper extracts row peak independent of which candidate was sampled.
+        // Sampled max-prob helper extracts row peak and refuses shape mismatches.
         let q_rows = [0.1f32, 0.7, 0.2, 0.05, 0.05, 0.9];
         assert_eq!(dflash2_sampled_max_probs(&q_rows, 2, 3), vec![0.7, 0.9]);
+        assert!(std::panic::catch_unwind(|| dflash2_sampled_max_probs(&q_rows, 2, 4)).is_err());
+
+        // Pre-sample independence check: fixing slot 0's uniform draw while varying slot 1's
+        // uniform draw changes slot 1's sampled token without altering max_probs[0..=1] or
+        // the decision of whether slot 1 enters verify (vt >= 3).
+        let (v, r, k, nd) = (4usize, 2usize, 2usize, 2usize);
+        let one_bf16 = ((1.0f32.to_bits() >> 16) as u16).to_le_bytes();
+        let pred = one_bf16.repeat(v * r);
+        let succ = one_bf16.repeat(v * r);
+        let unary = [2.0f32, 0.0, 0.2, 0.0];
+        let cand = [0u32, 1, 2, 3];
+        let hproj = [0.0f32; 4];
+        let mut u_low = [0.05f32, 0.05].into_iter();
+        let (path_a, _, q_rows_a) = dflash2_walk_sampled(
+            &pred,
+            &succ,
+            v,
+            r,
+            k,
+            &unary,
+            &cand,
+            &hproj,
+            0,
+            nd,
+            1.0,
+            &mut || u_low.next().unwrap(),
+        );
+        let mut u_high = [0.05f32, 0.95].into_iter();
+        let (path_b, _, q_rows_b) = dflash2_walk_sampled(
+            &pred,
+            &succ,
+            v,
+            r,
+            k,
+            &unary,
+            &cand,
+            &hproj,
+            0,
+            nd,
+            1.0,
+            &mut || u_high.next().unwrap(),
+        );
+        assert_eq!(path_a[0], path_b[0], "same slot-0 draw");
+        assert_ne!(path_a[1], path_b[1], "distinct slot-1 draw");
+        let mp_a = dflash2_sampled_max_probs(&q_rows_a, nd, k);
+        let mp_b = dflash2_sampled_max_probs(&q_rows_b, nd, k);
+        assert_eq!(mp_a, mp_b, "slot-1 draw cannot alter pre-sample max_probs");
+        assert_eq!(
+            DsparkVtPolicy::Confidence { tau: 0.25 }.size_window_probs(&mp_a, 8),
+            DsparkVtPolicy::Confidence { tau: 0.25 }.size_window_probs(&mp_b, 8),
+        );
     }
 
     #[test]
