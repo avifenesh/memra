@@ -852,23 +852,33 @@ pub enum DsparkVtPolicy {
 }
 
 impl DsparkVtPolicy {
-    /// The served resolution: explicit `MEMRA_DSPARK_VT={ladder|confidence|
-    /// confidence-slot}` wins (unknown values REFUSE loudly — a typo silently
-    /// reverting the window policy would invalidate an A/B without a trace); UNSET
-    /// defaults to **`confidence-slot` at τ = `MEMRA_DSPARK_VT_TAU` (default 0.5)** —
-    /// the owner-ratified H4 flip (2026-08-20; cell 2's 4-arm A/B ×5 + cell 3's tau
-    /// ladder put the knee at τ=.5 for the slot arm: 94–98% of the fixed-8 accept bank
-    /// at wall ≥ the reactive ladder, exactness 11/11 ALL EXACT). Census-keyed per the
-    /// capacity-keyed-defaults law: a checkpoint WITHOUT an accept-rate head has no
-    /// signal to schedule with, so unset-env resolves to the ladder there (loudly, at
-    /// load) instead of panicking on a default; `MEMRA_DFLASH_ADAPT=0` (an explicit
-    /// fixed-window request) also keeps the ladder-family arm.
+    /// Default cumulative survival threshold for DFlash2 selector-confidence verify
+    /// window sizing (`MEMRA_DSPARK_VT` unset or `confidence` without `MEMRA_DSPARK_VT_TAU`).
+    pub const DFLASH2_DEFAULT_TAU: f32 = 0.25;
+
+    /// The served resolution for a checkpoint with an optional external accept-rate head
+    /// (preserves the original single-bool signature for existing callers and tests).
     pub fn resolve(has_confidence_head: bool) -> Self {
-        Self::resolve_value(
+        Self::resolve_for_draft(has_confidence_head, false)
+    }
+
+    /// The served resolution for any DSpark/DFlash checkpoint:
+    /// - Explicit `MEMRA_DSPARK_VT={ladder|confidence|confidence-slot}` always wins
+    ///   (unknown values refuse loudly).
+    /// - Unset with an external accept-rate head resolves to `ConfidenceSlot { tau: 0.5 }`
+    ///   (H4 default; `MEMRA_DSPARK_VT_TAU` overrides tau).
+    /// - Unset on a head-less DFlash2 checkpoint resolves to `Confidence { tau: 0.25 }`
+    ///   using the selector's own per-slot top-1 softmax probability (`MEMRA_DSPARK_VT_TAU`
+    ///   overrides tau; `MEMRA_DSPARK_VT=ladder` or `MEMRA_DFLASH_ADAPT=0` selects the
+    ///   ladder or fixed-window arm).
+    /// - Unset on a checkpoint with neither signal resolves to `Ladder`.
+    pub fn resolve_for_draft(has_confidence_head: bool, has_dflash2: bool) -> Self {
+        Self::resolve_for_draft_value(
             std::env::var("MEMRA_DSPARK_VT").ok().as_deref(),
             std::env::var("MEMRA_DSPARK_VT_TAU").ok().as_deref(),
             std::env::var("MEMRA_DFLASH_ADAPT").ok().as_deref(),
             has_confidence_head,
+            has_dflash2,
         )
     }
 
@@ -878,24 +888,56 @@ impl DsparkVtPolicy {
         adapt: Option<&str>,
         has_confidence_head: bool,
     ) -> Self {
+        Self::resolve_for_draft_value(vt, tau, adapt, has_confidence_head, false)
+    }
+
+    pub fn resolve_for_draft_value(
+        vt: Option<&str>,
+        tau: Option<&str>,
+        adapt: Option<&str>,
+        has_confidence_head: bool,
+        has_dflash2: bool,
+    ) -> Self {
+        let default_cum_tau = if !has_confidence_head && has_dflash2 {
+            Self::DFLASH2_DEFAULT_TAU
+        } else {
+            0.5
+        };
         match vt {
             None | Some("") => {
-                if adapt == Some("0") || !has_confidence_head {
+                if adapt == Some("0") {
                     DsparkVtPolicy::Ladder
+                } else if has_confidence_head {
+                    // The ratified H4 default rides the same tau parse as the explicit arm.
+                    Self::from_env_value_with_default(Some("confidence-slot"), tau, adapt, 0.5)
+                } else if has_dflash2 {
+                    Self::from_env_value_with_default(
+                        Some("confidence"),
+                        tau,
+                        adapt,
+                        Self::DFLASH2_DEFAULT_TAU,
+                    )
                 } else {
-                    // The ratified default rides the SAME tau parse as the explicit
-                    // arm (a bad MEMRA_DSPARK_VT_TAU refuses, never silently ignored).
-                    Self::from_env_value(Some("confidence-slot"), tau, adapt)
+                    DsparkVtPolicy::Ladder
                 }
             }
-            set => Self::from_env_value(set, tau, adapt),
+            set => Self::from_env_value_with_default(set, tau, adapt, default_cum_tau),
         }
     }
 
     /// ENV-ONLY parser (no head census): unset = `Ladder`. Kept for the explicit-value
     /// path of [`Self::resolve_value`] and the policy-gate tests; round arms resolve
-    /// through [`Self::resolve`] so the default stays head-census-keyed.
+    /// through [`Self::resolve_for_draft`] so the default stays checkpoint-census-keyed.
     pub fn from_env_value(vt: Option<&str>, tau: Option<&str>, adapt: Option<&str>) -> Self {
+        Self::from_env_value_with_default(vt, tau, adapt, 0.5)
+    }
+
+    fn from_env_value_with_default(
+        vt: Option<&str>,
+        tau: Option<&str>,
+        adapt: Option<&str>,
+        default_cum_tau: f32,
+    ) -> Self {
         match vt {
             None | Some("") | Some("ladder") => DsparkVtPolicy::Ladder,
             Some(mode @ ("confidence" | "confidence-slot")) => {
@@ -906,12 +948,17 @@ impl DsparkVtPolicy {
                          window); unset one — refuse-on-ambiguity"
                     );
                 }
+                let default_tau = if mode == "confidence" {
+                    default_cum_tau
+                } else {
+                    0.5
+                };
                 let tau = tau
                     .map(|t| {
                         t.parse::<f32>()
                             .unwrap_or_else(|_| panic!("MEMRA_DSPARK_VT_TAU={t}: not a float"))
                     })
-                    .unwrap_or(0.5);
+                    .unwrap_or(default_tau);
                 assert!(
                     tau > 0.0 && tau < 1.0,
                     "MEMRA_DSPARK_VT_TAU={tau}: confidence threshold must be in (0,1)"
@@ -930,8 +977,7 @@ impl DsparkVtPolicy {
         }
     }
 
-    /// True for every head-scheduled arm (the loops gate the head requirement and
-    /// the embedding stash on this).
+    /// True for every confidence-scheduled arm (accept-rate head or DFlash2 selector-q).
     pub fn is_confidence(&self) -> bool {
         !matches!(self, DsparkVtPolicy::Ladder)
     }
@@ -947,6 +993,67 @@ impl DsparkVtPolicy {
             }
         }
     }
+
+    /// Size this round's verify window from per-slot probabilities in `[0, 1]`
+    /// (DFlash2 candidate-selector top-1 softmax mass).
+    /// `None` under the ladder (the caller keeps its carried vt).
+    pub fn size_window_probs(&self, probs: &[f32], vt_cap: usize) -> Option<usize> {
+        match *self {
+            DsparkVtPolicy::Ladder => None,
+            DsparkVtPolicy::Confidence { tau } => Some(dflash2_selector_cum_vt(probs, tau, vt_cap)),
+            DsparkVtPolicy::ConfidenceSlot { tau } => {
+                Some(dflash2_selector_slot_vt(probs, tau, vt_cap))
+            }
+        }
+    }
+}
+
+/// DFlash2 selector-confidence cumulative survival window sizing: `probs[k]` is the
+/// pre-sample top-1 softmax probability of draft slot `k` (identical to `q_chosen[k]`
+/// on greedy rounds; row max of `q_rows[k]` on sampled rounds so truncation stays
+/// independent of the sampled token at slot `k` and Leviathan/Chen rejection sampling
+/// stays distribution-exact). Keeps leading draft slots while `prod_{j<=k} probs[j] >= tau`,
+/// returning `vt = (1 + kept).clamp(2, vt_cap)`.
+pub fn dflash2_selector_cum_vt(probs: &[f32], tau: f32, vt_cap: usize) -> usize {
+    let mut surv = 1.0f32;
+    let mut kept = 0usize;
+    for &p in probs {
+        surv *= p;
+        if surv < tau {
+            break;
+        }
+        kept += 1;
+    }
+    (1 + kept).clamp(2, vt_cap.max(2))
+}
+
+/// DFlash2 selector-confidence per-slot prefix window sizing (`MEMRA_DSPARK_VT=confidence-slot`):
+/// keeps the longest draft prefix whose every slot satisfies `probs[k] >= tau`, returning
+/// `vt = (1 + kept).clamp(2, vt_cap)`.
+pub fn dflash2_selector_slot_vt(probs: &[f32], tau: f32, vt_cap: usize) -> usize {
+    let mut kept = 0usize;
+    for &p in probs {
+        if p < tau {
+            break;
+        }
+        kept += 1;
+    }
+    (1 + kept).clamp(2, vt_cap.max(2))
+}
+
+/// Extract per-slot peak proposal probability (`max_k q_rows[p, k]`) from DFlash2's
+/// sampled selector walk output `[nd, top_k]`. Because row `p` depends only on the
+/// prefix tokens `0..p-1` and not on the token sampled at slot `p`, gating verify
+/// length on this vector preserves exact target sampling distribution at `T > 0`.
+pub fn dflash2_sampled_max_probs(q_rows: &[f32], nd: usize, top_k: usize) -> Vec<f32> {
+    assert_eq!(q_rows.len(), nd * top_k, "dflash2 q_rows shape mismatch");
+    let mut out = Vec::with_capacity(nd);
+    for p in 0..nd {
+        let row = &q_rows[p * top_k..(p + 1) * top_k];
+        let mx = row.iter().copied().fold(0.0f32, f32::max);
+        out.push(mx);
+    }
+    out
 }
 
 /// H4 window sizing (the sglang-planner/vLLM-#47808 mechanism, thresholded): `raws[k]`
@@ -2208,12 +2315,14 @@ impl DflashDraft {
             },
         );
         eprintln!(
-            "[dspark] verify-window={:?} (accept-rate head {}, MEMRA_DSPARK_VT {})",
-            DsparkVtPolicy::resolve(confidence.is_some()),
+            "[dspark] verify-window={:?} (signal {}, MEMRA_DSPARK_VT {})",
+            DsparkVtPolicy::resolve_for_draft(confidence.is_some(), dflash2.is_some()),
             if confidence.is_some() {
-                "present"
+                "accept-rate head"
+            } else if dflash2.is_some() {
+                "dflash2 selector-q"
             } else {
-                "ABSENT -> ladder"
+                "absent -> ladder"
             },
             match std::env::var("MEMRA_DSPARK_VT") {
                 Ok(v) if !v.is_empty() => "set",
@@ -4226,17 +4335,20 @@ impl crate::hybrid::HybridModel {
             .unwrap_or(nd + 1)
             .clamp(2, nd + 1);
         let adapt = std::env::var("MEMRA_DFLASH_ADAPT").as_deref() != Ok("0");
-        // Verify-window policy (H4, DSPARK-POSTMORTEM-20260820.md): default =
-        // confidence-slot tau=.5 when the checkpoint carries an accept-rate head
-        // (owner-ratified flip 2026-08-20; cell-3 tau ladder knee) — each round's
-        // window is sized from the head's own slot scores, post-draft pre-verify.
-        // Head-less checkpoints and MEMRA_DFLASH_ADAPT=0 keep the reactive ladder.
-        let vt_policy = DsparkVtPolicy::resolve(draft.confidence.is_some());
+        // Verify-window policy: confidence-slot tau=.5 on checkpoints carrying an
+        // accept-rate head (H4 default); confidence cumprod tau=.25 using DFlash2's
+        // candidate-selector probabilities on head-less DFlash2 checkpoints; reactive
+        // ladder when neither signal exists or MEMRA_DFLASH_ADAPT=0.
+        let vt_policy =
+            DsparkVtPolicy::resolve_for_draft(draft.confidence.is_some(), draft.dflash2.is_some());
+        let head_confidence = vt_policy.is_confidence() && draft.confidence.is_some();
+        let selector_confidence =
+            vt_policy.is_confidence() && draft.confidence.is_none() && draft.dflash2.is_some();
         if vt_policy.is_confidence() {
             assert!(
-                draft.confidence.is_some(),
+                draft.confidence.is_some() || draft.dflash2.is_some(),
                 "MEMRA_DSPARK_VT={vt_policy:?} needs a checkpoint with an accept-rate \
-                 head (confidence_head.* absent in this export)"
+                 head or a DFlash2 candidate selector"
             );
         }
         let mut vt = vt_cap;
@@ -4247,9 +4359,9 @@ impl crate::hybrid::HybridModel {
         let mut snapb: Option<DsparkSnapBatch> = None;
         let mut snapb_off = false;
         // Engine-bundle slice 2: deferred chain readback needs the resident embed table
-        // (verify then embeds chain_d directly). Ladder/stash arms only — the confidence
-        // policies size vt from a pre-verify head readback and keep the legacy order.
-        let defer_rb = !vt_policy.is_confidence();
+        // (verify then embeds chain_d directly). Only external confidence-head policies
+        // read back hidden rows pre-verify; DFlash2 selector-q already syncs at the walk.
+        let defer_rb = !head_confidence;
         let (embd_qt, embd_rb) = self.embd.qt_and_row_bytes(n_embd);
         let embd_gpu = if !defer_rb || crate::spec::spec_host_embd() {
             None
@@ -4341,8 +4453,8 @@ impl crate::hybrid::HybridModel {
             // Confidence policy: stash each slot's markov prev-token embedding (the
             // exact `w1` row the chain gathers) into a [nd, rank] buffer — d2d async,
             // read back beside `rows` in one host sync after the chain.
-            let want_conf_emb = vt_policy.is_confidence()
-                && draft.confidence.as_ref().is_some_and(|ch| ch.with_markov);
+            let want_conf_emb =
+                head_confidence && draft.confidence.as_ref().is_some_and(|ch| ch.with_markov);
             let mut conf_emb: Option<CudaSlice<f32>> = match (&draft.markov, want_conf_emb) {
                 (Some(mk), true) => Some(e.uninit(nd * mk.rank)?),
                 (None, true) => unreachable!(
@@ -4353,6 +4465,7 @@ impl crate::hybrid::HybridModel {
             let mut cand: Vec<u32> = Vec::with_capacity(nd + 1);
             let mut prop: Option<DsparkDraftSample> = None;
             let mut chain_dev: Option<CudaSlice<u32>> = None;
+            let mut selector_probs: Option<Vec<f32>> = None;
             if let Some(sp) = sp_on {
                 let (tail, ds) = draft.dspark_propose_sampled(
                     e,
@@ -4370,13 +4483,23 @@ impl crate::hybrid::HybridModel {
                 drop(exact_scope);
                 cand.push(last);
                 cand.extend_from_slice(&tail);
+                if selector_confidence
+                    && let DsparkDraftSample::Selector {
+                        ref q_rows, top_k, ..
+                    } = ds
+                {
+                    selector_probs = Some(dflash2_sampled_max_probs(q_rows, nd, top_k));
+                }
                 prop = Some(ds);
             } else if draft.dflash2.is_some() {
-                let path =
-                    draft.dflash2_propose_greedy(e, &dl, &rows, nd, dl_vocab, last, trim_d2t)?;
+                let (path, q_chosen) =
+                    draft.dflash2_propose_greedy_q(e, &dl, &rows, nd, dl_vocab, last, trim_d2t)?;
                 drop(exact_scope);
                 cand.push(last);
                 cand.extend_from_slice(&path);
+                if selector_confidence {
+                    selector_probs = Some(q_chosen);
+                }
             } else {
                 let mut chain_d = e.stream().alloc_zeros::<u32>(nd + 1)?;
                 if let Some(mk) = &draft.markov {
@@ -4436,8 +4559,8 @@ impl crate::hybrid::HybridModel {
                 && embd_gpu.is_some()
                 && (ckpt_on || ckpt_gate)
                 && sp_gp.is_none();
-            // ---- H4 confidence window: size THIS round's verify from the head ----
-            if vt_policy.is_confidence() {
+            // ---- confidence window: size THIS round's verify from head or selector-q ----
+            if head_confidence {
                 let ch = draft.confidence.as_ref().expect("asserted at loop entry");
                 let (rows_h, emb_h) = match conf_emb.as_ref() {
                     Some(ce) => {
@@ -4455,6 +4578,10 @@ impl crate::hybrid::HybridModel {
                 }
                 vt = vt_policy
                     .size_window(&raws, vt_cap)
+                    .expect("confidence policies always size the window");
+            } else if let Some(probs) = selector_probs.as_deref() {
+                vt = vt_policy
+                    .size_window_probs(probs, vt_cap)
                     .expect("confidence policies always size the window");
             }
             // Verify candidates: [anchor, draft 1..nd]. Under Dflash this is the
@@ -6556,16 +6683,17 @@ impl crate::hybrid::HybridModel {
             .unwrap_or(nd + 1)
             .clamp(2, nd + 1);
         let adapt = std::env::var("MEMRA_DFLASH_ADAPT").as_deref() != Ok("0");
-        // Verify-window policy (H4, DSPARK-POSTMORTEM-20260820.md) — identical to the
-        // bin arm: default = confidence-slot tau=.5 on a head-carrying checkpoint
-        // (owner-ratified flip 2026-08-20); head-less (incl. the DFlash2 family) and
-        // ADAPT=0 keep the ladder.
-        let vt_policy = DsparkVtPolicy::resolve(draft.confidence.is_some());
+        // Verify-window policy: identical to the standalone arm (confidence-slot tau=.5
+        // with an accept-rate head, confidence cumprod tau=.25 with DFlash2 selector-q,
+        // else reactive ladder or fixed window under ADAPT=0).
+        let vt_policy =
+            DsparkVtPolicy::resolve_for_draft(draft.confidence.is_some(), draft.dflash2.is_some());
+        let head_confidence = vt_policy.is_confidence() && draft.confidence.is_some();
         if vt_policy.is_confidence() {
             assert!(
-                draft.confidence.is_some(),
+                draft.confidence.is_some() || draft.dflash2.is_some(),
                 "MEMRA_DSPARK_VT={vt_policy:?} needs a checkpoint with an accept-rate \
-                 head (confidence_head.* absent in this export)"
+                 head or a DFlash2 candidate selector"
             );
         }
         // SAMPLED ADMISSION (T>0): session-fixed config; counters live on the session so
@@ -6577,9 +6705,9 @@ impl crate::hybrid::HybridModel {
             sess.sampling.filter(|s| s.greedy_penalized());
         let pen_on = sp_on.as_ref().is_some_and(|s| s.pen_on()) || sp_gp.is_some();
         let out: Vec<u32> = Vec::with_capacity(burst_target + b);
-        // Engine-bundle slice 2 — identical to the bin arm: deferred chain readback under
-        // the stash arm with a resident embed table (ladder policy only).
-        let defer_rb = !vt_policy.is_confidence();
+        // Engine-bundle slice 2: identical to the standalone arm; only external
+        // confidence-head policies read back hidden rows pre-verify.
+        let defer_rb = !head_confidence;
         let (embd_qt, embd_rb) = self.embd.qt_and_row_bytes(n_embd);
         let embd_gpu = if !defer_rb || crate::spec::spec_host_embd() {
             None
@@ -6732,8 +6860,11 @@ impl crate::hybrid::HybridModel {
         // the markov/plain greedy chain keeps the slice-2 deferral). Confidence
         // policy: stash markov prev-token embeddings d2d during the chain, one host
         // readback after — identical to the bin arm.
+        let head_confidence = vt_policy.is_confidence() && draft.confidence.is_some();
+        let selector_confidence =
+            vt_policy.is_confidence() && draft.confidence.is_none() && draft.dflash2.is_some();
         let want_conf_emb =
-            vt_policy.is_confidence() && draft.confidence.as_ref().is_some_and(|ch| ch.with_markov);
+            head_confidence && draft.confidence.as_ref().is_some_and(|ch| ch.with_markov);
         let mut conf_emb: Option<CudaSlice<f32>> = match (&draft.markov, want_conf_emb) {
             (Some(mk), true) => Some(e.uninit(nd * mk.rank)?),
             (None, true) => unreachable!(
@@ -6744,6 +6875,7 @@ impl crate::hybrid::HybridModel {
         let mut cand: Vec<u32> = Vec::with_capacity(nd + 1);
         let mut prop: Option<DsparkDraftSample> = None;
         let mut chain_dev: Option<CudaSlice<u32>> = None;
+        let mut selector_probs: Option<Vec<f32>> = None;
         // Slice 2: arm choice read before the chain readback (see the bin arm; the
         // serve arm has no CKPT_GATE oracle — the bin arm carries it).
         let ckpt_on = std::env::var("MEMRA_DSPARK_CKPT").as_deref() != Ok("0");
@@ -6766,15 +6898,25 @@ impl crate::hybrid::HybridModel {
             drop(exact_scope);
             cand.push(sess.last);
             cand.extend_from_slice(&tail);
+            if selector_confidence
+                && let DsparkDraftSample::Selector {
+                    ref q_rows, top_k, ..
+                } = ds
+            {
+                selector_probs = Some(dflash2_sampled_max_probs(q_rows, nd, top_k));
+            }
             prop = Some(ds);
         } else if draft.dflash2.is_some() {
             // DFlash2: candidate path selector replaces the markov chain
             // (identical to the bin arm).
-            let path =
-                draft.dflash2_propose_greedy(e, &dl, &rows, nd, dl_vocab, sess.last, trim_d2t)?;
+            let (path, q_chosen) =
+                draft.dflash2_propose_greedy_q(e, &dl, &rows, nd, dl_vocab, sess.last, trim_d2t)?;
             drop(exact_scope);
             cand.push(sess.last);
             cand.extend_from_slice(&path);
+            if selector_confidence {
+                selector_probs = Some(q_chosen);
+            }
         } else {
             let mut chain_d = e.stream().alloc_zeros::<u32>(nd + 1)?;
             if let Some(mk) = &draft.markov {
@@ -6810,8 +6952,8 @@ impl crate::hybrid::HybridModel {
             deferred = burst.embd_gpu.is_some() && ckpt_on && burst.sp_gp.is_none();
             chain_dev = Some(chain_d);
         }
-        // ---- H4 confidence window: size THIS round's verify from the head ----
-        if vt_policy.is_confidence() {
+        // ---- confidence window: size THIS round's verify from head or selector-q ----
+        if head_confidence {
             let ch = draft.confidence.as_ref().expect("asserted at burst entry");
             let (rows_h, emb_h) = match conf_emb.as_ref() {
                 Some(ce) => {
@@ -6829,6 +6971,10 @@ impl crate::hybrid::HybridModel {
             }
             vt = vt_policy
                 .size_window(&raws, burst.vt_cap)
+                .expect("confidence policies always size the window");
+        } else if let Some(probs) = selector_probs.as_deref() {
+            vt = vt_policy
+                .size_window_probs(probs, burst.vt_cap)
                 .expect("confidence policies always size the window");
         }
         // Non-deferred greedy chain readback (the sampled and DFlash2 proposals
@@ -8729,6 +8875,98 @@ mod dspark_harvest_tests {
             "dflash_config": {"attention_mode": "gqa"}}"#;
         assert!(!dspark_strategy_census(dflash));
         assert!(!dspark_strategy_census("{}"));
+    }
+
+    #[test]
+    fn dflash2_default_vt_is_selector_cumprod_tau_quarter() {
+        assert_eq!(
+            DsparkVtPolicy::resolve_for_draft_value(None, None, None, false, true),
+            DsparkVtPolicy::Confidence {
+                tau: DsparkVtPolicy::DFLASH2_DEFAULT_TAU
+            },
+            "head-less DFlash2 defaults to cumulative selector-q tau=0.25"
+        );
+        assert_eq!(
+            DsparkVtPolicy::resolve_for_draft_value(None, Some("0.35"), None, false, true),
+            DsparkVtPolicy::Confidence { tau: 0.35 }
+        );
+        assert_eq!(
+            DsparkVtPolicy::resolve_for_draft_value(Some("confidence"), None, None, false, true),
+            DsparkVtPolicy::Confidence {
+                tau: DsparkVtPolicy::DFLASH2_DEFAULT_TAU
+            }
+        );
+        assert_eq!(
+            DsparkVtPolicy::resolve_for_draft_value(
+                Some("confidence-slot"),
+                None,
+                None,
+                false,
+                true
+            ),
+            DsparkVtPolicy::ConfidenceSlot { tau: 0.5 }
+        );
+        assert_eq!(
+            DsparkVtPolicy::resolve_for_draft_value(None, None, Some("0"), false, true),
+            DsparkVtPolicy::Ladder,
+            "ADAPT=0 keeps fixed-window ladder-family arm on DFlash2"
+        );
+        assert_eq!(
+            DsparkVtPolicy::resolve_for_draft_value(Some("ladder"), None, None, false, true),
+            DsparkVtPolicy::Ladder,
+            "explicit ladder rollback seam works on DFlash2"
+        );
+        // External accept-rate head keeps priority over DFlash2 selector-q when both exist.
+        assert_eq!(
+            DsparkVtPolicy::resolve_for_draft_value(None, None, None, true, true),
+            DsparkVtPolicy::ConfidenceSlot { tau: 0.5 }
+        );
+        // Neither head nor DFlash2 still resolves to Ladder.
+        assert_eq!(
+            DsparkVtPolicy::resolve_for_draft_value(None, None, None, false, false),
+            DsparkVtPolicy::Ladder
+        );
+        // Contradictory explicit confidence + ADAPT=0 still refuses on DFlash2.
+        assert!(
+            std::panic::catch_unwind(|| DsparkVtPolicy::resolve_for_draft_value(
+                Some("confidence"),
+                None,
+                Some("0"),
+                false,
+                true
+            ))
+            .is_err()
+        );
+    }
+
+    #[test]
+    fn dflash2_selector_vt_sizing_and_sampled_max_probs() {
+        use super::{dflash2_sampled_max_probs, dflash2_selector_cum_vt, dflash2_selector_slot_vt};
+        // High-confidence streak keeps full block.
+        assert_eq!(dflash2_selector_cum_vt(&[0.98; 7], 0.25, 8), 8);
+        assert_eq!(dflash2_selector_cum_vt(&[0.98; 7], 0.25, 5), 5);
+        // Low-confidence first slot hits floor=2 (anchor + 1 draft).
+        assert_eq!(dflash2_selector_cum_vt(&[0.2, 0.99, 0.99], 0.25, 8), 2);
+        assert_eq!(dflash2_selector_cum_vt(&[], 0.25, 8), 2);
+        // Cumprod survival stops once product falls under tau:
+        // 0.8 (0.80 >= 0.25), 0.7 (0.56 >= 0.25), 0.5 (0.28 >= 0.25), 0.8 (0.224 < 0.25) -> 3 kept -> vt=4.
+        let probs = [0.8f32, 0.7, 0.5, 0.8, 0.99];
+        assert_eq!(dflash2_selector_cum_vt(&probs, 0.25, 8), 4);
+        assert_eq!(
+            DsparkVtPolicy::Confidence { tau: 0.25 }.size_window_probs(&probs, 8),
+            Some(4)
+        );
+        // Per-slot threshold keeps prefix while each p >= tau.
+        assert_eq!(dflash2_selector_slot_vt(&[0.9, 0.6, 0.4, 0.95], 0.5, 8), 3);
+        assert_eq!(
+            DsparkVtPolicy::ConfidenceSlot { tau: 0.5 }
+                .size_window_probs(&[0.9, 0.6, 0.4, 0.95], 8),
+            Some(3)
+        );
+        assert_eq!(DsparkVtPolicy::Ladder.size_window_probs(&probs, 8), None);
+        // Sampled max-prob helper extracts row peak independent of which candidate was sampled.
+        let q_rows = [0.1f32, 0.7, 0.2, 0.05, 0.05, 0.9];
+        assert_eq!(dflash2_sampled_max_probs(&q_rows, 2, 3), vec![0.7, 0.9]);
     }
 
     #[test]

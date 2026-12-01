@@ -1,0 +1,21 @@
+gpulock: 5090 leased as shell-20261201T022645-2804424 for 20m
+== boot 1: dspark route armed ==
+on-r1: spec rounds=23 drafted=103 accepted=75
+on-r2: spec rounds=34 drafted=136 accepted=63
+on-r3: spec rounds=32 drafted=135 accepted=64
+-- sampled rejection-verify engagement --
+sampled: dspark engaged, 439 chars
+-- concurrent pair (LOW=2 wave admission) --
+-- sampled-first blocks later greedy LOW widening --
+sampled-first tooth: later greedy request stacked into the LOW band
+== boot 1b: LOW=1 negative-control tooth ==
+LOW=1 tooth: low1-c1.json decided after both admits (logged wave=2) -> plain
+LOW=1 tooth: low1-c2.json decided after both admits (logged wave=2) -> plain
+== boot 2: spec off (plain oracle) ==
+== byte identity ==
+r1 IDENTICAL (3accd7199d0f58c1)
+r2 IDENTICAL (f5feea34a51a16da)
+r3 IDENTICAL (0308118696d78674)
+dspark-serve-smoke: ALL GREEN
+serve-on.log:[dspark] verify-window=Confidence { tau: 0.25 } (signal dflash2 selector-q, MEMRA_DSPARK_VT unset)
+serve-low1.log:[dspark] verify-window=Confidence { tau: 0.25 } (signal dflash2 selector-q, MEMRA_DSPARK_VT unset)

@@ -1,0 +1,22 @@
+[tensor-contract] bound 866 semantic tensors (pack qwen35, Gguf, output head Separate); every census tensor is claimed and every required tensor is present with its declared shape and storage
+[dspark] precision=q4 (MEMRA_DFLASH_PREC unset)
+[dspark] harvest=dflash (checkpoint census dflash2=true strategy_dspark=false, MEMRA_DSPARK_HARVEST unset)
+[dspark] verify-window=Confidence { tau: 0.25 } (signal dflash2 selector-q, MEMRA_DSPARK_VT unset)
+target loaded (65 layers); draft block 8, dflash2 true, markov false
+[topk-shards] engaged: rows=7 cols=248320 k=16 shards=16 (MEMRA_TOPK_SHARDS=1)
+[fa-pool] grow #0 dev=0 o_len 0 -> 6144 ml_len 0 -> 24 (retired kept, zero=false)
+t0 kill-switch (None == Some(temp=0)): EXACT
+t0+penalties defined behavior (bin refuses: false, session refuses: false): FAIL (temp==0 + penalties must refuse by name)
+tiny-T continuity seed 42: EXACT
+tiny-T continuity seed 7: EXACT
+tiny-T continuity seed 1234: EXACT
+hist: 2000 seeds/arm, 4 positions, temp 0.8, top_k 0, top_p 1, rep 1, freq 0, present 0, last_n 8192, prompt len 24
+  ... 500 / 2000 seeds (282s)
+  ... 1000 / 2000 seeds (565s)
+  ... 1500 / 2000 seeds (848s)
+  ... 2000 / 2000 seeds (1130s)
+pos 0: X2=45.3 df=53 bound(q=.999)=90.6 TV=0.1705 support=432 OK
+pos 1: X2=70.9 df=70 bound(q=.999)=112.4 TV=0.2165 support=569 OK
+pos 2: X2=59.7 df=57 bound(q=.999)=95.8 TV=0.2430 support=677 OK
+pos 3: X2=75.8 df=60 bound(q=.999)=99.7 TV=0.2640 support=719 OK
+== dspark_sample_gate: FAIL ==
