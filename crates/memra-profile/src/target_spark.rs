@@ -32,7 +32,7 @@ pub fn resolve(gpu: &DetectedGpu) -> Result<HardwareProfile, ProfileError> {
         variant: "dgx-spark-gb10",
         engine: EngineProfile {
             dflash2_verify_window: Dflash2VerifyWindowPolicy::Ladder,
-            f8f4_prefill_default: gpu.unified_memory || gpu.name.contains("GB10"),
+            f8f4_prefill_default: gpu.unified_memory,
             fa_deep_policy: if gpu.sm_count == 48 && gpu.unified_memory {
                 FaDeepPolicy::Gb10DeepRung
             } else {
@@ -59,7 +59,7 @@ pub fn resolve(gpu: &DetectedGpu) -> Result<HardwareProfile, ProfileError> {
             batch_oom_recover: false,
             admit_w_release: false,
             serve_devpenalty: DevPenaltyScope::DenseAndMoeQwen35,
-            unified_request_timeouts: true,
+            unified_request_timeouts: gpu.unified_memory,
         },
     })
 }
@@ -226,5 +226,10 @@ mod tests {
         assert!(spark.server.unified_request_timeouts);
         assert!(!spark.server.kv_vmm_planes);
         assert!(!spark.server.spec_k_cold_long_measured);
+
+        let non_unified =
+            resolve(&DetectedGpu::from_name("NVIDIA GB10").with_unified_memory(false)).unwrap();
+        assert!(!non_unified.engine.f8f4_prefill_default);
+        assert!(!non_unified.server.unified_request_timeouts);
     }
 }

@@ -29870,8 +29870,7 @@ fn publish_serving_device(
     routed_ctx: usize,
 ) {
     use cudarc::driver::sys::CUdevice_attribute_enum as A;
-    let unified_memory = engine.hardware_profile().server.unified_request_timeouts
-        || memra_engine::unified_memory::is_unified(engine.ctx());
+    let unified_memory = memra_engine::unified_memory::is_unified(engine.ctx());
     let sm_count = engine
         .ctx()
         .attribute(A::CU_DEVICE_ATTRIBUTE_MULTIPROCESSOR_COUNT)

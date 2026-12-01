@@ -32,6 +32,7 @@ jobs:
       cuda_arch: ${{ steps.meta.outputs.cuda_arch }}
       target_triple: ${{ steps.meta.outputs.target_triple }}
       runner: ${{ steps.meta.outputs.runner }}
+      tested_commit: ${{ steps.meta.outputs.tested_commit }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -60,13 +61,15 @@ jobs:
               ;;
           esac
           ver="${GITHUB_REF_NAME#${pkg}-v}"
-          python3 tools/cell_evidence.py verify-package --package "$pkg" --head "$GITHUB_SHA"
+          python3 tools/cell_evidence.py verify-package --package "$pkg" --head "$GITHUB_SHA" --json > /tmp/pkg-qual.json
+          tested_commit=$(python3 -c 'import json; print(json.load(open("/tmp/pkg-qual.json"))["tested_commit"])')
           {
             echo "package=$pkg"
             echo "version=$ver"
             echo "cuda_arch=$arch"
             echo "target_triple=$triple"
             echo "runner=$runner"
+            echo "tested_commit=$tested_commit"
           } >> "$GITHUB_OUTPUT"
 
   build:
@@ -76,6 +79,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+      - name: Check out the qualified build source
+        run: |
+          tested_source="${{ needs.guard.outputs.tested_commit }}"
+          git fetch --no-tags origin "$tested_source" || true
+          git checkout --detach "$tested_source"
       - name: Install CUDA 13.1 (nvcc + headers)
         run: tools/install-cuda-ci.sh
       - uses: dtolnay/rust-toolchain@4360b52568e2003a75bf9bc1d59f33a8e3fc893c # stable
@@ -92,6 +100,12 @@ jobs:
         env:
           MEMRA_NVCC: /usr/local/cuda-13.1/bin/nvcc
           MEMRA_CUDA_ARCH: ${{ needs.guard.outputs.cuda_arch }}
+      - name: Refuse unqualified rebuilt package binary bytes
+        run: |
+          python3 tools/cell_evidence.py verify-package \
+            --package "${{ needs.guard.outputs.package }}" \
+            --head "$GITHUB_SHA" \
+            --binary "target/release/${{ needs.guard.outputs.package }}"
       - name: Package tarball
         run: |
           pkg="${{ needs.guard.outputs.package }}"
@@ -138,5 +152,6 @@ jobs:
           gh release create "$GITHUB_REF_NAME" \
             --title "$pkg v$ver (sm_$arch)" \
             --notes "Hardware package release for \`$pkg\` v$ver targeting \`sm_$arch\`." \
+            --latest=false \
             --verify-tag \
             "$RUNNER_TEMP/pkg-release/"*.tar.gz "$RUNNER_TEMP/pkg-release/SHA256SUMS" "$RUNNER_TEMP/pkg-release/SHA256SUMS.sigstore.json"

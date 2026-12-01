@@ -454,6 +454,30 @@ pub fn family(target: &str) -> &str { match target { "121a" => "120a", t => t } 
         self.assertEqual(list(reqs.keys()), ["120a"])
         self.assertEqual(reqs["120a"]["devices"], {"rtxpro6000"})
 
+    def test_cargo_lock_single_hw_package_version_bump_is_isolated(self):
+        rules = ci.load_rules(SPLIT_RULES, SPLIT)
+        base_lock = (
+            'version = 4\n\n'
+            '[[package]]\nname = "memra-5090"\nversion = "0.141.1"\ndependencies = ["memra-server"]\n\n'
+            '[[package]]\nname = "memra-server"\nversion = "0.141.1"\n'
+        )
+        hw_only_lock = base_lock.replace('name = "memra-5090"\nversion = "0.141.1"',
+                                         'name = "memra-5090"\nversion = "0.141.2"')
+        shared_lock = base_lock.replace('name = "memra-server"\nversion = "0.141.1"',
+                                        'name = "memra-server"\nversion = "0.141.2"')
+        self.assertEqual(ci.cargo_lock_only_hw_version_bumps(base_lock, hw_only_lock), ("memra-5090",))
+        self.assertEqual(ci.cargo_lock_only_hw_version_bumps(base_lock, shared_lock), ())
+
+        isolated = ci.Change("Cargo.lock", lock_hw_packages=("memra-5090",))
+        reqs = ci.requirements(ci.classify([isolated], rules, SPLIT))
+        self.assertEqual(list(reqs.keys()), ["120a"])
+        self.assertEqual(reqs["120a"]["devices"], {"rtx5090"})
+
+        unrestricted = ci.Change("Cargo.lock", lock_hw_packages=())
+        reqs_all = ci.requirements(ci.classify([unrestricted], rules, SPLIT))
+        self.assertIn("121a", reqs_all)
+        self.assertIn("120a", reqs_all)
+
 
 if __name__ == "__main__":
     unittest.main()

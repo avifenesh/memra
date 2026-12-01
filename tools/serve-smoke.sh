@@ -54,7 +54,12 @@ FAIL() { echo "  FAIL: $1"; FAILS=$((FAILS+1)); }
 # already-fixed gemma4 decode_step_batch panic, reporting a phantom regression against
 # HEAD. A serving gate that can run a stale binary is a rotted gate (H100 lane law 3).
 # It runs what this build wrote: under CARGO_TARGET_DIR, not the tree's own target/.
-cargo build --release -p memra-server || { echo "serve-smoke: build FAILED"; exit 1; }
+SERVER_PKG="${SERVE_SMOKE_PACKAGE:-memra-server}"
+case "$SERVER_PKG" in
+  memra-server|memra-5090|memra-6k|memra-spark) ;;
+  *) echo "serve-smoke: unsupported SERVE_SMOKE_PACKAGE=$SERVER_PKG" >&2; exit 2 ;;
+esac
+cargo build --release -p "$SERVER_PKG" --bin "$SERVER_PKG" || { echo "serve-smoke: build FAILED"; exit 1; }
 
 # Scratch and every boot's server log in one run directory (not a fixed /tmp path): each boot
 # moves the previous boot's log aside, so the [spec-pool] and [spec-cost] lines of every arm
@@ -74,7 +79,7 @@ start_server() {  # extra env via prefix, e.g. start_server "smoke=/path.gguf"
   # sells (the default native /v1/completions shape is a different contract).
   SMOKE_BOOT=$((SMOKE_BOOT+1))
   [ -f "$SMOKE_TMP/serve-smoke.log" ] && mv "$SMOKE_TMP/serve-smoke.log" "$SMOKE_TMP/serve-smoke-boot$((SMOKE_BOOT-1)).log"
-  MEMRA_COMPAT=openai MEMRA_MODELS="$1" MEMRA_ADDR=$ADDR "${CARGO_TARGET_DIR:-target}"/release/memra-server > "$SMOKE_TMP/serve-smoke.log" 2>&1 &
+  MEMRA_COMPAT=openai MEMRA_MODELS="$1" MEMRA_ADDR=$ADDR "${CARGO_TARGET_DIR:-target}"/release/"$SERVER_PKG" > "$SMOKE_TMP/serve-smoke.log" 2>&1 &
   SPID=$!
   # Belt and braces on the pre-flight guard: a process that grabbed the port in the window
   # between the check above and our bind would otherwise be measured as the model under test.
