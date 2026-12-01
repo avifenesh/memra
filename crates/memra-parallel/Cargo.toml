@@ -1,0 +1,14 @@
+[package]
+name = "memra-parallel"
+description = "Pure-CPU multi-GPU parallel topology planning, checkpoint placement contracts, and MoE expert placement maps for memra"
+version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+categories.workspace = true
+keywords.workspace = true
+rust-version.workspace = true
+edition = "2024"
+
+[dependencies]
+memra-gguf = { workspace = true }
