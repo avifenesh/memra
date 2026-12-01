@@ -1245,15 +1245,15 @@ pub(crate) fn skey_probe() -> bool {
     *ON.get_or_init(|| std::env::var("MEMRA_SKEY_PROBE").as_deref() == Ok("1"))
 }
 
-/// GRAMMAR HOOK for constrained spec decode (lane/constrained-full, 2026-08-03). The engine
+/// Grammar hook for constrained spec decode (lane/constrained-full, 2026-08-03). The engine
 /// stays llguidance-agnostic: the server adapts its per-session grammar state behind this
-/// trait. CONTRACT (the verify-side truncation rule — token-identical to constrained plain
-/// greedy decode): the exactness walk runs UNMASKED first; the hook then (a) truncates
-/// acceptance at the first grammar-illegal accepted token, and (b) when the truncation fired
-/// or the bonus is illegal, the engine recomputes that slot as the MASKED argmax of the
-/// target's own verify column (an unmasked argmax that is grammar-legal IS the masked argmax
-/// Hook for request-scoped token constraints (JSON mode, JSON schema, constrained tool calls).
-/// Defined in `memra-vocab` and re-exported here for callers using `memra_engine::spec`.
+/// trait. Contract (verify-side truncation rule, token-identical to constrained plain greedy
+/// decode): the exactness walk runs unmasked first; the hook then (a) truncates acceptance at
+/// the first grammar-illegal accepted token, and (b) when truncation fired or the bonus is
+/// illegal, the engine recomputes that slot as the masked argmax of the target's own verify
+/// column (an unmasked argmax that is grammar-legal is already the masked argmax, since masking
+/// only removes tokens). `consume` advances state with each emitted token in order. Defined in
+/// `memra-vocab` and re-exported here for callers using `memra_engine::spec`.
 pub use memra_vocab::SpecConstraint;
 
 /// DRAFT-MASK UPLOAD (lane/draft-mask): pull the speculative state's allowed set (TARGET-id

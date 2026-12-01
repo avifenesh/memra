@@ -190,7 +190,7 @@ remainder. Two refusals are the guard doing its job:
   `publish-update` scopes, stored as the Actions secret `CARGO_REGISTRY_TOKEN` (Settings, Secrets
   and variables, Actions). The publish job runs in the `crates-io` environment and fails with a
   named error when the secret is missing.
-- Thirteen crates publish. Check the registry for what is live; do not infer it from this page.
+- Fourteen crates publish. Check the registry for what is live; do not infer it from this page.
 - Publishing is irreversible (a yank is not a delete), so a crate version ships only from a
   qualified tag.
 

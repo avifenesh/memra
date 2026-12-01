@@ -3266,9 +3266,10 @@ pub(crate) fn sha256_file_hex(
         .collect())
 }
 
+use memra_vocab::d2t::read_d2t as frspec_read_d2t;
+pub(crate) use memra_vocab::d2t::trim_own_head_name as frspec_trim_own_head_name;
 pub use memra_vocab::d2t::{
     gather_rows as frspec_gather_rows, parse_ranks_txt_strict as frspec_parse_ranks_txt_strict,
-    read_d2t as frspec_read_d2t, trim_own_head_name as frspec_trim_own_head_name,
     validate_ranks as frspec_validate_ranks,
 };
 
