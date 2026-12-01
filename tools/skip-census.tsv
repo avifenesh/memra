@@ -64,7 +64,6 @@ memra-engine	sampled_spec_gather_gives_an_id_past_the_row_probability_zero	crate
 memra-engine	spill_pread::tests::unaligned_direct_read_without_window_is_refused	crates/memra-engine/src/spill_pread.rs	SKIP[O_DIRECT-enforcing filesystem]: unaligned-offset red control not run
 memra-gguf	config::minimax_tests::minimax_name_mapping_against_index	crates/memra-gguf/src/config.rs	SKIP[{MINIMAX_DIR}]: MiniMax name mapping against the index not run
 memra-gguf	config::minimax_tests::parse_minimax_m3_vl	crates/memra-gguf/src/config.rs	SKIP[{MINIMAX_DIR}]: MiniMax-M3-VL config parse not run
-memra-gguf	dequant::tests::iq3s_vs_ggml_oracle	crates/memra-gguf/src/dequant.rs	SKIP[/tmp/iq3s_raw.bin]: iq3s dequant vs the ggml oracle not run
 memra-gguf	model_packs::nemotron_rnnt::tests::the_real_archive_census_matches_the_fixture_when_the_artifact_is_present	crates/memra-gguf/src/model_packs/nemotron_rnnt/tests.rs	SKIP[{HEBREW_ARCHIVE}]: real archive census vs the fixture not run
 memra-gguf	model_packs::qwen4_exp::tests::expected_census_matches_the_banked_artifact_and_the_contract_binds_it	crates/memra-gguf/src/model_packs/qwen4_exp/mod.rs	SKIP[{path}]: qwen4exp census gate not run
 memra-gguf	model_packs::qwen4_exp::tests::nvfp4_census_matches_the_banked_mint_and_the_dialect_contract_binds_it	crates/memra-gguf/src/model_packs/qwen4_exp/mod.rs	SKIP[{path}]: qwen4exp nvfp4 census gate not run
@@ -77,6 +76,7 @@ memra-gguf	source::m3_probe::minimax_m3_lm_head_q8	crates/memra-gguf/src/source.
 memra-gguf	source::nv27b_probe::nvidia_27b_dtype_routing	crates/memra-gguf/src/source.rs	SKIP[{}]: checkpoint assertions not run
 memra-gguf	source::nv27b_probe::nvidia_27b_mtp_mapping	crates/memra-gguf/src/source.rs	SKIP[{}]: checkpoint assertions not run
 memra-gguf	source::nv27b_twin_parity::nvidia_27b_vs_gguf_twin_f32_parity	crates/memra-gguf/src/source.rs	SKIP[{} or its GGUF twin]: safetensors vs GGUF twin parity not run
+memra-quant	dequant::tests::iq3s_vs_ggml_oracle	crates/memra-quant/src/dequant.rs	SKIP[/tmp/iq3s_raw.bin]: iq3s dequant vs the ggml oracle not run
 memra-reference	reference_matches_upstream_tower_on_banked_fixture	crates/memra-reference/tests/glm5_vision_upstream.rs	SKIP[fixture {fixture}]: regenerable fixture not present; run gen_upstream_fixture.py
 memra-reference	speech::text::tests::a_window_of_pinned_oracle_ids_reads_as_hebrew	crates/memra-reference/src/speech/text/tests.rs	SKIP[{CHECKPOINT}]: Whisper transcript assembly on the real vocabulary not run
 memra-reference	speech::text::tests::timestamps_and_the_terminator_never_reach_the_transcript	crates/memra-reference/src/speech/text/tests.rs	SKIP[{CHECKPOINT}]: Whisper transcript assembly on the real vocabulary not run

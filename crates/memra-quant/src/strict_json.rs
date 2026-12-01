@@ -81,7 +81,7 @@ impl<'de> Visitor<'de> for UniqueVisitor {
     }
 }
 
-pub(crate) fn parse_object(text: &str) -> Result<Map<String, Value>, String> {
+pub fn parse_object(text: &str) -> Result<Map<String, Value>, String> {
     let mut decoder = serde_json::Deserializer::from_str(text);
     let value = decoder
         .deserialize_map(UniqueVisitor { depth: 0 })
@@ -93,7 +93,7 @@ pub(crate) fn parse_object(text: &str) -> Result<Map<String, Value>, String> {
     }
 }
 
-pub(crate) fn optional_string<'a>(
+pub fn optional_string<'a>(
     object: &'a Map<String, Value>,
     key: &str,
 ) -> Result<Option<&'a str>, String> {

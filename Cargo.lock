@@ -1094,6 +1094,7 @@ version = "0.141.1"
 dependencies = [
  "libc",
  "memmap2",
+ "memra-quant",
  "serde",
  "serde_json",
  "sha2",
@@ -1124,6 +1125,14 @@ name = "memra-probe"
 version = "0.0.0"
 dependencies = [
  "cudarc",
+]
+
+[[package]]
+name = "memra-quant"
+version = "0.141.1"
+dependencies = [
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

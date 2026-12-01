@@ -167,7 +167,7 @@ cpu_chain() {
         echo "== local-ci: memra-gguf artifact-present skip census =="
         if ! MEMRA_CI_GGUF_SKIP_BUDGET=10 python3 tools/skip-census.py run \
                 --budget-var MEMRA_CI_GGUF_SKIP_BUDGET --min-passed 200 \
-                -- cargo test --release -j8 -p memra-gguf --lib; then
+                -- cargo test --release -j8 -p memra-quant -p memra-gguf --lib; then
             echo "local-ci: gguf artifact-present skip census FAILED"; return 1
         fi
     else

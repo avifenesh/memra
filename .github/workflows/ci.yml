@@ -366,13 +366,13 @@ jobs:
           python3 tools/skip-census.py verify
           MEMRA_GGUF_SKIP_BUDGET=20 python3 tools/skip-census.py run \
             --budget-var MEMRA_GGUF_SKIP_BUDGET --min-passed 400 \
-            -- cargo test -p memra-gguf -p memra-reference -p memra-tokenizer -p memra-validate -p memra-sampling --lib
+            -- cargo test -p memra-quant -p memra-gguf -p memra-reference -p memra-tokenizer -p memra-validate -p memra-sampling --lib
       - name: Canonical config and shared JSON feature-unification contracts
         if: ${{ needs.changes.result != 'success' || needs.changes.outputs.core != 'false' }}
         run: |
           cargo test -p memra-gguf --test canonical_config
           cargo test -p memra-gguf --features serde_json/preserve_order --test canonical_config
-          cargo test -p memra-gguf --features serde_json/preserve_order --lib strict_json::tests
+          cargo test -p memra-quant --features serde_json/preserve_order --lib strict_json::tests
       - name: Network guard address classification contracts (CPU-only, no skips or ignores)
         if: ${{ needs.changes.result != 'success' || needs.changes.outputs.core != 'false' }}
         run: |

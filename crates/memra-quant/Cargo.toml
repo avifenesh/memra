@@ -1,0 +1,15 @@
+[package]
+name = "memra-quant"
+description = "Quantized tensor format definitions, CPU dequantization reference, NVFP4 repacking, and ModelOpt quantization maps for memra"
+version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+categories.workspace = true
+keywords.workspace = true
+rust-version.workspace = true
+edition = "2024"
+
+[dependencies]
+serde = "1"
+serde_json = { version = "1", features = ["raw_value", "arbitrary_precision"] }

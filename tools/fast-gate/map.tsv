@@ -130,6 +130,7 @@
 ^crates/memra-engine/tests/	none	-	-
 # --- other crates ---
 ^crates/memra-kv/	synthetic	q35,g31	-
+^crates/memra-quant/	synthetic	g12,q35,e4b,kat	-
 ^crates/memra-gguf/	synthetic	g12,q35,e4b,kat	-
 ^crates/memra-tokenizer/	none	g12,q35	-
 # memra-sampling: greedy goldens collapse to argmax and never run the sampler transforms —

@@ -31,7 +31,8 @@ pub mod checkpoint_binding;
 pub mod config;
 mod config_json;
 pub mod d2t;
-pub mod dequant;
+pub(crate) use memra_quant::strict_json;
+pub use memra_quant::{GgmlType, dequant, modelopt_quant, nvfp4_repack};
 pub mod dsv4;
 pub mod dsv41_forward;
 pub mod dsv4_decode;
@@ -45,15 +46,12 @@ pub mod hy_v4_flash_engram;
 pub mod micro_gguf;
 pub mod model_packs;
 pub mod model_plan;
-pub mod modelopt_quant;
 pub mod nemo;
-pub mod nvfp4_repack;
 pub mod op_registry;
 pub mod placement;
 pub mod safetensors;
 pub mod source;
 pub mod spec_oracle;
-pub(crate) mod strict_json;
 pub mod tensor_contract;
 
 pub const GGUF_MAGIC: u32 = 0x4655_4747; // "GGUF" little-endian
@@ -66,153 +64,6 @@ const MAX_GGUF_METADATA_DEPTH: usize = 64;
 const MAX_GGUF_KV_ENTRIES: usize = 1_000_000;
 const MAX_GGUF_TENSORS: usize = 1_000_000;
 const MAX_GGUF_TENSOR_RANK: usize = 128;
-
-/// ggml_type ids — values are the on-disk integers (ggml/include/ggml.h).
-/// Variant names mirror ggml's C enum exactly (Q4_0, Q8_K, …) by design.
-#[allow(non_camel_case_types)]
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-#[repr(u32)]
-pub enum GgmlType {
-    F32 = 0,
-    F16 = 1,
-    Q4_0 = 2,
-    Q4_1 = 3,
-    Q5_0 = 6,
-    Q5_1 = 7,
-    Q8_0 = 8,
-    Q8_1 = 9,
-    Q2_K = 10,
-    Q3_K = 11,
-    Q4_K = 12,
-    Q5_K = 13,
-    Q6_K = 14,
-    Q8_K = 15,
-    IQ2_XXS = 16,
-    IQ2_XS = 17,
-    IQ3_XXS = 18,
-    IQ1_S = 19,
-    IQ4_NL = 20,
-    IQ3_S = 21,
-    IQ2_S = 22,
-    IQ4_XS = 23,
-    I8 = 24,
-    I16 = 25,
-    I32 = 26,
-    I64 = 27,
-    F64 = 28,
-    IQ1_M = 29,
-    BF16 = 30,
-    TQ1_0 = 34,
-    TQ2_0 = 35,
-    MXFP4 = 39,
-    NVFP4 = 40,
-    Q1_0 = 41,
-}
-
-impl GgmlType {
-    pub fn from_u32(v: u32) -> Option<Self> {
-        use GgmlType::*;
-        Some(match v {
-            0 => F32,
-            1 => F16,
-            2 => Q4_0,
-            3 => Q4_1,
-            6 => Q5_0,
-            7 => Q5_1,
-            8 => Q8_0,
-            9 => Q8_1,
-            10 => Q2_K,
-            11 => Q3_K,
-            12 => Q4_K,
-            13 => Q5_K,
-            14 => Q6_K,
-            15 => Q8_K,
-            16 => IQ2_XXS,
-            17 => IQ2_XS,
-            18 => IQ3_XXS,
-            19 => IQ1_S,
-            20 => IQ4_NL,
-            21 => IQ3_S,
-            22 => IQ2_S,
-            23 => IQ4_XS,
-            24 => I8,
-            25 => I16,
-            26 => I32,
-            27 => I64,
-            28 => F64,
-            29 => IQ1_M,
-            30 => BF16,
-            34 => TQ1_0,
-            35 => TQ2_0,
-            39 => MXFP4,
-            40 => NVFP4,
-            41 => Q1_0,
-            _ => return None,
-        })
-    }
-
-    /// (block_size in elements, type_size in bytes) — from ggml.c type_traits.
-    /// bytes_for_n_elems = n_elems / block_size * type_size.
-    pub fn block_and_type_size(self) -> (u64, u64) {
-        self.try_block_and_type_size()
-            .unwrap_or_else(|| panic!("block_and_type_size not implemented for {self:?}"))
-    }
-
-    /// Exact encoded byte extent for a tensor geometry, or `None` on overflow, an unsupported
-    /// storage layout, or a quantized element count that is not block-divisible. Manifest-backed
-    /// sources use this same calculation as the GGUF parser so geometry and byte ranges cannot
-    /// drift across formats before reaching native/CUDA consumers.
-    pub fn checked_nbytes(self, ne: &[u64]) -> Option<u64> {
-        let elements = ne
-            .iter()
-            .try_fold(1u64, |total, extent| total.checked_mul(*extent))?;
-        let (block, type_size) = self.try_block_and_type_size()?;
-        if elements % block != 0 {
-            return None;
-        }
-        (elements / block).checked_mul(type_size)
-    }
-
-    fn try_block_and_type_size(self) -> Option<(u64, u64)> {
-        use GgmlType::*;
-        Some(match self {
-            F32 => (1, 4),
-            F16 => (1, 2),
-            BF16 => (1, 2),
-            F64 => (1, 8),
-            I8 => (1, 1),
-            I16 => (1, 2),
-            I32 => (1, 4),
-            I64 => (1, 8),
-            Q4_0 => (32, 18), // 2 (d) + 16 (16 bytes for 32×4bit)
-            Q4_1 => (32, 20), // 2 d + 2 m + 16
-            Q5_0 => (32, 22), // 2 d + 4 qh + 16
-            Q5_1 => (32, 24), // 2 d + 2 m + 4 qh + 16
-            Q8_0 => (32, 34), // 2 d + 32 int8
-            Q8_1 => (32, 36), // 4 (d,s as fp16×2) + 32
-            // k-quants, super-block QK_K=256
-            Q2_K => (256, 84),
-            Q3_K => (256, 110),
-            Q4_K => (256, 144),
-            Q5_K => (256, 176),
-            Q6_K => (256, 210),
-            Q8_K => (256, 292),
-            IQ4_NL => (32, 18),
-            IQ4_XS => (256, 136),
-            // i-quants (all QK_K=256 super-blocks) — sizes from ggml-common.h static_asserts
-            IQ2_XXS => (256, 66),
-            IQ2_XS => (256, 74),
-            IQ2_S => (256, 82),
-            IQ3_XXS => (256, 98),
-            IQ3_S => (256, 110),
-            IQ1_S => (256, 50),
-            IQ1_M => (256, 56),
-            MXFP4 => (32, 17), // 1 (E8M0 scale) + 16 (32×4bit e2m1)
-            NVFP4 => (64, 36), // 4 (UE4M3 sub-scales, 1 per 16 elems) + 32 (64×4bit e2m1)
-            TQ1_0 | TQ2_0 | Q1_0 => return None,
-        })
-    }
-}
 
 /// A metadata value. Arrays keep their element type + raw decoded values.
 #[derive(Debug, Clone)]
