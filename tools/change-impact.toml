@@ -120,6 +120,7 @@ lock = ["flock", "-w", "7200", "/tmp/memra-gpu.lock"]
 memra-engine = "numeric"
 memra-runtime = "numeric"
 memra-kv = "numeric"
+memra-spec = "numeric"
 memra-gguf = "numeric"
 memra-server = "serving"
 memra-lanes = "serving"
