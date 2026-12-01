@@ -47,11 +47,10 @@ core workspace crates:
      existing scripts and diagnostic binaries continue working unchanged.
 
 3. **Target-isolated staging and change-impact gating:**
-   - `crates/memra-engine/src/targets/{rtx5090,rtx6k,spark}.rs` and
-     `crates/memra-engine/cu/targets/{rtx5090,rtx6k,spark}/` give hardware-exclusive engine
-     work a compile-gated staging home.
+   - `crates/memra-engine/src/targets/{rtx5090,rtx6k,spark}.rs` give hardware-exclusive engine
+     hooks a compile-gated staging home (`pkg-5090`, `pkg-6k`, `pkg-spark`).
    - `tools/change-impact.toml` and `tools/change_impact.py` isolate each hardware package,
-     its profile file and its staging directory to its own target and device class:
+     its profile file and its staging module to its own target and device class:
      - `memra-5090` / `target_5090.rs` / `targets/rtx5090` -> `sm_120a` + `rtx5090` only.
      - `memra-6k` / `target_6k.rs` / `targets/rtx6k` -> `sm_120a` + `rtxpro6000` only.
      - `memra-spark` / `target_spark.rs` / `targets/spark` -> `sm_121a` + `gb10` only.

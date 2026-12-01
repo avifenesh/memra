@@ -129,9 +129,6 @@ TABLE = [
      [change("crates/memra-spark/src/lib.rs"), change("crates/memra-profile/src/target_spark.rs"),
       change("crates/memra-engine/src/targets/spark.rs")],
      cells(("serving", ("121a",)), ("defaults", ("121a",)), ("perf", ("121a",))), set(), SPLIT, None),
-    ("target-scoped kernel staging reaches only its own target",
-     [change("crates/memra-engine/cu/targets/spark/gb10_only.cu")],
-     cells(("kernel", ("121a",)), ("defaults", ("121a",)), ("perf", ("121a",))), set(), SPLIT, None),
     ("research symlink is research", [change("research/alias", old="000000", new="120000")],
      set(), set(), MAIN, None),
     ("crate symlink reaches everything", [change("crates/memra-engine/src/alias.rs", old="000000", new="120000")],
@@ -447,6 +444,15 @@ pub fn family(target: &str) -> &str { match target { "121a" => "120a", t => t } 
             reqs = ci.requirements(impact)
             self.assertEqual(list(reqs.keys()), [want_target], path)
             self.assertEqual(reqs[want_target]["devices"], {want_device}, path)
+
+        # Mentioning another card in an adoption reason inside target_6k.rs must NOT leak rtx5090.
+        mention = change(
+            "crates/memra-profile/src/target_6k.rs",
+            added=('        reason: "adopted on RTX 5090 Laptop; pending RTX PRO 6000 measurement",',),
+        )
+        reqs = ci.requirements(ci.classify([mention], rules, SPLIT))
+        self.assertEqual(list(reqs.keys()), ["120a"])
+        self.assertEqual(reqs["120a"]["devices"], {"rtxpro6000"})
 
 
 if __name__ == "__main__":

@@ -290,7 +290,10 @@ release independently of each other ([HARDWARE-PACKAGES.md](decisions/HARDWARE-P
    package's own device class (`rtx5090`, `rtxpro6000` or `gb10`).
 4. Tag `<pkg>-vX.Y.Z` and push. `tools/package-release-guard.sh` checks the version and claim
    branch, `tools/cell_evidence.py verify-package` checks that device's content-bound evidence,
-   and `.github/workflows/release-package.yml` builds and publishes that package's tarball.
+   and `.github/workflows/release-package.yml` runs `ci.yml`, builds and publishes that package's
+   signed prebuilt GitHub release tarball (crates.io publishing of new package versions runs on
+   core `vX.Y.Z` tags through `publish.yml`, where `tools/release-guard.sh` keeps all hardware
+   package versions aligned with the workspace bump).
 
 ## History
 

@@ -167,7 +167,7 @@ impl DetectedGpu {
     }
 
     pub fn is_pro6000_max_q(&self) -> bool {
-        self.is_rtx_pro_6000_blackwell() && self.name.contains("Max-Q")
+        self.name.contains("RTX PRO 6000") && self.name.contains("Max-Q")
     }
 
     pub fn is_gb10(&self) -> bool {
@@ -490,6 +490,7 @@ pub fn resolve_active(gpu: &DetectedGpu) -> Result<HardwareProfile, ProfileError
 
 /// Resolve a profile automatically from the detected GPU across all compiled target modules.
 pub fn resolve_auto(gpu: &DetectedGpu) -> HardwareProfile {
+    let _ = gpu;
     #[cfg(feature = "pkg-6k")]
     if (target_6k::SPEC.admits)(gpu).is_ok()
         && let Ok(profile) = (target_6k::SPEC.resolve)(gpu)

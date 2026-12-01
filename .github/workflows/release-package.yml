@@ -18,7 +18,13 @@ permissions:
   id-token: write
 
 jobs:
+  cpu-suite:
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+
   guard:
+    needs: cpu-suite
     runs-on: ubuntu-24.04
     outputs:
       package: ${{ steps.meta.outputs.package }}
@@ -30,6 +36,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+      - name: Releasability censuses (publish list, stub ABI, arch matrix)
+        run: |
+          tools/workspace-publish-census.sh
+          tools/stub-abi-census.py
+          tools/arch-matrix-census.sh
       - id: meta
         name: Resolve package metadata and guard tag
         run: |

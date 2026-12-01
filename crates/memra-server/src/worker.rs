@@ -1162,13 +1162,28 @@ static DSPARK_RESTORE_DEVICE_DEFAULT: std::sync::OnceLock<bool> = std::sync::Onc
 /// The devices whose restore switch defaults ON: GB10 (unified-memory 120a family) and the RTX
 /// PRO 6000 Blackwell Max-Q.
 fn dspark_restore_default_for_device(device_name: &str, gb10: bool) -> bool {
-    let mut gpu = memra_profile::DetectedGpu::from_name(device_name).with_unified_memory(gb10);
     if gb10 {
-        gpu = gpu.with_compute_cap(12, 1);
+        return memra_profile::resolve_auto(&memra_profile::DetectedGpu::from_name("NVIDIA GB10"))
+            .server
+            .dspark_restore_default;
     }
-    memra_profile::resolve_auto(&gpu)
-        .server
-        .dspark_restore_default
+    if device_name.contains("GB10") {
+        // Explicit `gb10 = false` means the caller already ruled out a 120a-family unified GB10.
+        return false;
+    }
+    let normalized = if device_name.contains("RTX PRO 6000")
+        && device_name.contains("Max-Q")
+        && !device_name.contains("Blackwell")
+    {
+        format!("{device_name} Blackwell")
+    } else {
+        device_name.to_string()
+    };
+    memra_profile::resolve_auto(
+        &memra_profile::DetectedGpu::from_name(normalized).with_unified_memory(false),
+    )
+    .server
+    .dspark_restore_default
 }
 
 /// The switch: an explicit `1` or `0` decides; anything else follows the device default.
@@ -29855,7 +29870,8 @@ fn publish_serving_device(
     routed_ctx: usize,
 ) {
     use cudarc::driver::sys::CUdevice_attribute_enum as A;
-    let unified_memory = memra_engine::unified_memory::is_unified(engine.ctx());
+    let unified_memory = engine.hardware_profile().server.unified_request_timeouts
+        || memra_engine::unified_memory::is_unified(engine.ctx());
     let sm_count = engine
         .ctx()
         .attribute(A::CU_DEVICE_ATTRIBUTE_MULTIPROCESSOR_COUNT)
@@ -36710,6 +36726,21 @@ mod dspark_restore_default_tests {
             "NVIDIA H100 80GB HBM3",
             false
         ));
+        assert!(
+            !dspark_restore_default_for_device("NVIDIA GB10", false),
+            "gb10=false (non-120a build or non-unified) keeps restore off"
+        );
+        assert!(
+            dspark_restore_default_for_device(
+                "NVIDIA RTX PRO 6000 Blackwell Workstation Edition",
+                true
+            ),
+            "explicit gb10=true arms restore regardless of device label"
+        );
+        assert!(
+            dspark_restore_default_for_device("NVIDIA RTX PRO 6000 Max-Q", false),
+            "PRO 6000 Max-Q without the Blackwell token stays armed"
+        );
         assert!(dspark_door(None, true));
         assert!(!dspark_door(None, false));
         assert!(!dspark_door(Some("0"), true), "0 rolls a gated device back");

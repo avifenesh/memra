@@ -332,10 +332,10 @@ class CellGate(unittest.TestCase):
                      'pub fn step(n: &str) { if n.contains("RTX PRO 6000 Blackwell") { vmm(); } }\n')
         code = self.f.commit("PRO 6000 default")
         self.f.record(code, ["battery", "serving", "perf"])
-        with self.assertRaisesRegex(q.GateError, r"defaults keyed on rtxpro6000\] needs battery\+perf evidence from rtxpro6000"):
+        with self.assertRaisesRegex(q.GateError, r"defaults keyed on rtxpro6000\] needs battery\+perf\+serving evidence from rtxpro6000"):
             self.f.push()
         pro = {**DEVICE, "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition"}
-        self.f.record(code, ["battery", "perf"], device_class="rtxpro6000", device=pro)
+        self.f.record(code, ["battery", "serving", "perf"], device_class="rtxpro6000", device=pro)
         self.assertIn("CELL-QUALIFIED", self.f.push())
 
     def test_tags_still_need_the_full_record_and_development_is_unchanged(self):
@@ -868,18 +868,51 @@ class PackageTagGate(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.f = Repo(Path(self.tmp.name))
 
-    def test_package_tag_requires_its_own_device_and_rejects_cross_card_records(self):
-        head = self.f.head()
+    def test_package_tag_requires_its_own_device_and_rejects_cross_card_and_self_compare(self):
+        # Create a real child commit so `self.f.base` is a strict ancestor of `head`.
+        self.f.write("crates/memra-server/src/worker.rs", "pub fn step() { let _ = 1; }\n")
+        head = self.f.commit("feat: change worker")
+
         # No record -> refuses memra-5090 tag
         with self.assertRaisesRegex(q.GateError, "memra-5090.*rtx5090"):
             self.f.push(remote="refs/tags/memra-5090-v0.141.1", oid=head)
 
-        # Bank rtx5090 battery+serving+perf -> admits memra-5090 tag, still refuses memra-6k tag
-        self.f.record(head, ("battery", "serving", "perf"), device_class="rtx5090", device=DEVICE, target="120a")
+        # Self-comparison perf record (`perf_base == head`) MUST be refused
+        self.f.record(head, ("battery", "serving", "perf"), device_class="rtx5090", device=DEVICE,
+                      target="120a", perf_base=head, name="self-compare")
+        with self.assertRaisesRegex(q.GateError, "memra-5090.*perf"):
+            self.f.push(remote="refs/tags/memra-5090-v0.141.1")
+
+        # Valid strict-ancestor perf + battery + serving on rtx5090 -> admits memra-5090 tag,
+        # still refuses memra-6k tag
+        self.f.record(head, ("battery", "serving", "perf"), device_class="rtx5090", device=DEVICE,
+                      target="120a", perf_base=self.f.base, name="valid-5090")
         out = self.f.push(remote="refs/tags/memra-5090-v0.141.1")
         self.assertIn("PACKAGE-QUALIFIED: memra-5090", out)
+        self.assertNotIn("against push base ancestor", out)
         with self.assertRaisesRegex(q.GateError, "memra-6k.*rtxpro6000"):
             self.f.push(remote="refs/tags/memra-6k-v0.141.1")
+
+    def test_device_scoped_serving_change_requires_serving_from_that_device(self):
+        self.f.write("Cargo.toml", '[workspace]\nmembers = ["crates/memra-engine", "crates/memra-server", "crates/memra-5090"]\n')
+        self.f.write("crates/memra-5090/Cargo.toml", '[package]\nname = "memra-5090"\nversion = "0.1.0"\nedition = "2021"\n')
+        self.f.write("crates/memra-5090/src/lib.rs", "pub fn a() {}\n")
+        base = self.f.commit("add memra-5090")
+        self.f.write("crates/memra-5090/src/lib.rs", "pub fn a() { let _ = 1; }\n")
+        head = self.f.commit("edit memra-5090")
+        pro = {"name": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition", "uuid_sha256": "1" * 64,
+               "compute_cap": "12.0", "driver": "CPU fixture"}
+        # PRO 6000 supplies serving, RTX 5090 supplies only battery+perf -> MUST still refuse
+        self.f.record(head, ("serving",), device_class="rtxpro6000", device=pro, target="120a",
+                      perf_base=base, name="pro-serving")
+        self.f.record(head, ("battery", "perf"), device_class="rtx5090", device=DEVICE, target="120a",
+                      perf_base=base, name="rtx5090-bp")
+        with self.assertRaisesRegex(q.GateError, "defaults keyed on rtx5090.*serving"):
+            self.f.push(base=base)
+        # Adding rtx5090 serving passes
+        self.f.record(head, ("serving",), device_class="rtx5090", device=DEVICE, target="120a",
+                      perf_base=base, name="rtx5090-serving")
+        self.f.push(base=base)
 
 
 if __name__ == "__main__":

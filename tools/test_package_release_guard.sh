@@ -24,10 +24,12 @@ git -C "$repo" add .
 git -C "$repo" commit -qm "init"
 git -C "$repo" push -q origin HEAD:refs/heads/main
 
-# 1. Unknown package tag refuses
-if "$guard" "memra-unknown-v0.141.1" "$repo" origin >/dev/null 2>&1; then
-  echo "FAIL: unknown package tag was accepted" >&2; exit 1
-fi
+# 1. Unknown package tag or non-semver suffix refuses
+for bad in "memra-unknown-v0.141.1" "memra-5090-v0.141.1-rc1" "memra-5090-v1a.2.3"; do
+  if "$guard" "$bad" "$repo" origin >/dev/null 2>&1; then
+    echo "FAIL: invalid tag '$bad' was accepted" >&2; exit 1
+  fi
+done
 
 # 2. Version mismatch refuses
 if "$guard" "memra-5090-v0.142.0" "$repo" origin >/dev/null 2>&1; then

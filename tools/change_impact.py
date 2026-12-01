@@ -140,6 +140,13 @@ def load_rules(text, arch=None):
         for dev in rule.get("devices", ()):
             if dev not in rules.get("device", {}):
                 raise ImpactError(f"{RULES_PATH}: rule {rule['pattern']!r} names unknown device {dev!r}")
+            if arch is not None and rule.get("targets") and set(rule["targets"]) <= set(arch.accepted):
+                dev_t = device_target(rules, arch, dev)
+                if dev_t not in rule["targets"]:
+                    raise ImpactError(
+                        f"{RULES_PATH}: rule {rule['pattern']!r} names device {dev!r} "
+                        f"(target {dev_t}) outside rule targets {rule['targets']}"
+                    )
         try:
             rule["_re"] = re.compile(rule["pattern"])
         except re.error as error:
@@ -317,10 +324,13 @@ def classify_file(change, rules, arch, *, owners=None, crate_inputs=None):
         keyed = [l for l in code if rules["_device_key"].search(l)]
         if keyed:
             result.update({"defaults": True, "perf": True})
-            # A line that names a card keys a default on that card's device class.
-            content_devices = {name for name, row in rules.get("device", {}).items()
-                               if any(row["name"].lower() in l.lower() for l in keyed)}
-            result["devices"] = sorted(set(result["devices"]) | content_devices)
+            # A line that names a card keys a default on that card's device class, except inside
+            # target-isolated package/profile files whose rule already pins the exact device class
+            # (mentioning another card in an adoption reason string must not leak cross-card gates).
+            if not (rule is not None and rule.get("devices")):
+                content_devices = {name for name, row in rules.get("device", {}).items()
+                                   if any(row["name"].lower() in l.lower() for l in keyed)}
+                result["devices"] = sorted(set(result["devices"]) | content_devices)
     return result
 
 

@@ -383,17 +383,26 @@ def verify_record(record, evidence, repo, candidate, rules, arch, candidate_inpu
         # The baseline is the push base's program: an older ancestor or a commit inside the
         # pushed range would compare against the wrong program. A base that differs from the
         # push base only in research or docs paths no crate reads is that same program.
-        # For immutable package tags (`push_base == "ancestor"`), any ancestor commit of the
-        # candidate is a valid baseline (raw non-regression verdicts are still re-judged below).
+        # For immutable package tags (`push_base == "ancestor"`), require a strict ancestor commit
+        # with distinct source inputs AND a real interleaved A/B baseline (never self-comparison
+        # against tested_commit, same-inputs drift, or baseline=none).
         if push_base == "ancestor":
+            require(
+                perf.get("baseline") != "none",
+                "hardware package tags require an interleaved A/B perf baseline (baseline=none refused)",
+            )
+            tested_commit = record.get("tested_commit")
             require(
                 isinstance(base, str)
                 and COMMIT.fullmatch(base)
+                and base != candidate
+                and base != tested_commit
                 and subprocess.run(
                     ["git", "-C", str(repo), "merge-base", "--is-ancestor", base, candidate],
                     capture_output=True,
-                ).returncode == 0,
-                f"perf base {str(base)[:12]} is not an ancestor of {candidate[:12]}",
+                ).returncode == 0
+                and inputs_digest(repo, base) != candidate_inputs,
+                f"perf base {str(base)[:12]} is not a distinct-program strict ancestor of {candidate[:12]}",
             )
         else:
             require(isinstance(base, str) and COMMIT.fullmatch(base) and isinstance(push_base, str)
@@ -502,7 +511,7 @@ def proven_cells(repo, candidate, rules, arch, log=print, push_base=None):
         if across:
             notes.append(f"tested {record['tested_commit'][:12]}; since then {drift_note(across)}")
         base = record.get("kinds", {}).get("perf", {}).get("base_commit")
-        if "perf" in kinds and push_base and base and base != push_base:
+        if "perf" in kinds and push_base and push_base != "ancestor" and base and base != push_base:
             notes.append(f"perf base {base[:12]}: against push base {push_base[:12]}, "
                          + drift_note(research_drift(repo, base, push_base) or ()))
         log(f"  record {root}: {ci.target_name(rules, target)} {','.join(sorted(kinds))} "
@@ -572,8 +581,9 @@ def gate(repo, base, oid, log=print):
         if lack:
             missing.append(f"{need['name']} [{cells}] needs {'+'.join(lack)} evidence from one of: "
                            f"{', '.join(devices_for(rules, arch, target)) or 'no registered device'}")
+        device_need = {"battery", "perf"} | ({"serving"} if "serving" in need["kinds"] else set())
         for device in sorted(need["devices"]):
-            lack = sorted({"battery", "perf"} - by_device.get(device, set()))
+            lack = sorted(device_need - by_device.get(device, set()))
             if lack:
                 missing.append(f"{need['name']} [defaults keyed on {device}] needs {'+'.join(lack)} "
                                f"evidence from {device} itself")

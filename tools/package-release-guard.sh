@@ -13,17 +13,12 @@ tag=${1:?usage: package-release-guard.sh <tag> [repo_root] [remote]}
 root=${2:-.}
 remote=${3:-origin}
 
-case "$tag" in
-  memra-5090-v[0-9]*.[0-9]*.[0-9]*) pkg="memra-5090" ;;
-  memra-6k-v[0-9]*.[0-9]*.[0-9]*)   pkg="memra-6k" ;;
-  memra-spark-v[0-9]*.[0-9]*.[0-9]*) pkg="memra-spark" ;;
-  *)
-    echo "::error::package-release-guard: tag '$tag' must be memra-5090-vX.Y.Z, memra-6k-vX.Y.Z or memra-spark-vX.Y.Z"
-    exit 1
-    ;;
-esac
-
-want_ver="${tag#${pkg}-v}"
+if [[ ! "$tag" =~ ^(memra-5090|memra-6k|memra-spark)-v([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
+  echo "::error::package-release-guard: tag '$tag' must match ^(memra-5090|memra-6k|memra-spark)-vX.Y.Z$"
+  exit 1
+fi
+pkg="${BASH_REMATCH[1]}"
+want_ver="${BASH_REMATCH[2]}"
 manifest="$root/crates/$pkg/Cargo.toml"
 if [ ! -f "$manifest" ]; then
   echo "::error::package-release-guard: manifest not found at $manifest"

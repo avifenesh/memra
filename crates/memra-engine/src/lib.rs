@@ -2030,9 +2030,16 @@ pub(crate) enum FaDeepPart {
 /// The part class from the build's policy family, the SM count and unified memory: the deep rung
 /// keys the part it was measured and gated on, a unified-memory 120a part with 48 SMs. Pure.
 pub(crate) fn fa_deep_part(arch_120a: bool, sm_count: i32, unified: bool) -> FaDeepPart {
-    match (arch_120a, unified, sm_count) {
-        (true, true, 48) => FaDeepPart::Gb10,
-        _ => FaDeepPart::Unmeasured,
+    if !arch_120a {
+        return FaDeepPart::Unmeasured;
+    }
+    let gpu = memra_profile::DetectedGpu::from_name("")
+        .with_compute_cap(12, 1)
+        .with_sm_count(sm_count)
+        .with_unified_memory(unified);
+    match memra_profile::resolve_auto(&gpu).engine.fa_deep_policy {
+        memra_profile::FaDeepPolicy::Gb10DeepRung => FaDeepPart::Gb10,
+        memra_profile::FaDeepPolicy::Standard => FaDeepPart::Unmeasured,
     }
 }
 

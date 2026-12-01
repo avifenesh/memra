@@ -402,7 +402,12 @@ jobs:
       # memra-lanes has no skip budget to verify.
       - name: Hardware profile contract suite (memra-profile, CPU-only)
         if: ${{ needs.changes.result != 'success' || needs.changes.outputs.core != 'false' }}
-        run: cargo test -p memra-profile --locked
+        run: |
+          cargo test -p memra-profile --locked
+          cargo test -p memra-profile --no-default-features --locked
+          cargo test -p memra-profile --no-default-features --features pkg-5090 --locked
+          cargo test -p memra-profile --no-default-features --features pkg-6k --locked
+          cargo test -p memra-profile --no-default-features --features pkg-spark --locked
       - name: Unit suite (memra-lanes — lane admission + streaming-audio scheduler)
         if: ${{ needs.changes.result != 'success' || needs.changes.outputs.lanes != 'false' }}
         run: cargo test -p memra-lanes --lib
@@ -489,10 +494,11 @@ jobs:
         if: ${{ needs.changes.result != 'success' || needs.changes.outputs.server != 'false' }}
         run: |
           set -euo pipefail
-          out=$(./target/release/memra-server --version)
-          echo "$out"
-          fp=$(printf '%s\n' "$out" | awk '$1=="system_fingerprint"{print $2}')
-          src=$(printf '%s\n' "$out" | awk '$1=="build_id_src"{print $2}')
+          bins=()
+          for b in memra-server memra-5090 memra-6k memra-spark; do
+            [ -x "./target/release/$b" ] && bins+=("./target/release/$b")
+          done
+          [ "${#bins[@]}" -gt 0 ] || { echo "no server or hardware package release binary built" >&2; exit 1; }
           shape='^memra-[0-9][0-9A-Za-z.+-]*-[0-9a-f]{12}$'
           if printf '%s' 'memra-unknown' | grep -Eq "$shape"; then
             echo "GATE BROKEN: the shape matcher accepts memra-unknown" >&2; exit 1
@@ -500,13 +506,19 @@ jobs:
           if printf '%s' 'memra-0.123.0-4b1f9c02d7a3' | grep -Evq "$shape"; then
             echo "GATE BROKEN: the shape matcher rejects a valid fingerprint" >&2; exit 1
           fi
-          [ -n "$fp" ] || { echo "no system_fingerprint on --version" >&2; exit 1; }
-          case "$fp" in *unknown*) echo "fingerprint is degraded: $fp" >&2; exit 1;; esac
-          printf '%s' "$fp" | grep -Eq "$shape" || {
-            echo "fingerprint $fp is not memra-<version>-<12 hex>" >&2; exit 1; }
-          [ "$src" = "source-tree" ] || {
-            echo "build id came from '$src', not the source tree" >&2; exit 1; }
-          echo "build identity OK: $fp (id: $src)"
+          for bin in "${bins[@]}"; do
+            out=$("$bin" --version)
+            echo "$out"
+            fp=$(printf '%s\n' "$out" | awk '$1=="system_fingerprint"{print $2}')
+            src=$(printf '%s\n' "$out" | awk '$1=="build_id_src"{print $2}')
+            [ -n "$fp" ] || { echo "$bin: no system_fingerprint on --version" >&2; exit 1; }
+            case "$fp" in *unknown*) echo "$bin: fingerprint is degraded: $fp" >&2; exit 1;; esac
+            printf '%s' "$fp" | grep -Eq "$shape" || {
+              echo "$bin: fingerprint $fp is not memra-<version>-<12 hex>" >&2; exit 1; }
+            [ "$src" = "source-tree" ] || {
+              echo "$bin: build id came from '$src', not the source tree" >&2; exit 1; }
+            echo "build identity OK: $bin -> $fp (id: $src)"
+          done
 
       # The parity-geometry rule's own tests live in a module included by the two parity
       # binaries (`#[path = "../parity_geometry.rs"]`), so `-p memra-engine --lib` does NOT
@@ -628,7 +640,11 @@ jobs:
         with:
           key: ci-server-tests-120a
       - name: Unit suite (memra-server and hardware packages - HTTP surface + package guards)
-        run: cargo test --release -p memra-server -p memra-5090 -p memra-6k -p memra-spark
+        run: |
+          cargo test --release -p memra-server
+          cargo test --release -p memra-5090
+          cargo test --release -p memra-6k
+          cargo test --release -p memra-spark
         env:
           MEMRA_NVCC: /usr/local/cuda-13.1/bin/nvcc
           MEMRA_CUDA_ARCH: "120a"

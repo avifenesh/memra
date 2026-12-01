@@ -81,6 +81,31 @@ mod tests {
             parse_package_cli(&SPEC, PACKAGE_VERSION, &args(&["serve"])).unwrap(),
             PackageCliAction::Serve
         );
+        match parse_package_cli(&SPEC, "0.999.0", &args(&["serve", "--version"])).unwrap() {
+            PackageCliAction::PrintAndExit(out) => {
+                assert!(out.starts_with("memra-5090 0.999.0 "), "{out}");
+            }
+            other => panic!("unexpected action: {other:?}"),
+        }
+        assert_eq!(
+            parse_package_cli(&SPEC, PACKAGE_VERSION, &args(&["--gen-key", "acme"])).unwrap(),
+            PackageCliAction::KeyCli(args(&["--gen-key", "acme"]))
+        );
+        assert!(
+            parse_package_cli(&SPEC, PACKAGE_VERSION, &args(&["--help", "--bogus"]))
+                .unwrap_err()
+                .contains("memra-5090 --help")
+        );
+        assert!(
+            parse_package_cli(&SPEC, PACKAGE_VERSION, &args(&["matrix", "--json"]))
+                .unwrap_err()
+                .contains("memra-5090 matrix")
+        );
+        assert!(
+            parse_package_cli(&SPEC, PACKAGE_VERSION, &args(&["--version", "--version"]))
+                .unwrap_err()
+                .contains("memra-5090 --version")
+        );
         assert!(parse_package_cli(&SPEC, PACKAGE_VERSION, &args(&["--unknown"])).is_err());
     }
 }

@@ -251,30 +251,6 @@ why = "memra-probe is a diagnostic binary, not a served path"
 # reaches ONLY that hardware's build target and device class, so one card can introduce or
 # adopt a capability without waiting on or re-gating the other two.
 [[rule]]
-pattern = '^crates/memra-engine/cu/targets/rtx5090/'
-class = "kernel"
-targets = ["120a"]
-devices = ["rtx5090"]
-perf = true
-why = "RTX 5090 target-scoped CUDA kernel staging"
-
-[[rule]]
-pattern = '^crates/memra-engine/cu/targets/rtx6k/'
-class = "kernel"
-targets = ["120a"]
-devices = ["rtxpro6000"]
-perf = true
-why = "RTX PRO 6000 Blackwell target-scoped CUDA kernel staging"
-
-[[rule]]
-pattern = '^crates/memra-engine/cu/targets/spark/'
-class = "kernel"
-targets = ["121a"]
-devices = ["gb10"]
-perf = true
-why = "DGX Spark (GB10) target-scoped CUDA kernel staging"
-
-[[rule]]
 pattern = '^(crates/memra-5090/|crates/memra-profile/src/target_5090\.rs$|crates/memra-engine/src/targets/rtx5090(\.rs$|/))'
 class = "serving"
 targets = ["120a"]
