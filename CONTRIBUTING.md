@@ -67,7 +67,7 @@ python3 tools/validation_plan.py local --base origin/main          # the CPU sui
 |---|---|
 | Docs that no crate reads, tests, research receipts, CPU tooling under `tools/` and `.github/`, `memra-cli`, `memra-net-guard` | The CPU suites above, plus `python3 tools/check-support-states.py` and `python3 tools/check-public-boundary.py` for docs. No GPU cell. Research files a gate reads (its prompts and calibration logs) count as gate inputs. |
 | Kernels (`.cu`, FFI shims), the numeric program (engine, quant, spec, gguf, kv, tokenizer, sampling, reference, runtime), the build | The three gates on a device of each affected push-gated target and the main runners exercised. Before/after prefill and decode numbers when `change_impact.py` reports a `perf` cell. A `.cu` change updates its [KERNELS.md](docs/KERNELS.md) rows. |
-| Serving (`memra-server`, `memra-vocab`, `memra-lanes`, `memra-tier`) | As above, plus `tools/serve-smoke.sh` and one real request through `memra-server`. |
+| Serving (`memra-server`, `memra-admit`, `memra-vocab`, `memra-lanes`, `memra-tier`) | As above, plus `tools/serve-smoke.sh` and one real request through `memra-server`. |
 | A device-keyed default | The gates and an interleaved A/B on that card's device class. |
 | A gate, its tools or its rules (`memra-validate`, the battery scripts and binaries, `tools/change-impact.toml`, the pre-push hook) | All three kinds: battery, serve-smoke and perf. |
 | A model pack the battery does not run (any but `qwen35` and `qwen35_moe`) | That pack's own gates; `change_impact.py` reports it as `UNCOVERED`. |
@@ -174,6 +174,7 @@ helps even if you never touch the code. Correctness output alone is useful.
 |---|---|
 | `memra-engine` | CUDA kernels (`cu/`), forward passes, batched and graph decode, speculative decoding, MoE, PP/TP/EP, and the gate and bench binaries |
 | `memra-server` | `memra-server`: the axum HTTP server, GPU worker thread, scheduler, API dialects and admission |
+| `memra-admit` | Pure-CPU request admission control: memory-shaped, predictive KV/wait, and multi-device DeepSeek-V4 admission |
 | `memra-quant` | Quantized tensor format definitions (`GgmlType`), CPU dequantization reference, NVFP4 repacking, and ModelOpt quantization maps |
 | `memra-spec` | Pure-CPU speculative decoding primitives: oracle loop, DSpark/DFlash2 policies and selector walks, draft-KV ring planning |
 | `memra-gguf` | GGUF and safetensors loading, `ModelPlan`, tensor contracts, model packs, execution manifests, `hf:` specs |

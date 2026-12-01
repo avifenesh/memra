@@ -1,0 +1,13 @@
+[package]
+name = "memra-admit"
+description = "Pure-CPU request admission control for memra (memory-shaped admission, predictive KV/wait admission, and multi-device DeepSeek-V4 admission)"
+version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+categories.workspace = true
+keywords.workspace = true
+rust-version.workspace = true
+edition = "2024"
+
+[dependencies]

@@ -124,6 +124,7 @@ memra-quant = "numeric"
 memra-spec = "numeric"
 memra-gguf = "numeric"
 memra-server = "serving"
+memra-admit = "serving"
 memra-lanes = "serving"
 memra-tier = "serving"
 # Linked into the served binaries: device-independent code, but it changes served tokens
@@ -138,7 +139,7 @@ memra-cli = "cpu"
 memra-probe = "diagnostic"
 
 # Package classes that are performance-relevant by default.
-perf_packages = ["memra-engine", "memra-runtime", "memra-kv", "memra-server", "memra-lanes", "memra-tier"]
+perf_packages = ["memra-engine", "memra-runtime", "memra-kv", "memra-server", "memra-admit", "memra-lanes", "memra-tier"]
 
 # ---- model packs ---------------------------------------------------------------------
 # A pack is COVERED when the device battery runs one of its models (by roster id).
@@ -325,7 +326,7 @@ why = "engine bookkeeping off the per-token path"
 
 # --- serving --------------------------------------------------------------------------
 [[rule]]
-pattern = '^crates/memra-server/src/(dsv4_serve|dsv4_admit)\.rs$'
+pattern = '^crates/(memra-server/src/(dsv4_serve|dsv4_admit)|memra-admit/src/dsv4)\.rs$'
 class = "serving"
 route = "deepseek_v4"
 why = "DeepSeek-V4 serving route"

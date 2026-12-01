@@ -65,12 +65,13 @@ Build notes per target: [docs/INSTALLATION.md](docs/INSTALLATION.md); per-card s
 
 ## 3. Crate map
 
-Seventeen workspace members. Sixteen share one version, the release tag, and publish to
+Eighteen workspace members. Seventeen share one version, the release tag, and publish to
 crates.io; `memra-probe` (version 0.0.0) is unpublished.
 
 | Crate | Role | Workspace deps |
 |---|---|---|
-| `memra-server` | HTTP surfaces, auth, admission, the GPU worker thread and its scheduler, metering seams; bins `memra-server` and `kv-handoff-gate` | engine, gguf, lanes, net-guard, tokenizer, vocab |
+| `memra-server` | HTTP surfaces, auth, admission, the GPU worker thread and its scheduler, metering seams; bins `memra-server` and `kv-handoff-gate` | admit, engine, gguf, lanes, net-guard, tokenizer, vocab |
+| `memra-admit` | Pure-CPU request admission control: memory-shaped admission, predictive KV/wait admission, and multi-device DeepSeek-V4 admission | none |
 | `memra-engine` | CUDA kernels (`cu/`), FFI, forward passes, batched decode, CUDA graphs, speculative decoding, MoE and expert spill, PP/TP/EP runtimes; gate and bench bins (`kernel-check`, `run-gen`, `run-spec`, ...) | gguf, kv, reference, runtime, sampling, spec, tier, tokenizer, validate, vocab |
 | `memra-quant` | Quantized tensor format definitions (`GgmlType`), CPU reference dequantization, NVFP4 repacking, and ModelOpt quantization maps; re-exported through `memra-gguf` | none |
 | `memra-spec` | Pure-CPU speculative decoding primitives: family-agnostic greedy oracle loop, DSpark/DFlash2 harvest/window policies and selector walks, draft-KV ring and tap-carry scheduling | none |
