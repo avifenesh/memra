@@ -529,7 +529,7 @@ gates writing `$MEMRA_SKIP_CENSUS`, and a missing file fails. Budgets in force:
 |---|---|---|
 | `tools/local-ci.sh` | memra-gguf lib, artifacts present | 10 |
 | `tools/local-ci.sh` | kernel-check skipped cells | 11 |
-| `.github/workflows/ci.yml` | memra-quant, -spec, -admit, -toolcall, -gguf, -vocab, -reference, -tokenizer, -validate, -sampling (no artifacts) | 20 |
+| `.github/workflows/ci.yml` | memra-quant, -spec, -admit, -toolcall, -parallel, -gguf, -vocab, -reference, -tokenizer, -validate, -sampling (no artifacts) | 20 |
 | `.github/workflows/ci.yml` | memra-engine lib, memra-net-guard | 0 |
 | `tools/portable-suites.sh` | memra-tier, -kv, -cli | 0 |
 

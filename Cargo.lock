@@ -1082,6 +1082,7 @@ dependencies = [
  "memmap2",
  "memra-gguf",
  "memra-kv",
+ "memra-parallel",
  "memra-reference",
  "memra-runtime",
  "memra-sampling",
@@ -1125,6 +1126,13 @@ dependencies = [
 [[package]]
 name = "memra-net-guard"
 version = "0.141.1"
+
+[[package]]
+name = "memra-parallel"
+version = "0.141.1"
+dependencies = [
+ "memra-gguf",
+]
 
 [[package]]
 name = "memra-probe"

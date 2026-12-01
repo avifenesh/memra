@@ -133,6 +133,7 @@
 ^crates/memra-kv/	synthetic	q35,g31	-
 ^crates/memra-quant/	synthetic	g12,q35,e4b,kat	-
 ^crates/memra-gguf/	synthetic	g12,q35,e4b,kat	-
+^crates/memra-parallel/	synthetic	g12,q35,ppsplit,ppsplitc	-
 ^crates/memra-tokenizer/	none	g12,q35	-
 ^crates/memra-vocab/	none	g12,q35	q35spec
 # memra-sampling: greedy goldens collapse to argmax and never run the sampler transforms —

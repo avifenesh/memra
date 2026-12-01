@@ -153,9 +153,9 @@ sha256sum -c --ignore-missing SHA256SUMS
 
 `publish.yml` runs in the `crates-io` environment: it verifies the record, refuses a non-tag ref
 for a real publish, runs `tools/release-guard.sh` and the publish and stub-ABI censuses, installs
-CUDA 13.1, then publishes 18 crates one at a time through `tools/crates_publish.py`: memra-tier,
--quant, -spec, -admit, -toolcall, -gguf, -tokenizer, -reference, -vocab, -kv, -runtime, -sampling,
--validate, -net-guard, -engine, -lanes, -server, -cli. memra-probe is `publish = false`. Per crate it skips a version that is already
+CUDA 13.1, then publishes 19 crates one at a time through `tools/crates_publish.py`: memra-tier,
+-quant, -spec, -admit, -toolcall, -gguf, -parallel, -tokenizer, -reference, -vocab, -kv, -runtime,
+-sampling, -validate, -net-guard, -engine, -lanes, -server, -cli. memra-probe is `publish = false`. Per crate it skips a version that is already
 live, waits out a 429 from crates.io's new-crate limit (620 s, up to 6 attempts), and polls the
 sparse index until that exact version is listed (up to 1,200 s, then a named failure), because
 cargo itself waits only 60 s and exits 0. A dependent that still misses a listed crate retries
@@ -190,7 +190,7 @@ remainder. Two refusals are the guard doing its job:
   `publish-update` scopes, stored as the Actions secret `CARGO_REGISTRY_TOKEN` (Settings, Secrets
   and variables, Actions). The publish job runs in the `crates-io` environment and fails with a
   named error when the secret is missing.
-- Eighteen crates publish. Check the registry for what is live; do not infer it from this page.
+- Nineteen crates publish. Check the registry for what is live; do not infer it from this page.
 - Publishing is irreversible (a yank is not a delete), so a crate version ships only from a
   qualified tag.
 
@@ -271,11 +271,11 @@ Known gaps:
   `if: env.STABLE_NAME != ''`. If that coordinate changes, the upload is skipped silently and
   `if-no-files-found: error` never fires.
 - `tools/test_cpu_expert_shm.sh` and `tools/check-batch-exact.py` have no automated caller.
-- Unit tests in memra-gguf and memra-engine read files under `research/` through paths relative
-  to the crate (for example `crates/memra-gguf/src/config.rs` and
-  `crates/memra-engine/src/ep_map.rs`). A published crate's tarball does not carry those files, so
-  `cargo test` on a downloaded crate fails. `cargo publish --verify` builds without tests, so the
-  publish is not blocked.
+- Unit tests in memra-gguf and memra-kv read files under `research/` through paths relative to the
+  crate (for example `crates/memra-gguf/src/config.rs` and
+  `crates/memra-kv/src/tiered/day4_tests.rs`). A published crate's tarball does not carry those
+  files, so `cargo test` on a downloaded crate fails. `cargo publish --verify` builds without tests,
+  so the publish is not blocked.
 
 ## History
 
