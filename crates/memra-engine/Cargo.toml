@@ -22,6 +22,7 @@ memra-tier = { workspace = true }
 memra-gguf = { workspace = true }
 memra-runtime = { workspace = true }
 memra-tokenizer = { workspace = true }
+memra-vocab = { workspace = true }
 memra-reference = { workspace = true }
 cudarc = { version = "0.19", default-features = false, features = ["std", "cuda-13010", "dynamic-loading", "driver", "cublas", "cublaslt", "nvrtc"] }
 memmap2 = "0.9"

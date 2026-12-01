@@ -9007,7 +9007,7 @@ fn model_entry_v1(
             "streaming": is_chat,
             "max_choices": if is_chat { caps.map_or(1, |c| c.max_choices.max(1)) } else { 1 },
             "tools": is_chat && caps.is_some_and(|c| c.tools_branch),
-            "forced_tool_calls": is_chat && tool_constraint::ToolDialect::from_caps(caps).is_ok(),
+            "forced_tool_calls": is_chat && tool_constraint::dialect_from_caps(caps).is_ok(),
             "parallel_tool_calls": is_chat && caps.is_some_and(|c| c.tools_branch && !c.gemma_think),
             // A switchless force-open `<think>` tail refuses `response_format` ONLY when
             // its think-close contract is unknown (`think_close` empty — GLM-5.3-Flash);
@@ -9753,7 +9753,7 @@ fn build_chat_request_with_trace(
             "parallel_tool_calls"
         };
         let dialect =
-            tool_constraint::ToolDialect::from_caps(caps).map_err(|e| format!("{param}: {e}"))?;
+            tool_constraint::dialect_from_caps(caps).map_err(|e| format!("{param}: {e}"))?;
         if !req.stop.clone().into_vec().is_empty() || !req.stop_token_ids.is_empty() {
             return Err(format!(
                 "{param}: explicit stop/stop_token_ids can truncate a constrained tool call"

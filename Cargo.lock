@@ -1084,6 +1084,7 @@ dependencies = [
  "memra-tier",
  "memra-tokenizer",
  "memra-validate",
+ "memra-vocab",
  "serde_json",
  "sha2",
 ]
@@ -1171,12 +1172,12 @@ dependencies = [
  "hyper",
  "hyper-util",
  "libc",
- "llguidance",
  "memra-engine",
  "memra-gguf",
  "memra-lanes",
  "memra-net-guard",
  "memra-tokenizer",
+ "memra-vocab",
  "reqwest",
  "serde",
  "serde_json",
@@ -1212,6 +1213,16 @@ dependencies = [
 [[package]]
 name = "memra-validate"
 version = "0.141.1"
+
+[[package]]
+name = "memra-vocab"
+version = "0.141.1"
+dependencies = [
+ "llguidance",
+ "memra-gguf",
+ "memra-tokenizer",
+ "serde_json",
+]
 
 [[package]]
 name = "mime"

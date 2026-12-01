@@ -30,7 +30,6 @@ use std::sync::Arc;
 pub mod checkpoint_binding;
 pub mod config;
 mod config_json;
-pub mod d2t;
 pub(crate) use memra_quant::strict_json;
 pub use memra_quant::{GgmlType, dequant, modelopt_quant, nvfp4_repack};
 pub mod dsv4;
