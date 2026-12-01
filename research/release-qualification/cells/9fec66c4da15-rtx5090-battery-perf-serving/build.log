@@ -1,0 +1,11 @@
+$ flock ~/.cache/memra-rig-build.lock nice -n 15 cargo build --release --locked --quiet -p memra-engine --bin kernel-check --bin run-gen --bin run-spec --bin argmax-margin-probe -p memra-server --bin memra-server -p memra-tokenizer --bin tok-parity  (commit 9fec66c4da155f27910e00d8de45dd03f6f5e605, target 120a, tree tree-120a)
+$ flock ~/.cache/memra-rig-build.lock nice -n 15 cargo build --release --locked -p memra-5090 --bin memra-5090  (commit 9fec66c4da155f27910e00d8de45dd03f6f5e605, target 120a, package memra-5090)
+   Compiling memra-profile v0.141.1 (/home/avifenesh/.cache/memra-cells/rtx5090/tree-120a/crates/memra-profile)
+   Compiling memra-engine v0.141.1 (/home/avifenesh/.cache/memra-cells/rtx5090/tree-120a/crates/memra-engine)
+   Compiling memra-parallel v0.141.1 (/home/avifenesh/.cache/memra-cells/rtx5090/tree-120a/crates/memra-parallel)
+   Compiling memra-server v0.141.1 (/home/avifenesh/.cache/memra-cells/rtx5090/tree-120a/crates/memra-server)
+   Compiling memra-admit v0.141.1 (/home/avifenesh/.cache/memra-cells/rtx5090/tree-120a/crates/memra-admit)
+warning: memra-engine@0.141.1: nvcc auto-detected CUDA 13.5 at /usr/local/cuda-13.5/bin/nvcc (newest of 5; also saw 13.4 @ /usr/local/cuda-13.4/bin/nvcc, 13.1 @ /usr/local/cuda-13.1/bin/nvcc, 12.8 @ /usr/local/cuda-12.8/bin/nvcc, 12.4 @ /usr/bin/nvcc)
+   Compiling memra-5090 v0.141.1 (/home/avifenesh/.cache/memra-cells/rtx5090/tree-120a/crates/memra-5090)
+    Finished `release` profile [optimized] target(s) in 14m 23s
+$ flock ~/.cache/memra-rig-build.lock nice -n 15 cargo build --release --locked --quiet -p memra-engine --bin kernel-check --bin run-gen --bin run-spec --bin argmax-margin-probe -p memra-server --bin memra-server -p memra-tokenizer --bin tok-parity  (commit 15d846d78e44cd61bad28dd995d289ea07399f4c, target 120a, tree base-120a)
