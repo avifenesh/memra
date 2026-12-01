@@ -566,6 +566,18 @@ def check_push(repo, refs, mode):
                 cell_evidence.gate(repo, impact_base(repo, base, oid, remote), oid)
             except cell_evidence.EvidenceError as error:
                 raise GateError(f"{remote} at {oid[:12]}: {error}") from error
+        elif remote.startswith("refs/tags/") and re.fullmatch(
+            r"refs/tags/(memra-5090|memra-6k|memra-spark)-v[0-9]+\.[0-9]+\.[0-9]+", remote
+        ):
+            pkg = remote.removeprefix("refs/tags/").rsplit("-v", 1)[0]
+            try:
+                import cell_evidence
+            except ImportError as error:
+                raise GateError(f"cell gate unavailable ({error}); refusing rather than skipping it") from error
+            try:
+                cell_evidence.gate_package_tag(repo, oid, pkg)
+            except cell_evidence.EvidenceError as error:
+                raise GateError(f"{remote} at {oid[:12]}: {error}") from error
         else:
             result = verify_published(repo, oid)
             print(f"QUALIFIED SOURCE: {remote} at {result['candidate_commit']} tested={result['tested_commit']}")

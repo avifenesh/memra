@@ -66,8 +66,8 @@ python3 tools/validation_plan.py local --base origin/main          # the CPU sui
 | The change touches | Proof in the PR |
 |---|---|
 | Docs that no crate reads, tests, research receipts, CPU tooling under `tools/` and `.github/`, `memra-cli`, `memra-net-guard` | The CPU suites above, plus `python3 tools/check-support-states.py` and `python3 tools/check-public-boundary.py` for docs. No GPU cell. Research files a gate reads (its prompts and calibration logs) count as gate inputs. |
-| Kernels (`.cu`, FFI shims), the numeric program (engine, parallel, quant, spec, gguf, kv, tokenizer, sampling, reference, runtime), the build | The three gates on a device of each affected push-gated target and the main runners exercised. Before/after prefill and decode numbers when `change_impact.py` reports a `perf` cell. A `.cu` change updates its [KERNELS.md](docs/KERNELS.md) rows. |
-| Serving (`memra-server`, `memra-admit`, `memra-toolcall`, `memra-vocab`, `memra-lanes`, `memra-tier`) | As above, plus `tools/serve-smoke.sh` and one real request through `memra-server`. |
+| Kernels (`.cu`, FFI shims), the numeric program (engine, profile, parallel, quant, spec, gguf, kv, tokenizer, sampling, reference, runtime), the build | The three gates on a device of each affected push-gated target and the main runners exercised. Before/after prefill and decode numbers when `change_impact.py` reports a `perf` cell. A `.cu` change updates its [KERNELS.md](docs/KERNELS.md) rows. |
+| Serving (`memra-server`, `memra-5090`, `memra-6k`, `memra-spark`, `memra-admit`, `memra-toolcall`, `memra-vocab`, `memra-lanes`, `memra-tier`) | As above, plus `tools/serve-smoke.sh` and one real request through `memra-server`. |
 | A device-keyed default | The gates and an interleaved A/B on that card's device class. |
 | A gate, its tools or its rules (`memra-validate`, the battery scripts and binaries, `tools/change-impact.toml`, the pre-push hook) | All three kinds: battery, serve-smoke and perf. |
 | A model pack the battery does not run (any but `qwen35` and `qwen35_moe`) | That pack's own gates; `change_impact.py` reports it as `UNCOVERED`. |
@@ -172,6 +172,10 @@ helps even if you never touch the code. Correctness output alone is useful.
 
 | Crate | Role |
 |---|---|
+| `memra-5090` | RTX 5090 (`sm_120a`) hardware package binary built on `memra` core |
+| `memra-6k` | RTX PRO 6000 Blackwell (`sm_120a`) hardware package binary built on `memra` core |
+| `memra-spark` | DGX Spark / GB10 (`sm_121a`) hardware package binary built on `memra` core |
+| `memra-profile` | Pure-CPU hardware profile contract and per-package feature adoption ledger |
 | `memra-engine` | CUDA kernels (`cu/`), forward passes, batched and graph decode, speculative decoding, MoE, PP/TP/EP, and the gate and bench binaries |
 | `memra-parallel` | Pure-CPU multi-GPU topology planning, checkpoint placement contracts, and MoE expert placement maps |
 | `memra-server` | `memra-server`: the axum HTTP server, GPU worker thread, scheduler, API dialects and admission |

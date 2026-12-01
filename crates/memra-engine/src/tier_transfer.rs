@@ -43,10 +43,10 @@ impl PinnedKind {
     /// 5/10 pairs and above in both orders' medians, 7.34 against 7.27 ms), so that class keeps
     /// write-combined until a cell on it meets the rule or the lead rules on the D2H clause.
     pub fn for_device(name: &str) -> PinnedKind {
-        use crate::parallel::HardwareTarget;
-        match HardwareTarget::from_device_name(name) {
-            Ok(HardwareTarget::RtxPro6000Blackwell) => PinnedKind::Cached,
-            Ok(HardwareTarget::Rtx5090) | Err(_) => PinnedKind::WriteCombined,
+        let profile = memra_profile::resolve_auto(&memra_profile::DetectedGpu::from_name(name));
+        match profile.engine.pinned_host_kind {
+            memra_profile::PinnedHostKind::Cached => PinnedKind::Cached,
+            memra_profile::PinnedHostKind::WriteCombined => PinnedKind::WriteCombined,
         }
     }
     /// The flag bits handed to `cuMemHostAlloc`. `WriteCombined` is the constant cudarc passes.
@@ -81,20 +81,12 @@ impl PinnedKind {
 /// Workstation Edition (`docs/decisions/KV-VMM-SERVING-DEFAULT.md`); there the placement is
 /// `inline`, the arm that cell qualified. The 5090's `helper` row is kept for its own cell.
 pub fn kv_vmm_placement_for_device(name: &str) -> (memra_kv::VmmGrowPlacement, &'static str) {
-    use crate::parallel::HardwareTarget;
-    // DAY37 2.5: stage 0 on one RTX PRO 6000 Blackwell Workstation Edition read
-    // `busy_p95_sum_us=55.3 ... -> inline`. The receipt covers the full-power Workstation card
-    // only; the class's other variants (the Max-Q card, the Server Edition) keep the no-receipt
-    // default until their own stage 0.
-    if HardwareTarget::is_pro6000_workstation(name) {
-        return (memra_kv::VmmGrowPlacement::Inline, "pro6000-ws-receipt");
-    }
-    match HardwareTarget::from_device_name(name) {
-        Ok(HardwareTarget::Rtx5090) => (memra_kv::VmmGrowPlacement::Helper, "rtx5090-receipt"),
-        Ok(HardwareTarget::RtxPro6000Blackwell) | Err(_) => {
-            (memra_kv::VmmGrowPlacement::Helper, "no-receipt-default")
-        }
-    }
+    let profile = memra_profile::resolve_auto(&memra_profile::DetectedGpu::from_name(name));
+    let placement = match profile.engine.vmm_grow_policy {
+        memra_profile::VmmGrowPolicy::Inline => memra_kv::VmmGrowPlacement::Inline,
+        memra_profile::VmmGrowPolicy::Helper => memra_kv::VmmGrowPlacement::Helper,
+    };
+    (placement, profile.engine.vmm_grow_source)
 }
 
 #[cfg(test)]

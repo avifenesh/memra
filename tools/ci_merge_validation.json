@@ -174,7 +174,7 @@
     {
       "job": "gates",
       "step": "Release-guard teeth fixture",
-      "sha256": "d114e20c5800f38c2234562f0a7271139b6dfb6d2eb8b63df25c9960ae50d57b"
+      "sha256": "a718b0f5887875d2c2bb1640840c1923f901e5ea3f51c3138a0c5237797736a9"
     },
     {
       "job": "gates",
@@ -253,6 +253,11 @@
     },
     {
       "job": "gates",
+      "step": "Hardware profile contract suite (memra-profile, CPU-only)",
+      "sha256": "432402d13f415a34912e1e59fafdfb60d60bf4f9be105a407c65fafe79c2fd21"
+    },
+    {
+      "job": "gates",
       "step": "Unit suite (memra-lanes \u2014 lane admission + streaming-audio scheduler)",
       "sha256": "280e453a195c5c42791b81846c14432a044fc98e0551313d83d9d05044e259d7"
     },
@@ -289,7 +294,7 @@
     {
       "job": "build",
       "step": "Build identity (the release binary reports a real fingerprint)",
-      "sha256": "a649e13a351d116e2dc0b46ad498cc1d5735439c2b62d6e1a7cdca0b5cbc025c"
+      "sha256": "98cd24eacff424e6b41dbb5fb290bf5c75686a42a626ebdd2fd38ee1fd6ccdc8"
     },
     {
       "job": "build",
@@ -333,8 +338,8 @@
     },
     {
       "job": "server-tests",
-      "step": "Unit suite (memra-server \u2014 HTTP surface + ledger contracts)",
-      "sha256": "8d4bd2fdd51dba88c9b12ab997c7054bbabb23c0c86a7f9015bc7e7cec5c8401"
+      "step": "Unit suite (memra-server and hardware packages - HTTP surface + package guards)",
+      "sha256": "572f25409245ef01b37cd40826b561236d2455e614f6e788879d5cb5e3408e8a"
     },
     {
       "job": "server-tests",
@@ -592,6 +597,6 @@
     "support-records",
     "tool-choice"
   ],
-  "full_workflow_sha256": "65fb52b47c5c119f029cb34f3068d748798daa4e492cad74f63f61869f7ab146",
-  "public_workflow_sha256": "bd06e7cc359e46cfd288462fef881649a5d4e718b6f811a1b4a415095f302ab0"
+  "full_workflow_sha256": "ecba8fc374eed418a0791d12f2497467bad09e0d80506c20b099d8866df323de",
+  "public_workflow_sha256": "ded977ec2f253d3784aba4dc45811b15d81fd4846758c45c3c11d6275bb8b83c"
 }

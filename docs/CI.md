@@ -11,10 +11,11 @@ no GPU: device evidence comes from the batteries in [Testing](TESTING.md); CPU j
 | workflow | trigger | runs |
 |---|---|---|
 | `ci-public.yml` (`public-ci`) | PR to main; push to main | `route`, then the thin jobs or `full`; always `ci/merge-result` |
-| `ci.yml` (`ci`) | `workflow_call` (from `public-ci` full mode, `release.yml`, `publish.yml`); daily at 02:19 UTC; manual | the complete CPU inventory |
+| `ci.yml` (`ci`) | `workflow_call` (from `public-ci` full mode, `release.yml`, `release-package.yml`, `publish.yml`); daily at 02:19 UTC; manual | the complete CPU inventory |
 | `gpu-ci.yml` | manual, with a full 40-character candidate commit | controlled build, a GPU capture on a provisioned worker, the `gpu-qualification/pro-ubuntu24` check |
 | `boundary-refs.yml` | daily at 06:10 UTC; manual | the public-boundary scan over published refs |
 | `release.yml` | tag `v*` | `ci.yml`, the release guard, the build matrix, the GitHub release ([Releasing](RELEASING.md)) |
+| `release-package.yml` | tag `memra-5090-v*`, `memra-6k-v*`, `memra-spark-v*` | `ci.yml`, the package release guard, device-bound evidence verification, single-package tarball and GitHub release ([Releasing](RELEASING.md)) |
 | `publish.yml` | tag `v*` (publishes); manual (a dry run unless the `publish` input is true) | `ci.yml`, then the crates.io publish |
 | `mtp-context-receipts.yml`, `mtp-depth-receipts.yml`, `prompt-depth-router.yml` | PRs that touch their research directories; manual | reproduction of those research receipts |
 | `prompt-prefix-depth.yml` | `workflow_call` from `prompt-depth-router.yml`; manual | the prefix-depth receipt and its native compile check |
@@ -55,11 +56,11 @@ inventory:
 | job | what it runs |
 |---|---|
 | `changes` | records the complete selection as `validation-plan.json` |
-| `gates` | the action-pin, workflow-key, conflict-marker, docs-registry, support-state and flags censuses with their self-tests; the releasability censuses (publish members, stub ABI, arch matrix), their teeth and the crates.io publish-order fixture; the gate-integrity, release-guard, release-battery, argmax-floor, changelog, pre-push, Q35 cold-mixed, canonical-config and MLA/KDA memory fixtures; the fatbin-lookup and skip-census teeth; the `remove_var` door lint and the PDL-chain census; the validation-selection, release-qualification, compiler-input, build-reuse, cache-qualification, per-card runner and physical-GPU-resolution controls; the CPU admission contracts and the coalescer contract; the public CI integration test; the CUDA-free unit suites through the skip census (memra-quant, -spec, -admit, -toolcall, -parallel, -gguf, -vocab, -reference, -tokenizer, -validate and -sampling at budget 20 and at least 400 passed; memra-net-guard at budget 0) and memra-lanes |
+| `gates` | the action-pin, workflow-key, conflict-marker, docs-registry, support-state and flags censuses with their self-tests; the releasability censuses (publish members, stub ABI, arch matrix), their teeth and the crates.io publish-order fixture; the gate-integrity, release-guard, release-battery, argmax-floor, changelog, pre-push, Q35 cold-mixed, canonical-config and MLA/KDA memory fixtures; the fatbin-lookup and skip-census teeth; the `remove_var` door lint and the PDL-chain census; the validation-selection, release-qualification, compiler-input, build-reuse, cache-qualification, per-card runner and physical-GPU-resolution controls; the CPU admission contracts and the coalescer contract; the public CI integration test; the CUDA-free unit suites through the skip census (memra-quant, -spec, -admit, -toolcall, -parallel, -gguf, -vocab, -reference, -tokenizer, -validate and -sampling at budget 20 and at least 400 passed; memra-net-guard at budget 0), the `memra-profile` 5-feature contract matrix plus `--no-default-features` suites (`memra-vocab`, `memra-admit`, `memra-parallel`), and memra-lanes |
 | `boundary` | `tools/test_public_boundary.py`, then `tools/check-public-boundary.py check` over the whole tree and `verify-allowlist` (allowlist drift) |
 | `build` | the release binaries at `sm_120a`, the build-identity check, the parity-geometry and argmax instrument tests, the DSv4 CPU contract tests |
 | `clippy` | `-D warnings` over the workspace |
-| `server-tests` | `cargo test --release -p memra-server` |
+| `server-tests` | `cargo test --release` over `memra-server`, `memra-5090`, `memra-6k`, and `memra-spark` |
 | `portable-suites` | `tools/portable-suites.sh` and its teeth, the tier collector suite with both rig lock paths held, the GPU CI adapter's CPU controls |
 | `engine-tests` | the memra-native CPU expert backend, the DSv4 door-reach gate, `memra-engine --lib` unfiltered through the skip census (budget 0, at least 300 passed) |
 | `arch-coverage` | builds at `sm_100a` and `sm_121a` with the fatbin-vs-lookup census; the `100a` cell also runs the B200 static teeth |

@@ -152,6 +152,7 @@
 # step35 to B=1 (gate goes vacuous) or widen past the arm's tier; the evidence assertion catches
 # both directions.
 ^crates/memra-server/	none	sstress,accept,tickinv35,tickinv35c,b2geo35,b2geo35c	-
+^crates/memra-(5090|6k|spark)/	none	sstress	-
 ^crates/memra-admit/	none	sstress	-
 ^crates/memra-toolcall/	none	sstress	-
 # --- no-gate paths ---

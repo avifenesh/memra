@@ -65,16 +65,20 @@ Build notes per target: [docs/INSTALLATION.md](docs/INSTALLATION.md); per-card s
 
 ## 3. Crate map
 
-Twenty workspace members. Nineteen share one version, the release tag, and publish to
+Twenty-four workspace members. Twenty-three share one version, the release tag, and publish to
 crates.io; `memra-probe` (version 0.0.0) is unpublished.
 
 | Crate | Role | Workspace deps |
 |---|---|---|
-| `memra-server` | HTTP surfaces, auth, admission, the GPU worker thread and its scheduler, metering seams; bins `memra-server` and `kv-handoff-gate` | admit, engine, gguf, lanes, net-guard, tokenizer, toolcall, vocab |
-| `memra-admit` | Pure-CPU request admission control: memory-shaped admission, predictive KV/wait admission, and multi-device DeepSeek-V4 admission | none |
+| `memra-5090` | RTX 5090 (`sm_120a`) hardware package binary built on `memra` core with `pkg-5090` defaults and guard | engine, profile, server |
+| `memra-6k` | RTX PRO 6000 Blackwell (`sm_120a`) hardware package binary built on `memra` core with `pkg-6k` defaults and guard | engine, profile, server |
+| `memra-spark` | DGX Spark / GB10 (`sm_121a`) hardware package binary built on `memra` core with `pkg-spark` defaults and guard | engine, profile, server |
+| `memra-server` | HTTP surfaces, auth, admission, the GPU worker thread and its scheduler, metering seams; bins `memra-server` and `kv-handoff-gate` | admit, engine, gguf, lanes, net-guard, profile, tokenizer, toolcall, vocab |
+| `memra-admit` | Pure-CPU request admission control: memory-shaped admission, predictive KV/wait admission, and multi-device DeepSeek-V4 admission | profile |
 | `memra-toolcall` | Pure-CPU streaming reasoning (`<think>`, Gemma thought channels) and multi-dialect tool-call parser (Qwen XML, Gemma, DeepSeek DSML, GLM-5, Hy3/Hy4) | none |
-| `memra-engine` | CUDA kernels (`cu/`), FFI, forward passes, batched decode, CUDA graphs, speculative decoding, MoE and expert spill, PP/TP/EP runtimes; gate and bench bins (`kernel-check`, `run-gen`, `run-spec`, ...) | gguf, kv, parallel, reference, runtime, sampling, spec, tier, tokenizer, validate, vocab |
-| `memra-parallel` | Pure-CPU multi-GPU topology planner (`HardwareTarget`, TP/PP/EP contracts, residency cost estimator, auto-placement) and measured MoE expert-placement maps (`memra-ep-map-v1`) | gguf |
+| `memra-engine` | CUDA kernels (`cu/`), FFI, forward passes, batched decode, CUDA graphs, speculative decoding, MoE and expert spill, PP/TP/EP runtimes; gate and bench bins (`kernel-check`, `run-gen`, `run-spec`, ...) | gguf, kv, parallel, profile, reference, runtime, sampling, spec, tier, tokenizer, validate, vocab |
+| `memra-profile` | Pure-CPU hardware profile contract and per-package capability adoption ledger (`pkg-5090`, `pkg-6k`, `pkg-spark`) | none |
+| `memra-parallel` | Pure-CPU multi-GPU topology planner (`HardwareTarget`, TP/PP/EP contracts, residency cost estimator, auto-placement) and measured MoE expert-placement maps (`memra-ep-map-v1`) | gguf, profile |
 | `memra-quant` | Quantized tensor format definitions (`GgmlType`), CPU reference dequantization, NVFP4 repacking, and ModelOpt quantization maps; re-exported through `memra-gguf` | none |
 | `memra-spec` | Pure-CPU speculative decoding primitives: family-agnostic greedy oracle loop, DSpark/DFlash2 harvest/window policies and selector walks, draft-KV ring and tap-carry scheduling | none |
 | `memra-gguf` | GGUF and HF safetensors readers, tensor census, `hf:` resolution, and the model compiler: `ModelPlan`, tensor contract, model packs, op registry, execution manifests | quant, spec |

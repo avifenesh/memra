@@ -117,6 +117,18 @@ TABLE = [
      cells(("numeric", ALL)), set(), MAIN, {"research/x/goldens/*.txt": {"memra-tokenizer"}}),
     ("unknown path reaches everything", [change("weird/new-input.bin")],
      cells(*((s, ALL) for s in ci.UNKNOWN_SCOPES)), set(), MAIN, None),
+    ("memra-5090 package and profile reach only sm_120a",
+     [change("crates/memra-5090/src/lib.rs"), change("crates/memra-profile/src/target_5090.rs"),
+      change("crates/memra-engine/src/targets/rtx5090.rs")],
+     cells(("serving", ("120a",)), ("defaults", ("120a",)), ("perf", ("120a",))), set(), SPLIT, None),
+    ("memra-6k package and profile reach only sm_120a",
+     [change("crates/memra-6k/src/lib.rs"), change("crates/memra-profile/src/target_6k.rs"),
+      change("crates/memra-engine/src/targets/rtx6k.rs")],
+     cells(("serving", ("120a",)), ("defaults", ("120a",)), ("perf", ("120a",))), set(), SPLIT, None),
+    ("memra-spark package and profile reach only sm_121a",
+     [change("crates/memra-spark/src/lib.rs"), change("crates/memra-profile/src/target_spark.rs"),
+      change("crates/memra-engine/src/targets/spark.rs")],
+     cells(("serving", ("121a",)), ("defaults", ("121a",)), ("perf", ("121a",))), set(), SPLIT, None),
     ("research symlink is research", [change("research/alias", old="000000", new="120000")],
      set(), set(), MAIN, None),
     ("crate symlink reaches everything", [change("crates/memra-engine/src/alias.rs", old="000000", new="120000")],
@@ -417,6 +429,54 @@ pub fn family(target: &str) -> &str { match target { "121a" => "120a", t => t } 
             ci.parse_arch_table(legacy.replace('=> "100a"', '=> "103a"'))
         with self.assertRaisesRegex(ci.ImpactError, "missing"):
             ci.parse_arch_table(None)
+
+    def test_hardware_packages_isolate_device_requirements(self):
+        rules = ci.load_rules(SPLIT_RULES, SPLIT)
+        for path, want_target, want_device in [
+            ("crates/memra-5090/src/lib.rs", "120a", "rtx5090"),
+            ("crates/memra-profile/src/target_5090.rs", "120a", "rtx5090"),
+            ("crates/memra-6k/src/lib.rs", "120a", "rtxpro6000"),
+            ("crates/memra-profile/src/target_6k.rs", "120a", "rtxpro6000"),
+            ("crates/memra-spark/src/lib.rs", "121a", "gb10"),
+            ("crates/memra-profile/src/target_spark.rs", "121a", "gb10"),
+        ]:
+            impact = ci.classify([change(path)], rules, SPLIT)
+            reqs = ci.requirements(impact)
+            self.assertEqual(list(reqs.keys()), [want_target], path)
+            self.assertEqual(reqs[want_target]["devices"], {want_device}, path)
+
+        # Mentioning another card in an adoption reason inside target_6k.rs must NOT leak rtx5090.
+        mention = change(
+            "crates/memra-profile/src/target_6k.rs",
+            added=('        reason: "adopted on RTX 5090 Laptop; pending RTX PRO 6000 measurement",',),
+        )
+        reqs = ci.requirements(ci.classify([mention], rules, SPLIT))
+        self.assertEqual(list(reqs.keys()), ["120a"])
+        self.assertEqual(reqs["120a"]["devices"], {"rtxpro6000"})
+
+    def test_cargo_lock_single_hw_package_version_bump_is_isolated(self):
+        rules = ci.load_rules(SPLIT_RULES, SPLIT)
+        base_lock = (
+            'version = 4\n\n'
+            '[[package]]\nname = "memra-5090"\nversion = "0.141.1"\ndependencies = ["memra-server"]\n\n'
+            '[[package]]\nname = "memra-server"\nversion = "0.141.1"\n'
+        )
+        hw_only_lock = base_lock.replace('name = "memra-5090"\nversion = "0.141.1"',
+                                         'name = "memra-5090"\nversion = "0.141.2"')
+        shared_lock = base_lock.replace('name = "memra-server"\nversion = "0.141.1"',
+                                        'name = "memra-server"\nversion = "0.141.2"')
+        self.assertEqual(ci.cargo_lock_only_hw_version_bumps(base_lock, hw_only_lock), ("memra-5090",))
+        self.assertEqual(ci.cargo_lock_only_hw_version_bumps(base_lock, shared_lock), ())
+
+        isolated = ci.Change("Cargo.lock", lock_hw_packages=("memra-5090",))
+        reqs = ci.requirements(ci.classify([isolated], rules, SPLIT))
+        self.assertEqual(list(reqs.keys()), ["120a"])
+        self.assertEqual(reqs["120a"]["devices"], {"rtx5090"})
+
+        unrestricted = ci.Change("Cargo.lock", lock_hw_packages=())
+        reqs_all = ci.requirements(ci.classify([unrestricted], rules, SPLIT))
+        self.assertIn("121a", reqs_all)
+        self.assertIn("120a", reqs_all)
 
 
 if __name__ == "__main__":

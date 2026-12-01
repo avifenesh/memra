@@ -339,19 +339,41 @@ impl DsparkVtPolicy {
         Self::resolve_for_draft(has_confidence_head, false)
     }
 
-    /// Served resolution for any DSpark/DFlash checkpoint:
+    /// Served resolution for any DSpark/DFlash checkpoint under a caller-supplied
+    /// DFlash2 verify-window default:
+    /// - Explicit `MEMRA_DSPARK_VT={ladder|confidence|confidence-slot}` always wins
+    ///   (unknown values refuse loudly).
+    /// - Unset with an external accept-rate head resolves to `ConfidenceSlot { tau: 0.5 }`.
+    /// - Unset on a head-less DFlash2 checkpoint resolves to `Confidence { tau }` when
+    ///   `dflash2_default_tau` is `Some(tau)`, or `Ladder` when `None`.
+    /// - Unset on a checkpoint with neither signal resolves to `Ladder`.
+    pub fn resolve_for_dflash2_default(
+        has_confidence_head: bool,
+        has_dflash2: bool,
+        dflash2_default_tau: Option<f32>,
+    ) -> Self {
+        Self::resolve_for_dflash2_default_value(
+            std::env::var("MEMRA_DSPARK_VT").ok().as_deref(),
+            std::env::var("MEMRA_DSPARK_VT_TAU").ok().as_deref(),
+            std::env::var("MEMRA_DFLASH_ADAPT").ok().as_deref(),
+            has_confidence_head,
+            has_dflash2,
+            dflash2_default_tau,
+        )
+    }
+
+    /// Served resolution for any DSpark/DFlash checkpoint (using the default
+    /// `DFLASH2_DEFAULT_TAU = 0.25` selector-confidence threshold for head-less DFlash2):
     /// - Explicit `MEMRA_DSPARK_VT={ladder|confidence|confidence-slot}` always wins
     ///   (unknown values refuse loudly).
     /// - Unset with an external accept-rate head resolves to `ConfidenceSlot { tau: 0.5 }`.
     /// - Unset on a head-less DFlash2 checkpoint resolves to `Confidence { tau: 0.25 }`.
     /// - Unset on a checkpoint with neither signal resolves to `Ladder`.
     pub fn resolve_for_draft(has_confidence_head: bool, has_dflash2: bool) -> Self {
-        Self::resolve_for_draft_value(
-            std::env::var("MEMRA_DSPARK_VT").ok().as_deref(),
-            std::env::var("MEMRA_DSPARK_VT_TAU").ok().as_deref(),
-            std::env::var("MEMRA_DFLASH_ADAPT").ok().as_deref(),
+        Self::resolve_for_dflash2_default(
             has_confidence_head,
             has_dflash2,
+            Some(Self::DFLASH2_DEFAULT_TAU),
         )
     }
 
@@ -371,8 +393,26 @@ impl DsparkVtPolicy {
         has_confidence_head: bool,
         has_dflash2: bool,
     ) -> Self {
+        Self::resolve_for_dflash2_default_value(
+            vt,
+            tau,
+            adapt,
+            has_confidence_head,
+            has_dflash2,
+            Some(Self::DFLASH2_DEFAULT_TAU),
+        )
+    }
+
+    pub fn resolve_for_dflash2_default_value(
+        vt: Option<&str>,
+        tau: Option<&str>,
+        adapt: Option<&str>,
+        has_confidence_head: bool,
+        has_dflash2: bool,
+        dflash2_default_tau: Option<f32>,
+    ) -> Self {
         let default_cum_tau = if !has_confidence_head && has_dflash2 {
-            Self::DFLASH2_DEFAULT_TAU
+            dflash2_default_tau.unwrap_or(Self::DFLASH2_DEFAULT_TAU)
         } else {
             0.5
         };
@@ -383,12 +423,15 @@ impl DsparkVtPolicy {
                 } else if has_confidence_head {
                     Self::from_env_value_with_default(Some("confidence-slot"), tau, adapt, 0.5)
                 } else if has_dflash2 {
-                    Self::from_env_value_with_default(
-                        Some("confidence"),
-                        tau,
-                        adapt,
-                        Self::DFLASH2_DEFAULT_TAU,
-                    )
+                    match dflash2_default_tau {
+                        None => DsparkVtPolicy::Ladder,
+                        Some(default_tau) => Self::from_env_value_with_default(
+                            Some("confidence"),
+                            tau,
+                            adapt,
+                            default_tau,
+                        ),
+                    }
                 } else {
                     DsparkVtPolicy::Ladder
                 }

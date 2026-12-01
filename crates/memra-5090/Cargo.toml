@@ -1,0 +1,30 @@
+[package]
+name = "memra-5090"
+description = "RTX 5090 (sm_120a) hardware package built on top of memra core - tuned defaults, hardware guard and independent feature adoption"
+version = "0.141.1"
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+categories.workspace = true
+keywords.workspace = true
+rust-version.workspace = true
+edition = "2024"
+
+[dependencies]
+memra-profile = { workspace = true, features = ["pkg-5090"] }
+memra-engine = { workspace = true, features = ["pkg-5090"] }
+memra-server = { workspace = true, features = ["pkg-5090"] }
+
+[dev-dependencies]
+serde_json = "1"
+
+[[bin]]
+name = "memra-5090"
+path = "src/main.rs"
+
+# cargo-binstall: point at the hardware package release artifact built by
+# .github/workflows/release-package.yml under tag `memra-5090-v<version>`.
+[package.metadata.binstall]
+pkg-url = "{ repo }/releases/download/memra-5090-v{ version }/memra-5090-v{ version }-{ target }.tar.gz"
+bin-dir = "memra-5090-v{ version }-{ target }/{ bin }"
+pkg-fmt = "tgz"

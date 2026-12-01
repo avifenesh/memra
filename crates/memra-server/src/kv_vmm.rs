@@ -74,7 +74,9 @@ impl KvVmmConfig {
     }
 
     pub(crate) fn from_values(fault: Option<&str>, device_name: &str) -> Result<Self, String> {
-        let armed = memra_engine::parallel::HardwareTarget::is_pro6000_workstation(device_name);
+        let profile =
+            memra_profile::resolve_auto(&memra_profile::DetectedGpu::from_name(device_name));
+        let armed = profile.server.kv_vmm_planes;
         let (placement, placement_source) = placement_for_device(device_name);
         let mut faults = None;
         if let Some(f) = fault.map(str::trim).filter(|f| !f.is_empty()) {

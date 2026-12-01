@@ -32,9 +32,9 @@ plan.
 
 - Cargo normal, development, build and target-specific dependencies all count. An edit to
   `memra-server` selects its checks without rerunning its unchanged dependencies' suites; an edit to
-  `memra-gguf` reaches its consumers. Package groups: core (`memra-quant`, `-spec`, `-admit`, `-toolcall`, `-parallel`, `-gguf`, `-vocab`, `-reference`, `-tokenizer`,
+  `memra-gguf` reaches its consumers. Package groups: core (`memra-profile`, `-quant`, `-spec`, `-admit`, `-toolcall`, `-parallel`, `-gguf`, `-vocab`, `-reference`, `-tokenizer`,
   `-validate`, `-sampling`, `-net-guard`), portable (`memra-tier`, `-kv`, `-cli`), native
-  (`memra-engine`, `-server`, `-probe`).
+  (`memra-engine`, `-server`, `-5090`, `-6k`, `-spark`, `-probe`).
 - Cargo manifests, toolchains, workflow changes, unresolved input expressions and unregistered
   inputs select the complete plan.
 - Inputs outside a crate are dependencies. The census reads both sides of the change, including

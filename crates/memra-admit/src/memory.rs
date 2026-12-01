@@ -77,10 +77,10 @@ pub const RETRY_AFTER_MAX_S: u64 = 60;
 /// cannot arm mid-process.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct MemoryAdmitConfig {
-    /// The worker serves one device and that device is the full-power RTX PRO 6000 Blackwell
-    /// Workstation Edition (`memra_engine::parallel::HardwareTarget::is_pro6000_workstation`),
-    /// the card whose deciding cell read V-DOOR PASS on the booking that ships. The cell ran one
-    /// card, so a PP, TP or EP deployment on that card keeps the unarmed program.
+    /// The worker serves one device and that device resolves to an armed `admit_vmm_memory`
+    /// profile in `memra-profile` (the full-power RTX PRO 6000 Blackwell Workstation Edition,
+    /// whose deciding cell read V-DOOR PASS on the booking that ships). The cell ran one card,
+    /// so a PP, TP or EP deployment on that card keeps the unarmed program.
     pub armed: bool,
     /// Why the arm is what it is (the boot line states it).
     pub source: &'static str,
@@ -133,25 +133,14 @@ impl MemoryAdmitConfig {
     }
 }
 
-/// Matches the full-power RTX PRO 6000 Blackwell Workstation Edition (600 W) by
-/// CUDA device name, excluding Max-Q Workstation and Server editions. Mirrors
-/// `memra_engine::parallel::HardwareTarget::is_pro6000_workstation`.
-pub fn is_pro6000_workstation(device_name: &str) -> bool {
-    device_name.contains("RTX PRO 6000")
-        && device_name.contains("Blackwell")
-        && device_name.contains("Workstation")
-        && !device_name.contains("Max-Q")
-}
-
-/// The arm and its source: the receipted card serving alone, or why not.
+/// The arm and its source: resolved through `memra-profile` for the detected card and deployment.
 fn arm_for(device_name: &str, multi_device: bool) -> (bool, &'static str) {
-    if !is_pro6000_workstation(device_name) {
-        (false, "not the receipted card")
-    } else if multi_device {
-        (false, "multi-device deployment: the receipt is one card")
-    } else {
-        (true, "pro6000-ws-receipt")
-    }
+    let gpu = memra_profile::DetectedGpu::from_name(device_name).with_multi_device(multi_device);
+    let profile = memra_profile::resolve_auto(&gpu);
+    (
+        profile.server.admit_vmm_memory,
+        profile.server.admit_vmm_source,
+    )
 }
 
 /// `MEMRA_ADMIT_DEFER_BUDGET_MS` (default [`DEFAULT_DEFER_BUDGET_MS`]): the batched worker reads
@@ -765,18 +754,30 @@ mod tests {
     fn memory_admission_is_the_single_card_pro6000_workstation_default_only() {
         const PRO_WS: &str = "NVIDIA RTX PRO 6000 Blackwell Workstation Edition";
         let on = MemoryAdmitConfig::for_deployment(PRO_WS, false);
-        assert!(on.armed);
-        assert_eq!(on.source, "pro6000-ws-receipt");
         let multi = MemoryAdmitConfig::for_deployment(PRO_WS, true);
-        assert!(!multi.armed);
-        assert_eq!(multi.open_output_charge(), None);
-        assert!(
-            multi
-                .boot_line()
-                .contains("multi-device deployment: the receipt is one card"),
-            "{}",
-            multi.boot_line()
-        );
+        #[cfg(feature = "pkg-6k")]
+        {
+            assert!(on.armed);
+            assert_eq!(on.source, "pro6000-ws-receipt");
+            assert!(!multi.armed);
+            assert_eq!(multi.open_output_charge(), None);
+            assert!(
+                multi
+                    .boot_line()
+                    .contains("multi-device deployment: the receipt is one card"),
+                "{}",
+                multi.boot_line()
+            );
+        }
+        #[cfg(not(feature = "pkg-6k"))]
+        {
+            assert!(!on.armed);
+            assert_eq!(on.open_output_charge(), None);
+            assert_eq!(on.source, "not the receipted card");
+            assert!(!multi.armed);
+            assert_eq!(multi.open_output_charge(), None);
+            assert_eq!(multi.source, "not the receipted card");
+        }
         for name in [
             "NVIDIA GeForce RTX 5090",
             "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition",

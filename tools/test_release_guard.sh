@@ -128,4 +128,27 @@ assert "inputs.publish == true" in condition
 assert guard < tag < call < publish
 PY
 
-echo "release-guard fixture: 9 arms PASS"
+# 10. Hardware package version drift: core tag v0.104.0 must refuse a stale crates/memra-5090/Cargo.toml.
+mkdir -p crates/memra-5090
+cat > crates/memra-5090/Cargo.toml <<'EOF'
+[package]
+name = "memra-5090"
+version = "0.103.0"
+edition = "2024"
+EOF
+if out=$("$guard" v0.104.0 Cargo.toml origin 2>&1); then
+  fail "arm 10: guard accepted drifted memra-5090 version 0.103.0 on core v0.104.0: $out"
+fi
+echo "$out" | grep -q "version 0.103.0 != workspace version 0.104.0" \
+  || fail "arm 10: refusal did not name drifted hardware package version: $out"
+cat > crates/memra-5090/Cargo.toml <<'EOF'
+[package]
+name = "memra-5090"
+version = "0.104.0"
+edition = "2024"
+EOF
+"$guard" v0.104.0 Cargo.toml origin >/dev/null \
+  || fail "arm 10: guard refused aligned memra-5090 version 0.104.0"
+rm -rf crates
+
+echo "release-guard fixture: 10 arms PASS"

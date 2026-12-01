@@ -32,8 +32,22 @@ pub enum HardwareTarget {
 impl HardwareTarget {
     fn max_cards(self) -> usize {
         match self {
-            Self::Rtx5090 => 1,
-            Self::RtxPro6000Blackwell => PRODUCT_MAX_CARDS,
+            Self::Rtx5090 => {
+                let p = memra_profile::resolve_auto(&memra_profile::DetectedGpu::from_name(
+                    "NVIDIA GeForce RTX 5090",
+                ));
+                p.engine.max_cards
+            }
+            Self::RtxPro6000Blackwell => {
+                let p = memra_profile::resolve_auto(&memra_profile::DetectedGpu::from_name(
+                    "NVIDIA RTX PRO 6000 Blackwell Workstation Edition",
+                ));
+                if p.package == memra_profile::HardwarePackageId::Rtx6k {
+                    p.engine.max_cards
+                } else {
+                    PRODUCT_MAX_CARDS
+                }
+            }
         }
     }
 
@@ -44,9 +58,8 @@ impl HardwareTarget {
         }
     }
 
-    /// The card class by device name; `tier_transfer::PinnedKind::for_device` keys the pinned
-    /// destination default on the same names (WP-A day 14), and the server's device-penalty
-    /// default (`serve_devpenalty_from`) keys its card on it.
+    /// The card class by device name for parallel topology planning; per-package defaults in
+    /// `memra-profile` match the same RTX 5090 and RTX PRO 6000 Blackwell device names.
     pub fn from_device_name(name: &str) -> Result<Self, TopologyError> {
         if name.contains("RTX PRO 6000") && name.contains("Blackwell") {
             return Ok(Self::RtxPro6000Blackwell);

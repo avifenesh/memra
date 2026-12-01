@@ -25,9 +25,9 @@ import tempfile
 import tomllib
 
 ROOT = Path(__file__).resolve().parents[1]
-CORE = {'memra-quant', 'memra-spec', 'memra-admit', 'memra-toolcall', 'memra-parallel', 'memra-gguf', 'memra-vocab', 'memra-reference', 'memra-tokenizer', 'memra-validate', 'memra-sampling', 'memra-net-guard'}
+CORE = {'memra-profile', 'memra-quant', 'memra-spec', 'memra-admit', 'memra-toolcall', 'memra-parallel', 'memra-gguf', 'memra-vocab', 'memra-reference', 'memra-tokenizer', 'memra-validate', 'memra-sampling', 'memra-net-guard'}
 PORTABLE = {'memra-tier', 'memra-kv', 'memra-cli'}
-NATIVE = {'memra-engine', 'memra-server', 'memra-probe'}
+NATIVE = {'memra-engine', 'memra-server', 'memra-5090', 'memra-6k', 'memra-spark', 'memra-probe'}
 JOBS = ('build', 'clippy', 'server', 'engine', 'portable', 'core', 'lanes', 'arch', 'publish')
 # These are executable CPU/harness contracts, not a blanket tools/** exemption.
 # Their tests remain in the always-run gates job. Native reruns are named separately.
@@ -1382,12 +1382,12 @@ def native_scope(paths, native_requirements, packages):
     if any(p.endswith(('.cu', '.cuh', '.h', '.cpp', '.c')) or '/build.rs' in p or
            p in ('Cargo.toml', 'Cargo.lock', 'rust-toolchain.toml') for p in paths):
         scope, requirements = 'full', ['Shared native/build input: full applicable target battery and affected model gates']
-    elif any(p.startswith(('crates/memra-engine/', 'crates/memra-kv/', 'crates/memra-runtime/',
+    elif any(p.startswith(('crates/memra-engine/', 'crates/memra-profile/', 'crates/memra-kv/', 'crates/memra-runtime/',
                            'crates/memra-quant/', 'crates/memra-spec/', 'crates/memra-parallel/', 'crates/memra-gguf/', 'crates/memra-reference/')) for p in paths):
         scope, requirements = 'native-impact', ['Use operation/model reach plus kernel, checkpoint, cache, spec and topology gates for the changed program; unknown reach expands to full']
     elif any(p.startswith('crates/memra-sampling/') for p in paths):
         scope, requirements = 'sampling', ['CPU sampler oracle and native target-distribution checks on affected plain/graph/spec routes, including vendor-default serving and cache reuse']
-    elif any(p.startswith(('crates/memra-server/', 'crates/memra-admit/', 'crates/memra-toolcall/')) for p in paths):
+    elif any(p.startswith(('crates/memra-server/', 'crates/memra-admit/', 'crates/memra-toolcall/', 'crates/memra-5090/', 'crates/memra-6k/', 'crates/memra-spark/')) for p in paths):
         scope, requirements = 'serving', ['Affected API/admission/usage/stream/cancel/cache cells on a pinned real model; scheduler or model-route changes include every reachable route']
     elif any(p.startswith(('crates/memra-tokenizer/', 'crates/memra-vocab/')) for p in paths):
         scope, requirements = 'tokenizer', ['Artifact tokenizer/template parity, FR-Spec trim tables, constrained grammars, and served request goldens for affected families']
@@ -1561,7 +1561,8 @@ def make_plan(paths, base_tree, head_tree):
         affected, dependency_reasons = closure(direct, graph)
         jobs = {
             'build': bool(affected), 'clippy': bool(affected),
-            'server': 'memra-server' in affected, 'engine': 'memra-engine' in affected,
+            'server': bool(affected & {'memra-server', 'memra-5090', 'memra-6k', 'memra-spark'}),
+            'engine': 'memra-engine' in affected,
             'portable': bool(affected & PORTABLE), 'core': bool(affected & CORE),
             'lanes': 'memra-lanes' in affected, 'arch': bool(affected & NATIVE),
             'publish': bool(affected - {'memra-probe'}),

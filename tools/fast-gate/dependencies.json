@@ -38,10 +38,14 @@
     "shared-runtime": {
       "paths": [
         "crates/memra-engine/src/**",
+        "crates/memra-profile/**",
         "crates/memra-parallel/**",
         "crates/memra-kv/**",
         "crates/memra-runtime/**",
         "crates/memra-server/**",
+        "crates/memra-5090/**",
+        "crates/memra-6k/**",
+        "crates/memra-spark/**",
         "crates/memra-admit/**",
         "crates/memra-toolcall/**",
         "crates/memra-sampling/**",

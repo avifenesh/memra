@@ -10,5 +10,12 @@ keywords.workspace = true
 rust-version.workspace = true
 edition = "2024"
 
+[features]
+default = ["pkg-5090", "pkg-6k", "pkg-spark"]
+pkg-5090 = ["memra-profile/pkg-5090"]
+pkg-6k = ["memra-profile/pkg-6k"]
+pkg-spark = ["memra-profile/pkg-spark"]
+
 [dependencies]
 memra-gguf = { workspace = true }
+memra-profile = { workspace = true }
