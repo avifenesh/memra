@@ -41,10 +41,11 @@ impl HandoffIo {
     /// Workstation Edition (BOX36, 10 pairs per size, export 0.917 at 1 GiB and 0.916 at 8 GiB
     /// of buffered), `buffered` on every other card (the RTX 5090's 1 GiB cell read flat).
     pub(crate) fn for_device(device_name: &str) -> HandoffIo {
-        if memra_engine::parallel::HardwareTarget::is_pro6000_workstation(device_name) {
-            HandoffIo::Direct
-        } else {
-            HandoffIo::Buffered
+        let profile =
+            memra_profile::resolve_auto(&memra_profile::DetectedGpu::from_name(device_name));
+        match profile.server.handoff_io {
+            memra_profile::HandoffIoPolicy::Direct => HandoffIo::Direct,
+            memra_profile::HandoffIoPolicy::Buffered => HandoffIo::Buffered,
         }
     }
 }

@@ -72,6 +72,8 @@ pub(crate) mod tool_constraint;
 pub(crate) mod lanes {
     pub use memra_lanes::*;
 }
+pub use memra_profile;
+
 /// Memory-shaped admission for a high session ceiling, the default on the RTX PRO 6000
 /// Blackwell Workstation Edition: the per-session KV estimate keyed on prompt + output rather
 /// than the server context
@@ -6405,6 +6407,164 @@ pub async fn serve_main() -> Result<(), Box<dyn std::error::Error>> {
         std::process::exit(2);
     }
     serve_with(ServerWiring::stock()).await
+}
+
+/// Parsed CLI action for a dedicated hardware package binary (`memra-5090`, `memra-6k`, `memra-spark`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum PackageCliAction {
+    PrintAndExit(String),
+    CheckDevice { json: bool },
+    Serve,
+}
+
+/// Pure command-line parser for dedicated hardware packages.
+///
+/// Supports `features [--json]`, `info [--json]`, `check [--json]`, `matrix`, `--version`/`-V`,
+/// `--help`/`-h`, `serve [server-args...]`, and naked `[server-args...]`.
+pub fn parse_package_cli(
+    spec: &'static memra_profile::PackageSpec,
+    package_version: &str,
+    args: &[String],
+) -> Result<PackageCliAction, String> {
+    let pkg = spec.package.package_name();
+    let built_target = memra_engine::BUILT_CUDA_TARGET;
+    let core_version = env!("CARGO_PKG_VERSION");
+
+    match args.first().map(String::as_str) {
+        Some("--help" | "-h") if args.len() == 1 => Ok(PackageCliAction::PrintAndExit(format!(
+            "{pkg} {package_version} ({}, required target sm_{}, built sm_{built_target})\n\n\
+                 USAGE:\n  \
+                 {pkg} [serve] [server-flags]   Start the OpenAI-compatible server on matching hardware\n  \
+                 {pkg} features [--json]        Print adopted and pending core features for this package\n  \
+                 {pkg} check [--json]           Verify local GPU admission and print resolved profile\n  \
+                 {pkg} matrix                   Print feature adoption matrix across compiled packages\n  \
+                 {pkg} --version | -V           Print package and core version\n\n\
+                 SERVER FLAGS:\n  {}\n",
+            spec.package.display_name(),
+            spec.required_cuda_target,
+            argv::ACCEPTED,
+        ))),
+        Some("--version" | "-V") if args.len() == 1 => {
+            let mut out = format!(
+                "{pkg} {package_version} (target sm_{built_target}, core memra-server {core_version})\n\
+                 system_fingerprint {SYSTEM_FINGERPRINT}\n\
+                 build_id_src {BUILD_ID_SRC}\n\
+                 git_sha {BUILD_GIT_SHA}\n"
+            );
+            if !BUILD_ID_NOTE.is_empty() {
+                out.push_str(&format!("degraded {BUILD_ID_NOTE}\n"));
+            }
+            Ok(PackageCliAction::PrintAndExit(out))
+        }
+        Some("features" | "info") => match args.get(1).map(String::as_str) {
+            None => Ok(PackageCliAction::PrintAndExit(
+                memra_profile::render_adoption_table(spec),
+            )),
+            Some("--json") if args.len() == 2 => Ok(PackageCliAction::PrintAndExit(format!(
+                "{}\n",
+                memra_profile::render_adoption_json(spec)
+            ))),
+            _ => Err(format!(
+                "unknown arguments for `{pkg} features`; expected `{pkg} features [--json]`"
+            )),
+        },
+        Some("matrix") if args.len() == 1 => Ok(PackageCliAction::PrintAndExit(
+            memra_profile::render_matrix(),
+        )),
+        Some("check") => match args.get(1).map(String::as_str) {
+            None => Ok(PackageCliAction::CheckDevice { json: false }),
+            Some("--json") if args.len() == 2 => Ok(PackageCliAction::CheckDevice { json: true }),
+            _ => Err(format!(
+                "unknown arguments for `{pkg} check`; expected `{pkg} check [--json]`"
+            )),
+        },
+        Some("serve") => {
+            argv::validate(&args[1..])?;
+            Ok(PackageCliAction::Serve)
+        }
+        _ => {
+            argv::validate(args)?;
+            Ok(PackageCliAction::Serve)
+        }
+    }
+}
+
+/// Entrypoint for dedicated hardware packages (`memra-5090`, `memra-6k`, `memra-spark`).
+///
+/// Installs `spec` as the active process hardware package (enforcing its fail-closed GPU guard),
+/// handles package-level inspection subcommands without booting a server, and otherwise runs
+/// `serve_with(ServerWiring::stock())`.
+pub fn serve_main_for_package(
+    spec: &'static memra_profile::PackageSpec,
+    package_version: &str,
+) -> Result<(), Box<dyn std::error::Error>> {
+    memra_profile::install_package_spec(spec)?;
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let action = match parse_package_cli(spec, package_version, &args) {
+        Ok(action) => action,
+        Err(message) => {
+            eprintln!("[{}] FATAL: {message}", spec.package.package_name());
+            std::process::exit(2);
+        }
+    };
+    match action {
+        PackageCliAction::PrintAndExit(text) => {
+            print!("{text}");
+            Ok(())
+        }
+        PackageCliAction::CheckDevice { json } => {
+            let built = memra_engine::BUILT_CUDA_TARGET;
+            if built != spec.required_cuda_target {
+                return Err(format!(
+                    "{} was built for sm_{built}, expected sm_{}; rebuild with MEMRA_CUDA_ARCH={}",
+                    spec.package.package_name(),
+                    spec.required_cuda_target,
+                    spec.required_cuda_target
+                )
+                .into());
+            }
+            let gpu = memra_engine::probe_detected_gpu(0)?;
+            (spec.admits)(&gpu)?;
+            let profile = (spec.resolve)(&gpu)?;
+            if json {
+                let payload = serde_json::json!({
+                    "package": spec.package.package_name(),
+                    "version": package_version,
+                    "built_cuda_target": built,
+                    "gpu": gpu,
+                    "profile": profile,
+                });
+                println!("{}", serde_json::to_string_pretty(&payload)?);
+            } else {
+                println!(
+                    "{} {} OK: {:?} (compute {}.{}, sm={}, unified={}) -> variant={} dflash2_vt={:?} f8f4_prefill={}",
+                    spec.package.package_name(),
+                    package_version,
+                    gpu.name,
+                    gpu.compute_cap_major,
+                    gpu.compute_cap_minor,
+                    gpu.sm_count,
+                    gpu.unified_memory,
+                    profile.variant,
+                    profile.engine.dflash2_verify_window,
+                    profile.engine.f8f4_prefill_default,
+                );
+            }
+            Ok(())
+        }
+        PackageCliAction::Serve => {
+            eprintln!(
+                "[server] package={} version={} target=sm_{}",
+                spec.package.package_name(),
+                package_version,
+                memra_engine::BUILT_CUDA_TARGET
+            );
+            let rt = tokio::runtime::Builder::new_multi_thread()
+                .enable_all()
+                .build()?;
+            rt.block_on(serve_with(ServerWiring::stock()))
+        }
+    }
 }
 
 /// How a metering implementation reaches the server.

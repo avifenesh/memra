@@ -117,6 +117,21 @@ TABLE = [
      cells(("numeric", ALL)), set(), MAIN, {"research/x/goldens/*.txt": {"memra-tokenizer"}}),
     ("unknown path reaches everything", [change("weird/new-input.bin")],
      cells(*((s, ALL) for s in ci.UNKNOWN_SCOPES)), set(), MAIN, None),
+    ("memra-5090 package and profile reach only sm_120a",
+     [change("crates/memra-5090/src/lib.rs"), change("crates/memra-profile/src/target_5090.rs"),
+      change("crates/memra-engine/src/targets/rtx5090.rs")],
+     cells(("serving", ("120a",)), ("defaults", ("120a",)), ("perf", ("120a",))), set(), SPLIT, None),
+    ("memra-6k package and profile reach only sm_120a",
+     [change("crates/memra-6k/src/lib.rs"), change("crates/memra-profile/src/target_6k.rs"),
+      change("crates/memra-engine/src/targets/rtx6k.rs")],
+     cells(("serving", ("120a",)), ("defaults", ("120a",)), ("perf", ("120a",))), set(), SPLIT, None),
+    ("memra-spark package and profile reach only sm_121a",
+     [change("crates/memra-spark/src/lib.rs"), change("crates/memra-profile/src/target_spark.rs"),
+      change("crates/memra-engine/src/targets/spark.rs")],
+     cells(("serving", ("121a",)), ("defaults", ("121a",)), ("perf", ("121a",))), set(), SPLIT, None),
+    ("target-scoped kernel staging reaches only its own target",
+     [change("crates/memra-engine/cu/targets/spark/gb10_only.cu")],
+     cells(("kernel", ("121a",)), ("defaults", ("121a",)), ("perf", ("121a",))), set(), SPLIT, None),
     ("research symlink is research", [change("research/alias", old="000000", new="120000")],
      set(), set(), MAIN, None),
     ("crate symlink reaches everything", [change("crates/memra-engine/src/alias.rs", old="000000", new="120000")],
@@ -417,6 +432,21 @@ pub fn family(target: &str) -> &str { match target { "121a" => "120a", t => t } 
             ci.parse_arch_table(legacy.replace('=> "100a"', '=> "103a"'))
         with self.assertRaisesRegex(ci.ImpactError, "missing"):
             ci.parse_arch_table(None)
+
+    def test_hardware_packages_isolate_device_requirements(self):
+        rules = ci.load_rules(SPLIT_RULES, SPLIT)
+        for path, want_target, want_device in [
+            ("crates/memra-5090/src/lib.rs", "120a", "rtx5090"),
+            ("crates/memra-profile/src/target_5090.rs", "120a", "rtx5090"),
+            ("crates/memra-6k/src/lib.rs", "120a", "rtxpro6000"),
+            ("crates/memra-profile/src/target_6k.rs", "120a", "rtxpro6000"),
+            ("crates/memra-spark/src/lib.rs", "121a", "gb10"),
+            ("crates/memra-profile/src/target_spark.rs", "121a", "gb10"),
+        ]:
+            impact = ci.classify([change(path)], rules, SPLIT)
+            reqs = ci.requirements(impact)
+            self.assertEqual(list(reqs.keys()), [want_target], path)
+            self.assertEqual(reqs[want_target]["devices"], {want_device}, path)
 
 
 if __name__ == "__main__":

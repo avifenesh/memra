@@ -855,23 +855,35 @@ impl DsparkVtPolicy {
         Self::resolve_for_draft(has_confidence_head, false)
     }
 
-    /// The served resolution for any DSpark/DFlash checkpoint:
+    /// The served resolution for any DSpark/DFlash checkpoint under a hardware package profile:
     /// - Explicit `MEMRA_DSPARK_VT={ladder|confidence|confidence-slot}` always wins
     ///   (unknown values refuse loudly).
     /// - Unset with an external accept-rate head resolves to `ConfidenceSlot { tau: 0.5 }`
     ///   (H4 default; `MEMRA_DSPARK_VT_TAU` overrides tau).
-    /// - Unset on a head-less DFlash2 checkpoint resolves to `Confidence { tau: 0.25 }`
-    ///   using the selector's own per-slot top-1 softmax probability (`MEMRA_DSPARK_VT_TAU`
-    ///   overrides tau; `MEMRA_DSPARK_VT=ladder` or `MEMRA_DFLASH_ADAPT=0` selects the
-    ///   ladder or fixed-window arm).
+    /// - Unset on a head-less DFlash2 checkpoint follows `dflash2_policy` from the active
+    ///   hardware profile (`SelectorQ { tau_milli: 250 }` in `memra-5090`; `Ladder` in
+    ///   `memra-6k` and `memra-spark` until measured there).
     /// - Unset on a checkpoint with neither signal resolves to `Ladder`.
-    pub fn resolve_for_draft(has_confidence_head: bool, has_dflash2: bool) -> Self {
-        Self::resolve_for_draft_value(
+    pub fn resolve_for_profile(
+        has_confidence_head: bool,
+        has_dflash2: bool,
+        dflash2_policy: memra_profile::Dflash2VerifyWindowPolicy,
+    ) -> Self {
+        Self::resolve_for_profile_value(
             std::env::var("MEMRA_DSPARK_VT").ok().as_deref(),
             std::env::var("MEMRA_DSPARK_VT_TAU").ok().as_deref(),
             std::env::var("MEMRA_DFLASH_ADAPT").ok().as_deref(),
             has_confidence_head,
             has_dflash2,
+            dflash2_policy,
+        )
+    }
+
+    pub fn resolve_for_draft(has_confidence_head: bool, has_dflash2: bool) -> Self {
+        Self::resolve_for_profile(
+            has_confidence_head,
+            has_dflash2,
+            memra_profile::Dflash2VerifyWindowPolicy::selector_q_025(),
         )
     }
 
@@ -891,8 +903,26 @@ impl DsparkVtPolicy {
         has_confidence_head: bool,
         has_dflash2: bool,
     ) -> Self {
+        Self::resolve_for_profile_value(
+            vt,
+            tau,
+            adapt,
+            has_confidence_head,
+            has_dflash2,
+            memra_profile::Dflash2VerifyWindowPolicy::selector_q_025(),
+        )
+    }
+
+    pub fn resolve_for_profile_value(
+        vt: Option<&str>,
+        tau: Option<&str>,
+        adapt: Option<&str>,
+        has_confidence_head: bool,
+        has_dflash2: bool,
+        dflash2_policy: memra_profile::Dflash2VerifyWindowPolicy,
+    ) -> Self {
         let default_cum_tau = if !has_confidence_head && has_dflash2 {
-            Self::DFLASH2_DEFAULT_TAU
+            dflash2_policy.tau().unwrap_or(Self::DFLASH2_DEFAULT_TAU)
         } else {
             0.5
         };
@@ -904,12 +934,17 @@ impl DsparkVtPolicy {
                     // The ratified H4 default rides the same tau parse as the explicit arm.
                     Self::from_env_value_with_default(Some("confidence-slot"), tau, adapt, 0.5)
                 } else if has_dflash2 {
-                    Self::from_env_value_with_default(
-                        Some("confidence"),
-                        tau,
-                        adapt,
-                        Self::DFLASH2_DEFAULT_TAU,
-                    )
+                    match dflash2_policy {
+                        memra_profile::Dflash2VerifyWindowPolicy::Ladder => DsparkVtPolicy::Ladder,
+                        memra_profile::Dflash2VerifyWindowPolicy::SelectorQ { .. } => {
+                            Self::from_env_value_with_default(
+                                Some("confidence"),
+                                tau,
+                                adapt,
+                                default_cum_tau,
+                            )
+                        }
+                    }
                 } else {
                     DsparkVtPolicy::Ladder
                 }
@@ -2308,8 +2343,12 @@ impl DflashDraft {
             },
         );
         eprintln!(
-            "[dspark] verify-window={:?} (signal {}, MEMRA_DSPARK_VT {})",
-            DsparkVtPolicy::resolve_for_draft(confidence.is_some(), dflash2.is_some()),
+            "[dspark] verify-window={:?} (signal {}, profile {}, MEMRA_DSPARK_VT {})",
+            DsparkVtPolicy::resolve_for_profile(
+                confidence.is_some(),
+                dflash2.is_some(),
+                e.hardware_profile().engine.dflash2_verify_window,
+            ),
             if confidence.is_some() {
                 "accept-rate head"
             } else if dflash2.is_some() {
@@ -2317,6 +2356,7 @@ impl DflashDraft {
             } else {
                 "absent -> ladder"
             },
+            e.hardware_profile().package.package_name(),
             match std::env::var("MEMRA_DSPARK_VT") {
                 Ok(v) if !v.is_empty() => "set",
                 _ => "unset",
@@ -4332,8 +4372,11 @@ impl crate::hybrid::HybridModel {
         // accept-rate head (H4 default); confidence cumprod tau=.25 using DFlash2's
         // candidate-selector probabilities on head-less DFlash2 checkpoints; reactive
         // ladder when neither signal exists or MEMRA_DFLASH_ADAPT=0.
-        let vt_policy =
-            DsparkVtPolicy::resolve_for_draft(draft.confidence.is_some(), draft.dflash2.is_some());
+        let vt_policy = DsparkVtPolicy::resolve_for_profile(
+            draft.confidence.is_some(),
+            draft.dflash2.is_some(),
+            e.hardware_profile().engine.dflash2_verify_window,
+        );
         let head_confidence = vt_policy.is_confidence() && draft.confidence.is_some();
         let selector_confidence =
             vt_policy.is_confidence() && draft.confidence.is_none() && draft.dflash2.is_some();
@@ -6679,8 +6722,11 @@ impl crate::hybrid::HybridModel {
         // Verify-window policy: identical to the standalone arm (confidence-slot tau=.5
         // with an accept-rate head, confidence cumprod tau=.25 with DFlash2 selector-q,
         // else reactive ladder or fixed window under ADAPT=0).
-        let vt_policy =
-            DsparkVtPolicy::resolve_for_draft(draft.confidence.is_some(), draft.dflash2.is_some());
+        let vt_policy = DsparkVtPolicy::resolve_for_profile(
+            draft.confidence.is_some(),
+            draft.dflash2.is_some(),
+            e.hardware_profile().engine.dflash2_verify_window,
+        );
         let head_confidence = vt_policy.is_confidence() && draft.confidence.is_some();
         if vt_policy.is_confidence() {
             assert!(
@@ -8929,6 +8975,45 @@ mod dspark_harvest_tests {
         assert_eq!(
             DsparkVtPolicy::resolve_for_draft_value(Some("confidence"), None, None, true, true),
             DsparkVtPolicy::Confidence { tau: 0.5 }
+        );
+        // Hardware profile gating: packages that have not adopted DFlash2 selector-q keep Ladder
+        // by default while preserving explicit MEMRA_DSPARK_VT=confidence for A/B measurement.
+        assert_eq!(
+            DsparkVtPolicy::resolve_for_profile_value(
+                None,
+                None,
+                None,
+                false,
+                true,
+                memra_profile::Dflash2VerifyWindowPolicy::Ladder,
+            ),
+            DsparkVtPolicy::Ladder
+        );
+        assert_eq!(
+            DsparkVtPolicy::resolve_for_profile_value(
+                Some("confidence"),
+                None,
+                None,
+                false,
+                true,
+                memra_profile::Dflash2VerifyWindowPolicy::Ladder,
+            ),
+            DsparkVtPolicy::Confidence {
+                tau: DsparkVtPolicy::DFLASH2_DEFAULT_TAU
+            }
+        );
+        assert_eq!(
+            DsparkVtPolicy::resolve_for_profile_value(
+                None,
+                None,
+                None,
+                false,
+                true,
+                memra_profile::Dflash2VerifyWindowPolicy::selector_q_025(),
+            ),
+            DsparkVtPolicy::Confidence {
+                tau: DsparkVtPolicy::DFLASH2_DEFAULT_TAU
+            }
         );
         // Invalid tau under unset DFlash2 default and contradictory ADAPT=0 refuse loudly.
         for bad in ["0", "1", "1.5", "-0.1", "nan", "bad"] {

@@ -25,9 +25,9 @@ import tempfile
 import tomllib
 
 ROOT = Path(__file__).resolve().parents[1]
-CORE = {'memra-gguf', 'memra-reference', 'memra-tokenizer', 'memra-validate', 'memra-sampling', 'memra-net-guard'}
+CORE = {'memra-profile', 'memra-gguf', 'memra-reference', 'memra-tokenizer', 'memra-validate', 'memra-sampling', 'memra-net-guard'}
 PORTABLE = {'memra-tier', 'memra-kv', 'memra-cli'}
-NATIVE = {'memra-engine', 'memra-server', 'memra-probe'}
+NATIVE = {'memra-engine', 'memra-server', 'memra-5090', 'memra-6k', 'memra-spark', 'memra-probe'}
 JOBS = ('build', 'clippy', 'server', 'engine', 'portable', 'core', 'lanes', 'arch', 'publish')
 # These are executable CPU/harness contracts, not a blanket tools/** exemption.
 # Their tests remain in the always-run gates job. Native reruns are named separately.
@@ -1561,7 +1561,8 @@ def make_plan(paths, base_tree, head_tree):
         affected, dependency_reasons = closure(direct, graph)
         jobs = {
             'build': bool(affected), 'clippy': bool(affected),
-            'server': 'memra-server' in affected, 'engine': 'memra-engine' in affected,
+            'server': bool(affected & {'memra-server', 'memra-5090', 'memra-6k', 'memra-spark'}),
+            'engine': 'memra-engine' in affected,
             'portable': bool(affected & PORTABLE), 'core': bool(affected & CORE),
             'lanes': 'memra-lanes' in affected, 'arch': bool(affected & NATIVE),
             'publish': bool(affected - {'memra-probe'}),

@@ -288,7 +288,9 @@ jobs:
       # now refuses a mismatched or unclaimed tag in BOTH tag workflows before anything
       # builds, and this fixture proves both refusals fail for the right reason.
       - name: Release-guard teeth fixture
-        run: tools/test_release_guard.sh
+        run: |
+          tools/test_release_guard.sh
+          tools/test_package_release_guard.sh
       - name: Release-battery coverage fixtures (CPU only)
         run: python3 tools/test_release_battery_coverage.py
       # The battery runs the argmax margin gate with --require-floor, so a roster model or a
@@ -398,6 +400,9 @@ jobs:
       # (a batch-1 per-lane drive shedding at c4, a short probe that cannot see it) would
       # have been tests nothing ran. Named separately from the census above because
       # memra-lanes has no skip budget to verify.
+      - name: Hardware profile contract suite (memra-profile, CPU-only)
+        if: ${{ needs.changes.result != 'success' || needs.changes.outputs.core != 'false' }}
+        run: cargo test -p memra-profile --locked
       - name: Unit suite (memra-lanes — lane admission + streaming-audio scheduler)
         if: ${{ needs.changes.result != 'success' || needs.changes.outputs.lanes != 'false' }}
         run: cargo test -p memra-lanes --lib
@@ -622,8 +627,8 @@ jobs:
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
         with:
           key: ci-server-tests-120a
-      - name: Unit suite (memra-server — HTTP surface + ledger contracts)
-        run: cargo test --release -p memra-server
+      - name: Unit suite (memra-server and hardware packages - HTTP surface + package guards)
+        run: cargo test --release -p memra-server -p memra-5090 -p memra-6k -p memra-spark
         env:
           MEMRA_NVCC: /usr/local/cuda-13.1/bin/nvcc
           MEMRA_CUDA_ARCH: "120a"

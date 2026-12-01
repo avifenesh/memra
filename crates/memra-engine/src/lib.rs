@@ -212,6 +212,7 @@ pub mod spec_cost;
 /// caller-tagged emit lines so banked receipts keep their grep shape. No CUDA deps
 /// beyond the stream drains at phase boundaries.
 pub mod spec_phase;
+pub mod targets;
 /// Owner-stream CUDA `TransferEngine` (memra-tier v1.3) used by the tier qualification gates.
 pub mod tier_transfer;
 pub mod tp;
@@ -220,6 +221,7 @@ pub mod tp_expert_split;
 pub mod tp_transport;
 /// Unified-memory (integrated GPU) detection and the allocatable free reading sizing uses.
 pub mod unified_memory;
+pub use memra_profile;
 pub use memra_sampling as sampler;
 
 /// MoE grouped f16 GEMM door (experimental until gated), f16-mirror numeric class:
@@ -2940,6 +2942,8 @@ pub struct Engine {
     /// Whether this engine's device shares system memory with the host, read once at
     /// construction (`Engine::unified_memory`).
     unified_memory: bool,
+    /// Resolved hardware profile for this device and active package (`Engine::hardware_profile`).
+    hardware_profile: memra_profile::HardwareProfile,
     module: Arc<CudaModule>,
     hybrid: Arc<CudaModule>,
     /// Kimi Delta Attention kernels (cu/kda.cu) — separate fatbin, resolved through `func`.
@@ -5139,17 +5143,49 @@ fn q8_chunk_cols(kernel: &str, ncols: usize) -> Result<(), Box<dyn std::error::E
     }
 }
 
+/// Probe the CUDA device at `ordinal` into a [`memra_profile::DetectedGpu`] without loading
+/// kernel modules. Used by hardware package `check` subcommands and startup validation.
+pub fn probe_detected_gpu(
+    ordinal: usize,
+) -> Result<memra_profile::DetectedGpu, Box<dyn std::error::Error>> {
+    use cudarc::driver::sys::CUdevice_attribute_enum as A;
+    let gpu = memra_runtime::Gpu::new(ordinal)?;
+    let (maj, min) = cudarc::driver::result::device::get(ordinal as i32)
+        .and_then(|d| unsafe {
+            Ok((
+                cudarc::driver::result::device::get_attribute(
+                    d,
+                    A::CU_DEVICE_ATTRIBUTE_COMPUTE_CAPABILITY_MAJOR,
+                )?,
+                cudarc::driver::result::device::get_attribute(
+                    d,
+                    A::CU_DEVICE_ATTRIBUTE_COMPUTE_CAPABILITY_MINOR,
+                )?,
+            ))
+        })
+        .unwrap_or((0, 0));
+    let sm_count = gpu
+        .ctx
+        .attribute(A::CU_DEVICE_ATTRIBUTE_MULTIPROCESSOR_COUNT)
+        .unwrap_or(0);
+    let unified = crate::unified_memory::is_unified(&gpu.ctx);
+    let name = gpu.ctx.name().unwrap_or_default();
+    Ok(memra_profile::DetectedGpu {
+        name,
+        compute_cap_major: maj,
+        compute_cap_minor: min,
+        sm_count,
+        unified_memory: unified,
+        multi_device: false,
+    })
+}
+
 impl Engine {
     pub fn new(ordinal: usize) -> Result<Self, Box<dyn std::error::Error>> {
         let gpu = memra_runtime::Gpu::new(ordinal)?;
-        // ARCH GUARD (unified dual-arch engine): the fatbins carry single-arch SASS, so a
-        // binary/device mismatch otherwise dies at first module load with an opaque CUDA
-        // error. Fail early with the rebuild hint instead. MEMRA_ARCH_CHECK=0 skips.
-        // Keyed on the exact TARGET, not the policy family: a 120a build used to pass on a
-        // 12.1 GB10, whose driver cannot load sm_120a SASS (cuda_arch::target_runs_on).
-        if std::env::var("MEMRA_ARCH_CHECK").as_deref() != Ok("0") {
+        let (maj, min) = {
             use cudarc::driver::sys::CUdevice_attribute_enum as A;
-            let (maj, min) = cudarc::driver::result::device::get(ordinal as i32)
+            cudarc::driver::result::device::get(ordinal as i32)
                 .and_then(|d| unsafe {
                     Ok((
                         cudarc::driver::result::device::get_attribute(
@@ -5162,7 +5198,14 @@ impl Engine {
                         )?,
                     ))
                 })
-                .unwrap_or((0, 0));
+                .unwrap_or((0, 0))
+        };
+        // ARCH GUARD (unified dual-arch engine): the fatbins carry single-arch SASS, so a
+        // binary/device mismatch otherwise dies at first module load with an opaque CUDA
+        // error. Fail early with the rebuild hint instead. MEMRA_ARCH_CHECK=0 skips.
+        // Keyed on the exact TARGET, not the policy family: a 120a build used to pass on a
+        // 12.1 GB10, whose driver cannot load sm_120a SASS (cuda_arch::target_runs_on).
+        if std::env::var("MEMRA_ARCH_CHECK").as_deref() != Ok("0") {
             let built = BUILT_CUDA_TARGET;
             if !cuda_arch::target_runs_on(built, maj, min) {
                 let msg = match cuda_arch::target_for_compute_cap(&format!("{maj}.{min}")) {
@@ -5196,10 +5239,22 @@ impl Engine {
         // ends, so it is never taken across two different readings, and a discrete card pays no
         // attribute call per reading.
         let unified_memory = crate::unified_memory::is_unified(&gpu.ctx);
-        // The MoE in-token prefetch follows this device's card class. An unreadable name
-        // classifies as no card and keeps it off.
-        let moe_prefetch =
-            crate::moe_cache::in_token_prefetch_for_device(&gpu.ctx.name().unwrap_or_default());
+        let detected_gpu = memra_profile::DetectedGpu {
+            name: gpu.ctx.name().unwrap_or_default(),
+            compute_cap_major: maj,
+            compute_cap_minor: min,
+            sm_count,
+            unified_memory,
+            multi_device: false,
+        };
+        // Resolve the active hardware package's profile and enforce its hardware guard before
+        // loading kernel modules.
+        let hardware_profile = memra_profile::resolve_active(&detected_gpu)?;
+        // The MoE in-token prefetch follows this device's resolved hardware profile.
+        let moe_prefetch = (
+            hardware_profile.engine.moe_in_token_prefetch,
+            hardware_profile.engine.moe_in_token_prefetch_source,
+        );
         // A force flag this build cannot honor stops the boot, not the first long prompt.
         fa3_force_verdict(
             std::env::var("MEMRA_FA3").ok().as_deref(),
@@ -5291,6 +5346,7 @@ impl Engine {
             gpu,
             sm_count,
             unified_memory,
+            hardware_profile,
             module,
             hybrid,
             kda,
@@ -5355,6 +5411,12 @@ impl Engine {
     /// (memra#1307).
     pub fn unified_memory(&self) -> bool {
         self.unified_memory
+    }
+
+    /// The resolved hardware profile for this device and active hardware package
+    /// (`memra-5090`, `memra-6k`, `memra-spark`, or auto-detected generic).
+    pub fn hardware_profile(&self) -> &memra_profile::HardwareProfile {
+        &self.hardware_profile
     }
 
     /// Bytes the async pool holds MAPPED but NOT LIVE (reserved - used), i.e. freed blocks

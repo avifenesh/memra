@@ -135,13 +135,12 @@ impl MemoryAdmitConfig {
 
 /// The arm and its source: the receipted card serving alone, or why not.
 fn arm_for(device_name: &str, multi_device: bool) -> (bool, &'static str) {
-    if !memra_engine::parallel::HardwareTarget::is_pro6000_workstation(device_name) {
-        (false, "not the receipted card")
-    } else if multi_device {
-        (false, "multi-device deployment: the receipt is one card")
-    } else {
-        (true, "pro6000-ws-receipt")
-    }
+    let gpu = memra_profile::DetectedGpu::from_name(device_name).with_multi_device(multi_device);
+    let profile = memra_profile::resolve_auto(&gpu);
+    (
+        profile.server.admit_vmm_memory,
+        profile.server.admit_vmm_source,
+    )
 }
 
 /// `MEMRA_ADMIT_DEFER_BUDGET_MS` (default [`DEFAULT_DEFER_BUDGET_MS`]): the batched worker reads

@@ -2790,18 +2790,11 @@ fn parse_cache_hard_vram_frac(raw: Option<&str>) -> Result<f64, &'static str> {
 ///
 /// Every other card keeps the prefetch off. Returns the arm and the name of its source.
 pub fn in_token_prefetch_for_device(name: &str) -> (bool, &'static str) {
-    use crate::parallel::HardwareTarget;
-    match HardwareTarget::from_device_name(name) {
-        Ok(HardwareTarget::Rtx5090) if name.contains("Laptop") => (true, "rtx5090-laptop-receipt"),
-        Ok(HardwareTarget::RtxPro6000Blackwell)
-            if name.contains("Workstation") && !name.contains("Max-Q") =>
-        {
-            (true, "pro6000-ws-receipt")
-        }
-        Ok(HardwareTarget::Rtx5090) | Ok(HardwareTarget::RtxPro6000Blackwell) | Err(_) => {
-            (false, "no-receipt-default")
-        }
-    }
+    let profile = memra_profile::resolve_auto(&memra_profile::DetectedGpu::from_name(name));
+    (
+        profile.engine.moe_in_token_prefetch,
+        profile.engine.moe_in_token_prefetch_source,
+    )
 }
 
 #[cfg(test)]

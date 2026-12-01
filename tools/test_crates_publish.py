@@ -390,7 +390,10 @@ class WorkflowStepTests(unittest.TestCase):
         live = self.crates[:self.crates.index("memra-lanes") + 1]
         r = self.run_step(uploaded=live, lag={"memra-engine": 3})
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        self.assertEqual(self.registry.load()["order"], ["memra-server", "memra-cli"])
+        self.assertEqual(
+            self.registry.load()["order"],
+            ["memra-server", "memra-5090", "memra-6k", "memra-spark", "memra-cli"],
+        )
         self.assertNotIn("could not resolve", r.stdout, "the live crate was not waited for before its dependent")
 
     def test_cargo_served_an_older_index_than_the_poll_backs_off_and_finishes(self):

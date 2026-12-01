@@ -1057,6 +1057,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "memra-5090"
+version = "0.141.1"
+dependencies = [
+ "memra-engine",
+ "memra-profile",
+ "memra-server",
+ "serde_json",
+]
+
+[[package]]
+name = "memra-6k"
+version = "0.141.1"
+dependencies = [
+ "memra-engine",
+ "memra-profile",
+ "memra-server",
+ "serde_json",
+]
+
+[[package]]
 name = "memra-cli"
 version = "0.141.1"
 dependencies = [
@@ -1078,6 +1098,7 @@ dependencies = [
  "memmap2",
  "memra-gguf",
  "memra-kv",
+ "memra-profile",
  "memra-reference",
  "memra-runtime",
  "memra-sampling",
@@ -1127,6 +1148,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "memra-profile"
+version = "0.141.1"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "memra-reference"
 version = "0.141.1"
 dependencies = [
@@ -1168,6 +1197,7 @@ dependencies = [
  "memra-gguf",
  "memra-lanes",
  "memra-net-guard",
+ "memra-profile",
  "memra-tokenizer",
  "reqwest",
  "serde",
@@ -1178,6 +1208,16 @@ dependencies = [
  "toml",
  "tower",
  "url",
+]
+
+[[package]]
+name = "memra-spark"
+version = "0.141.1"
+dependencies = [
+ "memra-engine",
+ "memra-profile",
+ "memra-server",
+ "serde_json",
 ]
 
 [[package]]

@@ -2252,7 +2252,7 @@ impl Engine {
             f8f4_route_on(
                 std::env::var("MEMRA_MMQ_F8F4").ok().as_deref(),
                 env!("MEMRA_BUILT_CUDA_ARCH") == "120a"
-                    && crate::unified_memory::is_unified(self.ctx()),
+                    && self.hardware_profile.engine.f8f4_prefill_default,
             )
         })
     }
@@ -2269,7 +2269,7 @@ impl Engine {
             f8f4_route_on(
                 std::env::var("MEMRA_MMQ_F8F4_V2").ok().as_deref(),
                 env!("MEMRA_BUILT_CUDA_ARCH") == "120a"
-                    && crate::unified_memory::is_unified(self.ctx()),
+                    && self.hardware_profile.engine.f8f4_prefill_default,
             )
         });
         route && f8f4_v2_shape_ok(in_f, out_f, m)
@@ -2291,7 +2291,7 @@ impl Engine {
             f8f4_route_on(
                 std::env::var("MEMRA_MMQ_F8F4_V3").ok().as_deref(),
                 env!("MEMRA_BUILT_CUDA_ARCH") == "120a"
-                    && crate::unified_memory::is_unified(self.ctx()),
+                    && self.hardware_profile.engine.f8f4_prefill_default,
             )
         })
     }

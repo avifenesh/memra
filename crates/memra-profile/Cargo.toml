@@ -1,0 +1,24 @@
+[package]
+name = "memra-profile"
+description = "Hardware profile contract and per-target capability adoption ledger for memra (RTX 5090, RTX PRO 6000 Blackwell, DGX Spark GB10)"
+version.workspace = true
+license.workspace = true
+repository.workspace = true
+categories.workspace = true
+keywords.workspace = true
+rust-version.workspace = true
+edition = "2024"
+
+[features]
+# Core builds enable all three hardware profiles so shared diagnostic binaries and the generic
+# memra-server auto-select the active card's profile. Each dedicated hardware package
+# (memra-5090, memra-6k, memra-spark) depends on this crate with `default-features = false`
+# and enables only its own target feature.
+default = ["pkg-5090", "pkg-6k", "pkg-spark"]
+pkg-5090 = []
+pkg-6k = []
+pkg-spark = []
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

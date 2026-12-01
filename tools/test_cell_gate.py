@@ -862,5 +862,25 @@ class ShownCommand(unittest.TestCase):
         self.assertNotIn(str(Path.home()), shown)
 
 
+class PackageTagGate(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.f = Repo(Path(self.tmp.name))
+
+    def test_package_tag_requires_its_own_device_and_rejects_cross_card_records(self):
+        head = self.f.head()
+        # No record -> refuses memra-5090 tag
+        with self.assertRaisesRegex(q.GateError, "memra-5090.*rtx5090"):
+            self.f.push(remote="refs/tags/memra-5090-v0.141.1", oid=head)
+
+        # Bank rtx5090 battery+serving+perf -> admits memra-5090 tag, still refuses memra-6k tag
+        self.f.record(head, ("battery", "serving", "perf"), device_class="rtx5090", device=DEVICE, target="120a")
+        out = self.f.push(remote="refs/tags/memra-5090-v0.141.1")
+        self.assertIn("PACKAGE-QUALIFIED: memra-5090", out)
+        with self.assertRaisesRegex(q.GateError, "memra-6k.*rtxpro6000"):
+            self.f.push(remote="refs/tags/memra-6k-v0.141.1")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -137,6 +137,9 @@ def load_rules(text, arch=None):
     for rule in rules.get("rule", []):
         if rule.get("class") not in CLASSES or not isinstance(rule.get("pattern"), str):
             raise ImpactError(f"{RULES_PATH}: invalid rule {rule!r}")
+        for dev in rule.get("devices", ()):
+            if dev not in rules.get("device", {}):
+                raise ImpactError(f"{RULES_PATH}: rule {rule['pattern']!r} names unknown device {dev!r}")
         try:
             rule["_re"] = re.compile(rule["pattern"])
         except re.error as error:
@@ -290,6 +293,10 @@ def classify_file(change, rules, arch, *, owners=None, crate_inputs=None):
         if targets or families:
             result["targets"] = sorted(t for t in arch.accepted
                                        if t in targets or arch.family(t) in families)
+        rule_devices = sorted(set(rule.get("devices", ())))
+        if rule_devices:
+            result["devices"] = rule_devices
+            result["defaults"] = True
         if (package is not None and rule["class"] not in ("tests", "diagnostic", "gate")
                 and package not in packages):
             result.update({"class": UNKNOWN, "why": f"workspace package {package} has no class in {RULES_PATH}"})
@@ -303,7 +310,7 @@ def classify_file(change, rules, arch, *, owners=None, crate_inputs=None):
     if result["class"] in (*PROGRAM, "gate") and change.old_mode == change.new_mode != "000000":
         lines = [l for l in (*change.added, *change.removed)]
         if path.endswith(rules["_comment_suffixes"]) and (change.added or change.removed) and all(map(_comment_line, lines)):
-            return {**result, "class": "comment", "perf": False,
+            return {**result, "class": "comment", "perf": False, "defaults": False, "devices": [],
                     "why": "comment-only edit: the compiled program is unchanged"}
     if result["class"] in PROGRAM:
         code = [l for l in (*change.added, *change.removed) if l.strip() and not _comment_line(l)]
@@ -311,8 +318,9 @@ def classify_file(change, rules, arch, *, owners=None, crate_inputs=None):
         if keyed:
             result.update({"defaults": True, "perf": True})
             # A line that names a card keys a default on that card's device class.
-            result["devices"] = sorted(name for name, row in rules.get("device", {}).items()
-                                       if any(row["name"].lower() in l.lower() for l in keyed))
+            content_devices = {name for name, row in rules.get("device", {}).items()
+                               if any(row["name"].lower() in l.lower() for l in keyed)}
+            result["devices"] = sorted(set(result["devices"]) | content_devices)
     return result
 
 

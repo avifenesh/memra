@@ -14,7 +14,14 @@ edition = "2024"
 # owned-family scan would otherwise read every crate in the cargo source cache.
 exclude = ["env-registry.txt"]
 
+[features]
+default = ["pkg-5090", "pkg-6k", "pkg-spark"]
+pkg-5090 = ["memra-profile/pkg-5090"]
+pkg-6k = ["memra-profile/pkg-6k"]
+pkg-spark = ["memra-profile/pkg-spark"]
+
 [dependencies]
+memra-profile = { workspace = true }
 memra-sampling = { workspace = true }
 memra-validate = { workspace = true }
 memra-kv = { workspace = true }

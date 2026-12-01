@@ -383,10 +383,23 @@ def verify_record(record, evidence, repo, candidate, rules, arch, candidate_inpu
         # The baseline is the push base's program: an older ancestor or a commit inside the
         # pushed range would compare against the wrong program. A base that differs from the
         # push base only in research or docs paths no crate reads is that same program.
-        require(isinstance(base, str) and COMMIT.fullmatch(base) and isinstance(push_base, str)
-                and (base == push_base or research_drift(repo, base, push_base) is not None),
-                f"perf base {str(base)[:12]} is not this push's base {str(push_base)[:12]} (or "
-                "differs from it in more than research or docs paths no crate or gate tool reads)")
+        # For immutable package tags (`push_base == "ancestor"`), any ancestor commit of the
+        # candidate is a valid baseline (raw non-regression verdicts are still re-judged below).
+        if push_base == "ancestor":
+            require(
+                isinstance(base, str)
+                and COMMIT.fullmatch(base)
+                and subprocess.run(
+                    ["git", "-C", str(repo), "merge-base", "--is-ancestor", base, candidate],
+                    capture_output=True,
+                ).returncode == 0,
+                f"perf base {str(base)[:12]} is not an ancestor of {candidate[:12]}",
+            )
+        else:
+            require(isinstance(base, str) and COMMIT.fullmatch(base) and isinstance(push_base, str)
+                    and (base == push_base or research_drift(repo, base, push_base) is not None),
+                    f"perf base {str(base)[:12]} is not this push's base {str(push_base)[:12]} (or "
+                    "differs from it in more than research or docs paths no crate or gate tool reads)")
         roster = {mid for _, mid in roster_ids(git(repo, "show", f"{candidate}:tools/release-roster.tsv").decode())}
         arms = {"none": {"B": 3}}.get(perf.get("baseline"), {"A": PERF_ORDER.count("A"), "B": PERF_ORDER.count("B")})
         counts = {}
@@ -502,6 +515,35 @@ def proven_cells(repo, candidate, rules, arch, log=print, push_base=None):
 def devices_for(rules, arch, target):
     return sorted(name for name, row in rules.get("device", {}).items()
                   if arch.target_for_cap(row["compute_cap"]) == target)
+
+
+PACKAGE_DEVICES = {
+    "memra-5090": ("rtx5090", "120a"),
+    "memra-6k": ("rtxpro6000", "120a"),
+    "memra-spark": ("gb10", "121a"),
+}
+
+
+def gate_package_tag(repo, oid, package, log=print):
+    """Verify content-bound native evidence for one hardware package release tag.
+
+    A hardware package tag (`memra-5090-v*`, `memra-6k-v*`, `memra-spark-v*`) requires
+    battery + serving + perf cell evidence from THAT package's own device class only.
+    """
+    require(package in PACKAGE_DEVICES, f"unknown hardware package {package!r}")
+    device, target = PACKAGE_DEVICES[package]
+    arch = ci.arch_table_at(repo, oid)
+    rules = ci.rules_at(repo, oid, arch)
+    _, by_device = proven_cells(repo, oid, rules, arch, log, push_base="ancestor")
+    have = by_device.get(device, set())
+    lack = sorted(set(KINDS) - have)
+    if lack:
+        raise EvidenceError(
+            f"hardware package tag {package} (sm_{target}) needs {'+'.join(lack)} evidence "
+            f"from device {device} itself (found: {','.join(sorted(have)) or 'none'})"
+        )
+    log(f"PACKAGE-QUALIFIED: {package} at {oid[:12]} via {device} ({','.join(sorted(have))})")
+    return {"package": package, "device": device, "target": target, "kinds": sorted(have), "commit": oid}
 
 
 def gate(repo, base, oid, log=print):
@@ -999,12 +1041,20 @@ def main():
     p.add_argument("--repo", type=Path, default=HERE.parent)
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--name")
+    p = sub.add_parser("verify-package")
+    p.add_argument("--repo", type=Path, default=HERE.parent)
+    p.add_argument("--package", required=True, choices=sorted(PACKAGE_DEVICES))
+    p.add_argument("--head", default="HEAD")
     p = sub.add_parser("gpu-phase")
     p.add_argument("--plan", required=True)
     args = parser.parse_args()
     try:
         if args.mode == "gpu-phase":
             return gpu_phase(args.plan)
+        if args.mode == "verify-package":
+            head = resolve(args.repo, args.head)
+            gate_package_tag(args.repo, head, args.package)
+            return 0
         if args.mode in ("need", "check"):
             base = git(args.repo, "merge-base", args.base, args.head).decode().strip()
             head = resolve(args.repo, args.head)
