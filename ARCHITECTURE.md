@@ -65,13 +65,14 @@ Build notes per target: [docs/INSTALLATION.md](docs/INSTALLATION.md); per-card s
 
 ## 3. Crate map
 
-Fourteen workspace members. Thirteen share one version, the release tag, and publish to
+Fifteen workspace members. Fourteen share one version, the release tag, and publish to
 crates.io; `memra-probe` (version 0.0.0) is unpublished.
 
 | Crate | Role | Workspace deps |
 |---|---|---|
 | `memra-server` | HTTP surfaces, auth, admission, the GPU worker thread and its scheduler, metering seams; bins `memra-server` and `kv-handoff-gate` | engine, gguf, lanes, net-guard, tokenizer |
-| `memra-engine` | CUDA kernels (`cu/`), FFI, forward passes, batched decode, CUDA graphs, speculative decoding, MoE and expert spill, PP/TP/EP runtimes; gate and bench bins (`kernel-check`, `run-gen`, `run-spec`, ...) | gguf, kv, reference, runtime, sampling, tier, tokenizer, validate |
+| `memra-engine` | CUDA kernels (`cu/`), FFI, forward passes, batched decode, CUDA graphs, speculative decoding, MoE and expert spill, PP/TP/EP runtimes; gate and bench bins (`kernel-check`, `run-gen`, `run-spec`, ...) | gguf, kv, parallel, reference, runtime, sampling, tier, tokenizer, validate |
+| `memra-parallel` | Pure-CPU multi-GPU topology planner (`HardwareTarget`, TP/PP/EP contracts, residency cost estimator, auto-placement) and measured MoE expert-placement maps (`memra-ep-map-v1`) | gguf |
 | `memra-gguf` | GGUF and HF safetensors readers, quant decode, tensor census, `hf:` resolution, and the model compiler: `ModelPlan`, tensor contract, model packs, op registry, execution manifests | none |
 | `memra-reference` | Portable unfused `ModelPlan` executor with no CUDA and no external fallback; the correctness oracle. Unsupported operations return a named error | gguf, tokenizer |
 | `memra-cli` | The `memra model inspect / scaffold / verify / qualify` onboarding commands | gguf, reference, tokenizer |
