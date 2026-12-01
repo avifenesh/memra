@@ -1,0 +1,14 @@
+[package]
+name = "memra-toolcall"
+description = "Streaming reasoning and multi-dialect tool-call parser for memra (Qwen XML, Gemma thought/tooluse, DeepSeek DSML v4/v4.1, GLM-5, Hy3/Hy4)"
+version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+categories.workspace = true
+keywords.workspace = true
+rust-version.workspace = true
+edition = "2024"
+
+[dependencies]
+serde_json = { version = "1", features = ["preserve_order"] }

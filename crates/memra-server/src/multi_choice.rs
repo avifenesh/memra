@@ -585,7 +585,7 @@ pub(crate) async fn respond(
     // request's original one; its parser notes the calls and the deadline paths below mark.
     let log = rx.request_log();
     if let (Some(entry), Some(Some(parser))) = (&log, parsers.first_mut()) {
-        parser.link_request_log(entry.clone());
+        crate::toolcall::link_request_log(parser, entry.clone());
     }
     let count = parsers.len();
     let lane = request.lane;

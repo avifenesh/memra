@@ -132,6 +132,7 @@ jobs:
       #
       # Order below is topological over internal deps; memra-probe is excluded by design
       # (publish = false, dev spike). Adding a workspace member means adding it HERE.
+      #   toolcall    <- (nothing)
       #   gguf        <- (nothing)
       #   reference   <- gguf
       #   kv          <- gguf
@@ -141,7 +142,7 @@ jobs:
       #   validate    <- (nothing)
       #   engine      <- sampling validate kv gguf runtime tokenizer reference
       #   lanes       <- (nothing)
-      #   server      <- engine gguf lanes tokenizer
+      #   server      <- engine gguf lanes toolcall tokenizer
       #   cli         <- gguf reference
       - name: Publish to crates.io (tag runs + dispatch with publish=true)
         if: github.event_name == 'push' || inputs.publish == true
@@ -154,7 +155,7 @@ jobs:
           version=$(cargo metadata --format-version 1 --no-deps \
             | python3 -c "import json,sys; m=json.load(sys.stdin); print(next(p['version'] for p in m['packages'] if p['name']=='memra-server'))")
           echo "publishing workspace version $version"
-          for crate in memra-tier memra-gguf memra-tokenizer memra-reference memra-kv memra-runtime \
+          for crate in memra-tier memra-toolcall memra-gguf memra-tokenizer memra-reference memra-kv memra-runtime \
                        memra-sampling memra-validate memra-net-guard memra-engine memra-lanes memra-server \
                        memra-cli; do
             python3 tools/crates_publish.py --version "$version" "$crate"
