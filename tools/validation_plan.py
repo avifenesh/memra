@@ -25,7 +25,7 @@ import tempfile
 import tomllib
 
 ROOT = Path(__file__).resolve().parents[1]
-CORE = {'memra-gguf', 'memra-reference', 'memra-tokenizer', 'memra-validate', 'memra-sampling', 'memra-net-guard'}
+CORE = {'memra-admit', 'memra-gguf', 'memra-reference', 'memra-tokenizer', 'memra-validate', 'memra-sampling', 'memra-net-guard'}
 PORTABLE = {'memra-tier', 'memra-kv', 'memra-cli'}
 NATIVE = {'memra-engine', 'memra-server', 'memra-probe'}
 JOBS = ('build', 'clippy', 'server', 'engine', 'portable', 'core', 'lanes', 'arch', 'publish')
@@ -1387,7 +1387,7 @@ def native_scope(paths, native_requirements, packages):
         scope, requirements = 'native-impact', ['Use operation/model reach plus kernel, checkpoint, cache, spec and topology gates for the changed program; unknown reach expands to full']
     elif any(p.startswith('crates/memra-sampling/') for p in paths):
         scope, requirements = 'sampling', ['CPU sampler oracle and native target-distribution checks on affected plain/graph/spec routes, including vendor-default serving and cache reuse']
-    elif any(p.startswith('crates/memra-server/') for p in paths):
+    elif any(p.startswith(('crates/memra-server/', 'crates/memra-admit/')) for p in paths):
         scope, requirements = 'serving', ['Affected API/admission/usage/stream/cancel/cache cells on a pinned real model; scheduler or model-route changes include every reachable route']
     elif any(p.startswith('crates/memra-tokenizer/') for p in paths):
         scope, requirements = 'tokenizer', ['Artifact tokenizer/template parity and served request goldens for affected families']

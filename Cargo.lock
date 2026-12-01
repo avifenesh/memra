@@ -1057,6 +1057,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "memra-admit"
+version = "0.141.1"
+
+[[package]]
 name = "memra-cli"
 version = "0.141.1"
 dependencies = [
@@ -1164,6 +1168,7 @@ dependencies = [
  "hyper-util",
  "libc",
  "llguidance",
+ "memra-admit",
  "memra-engine",
  "memra-gguf",
  "memra-lanes",
