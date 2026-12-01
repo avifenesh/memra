@@ -1,0 +1,11 @@
+$ flock ~/.cache/memra-rig-build.lock nice -n 15 cargo build --release --locked --quiet -p memra-engine --bin kernel-check --bin run-gen --bin run-spec --bin argmax-margin-probe -p memra-server --bin memra-server -p memra-tokenizer --bin tok-parity  (commit 9fec66c4da155f27910e00d8de45dd03f6f5e605, target 121a, tree tree-121a)
+$ flock ~/.cache/memra-rig-build.lock nice -n 15 cargo build --release --locked -p memra-spark --bin memra-spark  (commit 9fec66c4da155f27910e00d8de45dd03f6f5e605, target 121a, package memra-spark)
+   Compiling memra-profile v0.141.1 (/home/avifenesh/.cache/memra-cells/gb10/tree-121a/crates/memra-profile)
+   Compiling memra-engine v0.141.1 (/home/avifenesh/.cache/memra-cells/gb10/tree-121a/crates/memra-engine)
+   Compiling memra-parallel v0.141.1 (/home/avifenesh/.cache/memra-cells/gb10/tree-121a/crates/memra-parallel)
+   Compiling memra-server v0.141.1 (/home/avifenesh/.cache/memra-cells/gb10/tree-121a/crates/memra-server)
+   Compiling memra-admit v0.141.1 (/home/avifenesh/.cache/memra-cells/gb10/tree-121a/crates/memra-admit)
+warning: memra-engine@0.141.1: nvcc from $CUDA_HOME: /usr/local/cuda/bin/nvcc
+   Compiling memra-spark v0.141.1 (/home/avifenesh/.cache/memra-cells/gb10/tree-121a/crates/memra-spark)
+    Finished `release` profile [optimized] target(s) in 6m 17s
+$ flock ~/.cache/memra-rig-build.lock nice -n 15 cargo build --release --locked --quiet -p memra-engine --bin kernel-check --bin run-gen --bin run-spec --bin argmax-margin-probe -p memra-server --bin memra-server -p memra-tokenizer --bin tok-parity  (commit 15d846d78e44cd61bad28dd995d289ea07399f4c, target 121a, tree base-121a)
