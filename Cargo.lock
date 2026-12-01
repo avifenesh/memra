@@ -1081,6 +1081,7 @@ dependencies = [
  "memra-reference",
  "memra-runtime",
  "memra-sampling",
+ "memra-spec",
  "memra-tier",
  "memra-tokenizer",
  "memra-validate",
@@ -1094,6 +1095,7 @@ version = "0.141.1"
 dependencies = [
  "libc",
  "memmap2",
+ "memra-spec",
  "serde",
  "serde_json",
  "sha2",
@@ -1179,6 +1181,10 @@ dependencies = [
  "tower",
  "url",
 ]
+
+[[package]]
+name = "memra-spec"
+version = "0.141.1"
 
 [[package]]
 name = "memra-tier"

@@ -25,7 +25,7 @@ import tempfile
 import tomllib
 
 ROOT = Path(__file__).resolve().parents[1]
-CORE = {'memra-gguf', 'memra-reference', 'memra-tokenizer', 'memra-validate', 'memra-sampling', 'memra-net-guard'}
+CORE = {'memra-spec', 'memra-gguf', 'memra-reference', 'memra-tokenizer', 'memra-validate', 'memra-sampling', 'memra-net-guard'}
 PORTABLE = {'memra-tier', 'memra-kv', 'memra-cli'}
 NATIVE = {'memra-engine', 'memra-server', 'memra-probe'}
 JOBS = ('build', 'clippy', 'server', 'engine', 'portable', 'core', 'lanes', 'arch', 'publish')
@@ -1383,7 +1383,7 @@ def native_scope(paths, native_requirements, packages):
            p in ('Cargo.toml', 'Cargo.lock', 'rust-toolchain.toml') for p in paths):
         scope, requirements = 'full', ['Shared native/build input: full applicable target battery and affected model gates']
     elif any(p.startswith(('crates/memra-engine/', 'crates/memra-kv/', 'crates/memra-runtime/',
-                           'crates/memra-gguf/', 'crates/memra-reference/')) for p in paths):
+                           'crates/memra-spec/', 'crates/memra-gguf/', 'crates/memra-reference/')) for p in paths):
         scope, requirements = 'native-impact', ['Use operation/model reach plus kernel, checkpoint, cache, spec and topology gates for the changed program; unknown reach expands to full']
     elif any(p.startswith('crates/memra-sampling/') for p in paths):
         scope, requirements = 'sampling', ['CPU sampler oracle and native target-distribution checks on affected plain/graph/spec routes, including vendor-default serving and cache reuse']

@@ -52,7 +52,7 @@ pub mod op_registry;
 pub mod placement;
 pub mod safetensors;
 pub mod source;
-pub mod spec_oracle;
+pub use memra_spec::oracle as spec_oracle;
 pub(crate) mod strict_json;
 pub mod tensor_contract;
 
