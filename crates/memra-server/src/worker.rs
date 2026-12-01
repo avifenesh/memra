@@ -1948,7 +1948,7 @@ impl LoadedModel {
         let (tx, _rx) = std::sync::mpsc::channel();
         let metrics = SharedMetrics::default();
         let constraints =
-            crate::constrained::ConstraintCompiler::spawn("test_model", tok.clone(), tx, &metrics)
+            crate::constrained::spawn_compiler("test_model", tok.clone(), tx, &metrics)
                 .expect("test constraint compiler");
         Self {
             model,
@@ -21738,7 +21738,7 @@ pub fn run(
             "[worker]   loaded {name:?}: {} layers, eos={eos_id}, stop={stop_ids:?}",
             model.cfg.n_layer
         );
-        let constraints = match crate::constrained::ConstraintCompiler::spawn(
+        let constraints = match crate::constrained::spawn_compiler(
             name,
             tok.clone(),
             constraint_result_tx.clone(),

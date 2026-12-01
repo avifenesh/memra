@@ -153,9 +153,9 @@ sha256sum -c --ignore-missing SHA256SUMS
 
 `publish.yml` runs in the `crates-io` environment: it verifies the record, refuses a non-tag ref
 for a real publish, runs `tools/release-guard.sh` and the publish and stub-ABI censuses, installs
-CUDA 13.1, then publishes 13 crates one at a time through `tools/crates_publish.py`: memra-tier,
--gguf, -tokenizer, -reference, -kv, -runtime, -sampling, -validate, -net-guard, -engine, -lanes,
--server, -cli. memra-probe is `publish = false`. Per crate it skips a version that is already
+CUDA 13.1, then publishes 14 crates one at a time through `tools/crates_publish.py`: memra-tier,
+-gguf, -tokenizer, -reference, -vocab, -kv, -runtime, -sampling, -validate, -net-guard, -engine,
+-lanes, -server, -cli. memra-probe is `publish = false`. Per crate it skips a version that is already
 live, waits out a 429 from crates.io's new-crate limit (620 s, up to 6 attempts), and polls the
 sparse index until that exact version is listed (up to 1,200 s, then a named failure), because
 cargo itself waits only 60 s and exits 0. A dependent that still misses a listed crate retries

@@ -127,6 +127,7 @@ memra-tier = "serving"
 # Linked into the served binaries: device-independent code, but it changes served tokens
 # (memra_sampling::spec_stop is the speculative-decode stop rule), so the battery sees it.
 memra-tokenizer = "numeric"
+memra-vocab = "serving"
 memra-sampling = "numeric"
 memra-reference = "numeric"
 memra-validate = "gate"

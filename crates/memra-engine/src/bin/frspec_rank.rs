@@ -128,7 +128,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     // preference but the list must still fill top_n — pad with ascending unseen ids (they cost
     // nothing: the draft never proposes what the head's trimmed rows can't produce... they simply
     // occupy cover slots). Practical corpora cover ~60-120k distinct ids.
-    let d2t = memra_gguf::d2t::rank_top_n(&counts, top_n);
+    let d2t = memra_vocab::d2t::rank_top_n(&counts, top_n);
     let covered: u64 = d2t.iter().map(|&i| counts[i as usize]).sum();
     eprintln!(
         "[frspec-rank] top {} covers {:.2}% of corpus tokens",
@@ -181,7 +181,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             );
         }
     }
-    memra_gguf::d2t::write_d2t(&args[2], &d2t)?;
+    memra_vocab::d2t::write_d2t(&args[2], &d2t)?;
     eprintln!(
         "[frspec-rank] wrote {} ({} ids) + {}.txt",
         args[2],

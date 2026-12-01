@@ -1,0 +1,21 @@
+[package]
+name = "memra-vocab"
+description = "Vocabulary trimming (FR-Spec d2t rank tables), speculative constraint traits, and llguidance-backed constrained and tool-call token masking for memra"
+version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+categories.workspace = true
+keywords.workspace = true
+rust-version.workspace = true
+edition = "2024"
+
+[features]
+default = ["constrained"]
+constrained = ["dep:memra-tokenizer", "dep:llguidance", "dep:serde_json"]
+
+[dependencies]
+memra-gguf = { workspace = true }
+memra-tokenizer = { workspace = true, optional = true }
+llguidance = { version = "1.7.6", optional = true }
+serde_json = { version = "1", optional = true }

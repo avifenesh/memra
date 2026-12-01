@@ -3266,135 +3266,11 @@ pub(crate) fn sha256_file_hex(
         .collect())
 }
 
-/// STRICT ranks `.txt` parse (lane/frspec-dflash2-20260902): one token id per line, rank
-/// order. Blank lines are skipped; ANY other non-numeric line refuses, the lenient
-/// `filter_map(parse().ok())` arm silently drops a corrupted or wrong-format line, and a
-/// silently shorter ranks list is exactly the wrong-artifact class the DFlash2 slab must
-/// never boot on. Duplicates refuse too (a duplicated id is one fewer distinct draftable
-/// token and a sign the file was hand-edited). Pure: CPU-testable, red arms in
-/// `frspec_ranks_tests`.
-pub fn frspec_parse_ranks_txt_strict(text: &str, what: &str) -> Result<Vec<u32>, String> {
-    let mut out: Vec<u32> = Vec::new();
-    for (lineno, raw) in text.lines().enumerate() {
-        let line = raw.trim();
-        if line.is_empty() {
-            continue;
-        }
-        let id = line.parse::<u32>().map_err(|_| {
-            format!(
-                "{what}: line {} is not a token id ({line:?}); a ranks .txt is one integer id \
-                 per line in rank order",
-                lineno + 1
-            )
-        })?;
-        out.push(id);
-    }
-    Ok(out)
-}
-
-/// Boot-time admission of a ranks list against the head it will index (lane/frspec-dflash2-
-/// 20260902, owner order): non-empty, no duplicate id, every id < `n_vocab` (the head's row
-/// count), and never MORE rows than the head has (a "trim" wider than the vocabulary is a
-/// wrong-model file by construction). Refuses by name; the caller prints the file sha16 in
-/// its engagement line so the refused or admitted bytes are identifiable. Pure.
-pub fn frspec_validate_ranks(d2t: &[u32], n_vocab: usize, what: &str) -> Result<(), String> {
-    if d2t.is_empty() {
-        return Err(format!(
-            "{what}: the ranks artifact yields an EMPTY id list"
-        ));
-    }
-    if d2t.len() > n_vocab {
-        return Err(format!(
-            "{what}: {} ranks for a {n_vocab}-row head: a ranks list wider than the vocabulary \
-             was minted for a different model",
-            d2t.len()
-        ));
-    }
-    if let Some(&bad) = d2t.iter().find(|&&t| t as usize >= n_vocab) {
-        return Err(format!(
-            "{what}: token id {bad} >= head rows {n_vocab}: the ranks artifact was minted for a \
-             different vocabulary (wrong-model file refused at boot)"
-        ));
-    }
-    let mut seen = vec![false; n_vocab];
-    for &t in d2t {
-        if seen[t as usize] {
-            return Err(format!(
-                "{what}: token id {t} appears more than once: a ranks list is a set of distinct \
-                 ids in rank order"
-            ));
-        }
-        seen[t as usize] = true;
-    }
-    Ok(())
-}
-
-/// The row gather every FR-Spec trim arm runs, as PURE host bytes: `rows[t*row_bytes..]` for
-/// each ranked `t`, concatenated in rank order. Split out so the slab byte-identity claim
-/// ("slab row r == head row d2t[r]") is a CPU-testable statement about this function, and
-/// the GPU gate only has to prove the upload preserved it.
-pub fn frspec_gather_rows(rows: &[u8], row_bytes: usize, d2t: &[u32]) -> Vec<u8> {
-    let mut gathered = Vec::with_capacity(d2t.len() * row_bytes);
-    for &t in d2t {
-        let off = t as usize * row_bytes;
-        gathered.extend_from_slice(&rows[off..off + row_bytes]);
-    }
-    gathered
-}
-
-#[cfg(test)]
-mod frspec_ranks_tests {
-    use super::{frspec_gather_rows, frspec_parse_ranks_txt_strict, frspec_validate_ranks};
-
-    #[test]
-    fn strict_parse_skips_blank_lines_and_refuses_anything_else() {
-        let ok = frspec_parse_ranks_txt_strict("5\n\n 7 \n0\n", "t").unwrap();
-        assert_eq!(ok, vec![5, 7, 0]);
-        // Trailing newline / no trailing newline: same list.
-        assert_eq!(
-            frspec_parse_ranks_txt_strict("5\n7", "t").unwrap(),
-            vec![5, 7]
-        );
-        // RED: a header row, a negative id, a float, a comment, every one refuses by line.
-        for bad in ["id\n5\n", "5\n-1\n", "5\n7.0\n", "# ranks\n5\n", "5 7\n"] {
-            let err = frspec_parse_ranks_txt_strict(bad, "t").unwrap_err();
-            assert!(err.contains("is not a token id"), "{bad:?} -> {err}");
-        }
-        // Empty text parses to an empty list; the validator is what refuses it.
-        assert!(frspec_parse_ranks_txt_strict("", "t").unwrap().is_empty());
-    }
-
-    #[test]
-    fn validate_refuses_empty_oob_duplicate_and_wider_than_vocab() {
-        assert!(frspec_validate_ranks(&[3, 1, 0], 4, "t").is_ok());
-        // The full vocabulary as a permutation is admissible (a trim of width n_vocab).
-        assert!(frspec_validate_ranks(&[3, 1, 0, 2], 4, "t").is_ok());
-        let e = frspec_validate_ranks(&[], 4, "t").unwrap_err();
-        assert!(e.contains("EMPTY"), "{e}");
-        let e = frspec_validate_ranks(&[3, 4], 4, "t").unwrap_err();
-        assert!(e.contains("token id 4 >= head rows 4"), "{e}");
-        let e = frspec_validate_ranks(&[3, 1, 3], 4, "t").unwrap_err();
-        assert!(e.contains("token id 3 appears more than once"), "{e}");
-        let e = frspec_validate_ranks(&[0, 1, 2, 3, 0], 4, "t").unwrap_err();
-        assert!(e.contains("5 ranks for a 4-row head"), "{e}");
-    }
-
-    #[test]
-    fn gather_rows_is_the_rank_ordered_row_copy() {
-        // 5 rows of 3 bytes: row t = [t, t+10, t+20].
-        let rows: Vec<u8> = (0..5u8).flat_map(|t| [t, t + 10, t + 20]).collect();
-        let g = frspec_gather_rows(&rows, 3, &[4, 0, 2]);
-        assert_eq!(g, vec![4, 14, 24, 0, 10, 20, 2, 12, 22]);
-        // RED: a permuted d2t must change the slab (the gather is order-preserving).
-        assert_ne!(g, frspec_gather_rows(&rows, 3, &[0, 4, 2]));
-        // Identity d2t reproduces the head byte for byte.
-        assert_eq!(frspec_gather_rows(&rows, 3, &[0, 1, 2, 3, 4]), rows);
-    }
-}
-
-pub(crate) fn frspec_trim_own_head_name(n_trunk: usize) -> String {
-    format!("blk.{n_trunk}.nextn.shared_head_head.weight")
-}
+pub use memra_vocab::d2t::{
+    gather_rows as frspec_gather_rows, parse_ranks_txt_strict as frspec_parse_ranks_txt_strict,
+    read_d2t as frspec_read_d2t, trim_own_head_name as frspec_trim_own_head_name,
+    validate_ranks as frspec_validate_ranks,
+};
 
 /// MEMRA_MTP_SKIP=1 stub draft head: the FR-Spec trimmed rows + d2t map WITHOUT the embedded
 /// MTP/NextN block behind them. Exists so a dspark/DFlash2-drafted model can drop the block's
@@ -3415,38 +3291,6 @@ pub struct DflashTrimHead {
     /// First 16 hex of sha256 over the ranks artifact's bytes, the identity the engagement
     /// line prints (`src=<sha16>`), so a wrong-model ranks file is nameable from the log.
     pub src_sha16: String,
-}
-
-/// Read a MEMRA_FRSPEC_TRIM d2t rank artifact (already `resolve_arg`-resolved): either the d2t
-/// GGUF container or a plain `.txt` (one token id per line, rank order — frspec-owngen writes
-/// both). Extracted verbatim from the trim arm of `load_from_source_impl` for the
-/// MEMRA_MTP_SKIP stub path, which needs the same list without a loaded MtpHead.
-/// The `.txt` arm is STRICT for every consumer (lane/frspec-dflash2-20260902, revuto finding
-/// on the re-land): a non-blank non-numeric line refuses by name instead of being dropped,
-/// so no trim arm can boot a silently shorter list. Every house writer emits exactly one
-/// integer per line (`memra_gguf::d2t::write_d2t`), so a refusal here is a broken file.
-fn frspec_read_d2t(path: &str) -> Result<Vec<u32>, Box<dyn std::error::Error>> {
-    Ok(if path.ends_with(".txt") {
-        let text = std::fs::read_to_string(path)?;
-        frspec_parse_ranks_txt_strict(&text, &format!("MEMRA_FRSPEC_TRIM={path}"))?
-    } else {
-        let tg = GgufFile::open(path)?;
-        let d2t_t = tg
-            .find("d2t")
-            .expect("MEMRA_FRSPEC_TRIM file has no d2t tensor");
-        let d2t_bytes = tg.tensor_data(d2t_t);
-        match d2t_t.ggml_type {
-            GgmlType::I32 => d2t_bytes
-                .chunks_exact(4)
-                .map(|c| i32::from_le_bytes(c.try_into().unwrap()) as u32)
-                .collect(),
-            GgmlType::I64 => d2t_bytes
-                .chunks_exact(8)
-                .map(|c| i64::from_le_bytes(c.try_into().unwrap()) as u32)
-                .collect(),
-            other => panic!("d2t must be I32/I64, got {other:?}"),
-        }
-    })
 }
 
 /// Gather the FR-Spec trimmed head rows from a full head view and upload them. A byte-level row

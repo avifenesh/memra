@@ -178,6 +178,7 @@ helps even if you never touch the code. Correctness output alone is useful.
 | `memra-reference` | The portable CPU reference executor for `ModelPlan`, with its speech, audio and vision stages and checkpoint runners |
 | `memra-cli` | `memra model inspect`, `scaffold`, `verify` and `qualify` |
 | `memra-tokenizer` | GGUF-native BPE and SPM tokenizers and chat templates |
+| `memra-vocab` | FR-Spec `d2t` vocabulary trim tables, `SpecConstraint`, and `llguidance` constrained/tool-call token masking |
 | `memra-sampling` | Host sampler chain with llama.cpp CPU semantics |
 | `memra-kv` | KV and recurrent cache structure, sizing and format policy |
 | `memra-tier` | Exact-byte tiering contracts |
