@@ -24,6 +24,11 @@ def files_for(parent):
     assert physical["original_placement_sha256"] == receipt["placement_sha256"]
     files = {name: HERE / name for name in ("run.py", "focused_serving.py")}
     files.update({"parent-result.json": parent, "physical-verification.json": path})
+    files["device_preload.py"] = HERE / "device-preload/device_preload.py"
+    files["device-preload-plan.json"] = HERE / "device-preload/plan.json"
+    files["decode-gather-fixture.json"] = HERE / "decode-gather/fixture.json"
+    files["host_gather_profile.py"] = BASE / "cpu-gather/profile.py"
+    files["host-gather.so"] = BASE / "cpu-gather/host-gather.so"
     for arm, prefix in (("control", "control"), ("candidate", "host-budget-long")):
         data = physical["arms"][arm]
         folder = HERE / arm

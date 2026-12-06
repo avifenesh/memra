@@ -1,0 +1,173 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "fixture": "Original Mel checkpoint files on Linux; independent sparse tmpfs destination per trial. GPU visibility disabled. Cold publisher reads substituted by local original file reads.",
+  "plan_sha256": "69cd58fe0bac5af69cadf88a96be66e0bb0bd5e419d60893a5d120a653c3dfbe",
+  "driver_sha256": "4334c81ef1dbfd5617ae243d3a59e83b4d19793a4ca1d7c56edd39a77b77963d",
+  "packed_bytes": 16911410688,
+  "verified_tmpfs_page_charge_bytes": 19384303616,
+  "uncached_shard": "model-00022.safetensors",
+  "trials": [
+    {
+      "label": "cold",
+      "workers": 1,
+      "selected": [
+        "model-00008.safetensors",
+        "model-00009.safetensors",
+        "model-00015.safetensors",
+        "model-00016.safetensors",
+        "model-00017.safetensors",
+        "model-00023.safetensors"
+      ],
+      "replayed": [],
+      "captured": {
+        "model-00008.safetensors": 12.714688576001208,
+        "model-00009.safetensors": 11.808416213956662,
+        "model-00015.safetensors": 18.626848636951763,
+        "model-00016.safetensors": 15.148548387049232,
+        "model-00017.safetensors": 13.237458474002779,
+        "model-00023.safetensors": 23.5604031389812
+      },
+      "fallback": {},
+      "replay_s": 0.000525094976183027,
+      "elapsed_s": 109.76356902095722,
+      "avoided_wire_bytes": 0,
+      "actual_wire_bytes": 60161507868
+    },
+    {
+      "label": "warm-1a",
+      "workers": 1,
+      "selected": [
+        "model-00008.safetensors",
+        "model-00009.safetensors",
+        "model-00015.safetensors",
+        "model-00016.safetensors",
+        "model-00017.safetensors",
+        "model-00023.safetensors"
+      ],
+      "replayed": [
+        "model-00008.safetensors",
+        "model-00009.safetensors",
+        "model-00015.safetensors",
+        "model-00016.safetensors",
+        "model-00017.safetensors",
+        "model-00023.safetensors"
+      ],
+      "captured": {},
+      "fallback": {},
+      "replay_s": 29.486447435978334,
+      "elapsed_s": 33.08084609301295,
+      "avoided_wire_bytes": 51567007048,
+      "actual_wire_bytes": 8594500820
+    },
+    {
+      "label": "warm-2a",
+      "workers": 2,
+      "selected": [
+        "model-00008.safetensors",
+        "model-00009.safetensors",
+        "model-00015.safetensors",
+        "model-00016.safetensors",
+        "model-00017.safetensors",
+        "model-00023.safetensors"
+      ],
+      "replayed": [
+        "model-00008.safetensors",
+        "model-00009.safetensors",
+        "model-00015.safetensors",
+        "model-00016.safetensors",
+        "model-00017.safetensors",
+        "model-00023.safetensors"
+      ],
+      "captured": {},
+      "fallback": {},
+      "replay_s": 13.121207774034701,
+      "elapsed_s": 16.595277925021946,
+      "avoided_wire_bytes": 51567007048,
+      "actual_wire_bytes": 8594500820
+    },
+    {
+      "label": "warm-2b",
+      "workers": 2,
+      "selected": [
+        "model-00008.safetensors",
+        "model-00009.safetensors",
+        "model-00015.safetensors",
+        "model-00016.safetensors",
+        "model-00017.safetensors",
+        "model-00023.safetensors"
+      ],
+      "replayed": [
+        "model-00008.safetensors",
+        "model-00009.safetensors",
+        "model-00015.safetensors",
+        "model-00016.safetensors",
+        "model-00017.safetensors",
+        "model-00023.safetensors"
+      ],
+      "captured": {},
+      "fallback": {},
+      "replay_s": 12.621285360015463,
+      "elapsed_s": 16.018791973998304,
+      "avoided_wire_bytes": 51567007048,
+      "actual_wire_bytes": 8594500820
+    },
+    {
+      "label": "warm-1b",
+      "workers": 1,
+      "selected": [
+        "model-00008.safetensors",
+        "model-00009.safetensors",
+        "model-00015.safetensors",
+        "model-00016.safetensors",
+        "model-00017.safetensors",
+        "model-00023.safetensors"
+      ],
+      "replayed": [
+        "model-00008.safetensors",
+        "model-00009.safetensors",
+        "model-00015.safetensors",
+        "model-00016.safetensors",
+        "model-00017.safetensors",
+        "model-00023.safetensors"
+      ],
+      "captured": {},
+      "fallback": {},
+      "replay_s": 22.61453185195569,
+      "elapsed_s": 25.977673582965508,
+      "avoided_wire_bytes": 51567007048,
+      "actual_wire_bytes": 8594500820
+    },
+    {
+      "label": "corrupt",
+      "workers": 1,
+      "selected": [
+        "model-00008.safetensors",
+        "model-00009.safetensors",
+        "model-00015.safetensors",
+        "model-00016.safetensors",
+        "model-00017.safetensors",
+        "model-00023.safetensors"
+      ],
+      "replayed": [
+        "model-00009.safetensors",
+        "model-00015.safetensors",
+        "model-00016.safetensors",
+        "model-00017.safetensors",
+        "model-00023.safetensors"
+      ],
+      "captured": {
+        "model-00008.safetensors": 35.21258991200011
+      },
+      "fallback": {
+        "model-00008.safetensors": "stored device payload digest differs"
+      },
+      "replay_s": 21.303583058994263,
+      "elapsed_s": 60.176057357981335,
+      "avoided_wire_bytes": 42972505756,
+      "actual_wire_bytes": 17189002112
+    }
+  ],
+  "all_six_real_shards_verified": true,
+  "corrupt_full_size_pack_repaired": true,
+  "host_path_preserved": true
+}

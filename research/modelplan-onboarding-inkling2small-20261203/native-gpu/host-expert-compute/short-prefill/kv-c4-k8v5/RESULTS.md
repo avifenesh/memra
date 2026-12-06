@@ -66,3 +66,24 @@ The C8 sharding study selected shards 2 and 26 for file backing using separate c
 The four-user physical test now has two verified layouts. Both use 6,614 fixed GPU experts, 426 mutable layer slots, the same per-expert ranges and identical weight hashes. The host preload requires 142,899,351,552 bytes of RAM-backed filesystem space with shards 2 and 3 file-backed, and 142,329,233,408 bytes with shards 2 and 26 file-backed. The candidate releases 570,118,144 bytes during the host preload and uses 574,812,160 additional bytes during the earlier device preload. These figures describe the checkpoint staging filesystem. Both layouts passed full authenticated payload readback and indexed native tensor reads in both preload waves. All 5,221,117,440 host bytes needed from candidate shard 26 came from the existing verified pack in the Linux qualification.
 
 `../c4-shard-backing` contains the physical manifests and the K8/V5 crossover. The measured order is control, candidate, candidate, control. Each loaded model gets one untimed warm-up. Every burst starts with empty mutable expert slots. A Linux protocol check exercised the real Layby HTTP/SSE client with a native stand-in. All four measured bursts reached four concurrent clients and 30 full-width late grants. The quality check rejected one deliberately changed late logit while every generated token matched. Re-entering a finished trial preserved its completed loads. The sponsored run records TTFT, per-user and aggregate decode rate, host gather counters, native faults and read bytes against the four-user K8/V5 baseline.
+
+## Measured shard placement at eight users
+
+Eight concurrent Layby clients each generated 64 tokens on the sponsored RTX. These four bursts used the same pure Mel checkpoint, Q8 keys, Q8 values and 333-donor placement. The only treatment was which two checkpoint shards used file backing.
+
+| Burst | File-backed shards | Late decode, aggregate tok/s | Median tok/s per user | Median TTFT, s | p95 TTFT, s | End-to-end aggregate tok/s |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| First control | 2, 3 | 5.74 | 0.72 | 26.16 | 45.62 | 4.44 |
+| First candidate | 2, 26 | 10.56 | 1.32 | 24.17 | 41.86 | 5.97 |
+| Second candidate | 2, 26 | 10.68 | 1.33 | 24.41 | 41.33 | 6.00 |
+| Returning control | 2, 3 | 5.38 | 0.67 | 26.25 | 46.30 | 4.25 |
+
+In the two matched pairs, late decode improved 1.84× and 1.98×. End-to-end throughput improved 1.34× and 1.41×. The host gathered the same 3.00 GB per late grant across all four bursts. Average gather preparation fell from 796 to 234 ms in the first pair and from 869 to 226 ms in the second. All 56 full-vocabulary logit distributions matched the reference on each physical load. All 512 generated token IDs matched across treatments. Every burst kept all eight users active for 30 measured late grants. `c8-shard-backing-timing.json` records the four individual bursts and the paired changes.
+
+The target remains four concurrent users, Q8 keys, Q5 values and the 77-donor placement. Its crossover profiles the host-side gather on both changed shards (3 and 26) and two shards with stable backing (2 and 23). The archived four-user routing window contained 1,055 staging waves over the last 30 grants. The 12 sampled waves cover 399,458,304 bytes. The probe checks these payloads and their actual filesystem placement before sweeping two, four and eight gather workers after the timed serving bursts. `../c4-shard-backing/decode-gather/fixture.json` records how to reproduce the sampled payloads.
+
+## Repeated checkpoint loads
+
+The original four-user placement fetched 247.14 GB for the device preload and 221.33 GB for the host preload. With a 16 GiB disk budget for this experiment, six packed shard extents occupy 16.91 GB and avoid 51.57 GB of repeated device downloads per warm load (20.87%). The cache lasts for one three-load crossover.
+
+The Linux readback test used the original checkpoint and a fresh tmpfs destination for each load. It verified the six cached shards, a seventh uncached shard, the exact 19,384,303,616-byte tmpfs allocation and recovery from a same-size corrupt pack. Warm replay took 29.49 and 22.62 seconds with one worker, and 13.12 and 12.62 seconds with two workers. The sponsored crossover uses two replay workers and records actual preload bytes and time independently of request timing. `../c4-shard-backing/device-preload/cpu-readback.json` contains the Linux measurements. Its cold reads used a local copy of the publisher's checkpoint.

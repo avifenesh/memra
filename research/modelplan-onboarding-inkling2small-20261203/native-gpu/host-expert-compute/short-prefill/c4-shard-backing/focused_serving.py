@@ -1,9 +1,11 @@
 """Measure checkpoint shard backing with four HTTP clients and pinned K8/V5 cache precision."""
 
 from pathlib import Path
+import os
 import time
 
 from cache_control import POSITIONS, load_mixed
+from device_preload import use_device_packs
 from gather_affinity import observe_workers
 from host_budget_serving import http_burst, layout, process_io
 from placement_trial import snapshot
@@ -56,12 +58,51 @@ def paired(rounds):
     ]
 
 
+def profile_loaded_gathers(here, model, common, policy, backed_files):
+    from host_gather_profile import measure
+
+    fixture = read(here / "decode-gather-fixture.json")
+    library = here / "host-gather.so"
+    assert (
+        fixture["checkpoint"] == common["checkpoint"]
+        and fixture["policy_sha256"] == policy
+    )
+    assert sha(here / "host_gather_profile.py") == fixture["method_sha256"]
+    assert sha(library) == fixture["library_sha256"]
+    four = list(common["gather_cpus"])
+    extra = sorted(os.sched_getaffinity(0) - set(four) - set(common["expert_cpus"]))[:4]
+    cpus = four + extra
+    result = {}
+    for name, group in fixture["by_file"].items():
+        mapped_from_disk = (
+            model.MODEL / name
+        ).stat().st_dev != model.MODEL.stat().st_dev
+        assert mapped_from_disk == (name in backed_files)
+        measured = measure(library, model.MODEL, group["sample"], cpus)
+        assert (
+            measured["sample"] == group["sample"]
+            and measured["sample_bytes"] == group["sample_bytes"]
+        )
+        result[name] = dict(
+            file_backed=mapped_from_disk,
+            sample_bytes=measured["sample_bytes"],
+            cpu_masks=measured["cpu_masks"],
+            totals=measured["totals"],
+            blocks=measured["blocks"],
+            payloads_verified=measured["payloads_verified_before_and_after"],
+        )
+    return result
+
+
 def run(
     here, out, common, engine, cfg, loader, model, prices, sched, step, old, members
 ):
     parent = read(here / "parent-result.json")
     protocol = read(here / "armed.json")
     proof = read(here / "physical-verification.json")
+    device_plan = read(here / "device-preload-plan.json")
+    assert device_plan["checkpoint"] == proof["checkpoint"]
+    assert device_plan["policy_sha256"] == proof["policy_sha256"]
     ref = read(here / "serving-reference.json")
     assert parent["phase"] == "complete" and parent["protocol_sha256"] == sha(
         here / "armed.json"
@@ -130,9 +171,15 @@ def run(
                 == selected["placement_sha256"]
             )
             (dest / "runtime/cache-format").write_text("k8v5")
-            with load_mixed(
-                cfg, loader, model, spec, prices[str(width)], dest, width, contexts
-            ) as proc:
+            with (
+                use_device_packs(
+                    model, here.parent / "device-weight-cache", device_plan, workers=2
+                ) as preload,
+                load_mixed(
+                    cfg, loader, model, spec, prices[str(width)], dest, width, contexts
+                ) as proc,
+            ):
+                save(dest / "device-preload.json", preload)
                 assert (
                     sha(Path("/proc") / str(proc.pid) / "exe")
                     == result["native_sha256"]
@@ -216,12 +263,20 @@ def run(
                             ],
                         )
                         measured.append(summary)
+                save(dest / "measured-rounds.json", measured)
+                result["phase"] = "cpu_profile"
+                save(path, result)
+                gather_profiles = profile_loaded_gathers(
+                    here, model, common, proof["policy_sha256"], selected["files"]
+                )
                 result["loads"].append(
                     dict(
                         arm=arm,
                         files=selected["files"],
                         rounds=measured,
                         placement_sha256=selected["placement_sha256"],
+                        device_preload=preload,
+                        decode_gather_profiles=gather_profiles,
                         heads=hashed,
                         exact_heads=exact,
                         host_transfer_sha256=sha(dest / "host-transfer.json"),

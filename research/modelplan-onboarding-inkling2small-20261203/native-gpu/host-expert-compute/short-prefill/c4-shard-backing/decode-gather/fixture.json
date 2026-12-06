@@ -1,0 +1,1372 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "policy_sha256": "ab541a4cdeb0ccc6e5ce83128c5875d166c484fdb5ca823dc20433693f81e32c",
+  "concurrency": 4,
+  "cohort": [
+    "disambiguation_qa-003",
+    "disambiguation_qa-028",
+    "disambiguation_qa-074",
+    "disambiguation_qa-076"
+  ],
+  "route_window": "synchronous",
+  "route_sha256": "3d66f2e6eadc77db5a63999d143dc91c3816f02045c0be35d253e0bad06bf6c1",
+  "bank_capacity": 127733760,
+  "late_grants": 30,
+  "late_staging_waves": 1055,
+  "late_bank_bytes": 41360067072,
+  "late_total_expert_bytes": 88632133632,
+  "source_sha256": {
+    "decode_slots.rs": "97a0f42f5837f68bf247917fc81549503aa75465192e4d9b3d6dfe6ceb70d4ee",
+    "decode_visits.rs": "d43d3d2129392d65d379275acb29ed7b5cd9220a52ea92029762e52234561b04",
+    "expert_waves.rs": "a266d1e3d91fc1ec7b6565b121122c2462dc605f521eaf8c3d8572309ccc6af8"
+  },
+  "method_sha256": "21c4ad8d5f3fa0191c618706fa0cdb059613bb0d8517636b63b38e7676be93aa",
+  "library_sha256": "c5239e6c88d0cdaa58a52fa5f3cb066d800f47196c455dfad10a952a94b51ba3",
+  "by_file": {
+    "model-00002.safetensors": {
+      "total_single_file_waves": 6,
+      "steps": [
+        49,
+        55,
+        60
+      ],
+      "sample": [
+        {
+          "layer": 0,
+          "experts": [
+            321
+          ],
+          "ranges": [
+            [
+              "model-00002.safetensors",
+              5355597636,
+              5355639108
+            ],
+            [
+              "model-00002.safetensors",
+              8318647620,
+              8330591556
+            ]
+          ],
+          "bytes": 11985408,
+          "sha256": "cd06560eb3bcf7894416b9241b060d88930fea64b43e014e1c50c8f5d1597660"
+        },
+        {
+          "layer": 0,
+          "experts": [
+            0,
+            181,
+            184,
+            200,
+            326
+          ],
+          "ranges": [
+            [
+              "model-00002.safetensors",
+              5345312580,
+              5345354052
+            ],
+            [
+              "model-00002.safetensors",
+              5356551492,
+              5368495428
+            ],
+            [
+              "model-00002.safetensors",
+              5349128004,
+              5349169476
+            ],
+            [
+              "model-00002.safetensors",
+              6455393604,
+              6467337540
+            ],
+            [
+              "model-00002.safetensors",
+              5349252420,
+              5349293892
+            ],
+            [
+              "model-00002.safetensors",
+              6491225412,
+              6503169348
+            ],
+            [
+              "model-00002.safetensors",
+              5350040388,
+              5350081860
+            ],
+            [
+              "model-00002.safetensors",
+              6718160196,
+              6730104132
+            ],
+            [
+              "model-00002.safetensors",
+              5355804996,
+              5355846468
+            ],
+            [
+              "model-00002.safetensors",
+              8378367300,
+              8390311236
+            ]
+          ],
+          "bytes": 59927040,
+          "sha256": "2226bb026b1cbb1eaf6f278cef53cd492f3bcdcaafb042f2e542fcbdc21d2973"
+        },
+        {
+          "layer": 0,
+          "experts": [
+            124,
+            134,
+            138,
+            241,
+            270
+          ],
+          "ranges": [
+            [
+              "model-00002.safetensors",
+              5346515268,
+              5346556740
+            ],
+            [
+              "model-00002.safetensors",
+              5702925636,
+              5714869572
+            ],
+            [
+              "model-00002.safetensors",
+              5346971460,
+              5347012932
+            ],
+            [
+              "model-00002.safetensors",
+              5834308932,
+              5846252868
+            ],
+            [
+              "model-00002.safetensors",
+              5347137348,
+              5347178820
+            ],
+            [
+              "model-00002.safetensors",
+              5882084676,
+              5894028612
+            ],
+            [
+              "model-00002.safetensors",
+              5351906628,
+              5351948100
+            ],
+            [
+              "model-00002.safetensors",
+              7255637316,
+              7267581252
+            ],
+            [
+              "model-00002.safetensors",
+              5353233732,
+              5353275204
+            ],
+            [
+              "model-00002.safetensors",
+              7637843268,
+              7649787204
+            ]
+          ],
+          "bytes": 59927040,
+          "sha256": "a9976b7f8f574ea8f944169ea3f009869cc7736f00260d9e66da51ff4df8a311"
+        }
+      ],
+      "sample_bytes": 131839488,
+      "blocks": [
+        {
+          "2": {
+            "wall_ns": 7906101,
+            "cpu_ns": 9604891,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 1
+          },
+          "4": {
+            "wall_ns": 5230700,
+            "cpu_ns": 12696800,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 1
+          },
+          "8": {
+            "wall_ns": 4426007,
+            "cpu_ns": 20517271,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 1
+          }
+        },
+        {
+          "8": {
+            "wall_ns": 4841815,
+            "cpu_ns": 20735909,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 2
+          },
+          "4": {
+            "wall_ns": 8348047,
+            "cpu_ns": 19449123,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 1
+          },
+          "2": {
+            "wall_ns": 5665356,
+            "cpu_ns": 10272922,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 0
+          }
+        },
+        {
+          "4": {
+            "wall_ns": 4245389,
+            "cpu_ns": 11888515,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 0
+          },
+          "8": {
+            "wall_ns": 3951216,
+            "cpu_ns": 22292248,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 1
+          },
+          "2": {
+            "wall_ns": 4992728,
+            "cpu_ns": 8635690,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 0
+          }
+        },
+        {
+          "2": {
+            "wall_ns": 5072233,
+            "cpu_ns": 8890790,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 0
+          },
+          "8": {
+            "wall_ns": 4213587,
+            "cpu_ns": 21476217,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 1
+          },
+          "4": {
+            "wall_ns": 4741983,
+            "cpu_ns": 11643210,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 65
+          }
+        },
+        {
+          "8": {
+            "wall_ns": 3848899,
+            "cpu_ns": 20071531,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 1
+          },
+          "2": {
+            "wall_ns": 10297917,
+            "cpu_ns": 12480042,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 98
+          },
+          "4": {
+            "wall_ns": 10471199,
+            "cpu_ns": 17824355,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 3
+          }
+        },
+        {
+          "4": {
+            "wall_ns": 9229898,
+            "cpu_ns": 15770604,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 3
+          },
+          "2": {
+            "wall_ns": 6594371,
+            "cpu_ns": 7797789,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 127
+          },
+          "8": {
+            "wall_ns": 7092414,
+            "cpu_ns": 19146431,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 2
+          }
+        }
+      ],
+      "totals": {
+        "2": {
+          "median_GB_s": 21.631952931136038,
+          "median_cpu_ms": 9.2478405,
+          "median_wall_ms": 6.1298635,
+          "paired_speedups_vs_four": [
+            0.6616029823044254,
+            1.4735255825053184,
+            0.8503144974050258,
+            0.9348906093233493,
+            1.0168268980998778,
+            1.399663136939065
+          ],
+          "median_paired_speedup": 0.9758587537116136,
+          "major_faults": 0
+        },
+        "4": {
+          "median_GB_s": 20.498897829981818,
+          "median_cpu_ms": 14.233702000000001,
+          "median_wall_ms": 6.7893735,
+          "paired_speedups_vs_four": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "median_paired_speedup": 1.0,
+          "major_faults": 0
+        },
+        "8": {
+          "median_GB_s": 30.538294881931748,
+          "median_cpu_ms": 20.62659,
+          "median_wall_ms": 4.319797,
+          "paired_speedups_vs_four": [
+            1.1818101507747276,
+            1.7241565404708772,
+            1.0744512575369203,
+            1.1254028930694917,
+            2.7205699603964666,
+            1.3013760900026423
+          ],
+          "median_paired_speedup": 1.241593120388685,
+          "major_faults": 0
+        }
+      },
+      "cpu_masks": {
+        "2": [
+          0,
+          1
+        ],
+        "4": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "8": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      },
+      "payloads_verified_before_and_after": true
+    },
+    "model-00003.safetensors": {
+      "total_single_file_waves": 35,
+      "steps": [
+        38,
+        48,
+        58
+      ],
+      "sample": [
+        {
+          "layer": 0,
+          "experts": [
+            344,
+            355
+          ],
+          "ranges": [
+            [
+              "model-00003.safetensors",
+              1037652,
+              1079124
+            ],
+            [
+              "model-00003.safetensors",
+              54578004,
+              66521940
+            ],
+            [
+              "model-00003.safetensors",
+              1535316,
+              1576788
+            ],
+            [
+              "model-00003.safetensors",
+              197905236,
+              209849172
+            ]
+          ],
+          "bytes": 23970816,
+          "sha256": "0fde9c2bf48c60a12cfc5ae0f00b19899f1393bb7aaf6051af28a0659839ee79"
+        },
+        {
+          "layer": 1,
+          "experts": [
+            60,
+            106,
+            282
+          ],
+          "ranges": [
+            [
+              "model-00003.safetensors",
+              19782996,
+              19824468
+            ],
+            [
+              "model-00003.safetensors",
+              5453237076,
+              5465181012
+            ],
+            [
+              "model-00003.safetensors",
+              6014292,
+              6055764
+            ],
+            [
+              "model-00003.safetensors",
+              1487850324,
+              1499794260
+            ],
+            [
+              "model-00003.safetensors",
+              14101332,
+              14142804
+            ],
+            [
+              "model-00003.safetensors",
+              3816917844,
+              3828861780
+            ]
+          ],
+          "bytes": 35956224,
+          "sha256": "6b98a87db9038f456124e82b83b7b76717e9e7591eed02d05a5df60ed7f8093d"
+        },
+        {
+          "layer": 1,
+          "experts": [
+            262,
+            355,
+            378
+          ],
+          "ranges": [
+            [
+              "model-00003.safetensors",
+              13188948,
+              13230420
+            ],
+            [
+              "model-00003.safetensors",
+              3554151252,
+              3566095188
+            ],
+            [
+              "model-00003.safetensors",
+              17460564,
+              17502036
+            ],
+            [
+              "model-00003.safetensors",
+              4784376660,
+              4796320596
+            ],
+            [
+              "model-00003.safetensors",
+              18497364,
+              18538836
+            ],
+            [
+              "model-00003.safetensors",
+              5082975060,
+              5094918996
+            ]
+          ],
+          "bytes": 35956224,
+          "sha256": "0999dd1f5cff33ab45b54d9684a8618b86ba313a61b602e913f26c84d343d563"
+        }
+      ],
+      "sample_bytes": 95883264,
+      "blocks": [
+        {
+          "2": {
+            "wall_ns": 6381057,
+            "cpu_ns": 8579644,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 2
+          },
+          "4": {
+            "wall_ns": 3184613,
+            "cpu_ns": 10384312,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 3
+          },
+          "8": {
+            "wall_ns": 4009887,
+            "cpu_ns": 16231768,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 132
+          }
+        },
+        {
+          "8": {
+            "wall_ns": 4222408,
+            "cpu_ns": 21141441,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 1
+          },
+          "4": {
+            "wall_ns": 4979994,
+            "cpu_ns": 15211424,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 0
+          },
+          "2": {
+            "wall_ns": 6164155,
+            "cpu_ns": 11863265,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 1
+          }
+        },
+        {
+          "4": {
+            "wall_ns": 6048551,
+            "cpu_ns": 14843624,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 3
+          },
+          "8": {
+            "wall_ns": 4477355,
+            "cpu_ns": 14066850,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 8
+          },
+          "2": {
+            "wall_ns": 3765446,
+            "cpu_ns": 7417404,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 3
+          }
+        },
+        {
+          "2": {
+            "wall_ns": 5375621,
+            "cpu_ns": 10446321,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 2
+          },
+          "8": {
+            "wall_ns": 4908905,
+            "cpu_ns": 19433220,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 16
+          },
+          "4": {
+            "wall_ns": 4864849,
+            "cpu_ns": 18298969,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 6
+          }
+        },
+        {
+          "8": {
+            "wall_ns": 4391732,
+            "cpu_ns": 19758749,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 6
+          },
+          "2": {
+            "wall_ns": 6946862,
+            "cpu_ns": 9663157,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 3
+          },
+          "4": {
+            "wall_ns": 3695249,
+            "cpu_ns": 11419787,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 1
+          }
+        },
+        {
+          "4": {
+            "wall_ns": 4309254,
+            "cpu_ns": 16812183,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 1
+          },
+          "2": {
+            "wall_ns": 5870681,
+            "cpu_ns": 11578633,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 2
+          },
+          "8": {
+            "wall_ns": 4642561,
+            "cpu_ns": 19437729,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 8
+          }
+        }
+      ],
+      "totals": {
+        "2": {
+          "median_GB_s": 15.943767672099863,
+          "median_cpu_ms": 10.054739,
+          "median_wall_ms": 6.017418,
+          "paired_speedups_vs_four": [
+            0.49907295922916844,
+            0.8078956483086489,
+            1.6063305648255213,
+            0.904983628868181,
+            0.5319306760376123,
+            0.7340296636795629
+          ],
+          "median_paired_speedup": 0.7709626559941058,
+          "major_faults": 0
+        },
+        "4": {
+          "median_GB_s": 20.97997505664666,
+          "median_cpu_ms": 15.027524,
+          "median_wall_ms": 4.5870515,
+          "paired_speedups_vs_four": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "median_paired_speedup": 1.0,
+          "major_faults": 0
+        },
+        "8": {
+          "median_GB_s": 21.623917163075184,
+          "median_cpu_ms": 19.435474499999998,
+          "median_wall_ms": 4.4345435,
+          "paired_speedups_vs_four": [
+            0.7941902103475734,
+            1.1794203686616735,
+            1.350920576992443,
+            0.9910252897540286,
+            0.841410404824338,
+            0.9282062206613979
+          ],
+          "median_paired_speedup": 0.9596157552077133,
+          "major_faults": 0
+        }
+      },
+      "cpu_masks": {
+        "2": [
+          0,
+          1
+        ],
+        "4": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "8": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      },
+      "payloads_verified_before_and_after": true
+    },
+    "model-00026.safetensors": {
+      "total_single_file_waves": 26,
+      "steps": [
+        38,
+        46,
+        54
+      ],
+      "sample": [
+        {
+          "layer": 43,
+          "experts": [
+            43,
+            93
+          ],
+          "ranges": [
+            [
+              "model-00026.safetensors",
+              18222648,
+              18264120
+            ],
+            [
+              "model-00026.safetensors",
+              6743488056,
+              6759413304
+            ],
+            [
+              "model-00026.safetensors",
+              20503608,
+              20545080
+            ],
+            [
+              "model-00026.safetensors",
+              7619376696,
+              7635301944
+            ]
+          ],
+          "bytes": 31933440,
+          "sha256": "2426528334c48f7c88ef0052897134b17814a08b77a97f3923aae3cbb49802d3"
+        },
+        {
+          "layer": 43,
+          "experts": [
+            323
+          ],
+          "ranges": [
+            [
+              "model-00026.safetensors",
+              15236664,
+              15278136
+            ],
+            [
+              "model-00026.safetensors",
+              5596870200,
+              5612795448
+            ]
+          ],
+          "bytes": 15966720,
+          "sha256": "d26468bd6502c2f929c2b6ac4ff2804eb653e1d63a0982b967dcf4a5cf64219f"
+        },
+        {
+          "layer": 43,
+          "experts": [
+            363
+          ],
+          "ranges": [
+            [
+              "model-00026.safetensors",
+              17061432,
+              17102904
+            ],
+            [
+              "model-00026.safetensors",
+              6297581112,
+              6313506360
+            ]
+          ],
+          "bytes": 15966720,
+          "sha256": "50f41c5b368ac956d410a64a60781f0912239e88cf551345a18f3174cadf4eb3"
+        }
+      ],
+      "sample_bytes": 63866880,
+      "blocks": [
+        {
+          "2": {
+            "wall_ns": 4710636,
+            "cpu_ns": 6790705,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 0
+          },
+          "4": {
+            "wall_ns": 4045471,
+            "cpu_ns": 8561737,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 1
+          },
+          "8": {
+            "wall_ns": 3159397,
+            "cpu_ns": 10803648,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 2
+          }
+        },
+        {
+          "8": {
+            "wall_ns": 2233747,
+            "cpu_ns": 8802351,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 0
+          },
+          "4": {
+            "wall_ns": 2262080,
+            "cpu_ns": 4998615,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 0
+          },
+          "2": {
+            "wall_ns": 2600627,
+            "cpu_ns": 3636119,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 0
+          }
+        },
+        {
+          "4": {
+            "wall_ns": 1917109,
+            "cpu_ns": 5289326,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 1
+          },
+          "8": {
+            "wall_ns": 2706939,
+            "cpu_ns": 7692723,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 5
+          },
+          "2": {
+            "wall_ns": 2474208,
+            "cpu_ns": 4635018,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 1
+          }
+        },
+        {
+          "2": {
+            "wall_ns": 1970894,
+            "cpu_ns": 3868585,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 0
+          },
+          "8": {
+            "wall_ns": 1749406,
+            "cpu_ns": 8285816,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 1
+          },
+          "4": {
+            "wall_ns": 1658092,
+            "cpu_ns": 5495495,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 0
+          }
+        },
+        {
+          "8": {
+            "wall_ns": 1653322,
+            "cpu_ns": 7794283,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 0
+          },
+          "2": {
+            "wall_ns": 3151010,
+            "cpu_ns": 5759017,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 0
+          },
+          "4": {
+            "wall_ns": 4018961,
+            "cpu_ns": 8014692,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 1
+          }
+        },
+        {
+          "4": {
+            "wall_ns": 3995291,
+            "cpu_ns": 8142744,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 2
+          },
+          "2": {
+            "wall_ns": 4045423,
+            "cpu_ns": 7128688,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 0
+          },
+          "8": {
+            "wall_ns": 2922871,
+            "cpu_ns": 10737060,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 2
+          }
+        }
+      ],
+      "totals": {
+        "2": {
+          "median_GB_s": 22.413481721296783,
+          "median_cpu_ms": 5.197017499999999,
+          "median_wall_ms": 2.8758185,
+          "paired_speedups_vs_four": [
+            0.8587950756543278,
+            0.8698210085490922,
+            0.7748374429312329,
+            0.8412892829345464,
+            1.2754516805722609,
+            0.9876077235928109
+          ],
+          "median_paired_speedup": 0.86430804210171,
+          "major_faults": 0
+        },
+        "4": {
+          "median_GB_s": 22.10961769837614,
+          "median_cpu_ms": 6.7550935,
+          "median_wall_ms": 3.1286855,
+          "paired_speedups_vs_four": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "median_paired_speedup": 1.0,
+          "major_faults": 0
+        },
+        "8": {
+          "median_GB_s": 26.092789293683467,
+          "median_cpu_ms": 8.5440835,
+          "median_wall_ms": 2.470343,
+          "paired_speedups_vs_four": [
+            1.2804566820820555,
+            1.0126840685180551,
+            0.7082202443424104,
+            0.9478028542259487,
+            2.4308398484989615,
+            1.366906373904288
+          ],
+          "median_paired_speedup": 1.1465703753000553,
+          "major_faults": 0
+        }
+      },
+      "cpu_masks": {
+        "2": [
+          0,
+          1
+        ],
+        "4": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "8": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      },
+      "payloads_verified_before_and_after": true
+    },
+    "model-00023.safetensors": {
+      "total_single_file_waves": 41,
+      "steps": [
+        36,
+        44,
+        53
+      ],
+      "sample": [
+        {
+          "layer": 38,
+          "experts": [
+            53,
+            55,
+            121,
+            248,
+            252
+          ],
+          "ranges": [
+            [
+              "model-00023.safetensors",
+              13985916,
+              14027388
+            ],
+            [
+              "model-00023.safetensors",
+              3781095036,
+              3793038972
+            ],
+            [
+              "model-00023.safetensors",
+              14068860,
+              14110332
+            ],
+            [
+              "model-00023.safetensors",
+              3804982908,
+              3816926844
+            ],
+            [
+              "model-00023.safetensors",
+              1254012,
+              1295484
+            ],
+            [
+              "model-00023.safetensors",
+              114306684,
+              126250620
+            ],
+            [
+              "model-00023.safetensors",
+              7060092,
+              7101564
+            ],
+            [
+              "model-00023.safetensors",
+              1786457724,
+              1798401660
+            ],
+            [
+              "model-00023.safetensors",
+              7267452,
+              7308924
+            ],
+            [
+              "model-00023.safetensors",
+              1846177404,
+              1858121340
+            ]
+          ],
+          "bytes": 59927040,
+          "sha256": "c1c93fd8e1c2094188f5f0dfe45c1f394c92cec56261f75340a2570267bc3a18"
+        },
+        {
+          "layer": 39,
+          "experts": [
+            148,
+            277
+          ],
+          "ranges": [
+            [
+              "model-00023.safetensors",
+              18381948,
+              18423420
+            ],
+            [
+              "model-00023.safetensors",
+              5047152252,
+              5059096188
+            ],
+            [
+              "model-00023.safetensors",
+              24312444,
+              24353916
+            ],
+            [
+              "model-00023.safetensors",
+              6755135100,
+              6767079036
+            ]
+          ],
+          "bytes": 23970816,
+          "sha256": "5a40ce9af8b7bc064a238c68e62f56b72e331cb9f655118b3762b3fd5e98a1f3"
+        },
+        {
+          "layer": 38,
+          "experts": [
+            5,
+            187
+          ],
+          "ranges": [
+            [
+              "model-00023.safetensors",
+              13820028,
+              13861500
+            ],
+            [
+              "model-00023.safetensors",
+              3733319292,
+              3745263228
+            ],
+            [
+              "model-00023.safetensors",
+              4239996,
+              4281468
+            ],
+            [
+              "model-00023.safetensors",
+              974270076,
+              986214012
+            ]
+          ],
+          "bytes": 23970816,
+          "sha256": "2dab092049d7013b0c95fa42202fb278cd0040500533982f91bd22ec759a7db9"
+        }
+      ],
+      "sample_bytes": 107868672,
+      "blocks": [
+        {
+          "2": {
+            "wall_ns": 4057124,
+            "cpu_ns": 6800412,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 0
+          },
+          "4": {
+            "wall_ns": 4217305,
+            "cpu_ns": 12556347,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 2
+          },
+          "8": {
+            "wall_ns": 3061000,
+            "cpu_ns": 12569053,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 1
+          }
+        },
+        {
+          "8": {
+            "wall_ns": 3068481,
+            "cpu_ns": 12908061,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 1
+          },
+          "4": {
+            "wall_ns": 3527696,
+            "cpu_ns": 8552799,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 0
+          },
+          "2": {
+            "wall_ns": 3766823,
+            "cpu_ns": 6480641,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 67
+          }
+        },
+        {
+          "4": {
+            "wall_ns": 3834899,
+            "cpu_ns": 7599434,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 65
+          },
+          "8": {
+            "wall_ns": 3448535,
+            "cpu_ns": 14293073,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 65
+          },
+          "2": {
+            "wall_ns": 6864178,
+            "cpu_ns": 12385320,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 0
+          }
+        },
+        {
+          "2": {
+            "wall_ns": 4768420,
+            "cpu_ns": 8142266,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 0
+          },
+          "8": {
+            "wall_ns": 3394828,
+            "cpu_ns": 10745701,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 1
+          },
+          "4": {
+            "wall_ns": 3683022,
+            "cpu_ns": 9771667,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 134
+          }
+        },
+        {
+          "8": {
+            "wall_ns": 3034416,
+            "cpu_ns": 12501471,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 0
+          },
+          "2": {
+            "wall_ns": 5689160,
+            "cpu_ns": 5581527,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 0
+          },
+          "4": {
+            "wall_ns": 5964403,
+            "cpu_ns": 13765792,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 97
+          }
+        },
+        {
+          "4": {
+            "wall_ns": 4114931,
+            "cpu_ns": 8469693,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 0
+          },
+          "2": {
+            "wall_ns": 5797946,
+            "cpu_ns": 5903936,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 65
+          },
+          "8": {
+            "wall_ns": 4254691,
+            "cpu_ns": 18155431,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "involuntary_switches": 2
+          }
+        }
+      ],
+      "totals": {
+        "2": {
+          "median_GB_s": 20.79092842162519,
+          "median_cpu_ms": 6.6405265,
+          "median_wall_ms": 5.22879,
+          "paired_speedups_vs_four": [
+            1.0394814158995387,
+            0.9365175905531,
+            0.5586829187704632,
+            0.7723778526220425,
+            1.0483802529723192,
+            0.7097222016210568
+          ],
+          "median_paired_speedup": 0.8544477215875712,
+          "major_faults": 0
+        },
+        "4": {
+          "median_GB_s": 27.17106681906322,
+          "median_cpu_ms": 9.162233,
+          "median_wall_ms": 3.974915,
+          "paired_speedups_vs_four": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "median_paired_speedup": 1.0,
+          "major_faults": 0
+        },
+        "8": {
+          "median_GB_s": 33.464091704312324,
+          "median_cpu_ms": 12.738557,
+          "median_wall_ms": 3.2316545,
+          "paired_speedups_vs_four": [
+            1.3777540019601437,
+            1.1496554810018378,
+            1.1120371404088982,
+            1.0848920770065522,
+            1.965585140600366,
+            0.9671515510762121
+          ],
+          "median_paired_speedup": 1.1308463107053681,
+          "major_faults": 0
+        }
+      },
+      "cpu_masks": {
+        "2": [
+          0,
+          1
+        ],
+        "4": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "8": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      },
+      "payloads_verified_before_and_after": true
+    }
+  },
+  "scope": "Systematic three solo-file staging waves per backing stratum from the native 77-donor C4 replay on archived Q8 routes. Linux CPU measurements use original warmed checkpoint files. Sponsored probes use identical payload hashes on the loaded K8/V5 model."
+}

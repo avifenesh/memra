@@ -1,0 +1,149 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, GPU-cd2a0fff-afa1-46fa-e79a-3051683784d1, 580.178.04",
+  "native_commit": "f590dab06b4184915229c45c48d2b760089d1110",
+  "package_sha256": "244f972b9a837cee10d1ea48530fc230422193d4b696f76fae70789578a3f791",
+  "binary_sha256": "02a7876167ee47a77887219b36ec217fddb2658960a113a79777ae4eb3ddda06",
+  "kv": "q8_group32_f16_scale",
+  "concurrency": 8,
+  "donor_slots": 333,
+  "output_tokens": 64,
+  "control_files": [
+    "model-00002.safetensors",
+    "model-00003.safetensors"
+  ],
+  "candidate_files": [
+    "model-00002.safetensors",
+    "model-00026.safetensors"
+  ],
+  "loads": [
+    {
+      "arm": "control",
+      "exact_heads": 56,
+      "disk_backed_files": [
+        "model-00002.safetensors",
+        "model-00003.safetensors"
+      ],
+      "policy_sha256": "a9c8c1000a250e99a1f42f3cfdc70b70d43c006a7a15d9bf9b36d0a4a5176f48"
+    },
+    {
+      "arm": "budget",
+      "exact_heads": 56,
+      "disk_backed_files": [
+        "model-00002.safetensors",
+        "model-00026.safetensors"
+      ],
+      "policy_sha256": "a9c8c1000a250e99a1f42f3cfdc70b70d43c006a7a15d9bf9b36d0a4a5176f48"
+    },
+    {
+      "arm": "control",
+      "exact_heads": 56,
+      "disk_backed_files": [
+        "model-00002.safetensors",
+        "model-00003.safetensors"
+      ],
+      "policy_sha256": "a9c8c1000a250e99a1f42f3cfdc70b70d43c006a7a15d9bf9b36d0a4a5176f48"
+    }
+  ],
+  "rounds": [
+    {
+      "arm": "control",
+      "continuation_aggregate_tok_s": 5.7401301722179685,
+      "continuation_median_tok_s_user": 0.7175307890154099,
+      "ttft_p50_s": 26.15883933799978,
+      "ttft_p95_s": 45.617981045999656,
+      "end_to_end_aggregate_tok_s": 4.444552267079478,
+      "matched_ids": true,
+      "full_width_continuation_steps": 30,
+      "peak_clients": 8,
+      "late_expert_upload_bytes": 168798048768,
+      "median_native_step_ms": 1364.2668549999999,
+      "native_process_io_delta": {
+        "kernel_read_bytes": 0,
+        "minor_faults": 0,
+        "major_faults": 0
+      },
+      "gather_prepare_ns": 23885278265,
+      "gather_bytes": 89865054720
+    },
+    {
+      "arm": "budget",
+      "continuation_aggregate_tok_s": 10.558000531128203,
+      "continuation_median_tok_s_user": 1.3197944349902397,
+      "ttft_p50_s": 24.165739322000263,
+      "ttft_p95_s": 41.859064670000045,
+      "end_to_end_aggregate_tok_s": 5.9653594342819485,
+      "matched_ids": true,
+      "full_width_continuation_steps": 30,
+      "peak_clients": 8,
+      "late_expert_upload_bytes": 168798048768,
+      "median_native_step_ms": 754.432368,
+      "native_process_io_delta": {
+        "kernel_read_bytes": 0,
+        "minor_faults": 0,
+        "major_faults": 0
+      },
+      "gather_prepare_ns": 7007803188,
+      "gather_bytes": 89865054720
+    },
+    {
+      "arm": "budget",
+      "continuation_aggregate_tok_s": 10.677873138411604,
+      "continuation_median_tok_s_user": 1.3347694877587766,
+      "ttft_p50_s": 24.410598133999883,
+      "ttft_p95_s": 41.325923356000295,
+      "end_to_end_aggregate_tok_s": 5.998482510635355,
+      "matched_ids": true,
+      "full_width_continuation_steps": 30,
+      "peak_clients": 8,
+      "late_expert_upload_bytes": 168818038272,
+      "median_native_step_ms": 745.717531,
+      "native_process_io_delta": {
+        "kernel_read_bytes": 0,
+        "minor_faults": 0,
+        "major_faults": 0
+      },
+      "gather_prepare_ns": 6771105725,
+      "gather_bytes": 89865054720
+    },
+    {
+      "arm": "control",
+      "continuation_aggregate_tok_s": 5.383209282242563,
+      "continuation_median_tok_s_user": 0.6729112524042361,
+      "ttft_p50_s": 26.246197229000245,
+      "ttft_p95_s": 46.30341862399992,
+      "end_to_end_aggregate_tok_s": 4.254652683380152,
+      "matched_ids": true,
+      "full_width_continuation_steps": 30,
+      "peak_clients": 8,
+      "late_expert_upload_bytes": 168798048768,
+      "median_native_step_ms": 1473.2671365,
+      "native_process_io_delta": {
+        "kernel_read_bytes": 0,
+        "minor_faults": 0,
+        "major_faults": 0
+      },
+      "gather_prepare_ns": 26084103177,
+      "gather_bytes": 89865054720
+    }
+  ],
+  "pairs": [
+    {
+      "aggregate_decode_speedup": 1.8393312023181216,
+      "per_user_decode_speedup": 1.8393558230459368,
+      "p50_ttft_reduction": 0.07619221901425222,
+      "p95_ttft_reduction": 0.08239988464656611,
+      "end_to_end_speedup": 1.3421733114642378,
+      "cpu_gather_prepare_reduction": 0.7066057547979754
+    },
+    {
+      "aggregate_decode_speedup": 1.9835515542065951,
+      "per_user_decode_speedup": 1.9835743316667622,
+      "p50_ttft_reduction": 0.06993771627122236,
+      "p95_ttft_reduction": 0.10749736014998457,
+      "end_to_end_speedup": 1.4098642020927077,
+      "cpu_gather_prepare_reduction": 0.7404125539968531
+    }
+  ],
+  "scope": "Completed ABBA sharding treatment on the sponsored GPU with Q8/Q8. Peak of eight Layby clients in every burst. Auxiliary experiments on the returning control are separate. Exact heads and greedy IDs are comparisons between these treatments."
+}
