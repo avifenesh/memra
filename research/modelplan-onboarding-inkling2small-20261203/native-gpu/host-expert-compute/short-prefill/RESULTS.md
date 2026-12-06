@@ -4,12 +4,16 @@ The measured configuration uses the Mel EXL3 3.17 bpw checkpoint at `16555f40a58
 
 ## Serving measurements
 
-| Workload | Time to first token | Generation rate |
-| --- | --- | --- |
-| One request, 145 prompt tokens | 1.549 s median | 16.960 decode tok/s |
-| Eight concurrent Layby requests, 12 output tokens each | 8.501 s median, 13.048 s p95 | 18.878 aggregate tok/s after token two |
+| Workload | Median TTFT | p95 TTFT | Decode tok/s | Whole-burst tok/s |
+| --- | ---: | ---: | --- | ---: |
+| One request, 145 prompt tokens | 1.549 s | — | 16.960 | — |
+| Eight concurrent Layby requests, 12 output tokens each | 8.501 s | 13.048 s | 18.878 aggregate after token 2 | 5.415 |
+| Eight concurrent Layby requests, 64 output tokens each, 77 donor slots | 20.77 s | 34.90 s | 12.84 aggregate after token 34 | 7.05 |
+| Same 64-output workload, 333 donor slots, two timed runs | 26.85 / 25.99 s | 46.75 / 45.58 s | 5.63 / 5.72 aggregate after token 34 | 4.32 / 4.42 |
 
-Across the full eight-user burst, including prompt processing and time to first token, the rate was **5.415 aggregate tok/s**. The two measured continuation rates were 18.8782 and 18.8784 tok/s. The retained quality evidence covers the first logit vector and the 12 generated IDs on eight inputs. [Serving summary](transport/native/summary.json) · [Per-burst observations](transport/native/burst-8.json) · [Continuation calculation](retained-transfer/divergence/transfer-budget.json)
+Whole-burst throughput includes prompt processing and time to first token. On the 12-output workload, the two continuation rates were 18.8782 and 18.8784 tok/s. Quality checks covered the first logit vector and 12 generated IDs on each of eight inputs. [Serving summary](transport/native/summary.json) · [Per-burst observations](transport/native/burst-8.json) · [Continuation calculation](retained-transfer/divergence/transfer-budget.json)
+
+On the 64-output workload, both 333-slot runs matched all 512 generated IDs from the 77-slot control. The placement comparison also matched all 56 sampled full-vocabulary logit hashes. The first timed 77-slot run is the fastest measured placement on this workload. A return to 77 slots is underway on the RTX. [Timed 77-slot run](retained-transfer/divergence/native-visits/native-homes/backed-slots/control-timed-http.json) · [Placement measurements and quality checks](retained-transfer/divergence/native-visits/native-homes/backed-slots/paired-serving-progress.json)
 
 ## RTX operator measurements
 
@@ -57,3 +61,9 @@ The eight short prompts contain 3,023 tokens in total. Memra processed them in t
 For 333 slots, the same replay attributed 84.65 GB to expert weights needed in both grants. One 3,023-token grant would bring planned uploads from 205.15 GB to 120.51 GB, a 41.3% reduction on these routes. The scheduled RTX test measures median and p95 client TTFT at both widths on the same model load. It also checks 96 generated IDs per burst and 32 full-vocabulary logit vectors. The Linux protocol fixture detected a changed logit and argmax with identical generated IDs. RTX latency and quality for the single grant remain pending. [Native planner replay](retained-transfer/divergence/native-visits/native-homes/backed-slots/prompt-replay.json) · [Protocol verification](retained-transfer/divergence/native-visits/native-homes/shard-pair/joint-width-protocol.json)
 
 The CPU copy benchmark used 423.43 MB of actual checkpoint bytes from seven memory-backed waves in this 333-slot prompt plan. On the Linux Core Ultra 9 275HX, four pinned workers took 13.24 and 12.92 ms in two independent runs. Eight pinned workers with a 256-byte unrolled AVX2 copy took 12.06 and 11.92 ms. The paired speedups were 1.093× and 1.096×, with the candidate faster in all 32 matched rounds. It retired about 35% fewer instructions and used 68–72% more aggregate CPU cycles. All four worker and copy-loop configurations reproduced the reference payload hashes. These measurements cover warm host memory on the Linux rig. [CPU measurements and hardware counters](retained-transfer/divergence/native-visits/native-homes/backed-slots/prompt-workers.json) · [Independent repeat](retained-transfer/divergence/native-visits/native-homes/backed-slots/prompt-workers-repeat.json)
+
+## Queued test on the 77-slot placement
+
+The next RTX test keeps the checkpoint, binary, 6,614 fixed experts and 77 donor slots constant. It measures two changes separately and together. The first admits all 3,023 prompt tokens in one grant. The second combines eligible expert uploads into two contiguous ranges during decode. Each configuration serves eight Layby users for 64 output tokens, twice in reverse order on the same model load. Four single-user runs also check the decode change on a 145-token prompt. The measurements cover per-client TTFT, aggregate decode and whole-burst rates, expert bytes and calls, and all 512 generated IDs against the archived control. Each eight-user configuration also checks 56 full-vocabulary logit vectors.
+
+The sponsored guest verified the sealed package and native binary. The Linux protocol fixture detected a changed logit with identical generated IDs. RTX serving measurements for these changes are pending. [Guest package verification](retained-transfer/divergence/native-visits/native-homes/serving-77/guest-package.json) · [Protocol fixture](retained-transfer/divergence/native-visits/native-homes/serving-77/serving-protocol.json) · [Archived control IDs and logit hashes](retained-transfer/divergence/native-visits/native-homes/serving-77/serving-reference.json)

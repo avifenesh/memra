@@ -1,0 +1,30 @@
+{
+  "package_sha256": "93456bca3ede3bfd69cc7410b8aabeda319a964bc4c63647e7e0bec6a72318af",
+  "composed_manifest_sha256": "8ade3bc3f9dea77372102e47a0e91345397519ff0949f613a5b76babb8b9b3c9",
+  "policy_sha256": "ab541a4cdeb0ccc6e5ce83128c5875d166c484fdb5ca823dc20433693f81e32c",
+  "fixed_experts": 6614,
+  "loaded_arms": {
+    "split-fields": [
+      2304,
+      false
+    ],
+    "joint-segments": [
+      3023,
+      true
+    ],
+    "joint-fields": [
+      3023,
+      false
+    ],
+    "split-segments": [
+      2304,
+      true
+    ]
+  },
+  "files": [
+    "model-00002.safetensors",
+    "model-00003.safetensors"
+  ],
+  "native_sha256": "02a7876167ee47a77887219b36ec217fddb2658960a113a79777ae4eb3ddda06",
+  "scope": "Existing guest composed package, native binary identity and Python imports; model loading and serving measured separately."
+}
