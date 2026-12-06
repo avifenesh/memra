@@ -15,6 +15,12 @@ Across the full eight-user burst, including prompt processing and time to first 
 
 | Paired workload | Control | Candidate | Speedup |
 | --- | ---: | ---: | ---: |
+| Two-row BF16 projection, warm cache | 73.70 µs | 24.54 µs | 3.00× |
+| Two-row BF16 projection, evicted cache | 87.01 µs | 26.59 µs | 3.27× |
+| Four-row BF16 projection, warm cache | 98.27 µs | 34.82 µs | 2.82× |
+| Four-row BF16 projection, evicted cache | 116.70 µs | 35.84 µs | 3.26× |
+| Six-row BF16 projection, warm cache | 139.23 µs | 53.25 µs | 2.61× |
+| Six-row BF16 projection, evicted cache | 165.86 µs | 55.30 µs | 3.00× |
 | Eight-row BF16 projection, warm cache | 145.41 µs | 55.30 µs | 2.63× |
 | Eight-row BF16 projection, evicted cache | 182.24 µs | 59.39 µs | 3.07× |
 | Three-request expert exchange, 11,985,408-byte slot | 102.11 ms | 75.86 ms | 1.35× |
@@ -25,5 +31,7 @@ The grouped projection matched the raw GPU reference exactly at 2, 4, 6 and 8 ro
 ## Eight-user follow-up
 
 The 64-output Layby run is in progress with 77 versus 333 donor slots at fixed GPU weight capacity. Its first attempt reached native startup and failed to resolve a disk-backed shard. The loader now places sparse weight files in the active repository's `blobs` directory. Memra's indexed reader accepted the corrected layout across both preload waves on the RTX and rejected an external shard. Linux verified the candidate placement against real checkpoint bytes. [RTX native reader check](retained-transfer/divergence/native-visits/native-homes/shard-pair/guest-reader.json) · [Checkpoint readback](retained-transfer/divergence/native-visits/native-homes/shard-pair/file-home-check.json)
+
+The corrected 77-slot control finished staging all 29 device shards and began its host-weight load. It read 247.136 GB of publisher data to retain 97.153 GB, or 2.544 bytes transferred per retained byte. This is one-time model startup I/O, measured before the first client request. [Per-shard startup measurements](retained-transfer/divergence/native-visits/native-homes/backed-slots/control-device-transfer.json)
 
 The next placement comparison holds the 333-slot policy fixed and changes only the disk-backed pair from shards 02+03 to 02+26. Each arm will record client TTFT, continuation rate, full-burst rate, exact output IDs and full-vocabulary logit checks. Its protocol fixture exercised the control–candidate–control order and detected an injected mismatch at token 64. Serving gains from the new placement and the two operators are pending. [Placement comparison](retained-transfer/divergence/native-visits/native-homes/shard-pair/comparison.json) · [Protocol fixture](retained-transfer/divergence/native-visits/native-homes/shard-pair/serving-protocol.json)
