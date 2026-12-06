@@ -1,7 +1,8 @@
 """Measure four concurrent Layby clients on the fixed Mel placement at K8/V8 and K8/V5."""
 
-from contextlib import contextmanager
+from contextlib import contextmanager, redirect_stdout
 import importlib.util
+import io
 import os
 from pathlib import Path
 import signal
@@ -248,13 +249,14 @@ def run(here, out, common, engine, cfg, loader, model, prices, sched, step, old,
                 assert sha(here / "trajectories.json") == "34ec81bfb2e3bb55a4ecdd0febaae6062654783e4edd64cca63c18f9122ca18b"
                 from tokenizers import Tokenizer
                 from serving_helpers import ROOT
-                grader = verified_module("inkling_hard_eval", ROOT / "hard_eval.py", protocol["hard_eval_sha256"]).grader
+                with redirect_stdout(io.StringIO()):
+                    grade = verified_module("bbeh_evaluate", ROOT / "bbeh/evaluate.py",
+                                            protocol["grader_sha256"]).evaluate_correctness
                 visible = verified_module("inkling_visible", ROOT / "engine/native_campaign.py",
                                           protocol["visible_module_sha256"]).visible
                 tokenizer_file = model.FIXTURE / "tokenizer.json"
                 assert sha(tokenizer_file) == reference["tokenizer_sha256"]
                 tokenizer = Tokenizer.from_file(str(tokenizer_file))
-                grade = grader({"grader_sha256": "4b4f06e5babb015de2ba639bae995a5526182ffb5b5890af54dfcf038580eb34"})
                 panel = read(ROOT / "results/native-inputs/bbeh36.json")
                 grades = grade_answers(client, sched, members, contexts, reference, panel,
                                        lambda ids: visible(ids, tokenizer), grade,
