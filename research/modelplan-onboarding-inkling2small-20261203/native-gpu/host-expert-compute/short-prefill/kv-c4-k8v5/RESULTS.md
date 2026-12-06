@@ -195,6 +195,25 @@ I tested two ways to spend the same GPU memory on the fixed checkpoint. Calibrat
 
 These rows use the largest tier, with 426 mutable slots. Each fitted allocation keeps the original 77 base slots and the original byte charge for each of the eight borrowed tiers, including during context growth. The hindsight row optimizes the largest tier separately for every window and retention schedule. All 33 native control byte totals reproduced the previous study for both schedules and both decode periods. The constrained allocator also matched exhaustive enumeration in 64 small cases. `slot-placement/fit.py`, `fit.json`, and `heldout.json` record the method, calibration and measurements.
 
+From this directory, reproduce the held-out measurements for both frozen policies directly from the retained 370 KiB route fixture and the pinned native Memra source with
+
+```sh
+python3 slot-placement/verify_frozen.py "$MEMRA_REPO" --jobs 6
+```
+
 I also fitted permanent expert placement by maximizing average calibration credit. It exchanged 680 permanent experts within their original layer and checkpoint-shard size class. Late expert traffic fell 17.75% in calibration and 1.87% at the held-out median with four-grant retention. The held-out joint prompt grew from 80.24 to 82.04 GB, and total prompt-plus-decode traffic grew by 0.74% at the median. Against the previously qualified 98 swaps under decayed retention, the 680 swaps increased total traffic by 1.36% at the median and in 26 of 33 windows. The 98-swap placement remains the GPU crossover candidate. The original four-user baseline keeps its stock permanent placement.
 
 `fixed-residency/study.py fit --mean-credit` selects the 680 swaps. The fit, independent held-out replay, combined-retention replay and sparse-page accounting are in `fixed-residency/mean/`. Rerunning the original fit reproduced its frozen policy byte for byte. These measurements price expert uploads. Four-client K8/V5 serving speed and quality still require the RTX.
+
+After these experiments, rig disk cleanup removed the original `combined-memory-backup` directory, including the eight calibration histories and unpacked Mel checkpoint. Refitting from raw calibration requires those inputs. The published policies, paired measurements and held-out route fixture survived the cleanup.
+
+## Sponsored RTX attention timing
+
+The pinned native build ran both KV formats on two captured queries. Each number is the median of seven warm-stream intervals of 20 complete attention calls.
+
+| Captured query | K8/V8 | K8/V5 | K8/V5 time increase |
+| --- | ---: | ---: | ---: |
+| Global, 251 keys | 67.84 µs | 82.20 µs | 21.18% |
+| Window, 1,024 keys with ring offset 7 | 184.94 µs | 244.16 µs | 32.02% |
+
+All four packed buffers per query matched their independent CPU encoding byte for byte. The K8/V5 attention outputs had relative L2 errors of 2.49 × 10⁻⁸ and 2.62 × 10⁻⁸ against the CPU calculation for the same encoding. The measurement includes score calculation, value accumulation and dispatch gaps. HTTP latency, decode tok/s and full-model quality are measured by the separate four-client serving trial. `kv8v5-operator/operator-report.json` records the individual timings. The follow-up in `kv8v5-fold-profile` captures CUDA kernel durations on the same binary and input buffers to identify which part of the operator accounts for the difference.

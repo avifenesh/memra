@@ -1,0 +1,77 @@
+{
+  "package_sha256": "05933ddac8f20045006f1f0750eeeb81f18ed5aa19ab25bc781ab130f354fe30",
+  "native_commit": "a41f82c608da5d4fcb8e0b5d9ffb9b12effc413e",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, GPU-cd2a0fff-afa1-46fa-e79a-3051683784d1",
+  "scope": "Isolated warm-stream attention, including dispatch gaps",
+  "cases": {
+    "global": {
+      "rows": 251,
+      "ring_offset": 0,
+      "arms": {
+        "K8/V8": {
+          "relative_l2_vs_cpu": 2.4498691795634377e-08,
+          "packed_bytes_exact": true,
+          "warm_stream_us": [
+            68.13759803771973,
+            67.95520186424255,
+            67.7727997303009,
+            67.83679723739624,
+            67.76319742202759,
+            67.84319877624512,
+            67.71680116653442
+          ],
+          "median_us": 67.83679723739624
+        },
+        "K8/V5": {
+          "relative_l2_vs_cpu": 2.4937897366016044e-08,
+          "packed_bytes_exact": true,
+          "warm_stream_us": [
+            82.34720230102539,
+            82.20639824867249,
+            82.19199776649475,
+            82.20319747924805,
+            82.20160007476807,
+            82.19199776649475,
+            82.19519853591919
+          ],
+          "median_us": 82.20160007476807
+        }
+      }
+    },
+    "window": {
+      "rows": 1024,
+      "ring_offset": 7,
+      "arms": {
+        "K8/V8": {
+          "relative_l2_vs_cpu": 2.6405839794261226e-08,
+          "packed_bytes_exact": true,
+          "warm_stream_us": [
+            185.30720472335815,
+            184.94399785995483,
+            184.82719659805298,
+            184.86080169677734,
+            184.93599891662598,
+            185.36959886550903,
+            185.03199815750122
+          ],
+          "median_us": 184.94399785995483
+        },
+        "K8/V5": {
+          "relative_l2_vs_cpu": 2.6242725654833976e-08,
+          "packed_bytes_exact": true,
+          "warm_stream_us": [
+            244.1551923751831,
+            244.24641132354736,
+            244.00479793548584,
+            244.25439834594727,
+            244.04959678649902,
+            244.08960342407227,
+            244.16160583496094
+          ],
+          "median_us": 244.1551923751831
+        }
+      }
+    }
+  },
+  "phase": "complete"
+}
