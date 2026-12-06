@@ -50,7 +50,7 @@ def exercise(short, bench, c4, output):
     load("visit_serving", c4 / "visit_serving.py")
     load("host_budget_serving", visits / "host_budget_serving.py")
     load("gather_affinity", visits / "native-homes/shard-pair/gather_affinity.py")
-    sys.modules["placement_trial"] = SimpleNamespace(snapshot=lambda _: [])
+    sys.modules["placement_trial"] = SimpleNamespace(snapshot=lambda pid: [pid])
     cache_control = load("cache_control", c4 / "focused_serving.py")
     trial = load("c4_shard_trial", Path(__file__).with_name("focused_serving.py"))
     from check_budget_serving import prompt_ids
@@ -281,6 +281,11 @@ def exercise(short, bench, c4, output):
                 r["matched_ids"]
                 and r["peak_clients"] == 4
                 and r["full_width_continuation_steps"] == 30
+                and r["late_cpu"]["complete"]
+                and r["late_cpu"]["full_width_grants"] == 30
+                and r["late_cpu"]["intervening_grants"] == 0
+                and str(pipe.pid) in r["late_cpu"]["task_deltas"]
+                and r["late_cpu"]["observation_ns"] < r["late_cpu"]["wall_ns"]
                 for r in result["rounds"]
             )
             assert len(result["pairs"]) == 2 and pipe.clears == 10
@@ -321,6 +326,7 @@ def exercise(short, bench, c4, output):
             cold_resets=pipe.clears,
             resume_without_repeating_loads=True,
             loaded_gather_groups_verified=12,
+            aligned_decode_cpu_windows=4,
             driver_sha256=helpers.sha(Path(__file__).with_name("focused_serving.py")),
         )
         helpers.save(output, receipt)

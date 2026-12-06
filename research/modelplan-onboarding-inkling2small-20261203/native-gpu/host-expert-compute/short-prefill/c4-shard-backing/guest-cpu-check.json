@@ -1,0 +1,74 @@
+{
+  "scope": "Two-second procfs availability check on the live C8 native process. Independent of the scored grants.",
+  "package_sha256": "244f972b9a837cee10d1ea48530fc230422193d4b696f76fae70789578a3f791",
+  "native_pid": 37857,
+  "workers": [
+    55747,
+    55748,
+    55749,
+    55750
+  ],
+  "observation": {
+    "full_width_grants": 0,
+    "intervening_grants": 0,
+    "complete": true,
+    "wall_ns": 2001931084,
+    "ticks_per_second": 100,
+    "observation_ns": 2820360,
+    "process_cores": 2.177897148831123,
+    "gather_worker_cores": 1.7333264005605498,
+    "task_deltas": {
+      "process": {
+        "user_ticks": 431,
+        "system_ticks": 5,
+        "minor_faults": 0,
+        "major_faults": 0,
+        "voluntary_ctxt_switches": 0,
+        "nonvoluntary_ctxt_switches": 0
+      },
+      "55747": {
+        "user_ticks": 84,
+        "system_ticks": 2,
+        "minor_faults": 0,
+        "major_faults": 0,
+        "voluntary_ctxt_switches": 3387,
+        "nonvoluntary_ctxt_switches": 0
+      },
+      "55748": {
+        "user_ticks": 97,
+        "system_ticks": 1,
+        "minor_faults": 0,
+        "major_faults": 0,
+        "voluntary_ctxt_switches": 3399,
+        "nonvoluntary_ctxt_switches": 0
+      },
+      "55749": {
+        "user_ticks": 80,
+        "system_ticks": 1,
+        "minor_faults": 0,
+        "major_faults": 0,
+        "voluntary_ctxt_switches": 3361,
+        "nonvoluntary_ctxt_switches": 0
+      },
+      "55750": {
+        "user_ticks": 81,
+        "system_ticks": 1,
+        "minor_faults": 0,
+        "major_faults": 0,
+        "voluntary_ctxt_switches": 3398,
+        "nonvoluntary_ctxt_switches": 0
+      }
+    },
+    "guest_ticks": [
+      432,
+      0,
+      5,
+      8363,
+      0,
+      0,
+      0,
+      0
+    ],
+    "guest_steal_fraction": 0.0
+  }
+}

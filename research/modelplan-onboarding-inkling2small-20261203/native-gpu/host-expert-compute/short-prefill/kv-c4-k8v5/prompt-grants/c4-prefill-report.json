@@ -1,0 +1,527 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "cohort": [
+    "disambiguation_qa-003",
+    "disambiguation_qa-028",
+    "disambiguation_qa-074",
+    "disambiguation_qa-076"
+  ],
+  "prompt_tokens": [
+    241,
+    244,
+    145,
+    165
+  ],
+  "source_sha256": {
+    "prefill_scheduler.py": "8e0f4d810776680c50c9e9f3fc33b4450e3c91bdce559de57c62f4e76ce46d9e",
+    "c8_placement": "43dac838abc548438e6ef6669482ea979f65ab074c10d73674c4ea9c2541aae6",
+    "expert_waves.rs": "a266d1e3d91fc1ec7b6565b121122c2462dc605f521eaf8c3d8572309ccc6af8",
+    "c8_affinity": "c33b0ef5cd66223890c8f93b204b3bbb0d408458bfb220841bc6d33600908658",
+    "prompt-routes.txt": "78cac4f48f978efd291b69da301ac62e759c1da995f6a4ba5a3ad1c375a9aa39",
+    "host-bytes-77.txt": "e47a75ddf85939dd1a5293bca1ef678da189f831554d2fe6fb1dbe2c7a0bbd4d",
+    "host-bytes-333.txt": "a51e3a6753f4519739bc5f9812603be8a5ebced1841f15c87a0f1f9a28958d41"
+  },
+  "schedules_checked": 1195,
+  "hardware_crosscheck": {
+    "2304": {
+      "grants": [
+        {
+          "bytes": 115787916288,
+          "waves": 1926,
+          "rtx_expert_bytes": 115600214016,
+          "rtx_gathered_bytes": 115600214016,
+          "rtx_waves": 1922
+        },
+        {
+          "bytes": 89364819456,
+          "waves": 1495,
+          "rtx_expert_bytes": 89268894720,
+          "rtx_gathered_bytes": 89268894720,
+          "rtx_waves": 1492
+        }
+      ],
+      "all_bytes_equal": false,
+      "all_wave_counts_equal": false
+    },
+    "3023": {
+      "grants": [
+        {
+          "bytes": 120505314816,
+          "waves": 2010,
+          "rtx_expert_bytes": 120557196288,
+          "rtx_gathered_bytes": 120557196288,
+          "rtx_waves": 2007
+        }
+      ],
+      "all_bytes_equal": false,
+      "all_wave_counts_equal": false
+    }
+  },
+  "selected": {
+    "joint": {
+      "width": 1024,
+      "mode": "fair",
+      "grants": [
+        [
+          [
+            0,
+            0,
+            241
+          ],
+          [
+            1,
+            0,
+            244
+          ],
+          [
+            2,
+            0,
+            145
+          ],
+          [
+            3,
+            0,
+            165
+          ]
+        ]
+      ],
+      "grant_bytes": [
+        80237786112
+      ],
+      "bytes_at_first_token": [
+        80237786112,
+        80237786112,
+        80237786112,
+        80237786112
+      ],
+      "earliest_bytes": 80237786112,
+      "median_bytes": 80237786112,
+      "total_bytes": 80237786112,
+      "native": [
+        {
+          "bytes": 80237786112,
+          "waves": 1345
+        }
+      ]
+    },
+    "smallest_total_with_lower_median": {
+      "width": 794,
+      "mode": "fair",
+      "grants": [
+        [
+          [
+            0,
+            0,
+            241
+          ],
+          [
+            1,
+            0,
+            243
+          ],
+          [
+            2,
+            0,
+            145
+          ],
+          [
+            3,
+            0,
+            165
+          ]
+        ],
+        [
+          [
+            1,
+            243,
+            1
+          ]
+        ]
+      ],
+      "grant_bytes": [
+        80225800704,
+        986660352
+      ],
+      "bytes_at_first_token": [
+        80225800704,
+        81212461056,
+        80225800704,
+        80225800704
+      ],
+      "earliest_bytes": 80225800704,
+      "median_bytes": 80225800704,
+      "total_bytes": 81212461056,
+      "native": [
+        {
+          "bytes": 80225800704,
+          "waves": 1345
+        },
+        {
+          "bytes": 986660352,
+          "waves": 40
+        }
+      ]
+    },
+    "smallest_median": {
+      "width": 551,
+      "mode": "whole",
+      "grants": [
+        [
+          [
+            0,
+            0,
+            241
+          ],
+          [
+            2,
+            0,
+            145
+          ],
+          [
+            3,
+            0,
+            165
+          ]
+        ],
+        [
+          [
+            1,
+            0,
+            244
+          ]
+        ]
+      ],
+      "grant_bytes": [
+        74621813760,
+        60189599232
+      ],
+      "bytes_at_first_token": [
+        74621813760,
+        134811412992,
+        74621813760,
+        74621813760
+      ],
+      "earliest_bytes": 74621813760,
+      "median_bytes": 74621813760,
+      "total_bytes": 134811412992,
+      "native": [
+        {
+          "bytes": 74621813760,
+          "waves": 1247
+        },
+        {
+          "bytes": 60189599232,
+          "waves": 1014
+        }
+      ]
+    },
+    "earliest_first_token": {
+      "width": 637,
+      "mode": "first",
+      "grants": [
+        [
+          [
+            2,
+            0,
+            145
+          ],
+          [
+            3,
+            0,
+            13
+          ]
+        ],
+        [
+          [
+            3,
+            13,
+            152
+          ],
+          [
+            0,
+            0,
+            241
+          ],
+          [
+            1,
+            0,
+            244
+          ]
+        ]
+      ],
+      "grant_bytes": [
+        51610120704,
+        77785090560
+      ],
+      "bytes_at_first_token": [
+        129395211264,
+        129395211264,
+        51610120704,
+        129395211264
+      ],
+      "earliest_bytes": 51610120704,
+      "median_bytes": 129395211264,
+      "total_bytes": 129395211264,
+      "native": [
+        {
+          "bytes": 51610120704,
+          "waves": 872
+        },
+        {
+          "bytes": 77785090560,
+          "waves": 1305
+        }
+      ]
+    }
+  },
+  "median_total_frontier": [
+    {
+      "width": 795,
+      "mode": "fair",
+      "grants": [
+        [
+          [
+            0,
+            0,
+            241
+          ],
+          [
+            1,
+            0,
+            244
+          ],
+          [
+            2,
+            0,
+            145
+          ],
+          [
+            3,
+            0,
+            165
+          ]
+        ]
+      ],
+      "grant_bytes": [
+        80237786112
+      ],
+      "bytes_at_first_token": [
+        80237786112,
+        80237786112,
+        80237786112,
+        80237786112
+      ],
+      "earliest_bytes": 80237786112,
+      "median_bytes": 80237786112,
+      "total_bytes": 80237786112
+    },
+    {
+      "width": 794,
+      "mode": "fair",
+      "grants": [
+        [
+          [
+            0,
+            0,
+            241
+          ],
+          [
+            1,
+            0,
+            243
+          ],
+          [
+            2,
+            0,
+            145
+          ],
+          [
+            3,
+            0,
+            165
+          ]
+        ],
+        [
+          [
+            1,
+            243,
+            1
+          ]
+        ]
+      ],
+      "grant_bytes": [
+        80225800704,
+        986660352
+      ],
+      "bytes_at_first_token": [
+        80225800704,
+        81212461056,
+        80225800704,
+        80225800704
+      ],
+      "earliest_bytes": 80225800704,
+      "median_bytes": 80225800704,
+      "total_bytes": 81212461056,
+      "native": [
+        {
+          "bytes": 80225800704,
+          "waves": 1345
+        },
+        {
+          "bytes": 986660352,
+          "waves": 40
+        }
+      ]
+    },
+    {
+      "width": 792,
+      "mode": "fair",
+      "grants": [
+        [
+          [
+            0,
+            0,
+            241
+          ],
+          [
+            1,
+            0,
+            241
+          ],
+          [
+            2,
+            0,
+            145
+          ],
+          [
+            3,
+            0,
+            165
+          ]
+        ],
+        [
+          [
+            1,
+            241,
+            3
+          ]
+        ]
+      ],
+      "grant_bytes": [
+        80213815296,
+        2692403712
+      ],
+      "bytes_at_first_token": [
+        80213815296,
+        82906219008,
+        80213815296,
+        80213815296
+      ],
+      "earliest_bytes": 80213815296,
+      "median_bytes": 80213815296,
+      "total_bytes": 82906219008
+    },
+    {
+      "width": 791,
+      "mode": "fair",
+      "grants": [
+        [
+          [
+            0,
+            0,
+            241
+          ],
+          [
+            1,
+            0,
+            240
+          ],
+          [
+            2,
+            0,
+            145
+          ],
+          [
+            3,
+            0,
+            165
+          ]
+        ],
+        [
+          [
+            1,
+            240,
+            4
+          ]
+        ]
+      ],
+      "grant_bytes": [
+        80201829888,
+        3367526400
+      ],
+      "bytes_at_first_token": [
+        80201829888,
+        83569356288,
+        80201829888,
+        80201829888
+      ],
+      "earliest_bytes": 80201829888,
+      "median_bytes": 80201829888,
+      "total_bytes": 83569356288
+    },
+    {
+      "width": 551,
+      "mode": "whole",
+      "grants": [
+        [
+          [
+            0,
+            0,
+            241
+          ],
+          [
+            2,
+            0,
+            145
+          ],
+          [
+            3,
+            0,
+            165
+          ]
+        ],
+        [
+          [
+            1,
+            0,
+            244
+          ]
+        ]
+      ],
+      "grant_bytes": [
+        74621813760,
+        60189599232
+      ],
+      "bytes_at_first_token": [
+        74621813760,
+        134811412992,
+        74621813760,
+        74621813760
+      ],
+      "earliest_bytes": 74621813760,
+      "median_bytes": 74621813760,
+      "total_bytes": 134811412992,
+      "native": [
+        {
+          "bytes": 74621813760,
+          "waves": 1247
+        },
+        {
+          "bytes": 60189599232,
+          "waves": 1014
+        }
+      ]
+    }
+  ],
+  "scope": "Frozen Q8 router decisions, actual Layby scheduler spans, fixed 77-donor C4 placement. Bytes at first token measure cumulative expert uploads until that prompt's last grant. Latency and K8/V5 routes require the RTX trial."
+}

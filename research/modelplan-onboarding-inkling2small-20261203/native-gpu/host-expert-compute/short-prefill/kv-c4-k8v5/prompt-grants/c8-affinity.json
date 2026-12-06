@@ -1,0 +1,1792 @@
+{
+  "package_sha256": "244f972b9a837cee10d1ea48530fc230422193d4b696f76fae70789578a3f791",
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, GPU-cd2a0fff-afa1-46fa-e79a-3051683784d1, 580.178.04",
+  "context": 262144,
+  "kv": "q8_group32_f16_scale",
+  "native_commit": "b2b0d5099b500ccc1fdccefa3d739715adcbc290",
+  "binary_sha256": "eac7cf38c0f76f9037cb9f09820bdaceeabe082f8b750a50253e15f9836b7c44",
+  "visit_profile": {
+    "copy_bytes_per_second": 56086364326,
+    "initial_scale_milli": 408,
+    "visit_ns_3bit": [
+      891349,
+      1127077,
+      1294552,
+      1294552,
+      1923677,
+      2099573,
+      2106666,
+      2236521
+    ],
+    "visit_ns_4bit": [
+      1049242,
+      1244912,
+      1322855,
+      1667952,
+      2299311,
+      2418569,
+      2506100,
+      2698786
+    ]
+  },
+  "expert_cpus": [
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31
+  ],
+  "gather_cpus": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "composed_manifest_sha256": "7df4166f7d8d7f320a61d662d12ebda8bbfa27d59a66f4c61d2838b60bef1976",
+  "policy_sha256": "a9c8c1000a250e99a1f42f3cfdc70b70d43c006a7a15d9bf9b36d0a4a5176f48",
+  "phase": "complete",
+  "inherited": {
+    "55747": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43
+    ],
+    "55748": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43
+    ],
+    "55749": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43
+    ],
+    "55750": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43
+    ]
+  },
+  "pinned": {
+    "55747": [
+      0
+    ],
+    "55748": [
+      1
+    ],
+    "55749": [
+      2
+    ],
+    "55750": [
+      3
+    ]
+  },
+  "heads": {
+    "split_reproduced": true,
+    "rows": 32,
+    "exact": 32,
+    "same_argmax": 32,
+    "max_kl": 0.0,
+    "heads": {
+      "0-1": {
+        "fp32_exact": true,
+        "argmax_equal": true,
+        "max_abs": 0.0,
+        "kl_reference_to_arm": 0.0,
+        "sha256": "5cdad49af33f6d266c2019cb3c083c29780728775e5150cf9458f71762b94756"
+      },
+      "1-1": {
+        "fp32_exact": true,
+        "argmax_equal": true,
+        "max_abs": 0.0,
+        "kl_reference_to_arm": 0.0,
+        "sha256": "74e4c0cd2bdbec34dc7545af90eaad63655e94559cd42acc3a57d0d7551fe6b6"
+      },
+      "2-1": {
+        "fp32_exact": true,
+        "argmax_equal": true,
+        "max_abs": 0.0,
+        "kl_reference_to_arm": 0.0,
+        "sha256": "17f4a7cf73d9481cd867f1be41ee07c315527aee67debfe41323d4e69b247c9b"
+      },
+      "3-1": {
+        "fp32_exact": true,
+        "argmax_equal": true,
+        "max_abs": 0.0,
+        "kl_reference_to_arm": 0.0,
+        "sha256": "85a13afefec7a8f99117487ef3831cbfcfc5720cbb48c1ed115a41391e921947"
+      },
+      "4-1": {
+        "fp32_exact": true,
+        "argmax_equal": true,
+        "max_abs": 0.0,
+        "kl_reference_to_arm": 0.0,
+        "sha256": "f713801d8efb43c3d6a09e87904166e2fdd95541d586809f7dda13a8589515a1"
+      },
+      "5-1": {
+        "fp32_exact": true,
+        "argmax_equal": true,
+        "max_abs": 0.0,
+        "kl_reference_to_arm": 0.0,
+        "sha256": "452b8e77071292e397c1fac73a0b4dbf23d068d9dc33082d4d6d4a2ea014218b"
+      },
+      "6-1": {
+        "fp32_exact": true,
+        "argmax_equal": true,
+        "max_abs": 0.0,
+        "kl_reference_to_arm": 0.0,
+        "sha256": "4f81db7333fb7487b0fc880f4567c4c9c2a70a8a0700d9ea02df3b97c15d6ca8"
+      },
+      "7-1": {
+        "fp32_exact": true,
+        "argmax_equal": true,
+        "max_abs": 0.0,
+        "kl_reference_to_arm": 0.0,
+        "sha256": "04ee79f18776eb6ebb94b3eeaa67d6db36032e3213fa0adbc14cf188fed68e27"
+      },
+      "0-2": {
+        "fp32_exact": true,
+        "argmax_equal": true,
+        "max_abs": 0.0,
+        "kl_reference_to_arm": 0.0,
+        "sha256": "cf2b9b24cc182968f87d03889b47e2fcc8663d0c5148bc4ac63303be4f1b50eb"
+      },
+      "1-2": {
+        "fp32_exact": true,
+        "argmax_equal": true,
+        "max_abs": 0.0,
+        "kl_reference_to_arm": 0.0,
+        "sha256": "55cbf3ee7149c31eade0730c474b7b4aa9c2bb65d271fe4ce2685cd52c0e703b"
+      },
+      "2-2": {
+        "fp32_exact": true,
+        "argmax_equal": true,
+        "max_abs": 0.0,
+        "kl_reference_to_arm": 0.0,
+        "sha256": "0aaef276e098afa622877fa9838a03f0ac1e4a45dd093962f599b5137b1e3922"
+      },
+      "3-2": {
+        "fp32_exact": true,
+        "argmax_equal": true,
+        "max_abs": 0.0,
+        "kl_reference_to_arm": 0.0,
+        "sha256": "2e543fad41fd87fdb26ae12bce909dd3eed03ce1c84b1156aa868353fe0e2e1a"
+      },
+      "4-2": {
+        "fp32_exact": true,
+        "argmax_equal": true,
+        "max_abs": 0.0,
+        "kl_reference_to_arm": 0.0,
+        "sha256": "f7531a171fefc60fe888c1455d4c75f50a8e76a3f8eba7539d555b04eed9b64b"
+      },
+      "5-2": {
+        "fp32_exact": true,
+        "argmax_equal": true,
+        "max_abs": 0.0,
+        "kl_reference_to_arm": 0.0,
+        "sha256": "2b9f78e1f38360080d22642d53a24351565f81d782abf8528ab16d586daf0c0f"
+      },
+      "6-2": {
+        "fp32_exact": true,
+        "argmax_equal": true,
+        "max_abs": 0.0,
+        "kl_reference_to_arm": 0.0,
+        "sha256": "e71ac73099389522ebef141f4289eebdf4a969556d1e14f54826d602462575e8"
+      },
+      "7-2": {
+        "fp32_exact": true,
+        "argmax_equal": true,
+        "max_abs": 0.0,
+        "kl_reference_to_arm": 0.0,
+        "sha256": "90d6a563bc162751efec41672fbd44d99b54aa606a55241378416ce898645e98"
+      },
+      "0-6": {
+        "fp32_exact": true,
+        "argmax_equal": true,
+        "max_abs": 0.0,
+        "kl_reference_to_arm": 0.0,
+        "sha256": "61c6df5f8b02141c6eaf502da02039d2ffe5c58bf614d62c9962d99fc98f1306"
+      },
+      "1-6": {
+        "fp32_exact": true,
+        "argmax_equal": true,
+        "max_abs": 0.0,
+        "kl_reference_to_arm": 0.0,
+        "sha256": "2bb417f5f032a329a79a6f6ff84c3a855f1e24ae6058d62f6aef1778029dc14f"
+      },
+      "2-6": {
+        "fp32_exact": true,
+        "argmax_equal": true,
+        "max_abs": 0.0,
+        "kl_reference_to_arm": 0.0,
+        "sha256": "e303cafdea7f66033aadc1e33de00306b55863574618efb572e1824a1160c2c7"
+      },
+      "3-6": {
+        "fp32_exact": true,
+        "argmax_equal": true,
+        "max_abs": 0.0,
+        "kl_reference_to_arm": 0.0,
+        "sha256": "2e91be79f3558df4a94d2cfd71374dc03843475359c1c2f414934e113385fe4f"
+      },
+      "4-6": {
+        "fp32_exact": true,
+        "argmax_equal": true,
+        "max_abs": 0.0,
+        "kl_reference_to_arm": 0.0,
+        "sha256": "e7a7d50838ef8eabd84812c294c509bf2921b4df7871d0cd39d99ed8af2858d2"
+      },
+      "5-6": {
+        "fp32_exact": true,
+        "argmax_equal": true,
+        "max_abs": 0.0,
+        "kl_reference_to_arm": 0.0,
+        "sha256": "887cf867c8946ba961ae3f7555e7fb640fd4bc309574415a67ea573c6023bc2d"
+      },
+      "6-6": {
+        "fp32_exact": true,
+        "argmax_equal": true,
+        "max_abs": 0.0,
+        "kl_reference_to_arm": 0.0,
+        "sha256": "126fb6eb16cfed8a282693f6076c8b1fd212be41ffdbaabcf5e8b904c34a4ca9"
+      },
+      "7-6": {
+        "fp32_exact": true,
+        "argmax_equal": true,
+        "max_abs": 0.0,
+        "kl_reference_to_arm": 0.0,
+        "sha256": "cf0b7afabb92f35edb7e52025fe0567747e6ea83ea945ad83cc999549d16d9ff"
+      },
+      "0-12": {
+        "fp32_exact": true,
+        "argmax_equal": true,
+        "max_abs": 0.0,
+        "kl_reference_to_arm": 0.0,
+        "sha256": "c08466c2e06a615d6cceb9ddc7b75517f498d3b04409c5486b40dba1d5cab8d9"
+      },
+      "1-12": {
+        "fp32_exact": true,
+        "argmax_equal": true,
+        "max_abs": 0.0,
+        "kl_reference_to_arm": 0.0,
+        "sha256": "8acbe11359ff83d4f62ea26a084002a4e88ac3885ecb897cf85aaafc565f7594"
+      },
+      "2-12": {
+        "fp32_exact": true,
+        "argmax_equal": true,
+        "max_abs": 0.0,
+        "kl_reference_to_arm": 0.0,
+        "sha256": "651cc1fdf289d0ac789225bbac6d16f34463284beedc96a6803a386ac81c68d3"
+      },
+      "3-12": {
+        "fp32_exact": true,
+        "argmax_equal": true,
+        "max_abs": 0.0,
+        "kl_reference_to_arm": 0.0,
+        "sha256": "a0d2e4495d76395d9435e3a1c7929c3732e4cc1d29c30549b4ef91f289c542a5"
+      },
+      "4-12": {
+        "fp32_exact": true,
+        "argmax_equal": true,
+        "max_abs": 0.0,
+        "kl_reference_to_arm": 0.0,
+        "sha256": "5b509a703810f96dc83122a0ea874cdd06c957bbd00c66f21db277bd5e30964a"
+      },
+      "5-12": {
+        "fp32_exact": true,
+        "argmax_equal": true,
+        "max_abs": 0.0,
+        "kl_reference_to_arm": 0.0,
+        "sha256": "ef3f87adee86bb0d9297276a788affb314eded83495786684a0d671464d2f0ff"
+      },
+      "6-12": {
+        "fp32_exact": true,
+        "argmax_equal": true,
+        "max_abs": 0.0,
+        "kl_reference_to_arm": 0.0,
+        "sha256": "7d6d4594f533f3f8e70ec5fae93f417720819aefee34576093fc8f3610f0a8cf"
+      },
+      "7-12": {
+        "fp32_exact": true,
+        "argmax_equal": true,
+        "max_abs": 0.0,
+        "kl_reference_to_arm": 0.0,
+        "sha256": "15586d3f7394d0e4a62d0ae84caa85d8da7deeeee87dfb314088cb854e9a0eb4"
+      }
+    }
+  },
+  "rounds": [
+    {
+      "arm": "warm",
+      "width": 2304,
+      "matched_ids": true,
+      "prompt_rows": [
+        2304,
+        719
+      ],
+      "ttft_p50_s": 26.524135319999914,
+      "ttft_p95_s": 46.7135077949999,
+      "aggregate_tok_s": 1.819346218486142,
+      "client_turns_sha256": "10a451a94c33dd8353950746ffd5e515ceaf1e32b9b33fe9c61c144af5f761c7",
+      "gather": [
+        {
+          "expert_upload_bytes": 115600214016,
+          "gathered_upload_bytes": 115600214016,
+          "gathered_upload_waves": 1922,
+          "gathered_prepare_ns": 20443479096,
+          "gathered_wait_ns": 1535673693
+        },
+        {
+          "expert_upload_bytes": 89268894720,
+          "gathered_upload_bytes": 89268894720,
+          "gathered_upload_waves": 1492,
+          "gathered_prepare_ns": 17371922562,
+          "gathered_wait_ns": 744178892
+        }
+      ],
+      "prompt_process_profiles": [
+        {
+          "wall_ns": 26507363885,
+          "sample_ns": 2438540,
+          "ticks_per_second": 100,
+          "process": {
+            "minor_faults": 0,
+            "major_faults": 0,
+            "user_ticks": 8178,
+            "system_ticks": 150
+          },
+          "gather_workers": {
+            "55747": {
+              "minor_faults": 0,
+              "major_faults": 0,
+              "user_ticks": 1906,
+              "system_ticks": 30
+            },
+            "55748": {
+              "minor_faults": 0,
+              "major_faults": 0,
+              "user_ticks": 1908,
+              "system_ticks": 19
+            },
+            "55749": {
+              "minor_faults": 0,
+              "major_faults": 0,
+              "user_ticks": 1868,
+              "system_ticks": 32
+            },
+            "55750": {
+              "minor_faults": 0,
+              "major_faults": 0,
+              "user_ticks": 1921,
+              "system_ticks": 27
+            }
+          },
+          "kernel_read_bytes": 0
+        },
+        {
+          "wall_ns": 20190134777,
+          "sample_ns": 1489420,
+          "ticks_per_second": 100,
+          "process": {
+            "minor_faults": 0,
+            "major_faults": 0,
+            "user_ticks": 6861,
+            "system_ticks": 91
+          },
+          "gather_workers": {
+            "55747": {
+              "minor_faults": 0,
+              "major_faults": 0,
+              "user_ticks": 1656,
+              "system_ticks": 22
+            },
+            "55748": {
+              "minor_faults": 0,
+              "major_faults": 0,
+              "user_ticks": 1649,
+              "system_ticks": 23
+            },
+            "55749": {
+              "minor_faults": 0,
+              "major_faults": 0,
+              "user_ticks": 1641,
+              "system_ticks": 21
+            },
+            "55750": {
+              "minor_faults": 0,
+              "major_faults": 0,
+              "user_ticks": 1637,
+              "system_ticks": 21
+            }
+          },
+          "kernel_read_bytes": 0
+        }
+      ],
+      "spans": [
+        [
+          [
+            "boardgame_qa-161",
+            0,
+            572
+          ],
+          [
+            "boolean_expressions-063",
+            0,
+            573
+          ],
+          [
+            "disambiguation_qa-003",
+            0,
+            241
+          ],
+          [
+            "disambiguation_qa-028",
+            0,
+            244
+          ],
+          [
+            "disambiguation_qa-069",
+            0,
+            170
+          ],
+          [
+            "disambiguation_qa-074",
+            0,
+            145
+          ],
+          [
+            "disambiguation_qa-076",
+            0,
+            165
+          ],
+          [
+            "disambiguation_qa-095",
+            0,
+            194
+          ]
+        ],
+        [
+          [
+            "boardgame_qa-161",
+            572,
+            248
+          ],
+          [
+            "boolean_expressions-063",
+            573,
+            471
+          ]
+        ]
+      ]
+    },
+    {
+      "arm": "inherited",
+      "width": 2304,
+      "matched_ids": true,
+      "prompt_rows": [
+        2304,
+        719
+      ],
+      "ttft_p50_s": 26.313538667999637,
+      "ttft_p95_s": 46.76024602249909,
+      "aggregate_tok_s": 1.8182565257394812,
+      "client_turns_sha256": "89d805e3f681a80c66d418ae97e88500bbe1ed16b13f8c715bb0f323504a16b8",
+      "gather": [
+        {
+          "expert_upload_bytes": 115600214016,
+          "gathered_upload_bytes": 115600214016,
+          "gathered_upload_waves": 1922,
+          "gathered_prepare_ns": 20214492773,
+          "gathered_wait_ns": 1549905558
+        },
+        {
+          "expert_upload_bytes": 89268894720,
+          "gathered_upload_bytes": 89268894720,
+          "gathered_upload_waves": 1492,
+          "gathered_prepare_ns": 17623229722,
+          "gathered_wait_ns": 745915592
+        }
+      ],
+      "prompt_process_profiles": [
+        {
+          "wall_ns": 26300260368,
+          "sample_ns": 2427040,
+          "ticks_per_second": 100,
+          "process": {
+            "minor_faults": 0,
+            "major_faults": 0,
+            "user_ticks": 8100,
+            "system_ticks": 142
+          },
+          "gather_workers": {
+            "55747": {
+              "minor_faults": 0,
+              "major_faults": 0,
+              "user_ticks": 1882,
+              "system_ticks": 25
+            },
+            "55748": {
+              "minor_faults": 0,
+              "major_faults": 0,
+              "user_ticks": 1885,
+              "system_ticks": 19
+            },
+            "55749": {
+              "minor_faults": 0,
+              "major_faults": 0,
+              "user_ticks": 1878,
+              "system_ticks": 23
+            },
+            "55750": {
+              "minor_faults": 0,
+              "major_faults": 0,
+              "user_ticks": 1876,
+              "system_ticks": 23
+            }
+          },
+          "kernel_read_bytes": 0
+        },
+        {
+          "wall_ns": 20443307590,
+          "sample_ns": 2040590,
+          "ticks_per_second": 100,
+          "process": {
+            "minor_faults": 0,
+            "major_faults": 0,
+            "user_ticks": 6932,
+            "system_ticks": 76
+          },
+          "gather_workers": {
+            "55747": {
+              "minor_faults": 0,
+              "major_faults": 0,
+              "user_ticks": 1674,
+              "system_ticks": 14
+            },
+            "55748": {
+              "minor_faults": 0,
+              "major_faults": 0,
+              "user_ticks": 1652,
+              "system_ticks": 23
+            },
+            "55749": {
+              "minor_faults": 0,
+              "major_faults": 0,
+              "user_ticks": 1658,
+              "system_ticks": 25
+            },
+            "55750": {
+              "minor_faults": 0,
+              "major_faults": 0,
+              "user_ticks": 1653,
+              "system_ticks": 12
+            }
+          },
+          "kernel_read_bytes": 0
+        }
+      ],
+      "spans": [
+        [
+          [
+            "boardgame_qa-161",
+            0,
+            572
+          ],
+          [
+            "boolean_expressions-063",
+            0,
+            573
+          ],
+          [
+            "disambiguation_qa-003",
+            0,
+            241
+          ],
+          [
+            "disambiguation_qa-028",
+            0,
+            244
+          ],
+          [
+            "disambiguation_qa-069",
+            0,
+            170
+          ],
+          [
+            "disambiguation_qa-074",
+            0,
+            145
+          ],
+          [
+            "disambiguation_qa-076",
+            0,
+            165
+          ],
+          [
+            "disambiguation_qa-095",
+            0,
+            194
+          ]
+        ],
+        [
+          [
+            "boardgame_qa-161",
+            572,
+            248
+          ],
+          [
+            "boolean_expressions-063",
+            573,
+            471
+          ]
+        ]
+      ]
+    },
+    {
+      "arm": "pinned",
+      "width": 2304,
+      "matched_ids": true,
+      "prompt_rows": [
+        2304,
+        719
+      ],
+      "ttft_p50_s": 26.53352823500063,
+      "ttft_p95_s": 46.543376077500035,
+      "aggregate_tok_s": 1.8256329351098606,
+      "client_turns_sha256": "64962ee3c267c6c6db56336dedb3d3e57fab5da2beff2f58bd9ce05c967da586",
+      "gather": [
+        {
+          "expert_upload_bytes": 115600214016,
+          "gathered_upload_bytes": 115600214016,
+          "gathered_upload_waves": 1922,
+          "gathered_prepare_ns": 20441355297,
+          "gathered_wait_ns": 1545514870
+        },
+        {
+          "expert_upload_bytes": 89268894720,
+          "gathered_upload_bytes": 89268894720,
+          "gathered_upload_waves": 1492,
+          "gathered_prepare_ns": 17184308063,
+          "gathered_wait_ns": 749551793
+        }
+      ],
+      "prompt_process_profiles": [
+        {
+          "wall_ns": 26518858760,
+          "sample_ns": 5861270,
+          "ticks_per_second": 100,
+          "process": {
+            "minor_faults": 0,
+            "major_faults": 0,
+            "user_ticks": 8199,
+            "system_ticks": 170
+          },
+          "gather_workers": {
+            "55747": {
+              "minor_faults": 0,
+              "major_faults": 0,
+              "user_ticks": 1912,
+              "system_ticks": 27
+            },
+            "55748": {
+              "minor_faults": 0,
+              "major_faults": 0,
+              "user_ticks": 1925,
+              "system_ticks": 34
+            },
+            "55749": {
+              "minor_faults": 0,
+              "major_faults": 0,
+              "user_ticks": 1893,
+              "system_ticks": 32
+            },
+            "55750": {
+              "minor_faults": 0,
+              "major_faults": 0,
+              "user_ticks": 1891,
+              "system_ticks": 32
+            }
+          },
+          "kernel_read_bytes": 0
+        },
+        {
+          "wall_ns": 20005434102,
+          "sample_ns": 2027290,
+          "ticks_per_second": 100,
+          "process": {
+            "minor_faults": 0,
+            "major_faults": 0,
+            "user_ticks": 6799,
+            "system_ticks": 73
+          },
+          "gather_workers": {
+            "55747": {
+              "minor_faults": 0,
+              "major_faults": 0,
+              "user_ticks": 1635,
+              "system_ticks": 15
+            },
+            "55748": {
+              "minor_faults": 0,
+              "major_faults": 0,
+              "user_ticks": 1635,
+              "system_ticks": 22
+            },
+            "55749": {
+              "minor_faults": 0,
+              "major_faults": 0,
+              "user_ticks": 1617,
+              "system_ticks": 11
+            },
+            "55750": {
+              "minor_faults": 0,
+              "major_faults": 0,
+              "user_ticks": 1621,
+              "system_ticks": 24
+            }
+          },
+          "kernel_read_bytes": 0
+        }
+      ],
+      "spans": [
+        [
+          [
+            "boardgame_qa-161",
+            0,
+            572
+          ],
+          [
+            "boolean_expressions-063",
+            0,
+            573
+          ],
+          [
+            "disambiguation_qa-003",
+            0,
+            241
+          ],
+          [
+            "disambiguation_qa-028",
+            0,
+            244
+          ],
+          [
+            "disambiguation_qa-069",
+            0,
+            170
+          ],
+          [
+            "disambiguation_qa-074",
+            0,
+            145
+          ],
+          [
+            "disambiguation_qa-076",
+            0,
+            165
+          ],
+          [
+            "disambiguation_qa-095",
+            0,
+            194
+          ]
+        ],
+        [
+          [
+            "boardgame_qa-161",
+            572,
+            248
+          ],
+          [
+            "boolean_expressions-063",
+            573,
+            471
+          ]
+        ]
+      ]
+    },
+    {
+      "arm": "inherited",
+      "width": 3023,
+      "matched_ids": true,
+      "prompt_rows": [
+        3023
+      ],
+      "ttft_p50_s": 30.12099828600094,
+      "ttft_p95_s": 30.121455962999697,
+      "aggregate_tok_s": 2.6403782332074175,
+      "client_turns_sha256": "ac5c8c198872b081d87839cf0353e86eace35417c95c408a76727b9a3e23a39c",
+      "gather": [
+        {
+          "expert_upload_bytes": 120557196288,
+          "gathered_upload_bytes": 120557196288,
+          "gathered_upload_waves": 2007,
+          "gathered_prepare_ns": 21112284794,
+          "gathered_wait_ns": 1668431500
+        }
+      ],
+      "prompt_process_profiles": [
+        {
+          "wall_ns": 30104745047,
+          "sample_ns": 2163020,
+          "ticks_per_second": 100,
+          "process": {
+            "minor_faults": 0,
+            "major_faults": 0,
+            "user_ticks": 8713,
+            "system_ticks": 185
+          },
+          "gather_workers": {
+            "55747": {
+              "minor_faults": 0,
+              "major_faults": 0,
+              "user_ticks": 1981,
+              "system_ticks": 30
+            },
+            "55748": {
+              "minor_faults": 0,
+              "major_faults": 0,
+              "user_ticks": 1972,
+              "system_ticks": 26
+            },
+            "55749": {
+              "minor_faults": 0,
+              "major_faults": 0,
+              "user_ticks": 1967,
+              "system_ticks": 28
+            },
+            "55750": {
+              "minor_faults": 0,
+              "major_faults": 0,
+              "user_ticks": 1938,
+              "system_ticks": 28
+            }
+          },
+          "kernel_read_bytes": 0
+        }
+      ],
+      "spans": [
+        [
+          [
+            "boardgame_qa-161",
+            0,
+            820
+          ],
+          [
+            "boolean_expressions-063",
+            0,
+            1044
+          ],
+          [
+            "disambiguation_qa-003",
+            0,
+            241
+          ],
+          [
+            "disambiguation_qa-028",
+            0,
+            244
+          ],
+          [
+            "disambiguation_qa-069",
+            0,
+            170
+          ],
+          [
+            "disambiguation_qa-074",
+            0,
+            145
+          ],
+          [
+            "disambiguation_qa-076",
+            0,
+            165
+          ],
+          [
+            "disambiguation_qa-095",
+            0,
+            194
+          ]
+        ]
+      ]
+    },
+    {
+      "arm": "pinned",
+      "width": 3023,
+      "matched_ids": true,
+      "prompt_rows": [
+        3023
+      ],
+      "ttft_p50_s": 29.78654933999951,
+      "ttft_p95_s": 29.78724557200021,
+      "aggregate_tok_s": 2.6771278318929936,
+      "client_turns_sha256": "f75a3374f1aef6b6768a9a6def3c74860cc72f05a436ea9e924248c610160015",
+      "gather": [
+        {
+          "expert_upload_bytes": 120557196288,
+          "gathered_upload_bytes": 120557196288,
+          "gathered_upload_waves": 2007,
+          "gathered_prepare_ns": 20795809452,
+          "gathered_wait_ns": 1654343353
+        }
+      ],
+      "prompt_process_profiles": [
+        {
+          "wall_ns": 29774335725,
+          "sample_ns": 2226170,
+          "ticks_per_second": 100,
+          "process": {
+            "minor_faults": 0,
+            "major_faults": 0,
+            "user_ticks": 8610,
+            "system_ticks": 187
+          },
+          "gather_workers": {
+            "55747": {
+              "minor_faults": 0,
+              "major_faults": 0,
+              "user_ticks": 1958,
+              "system_ticks": 26
+            },
+            "55748": {
+              "minor_faults": 0,
+              "major_faults": 0,
+              "user_ticks": 1959,
+              "system_ticks": 37
+            },
+            "55749": {
+              "minor_faults": 0,
+              "major_faults": 0,
+              "user_ticks": 1932,
+              "system_ticks": 35
+            },
+            "55750": {
+              "minor_faults": 0,
+              "major_faults": 0,
+              "user_ticks": 1929,
+              "system_ticks": 19
+            }
+          },
+          "kernel_read_bytes": 0
+        }
+      ],
+      "spans": [
+        [
+          [
+            "boardgame_qa-161",
+            0,
+            820
+          ],
+          [
+            "boolean_expressions-063",
+            0,
+            1044
+          ],
+          [
+            "disambiguation_qa-003",
+            0,
+            241
+          ],
+          [
+            "disambiguation_qa-028",
+            0,
+            244
+          ],
+          [
+            "disambiguation_qa-069",
+            0,
+            170
+          ],
+          [
+            "disambiguation_qa-074",
+            0,
+            145
+          ],
+          [
+            "disambiguation_qa-076",
+            0,
+            165
+          ],
+          [
+            "disambiguation_qa-095",
+            0,
+            194
+          ]
+        ]
+      ]
+    },
+    {
+      "arm": "pinned",
+      "width": 3023,
+      "matched_ids": true,
+      "prompt_rows": [
+        3023
+      ],
+      "ttft_p50_s": 30.354570919000253,
+      "ttft_p95_s": 30.35522346299922,
+      "aggregate_tok_s": 2.6289030381130014,
+      "client_turns_sha256": "ea363bc6536a191206ab1678ab7b8face9244b5c22ef2161a6ed5d94b3900630",
+      "gather": [
+        {
+          "expert_upload_bytes": 120557196288,
+          "gathered_upload_bytes": 120557196288,
+          "gathered_upload_waves": 2007,
+          "gathered_prepare_ns": 21324055725,
+          "gathered_wait_ns": 1678956148
+        }
+      ],
+      "prompt_process_profiles": [
+        {
+          "wall_ns": 30336109444,
+          "sample_ns": 2698320,
+          "ticks_per_second": 100,
+          "process": {
+            "minor_faults": 0,
+            "major_faults": 0,
+            "user_ticks": 8890,
+            "system_ticks": 163
+          },
+          "gather_workers": {
+            "55747": {
+              "minor_faults": 0,
+              "major_faults": 0,
+              "user_ticks": 2011,
+              "system_ticks": 21
+            },
+            "55748": {
+              "minor_faults": 0,
+              "major_faults": 0,
+              "user_ticks": 2045,
+              "system_ticks": 23
+            },
+            "55749": {
+              "minor_faults": 0,
+              "major_faults": 0,
+              "user_ticks": 2004,
+              "system_ticks": 26
+            },
+            "55750": {
+              "minor_faults": 0,
+              "major_faults": 0,
+              "user_ticks": 1994,
+              "system_ticks": 19
+            }
+          },
+          "kernel_read_bytes": 0
+        }
+      ],
+      "spans": [
+        [
+          [
+            "boardgame_qa-161",
+            0,
+            820
+          ],
+          [
+            "boolean_expressions-063",
+            0,
+            1044
+          ],
+          [
+            "disambiguation_qa-003",
+            0,
+            241
+          ],
+          [
+            "disambiguation_qa-028",
+            0,
+            244
+          ],
+          [
+            "disambiguation_qa-069",
+            0,
+            170
+          ],
+          [
+            "disambiguation_qa-074",
+            0,
+            145
+          ],
+          [
+            "disambiguation_qa-076",
+            0,
+            165
+          ],
+          [
+            "disambiguation_qa-095",
+            0,
+            194
+          ]
+        ]
+      ]
+    },
+    {
+      "arm": "inherited",
+      "width": 3023,
+      "matched_ids": true,
+      "prompt_rows": [
+        3023
+      ],
+      "ttft_p50_s": 30.30797184400035,
+      "ttft_p95_s": 30.308536599999115,
+      "aggregate_tok_s": 2.6279443504665445,
+      "client_turns_sha256": "46a2a6e57174ad2eb04e542bb50e662e75d78ee997105163a513374d3b581472",
+      "gather": [
+        {
+          "expert_upload_bytes": 120557196288,
+          "gathered_upload_bytes": 120557196288,
+          "gathered_upload_waves": 2007,
+          "gathered_prepare_ns": 21283954027,
+          "gathered_wait_ns": 1670244129
+        }
+      ],
+      "prompt_process_profiles": [
+        {
+          "wall_ns": 30293316924,
+          "sample_ns": 2322400,
+          "ticks_per_second": 100,
+          "process": {
+            "minor_faults": 0,
+            "major_faults": 0,
+            "user_ticks": 8775,
+            "system_ticks": 169
+          },
+          "gather_workers": {
+            "55747": {
+              "minor_faults": 0,
+              "major_faults": 0,
+              "user_ticks": 2020,
+              "system_ticks": 20
+            },
+            "55748": {
+              "minor_faults": 0,
+              "major_faults": 0,
+              "user_ticks": 1992,
+              "system_ticks": 25
+            },
+            "55749": {
+              "minor_faults": 0,
+              "major_faults": 0,
+              "user_ticks": 1969,
+              "system_ticks": 24
+            },
+            "55750": {
+              "minor_faults": 0,
+              "major_faults": 0,
+              "user_ticks": 1956,
+              "system_ticks": 23
+            }
+          },
+          "kernel_read_bytes": 0
+        }
+      ],
+      "spans": [
+        [
+          [
+            "boardgame_qa-161",
+            0,
+            820
+          ],
+          [
+            "boolean_expressions-063",
+            0,
+            1044
+          ],
+          [
+            "disambiguation_qa-003",
+            0,
+            241
+          ],
+          [
+            "disambiguation_qa-028",
+            0,
+            244
+          ],
+          [
+            "disambiguation_qa-069",
+            0,
+            170
+          ],
+          [
+            "disambiguation_qa-074",
+            0,
+            145
+          ],
+          [
+            "disambiguation_qa-076",
+            0,
+            165
+          ],
+          [
+            "disambiguation_qa-095",
+            0,
+            194
+          ]
+        ]
+      ]
+    },
+    {
+      "arm": "pinned",
+      "width": 2304,
+      "matched_ids": true,
+      "prompt_rows": [
+        2304,
+        719
+      ],
+      "ttft_p50_s": 26.720292717999655,
+      "ttft_p95_s": 46.415539468999484,
+      "aggregate_tok_s": 1.8320668921303696,
+      "client_turns_sha256": "727b2c65de467485350d97bc1de8570976559fd83a7ef4bd69c4c7e41381929c",
+      "gather": [
+        {
+          "expert_upload_bytes": 115600214016,
+          "gathered_upload_bytes": 115600214016,
+          "gathered_upload_waves": 1922,
+          "gathered_prepare_ns": 20567110399,
+          "gathered_wait_ns": 1603011766
+        },
+        {
+          "expert_upload_bytes": 89268894720,
+          "gathered_upload_bytes": 89268894720,
+          "gathered_upload_waves": 1492,
+          "gathered_prepare_ns": 16861837102,
+          "gathered_wait_ns": 753788989
+        }
+      ],
+      "prompt_process_profiles": [
+        {
+          "wall_ns": 26705441588,
+          "sample_ns": 2629720,
+          "ticks_per_second": 100,
+          "process": {
+            "minor_faults": 0,
+            "major_faults": 0,
+            "user_ticks": 8256,
+            "system_ticks": 146
+          },
+          "gather_workers": {
+            "55747": {
+              "minor_faults": 0,
+              "major_faults": 0,
+              "user_ticks": 1928,
+              "system_ticks": 22
+            },
+            "55748": {
+              "minor_faults": 0,
+              "major_faults": 0,
+              "user_ticks": 1918,
+              "system_ticks": 23
+            },
+            "55749": {
+              "minor_faults": 0,
+              "major_faults": 0,
+              "user_ticks": 1934,
+              "system_ticks": 21
+            },
+            "55750": {
+              "minor_faults": 0,
+              "major_faults": 0,
+              "user_ticks": 1907,
+              "system_ticks": 24
+            }
+          },
+          "kernel_read_bytes": 0
+        },
+        {
+          "wall_ns": 19691878373,
+          "sample_ns": 2567880,
+          "ticks_per_second": 100,
+          "process": {
+            "minor_faults": 0,
+            "major_faults": 0,
+            "user_ticks": 6653,
+            "system_ticks": 71
+          },
+          "gather_workers": {
+            "55747": {
+              "minor_faults": 0,
+              "major_faults": 0,
+              "user_ticks": 1596,
+              "system_ticks": 18
+            },
+            "55748": {
+              "minor_faults": 0,
+              "major_faults": 0,
+              "user_ticks": 1588,
+              "system_ticks": 18
+            },
+            "55749": {
+              "minor_faults": 0,
+              "major_faults": 0,
+              "user_ticks": 1586,
+              "system_ticks": 17
+            },
+            "55750": {
+              "minor_faults": 0,
+              "major_faults": 0,
+              "user_ticks": 1582,
+              "system_ticks": 18
+            }
+          },
+          "kernel_read_bytes": 0
+        }
+      ],
+      "spans": [
+        [
+          [
+            "boardgame_qa-161",
+            0,
+            572
+          ],
+          [
+            "boolean_expressions-063",
+            0,
+            573
+          ],
+          [
+            "disambiguation_qa-003",
+            0,
+            241
+          ],
+          [
+            "disambiguation_qa-028",
+            0,
+            244
+          ],
+          [
+            "disambiguation_qa-069",
+            0,
+            170
+          ],
+          [
+            "disambiguation_qa-074",
+            0,
+            145
+          ],
+          [
+            "disambiguation_qa-076",
+            0,
+            165
+          ],
+          [
+            "disambiguation_qa-095",
+            0,
+            194
+          ]
+        ],
+        [
+          [
+            "boardgame_qa-161",
+            572,
+            248
+          ],
+          [
+            "boolean_expressions-063",
+            573,
+            471
+          ]
+        ]
+      ]
+    },
+    {
+      "arm": "inherited",
+      "width": 2304,
+      "matched_ids": true,
+      "prompt_rows": [
+        2304,
+        719
+      ],
+      "ttft_p50_s": 26.194335143999524,
+      "ttft_p95_s": 45.84899101550063,
+      "aggregate_tok_s": 1.8519409714891377,
+      "client_turns_sha256": "86640a1a5ec5ac2f0006c67c2827a661375311bbdf40a61e36f81afecfb6b569",
+      "gather": [
+        {
+          "expert_upload_bytes": 115600214016,
+          "gathered_upload_bytes": 115600214016,
+          "gathered_upload_waves": 1922,
+          "gathered_prepare_ns": 20098066010,
+          "gathered_wait_ns": 1553074189
+        },
+        {
+          "expert_upload_bytes": 89268894720,
+          "gathered_upload_bytes": 89268894720,
+          "gathered_upload_waves": 1492,
+          "gathered_prepare_ns": 16827694940,
+          "gathered_wait_ns": 750199228
+        }
+      ],
+      "prompt_process_profiles": [
+        {
+          "wall_ns": 26179104194,
+          "sample_ns": 1772820,
+          "ticks_per_second": 100,
+          "process": {
+            "minor_faults": 0,
+            "major_faults": 0,
+            "user_ticks": 8125,
+            "system_ticks": 144
+          },
+          "gather_workers": {
+            "55747": {
+              "minor_faults": 0,
+              "major_faults": 0,
+              "user_ticks": 1888,
+              "system_ticks": 23
+            },
+            "55748": {
+              "minor_faults": 0,
+              "major_faults": 0,
+              "user_ticks": 1890,
+              "system_ticks": 25
+            },
+            "55749": {
+              "minor_faults": 0,
+              "major_faults": 0,
+              "user_ticks": 1887,
+              "system_ticks": 22
+            },
+            "55750": {
+              "minor_faults": 0,
+              "major_faults": 0,
+              "user_ticks": 1876,
+              "system_ticks": 34
+            }
+          },
+          "kernel_read_bytes": 0
+        },
+        {
+          "wall_ns": 19653826274,
+          "sample_ns": 2036350,
+          "ticks_per_second": 100,
+          "process": {
+            "minor_faults": 0,
+            "major_faults": 0,
+            "user_ticks": 6635,
+            "system_ticks": 73
+          },
+          "gather_workers": {
+            "55747": {
+              "minor_faults": 0,
+              "major_faults": 0,
+              "user_ticks": 1597,
+              "system_ticks": 14
+            },
+            "55748": {
+              "minor_faults": 0,
+              "major_faults": 0,
+              "user_ticks": 1593,
+              "system_ticks": 13
+            },
+            "55749": {
+              "minor_faults": 0,
+              "major_faults": 0,
+              "user_ticks": 1582,
+              "system_ticks": 23
+            },
+            "55750": {
+              "minor_faults": 0,
+              "major_faults": 0,
+              "user_ticks": 1569,
+              "system_ticks": 22
+            }
+          },
+          "kernel_read_bytes": 0
+        }
+      ],
+      "spans": [
+        [
+          [
+            "boardgame_qa-161",
+            0,
+            572
+          ],
+          [
+            "boolean_expressions-063",
+            0,
+            573
+          ],
+          [
+            "disambiguation_qa-003",
+            0,
+            241
+          ],
+          [
+            "disambiguation_qa-028",
+            0,
+            244
+          ],
+          [
+            "disambiguation_qa-069",
+            0,
+            170
+          ],
+          [
+            "disambiguation_qa-074",
+            0,
+            145
+          ],
+          [
+            "disambiguation_qa-076",
+            0,
+            165
+          ],
+          [
+            "disambiguation_qa-095",
+            0,
+            194
+          ]
+        ],
+        [
+          [
+            "boardgame_qa-161",
+            572,
+            248
+          ],
+          [
+            "boolean_expressions-063",
+            573,
+            471
+          ]
+        ]
+      ]
+    }
+  ],
+  "comparisons": {
+    "2304-inherited": {
+      "matched_ids": true,
+      "matched_grant_shape": true,
+      "identical_prompt_work": true,
+      "paired_p50_ttft_speedups": [
+        1.0,
+        1.0
+      ],
+      "paired_p95_ttft_speedups": [
+        1.0,
+        1.0
+      ],
+      "paired_whole_burst_speedups": [
+        1.0,
+        1.0
+      ]
+    },
+    "2304-pinned": {
+      "matched_ids": true,
+      "matched_grant_shape": true,
+      "identical_prompt_work": true,
+      "paired_p50_ttft_speedups": [
+        0.9917089968189453,
+        0.980316174693482
+      ],
+      "paired_p95_ttft_speedups": [
+        1.004659523293668,
+        0.9877939918402274
+      ],
+      "paired_whole_burst_speedups": [
+        1.0040568584608156,
+        0.9892685135948002
+      ]
+    },
+    "3023-inherited": {
+      "matched_ids": true,
+      "matched_grant_shape": true,
+      "identical_prompt_work": false,
+      "paired_p50_ttft_speedups": [
+        0.8735945076637496,
+        0.8642721221606537
+      ],
+      "paired_p95_ttft_speedups": [
+        1.5523899668043268,
+        1.5127418265222996
+      ],
+      "paired_whole_burst_speedups": [
+        1.4521483607125134,
+        1.4190216593963174
+      ]
+    },
+    "3023-pinned": {
+      "matched_ids": true,
+      "matched_grant_shape": true,
+      "identical_prompt_work": false,
+      "paired_p50_ttft_speedups": [
+        0.8834033901558357,
+        0.8629453275389027
+      ],
+      "paired_p95_ttft_speedups": [
+        1.5698076517169943,
+        1.5104152032149316
+      ],
+      "paired_whole_burst_speedups": [
+        1.472359809518193,
+        1.4195393258129128
+      ]
+    }
+  }
+}

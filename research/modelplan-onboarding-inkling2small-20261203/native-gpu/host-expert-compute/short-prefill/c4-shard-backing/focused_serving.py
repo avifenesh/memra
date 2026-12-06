@@ -8,6 +8,7 @@ from cache_control import POSITIONS, load_mixed
 from device_preload import use_device_packs
 from gather_affinity import observe_workers
 from host_budget_serving import http_burst, layout, process_io
+from late_cpu import LateCPU
 from placement_trial import snapshot
 from quality_helpers import differences, quality
 from scheduled_serving import verified_grants
@@ -219,7 +220,8 @@ def run(
                     value == base["heads"][k]["sha256"] for k, value in hashed.items()
                 )
                 measured = []
-                observer = observe_workers(proc.pid, snapshot(proc.pid))
+                workers = snapshot(proc.pid)
+                observer = observe_workers(proc.pid, workers)
                 for i in range(nrounds + 1):
                     reset_experts(sched, proc, root_token)
                     for slot in range(4):
@@ -228,11 +230,12 @@ def run(
                     save(path, result)
                     folder = dest / f"burst-{i}"
                     before = process_io(proc.pid)
+                    late = LateCPU(proc.pid, workers, users=4, prefix=34, output=64)
                     row = http_burst(
                         here,
                         folder,
                         dict(arm=arm, profile_gather=True),
-                        sched,
+                        late.scheduler(sched),
                         client,
                         step,
                         members,
@@ -249,6 +252,9 @@ def run(
                     if i:
                         summary.update(
                             arm=arm,
+                            late_cpu=late.result(
+                                summary["full_width_continuation_steps"]
+                            ),
                             workload_sha256=sha(folder / "http-workload.json"),
                             io_delta={k: after[k] - v for k, v in before.items()},
                             generated_ids={

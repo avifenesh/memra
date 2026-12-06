@@ -87,3 +87,26 @@ The target remains four concurrent users, Q8 keys, Q5 values and the 77-donor pl
 The original four-user placement fetched 247.14 GB for the device preload and 221.33 GB for the host preload. With a 16 GiB disk budget for this experiment, six packed shard extents occupy 16.91 GB and avoid 51.57 GB of repeated device downloads per warm load (20.87%). The cache lasts for one three-load crossover.
 
 The Linux readback test used the original checkpoint and a fresh tmpfs destination for each load. It verified the six cached shards, a seventh uncached shard, the exact 19,384,303,616-byte tmpfs allocation and recovery from a same-size corrupt pack. Warm replay took 29.49 and 22.62 seconds with one worker, and 13.12 and 12.62 seconds with two workers. The sponsored crossover uses two replay workers and records actual preload bytes and time independently of request timing. `../c4-shard-backing/device-preload/cpu-readback.json` contains the Linux measurements. Its cold reads used a local copy of the publisher's checkpoint.
+
+## Prompt grants and time to first token
+
+On the sponsored eight-user Q8/Q8 run, the split prompt used 2,304 and 719 rows. A single 3,023-row grant took all eight prompts together. With the same inherited CPU affinity and the same generated IDs, the joint grant reduced gathered expert weights from 204.87 to 120.56 GB. Across the two paired bursts, p95 TTFT fell from 45.85–46.76 to 30.12–30.31 s. Median TTFT rose from 26.19–26.31 to 30.12–30.31 s because the shorter prompts waited for the entire grant. Pinning the four gather workers to CPUs 0–3 at fixed width produced whole-burst throughput ratios of 0.989× and 1.004× on the split prompt. The eight timed bursts, process counters, and 32 matching forced logit distributions are in `prompt-grants/c8-affinity.json`.
+
+For four users, Layby scheduled all four selected prompts in one 795-row grant within the configured 1,024-row workspace. I replayed the three existing scheduling policies at every width from 398 through 795, plus the configured baseline. For each of the 1,195 schedules, the replay counts the expert weights transferred before each user's first token on frozen Q8 routes.
+
+| Four-user schedule | Expert GB at the median user's first token | Total expert GB |
+| --- | ---: | ---: |
+| All four prompts together, 795 rows | 80.24 | 80.24 |
+| Three whole prompts first, 551 rows | 74.62 | 134.81 |
+| One user finishes first, 637-row workspace | 129.40 | 129.40 |
+
+The three-prompt split achieved the lowest median first-token traffic, saving 7.0% while raising total traffic 68.0%. The earliest-first option delivered one user's first token after 51.61 GB. The field test therefore keeps all four prompts in one grant. These byte counts do not establish four-user TTFT. On the measured eight-user spans, the same native planner and archived routes reproduced sponsored expert bytes within 0.17% per grant and wave counts within four. The archived routes and the live measurements differ slightly.
+
+`prompt-grants/c4-prefill-report.json` includes the per-user results and all five distinct trade-offs in median and total bytes. The following command reproduces the report using NumPy, Rust and the native source at `6302eb84362dfe0aa09620e5ae0e70dd1fc606bc`.
+
+```sh
+python3 prompt-grants/analyze.py prompt-grants /path/to/memra/crates/memra-engine/src/inkling2_gpu/expert_waves.rs /tmp/c4-prefill-report.json
+cmp /tmp/c4-prefill-report.json prompt-grants/c4-prefill-report.json
+```
+
+The four-user shard crossover also samples native process and gather-worker CPU counters at the boundaries of its 30 full-width late decode grants. The Linux loopback check verified that the four measured windows aligned with the Layby throughput calculation. The RTX run records measurement overhead alongside its CPU deltas.

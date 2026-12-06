@@ -41,6 +41,7 @@ def run(package, out):
             "decode-gather-fixture.json",
             "host-gather.so",
             "host_gather_profile.py",
+            "late_cpu.py",
             "control-placement.json",
             "control-qualification.json",
             "control-range-ledger.json",

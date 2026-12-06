@@ -22,7 +22,9 @@ def files_for(parent):
         and physical["policy_sha256"] == receipt["policy_sha256"]
     )
     assert physical["original_placement_sha256"] == receipt["placement_sha256"]
-    files = {name: HERE / name for name in ("run.py", "focused_serving.py")}
+    files = {
+        name: HERE / name for name in ("run.py", "focused_serving.py", "late_cpu.py")
+    }
     files.update({"parent-result.json": parent, "physical-verification.json": path})
     files["device_preload.py"] = HERE / "device-preload/device_preload.py"
     files["device-preload-plan.json"] = HERE / "device-preload/plan.json"
