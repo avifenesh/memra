@@ -1,0 +1,53 @@
+{
+  "development_branch": "research/inkling2-small-native",
+  "development_commit": "6302eb84362dfe0aa09620e5ae0e70dd1fc606bc",
+  "sponsor_source_commit": "a41f82c608da5d4fcb8e0b5d9ffb9b12effc413e",
+  "crate_and_manifest_differences": [
+    "crates/memra-engine/env-registry.txt"
+  ],
+  "registry_change": "35\t0\tcrates/memra-engine/env-registry.txt",
+  "build_command": "MEMRA_CUDA_ARCH=120a cargo build --locked --release -p memra-engine --features inkling-host-experts --bin inkling2-exl3",
+  "nvcc": "Build cuda_13.1.r13.1/compiler.37061995_0",
+  "tests": {
+    "memra_engine": "test result: ok. 80 passed; 0 failed; 5 ignored; 0 measured; 845 filtered out; finished in 0.01s",
+    "memra_gguf": "test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 422 filtered out; finished in 0.03s",
+    "memra_reference": "test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 139 filtered out; finished in 0.20s",
+    "memra_tokenizer": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 88 filtered out; finished in 0.00s"
+  },
+  "log_sha256": {
+    "engine": "9ae3f7590b0d758aa66da359a15ecb69725aa657a8d307bb405ec23d469dc0d8",
+    "packs_reference_tokenizer": "fcb0794d29c11a854c0cb43b78abc87c5f85093d29b42ae96848b1b3f5b096eb"
+  },
+  "cuda_binary_comparison": {
+    "sponsor": {
+      "sha256": "b88027f779ceb545c0266872ef35eaf97c0a46216e3ca09e0899e73b57debd82",
+      "nv_fatbin_sha256": "cfbc9407be52524d5a0ba0e2e609768a50c3f24c9ac6f8101642bb6fa805c701",
+      "nv_fatbin_bytes": 20095920,
+      "cubins": 40,
+      "cubins_without_text_sections": 1,
+      "text_sections": 1026
+    },
+    "rebuild": {
+      "sha256": "fcbf012a0d20f568de01fb014919722adcd5de722f02b4848736c8567def4b35",
+      "nv_fatbin_sha256": "59f09ef5a239be6f3ae2feaa93b2ecd9623132589cd64c0156d3f4efd40b0d50",
+      "nv_fatbin_bytes": 20095920,
+      "cubins": 40,
+      "cubins_without_text_sections": 1,
+      "text_sections": 1026
+    },
+    "all": {
+      "sponsor_sections": 1026,
+      "rebuilt_sections": 1026,
+      "matching_text_payloads": 1026,
+      "matching_name_and_text": 805
+    },
+    "inkling_exl3": {
+      "sponsor_sections": 187,
+      "rebuilt_sections": 187,
+      "matching_text_payloads": 187,
+      "matching_name_and_text": 6
+    }
+  },
+  "comparison_method": "cuobjdump -xelf all on each executable, readelf -SW on each cubin, SHA-256 of every .text.* PROGBITS payload, compare multisets with multiplicities. Cubin names and other ELF metadata are recorded separately from section payload parity.",
+  "gpu_serving_binary": "sponsor"
+}

@@ -8,6 +8,10 @@ The two cache planes occupy 56 bytes per group of 32 elements for K8/V5 and 68 f
 
 `rtx-trials.json` identifies both sponsored jobs and the native build. The serving and isolated attention reports are collected separately. The prior eight-client KV serving job was canceled while waiting for the GPU. Its historical inputs and completed attention measurements remain available.
 
+## Verified development build
+
+The source is on `research/inkling2-small-native` at `6302eb84362dfe0aa09620e5ae0e70dd1fc606bc`. The clean SM120a build passed 111 host-side Inkling tests across the engine, model pack, reference and tokenizer. Five engine tests were ignored. Its CUDA images contain the same multiset of 1,026 executable section payloads as the pinned sponsor build. The complete binaries have distinct digests. The four-user trial uses the sponsor executable recorded in `rtx-trials.json`. Build commands, hashes, test counts and the CUDA section comparison are in `native-source-verification.json`.
+
 ## Four-user expert transfers
 
 On archived Q8 routes for the four selected prompts, the production planner priced a single 795-token prompt grant and 63 four-user decode grants. Expanding the expert cache from 77 to 333 donor slots increased the prompt upload from 80.24 to 83.08 GB. Across 33 overlapping route windows, it reduced late decode uploads by 9.2–12.7%, with a median of 10.4%. All 33 windows showed lower combined prompt and decode traffic. An earlier sponsored C8 trial measured only 0.44–0.45× the 77-slot continuation speed with 333 slots. The four-user timing trial therefore retains the 77-slot layout.
