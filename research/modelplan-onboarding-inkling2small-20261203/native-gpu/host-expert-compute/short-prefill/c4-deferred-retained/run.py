@@ -30,6 +30,7 @@ def main(package, out):
     composition = json.loads((control / "comparison.json").read_bytes())
     replacements = {
         "focused_serving.py": HERE / "focused_serving.py",
+        "copy_loop.py": HERE / "copy_loop.py",
         "cache_control.py": parent / "focused_serving.py",
         "visit_serving.py": HERE / "visit_serving.py",
         "heldout_http.py": HERE / "heldout_http.py",
@@ -55,6 +56,7 @@ def main(package, out):
         baseline.module("visit_trial", runtime / "run.py").main(composed, out, backed_package=package)
         result = json.loads((out / "c4-retained.json").read_bytes())
         assert result["phase"] == "complete" and len(result["rounds"]) == 4
+        assert result["copy_loop"]["phase"] == "complete" and len(result["copy_loop"]["pairs"]) == 2
 
 
 if __name__ == "__main__":

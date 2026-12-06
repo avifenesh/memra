@@ -24,7 +24,7 @@ def main():
     spec = importlib.util.spec_from_file_location("kv_collector", BASE / "reconcile.py")
     collector = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(collector)
-    assets = {name: HERE / name for name in ("run.py", "focused_serving.py", "visit_serving.py", "heldout_http.py")}
+    assets = {name: HERE / name for name in ("run.py", "focused_serving.py", "visit_serving.py", "heldout_http.py", "copy_loop.py")}
     assets["parent-result.json"] = source
     assets["host_gather_profile.py"] = BASE / "cpu-gather/profile.py"
     assets["host-gather.so"] = BASE / "cpu-gather/host-gather.so"

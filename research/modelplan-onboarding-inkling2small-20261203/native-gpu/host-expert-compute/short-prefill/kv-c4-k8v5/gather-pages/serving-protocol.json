@@ -1,0 +1,29 @@
+{
+  "scope": "real loopback Layby HTTP/SSE with deterministic native and quality fixtures",
+  "driver_sha256": "a02b0fc322c6a5865bab369dfc370832cb68a72c6c4b391cc88afb84ee99560b",
+  "test_sha256": "28166abcfc054b9ed60547252a1d7c044427068ca8e806fecb102b383fb85057",
+  "cold_resets": 8,
+  "prompt_and_decode_wire_modes_verified": [
+    "baseline",
+    "block256",
+    "baseline",
+    "block256",
+    "block256",
+    "baseline"
+  ],
+  "peak_clients_per_measured_burst": [
+    4,
+    4,
+    4,
+    4
+  ],
+  "ids_matched_per_burst": 256,
+  "full_width_late_steps_per_burst": 30,
+  "changed_late_logit_detected": true,
+  "changed_late_transfer_detected": true,
+  "matched_transfer_work": [
+    true,
+    false
+  ],
+  "per_burst_progress_published": true
+}

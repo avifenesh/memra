@@ -153,3 +153,32 @@ The sponsored host initially had the stock pack for shard 2. Shard 26 and the tw
 The `c4-fixed-residency` trial measures the incumbent map, the 98-swap map, and the incumbent again. Both maps use the same shards 2 and 26, native executable, Mel weights, K8/V5 cache and four short requests. The trial tests both the four-grant and decayed retention schedules on each load. It checks zero-wire host replay for both backing files at every load and captures the paired changes in TTFT, per-user and aggregate throughput, and late expert upload bytes. The combined change is compared directly to the incumbent four-grant schedule. The independent policy comparisons hold the retention schedule constant.
 
 The Linux CPU preflight exercised the real loader's placement selection and four loopback Layby clients across six warm-up and eight timed bursts, with 30 full-width late grants in each timed burst. One deliberate change to the last logit distribution was detected for the swapped map. Replay skipped all three completed loads. The native events and logits in this check came from a CPU fixture. Sponsored serving results will be recorded in `c4-fixed.json`. The seven-minute wake watches the earlier four-user shard job and submits this experiment after the C4 baseline is available.
+
+## Host gather copy and page size
+
+On the Linux rig's Core Ultra 9 275HX, I replayed 12 prompt and 12 late-decode expert gather waves from the fixed checkpoint with four pinned native workers. The prompt sample moves 703.03 MB per sweep and the decode sample moves 399.46 MB. Both copy loops read the same physical weight pages, write to the same two alternating destination buffers, and produce matching payload hashes. Seven hardware counters ran for 100% of the measured windows. The workers incurred zero page faults in those windows.
+
+| Native copy loop, four workers | Prompt gather speedup | Late-decode gather speedup |
+| --- | ---: | ---: |
+| 256-byte loop, original loop first | 1.045× (8/8 pairs faster) | 1.052× (8/8) |
+| 256-byte loop, blocked loop first | 1.031× (8/8) | 1.053× (7/8) |
+
+The blocked loop retired 37.2% fewer prompt instructions and 36.9% fewer late-decode instructions. A separate page-size experiment partially promoted 117.44–197.13 MB of eligible tmpfs mappings to 2 MiB pages. Allocated bytes stayed equal across arms. Across 24 pairs per workload, median gather speedups were 1.001× and 1.007×, respectively. The median page-walker active time on ordinary pages was 0.25–0.29% of worker cycles across the runs. The probe leaves the serving page layout unchanged. The full stock layout contains 133.43 GB eligible for promotion without allocating additional payload pages. Rounding every range outward would require an extra 8.61 GB, above the recorded 7.17 GB host headroom.
+
+`gather-pages/loop-baseline.json` and `loop-block256.json` contain the paired copy measurements, and `collapse-*.json` and `populate-*.json` contain the paired page-size measurements. `full-layout.json` contains the exact footprint for both expert placements. To rebuild the two copy entry points on Linux, use Rust 1.97.1 and set `MEMRA_REPO` to the native checkout pinned in `gather-pages/copy-build.json`. From this directory run
+
+```sh
+build=$(mktemp -d)
+cp cpu-gather/Cargo.toml cpu-gather/Cargo.lock "$build/"
+cat cpu-gather/lib.rs gather-pages/block256.rs > "$build/lib.rs"
+MEMRA_WAVE_COPY="$MEMRA_REPO/crates/memra-engine/src/inkling2_gpu/wave_gather_copy.rs" \
+MEMRA_WAVE_POOL="$MEMRA_REPO/crates/memra-engine/src/inkling2_gpu/wave_gather_pool.rs" \
+cargo build --release --offline --locked --manifest-path "$build/Cargo.toml"
+sudo unshare --mount --propagation private python3 gather-pages/copy_schedule.py \
+  "$MODEL" c4-host-gather.json ../c4-shard-backing/decode-gather/fixture.json \
+  "$build/target/release/libinkling_c4_gather_profile.so" gather-pages/copy-build.json --first baseline
+```
+
+`MODEL` points to the original checkpoint shard directory. Repeat with `--first block256` to reverse which loop runs first in the copy-loop study. Both orders alternate the measured arms. The Linux perf timings cover CPU preparation.
+
+The four-client follow-up tests both loops on one loaded K8/V5 model with the original expert placement. It resets the mutable expert cache before each burst, checks 28 teacher-forced logit distributions, records TTFT and aggregate and per-user decode tok/s, and compares transfer counts for every matched prompt and decode grant. The loopback fixture confirmed both wire settings reached prefill and decode. It detected a deliberately changed late logit and a 64-byte transfer discrepancy. Its receipt is `gather-pages/serving-protocol.json`. Sponsored RTX timings are pending.

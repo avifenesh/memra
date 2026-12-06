@@ -1,0 +1,743 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "policy_sha256": "ab541a4cdeb0ccc6e5ce83128c5875d166c484fdb5ca823dc20433693f81e32c",
+  "kernel": "7.0.0-44-generic",
+  "cpu": "Intel(R) Core(TM) Ultra 9 275HX",
+  "cpus": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "organizer_cpu": 4,
+  "library_sha256": "c5239e6c88d0cdaa58a52fa5f3cb066d800f47196c455dfad10a952a94b51ba3",
+  "prompt_sha256": "3ccdee703c0b8b2bc9067b7facb0b4c69890df61371f8a2ef6fe91cf35711e65",
+  "decode_sha256": "8dfc6f11fcf1036f61376d29d86599269e670b8d5903ac4e23fe627706b17514",
+  "method_sha256": "8ac0c685f1fe2061e289d996fd84d7e920f760ec73c946454d3abc1f31e7cdef",
+  "fixture_allocation_order": "large",
+  "strategy": "collapse",
+  "backing": {
+    "large": {
+      "model-00003.safetensors": {
+        "source_bytes": 155810304,
+        "allocated_bytes": 155901952,
+        "shmem_pmd_mapped": 132120576,
+        "eligible_pmd_bytes": 132120576,
+        "promotion_errors": {},
+        "advised_runs": 10,
+        "preparation_ns": 29537852,
+        "staging_ns": 73210063,
+        "final_pmd_mapped": 132120576
+      },
+      "model-00005.safetensors": {
+        "source_bytes": 59927040,
+        "allocated_bytes": 59961344,
+        "shmem_pmd_mapped": 52428800,
+        "eligible_pmd_bytes": 52428800,
+        "promotion_errors": {},
+        "advised_runs": 4,
+        "preparation_ns": 11403475,
+        "staging_ns": 23393123,
+        "final_pmd_mapped": 52428800
+      },
+      "model-00007.safetensors": {
+        "source_bytes": 59927040,
+        "allocated_bytes": 59957248,
+        "shmem_pmd_mapped": 4194304,
+        "eligible_pmd_bytes": 50331648,
+        "promotion_errors": {
+          "ENOMEM": 4
+        },
+        "advised_runs": 4,
+        "preparation_ns": 4993794,
+        "staging_ns": 22865238,
+        "final_pmd_mapped": 4194304
+      },
+      "model-00009.safetensors": {
+        "source_bytes": 59927040,
+        "allocated_bytes": 59940864,
+        "shmem_pmd_mapped": 0,
+        "eligible_pmd_bytes": 54525952,
+        "promotion_errors": {
+          "ENOMEM": 2
+        },
+        "advised_runs": 2,
+        "preparation_ns": 741047,
+        "staging_ns": 21045737,
+        "final_pmd_mapped": 0
+      },
+      "model-00011.safetensors": {
+        "source_bytes": 59927040,
+        "allocated_bytes": 59965440,
+        "shmem_pmd_mapped": 0,
+        "eligible_pmd_bytes": 52428800,
+        "promotion_errors": {
+          "ENOMEM": 4
+        },
+        "advised_runs": 4,
+        "preparation_ns": 1866450,
+        "staging_ns": 25279935,
+        "final_pmd_mapped": 0
+      },
+      "model-00013.safetensors": {
+        "source_bytes": 59927040,
+        "allocated_bytes": 59961344,
+        "shmem_pmd_mapped": 0,
+        "eligible_pmd_bytes": 50331648,
+        "promotion_errors": {
+          "ENOMEM": 4
+        },
+        "advised_runs": 4,
+        "preparation_ns": 1510993,
+        "staging_ns": 25087895,
+        "final_pmd_mapped": 0
+      },
+      "model-00015.safetensors": {
+        "source_bytes": 35956224,
+        "allocated_bytes": 35979264,
+        "shmem_pmd_mapped": 0,
+        "eligible_pmd_bytes": 31457280,
+        "promotion_errors": {
+          "ENOMEM": 2
+        },
+        "advised_runs": 2,
+        "preparation_ns": 1133636,
+        "staging_ns": 14345935,
+        "final_pmd_mapped": 0
+      },
+      "model-00018.safetensors": {
+        "source_bytes": 59927040,
+        "allocated_bytes": 59973632,
+        "shmem_pmd_mapped": 0,
+        "eligible_pmd_bytes": 48234496,
+        "promotion_errors": {
+          "ENOMEM": 5
+        },
+        "advised_runs": 5,
+        "preparation_ns": 2035089,
+        "staging_ns": 31408542,
+        "final_pmd_mapped": 0
+      },
+      "model-00021.safetensors": {
+        "source_bytes": 59927040,
+        "allocated_bytes": 59969536,
+        "shmem_pmd_mapped": 4194304,
+        "eligible_pmd_bytes": 50331648,
+        "promotion_errors": {
+          "ENOMEM": 5
+        },
+        "advised_runs": 5,
+        "preparation_ns": 56770643,
+        "staging_ns": 30988894,
+        "final_pmd_mapped": 4194304
+      },
+      "model-00023.safetensors": {
+        "source_bytes": 155810304,
+        "allocated_bytes": 155906048,
+        "shmem_pmd_mapped": 4194304,
+        "eligible_pmd_bytes": 132120576,
+        "promotion_errors": {
+          "ENOMEM": 12
+        },
+        "advised_runs": 12,
+        "preparation_ns": 108407311,
+        "staging_ns": 82696234,
+        "final_pmd_mapped": 4194304
+      },
+      "model-00025.safetensors": {
+        "source_bytes": 63866880,
+        "allocated_bytes": 63897600,
+        "shmem_pmd_mapped": 0,
+        "eligible_pmd_bytes": 54525952,
+        "promotion_errors": {
+          "ENOMEM": 4
+        },
+        "advised_runs": 4,
+        "preparation_ns": 6179024,
+        "staging_ns": 23167607,
+        "final_pmd_mapped": 0
+      },
+      "model-00028.safetensors": {
+        "source_bytes": 63866880,
+        "allocated_bytes": 63893504,
+        "shmem_pmd_mapped": 0,
+        "eligible_pmd_bytes": 56623104,
+        "promotion_errors": {
+          "ENOMEM": 3
+        },
+        "advised_runs": 3,
+        "preparation_ns": 3206578,
+        "staging_ns": 23680306,
+        "final_pmd_mapped": 0
+      }
+    },
+    "base": {
+      "model-00003.safetensors": {
+        "source_bytes": 155810304,
+        "allocated_bytes": 155901952,
+        "shmem_pmd_mapped": 0,
+        "eligible_pmd_bytes": 0,
+        "promotion_errors": {},
+        "advised_runs": 0,
+        "preparation_ns": 225,
+        "staging_ns": 71551183,
+        "final_pmd_mapped": 0
+      },
+      "model-00005.safetensors": {
+        "source_bytes": 59927040,
+        "allocated_bytes": 59961344,
+        "shmem_pmd_mapped": 0,
+        "eligible_pmd_bytes": 0,
+        "promotion_errors": {},
+        "advised_runs": 0,
+        "preparation_ns": 493,
+        "staging_ns": 24611483,
+        "final_pmd_mapped": 0
+      },
+      "model-00007.safetensors": {
+        "source_bytes": 59927040,
+        "allocated_bytes": 59957248,
+        "shmem_pmd_mapped": 0,
+        "eligible_pmd_bytes": 0,
+        "promotion_errors": {},
+        "advised_runs": 0,
+        "preparation_ns": 254,
+        "staging_ns": 23910247,
+        "final_pmd_mapped": 0
+      },
+      "model-00009.safetensors": {
+        "source_bytes": 59927040,
+        "allocated_bytes": 59940864,
+        "shmem_pmd_mapped": 0,
+        "eligible_pmd_bytes": 0,
+        "promotion_errors": {},
+        "advised_runs": 0,
+        "preparation_ns": 172,
+        "staging_ns": 20822811,
+        "final_pmd_mapped": 0
+      },
+      "model-00011.safetensors": {
+        "source_bytes": 59927040,
+        "allocated_bytes": 59965440,
+        "shmem_pmd_mapped": 0,
+        "eligible_pmd_bytes": 0,
+        "promotion_errors": {},
+        "advised_runs": 0,
+        "preparation_ns": 191,
+        "staging_ns": 24959589,
+        "final_pmd_mapped": 0
+      },
+      "model-00013.safetensors": {
+        "source_bytes": 59927040,
+        "allocated_bytes": 59961344,
+        "shmem_pmd_mapped": 0,
+        "eligible_pmd_bytes": 0,
+        "promotion_errors": {},
+        "advised_runs": 0,
+        "preparation_ns": 311,
+        "staging_ns": 24484337,
+        "final_pmd_mapped": 0
+      },
+      "model-00015.safetensors": {
+        "source_bytes": 35956224,
+        "allocated_bytes": 35979264,
+        "shmem_pmd_mapped": 0,
+        "eligible_pmd_bytes": 0,
+        "promotion_errors": {},
+        "advised_runs": 0,
+        "preparation_ns": 338,
+        "staging_ns": 13420518,
+        "final_pmd_mapped": 0
+      },
+      "model-00018.safetensors": {
+        "source_bytes": 59927040,
+        "allocated_bytes": 59973632,
+        "shmem_pmd_mapped": 0,
+        "eligible_pmd_bytes": 0,
+        "promotion_errors": {},
+        "advised_runs": 0,
+        "preparation_ns": 487,
+        "staging_ns": 29847873,
+        "final_pmd_mapped": 0
+      },
+      "model-00021.safetensors": {
+        "source_bytes": 59927040,
+        "allocated_bytes": 59969536,
+        "shmem_pmd_mapped": 0,
+        "eligible_pmd_bytes": 0,
+        "promotion_errors": {},
+        "advised_runs": 0,
+        "preparation_ns": 297,
+        "staging_ns": 28448235,
+        "final_pmd_mapped": 0
+      },
+      "model-00023.safetensors": {
+        "source_bytes": 155810304,
+        "allocated_bytes": 155906048,
+        "shmem_pmd_mapped": 0,
+        "eligible_pmd_bytes": 0,
+        "promotion_errors": {},
+        "advised_runs": 0,
+        "preparation_ns": 408,
+        "staging_ns": 69072024,
+        "final_pmd_mapped": 0
+      },
+      "model-00025.safetensors": {
+        "source_bytes": 63866880,
+        "allocated_bytes": 63897600,
+        "shmem_pmd_mapped": 0,
+        "eligible_pmd_bytes": 0,
+        "promotion_errors": {},
+        "advised_runs": 0,
+        "preparation_ns": 410,
+        "staging_ns": 20569082,
+        "final_pmd_mapped": 0
+      },
+      "model-00028.safetensors": {
+        "source_bytes": 63866880,
+        "allocated_bytes": 63893504,
+        "shmem_pmd_mapped": 0,
+        "eligible_pmd_bytes": 0,
+        "promotion_errors": {},
+        "advised_runs": 0,
+        "preparation_ns": 199,
+        "staging_ns": 20813750,
+        "final_pmd_mapped": 0
+      }
+    }
+  },
+  "cases": {
+    "prompt": {
+      "wave_count": 12,
+      "bytes_per_arm_per_pair": 3515166720,
+      "sweeps_per_arm": 5,
+      "paired": [
+        {
+          "base": {
+            "wall_ns": 117531028,
+            "cpu_ns": 412502846,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "events": {
+              "cpu-cycles": 2088013625,
+              "instructions": 664757031,
+              "dtlb_load_misses.walk_completed_4k": 33891,
+              "dtlb_load_misses.walk_completed_2m_4m": 0,
+              "mem_load_retired.l3_miss": 2026708,
+              "dtlb_load_misses.walk_active": 5508789,
+              "exe_activity.bound_on_stores": 31033293,
+              "min_counter_running_pct": 100.0
+            }
+          },
+          "large": {
+            "wall_ns": 120050348,
+            "cpu_ns": 433068058,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "events": {
+              "cpu-cycles": 2197475864,
+              "instructions": 664840059,
+              "dtlb_load_misses.walk_completed_4k": 30422,
+              "dtlb_load_misses.walk_completed_2m_4m": 58,
+              "mem_load_retired.l3_miss": 2082808,
+              "dtlb_load_misses.walk_active": 5093706,
+              "exe_activity.bound_on_stores": 31591631,
+              "min_counter_running_pct": 100.0
+            }
+          }
+        },
+        {
+          "large": {
+            "wall_ns": 122279613,
+            "cpu_ns": 436766230,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "events": {
+              "cpu-cycles": 2215394577,
+              "instructions": 664840266,
+              "dtlb_load_misses.walk_completed_4k": 29573,
+              "dtlb_load_misses.walk_completed_2m_4m": 59,
+              "mem_load_retired.l3_miss": 2087661,
+              "dtlb_load_misses.walk_active": 5083245,
+              "exe_activity.bound_on_stores": 31290057,
+              "min_counter_running_pct": 100.0
+            }
+          },
+          "base": {
+            "wall_ns": 120587908,
+            "cpu_ns": 429615964,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "events": {
+              "cpu-cycles": 2181385787,
+              "instructions": 664857364,
+              "dtlb_load_misses.walk_completed_4k": 31791,
+              "dtlb_load_misses.walk_completed_2m_4m": 0,
+              "mem_load_retired.l3_miss": 2145288,
+              "dtlb_load_misses.walk_active": 5698137,
+              "exe_activity.bound_on_stores": 30835115,
+              "min_counter_running_pct": 100.0
+            }
+          }
+        },
+        {
+          "base": {
+            "wall_ns": 118108795,
+            "cpu_ns": 422031325,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "events": {
+              "cpu-cycles": 2141258079,
+              "instructions": 664872556,
+              "dtlb_load_misses.walk_completed_4k": 31709,
+              "dtlb_load_misses.walk_completed_2m_4m": 0,
+              "mem_load_retired.l3_miss": 2141486,
+              "dtlb_load_misses.walk_active": 5630619,
+              "exe_activity.bound_on_stores": 31023333,
+              "min_counter_running_pct": 100.0
+            }
+          },
+          "large": {
+            "wall_ns": 121980062,
+            "cpu_ns": 425611271,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "events": {
+              "cpu-cycles": 2154219596,
+              "instructions": 664871906,
+              "dtlb_load_misses.walk_completed_4k": 30780,
+              "dtlb_load_misses.walk_completed_2m_4m": 50,
+              "mem_load_retired.l3_miss": 2106180,
+              "dtlb_load_misses.walk_active": 5063594,
+              "exe_activity.bound_on_stores": 31476445,
+              "min_counter_running_pct": 100.0
+            }
+          }
+        },
+        {
+          "large": {
+            "wall_ns": 119009325,
+            "cpu_ns": 420691943,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "events": {
+              "cpu-cycles": 2129893301,
+              "instructions": 664868759,
+              "dtlb_load_misses.walk_completed_4k": 30804,
+              "dtlb_load_misses.walk_completed_2m_4m": 62,
+              "mem_load_retired.l3_miss": 2064588,
+              "dtlb_load_misses.walk_active": 4988236,
+              "exe_activity.bound_on_stores": 31891175,
+              "min_counter_running_pct": 100.0
+            }
+          },
+          "base": {
+            "wall_ns": 114994316,
+            "cpu_ns": 408250795,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "events": {
+              "cpu-cycles": 2066709190,
+              "instructions": 664813686,
+              "dtlb_load_misses.walk_completed_4k": 32234,
+              "dtlb_load_misses.walk_completed_2m_4m": 0,
+              "mem_load_retired.l3_miss": 2086824,
+              "dtlb_load_misses.walk_active": 5311314,
+              "exe_activity.bound_on_stores": 32160132,
+              "min_counter_running_pct": 100.0
+            }
+          }
+        },
+        {
+          "base": {
+            "wall_ns": 115217013,
+            "cpu_ns": 404133430,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "events": {
+              "cpu-cycles": 2042770537,
+              "instructions": 664879943,
+              "dtlb_load_misses.walk_completed_4k": 31410,
+              "dtlb_load_misses.walk_completed_2m_4m": 0,
+              "mem_load_retired.l3_miss": 2070207,
+              "dtlb_load_misses.walk_active": 4994775,
+              "exe_activity.bound_on_stores": 32204547,
+              "min_counter_running_pct": 100.0
+            }
+          },
+          "large": {
+            "wall_ns": 115034143,
+            "cpu_ns": 405278825,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "events": {
+              "cpu-cycles": 2047536720,
+              "instructions": 664881449,
+              "dtlb_load_misses.walk_completed_4k": 28281,
+              "dtlb_load_misses.walk_completed_2m_4m": 60,
+              "mem_load_retired.l3_miss": 1897215,
+              "dtlb_load_misses.walk_active": 4211698,
+              "exe_activity.bound_on_stores": 32751130,
+              "min_counter_running_pct": 100.0
+            }
+          }
+        },
+        {
+          "large": {
+            "wall_ns": 115047226,
+            "cpu_ns": 404966439,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "events": {
+              "cpu-cycles": 2052560592,
+              "instructions": 664876667,
+              "dtlb_load_misses.walk_completed_4k": 28647,
+              "dtlb_load_misses.walk_completed_2m_4m": 60,
+              "mem_load_retired.l3_miss": 1899915,
+              "dtlb_load_misses.walk_active": 4261816,
+              "exe_activity.bound_on_stores": 32217207,
+              "min_counter_running_pct": 100.0
+            }
+          },
+          "base": {
+            "wall_ns": 115604862,
+            "cpu_ns": 401904266,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "events": {
+              "cpu-cycles": 2031505480,
+              "instructions": 664872355,
+              "dtlb_load_misses.walk_completed_4k": 31609,
+              "dtlb_load_misses.walk_completed_2m_4m": 0,
+              "mem_load_retired.l3_miss": 2040805,
+              "dtlb_load_misses.walk_active": 5052322,
+              "exe_activity.bound_on_stores": 32166693,
+              "min_counter_running_pct": 100.0
+            }
+          }
+        }
+      ],
+      "median_paired_speedup": 0.9825898725071902,
+      "median_base_GB_s": 30.157576195116143,
+      "median_large_GB_s": 29.40883617387255,
+      "median_4k_walk_reduction": 0.08173783087798414,
+      "speed_wins": 2
+    },
+    "late_decode": {
+      "wave_count": 12,
+      "bytes_per_arm_per_pair": 1997291520,
+      "sweeps_per_arm": 5,
+      "paired": [
+        {
+          "base": {
+            "wall_ns": 69930187,
+            "cpu_ns": 228904716,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "events": {
+              "cpu-cycles": 1145554754,
+              "instructions": 380223739,
+              "dtlb_load_misses.walk_completed_4k": 25737,
+              "dtlb_load_misses.walk_completed_2m_4m": 0,
+              "mem_load_retired.l3_miss": 871997,
+              "dtlb_load_misses.walk_active": 3190872,
+              "exe_activity.bound_on_stores": 12580567,
+              "min_counter_running_pct": 100.0
+            }
+          },
+          "large": {
+            "wall_ns": 69377203,
+            "cpu_ns": 227543695,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "events": {
+              "cpu-cycles": 1136583482,
+              "instructions": 380218920,
+              "dtlb_load_misses.walk_completed_4k": 23453,
+              "dtlb_load_misses.walk_completed_2m_4m": 52,
+              "mem_load_retired.l3_miss": 817410,
+              "dtlb_load_misses.walk_active": 2890624,
+              "exe_activity.bound_on_stores": 12860967,
+              "min_counter_running_pct": 100.0
+            }
+          }
+        },
+        {
+          "large": {
+            "wall_ns": 70117907,
+            "cpu_ns": 228518015,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "events": {
+              "cpu-cycles": 1143938653,
+              "instructions": 380228550,
+              "dtlb_load_misses.walk_completed_4k": 23179,
+              "dtlb_load_misses.walk_completed_2m_4m": 57,
+              "mem_load_retired.l3_miss": 869270,
+              "dtlb_load_misses.walk_active": 2845146,
+              "exe_activity.bound_on_stores": 12990175,
+              "min_counter_running_pct": 100.0
+            }
+          },
+          "base": {
+            "wall_ns": 68533145,
+            "cpu_ns": 227903533,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "events": {
+              "cpu-cycles": 1142124458,
+              "instructions": 380214945,
+              "dtlb_load_misses.walk_completed_4k": 25131,
+              "dtlb_load_misses.walk_completed_2m_4m": 0,
+              "mem_load_retired.l3_miss": 851467,
+              "dtlb_load_misses.walk_active": 3144193,
+              "exe_activity.bound_on_stores": 12349060,
+              "min_counter_running_pct": 100.0
+            }
+          }
+        },
+        {
+          "base": {
+            "wall_ns": 68560153,
+            "cpu_ns": 228272316,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "events": {
+              "cpu-cycles": 1143876570,
+              "instructions": 380208196,
+              "dtlb_load_misses.walk_completed_4k": 24936,
+              "dtlb_load_misses.walk_completed_2m_4m": 0,
+              "mem_load_retired.l3_miss": 898001,
+              "dtlb_load_misses.walk_active": 3156288,
+              "exe_activity.bound_on_stores": 12407838,
+              "min_counter_running_pct": 100.0
+            }
+          },
+          "large": {
+            "wall_ns": 68091804,
+            "cpu_ns": 225170799,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "events": {
+              "cpu-cycles": 1124763223,
+              "instructions": 380200759,
+              "dtlb_load_misses.walk_completed_4k": 23266,
+              "dtlb_load_misses.walk_completed_2m_4m": 56,
+              "mem_load_retired.l3_miss": 831117,
+              "dtlb_load_misses.walk_active": 2828688,
+              "exe_activity.bound_on_stores": 12944404,
+              "min_counter_running_pct": 100.0
+            }
+          }
+        },
+        {
+          "large": {
+            "wall_ns": 70311295,
+            "cpu_ns": 230273389,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "events": {
+              "cpu-cycles": 1147712919,
+              "instructions": 380205133,
+              "dtlb_load_misses.walk_completed_4k": 23147,
+              "dtlb_load_misses.walk_completed_2m_4m": 59,
+              "mem_load_retired.l3_miss": 873794,
+              "dtlb_load_misses.walk_active": 3004933,
+              "exe_activity.bound_on_stores": 12748163,
+              "min_counter_running_pct": 100.0
+            }
+          },
+          "base": {
+            "wall_ns": 69776221,
+            "cpu_ns": 225488869,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "events": {
+              "cpu-cycles": 1130515802,
+              "instructions": 380202236,
+              "dtlb_load_misses.walk_completed_4k": 25412,
+              "dtlb_load_misses.walk_completed_2m_4m": 0,
+              "mem_load_retired.l3_miss": 875084,
+              "dtlb_load_misses.walk_active": 3146312,
+              "exe_activity.bound_on_stores": 12963325,
+              "min_counter_running_pct": 100.0
+            }
+          }
+        },
+        {
+          "base": {
+            "wall_ns": 69347731,
+            "cpu_ns": 230488192,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "events": {
+              "cpu-cycles": 1152224012,
+              "instructions": 380225322,
+              "dtlb_load_misses.walk_completed_4k": 25746,
+              "dtlb_load_misses.walk_completed_2m_4m": 0,
+              "mem_load_retired.l3_miss": 914215,
+              "dtlb_load_misses.walk_active": 3258688,
+              "exe_activity.bound_on_stores": 12715240,
+              "min_counter_running_pct": 100.0
+            }
+          },
+          "large": {
+            "wall_ns": 65802048,
+            "cpu_ns": 226062794,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "events": {
+              "cpu-cycles": 1134895494,
+              "instructions": 380217895,
+              "dtlb_load_misses.walk_completed_4k": 22003,
+              "dtlb_load_misses.walk_completed_2m_4m": 62,
+              "mem_load_retired.l3_miss": 823361,
+              "dtlb_load_misses.walk_active": 2640059,
+              "exe_activity.bound_on_stores": 12699981,
+              "min_counter_running_pct": 100.0
+            }
+          }
+        },
+        {
+          "large": {
+            "wall_ns": 69419012,
+            "cpu_ns": 226223148,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "events": {
+              "cpu-cycles": 1131652486,
+              "instructions": 380131550,
+              "dtlb_load_misses.walk_completed_4k": 22870,
+              "dtlb_load_misses.walk_completed_2m_4m": 65,
+              "mem_load_retired.l3_miss": 801815,
+              "dtlb_load_misses.walk_active": 2788586,
+              "exe_activity.bound_on_stores": 12916276,
+              "min_counter_running_pct": 100.0
+            }
+          },
+          "base": {
+            "wall_ns": 68068414,
+            "cpu_ns": 227320454,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "events": {
+              "cpu-cycles": 1140563949,
+              "instructions": 380197862,
+              "dtlb_load_misses.walk_completed_4k": 24745,
+              "dtlb_load_misses.walk_completed_2m_4m": 0,
+              "mem_load_retired.l3_miss": 883838,
+              "dtlb_load_misses.walk_active": 3134692,
+              "exe_activity.bound_on_stores": 12460069,
+              "min_counter_running_pct": 100.0
+            }
+          }
+        }
+      ],
+      "median_paired_speedup": 0.9996340637836916,
+      "median_base_GB_s": 28.96653337853435,
+      "median_large_GB_s": 28.780204146463426,
+      "median_4k_walk_reduction": 0.08320841267570961,
+      "speed_wins": 3
+    }
+  }
+}

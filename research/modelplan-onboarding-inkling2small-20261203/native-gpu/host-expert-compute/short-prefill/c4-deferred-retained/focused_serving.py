@@ -84,6 +84,15 @@ def run(here, out, common, engine, cfg, loader, model, prices, sched, step, old,
                                              workload_sha256=sha(dest / f"{i}-{mode}" / "http-workload.json"),
                                              client_sha256=row["client_turns_sha256"]))
                 save(path, result)
+            from copy_loop import measure as measure_copy
+
+            def publish_copy(study):
+                result["phase"] = "copy_loop"
+                result["copy_loop"] = study
+                save(path, result)
+
+            measure_copy(here, dest, proc, old, sched, step, members, ids, forced, grants,
+                         width, baseline, observer, publish_copy)
             # Close the timed HTTP windows before exercising the independent CPU worker pools.
             from host_gather_profile import measure
             fixture = read(here / "host-gather-fixture.json")
