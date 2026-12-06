@@ -26,6 +26,9 @@ def main():
     spec.loader.exec_module(collector)
     assets = {name: HERE / name for name in ("run.py", "focused_serving.py", "visit_serving.py", "heldout_http.py")}
     assets["parent-result.json"] = source
+    assets["host_gather_profile.py"] = BASE / "cpu-gather/profile.py"
+    assets["host-gather.so"] = BASE / "cpu-gather/host-gather.so"
+    assets["host-gather-fixture.json"] = BASE / "c4-host-gather.json"
     collector.reconcile_lane(HERE, assets, "c4-retained", "c4-error")
 
 

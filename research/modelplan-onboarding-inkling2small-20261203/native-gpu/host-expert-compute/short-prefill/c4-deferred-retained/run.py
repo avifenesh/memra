@@ -34,6 +34,9 @@ def main(package, out):
         "visit_serving.py": HERE / "visit_serving.py",
         "heldout_http.py": HERE / "heldout_http.py",
         "parent-result.json": HERE / "parent-result.json",
+        "host_gather_profile.py": HERE / "host_gather_profile.py",
+        "host-gather.so": HERE / "host-gather.so",
+        "host-gather-fixture.json": HERE / "host-gather-fixture.json",
     }
     for name in ("visit-retention.native", "armed.json", "host-budget-launcher", "cache-build.json"):
         replacements[name] = parent / name

@@ -1,6 +1,7 @@
 """Test deferred retained-expert uploads at C4 on a single, warm K8/V5 model load."""
 
 from pathlib import Path
+import os
 import time
 
 from cache_control import POSITIONS, load_mixed
@@ -83,6 +84,24 @@ def run(here, out, common, engine, cfg, loader, model, prices, sched, step, old,
                                              workload_sha256=sha(dest / f"{i}-{mode}" / "http-workload.json"),
                                              client_sha256=row["client_turns_sha256"]))
                 save(path, result)
+            # Close the timed HTTP windows before exercising the independent CPU worker pools.
+            from host_gather_profile import measure
+            fixture = read(here / "host-gather-fixture.json")
+            assert fixture["checkpoint"] == common["checkpoint"] and fixture["policy_sha256"] == ref["policy_sha256"]
+            four = list(common["gather_cpus"])
+            extra = sorted(os.sched_getaffinity(0) - set(four) - set(common["expert_cpus"]))[:4]
+            assert len(four) == len(extra) == 4
+            result["phase"] = "cpu_profile"
+            save(path, result)
+            cpu = measure(here / "host-gather.so", model.MODEL, fixture["sample"], four + extra)
+            assert cpu["sample"] == fixture["sample"] and cpu["sample_bytes"] == fixture["sample_bytes"]
+            result["sponsored_cpu_gather"] = dict(
+                cpu_masks=cpu["cpu_masks"], sample_bytes=cpu["sample_bytes"], blocks=cpu["blocks"],
+                totals=cpu["totals"], bytes_verified=cpu["payloads_verified_before_and_after"],
+                method_sha256=sha(here / "host_gather_profile.py"), fixture_sha256=sha(here / "host-gather-fixture.json"),
+                library_sha256=sha(here / "host-gather.so"),
+                scope="CPU preparation after every serving timing, warm actual model mappings and ordinary host destination buffers.",
+            )
     rounds = result["rounds"]
     assert len({row["workload_sha256"] for row in rounds}) == 1
     pairs = [(rounds[0], rounds[1]), (rounds[3], rounds[2])]

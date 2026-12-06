@@ -1,0 +1,212 @@
+{
+  "sample_bytes": 703033344,
+  "totals": {
+    "2": {
+      "median_GB_s": 26.837491120156386,
+      "median_cpu_ms": 47.549296999999996,
+      "median_wall_ms": 26.1966235,
+      "paired_speedups_vs_four": [
+        0.8002862162225667,
+        0.8882381134273899,
+        0.8271139488022179,
+        0.8609461163390311,
+        0.8825647596382512,
+        0.8357741461358207
+      ],
+      "median_paired_speedup": 0.8483601312374258,
+      "major_faults": 0
+    },
+    "4": {
+      "median_GB_s": 31.20932017198923,
+      "median_cpu_ms": 78.232377,
+      "median_wall_ms": 22.526391,
+      "paired_speedups_vs_four": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "median_paired_speedup": 1.0,
+      "major_faults": 0
+    },
+    "8": {
+      "median_GB_s": 34.106401213515085,
+      "median_cpu_ms": 133.199392,
+      "median_wall_ms": 20.628932499999998,
+      "paired_speedups_vs_four": [
+        1.1003308268917846,
+        1.0318939790598098,
+        1.1231562425656199,
+        1.1394091855741413,
+        1.1499193911419314,
+        1.02102450317686
+      ],
+      "median_paired_speedup": 1.1117435347287024,
+      "major_faults": 0
+    }
+  },
+  "blocks": [
+    {
+      "2": {
+        "wall_ns": 29152785,
+        "cpu_ns": 52457792,
+        "minor_faults": 0,
+        "major_faults": 0,
+        "involuntary_switches": 0
+      },
+      "4": {
+        "wall_ns": 23330572,
+        "cpu_ns": 78928433,
+        "minor_faults": 0,
+        "major_faults": 0,
+        "involuntary_switches": 0
+      },
+      "8": {
+        "wall_ns": 21203234,
+        "cpu_ns": 117820916,
+        "minor_faults": 0,
+        "major_faults": 0,
+        "involuntary_switches": 6
+      }
+    },
+    {
+      "8": {
+        "wall_ns": 21831989,
+        "cpu_ns": 133438495,
+        "minor_faults": 0,
+        "major_faults": 0,
+        "involuntary_switches": 7
+      },
+      "4": {
+        "wall_ns": 22528298,
+        "cpu_ns": 78734583,
+        "minor_faults": 0,
+        "major_faults": 0,
+        "involuntary_switches": 0
+      },
+      "2": {
+        "wall_ns": 25362904,
+        "cpu_ns": 46287445,
+        "minor_faults": 0,
+        "major_faults": 0,
+        "involuntary_switches": 0
+      }
+    },
+    {
+      "4": {
+        "wall_ns": 22524484,
+        "cpu_ns": 76155008,
+        "minor_faults": 0,
+        "major_faults": 0,
+        "involuntary_switches": 2
+      },
+      "8": {
+        "wall_ns": 20054631,
+        "cpu_ns": 136354904,
+        "minor_faults": 0,
+        "major_faults": 0,
+        "involuntary_switches": 8
+      },
+      "2": {
+        "wall_ns": 27232625,
+        "cpu_ns": 48398349,
+        "minor_faults": 0,
+        "major_faults": 0,
+        "involuntary_switches": 0
+      }
+    },
+    {
+      "2": {
+        "wall_ns": 26062947,
+        "cpu_ns": 46872792,
+        "minor_faults": 0,
+        "major_faults": 0,
+        "involuntary_switches": 0
+      },
+      "8": {
+        "wall_ns": 19693358,
+        "cpu_ns": 132960289,
+        "minor_faults": 0,
+        "major_faults": 0,
+        "involuntary_switches": 3
+      },
+      "4": {
+        "wall_ns": 22438793,
+        "cpu_ns": 78246867,
+        "minor_faults": 0,
+        "major_faults": 0,
+        "involuntary_switches": 3
+      }
+    },
+    {
+      "8": {
+        "wall_ns": 19717436,
+        "cpu_ns": 130631759,
+        "minor_faults": 0,
+        "major_faults": 0,
+        "involuntary_switches": 5
+      },
+      "2": {
+        "wall_ns": 25690423,
+        "cpu_ns": 46719181,
+        "minor_faults": 0,
+        "major_faults": 0,
+        "involuntary_switches": 2
+      },
+      "4": {
+        "wall_ns": 22673462,
+        "cpu_ns": 78217887,
+        "minor_faults": 0,
+        "major_faults": 0,
+        "involuntary_switches": 5
+      }
+    },
+    {
+      "4": {
+        "wall_ns": 22006184,
+        "cpu_ns": 77950474,
+        "minor_faults": 0,
+        "major_faults": 0,
+        "involuntary_switches": 2
+      },
+      "2": {
+        "wall_ns": 26330300,
+        "cpu_ns": 48225802,
+        "minor_faults": 0,
+        "major_faults": 0,
+        "involuntary_switches": 0
+      },
+      "8": {
+        "wall_ns": 21553042,
+        "cpu_ns": 135183869,
+        "minor_faults": 0,
+        "major_faults": 0,
+        "involuntary_switches": 4
+      }
+    }
+  ],
+  "cpu_masks": {
+    "2": [
+      0,
+      1
+    ],
+    "4": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "8": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ]
+  }
+}

@@ -13,3 +13,15 @@ The two cache planes occupy 56 bytes per group of 32 elements for K8/V5 and 68 f
 On archived Q8 routes for the four selected prompts, the production planner priced a single 795-token prompt grant and 63 four-user decode grants. Expanding the expert cache from 77 to 333 donor slots increased the prompt upload from 80.24 to 83.08 GB. Across 33 overlapping route windows, it reduced late decode uploads by 9.2–12.7%, with a median of 10.4%. All 33 windows showed lower combined prompt and decode traffic. An earlier sponsored C8 trial measured only 0.44–0.45× the 77-slot continuation speed with 333 slots. The four-user timing trial therefore retains the 77-slot layout.
 
 At 77 slots, the native planner finds 0.69–0.98 GB per late four-user decode step that could transfer while already-resident expert ranks execute. The adjacent `c4-deferred-retained` experiment compares immediate and deferred transfers on one loaded K8/V5 model. It waits for the C4 baseline and checks identical forced logits, generated token IDs, actual deferred bytes, TTFT and throughput in both timing orders. The route replay measures transfer opportunities. The crossover measures time.
+
+## Host gather worker count
+
+The Linux CPU test used 12 systematically sampled waves from the 1,345 waves in the four-user joint prompt. Each pass gathered 703,033,344 bytes from the original checkpoint into two alternating host buffers. Every sampled payload matched its SHA-256 before and after timing. Each of the two runs used six balanced orders with no major or minor faults during the timed sweeps.
+
+| Pinned workers | Linux gather throughput, run 1 | Run 2 | Process CPU time per sweep, run 1 |
+| ---: | ---: | ---: | ---: |
+| 2 | 26.30 GB/s | 26.84 GB/s | 48.7 ms |
+| 4 | 30.58 GB/s | 31.21 GB/s | 79.5 ms |
+| 8 | 32.62 GB/s | 34.11 GB/s | 121.9 ms |
+
+Eight workers beat four in all 12 paired comparisons. The median paired speedups were 1.068× and 1.112×. The test measured preparation on an Intel Core Ultra 9 275HX with warmed source pages. The sponsored host probe runs after the matched serving bursts against the same 12 payloads in the mounted model and records CPU cost, faults, and throughput. The serving baseline uses four gather workers throughout both timing orders.
