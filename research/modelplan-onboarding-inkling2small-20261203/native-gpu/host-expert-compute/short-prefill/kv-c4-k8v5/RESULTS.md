@@ -182,3 +182,19 @@ sudo unshare --mount --propagation private python3 gather-pages/copy_schedule.py
 `MODEL` points to the original checkpoint shard directory. Repeat with `--first block256` to reverse which loop runs first in the copy-loop study. Both orders alternate the measured arms. The Linux perf timings cover CPU preparation.
 
 The four-client follow-up tests both loops on one loaded K8/V5 model with the original expert placement. It resets the mutable expert cache before each burst, checks 28 teacher-forced logit distributions, records TTFT and aggregate and per-user decode tok/s, and compares transfer counts for every matched prompt and decode grant. The loopback fixture confirmed both wire settings reached prefill and decode. It detected a deliberately changed late logit and a 64-byte transfer discrepancy. Its receipt is `gather-pages/serving-protocol.json`. Sponsored RTX timings are pending.
+
+## Redistributing the same expert memory at four users
+
+I tested two ways to spend the same GPU memory on the fixed checkpoint. Calibration used eight separate histories, every four-history combination, and two offsets for 140 training windows. The held-out workload was the 795-token joint prompt and 33 overlapping four-client decode windows. The CPU replays run Memra’s native slot and retention code on archived Q8 routing decisions.
+
+| Change | Median held-out late upload reduction, four-grant retention | With decayed retention |
+| --- | ---: | ---: |
+| Move the existing borrowed-slot allocations between equal-size layers | 0.21% | 0.28% |
+| Fit each borrowed tier with up to 32 mutable slots per layer | 0.06% | −0.10% |
+| Best allocation with advance knowledge of each held-out window, up to 32 slots per layer | 3.73% | 4.04% |
+
+These rows use the largest tier, with 426 mutable slots. Each fitted allocation keeps the original 77 base slots and the original byte charge for each of the eight borrowed tiers, including during context growth. The hindsight row optimizes the largest tier separately for every window and retention schedule. All 33 native control byte totals reproduced the previous study for both schedules and both decode periods. The constrained allocator also matched exhaustive enumeration in 64 small cases. `slot-placement/fit.py`, `fit.json`, and `heldout.json` record the method, calibration and measurements.
+
+I also fitted permanent expert placement by maximizing average calibration credit. It exchanged 680 permanent experts within their original layer and checkpoint-shard size class. Late expert traffic fell 17.75% in calibration and 1.87% at the held-out median with four-grant retention. The held-out joint prompt grew from 80.24 to 82.04 GB, and total prompt-plus-decode traffic grew by 0.74% at the median. Against the previously qualified 98 swaps under decayed retention, the 680 swaps increased total traffic by 1.36% at the median and in 26 of 33 windows. The 98-swap placement remains the GPU crossover candidate. The original four-user baseline keeps its stock permanent placement.
+
+`fixed-residency/study.py fit --mean-credit` selects the 680 swaps. The fit, independent held-out replay, combined-retention replay and sparse-page accounting are in `fixed-residency/mean/`. Rerunning the original fit reproduced its frozen policy byte for byte. These measurements price expert uploads. Four-client K8/V5 serving speed and quality still require the RTX.

@@ -1,0 +1,858 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "policy_sha256": "66ad2253c59ee1eb063a030377de9d94a91809f39ac0719ae7616d682b3c8970",
+  "page_size": 4096,
+  "layouts": {
+    "control": {
+      "file_backed": [
+        "model-00002.safetensors",
+        "model-00003.safetensors"
+      ],
+      "placement_sha256": "2f73b29d27f08fb5d91fcacc840cd85a0619d0047c64b79fd9dd8b3230f172ae",
+      "pages": {
+        "device": [
+          86481788928,
+          86481825792
+        ],
+        "host": [
+          142899351552,
+          142899339264
+        ]
+      },
+      "shards": {
+        "model-00001.safetensors": {
+          "device": {
+            "payload_bytes": 7965398016,
+            "baseline_pages_bytes": 7965507584,
+            "candidate_pages_bytes": 7965507584,
+            "exchanged_bytes": 0
+          },
+          "host": {
+            "payload_bytes": 0,
+            "baseline_pages_bytes": 110592,
+            "candidate_pages_bytes": 110592,
+            "exchanged_bytes": 0
+          }
+        },
+        "model-00002.safetensors": {
+          "device": {
+            "payload_bytes": 6759161856,
+            "baseline_pages_bytes": 6760128512,
+            "candidate_pages_bytes": 6760148992,
+            "exchanged_bytes": 143824896
+          },
+          "host": {
+            "payload_bytes": 1833767424,
+            "baseline_pages_bytes": 1834774528,
+            "candidate_pages_bytes": 1834786816,
+            "exchanged_bytes": 143824896
+          }
+        },
+        "model-00003.safetensors": {
+          "device": {
+            "payload_bytes": 3943199232,
+            "baseline_pages_bytes": 3945537536,
+            "candidate_pages_bytes": 3945553920,
+            "exchanged_bytes": 383533056
+          },
+          "host": {
+            "payload_bytes": 4650338304,
+            "baseline_pages_bytes": 4652716032,
+            "candidate_pages_bytes": 4652711936,
+            "exchanged_bytes": 383533056
+          }
+        },
+        "model-00004.safetensors": {
+          "device": {
+            "payload_bytes": 3955184640,
+            "baseline_pages_bytes": 3957620736,
+            "candidate_pages_bytes": 3957583872,
+            "exchanged_bytes": 455445504
+          },
+          "host": {
+            "payload_bytes": 4638352896,
+            "baseline_pages_bytes": 4640759808,
+            "candidate_pages_bytes": 4640751616,
+            "exchanged_bytes": 455445504
+          }
+        },
+        "model-00005.safetensors": {
+          "device": {
+            "payload_bytes": 3679520256,
+            "baseline_pages_bytes": 3681886208,
+            "candidate_pages_bytes": 3681972224,
+            "exchanged_bytes": 371547648
+          },
+          "host": {
+            "payload_bytes": 4914017280,
+            "baseline_pages_bytes": 4916416512,
+            "candidate_pages_bytes": 4916473856,
+            "exchanged_bytes": 371547648
+          }
+        },
+        "model-00006.safetensors": {
+          "device": {
+            "payload_bytes": 3176133120,
+            "baseline_pages_bytes": 3178450944,
+            "candidate_pages_bytes": 3178418176,
+            "exchanged_bytes": 383533056
+          },
+          "host": {
+            "payload_bytes": 5417404416,
+            "baseline_pages_bytes": 5419671552,
+            "candidate_pages_bytes": 5419655168,
+            "exchanged_bytes": 383533056
+          }
+        },
+        "model-00007.safetensors": {
+          "device": {
+            "payload_bytes": 2876497920,
+            "baseline_pages_bytes": 2878750720,
+            "candidate_pages_bytes": 2878779392,
+            "exchanged_bytes": 275664384
+          },
+          "host": {
+            "payload_bytes": 5717039616,
+            "baseline_pages_bytes": 5719289856,
+            "candidate_pages_bytes": 5719326720,
+            "exchanged_bytes": 275664384
+          }
+        },
+        "model-00008.safetensors": {
+          "device": {
+            "payload_bytes": 2648775168,
+            "baseline_pages_bytes": 2650984448,
+            "candidate_pages_bytes": 2650968064,
+            "exchanged_bytes": 347576832
+          },
+          "host": {
+            "payload_bytes": 5944762368,
+            "baseline_pages_bytes": 5946990592,
+            "candidate_pages_bytes": 5946957824,
+            "exchanged_bytes": 347576832
+          }
+        },
+        "model-00009.safetensors": {
+          "device": {
+            "payload_bytes": 2588848128,
+            "baseline_pages_bytes": 2591039488,
+            "candidate_pages_bytes": 2591047680,
+            "exchanged_bytes": 287649792
+          },
+          "host": {
+            "payload_bytes": 6004689408,
+            "baseline_pages_bytes": 6006853632,
+            "candidate_pages_bytes": 6006845440,
+            "exchanged_bytes": 287649792
+          }
+        },
+        "model-00010.safetensors": {
+          "device": {
+            "payload_bytes": 3403855872,
+            "baseline_pages_bytes": 3406184448,
+            "candidate_pages_bytes": 3406192640,
+            "exchanged_bytes": 251693568
+          },
+          "host": {
+            "payload_bytes": 5189681664,
+            "baseline_pages_bytes": 5192032256,
+            "candidate_pages_bytes": 5192028160,
+            "exchanged_bytes": 251693568
+          }
+        },
+        "model-00011.safetensors": {
+          "device": {
+            "payload_bytes": 3260030976,
+            "baseline_pages_bytes": 3262320640,
+            "candidate_pages_bytes": 3262291968,
+            "exchanged_bytes": 323606016
+          },
+          "host": {
+            "payload_bytes": 5333506560,
+            "baseline_pages_bytes": 5335851008,
+            "candidate_pages_bytes": 5335797760,
+            "exchanged_bytes": 323606016
+          }
+        },
+        "model-00012.safetensors": {
+          "device": {
+            "payload_bytes": 3152162304,
+            "baseline_pages_bytes": 3154407424,
+            "candidate_pages_bytes": 3154399232,
+            "exchanged_bytes": 275664384
+          },
+          "host": {
+            "payload_bytes": 5441375232,
+            "baseline_pages_bytes": 5443694592,
+            "candidate_pages_bytes": 5443702784,
+            "exchanged_bytes": 275664384
+          }
+        },
+        "model-00013.safetensors": {
+          "device": {
+            "payload_bytes": 2780614656,
+            "baseline_pages_bytes": 2782846976,
+            "candidate_pages_bytes": 2782814208,
+            "exchanged_bytes": 239708160
+          },
+          "host": {
+            "payload_bytes": 5812922880,
+            "baseline_pages_bytes": 5815209984,
+            "candidate_pages_bytes": 5815160832,
+            "exchanged_bytes": 239708160
+          }
+        },
+        "model-00014.safetensors": {
+          "device": {
+            "payload_bytes": 3248045568,
+            "baseline_pages_bytes": 3250319360,
+            "candidate_pages_bytes": 3250352128,
+            "exchanged_bytes": 311620608
+          },
+          "host": {
+            "payload_bytes": 5345491968,
+            "baseline_pages_bytes": 5347786752,
+            "candidate_pages_bytes": 5347786752,
+            "exchanged_bytes": 311620608
+          }
+        },
+        "model-00015.safetensors": {
+          "device": {
+            "payload_bytes": 3068264448,
+            "baseline_pages_bytes": 3070738432,
+            "candidate_pages_bytes": 3070730240,
+            "exchanged_bytes": 395518464
+          },
+          "host": {
+            "payload_bytes": 5525273088,
+            "baseline_pages_bytes": 5527662592,
+            "candidate_pages_bytes": 5527670784,
+            "exchanged_bytes": 395518464
+          }
+        },
+        "model-00016.safetensors": {
+          "device": {
+            "payload_bytes": 2864512512,
+            "baseline_pages_bytes": 2866782208,
+            "candidate_pages_bytes": 2866786304,
+            "exchanged_bytes": 227722752
+          },
+          "host": {
+            "payload_bytes": 5729025024,
+            "baseline_pages_bytes": 5731274752,
+            "candidate_pages_bytes": 5731303424,
+            "exchanged_bytes": 227722752
+          }
+        },
+        "model-00017.safetensors": {
+          "device": {
+            "payload_bytes": 3104220672,
+            "baseline_pages_bytes": 3106484224,
+            "candidate_pages_bytes": 3106451456,
+            "exchanged_bytes": 299635200
+          },
+          "host": {
+            "payload_bytes": 5489316864,
+            "baseline_pages_bytes": 5491671040,
+            "candidate_pages_bytes": 5491638272,
+            "exchanged_bytes": 299635200
+          }
+        },
+        "model-00018.safetensors": {
+          "device": {
+            "payload_bytes": 2696716800,
+            "baseline_pages_bytes": 2698903552,
+            "candidate_pages_bytes": 2698895360,
+            "exchanged_bytes": 383533056
+          },
+          "host": {
+            "payload_bytes": 5896820736,
+            "baseline_pages_bytes": 5899034624,
+            "candidate_pages_bytes": 5899014144,
+            "exchanged_bytes": 383533056
+          }
+        },
+        "model-00019.safetensors": {
+          "device": {
+            "payload_bytes": 2624804352,
+            "baseline_pages_bytes": 2627010560,
+            "candidate_pages_bytes": 2627002368,
+            "exchanged_bytes": 191766528
+          },
+          "host": {
+            "payload_bytes": 5968733184,
+            "baseline_pages_bytes": 5970976768,
+            "candidate_pages_bytes": 5970968576,
+            "exchanged_bytes": 191766528
+          }
+        },
+        "model-00020.safetensors": {
+          "device": {
+            "payload_bytes": 2828556288,
+            "baseline_pages_bytes": 2830831616,
+            "candidate_pages_bytes": 2830917632,
+            "exchanged_bytes": 287649792
+          },
+          "host": {
+            "payload_bytes": 5764981248,
+            "baseline_pages_bytes": 5767274496,
+            "candidate_pages_bytes": 5767352320,
+            "exchanged_bytes": 287649792
+          }
+        },
+        "model-00021.safetensors": {
+          "device": {
+            "payload_bytes": 3020322816,
+            "baseline_pages_bytes": 3022626816,
+            "candidate_pages_bytes": 3022630912,
+            "exchanged_bytes": 359562240
+          },
+          "host": {
+            "payload_bytes": 5573214720,
+            "baseline_pages_bytes": 5575573504,
+            "candidate_pages_bytes": 5575569408,
+            "exchanged_bytes": 359562240
+          }
+        },
+        "model-00022.safetensors": {
+          "device": {
+            "payload_bytes": 2457008640,
+            "baseline_pages_bytes": 2459230208,
+            "candidate_pages_bytes": 2459205632,
+            "exchanged_bytes": 251693568
+          },
+          "host": {
+            "payload_bytes": 6136528896,
+            "baseline_pages_bytes": 6138712064,
+            "candidate_pages_bytes": 6138683392,
+            "exchanged_bytes": 251693568
+          }
+        },
+        "model-00023.safetensors": {
+          "device": {
+            "payload_bytes": 2636789760,
+            "baseline_pages_bytes": 2639044608,
+            "candidate_pages_bytes": 2639011840,
+            "exchanged_bytes": 215737344
+          },
+          "host": {
+            "payload_bytes": 5956747776,
+            "baseline_pages_bytes": 5959024640,
+            "candidate_pages_bytes": 5958995968,
+            "exchanged_bytes": 215737344
+          }
+        },
+        "model-00024.safetensors": {
+          "device": {
+            "payload_bytes": 3189487104,
+            "baseline_pages_bytes": 3191234560,
+            "candidate_pages_bytes": 3191275520,
+            "exchanged_bytes": 359271936
+          },
+          "host": {
+            "payload_bytes": 5400940032,
+            "baseline_pages_bytes": 5402677248,
+            "candidate_pages_bytes": 5402701824,
+            "exchanged_bytes": 359271936
+          }
+        },
+        "model-00025.safetensors": {
+          "device": {
+            "payload_bytes": 2874009600,
+            "baseline_pages_bytes": 2875662336,
+            "candidate_pages_bytes": 2875654144,
+            "exchanged_bytes": 287400960
+          },
+          "host": {
+            "payload_bytes": 5716085760,
+            "baseline_pages_bytes": 5717794816,
+            "candidate_pages_bytes": 5717786624,
+            "exchanged_bytes": 287400960
+          }
+        },
+        "model-00026.safetensors": {
+          "device": {
+            "payload_bytes": 3368977920,
+            "baseline_pages_bytes": 3370725376,
+            "candidate_pages_bytes": 3370704896,
+            "exchanged_bytes": 255467520
+          },
+          "host": {
+            "payload_bytes": 5221117440,
+            "baseline_pages_bytes": 5222834176,
+            "candidate_pages_bytes": 5222821888,
+            "exchanged_bytes": 255467520
+          }
+        },
+        "model-00027.safetensors": {
+          "device": {
+            "payload_bytes": 3305111040,
+            "baseline_pages_bytes": 3306844160,
+            "candidate_pages_bytes": 3306889216,
+            "exchanged_bytes": 367234560
+          },
+          "host": {
+            "payload_bytes": 5284984320,
+            "baseline_pages_bytes": 5286715392,
+            "candidate_pages_bytes": 5286768640,
+            "exchanged_bytes": 367234560
+          }
+        },
+        "model-00028.safetensors": {
+          "device": {
+            "payload_bytes": 3129477120,
+            "baseline_pages_bytes": 3131269120,
+            "candidate_pages_bytes": 3131260928,
+            "exchanged_bytes": 367234560
+          },
+          "host": {
+            "payload_bytes": 5460618240,
+            "baseline_pages_bytes": 5462405120,
+            "candidate_pages_bytes": 5462396928,
+            "exchanged_bytes": 367234560
+          }
+        },
+        "model-00029.safetensors": {
+          "device": {
+            "payload_bytes": 2522741760,
+            "baseline_pages_bytes": 2524082176,
+            "candidate_pages_bytes": 2524082176,
+            "exchanged_bytes": 335301120
+          },
+          "host": {
+            "payload_bytes": 3959746560,
+            "baseline_pages_bytes": 3961053184,
+            "candidate_pages_bytes": 3961069568,
+            "exchanged_bytes": 335301120
+          }
+        }
+      }
+    },
+    "candidate": {
+      "file_backed": [
+        "model-00002.safetensors",
+        "model-00026.safetensors"
+      ],
+      "placement_sha256": "0938ddf8ca1e30ade7e83640930cef42307bf9525bc46eb2822e12c59c7c5b65",
+      "pages": {
+        "device": [
+          87056601088,
+          87056674816
+        ],
+        "host": [
+          142329233408,
+          142329229312
+        ]
+      },
+      "shards": {
+        "model-00001.safetensors": {
+          "device": {
+            "payload_bytes": 7965398016,
+            "baseline_pages_bytes": 7965507584,
+            "candidate_pages_bytes": 7965507584,
+            "exchanged_bytes": 0
+          },
+          "host": {
+            "payload_bytes": 0,
+            "baseline_pages_bytes": 110592,
+            "candidate_pages_bytes": 110592,
+            "exchanged_bytes": 0
+          }
+        },
+        "model-00002.safetensors": {
+          "device": {
+            "payload_bytes": 6759161856,
+            "baseline_pages_bytes": 6760128512,
+            "candidate_pages_bytes": 6760148992,
+            "exchanged_bytes": 143824896
+          },
+          "host": {
+            "payload_bytes": 1833767424,
+            "baseline_pages_bytes": 1834774528,
+            "candidate_pages_bytes": 1834786816,
+            "exchanged_bytes": 143824896
+          }
+        },
+        "model-00003.safetensors": {
+          "device": {
+            "payload_bytes": 3943199232,
+            "baseline_pages_bytes": 3945537536,
+            "candidate_pages_bytes": 3945553920,
+            "exchanged_bytes": 383533056
+          },
+          "host": {
+            "payload_bytes": 4650338304,
+            "baseline_pages_bytes": 4652716032,
+            "candidate_pages_bytes": 4652711936,
+            "exchanged_bytes": 383533056
+          }
+        },
+        "model-00004.safetensors": {
+          "device": {
+            "payload_bytes": 3955184640,
+            "baseline_pages_bytes": 3957620736,
+            "candidate_pages_bytes": 3957583872,
+            "exchanged_bytes": 455445504
+          },
+          "host": {
+            "payload_bytes": 4638352896,
+            "baseline_pages_bytes": 4640759808,
+            "candidate_pages_bytes": 4640751616,
+            "exchanged_bytes": 455445504
+          }
+        },
+        "model-00005.safetensors": {
+          "device": {
+            "payload_bytes": 3679520256,
+            "baseline_pages_bytes": 3681886208,
+            "candidate_pages_bytes": 3681972224,
+            "exchanged_bytes": 371547648
+          },
+          "host": {
+            "payload_bytes": 4914017280,
+            "baseline_pages_bytes": 4916416512,
+            "candidate_pages_bytes": 4916473856,
+            "exchanged_bytes": 371547648
+          }
+        },
+        "model-00006.safetensors": {
+          "device": {
+            "payload_bytes": 3176133120,
+            "baseline_pages_bytes": 3178450944,
+            "candidate_pages_bytes": 3178418176,
+            "exchanged_bytes": 383533056
+          },
+          "host": {
+            "payload_bytes": 5417404416,
+            "baseline_pages_bytes": 5419671552,
+            "candidate_pages_bytes": 5419655168,
+            "exchanged_bytes": 383533056
+          }
+        },
+        "model-00007.safetensors": {
+          "device": {
+            "payload_bytes": 2876497920,
+            "baseline_pages_bytes": 2878750720,
+            "candidate_pages_bytes": 2878779392,
+            "exchanged_bytes": 275664384
+          },
+          "host": {
+            "payload_bytes": 5717039616,
+            "baseline_pages_bytes": 5719289856,
+            "candidate_pages_bytes": 5719326720,
+            "exchanged_bytes": 275664384
+          }
+        },
+        "model-00008.safetensors": {
+          "device": {
+            "payload_bytes": 2648775168,
+            "baseline_pages_bytes": 2650984448,
+            "candidate_pages_bytes": 2650968064,
+            "exchanged_bytes": 347576832
+          },
+          "host": {
+            "payload_bytes": 5944762368,
+            "baseline_pages_bytes": 5946990592,
+            "candidate_pages_bytes": 5946957824,
+            "exchanged_bytes": 347576832
+          }
+        },
+        "model-00009.safetensors": {
+          "device": {
+            "payload_bytes": 2588848128,
+            "baseline_pages_bytes": 2591039488,
+            "candidate_pages_bytes": 2591047680,
+            "exchanged_bytes": 287649792
+          },
+          "host": {
+            "payload_bytes": 6004689408,
+            "baseline_pages_bytes": 6006853632,
+            "candidate_pages_bytes": 6006845440,
+            "exchanged_bytes": 287649792
+          }
+        },
+        "model-00010.safetensors": {
+          "device": {
+            "payload_bytes": 3403855872,
+            "baseline_pages_bytes": 3406184448,
+            "candidate_pages_bytes": 3406192640,
+            "exchanged_bytes": 251693568
+          },
+          "host": {
+            "payload_bytes": 5189681664,
+            "baseline_pages_bytes": 5192032256,
+            "candidate_pages_bytes": 5192028160,
+            "exchanged_bytes": 251693568
+          }
+        },
+        "model-00011.safetensors": {
+          "device": {
+            "payload_bytes": 3260030976,
+            "baseline_pages_bytes": 3262320640,
+            "candidate_pages_bytes": 3262291968,
+            "exchanged_bytes": 323606016
+          },
+          "host": {
+            "payload_bytes": 5333506560,
+            "baseline_pages_bytes": 5335851008,
+            "candidate_pages_bytes": 5335797760,
+            "exchanged_bytes": 323606016
+          }
+        },
+        "model-00012.safetensors": {
+          "device": {
+            "payload_bytes": 3152162304,
+            "baseline_pages_bytes": 3154407424,
+            "candidate_pages_bytes": 3154399232,
+            "exchanged_bytes": 275664384
+          },
+          "host": {
+            "payload_bytes": 5441375232,
+            "baseline_pages_bytes": 5443694592,
+            "candidate_pages_bytes": 5443702784,
+            "exchanged_bytes": 275664384
+          }
+        },
+        "model-00013.safetensors": {
+          "device": {
+            "payload_bytes": 2780614656,
+            "baseline_pages_bytes": 2782846976,
+            "candidate_pages_bytes": 2782814208,
+            "exchanged_bytes": 239708160
+          },
+          "host": {
+            "payload_bytes": 5812922880,
+            "baseline_pages_bytes": 5815209984,
+            "candidate_pages_bytes": 5815160832,
+            "exchanged_bytes": 239708160
+          }
+        },
+        "model-00014.safetensors": {
+          "device": {
+            "payload_bytes": 3248045568,
+            "baseline_pages_bytes": 3250319360,
+            "candidate_pages_bytes": 3250352128,
+            "exchanged_bytes": 311620608
+          },
+          "host": {
+            "payload_bytes": 5345491968,
+            "baseline_pages_bytes": 5347786752,
+            "candidate_pages_bytes": 5347786752,
+            "exchanged_bytes": 311620608
+          }
+        },
+        "model-00015.safetensors": {
+          "device": {
+            "payload_bytes": 3068264448,
+            "baseline_pages_bytes": 3070738432,
+            "candidate_pages_bytes": 3070730240,
+            "exchanged_bytes": 395518464
+          },
+          "host": {
+            "payload_bytes": 5525273088,
+            "baseline_pages_bytes": 5527662592,
+            "candidate_pages_bytes": 5527670784,
+            "exchanged_bytes": 395518464
+          }
+        },
+        "model-00016.safetensors": {
+          "device": {
+            "payload_bytes": 2864512512,
+            "baseline_pages_bytes": 2866782208,
+            "candidate_pages_bytes": 2866786304,
+            "exchanged_bytes": 227722752
+          },
+          "host": {
+            "payload_bytes": 5729025024,
+            "baseline_pages_bytes": 5731274752,
+            "candidate_pages_bytes": 5731303424,
+            "exchanged_bytes": 227722752
+          }
+        },
+        "model-00017.safetensors": {
+          "device": {
+            "payload_bytes": 3104220672,
+            "baseline_pages_bytes": 3106484224,
+            "candidate_pages_bytes": 3106451456,
+            "exchanged_bytes": 299635200
+          },
+          "host": {
+            "payload_bytes": 5489316864,
+            "baseline_pages_bytes": 5491671040,
+            "candidate_pages_bytes": 5491638272,
+            "exchanged_bytes": 299635200
+          }
+        },
+        "model-00018.safetensors": {
+          "device": {
+            "payload_bytes": 2696716800,
+            "baseline_pages_bytes": 2698903552,
+            "candidate_pages_bytes": 2698895360,
+            "exchanged_bytes": 383533056
+          },
+          "host": {
+            "payload_bytes": 5896820736,
+            "baseline_pages_bytes": 5899034624,
+            "candidate_pages_bytes": 5899014144,
+            "exchanged_bytes": 383533056
+          }
+        },
+        "model-00019.safetensors": {
+          "device": {
+            "payload_bytes": 2624804352,
+            "baseline_pages_bytes": 2627010560,
+            "candidate_pages_bytes": 2627002368,
+            "exchanged_bytes": 191766528
+          },
+          "host": {
+            "payload_bytes": 5968733184,
+            "baseline_pages_bytes": 5970976768,
+            "candidate_pages_bytes": 5970968576,
+            "exchanged_bytes": 191766528
+          }
+        },
+        "model-00020.safetensors": {
+          "device": {
+            "payload_bytes": 2828556288,
+            "baseline_pages_bytes": 2830831616,
+            "candidate_pages_bytes": 2830917632,
+            "exchanged_bytes": 287649792
+          },
+          "host": {
+            "payload_bytes": 5764981248,
+            "baseline_pages_bytes": 5767274496,
+            "candidate_pages_bytes": 5767352320,
+            "exchanged_bytes": 287649792
+          }
+        },
+        "model-00021.safetensors": {
+          "device": {
+            "payload_bytes": 3020322816,
+            "baseline_pages_bytes": 3022626816,
+            "candidate_pages_bytes": 3022630912,
+            "exchanged_bytes": 359562240
+          },
+          "host": {
+            "payload_bytes": 5573214720,
+            "baseline_pages_bytes": 5575573504,
+            "candidate_pages_bytes": 5575569408,
+            "exchanged_bytes": 359562240
+          }
+        },
+        "model-00022.safetensors": {
+          "device": {
+            "payload_bytes": 2457008640,
+            "baseline_pages_bytes": 2459230208,
+            "candidate_pages_bytes": 2459205632,
+            "exchanged_bytes": 251693568
+          },
+          "host": {
+            "payload_bytes": 6136528896,
+            "baseline_pages_bytes": 6138712064,
+            "candidate_pages_bytes": 6138683392,
+            "exchanged_bytes": 251693568
+          }
+        },
+        "model-00023.safetensors": {
+          "device": {
+            "payload_bytes": 2636789760,
+            "baseline_pages_bytes": 2639044608,
+            "candidate_pages_bytes": 2639011840,
+            "exchanged_bytes": 215737344
+          },
+          "host": {
+            "payload_bytes": 5956747776,
+            "baseline_pages_bytes": 5959024640,
+            "candidate_pages_bytes": 5958995968,
+            "exchanged_bytes": 215737344
+          }
+        },
+        "model-00024.safetensors": {
+          "device": {
+            "payload_bytes": 3189487104,
+            "baseline_pages_bytes": 3191234560,
+            "candidate_pages_bytes": 3191275520,
+            "exchanged_bytes": 359271936
+          },
+          "host": {
+            "payload_bytes": 5400940032,
+            "baseline_pages_bytes": 5402677248,
+            "candidate_pages_bytes": 5402701824,
+            "exchanged_bytes": 359271936
+          }
+        },
+        "model-00025.safetensors": {
+          "device": {
+            "payload_bytes": 2874009600,
+            "baseline_pages_bytes": 2875662336,
+            "candidate_pages_bytes": 2875654144,
+            "exchanged_bytes": 287400960
+          },
+          "host": {
+            "payload_bytes": 5716085760,
+            "baseline_pages_bytes": 5717794816,
+            "candidate_pages_bytes": 5717786624,
+            "exchanged_bytes": 287400960
+          }
+        },
+        "model-00026.safetensors": {
+          "device": {
+            "payload_bytes": 3368977920,
+            "baseline_pages_bytes": 3370725376,
+            "candidate_pages_bytes": 3370704896,
+            "exchanged_bytes": 255467520
+          },
+          "host": {
+            "payload_bytes": 5221117440,
+            "baseline_pages_bytes": 5222834176,
+            "candidate_pages_bytes": 5222821888,
+            "exchanged_bytes": 255467520
+          }
+        },
+        "model-00027.safetensors": {
+          "device": {
+            "payload_bytes": 3305111040,
+            "baseline_pages_bytes": 3306844160,
+            "candidate_pages_bytes": 3306889216,
+            "exchanged_bytes": 367234560
+          },
+          "host": {
+            "payload_bytes": 5284984320,
+            "baseline_pages_bytes": 5286715392,
+            "candidate_pages_bytes": 5286768640,
+            "exchanged_bytes": 367234560
+          }
+        },
+        "model-00028.safetensors": {
+          "device": {
+            "payload_bytes": 3129477120,
+            "baseline_pages_bytes": 3131269120,
+            "candidate_pages_bytes": 3131260928,
+            "exchanged_bytes": 367234560
+          },
+          "host": {
+            "payload_bytes": 5460618240,
+            "baseline_pages_bytes": 5462405120,
+            "candidate_pages_bytes": 5462396928,
+            "exchanged_bytes": 367234560
+          }
+        },
+        "model-00029.safetensors": {
+          "device": {
+            "payload_bytes": 2522741760,
+            "baseline_pages_bytes": 2524082176,
+            "candidate_pages_bytes": 2524082176,
+            "exchanged_bytes": 335301120
+          },
+          "host": {
+            "payload_bytes": 3959746560,
+            "baseline_pages_bytes": 3961053184,
+            "candidate_pages_bytes": 3961069568,
+            "exchanged_bytes": 335301120
+          }
+        }
+      }
+    }
+  },
+  "scope": "Exact union of sparse 4 KiB pages including frozen metadata. Per-shard logical byte counts and the union of host/device payloads are unchanged. Fresh authenticated readback and GPU admission are unmeasured."
+}

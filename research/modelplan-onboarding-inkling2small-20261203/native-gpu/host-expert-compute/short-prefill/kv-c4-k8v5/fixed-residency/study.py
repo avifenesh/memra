@@ -132,6 +132,20 @@ def choose(layout, classes, misses, prompt):
     return moves
 
 
+def choose_mean(layout, classes, misses, prompt):
+    credit = misses.sum(axis=0, dtype=np.int64) + 2 * prompt.sum(axis=0, dtype=np.int64)
+    moves = []
+    for layer, groups in enumerate(classes):
+        for experts in groups.values():
+            host = sorted((e for e in experts if layout[layer, e]), key=lambda e: (-credit[layer, e], e))
+            device = sorted((e for e in experts if not layout[layer, e]), key=lambda e: (credit[layer, e], e))
+            for incoming, outgoing in zip(host, device):
+                if credit[layer, incoming] <= credit[layer, outgoing]:
+                    break
+                moves.append([layer, incoming, outgoing])
+    return moves
+
+
 def apply(layout, moves):
     candidate = layout.copy()
     for layer, incoming, outgoing in moves:
@@ -167,7 +181,7 @@ def prices(base, trial, prompts, alt_prompts):
     )
 
 
-def fit(repo, c4, fixture, short, bench, output, file_profile=None):
+def fit(repo, c4, fixture, short, bench, output, file_profile=None, mean_credit=False):
     ref = read(c4 / "c4-expert-transfers.json")
     spec = read(c4 / "armed.json")
     registry = read(short / "retained-transfer/divergence/residency-fit.json")[
@@ -255,7 +269,8 @@ def fit(repo, c4, fixture, short, bench, output, file_profile=None):
                     **{k: v.tolist() for k, v in priced.items()},
                 ),
             )
-        moves = choose(
+        select = choose_mean if mean_credit else choose
+        moves = select(
             layout, classes, counts.reshape(70, 2, 48, 384).sum(axis=1), prompt
         )
         candidate = apply(layout, moves)
@@ -281,7 +296,9 @@ def fit(repo, c4, fixture, short, bench, output, file_profile=None):
                 candidate.astype("<u4").tobytes()
             ).hexdigest(),
             calibration=prices(base, trial, before, after),
-            scope="Each swap stays within its layer and exact ordered checkpoint-shard byte counts. The conservative selection requires nonnegative decode and prompt credit for every calibration cohort. The held-out routes were excluded from fitting.",
+            scope=("Same-layer and ordered-shard-size swaps, maximizing summed calibration decode miss credit plus twice prompt incidence. Ties retain the incumbent placement. Held-out routes were excluded from fitting."
+                   if mean_credit else
+                   "Each swap stays within its layer and exact ordered checkpoint-shard byte counts. The conservative selection requires nonnegative decode and prompt credit for every calibration cohort. The held-out routes were excluded from fitting."),
         ),
     )
 
@@ -374,6 +391,7 @@ if __name__ == "__main__":
             sub.add_argument(param, type=Path)
         if name == "fit":
             sub.add_argument("--file-profile", type=Path)
+            sub.add_argument("--mean-credit", action="store_true")
     args = vars(parser.parse_args())
     mode = args.pop("mode")
     (fit if mode == "fit" else evaluate)(**args)
