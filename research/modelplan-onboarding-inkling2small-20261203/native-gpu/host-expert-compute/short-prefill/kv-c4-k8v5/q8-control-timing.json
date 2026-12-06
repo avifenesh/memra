@@ -1,0 +1,165 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "package_sha256": "cae63cec5614950da17b306e90f37a51167339de78ba30abd162ba98e654254a",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, GPU-cd2a0fff-afa1-46fa-e79a-3051683784d1, 580.178.04",
+  "cache": "K8/V8",
+  "concurrency": 4,
+  "output_tokens_per_user": 64,
+  "source": "Both measured HTTP bursts of the four-user sponsor trial. Device counters are device-wide. Late window runs from token 34 to 64.",
+  "rounds": [
+    {
+      "ordinal": 0,
+      "metrics": {
+        "ttft_p50_s": 11.153033450000294,
+        "ttft_p95_s": 11.153298533999987,
+        "continuation_aggregate_tok_s": 8.526785570820508,
+        "continuation_median_tok_s_user": 2.1317677288537262,
+        "end_to_end_aggregate_tok_s": 6.567067819963665,
+        "peak_clients": 4,
+        "full_width_continuation_steps": 30,
+        "median_native_step_ms": 456.823355
+      },
+      "http_result_sha256": "6a8142058f8d6ce953396fab0e08a9f5d1765a7d04a227244eddc6bf9ac0c0e8",
+      "workload_sha256": "30a49edb53ddb0d87863a47ed2febc7cc6ddbfa981a0e26afc03e216227594d6",
+      "all_ids_match_control": true,
+      "server_sha256": "5e392696df86cb00ba96dba25990c5fffe747c67e7de752aff1b4ead1990b77b",
+      "late_grants": 30,
+      "late_native_totals": {
+        "expert_upload_bytes": 87866062848,
+        "gathered_upload_bytes": 38951705088,
+        "gathered_prepare_ns": 2033563214,
+        "gathered_wait_ns": 2754720,
+        "expert_upload_calls": 36436,
+        "gathered_upload_waves": 1021,
+        "router_host_round_trips": 1440,
+        "kernel_launches": 104920
+      },
+      "prompt_native": {
+        "expert_upload_bytes": 80253877248,
+        "gathered_upload_bytes": 80253877248,
+        "gathered_upload_waves": 1342,
+        "gathered_prepare_ns": 8987749128,
+        "gathered_wait_ns": 1004157444
+      },
+      "sample_windows": {
+        "until_first_user_token": {
+          "duration_s": 11.151237726211548,
+          "measured_device_s": 10.482347398,
+          "device_intervals": 10,
+          "native_process_cores": 2.7484301851603257,
+          "native_coverage_s": 10.482347398,
+          "device": {
+            "power_w": 180.76856787445695,
+            "sm_pct": 32.857819791654265,
+            "memory_activity_pct": 1.4028938138232079,
+            "pcie_rx_mb_s": 7527.88448769593,
+            "pcie_tx_mb_s": 1168.865124486499
+          },
+          "clock_offset_range_s": 3.1e-07,
+          "gather_worker_cores": 2.5347375917983292,
+          "worker_coverage_s": 10.482347398,
+          "gather_minor_faults": 0,
+          "gather_major_faults": 0,
+          "process_read_bytes": 0
+        },
+        "late_c4_tokens_34_to_64": {
+          "duration_s": 14.072271585464478,
+          "measured_device_s": 12.593412982,
+          "device_intervals": 12,
+          "native_process_cores": 1.251447881724046,
+          "native_coverage_s": 12.593412981999998,
+          "device": {
+            "power_w": 171.01036438677795,
+            "sm_pct": 76.04012081265994,
+            "memory_activity_pct": 3.5852107954796524,
+            "pcie_rx_mb_s": 7190.212152394575,
+            "pcie_tx_mb_s": 665.1838805690172
+          },
+          "clock_offset_range_s": 4.99e-07,
+          "gather_worker_cores": 0.4335599894805388,
+          "worker_coverage_s": 12.593412981999998,
+          "gather_minor_faults": 0,
+          "gather_major_faults": 0,
+          "process_read_bytes": 0
+        }
+      }
+    },
+    {
+      "ordinal": 1,
+      "metrics": {
+        "ttft_p50_s": 10.20056759200088,
+        "ttft_p95_s": 10.20084212350066,
+        "continuation_aggregate_tok_s": 9.053392878183251,
+        "continuation_median_tok_s_user": 2.2634617917820954,
+        "end_to_end_aggregate_tok_s": 7.004834197655452,
+        "peak_clients": 4,
+        "full_width_continuation_steps": 30,
+        "median_native_step_ms": 429.13804200000004
+      },
+      "http_result_sha256": "796aeddf8bde670b5fbdb24e6cd8ae7e2575f67825dd3118b0bb84e49b8314b8",
+      "workload_sha256": "30a49edb53ddb0d87863a47ed2febc7cc6ddbfa981a0e26afc03e216227594d6",
+      "all_ids_match_control": true,
+      "server_sha256": "0be649ff86a4b38214df2fefdba31abc9a9388ddf0b19396696e4a68446665bd",
+      "late_grants": 30,
+      "late_native_totals": {
+        "expert_upload_bytes": 87890033664,
+        "gathered_upload_bytes": 38951705088,
+        "gathered_prepare_ns": 1271163706,
+        "gathered_wait_ns": 2706950,
+        "expert_upload_calls": 36454,
+        "gathered_upload_waves": 1021,
+        "router_host_round_trips": 1440,
+        "kernel_launches": 104920
+      },
+      "prompt_native": {
+        "expert_upload_bytes": 80253877248,
+        "gathered_upload_bytes": 80253877248,
+        "gathered_upload_waves": 1342,
+        "gathered_prepare_ns": 8034592382,
+        "gathered_wait_ns": 1006970637
+      },
+      "sample_windows": {
+        "until_first_user_token": {
+          "duration_s": 10.198508501052856,
+          "measured_device_s": 9.432706082,
+          "device_intervals": 9,
+          "native_process_cores": 2.758487307227008,
+          "native_coverage_s": 9.432706082,
+          "device": {
+            "power_w": 189.54343404824007,
+            "sm_pct": 43.13908448419733,
+            "memory_activity_pct": 2.1067674761881765,
+            "pcie_rx_mb_s": 11916.237857875301,
+            "pcie_tx_mb_s": 1369.3210220690305
+          },
+          "clock_offset_range_s": 4.2e-07,
+          "gather_worker_cores": 2.528436674764187,
+          "worker_coverage_s": 9.432706082,
+          "gather_minor_faults": 0,
+          "gather_major_faults": 0,
+          "process_read_bytes": 0
+        },
+        "late_c4_tokens_34_to_64": {
+          "duration_s": 13.252467155456543,
+          "measured_device_s": 12.594733617,
+          "device_intervals": 12,
+          "native_process_cores": 1.2314670934417427,
+          "native_coverage_s": 12.594733617000003,
+          "device": {
+            "power_w": 178.00574819088692,
+            "sm_pct": 83.2693887993328,
+            "memory_activity_pct": 4.0004940157679565,
+            "pcie_rx_mb_s": 6686.070516002404,
+            "pcie_tx_mb_s": 709.8988630000653
+          },
+          "clock_offset_range_s": 5.1e-07,
+          "gather_worker_cores": 0.3604681240635404,
+          "worker_coverage_s": 12.594733617000003,
+          "gather_minor_faults": 0,
+          "gather_major_faults": 0,
+          "process_read_bytes": 0
+        }
+      }
+    }
+  ]
+}

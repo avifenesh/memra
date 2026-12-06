@@ -248,3 +248,18 @@ A native Linux check opened six selected experts from an authenticated checkpoin
 Linux then verified the full map from 13,294,382,592 downloaded publisher bytes and an authenticated local pack for shard 26. The real `StModel` bound all 5,316 physical tensors to the disk overlay. A separate test built the overlay with the RTX trial's staging helper from original checkpoint bytes in tmpfs. Both builds produced the same SHA-256. With the model open, releasing 7,076,216,832 bytes of tmpfs pages preserved the digest of every selected tensor. The test includes the publisher's marker and header pages, every selected source range, and all 29 original inodes. Check `extent-backing/full-verification.json` and `extent-backing/full-handoff.json` for the receipts.
 
 `../c4-cold-expert-backing` runs one K8/V5 load on the sponsored GPU after the four-user baseline finishes. It reconstructs the verified disk overlay during device preload. The ordinary two-stage loader checks the actual tmpfs charge at boot and at host handoff. The trial uses the parent native binary, 77-donor policy, 262144/820/820/820 context limits and four 64-token outputs. The protocol measures one warm-up and two timed bursts with empty mutable expert slots each time, following the cold-reset protocol used by the two-shard crossover. It records TTFT, per-user and aggregate decode rate, native process I/O and four gather workers' CPU counters during the 30 full-width late grants. It checks all 28 teacher-forced logit hashes and generated IDs against the K8/V5 parent. The loopback test used four real HTTP clients and caught a changed late logit.
+
+I also tested 32 uniform random selections with the same number of disk-backed experts in each of the seven layers. All 32 used exactly the same expert payload and fit the same RAM budget. Against 2+26, their median reduction in late file-backed bytes ranged from 9.17% to 39.19%, with a median of 24.12%. The fitted expert IDs reduced late bytes by a further 85.64% against the median random selection. The same-layer control and per-window counts are in `extent-backing/layer-control.json`.
+
+## Four concurrent Layby users on the RTX PRO 6000
+
+The Q8-key/Q8-value control returned 64 tokens to each of four simultaneous users. Their independent prompts contained 795 tokens in total. All four remained active through all 30 late decode steps in each timed burst. Decode rates cover tokens 34–64. End-to-end throughput includes prompt processing. The per-user rate is the median across the four users.
+
+| Burst | Median TTFT | p95 TTFT | Decode tok/s per user | Aggregate decode tok/s | End-to-end aggregate tok/s |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1 | 11.153 s | 11.153 s | 2.132 | 8.527 | 6.567 |
+| 2 | 10.201 s | 10.201 s | 2.263 | 9.053 | 7.005 |
+
+Prompt processing uploaded 80.254 GB of expert weights per burst. Memra recorded 8.988 s and 8.035 s in host gather preparation, respectively. During late decode, each four-user step uploaded an average of 2.93 GB and used 48 host router round trips. Mean gather preparation was 67.8 ms and 42.4 ms per step, while median native step time was 456.8 ms and 429.1 ms. The guest reported zero process read bytes during the sampled late intervals. These counters identify host gathering for prefill and expert transfer volume for decode as separate profiling targets. The replayed savings from disk placement still need a matched serving measurement.
+
+`q8-control-timing.json` records both HTTP result digests, native counters and aligned device samples. The Q8-key/Q5-value run uses the same weights, prompts and four-client protocol.
