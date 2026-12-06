@@ -13,6 +13,7 @@ edition = "2024"
 [dependencies]
 memra-gguf = { workspace = true }
 aho-corasick = "=1.1.4"
+regex = "=1.12.3"
 regex-syntax = "=0.8.11"
 unicode-normalization-alignments = "=0.1.12"
 sha2 = "0.10"

@@ -5,6 +5,7 @@
 //! reference oracles compile and test independently of GPU toolchains or container parsers.
 
 pub mod dequant;
+pub mod exl3;
 pub mod modelopt_quant;
 pub mod nvfp4_repack;
 #[doc(hidden)]

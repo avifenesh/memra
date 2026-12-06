@@ -4,7 +4,7 @@
 //! `src/unicode.cpp`), Rust glue hand-rolled. Built from the model's own GGUF
 //! tokenizer metadata (`tokenizer.ggml.*`) so it is integer-exact for that model.
 //!
-//! Scope: the `gpt2` vocab model with the `qwen35`/`qwen2`/`deepseek-v3`/`glm4` pre-tokenizers,
+//! Scope: the `gpt2` vocab model with the `qwen35`/`qwen2`/`deepseek-v3`/`glm4`/`gpt-4o` pre-tokenizers,
 //! plus the `gemma4` SPM-style path — see `SUPPORTED_PRETOKENIZERS`. A model declaring anything else
 //! is REFUSED at load (`UnknownPretokenizer`), because an unported pre-tokenizer produces
 //! fluent output with wrong token ids and nothing downstream can see it.
@@ -14,6 +14,7 @@ pub mod detokenize;
 mod hf_input;
 pub mod json;
 pub mod normalizer;
+mod o200k;
 mod unicode;
 mod unicode_data;
 
@@ -66,7 +67,8 @@ const GLM4_PRETOKENIZE_REGEX: &str = r"(?i:'s|'t|'re|'ve|'m|'ll|'d)|[^\r\n\p{L}\
 
 /// Every `tokenizer.ggml.pre` id memra implements an EXACT split for. This is the allowlist a
 /// load is checked against and the list quoted in the load error, so the two can never drift.
-pub const SUPPORTED_PRETOKENIZERS: &[&str] = &["qwen35", "qwen2", "deepseek-v3", "gemma4", "glm4"];
+pub const SUPPORTED_PRETOKENIZERS: &[&str] =
+    &["qwen35", "qwen2", "deepseek-v3", "gemma4", "glm4", "gpt-4o"];
 
 /// Optional, versioned JSON input program for lossless HF normalization/added-token imports.
 /// This is a Memra extension, not an implicit GGUF or model-family convention.
@@ -152,6 +154,8 @@ pub enum PreSplit {
     /// `unicode::split_glm4` — the zai-org GLM-4.x / GLM-5.x line (llama.cpp
     /// `LLAMA_VOCAB_PRE_TYPE_CHATGLM4`). qwen2's pattern with `\p{N}{1,3}` digit grouping.
     Glm4,
+    /// o200k's case-sensitive word boundaries and three-number grouping, used by Inkling.
+    Gpt4o,
     /// gemma4 SPM-style BPE: `bpe_tokenize` splits whole lines itself and the `pre` id is never
     /// consulted. Requires the `gemma4` vocab model, not just the `pre` string.
     Spm,
@@ -182,6 +186,7 @@ impl PreSplit {
             ("qwen2", false) => Ok(PreSplit::Qwen2),
             ("deepseek-v3", false) => Ok(PreSplit::DeepseekV3),
             ("glm4", false) => Ok(PreSplit::Glm4),
+            ("gpt-4o", false) => Ok(PreSplit::Gpt4o),
             ("gemma4", true) => Ok(PreSplit::Spm),
             _ => {
                 let err = UnknownPretokenizer {
@@ -246,6 +251,8 @@ pub struct Tokenizer {
     attrs: Vec<TokAttr>,
     /// (left, right) merge pair -> rank (lower = higher priority).
     bpe_ranks: HashMap<(String, String), i32>,
+    /// HF BPE `ignore_merges` gives a complete pre-token vocabulary match precedence.
+    ignore_merges: bool,
     /// special-token ids, sorted by descending piece length (llama's cache order).
     special_tokens: Vec<u32>,
     normalization: normalizer::NormalizationProgram,
@@ -500,6 +507,7 @@ impl Tokenizer {
             token_to_id,
             attrs,
             bpe_ranks,
+            ignore_merges: false,
             special_tokens,
             normalization,
             hf_input,
@@ -659,8 +667,7 @@ impl Tokenizer {
     ///   - add_bos: tokenizer_config add_bos_token (default false).
     ///   - chat template: tokenizer_config chat_template, else chat_template.jinja.
     ///   - pre-tokenizer: `tokenizer_config.pretokenize_regex`, else the `Split` step regexes of
-    ///     `tokenizer.json`'s own `pre_tokenizer`, matched byte-exactly against the qwen35 /
-    ///     qwen2 / deepseek-v3 constants. No match -> a hard error naming both observations.
+    ///     `tokenizer.json`'s own `pre_tokenizer`, matched against the supported patterns.
     pub fn from_hf_dir(dir: &std::path::Path) -> Result<Self, String> {
         let tj_path = dir.join("tokenizer.json");
         let text = std::fs::read_to_string(&tj_path)
@@ -869,6 +876,15 @@ impl Tokenizer {
             .and_then(|c| c.get("eos_token"))
             .and_then(&tok_content)
             .and_then(|s| token_to_id.get(&s).copied());
+        // Some text checkpoints, including Inkling, declare EOS only in config.json.
+        // Existing tokenizer and generation sidecars retain precedence.
+        let model_config = if eos_from_cfg.is_none()
+            && gc.as_ref().and_then(|c| c.get("eos_token_id")).is_none()
+        {
+            files.config.and_then(|c| json::parse(c).ok())
+        } else {
+            None
+        };
         // generation_config eos_token_id: int or an ARRAY of ints, and the array is the
         // vendor's whole stop set — not a list whose first entry is the answer. Reading only
         // `a.first()` here is what let GLM-5.3-Flash run past `<|user|>` (lane
@@ -880,6 +896,7 @@ impl Tokenizer {
         let gen_eos_ids: Vec<u32> = gc
             .as_ref()
             .and_then(|c| c.get("eos_token_id"))
+            .or_else(|| model_config.as_ref().and_then(|c| c.get("eos_token_id")))
             .map(|v| match v {
                 json::Value::Num(_) => v.as_u64().map(|x| x as u32).into_iter().collect(),
                 json::Value::Arr(a) => a
@@ -893,7 +910,7 @@ impl Tokenizer {
         let eos_from_gen = gen_eos_ids.first().copied();
         let eos_id = eos_from_cfg.or(eos_from_gen).ok_or(
             "no eos token: need tokenizer_config.json eos_token or \
-             generation_config.json eos_token_id",
+             generation_config.json or config.json eos_token_id",
         )?;
         // Declared order, eos_id first, no dedup survivors. An id past the vocab is kept as
         // declared rather than silently dropped: it is inert (nothing can sample an id the
@@ -997,6 +1014,10 @@ impl Tokenizer {
             token_to_id,
             attrs,
             bpe_ranks,
+            ignore_merges: model
+                .get("ignore_merges")
+                .and_then(json::Value::as_bool)
+                .unwrap_or(false),
             special_tokens,
             normalization,
             hf_input: Some(hf_input),
@@ -1209,6 +1230,7 @@ impl Tokenizer {
             // pattern with `\p{N}{1,3}` digit grouping, and literal `\p{L}` letter runs that
             // do NOT fold combining marks the way the qwen35 machine does.
             PreSplit::Glm4 => unicode::split_glm4(text),
+            PreSplit::Gpt4o => o200k::split(text),
             // MEMRA_ALLOW_UNKNOWN_PRETOKENIZER=1 — the operator asked for wrong ids. The WARN
             // was printed at load; do not repeat it once per fragment.
             PreSplit::UnknownFallbackQwen35 => unicode::split_qwen35(text),
@@ -1219,6 +1241,12 @@ impl Tokenizer {
 
         for word in &words {
             let word = unicode::byte_encode(word);
+            if self.ignore_merges
+                && let Some(&id) = self.token_to_id.get(&word)
+            {
+                output.push(id);
+                continue;
+            }
             self.bpe_merge_word(&word, output);
         }
     }
@@ -1617,6 +1645,7 @@ fn pre_from_split_regexes(regexes: &[String]) -> Option<&'static str> {
         // identifies it, and the one-atom `{1,3}` delta from qwen2 is why the comparison has
         // to stay byte-exact.
         [one] if one == GLM4_PRETOKENIZE_REGEX => Some("glm4"),
+        [one] if one == o200k::PATTERN => Some("gpt-4o"),
         [a, b, c]
             if a == DEEPSEEK_V3_SPLIT_REGEXES[0]
                 && b == DEEPSEEK_V3_SPLIT_REGEXES[1]
@@ -1675,7 +1704,7 @@ mod pretokenizer_tests {
         // what the code accepts
         assert_eq!(
             SUPPORTED_PRETOKENIZERS,
-            &["qwen35", "qwen2", "deepseek-v3", "gemma4", "glm4"]
+            &["qwen35", "qwen2", "deepseek-v3", "gemma4", "glm4", "gpt-4o"]
         );
     }
 
@@ -2013,6 +2042,24 @@ mod hf_tests {
         // non-special added token stays Normal: decodes as literal text.
         assert_eq!(tok.decode(&[16]), "<think>");
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn hf_whole_vocab_match_and_model_config_eos() {
+        let dir = write_fixture("whole-word-config-eos", None, None, None);
+        std::fs::write(dir.join("config.json"), r#"{"eos_token_id":[15,14]}"#).unwrap();
+        let vocab = TOKENIZER_JSON.replace(r#""!": 14"#, r#""!": 14, "world": 17"#);
+        for (ignore, expected) in [(false, vec![5, 13, 2, 7]), (true, vec![17])] {
+            let json = vocab.replace(
+                r#""type": "BPE""#,
+                &format!(r#""type": "BPE", "ignore_merges": {ignore}"#),
+            );
+            std::fs::write(dir.join("tokenizer.json"), json).unwrap();
+            let tok = Tokenizer::from_hf_dir(&dir).unwrap();
+            assert_eq!(tok.eos_ids(), [15, 14]);
+            assert_eq!(tok.encode("world", false), expected);
+        }
+        std::fs::remove_dir_all(dir).unwrap();
     }
 
     #[test]

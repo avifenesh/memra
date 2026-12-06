@@ -13,6 +13,9 @@
 //! NOTE: this module hand-parses the small header JSON (no serde dependency in memra-gguf).
 //! The grammar we accept is exactly what `safetensors` emits: objects, arrays, strings, integers.
 
+pub mod exl3;
+mod exl3_overlay;
+
 use memmap2::Mmap;
 use std::collections::{HashMap, HashSet};
 use std::fs::File;
@@ -232,6 +235,7 @@ impl StInfo {
 pub struct StShard {
     mmap: Arc<Mmap>,
     file: Arc<File>,
+    byte_identical_expert_backing: bool,
     data_base: usize, // 8 + header_len
     infos: HashMap<String, StInfo>,
 }
@@ -311,6 +315,7 @@ impl StShard {
         Ok(Self {
             mmap,
             file,
+            byte_identical_expert_backing: false,
             data_base,
             infos,
         })

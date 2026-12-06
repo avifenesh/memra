@@ -3,6 +3,9 @@
 
 use crate::GgmlType;
 
+mod iq_grids;
+mod iq_low_bit;
+
 /// IEEE fp16 (binary16) -> f32. Matches ggml GGML_FP16_TO_FP32.
 #[inline]
 pub fn fp16_to_f32(h: u16) -> f32 {
@@ -48,6 +51,14 @@ fn rd_u16(b: &[u8], i: usize) -> u16 {
 /// `n_elems` must be a multiple of the type's block size.
 pub fn dequantize(ty: GgmlType, raw: &[u8], n_elems: usize) -> Vec<f32> {
     let mut out = vec![0f32; n_elems];
+    dequantize_into(ty, raw, &mut out);
+    out
+}
+
+/// Decode complete blocks into an existing buffer, allowing packed matrix readers
+/// to reuse a single row of scratch. `raw` must contain all blocks for `out.len()`.
+pub fn dequantize_into(ty: GgmlType, raw: &[u8], out: &mut [f32]) {
+    let n_elems = out.len();
     match ty {
         GgmlType::F32 => {
             for i in 0..n_elems {
@@ -68,19 +79,22 @@ pub fn dequantize(ty: GgmlType, raw: &[u8], n_elems: usize) -> Vec<f32> {
                 out[i] = bf16_to_f32(rd_u16(raw, i * 2));
             }
         }
-        GgmlType::Q8_0 => dequant_q8_0(raw, n_elems, &mut out),
-        GgmlType::Q4_0 => dequant_q4_0(raw, n_elems, &mut out),
-        GgmlType::Q2_K => dequant_q2_k(raw, n_elems, &mut out),
-        GgmlType::Q4_K => dequant_q4_k(raw, n_elems, &mut out),
-        GgmlType::Q5_K => dequant_q5_k(raw, n_elems, &mut out),
-        GgmlType::Q6_K => dequant_q6_k(raw, n_elems, &mut out),
-        GgmlType::Q3_K => dequant_q3_k(raw, n_elems, &mut out),
-        GgmlType::IQ4_XS => dequant_iq4_xs(raw, n_elems, &mut out),
-        GgmlType::IQ3_S => dequant_iq3_s(raw, n_elems, &mut out),
-        GgmlType::NVFP4 => dequant_nvfp4(raw, n_elems, &mut out),
+        GgmlType::Q8_0 => dequant_q8_0(raw, n_elems, out),
+        GgmlType::Q4_0 => dequant_q4_0(raw, n_elems, out),
+        GgmlType::Q2_K => dequant_q2_k(raw, n_elems, out),
+        GgmlType::Q4_K => dequant_q4_k(raw, n_elems, out),
+        GgmlType::Q5_K => dequant_q5_k(raw, n_elems, out),
+        GgmlType::Q6_K => dequant_q6_k(raw, n_elems, out),
+        GgmlType::Q3_K => dequant_q3_k(raw, n_elems, out),
+        GgmlType::IQ2_XXS => iq_low_bit::iq2_xxs(raw, out),
+        GgmlType::IQ2_XS => iq_low_bit::iq2_xs(raw, out),
+        GgmlType::IQ2_S => iq_low_bit::iq2_s(raw, out),
+        GgmlType::IQ3_XXS => iq_low_bit::iq3_xxs(raw, out),
+        GgmlType::IQ4_XS => dequant_iq4_xs(raw, n_elems, out),
+        GgmlType::IQ3_S => dequant_iq3_s(raw, n_elems, out),
+        GgmlType::NVFP4 => dequant_nvfp4(raw, n_elems, out),
         other => panic!("dequantize not implemented for {other:?}"),
     }
-    out
 }
 
 // ============================ Q2_K ============================

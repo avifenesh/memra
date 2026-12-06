@@ -8,6 +8,18 @@ The two cache planes occupy 56 bytes per group of 32 elements for K8/V5 and 68 f
 
 `rtx-trials.json` identifies both sponsored jobs and the native build. The serving and isolated attention reports are collected separately. The prior eight-client KV serving job was canceled while waiting for the GPU. Its historical inputs and completed attention measurements remain available.
 
+## Native build for the four-user trial
+
+The pinned RTX executable in `rtx-trials.json` was built from `a41f82c608da5d4fcb8e0b5d9ffb9b12effc413e`. This development branch includes its Rust, C++ and CUDA implementation and the same `Cargo.lock`. The generated environment-variable registry adds 35 entries that the engine already reads. The pinned executable keeps its original build and digest.
+
+Build the Inkling executable for SM120a from the repository root with CUDA 13.1.
+
+```sh
+MEMRA_CUDA_ARCH=120a cargo build --locked --release -p memra-engine --features inkling-host-experts --bin inkling2-exl3
+```
+
+Set both `MEMRA_INKLING_FULL_KV=k8v5` and `MEMRA_INKLING_WINDOW_KV=k8v5` for the candidate. The runner starts four concurrent Layby clients. CPU expert batch width and gather worker count are independent of client concurrency.
+
 ## Four-user expert transfers
 
 On archived Q8 routes for the four selected prompts, the production planner priced a single 795-token prompt grant and 63 four-user decode grants. Expanding the expert cache from 77 to 333 donor slots increased the prompt upload from 80.24 to 83.08 GB. Across 33 overlapping route windows, it reduced late decode uploads by 9.2–12.7%, with a median of 10.4%. All 33 windows showed lower combined prompt and decode traffic. An earlier sponsored C8 trial measured only 0.44–0.45× the 77-slot continuation speed with 333 slots. The four-user timing trial therefore retains the 77-slot layout.

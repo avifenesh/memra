@@ -15,6 +15,7 @@ edition = "2024"
 exclude = ["env-registry.txt"]
 
 [features]
+inkling-host-experts = ["dep:rayon-core"]
 default = ["pkg-5090", "pkg-6k", "pkg-spark"]
 pkg-5090 = ["memra-profile/pkg-5090", "memra-parallel/pkg-5090"]
 pkg-6k = ["memra-profile/pkg-6k", "memra-parallel/pkg-6k"]
@@ -35,6 +36,7 @@ memra-vocab = { workspace = true }
 memra-reference = { workspace = true }
 cudarc = { version = "0.19", default-features = false, features = ["std", "cuda-13010", "dynamic-loading", "driver", "cublas", "cublaslt", "nvrtc"] }
 memmap2 = "0.9"
+rayon-core = { version = "1.13", optional = true }
 libc = "0.2"
 # dsv4 lane-4 gate receipts: logits-bin sha256 (same version the memra-gguf gates use)
 sha2 = "0.10"
@@ -42,7 +44,11 @@ sha2 = "0.10"
 image = { version = "0.25", default-features = false, features = ["jpeg", "png", "gif", "webp", "bmp"] }
 base64 = "0.22"
 # dsv41 lane: the vendor Engram constants dump and gate fixture indexes are JSON
-serde_json = "1"
+serde_json = { version = "1", features = ["preserve_order"] }
+
+[[bin]]
+name = "inkling2-exl3"
+path = "src/bin/inkling2_exl3.rs"
 
 [[bin]]
 name = "storage-bench"
