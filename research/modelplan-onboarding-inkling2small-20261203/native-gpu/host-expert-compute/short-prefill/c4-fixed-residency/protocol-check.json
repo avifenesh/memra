@@ -1,0 +1,26 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "policy_loads": [
+    "incumbent",
+    "swaps",
+    "incumbent"
+  ],
+  "timed_bursts": 8,
+  "warm_bursts": 6,
+  "peak_users": 4,
+  "full_width_grants_per_timed_burst": 30,
+  "exact_heads_by_load": [
+    28,
+    27,
+    28
+  ],
+  "intentional_late_logit_rejected": true,
+  "single_native_build": true,
+  "cold_resets": 20,
+  "repeated_call_skipped_completed_loads": true,
+  "stock_plan_sha256": "7aef56e322f7ee88b38f0f38429e64af6cc000fe9574a32a7bad216f9869e04d",
+  "resident_study_sha256": "3d7cac0a796784b0279df395d4c50134ef9fbb38027bc632736e62c689571706",
+  "driver_sha256": "9c3e0921b92349cf69bdee825331ad4d68d1bafd706c22a9f6341c5743136492",
+  "retention_sha256": "ad946a308c10464a6d7c942230ea013d905a41d3bca0bd7c5461a23919a62b85",
+  "scope": "Linux CPU. Real placement selection, source hashes, four loopback HTTP/SSE clients. Native-ready event, routing counters and logits are fixtures. Serving performance requires the RTX."
+}

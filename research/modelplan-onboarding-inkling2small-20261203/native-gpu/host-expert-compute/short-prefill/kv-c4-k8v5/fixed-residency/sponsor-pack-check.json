@@ -1,0 +1,48 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "manifests": {
+    "control": "d00898a3b5e4ee6c011071c5045d4a84033b606b5dd8b622210850099222d84a",
+    "swaps": "cdc57b465a09fd6af756b9bfb909661b1945da721fa088d9d7217a45c0bcfe30"
+  },
+  "helper_sha256": {
+    "host_pack.py": "652f64479de2665d7fedaff25b4177f4aea1c86a60b2086f03875aa727f24f0a",
+    "variant_pack.py": "3f56e0b0fc0f22d947d793f44f3f1c4bb22c9945787d7611851de4d6dafb5f2c"
+  },
+  "packs": {
+    "e5129053074748de7a4fb973ed59fd17b46bc0c6bbec88030b0c04c176f4863a": "existing",
+    "d093c8b95f49f31342b61d94408530aa58b28ed0bc14135cca551963d9b5afdd": "existing",
+    "5d6cc40c6f859008843a40831185c21c5108f57c1e43e36a2420f291413a6d96": "verified seed",
+    "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855": "empty delta",
+    "cd02ad753ba4a6816a53a7ef4d8c276a489102d5c56a1574c3e89cfa3a3f0d37": "verified publisher",
+    "ef69f6345aa0c5511bd2be8af5b0fedca54896b771eb4bd19d090415d213b866": "verified publisher"
+  },
+  "arms": {
+    "control": {
+      "model-00002.safetensors": {
+        "retained_bytes": 1833767424,
+        "retained_sha256": "b4e9b0aa560c3c7a014f20c03715ce24e3cdc33765d769f4a6e6522949708902",
+        "slices": 146
+      },
+      "model-00026.safetensors": {
+        "retained_bytes": 5221117440,
+        "retained_sha256": "0c85c7643941227dec00f68c07750b2f803e1ecea506d844817de6229aa49323",
+        "slices": 247
+      }
+    },
+    "swaps": {
+      "model-00002.safetensors": {
+        "retained_bytes": 1833767424,
+        "retained_sha256": "b436d996ca73295c74520ef6490158f945a342956ddd90d69bba8869f5a83c3b",
+        "slices": 150
+      },
+      "model-00026.safetensors": {
+        "retained_bytes": 5221117440,
+        "retained_sha256": "7696346603156b944bade3378945fa5e88c466134a545cf816b43adc4cc5d7d3",
+        "slices": 251
+      }
+    }
+  },
+  "scope": "On-disk bytes reconstructed in the serving loader order. Native state and request timing require serving.",
+  "finished_utc": "2026-12-06T22:48:53.031606+00:00",
+  "elapsed_s": 71.0862057129998
+}

@@ -1,7 +1,7 @@
 """Measure two causal retention schedules at C4 on the same loaded K8/V5 checkpoint."""
 
-from pathlib import Path
 import time
+from pathlib import Path
 
 from cache_control import POSITIONS, load_mixed
 from gather_affinity import observe_workers
@@ -10,6 +10,7 @@ from placement_trial import snapshot
 from quality_helpers import differences, quality
 from scheduled_serving import verified_grants
 from serving_helpers import read, save, sha
+
 from visit_serving import Admission, summarize
 
 
@@ -34,7 +35,22 @@ def cold_start(sched, proc, token):
 
 
 def run(
-    here, out, common, engine, cfg, loader, model, prices, sched, step, old, members
+    here,
+    out,
+    common,
+    engine,
+    cfg,
+    loader,
+    model,
+    prices,
+    sched,
+    step,
+    old,
+    members,
+    *,
+    layout_arm="control",
+    expected_layout=None,
+    measured_order=("four_grants", "decayed", "decayed", "four_grants"),
 ):
     protocol = read(here / "armed.json")
     parent = read(here / "parent-result.json")
@@ -74,22 +90,52 @@ def run(
         native_sha256=build["binary_sha256"],
         checkpoint=common["checkpoint"],
         gpu=common["gpu"],
-        policy_sha256=ref["policy_sha256"],
+        policy_sha256=expected_layout["policy_sha256"]
+        if expected_layout
+        else ref["policy_sha256"],
         cache="k8v5",
         concurrency=4,
         rounds=[],
     )
     save(path, result)
-    with layout(here, dest, "control", engine, loader, model, "host-budget-long") as (
+    with layout(here, dest, layout_arm, engine, loader, model, "host-budget-long") as (
         physical,
         _,
     ):
+        if expected_layout:
+            assert (
+                read(dest / "runtime/selection.json")["placement_sha256"]
+                == expected_layout["placement_sha256"]
+            )
+            assert sha(dest / "runtime/policy.json") == expected_layout["policy_sha256"]
+            assert (
+                sha(dest / "runtime/range-ledger.json")
+                == expected_layout["range_ledger_sha256"]
+            )
+            result["placement_sha256"] = expected_layout["placement_sha256"]
         (dest / "runtime/cache-format").write_text("k8v5")
         with load_mixed(
             cfg, loader, model, physical, prices[str(width)], dest, width, contexts
         ) as proc:
             assert sha(Path("/proc") / str(proc.pid) / "exe") == build["binary_sha256"]
             ready = read(dest / "ready.json")["ready"]
+            if expected_layout:
+                files = expected_layout["host_streams"]
+                assert sorted(
+                    r["file"] for r in read(dest / "weight-backing.json")["bindings"]
+                ) == sorted(files)
+                transfers = read(dest / "host-transfer.json")
+                result["host_packs"] = {name: transfers[name] for name in files}
+                for name, expected in files.items():
+                    row = transfers[name]
+                    assert (
+                        row["retained_sha256"] == expected["retained_sha256"]
+                        and row["retained_bytes"] == expected["retained_bytes"]
+                    )
+                    assert (
+                        row["wire_bytes"] == 0
+                        and row["transfer_mode"] == "verified_host_pack_delta"
+                    )
             for key in (
                 "fixed_experts",
                 "session_contexts",
@@ -135,16 +181,7 @@ def run(
                 ).items()
             )
             observer = observe_workers(proc.pid, snapshot(proc.pid))
-            for i, mode in enumerate(
-                (
-                    "four_grants",
-                    "decayed",
-                    "four_grants",
-                    "decayed",
-                    "decayed",
-                    "four_grants",
-                )
-            ):
+            for i, mode in enumerate(("four_grants", "decayed", *measured_order)):
                 cold_start(sched, proc, root_token)
                 result["phase"] = "warmup" if i < 2 else "timing"
                 save(path, result)
@@ -201,8 +238,14 @@ def run(
                     )
                     save(path, result)
     rounds = result["rounds"]
-    assert len(rounds) == 4 and len({r["workload_sha256"] for r in rounds}) == 1
-    pairs = [(rounds[0], rounds[1]), (rounds[3], rounds[2])]
+    assert (
+        len(rounds) == len(measured_order)
+        and len({r["workload_sha256"] for r in rounds}) == 1
+    )
+    pairs = [
+        (a, b) if a["arm"] == "four_grants" else (b, a)
+        for a, b in zip(rounds[::2], rounds[1::2], strict=True)
+    ]
     assert all(a["arm"] == "four_grants" and b["arm"] == "decayed" for a, b in pairs)
     result["paired_late_upload_reduction"] = [
         1 - b["late_expert_upload_bytes"] / a["late_expert_upload_bytes"]

@@ -1,0 +1,53 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "fit_sha256": "7d66cc203c928877ce7af6db1151c3b02b044a093e56218cae0c2c5a784e1c23",
+  "policy_sha256": "12f8e9ce9b62741300866dabf483468d6439822e53358cf3a23aeece3a985d92",
+  "placement_sha256": "f5d96e0766c8e0ea5bfa55793d7a3e7166a2850e670cc3c9e6f0cb01a1e03233",
+  "range_ledger_sha256": "d8618f10b3feb27f4ac3a9d46499ae4011adc5e9e9251b80bbff0721129263d9",
+  "full_publisher_bytes_verified": 247136187504,
+  "publisher_shards_verified": 29,
+  "changed_weight_shards": [
+    "model-00002.safetensors",
+    "model-00003.safetensors",
+    "model-00004.safetensors",
+    "model-00005.safetensors",
+    "model-00006.safetensors",
+    "model-00007.safetensors",
+    "model-00008.safetensors",
+    "model-00009.safetensors",
+    "model-00010.safetensors",
+    "model-00011.safetensors",
+    "model-00012.safetensors",
+    "model-00013.safetensors",
+    "model-00014.safetensors",
+    "model-00015.safetensors",
+    "model-00016.safetensors",
+    "model-00017.safetensors",
+    "model-00018.safetensors",
+    "model-00019.safetensors",
+    "model-00020.safetensors",
+    "model-00021.safetensors",
+    "model-00022.safetensors",
+    "model-00023.safetensors",
+    "model-00024.safetensors",
+    "model-00025.safetensors",
+    "model-00026.safetensors",
+    "model-00027.safetensors",
+    "model-00028.safetensors",
+    "model-00029.safetensors"
+  ],
+  "file_backed": [
+    "model-00002.safetensors",
+    "model-00026.safetensors"
+  ],
+  "mutable_slots": 426,
+  "fixed_experts": 6614,
+  "resident_payload_bytes": 83818146816,
+  "page_verified_against_independent_offsets": true,
+  "headroom_bytes": {
+    "device_preload": 62441680896,
+    "host_preload": 7169036288
+  },
+  "scope": "CPU publisher pass and native placement planner input. Serving admission, per-file host-pack variants, K8/V5 logits and timings are separate.",
+  "original_stock_placement_sha256": "7aef56e322f7ee88b38f0f38429e64af6cc000fe9574a32a7bad216f9869e04d"
+}

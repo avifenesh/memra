@@ -22,7 +22,7 @@ def load(name, path):
     return module
 
 
-def exercise(short, bench, c4, output):
+def exercise(short, bench, c4, output, extension=None):
     shard = short / "sharding"
     visits = short / "retained-transfer/divergence/native-visits"
     registered = shard / "registered-wave/serving"
@@ -258,6 +258,8 @@ def exercise(short, bench, c4, output):
             patch.object(trial, "verified_grants"),
             patch.object(trial, "observe_workers", observe),
         ):
+            if extension is not None:
+                return extension(here, out, common, pipe, sched, native_step, old, panel, heads, ready, output)
             trial.run(
                 here,
                 out,

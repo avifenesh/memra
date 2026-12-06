@@ -25,7 +25,7 @@ def main(package, out):
     spec = importlib.util.spec_from_file_location("baseline_driver", driver)
     baseline = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(baseline)
-    baseline.verify(HERE, package)
+    files = baseline.verify(HERE, package)
     baseline.verify(parent, BASE)
     control = ROOT / "engine" / ("memra-mel-serving-77-" + baseline.CONTROL[:16])
     baseline.verify(control, baseline.CONTROL)
@@ -42,6 +42,19 @@ def main(package, out):
     }
     for name in ("armed.json", "host-budget-launcher"):
         replacements[name] = parent / name
+    fixed = "resident-study.json" in files
+    if fixed:
+        for name in (
+            "resident-study.json",
+            "retention_trial.py",
+            "host-pack-plan.json",
+            "control-host-pack-plan.json",
+        ):
+            replacements[name] = HERE / name
+        for prefix in ("control", "host-budget-long"):
+            for kind in ("placement", "policy", "qualification", "range-ledger"):
+                name = f"{prefix}-{kind}.json"
+                replacements[name] = HERE / name
     for name in replacements:
         composition["overrides"][name] = name
     with tempfile.TemporaryDirectory(prefix="c4-decayed-", dir=ROOT / "engine") as temp:
@@ -65,8 +78,12 @@ def main(package, out):
         baseline.module("visit_trial", runtime / "run.py").main(
             composed, out, backed_package=package
         )
-        result = json.loads((out / "c4-retention.json").read_bytes())
-        assert result["phase"] == "complete" and len(result["rounds"]) == 4
+        if fixed:
+            result = json.loads((out / "c4-fixed.json").read_bytes())
+            assert result["phase"] == "complete" and len(result["loads"]) == 3
+        else:
+            result = json.loads((out / "c4-retention.json").read_bytes())
+            assert result["phase"] == "complete" and len(result["rounds"]) == 4
 
 
 if __name__ == "__main__":
