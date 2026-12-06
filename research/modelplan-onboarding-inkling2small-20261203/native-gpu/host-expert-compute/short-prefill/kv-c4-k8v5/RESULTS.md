@@ -25,3 +25,11 @@ The Linux CPU test used 12 systematically sampled waves from the 1,345 waves in 
 | 8 | 32.62 GB/s | 34.11 GB/s | 121.9 ms |
 
 Eight workers beat four in all 12 paired comparisons. The median paired speedups were 1.068× and 1.112×. The test measured preparation on an Intel Core Ultra 9 275HX with warmed source pages. The sponsored host probe runs after the matched serving bursts against the same 12 payloads in the mounted model and records CPU cost, faults, and throughput. The serving baseline uses four gather workers throughout both timing orders.
+
+## Attention cost for the four selected prompts
+
+A sponsored RTX CUDA trace records one eight-user Q8/Q8 decode step on pure Mel. The four prompts in the C4 trial occupied slots 1–4 of that capture. Across 48 layers, their 192 score launches took 4.922 ms and their 192 value folds took 7.838 ms of device time. The trace records the other four requests separately. The native batched attention entry accepts only Q8/Q8 session views. With K8/V5, the current engine batches the decode grant but dispatches attention separately for each session.
+
+If the four scores in each layer ran concurrently for their recorded individual durations, followed by the four folds under the same assumption, their total would fall from 12.760 ms to 3.725 ms. This gives a modeled saving of 9.035 ms per decode step. A fused K8/V5 kernel needs its own timing and parity checks. The C4 deferred expert-transfer trial takes priority pending its measured effect on TTFT and decode.
+
+`c8-attention-trace.tsv.gz` holds the captured CUDA events. `c8-attention-geometry.json` identifies the eight slots and source revision. Reproduce the attribution with `python3 profile_attention.py c8-attention-trace.tsv.gz c8-attention-geometry.json rtx-trials.json`. `c4-attention-attribution.json` retains the score and fold durations by layer and slot.
