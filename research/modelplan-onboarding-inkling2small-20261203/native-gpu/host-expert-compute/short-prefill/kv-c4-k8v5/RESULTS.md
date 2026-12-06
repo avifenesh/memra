@@ -7,3 +7,9 @@ The configured context limits are 262144, 820, 820 and 820 tokens. The trial mea
 The two cache planes occupy 56 bytes per group of 32 elements for K8/V5 and 68 for Q8/Q8, including their two scales. At 262144 tokens the global cache accounts for 3.50 GiB and 4.25 GiB respectively. On-demand allocation makes the actual VRAM use depend on the live context.
 
 `rtx-trials.json` identifies both sponsored jobs and the native build. The serving and isolated attention reports are collected separately. The prior eight-client KV serving job was canceled while waiting for the GPU. Its historical inputs and completed attention measurements remain available.
+
+## Four-user expert transfers
+
+On archived Q8 routes for the four selected prompts, the production planner priced a single 795-token prompt grant and 63 four-user decode grants. Expanding the expert cache from 77 to 333 donor slots increased the prompt upload from 80.24 to 83.08 GB. Across 33 overlapping route windows, it reduced late decode uploads by 9.2–12.7%, with a median of 10.4%. All 33 windows showed lower combined prompt and decode traffic. An earlier sponsored C8 trial measured only 0.44–0.45× the 77-slot continuation speed with 333 slots. The four-user timing trial therefore retains the 77-slot layout.
+
+At 77 slots, the native planner finds 0.69–0.98 GB per late four-user decode step that could transfer while already-resident expert ranks execute. The adjacent `c4-deferred-retained` experiment compares immediate and deferred transfers on one loaded K8/V5 model. It waits for the C4 baseline and checks identical forced logits, generated token IDs, actual deferred bytes, TTFT and throughput in both timing orders. The route replay measures transfer opportunities. The crossover measures time.
