@@ -1,0 +1,36 @@
+{
+  "scope": "Linux CPU native protocol stand-in with real four-client loopback HTTP/SSE. The timings describe the fixture and are excluded.",
+  "order": [
+    "control",
+    "candidate",
+    "candidate",
+    "control"
+  ],
+  "loads": [
+    "control",
+    "candidate",
+    "control"
+  ],
+  "peak_clients": [
+    4,
+    4,
+    4,
+    4
+  ],
+  "full_width_grants": [
+    30,
+    30,
+    30,
+    30
+  ],
+  "exact_heads": [
+    28,
+    27,
+    28
+  ],
+  "one_changed_late_logit_rejected": true,
+  "all_ids_matched": true,
+  "cold_resets": 10,
+  "resume_without_repeating_loads": true,
+  "driver_sha256": "e9a2db40a0f9b0f2b35e34e9ec9154ac9dc9373ced91d34a769756f7c988513f"
+}
