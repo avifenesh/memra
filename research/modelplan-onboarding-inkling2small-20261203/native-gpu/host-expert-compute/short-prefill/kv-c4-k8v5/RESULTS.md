@@ -37,3 +37,18 @@ A sponsored RTX CUDA trace records one eight-user Q8/Q8 decode step on pure Mel.
 If the four scores in each layer ran concurrently for their recorded individual durations, followed by the four folds under the same assumption, their total would fall from 12.760 ms to 3.725 ms. This gives a modeled saving of 9.035 ms per decode step. A fused K8/V5 kernel needs its own timing and parity checks. The C4 deferred expert-transfer trial takes priority pending its measured effect on TTFT and decode.
 
 `c8-attention-trace.tsv.gz` holds the captured CUDA events. `c8-attention-geometry.json` identifies the eight slots and source revision. Reproduce the attribution with `python3 profile_attention.py c8-attention-trace.tsv.gz c8-attention-geometry.json rtx-trials.json`. `c4-attention-attribution.json` retains the score and fold durations by layer and slot.
+
+## Fixed-slot expert retention at four users
+
+With the 77-donor layout held at 426 mutable expert slots across layers, each decode grant votes once per user for each expert that user selected. An opt-in Memra schedule retains older votes at 7/8 of their previous weight per grant. The control uses its existing four-grant history. Both schedules use the same first 11 grants to warm the cache.
+
+On 33 overlapping archived Q8/Q8 route windows, all 33 used fewer host-to-device expert bytes with the decayed history. The median paired reduction was 2.96% over all 63 grants and 4.42% over the final 30. The late reduction averaged 125.4 MB per four-user grant in the median paired window. Immediate persistent-slot fills fell by a median of 49.52% while more of the expert traffic used staging buffers. A future-aware simulation with the same slot counts and empty starting caches put the median maximum full-window traffic reduction at 26.69%. These are byte counts on frozen routes. RTX timings and checks on actual K8/V5 outputs are pending.
+
+To reproduce the byte counts, check out Memra `981bdb4d981a5d104436a23e9e54768017b47522` and run the command below from this directory with Python, NumPy and Rust available.
+
+```sh
+python3 cache-retention/run.py /path/to/memra cache-retention/c4-retention-routes.npz c4-expert-transfers.json /tmp/c4-retention.json
+cmp /tmp/c4-retention.json cache-retention/c4-native-retention-report.json
+```
+
+The adjacent `c4-decayed-retention` trial resets mutable expert slots between bursts on one loaded K8/V5 model. After one warm-up per schedule it measures the control, candidate, candidate and control in that order. It records per-user and aggregate decode rate, TTFT, immediate slot-fill bytes and total expert upload bytes. Its quality checks compare 28 full logit distributions and all 64 output tokens for each of the four users.
