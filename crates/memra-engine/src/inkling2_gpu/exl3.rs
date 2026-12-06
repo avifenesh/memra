@@ -1884,6 +1884,7 @@ impl<'a> Cache<'a> {
         let mut cache = self.decode_slab.take().ok_or("missing decode slots")?;
         let mut owners = std::mem::replace(&mut cache.slots, decode_slots::Slots::new(0));
         let mut visits = cache.visits.take();
+        let copied_before = self.copied;
         let upload = |id, slot| {
             if let Some(pending) = deferred.as_mut() {
                 pending.fills.push((id, slot));
@@ -1925,6 +1926,9 @@ impl<'a> Cache<'a> {
             visits = None;
             owners.retain_routed(ordered.as_deref().unwrap_or(ids), sizes, upload)
         };
+        // Deferred fills and device-to-device promotions issue no host transfer here.
+        dev.immediate_retained_h2d_bytes
+            .set(dev.immediate_retained_h2d_bytes.get() + (self.copied - copied_before));
         if result.is_ok()
             && visits
                 .as_ref()
