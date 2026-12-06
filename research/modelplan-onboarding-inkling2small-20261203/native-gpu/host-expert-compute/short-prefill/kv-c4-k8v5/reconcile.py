@@ -69,7 +69,7 @@ def reconcile_lane(directory, assets, report, error):
         resume(directory, report, receipts=lambda *_: rows)
 
 
-def main():
+def reconcile_operator():
     op = HERE / "kv8v5-operator"
     captures = json.loads((HERE / "attention-replay.json").read_bytes())["captures"]
     assert sha(op / "global.npz") == captures["global"]["disambiguation_qa-028"]["source_sha256"]
@@ -78,12 +78,26 @@ def main():
     op_assets = {name: op / name for name in ("run.py", "libkv.so", "window.npz", "global.npz", "table.npy")}
     op_assets["replay.py"] = HERE / "replay.py"
     reconcile_lane(op, op_assets, "operator-report", "operator-error")
+
+
+def reconcile_serving():
     if (HERE / "armed.json").is_file() and native_ready():
         assets = {name: HERE / name for name in ("run.py", "focused_serving.py", "visit-retention.native",
                                                  "cache-build.json", "host-budget-launcher", "heldout_http.py",
                                                  "visit_serving.py", "armed.json")}
         assets["trajectories.json"] = HERE.parents[1] / "answer-path-quality/trajectories.json"
         reconcile_lane(HERE, assets, "kv-serving", "kv-error")
+
+
+def main():
+    errors = []
+    for check in (reconcile_serving, reconcile_operator):
+        try:
+            check()
+        except Exception as exc:
+            errors.append(f"{check.__name__}: {type(exc).__name__}: {exc}")
+    if errors:
+        raise RuntimeError("\n".join(errors))
 
 
 if __name__ == "__main__":
