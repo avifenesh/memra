@@ -1,0 +1,112 @@
+{
+  "native_parent": "a41f82c608da5d4fcb8e0b5d9ffb9b12effc413e",
+  "target": "sm_120a",
+  "nvcc_release": "13.1.115",
+  "flags": [
+    "-O3",
+    "-std=c++17",
+    "-arch=sm_120a",
+    "--shared",
+    "-Xcompiler=-fPIC",
+    "--cudart=shared"
+  ],
+  "patch_sha256": "32180333a103443024be17a990482ccd3511e27bd3219fcd6be120e51c62fdff",
+  "library_sha256": {
+    "original": "47a3795075e721eeb6da5cd07baf5c1860c32659dd8339531e46e4d2591b247b",
+    "control": "d7515023880be68b33694f4aed0c9fae119319a359eca932b58e63248836a0df",
+    "candidate": "9452021ba1b04adb66c2f3972ede3e23f1c85012f22c4eec53e3075cb7cafd94"
+  },
+  "batched_noncompact": {
+    "original": {
+      "V8": {
+        "instruction_text_sha256": "4145521c49b4bad6c762616c8d1276661954ffd1304157243ab1e9ea7046b580",
+        "kernel_instructions": 2056,
+        "innermost_byte_load_dfma_loops": [
+          {
+            "start": 23360,
+            "end": 25488,
+            "instructions": 134,
+            "dfma": 4,
+            "byte_loads": 4
+          }
+        ]
+      },
+      "V5": {
+        "instruction_text_sha256": "8e4ce7b69d18ccd85c44ad06a74b1e2a8a080b0e550757d9ff3eb65a56dd082e",
+        "kernel_instructions": 2008,
+        "innermost_byte_load_dfma_loops": [
+          {
+            "start": 23424,
+            "end": 25472,
+            "instructions": 129,
+            "dfma": 2,
+            "byte_loads": 4
+          }
+        ]
+      }
+    },
+    "control": {
+      "V8": {
+        "instruction_text_sha256": "4145521c49b4bad6c762616c8d1276661954ffd1304157243ab1e9ea7046b580",
+        "kernel_instructions": 2056,
+        "innermost_byte_load_dfma_loops": [
+          {
+            "start": 23360,
+            "end": 25488,
+            "instructions": 134,
+            "dfma": 4,
+            "byte_loads": 4
+          }
+        ]
+      },
+      "V5": {
+        "instruction_text_sha256": "8e4ce7b69d18ccd85c44ad06a74b1e2a8a080b0e550757d9ff3eb65a56dd082e",
+        "kernel_instructions": 2008,
+        "innermost_byte_load_dfma_loops": [
+          {
+            "start": 23424,
+            "end": 25472,
+            "instructions": 129,
+            "dfma": 2,
+            "byte_loads": 4
+          }
+        ]
+      }
+    },
+    "candidate": {
+      "V8": {
+        "instruction_text_sha256": "4145521c49b4bad6c762616c8d1276661954ffd1304157243ab1e9ea7046b580",
+        "kernel_instructions": 2056,
+        "innermost_byte_load_dfma_loops": [
+          {
+            "start": 23360,
+            "end": 25488,
+            "instructions": 134,
+            "dfma": 4,
+            "byte_loads": 4
+          }
+        ]
+      },
+      "V5": {
+        "instruction_text_sha256": "e3919064c0c6e4776a6bff1dabe79c433556a1f14819c81d9ffd45df1c5fd894",
+        "kernel_instructions": 2320,
+        "innermost_byte_load_dfma_loops": [
+          {
+            "start": 23232,
+            "end": 25216,
+            "instructions": 125,
+            "dfma": 2,
+            "byte_loads": 4
+          },
+          {
+            "start": 28160,
+            "end": 29824,
+            "instructions": 105,
+            "dfma": 4,
+            "byte_loads": 8
+          }
+        ]
+      }
+    }
+  }
+}

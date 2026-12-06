@@ -1,0 +1,57 @@
+diff --git a/crates/memra-engine/cu/inkling2_gpu.cu b/crates/memra-engine/cu/inkling2_gpu.cu
+index cb15303319..9fe23cfacd 100644
+--- a/crates/memra-engine/cu/inkling2_gpu.cu
++++ b/crates/memra-engine/cu/inkling2_gpu.cu
+@@ -910,6 +910,28 @@ __device__ __forceinline__ double ink2g_ordered_value_sum(const double* scores,
+   return sum;
+ }
+ 
++__device__ __forceinline__ double ink2g_ordered_value_sum(const double* scores, const Ink2gQ5Group* values,
++    int64_t cap, int64_t pos, int64_t keys, int width, int channel) {
++  if (width % 32 != 0) {
++    return ink2g_ordered_value_sum<Ink2gQ5Group>(scores, values, cap, pos, keys, width, channel);
++  }
++  const int groups_per_slot = width / 32;
++  const int lane = channel % 32;
++  const int64_t oldest = pos - (keys - 1);
++  int64_t slot = oldest < cap ? oldest : oldest % cap;
++  double sum = 0.0;
++  for (int64_t remaining = keys; remaining > 0; slot = 0) {
++    const int64_t count = min(remaining, cap - slot);
++    const Ink2gQ5Group* first = values + slot * groups_per_slot + channel / 32;
++    for (int64_t i = 0; i < count; ++i) {
++      const float value = ink2g_q5_value(first[i * groups_per_slot], lane);
++      sum = __fma_rn(scores[remaining - 1 - i], (double)value, sum);
++    }
++    remaining -= count;
++  }
++  return sum;
++}
++
+ template <bool Batched = false, typename Cache = float, bool Compact = false>
+ __global__ void ink2g_attn_fold_kernel(const float* __restrict__ sink, const Cache* __restrict__ vc, int64_t cap,
+                                        const int64_t* __restrict__ posd, int64_t pos0, int window,
+diff --git a/crates/memra-engine/cu/inkling2_packed_kv.cuh b/crates/memra-engine/cu/inkling2_packed_kv.cuh
+index 869c3c02c1..debbff446c 100644
+--- a/crates/memra-engine/cu/inkling2_packed_kv.cuh
++++ b/crates/memra-engine/cu/inkling2_packed_kv.cuh
+@@ -35,14 +35,16 @@ __device__ __forceinline__ float ink2g_cache_value(const Ink2gQ8Group* plane, in
+   return __half2float(group.scale) * group.codes[index % 32];
+ }
+ 
+-__device__ __forceinline__ float ink2g_cache_value(const Ink2gQ5Group* plane, int64_t index) {
+-  const Ink2gQ5Group& group = plane[index / 32];
+-  const int lane = index % 32;
++__device__ __forceinline__ float ink2g_q5_value(const Ink2gQ5Group& group, int lane) {
+   const int low = (group.low[lane / 2] >> (4 * (lane & 1))) & 15;
+   const int high = (group.high[lane / 8] >> (lane & 7)) & 1;
+   return __half2float(group.scale) * ((low | (high << 4)) - 15);
+ }
+ 
++__device__ __forceinline__ float ink2g_cache_value(const Ink2gQ5Group* plane, int64_t index) {
++  return ink2g_q5_value(plane[index / 32], index % 32);
++}
++
+ __device__ __forceinline__ void ink2g_store_code(Ink2gQ4Group& dest, int lane, int code) {
+   const int biased = code + Ink2gQ4Group::max_code;
+   const int other = __shfl_xor_sync(0xffffffff, biased, 1);

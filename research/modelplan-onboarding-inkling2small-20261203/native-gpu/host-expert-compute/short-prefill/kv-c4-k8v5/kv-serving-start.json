@@ -1,0 +1,35 @@
+{
+  "package_sha256": "cae63cec5614950da17b306e90f37a51167339de78ba30abd162ba98e654254a",
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, GPU-cd2a0fff-afa1-46fa-e79a-3051683784d1, 580.178.04",
+  "context": 262144,
+  "policy_sha256": "ab541a4cdeb0ccc6e5ce83128c5875d166c484fdb5ca823dc20433693f81e32c",
+  "placement_sha256": "f2e5588797e9a49ddda9fd85c3ada5d61b8e32a868ea78979445b398daa6a91f",
+  "build": {
+    "native_commit": "a41f82c608da5d4fcb8e0b5d9ffb9b12effc413e",
+    "binary_sha256": "b88027f779ceb545c0266872ef35eaf97c0a46216e3ca09e0899e73b57debd82",
+    "control_package_sha256": "93456bca3ede3bfd69cc7410b8aabeda319a964bc4c63647e7e0bec6a72318af",
+    "engine_tests": "test result: ok. 80 passed; 0 failed; 5 ignored; 0 measured; 845 filtered out; finished in 0.02s",
+    "test_log_sha256": "6045caacaf2cb82a0929d61f5d2faf50f15b1bfc378f061acbcacada82d10cd6"
+  },
+  "concurrency": 4,
+  "protocol_sha256": "5d89cc2232eeebc067c02dc2f9b97741787c6faf80334b26664f4dc87e635d83",
+  "cases": [
+    "disambiguation_qa-003",
+    "disambiguation_qa-028",
+    "disambiguation_qa-074",
+    "disambiguation_qa-076"
+  ],
+  "session_contexts": [
+    262144,
+    820,
+    820,
+    820
+  ],
+  "workspace_rows": 1024,
+  "prompt_tokens": 795,
+  "arms": {},
+  "phase": "loading",
+  "active": "q8",
+  "directory": "q8-1796599638222192440"
+}
