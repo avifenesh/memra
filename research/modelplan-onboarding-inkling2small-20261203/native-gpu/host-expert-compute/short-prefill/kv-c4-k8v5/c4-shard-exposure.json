@@ -1,0 +1,361 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "concurrency": 4,
+  "policy_sha256": "ab541a4cdeb0ccc6e5ce83128c5875d166c484fdb5ca823dc20433693f81e32c",
+  "donor_slots": 77,
+  "source_files": [
+    "model-00002.safetensors",
+    "model-00003.safetensors",
+    "model-00026.safetensors"
+  ],
+  "control_pair": [
+    "model-00002.safetensors",
+    "model-00003.safetensors"
+  ],
+  "candidate_pair": [
+    "model-00002.safetensors",
+    "model-00026.safetensors"
+  ],
+  "fixture_sha256": "b4d129af455f5ae9fc32e585b7540b92899eaad42d44e3dc4b4acee191dd71ec",
+  "route_windows": 33,
+  "late_grants_per_window": 30,
+  "cases": {
+    "synchronous": {
+      "bytes_by_file": [
+        1534132224,
+        4985929728,
+        2618542080
+      ],
+      "current_bytes": 6520061952,
+      "alternative_bytes": 4152674304,
+      "expert_upload_bytes": 88632133632
+    },
+    "staggered": {
+      "bytes_by_file": [
+        1630015488,
+        4902031872,
+        1676505600
+      ],
+      "current_bytes": 6532047360,
+      "alternative_bytes": 3306521088,
+      "expert_upload_bytes": 79605172224
+    },
+    "span4-0": {
+      "bytes_by_file": [
+        1354351104,
+        4866075648,
+        2682408960
+      ],
+      "current_bytes": 6220426752,
+      "alternative_bytes": 4036760064,
+      "expert_upload_bytes": 85895562240
+    },
+    "span4-1": {
+      "bytes_by_file": [
+        1438248960,
+        4890046464,
+        2650475520
+      ],
+      "current_bytes": 6328295424,
+      "alternative_bytes": 4088724480,
+      "expert_upload_bytes": 86351173632
+    },
+    "span4-2": {
+      "bytes_by_file": [
+        1498176000,
+        4818134016,
+        2522741760
+      ],
+      "current_bytes": 6316310016,
+      "alternative_bytes": 4020917760,
+      "expert_upload_bytes": 87633404928
+    },
+    "span4-3": {
+      "bytes_by_file": [
+        1534132224,
+        5033871360,
+        2618542080
+      ],
+      "current_bytes": 6568003584,
+      "alternative_bytes": 4152674304,
+      "expert_upload_bytes": 88044931584
+    },
+    "span4-4": {
+      "bytes_by_file": [
+        1474205184,
+        4914017280,
+        2746275840
+      ],
+      "current_bytes": 6388222464,
+      "alternative_bytes": 4220481024,
+      "expert_upload_bytes": 89039305728
+    },
+    "span4-5": {
+      "bytes_by_file": [
+        1510161408,
+        4961958912,
+        2634508800
+      ],
+      "current_bytes": 6472120320,
+      "alternative_bytes": 4144670208,
+      "expert_upload_bytes": 86454978048
+    },
+    "span12-0": {
+      "bytes_by_file": [
+        1486190592,
+        5081812992,
+        2634508800
+      ],
+      "current_bytes": 6568003584,
+      "alternative_bytes": 4120699392,
+      "expert_upload_bytes": 87186419712
+    },
+    "span12-1": {
+      "bytes_by_file": [
+        1462219776,
+        4973944320,
+        2634508800
+      ],
+      "current_bytes": 6436164096,
+      "alternative_bytes": 4096728576,
+      "expert_upload_bytes": 87401452032
+    },
+    "span12-2": {
+      "bytes_by_file": [
+        1558103040,
+        4949973504,
+        2538708480
+      ],
+      "current_bytes": 6508076544,
+      "alternative_bytes": 4096811520,
+      "expert_upload_bytes": 86926224384
+    },
+    "span12-3": {
+      "bytes_by_file": [
+        1522146816,
+        4985929728,
+        2363074560
+      ],
+      "current_bytes": 6508076544,
+      "alternative_bytes": 3885221376,
+      "expert_upload_bytes": 86063731200
+    },
+    "span12-4": {
+      "bytes_by_file": [
+        1498176000,
+        4782177792,
+        2522741760
+      ],
+      "current_bytes": 6280353792,
+      "alternative_bytes": 4020917760,
+      "expert_upload_bytes": 84193841664
+    },
+    "span12-5": {
+      "bytes_by_file": [
+        1558103040,
+        5045856768,
+        2458874880
+      ],
+      "current_bytes": 6603959808,
+      "alternative_bytes": 4016977920,
+      "expert_upload_bytes": 85228858368
+    },
+    "span32-0": {
+      "bytes_by_file": [
+        1701927936,
+        5201667072,
+        2155507200
+      ],
+      "current_bytes": 6903595008,
+      "alternative_bytes": 3857435136,
+      "expert_upload_bytes": 85465165824
+    },
+    "span32-1": {
+      "bytes_by_file": [
+        1677957120,
+        5225637888,
+        2363074560
+      ],
+      "current_bytes": 6903595008,
+      "alternative_bytes": 4041031680,
+      "expert_upload_bytes": 86032088064
+    },
+    "span32-2": {
+      "bytes_by_file": [
+        1570088448,
+        4985929728,
+        1995840000
+      ],
+      "current_bytes": 6556018176,
+      "alternative_bytes": 3565928448,
+      "expert_upload_bytes": 82177970688
+    },
+    "span32-3": {
+      "bytes_by_file": [
+        1653986304,
+        5033871360,
+        1788272640
+      ],
+      "current_bytes": 6687857664,
+      "alternative_bytes": 3442258944,
+      "expert_upload_bytes": 78918561792
+    },
+    "span32-4": {
+      "bytes_by_file": [
+        1390307328,
+        4890046464,
+        2602575360
+      ],
+      "current_bytes": 6280353792,
+      "alternative_bytes": 3992882688,
+      "expert_upload_bytes": 87489497088
+    },
+    "span32-5": {
+      "bytes_by_file": [
+        1618030080,
+        4686294528,
+        2458874880
+      ],
+      "current_bytes": 6304324608,
+      "alternative_bytes": 4076904960,
+      "expert_upload_bytes": 79456951296
+    },
+    "span64-0": {
+      "bytes_by_file": [
+        1653986304,
+        4937988096,
+        2283240960
+      ],
+      "current_bytes": 6591974400,
+      "alternative_bytes": 3937227264,
+      "expert_upload_bytes": 81858221568
+    },
+    "span64-1": {
+      "bytes_by_file": [
+        1534132224,
+        4830119424,
+        1740372480
+      ],
+      "current_bytes": 6364251648,
+      "alternative_bytes": 3274504704,
+      "expert_upload_bytes": 81103348224
+    },
+    "span64-2": {
+      "bytes_by_file": [
+        1606044672,
+        5285564928,
+        2075673600
+      ],
+      "current_bytes": 6891609600,
+      "alternative_bytes": 3681718272,
+      "expert_upload_bytes": 85445632512
+    },
+    "span64-3": {
+      "bytes_by_file": [
+        1653986304,
+        4662323712,
+        1916006400
+      ],
+      "current_bytes": 6316310016,
+      "alternative_bytes": 3569992704,
+      "expert_upload_bytes": 76409713152
+    },
+    "span64-4": {
+      "bytes_by_file": [
+        1701927936,
+        4842104832,
+        2570641920
+      ],
+      "current_bytes": 6544032768,
+      "alternative_bytes": 4272569856,
+      "expert_upload_bytes": 84406302720
+    },
+    "span64-5": {
+      "bytes_by_file": [
+        1953621504,
+        4662323712,
+        1532805120
+      ],
+      "current_bytes": 6615945216,
+      "alternative_bytes": 3486426624,
+      "expert_upload_bytes": 72455814144
+    },
+    "span128-0": {
+      "bytes_by_file": [
+        1701927936,
+        5081812992,
+        1836172800
+      ],
+      "current_bytes": 6783740928,
+      "alternative_bytes": 3538100736,
+      "expert_upload_bytes": 83696136192
+    },
+    "span128-1": {
+      "bytes_by_file": [
+        1977592320,
+        4914017280,
+        2395008000
+      ],
+      "current_bytes": 6891609600,
+      "alternative_bytes": 4372600320,
+      "expert_upload_bytes": 92104708608
+    },
+    "span128-2": {
+      "bytes_by_file": [
+        2013548544,
+        5417404416,
+        1612638720
+      ],
+      "current_bytes": 7430952960,
+      "alternative_bytes": 3626187264,
+      "expert_upload_bytes": 85047376896
+    },
+    "span128-3": {
+      "bytes_by_file": [
+        1953621504,
+        4878061056,
+        1931973120
+      ],
+      "current_bytes": 6831682560,
+      "alternative_bytes": 3885594624,
+      "expert_upload_bytes": 75902593536
+    },
+    "span128-4": {
+      "bytes_by_file": [
+        1630015488,
+        5141740032,
+        1692472320
+      ],
+      "current_bytes": 6771755520,
+      "alternative_bytes": 3322487808,
+      "expert_upload_bytes": 84723190272
+    },
+    "span128-5": {
+      "bytes_by_file": [
+        1510161408,
+        5045856768,
+        1979873280
+      ],
+      "current_bytes": 6556018176,
+      "alternative_bytes": 3490034688,
+      "expert_upload_bytes": 80867870208
+    },
+    "late-history": {
+      "bytes_by_file": [
+        1833767424,
+        4818134016,
+        2123573760
+      ],
+      "current_bytes": 6651901440,
+      "alternative_bytes": 3957341184,
+      "expert_upload_bytes": 91813575168
+    }
+  },
+  "lower": 33,
+  "equal": 0,
+  "median_fraction": 0.40272412708398864,
+  "median_bytes_per_grant": 87428505.6,
+  "minimum_fraction": 0.3393340561034037,
+  "maximum_fraction": 0.512015849983257,
+  "scope": "Source-weight bytes addressed in file-backed shards by production expert-cache misses on archived Q8 routes. Excludes access costs, page cache residency and disk I/O. Shard pair chosen previously on independent C8 calibration."
+}

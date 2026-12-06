@@ -1,0 +1,23 @@
+{
+  "native_commit": "981bdb4d981a5d104436a23e9e54768017b47522",
+  "binary_sha256": "589112fabec495912150ce4e71f5ef3e686fe8762934c833a7203ae9db6a8636",
+  "control_package_sha256": "93456bca3ede3bfd69cc7410b8aabeda319a964bc4c63647e7e0bec6a72318af",
+  "engine_tests": "test result: ok. 81 passed; 0 failed; 5 ignored; 0 measured; 845 filtered out; finished in 0.01s",
+  "cli_tests": "test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+  "host_test_log_sha256": {
+    "engine": "937b57bff75e8f7f30f7b6970f48d4b40a945ecf7738d4df0071324e73eef5de",
+    "cli": "99ead264015b100c2bcf269dcde5e30296e941080d5c670e47e3ebe27565fd66",
+    "build": "9ade42a4be6a86655baad597d991331563691f5b75d2a2a9b3137b52eee2f004"
+  },
+  "target": "sm_120a",
+  "nvcc": "/usr/local/cuda-13.1/bin/nvcc",
+  "features": [
+    "inkling-host-experts"
+  ],
+  "cargo_flags": [
+    "--release",
+    "--locked"
+  ],
+  "cuda_visible_devices": "",
+  "scope": "Compiled on Linux and tested on CPU. RTX output parity, throughput and timing require the sponsored run."
+}

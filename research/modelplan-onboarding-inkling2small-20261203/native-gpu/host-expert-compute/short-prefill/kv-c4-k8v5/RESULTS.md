@@ -52,3 +52,11 @@ cmp /tmp/c4-retention.json cache-retention/c4-native-retention-report.json
 ```
 
 The adjacent `c4-decayed-retention` trial resets mutable expert slots between bursts on one loaded K8/V5 model. After one warm-up per schedule it measures the control, candidate, candidate and control in that order. It records per-user and aggregate decode rate, TTFT, immediate slot-fill bytes and total expert upload bytes. Its quality checks compare 28 full logit distributions and all 64 output tokens for each of the four users.
+
+The SM120a release executable for that trial passed 81 engine tests and 10 CLI tests on Linux with GPU visibility disabled. Five engine tests were ignored. `../c4-decayed-retention/cache-build.json` records the source revision, executable digest and test-log hashes.
+
+## Checkpoint shard reads at four users
+
+The C8 sharding study selected shards 2 and 26 for file backing using separate calibration data. The C4 control backs shards 2 and 3. Replaying both pairs on the same four-user expert misses and 77-donor placement lowered the bytes addressed in file-backed shards in all 33 route windows. The late-grant median reduction was 40.27%, or 87.43 MB per four-user grant. The remaining expert reads come from RAM-backed checkpoint shards. Changing the backing pair preserves total host-to-device bytes. Physical disk reads, host gather time and K8/V5 serving rates require measurements on the sponsored machine.
+
+`c4-shard-exposure.py` uses the existing native replay and the checkpoint's indexed expert ranges. `c4-shard-exposure.json` records totals for each file and verifies the control's full and late host-to-device bytes against `c4-expert-transfers.json`.
