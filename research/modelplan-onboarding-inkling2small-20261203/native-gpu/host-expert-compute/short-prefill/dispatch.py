@@ -45,6 +45,7 @@ def poll_ready_lanes(root):
     serving = root / "wide-decode/serving/reconcile.py"
     operator = root / "wide-decode/reconcile.py"
     lanes = (
+        ("kv-c4-k8v5/extent-backing/sample-verification.json", root / "kv-c4-k8v5/extent-backing/collect.py", 24, []),
         ("kv-c4-k8v5/job.json", root / "kv-c4-k8v5/live_timings.py", 60, []),
         ("kv-c4-k8v5/armed.json", root / "kv-c4-k8v5/reconcile.py", 230, []),
         ("kv-c4-k8v5/kv-serving.json", root / "kv-c4-k8v5/kv8v5-fold-profile/reconcile_fold.py", 120, []),

@@ -225,3 +225,22 @@ The four-client serving job `99d68fa0` acquired the sponsored GPU and started th
 `kv8v5-fold-candidate/q5-fold.patch` computes the 32-channel Q5 lane once per output channel and indexes packed groups directly in each contiguous span. Both the float unpacking and chronological double-FMA accumulation use the original arithmetic. The width fallback retains the generic index calculation. The CPU test compiles the fold bodies directly from the candidate checkout and its Git parent. It produced 96,000 bit-identical channel sums across 540 ring and width cases, including the captured widths and window offsets.
 
 Matched CUDA 13.1 builds produced identical disassembly for the complete Q8 accumulation kernel. The two Q5 inner loops in the candidate contain 105 instructions for four accumulations and 125 for two. The original Q5 kernel has 129 instructions for two. These are static counts. The RTX crossover `3ba9a9bd` checks complete FP32 output hashes for the original, rebuilt control and candidate on both real captures. Four order-balanced pairs per capture measure the complete operator, including the Q8 control. The separate CUPTI job `e2cad8eb` records per-kernel timing for the original. Both jobs are queued behind four-client serving.
+
+## Selecting cold host weights within shards
+
+I fitted two disk-backing maps on four archived prompts from the same checkpoint, with equal weight per prompt. The four target prompts and all their decode decisions were excluded from fitting. I recovered the physical offsets of all 18,432 experts from the original 29 signed-off header digests. A 211 KiB fixture stores the two consolidated weight intervals for every expert. The resulting replay reproduces the archived whole-shard byte counts exactly on the joint prompt and all 33 overlapping decode windows.
+
+| Host disk backing | Joint prompt bytes addressed | Median MB addressed per late four-user grant |
+| --- | ---: | ---: |
+| Whole shards 2 and 3 | 4.507 GB | 218.53 |
+| Whole shards 2 and 26 | 4.041 GB | 133.10 |
+| Cold 64 MiB blocks | 0.980 GB | 21.05 |
+| 443 cold complete experts | 0.719 GB | 13.84 |
+
+The block map requires 190 intervals across 26 shards and exactly matches the 2+26 host RAM budget. The complete-expert map selects 443 host experts in layers 40–46. It reduces late disk-backed source traffic by a median paired 89.41% against 2+26. Every decode window improves. This is a count of addresses used by the production expert-cache schedule on frozen Q8 routes. Physical disk reads, CPU gather time, TTFT and K8/V5 serving throughput require the RTX crossover.
+
+The complete-expert method uses Memra's existing byte-identical `StModel` overlay. Its sparse staging plan retains 104.261 GB of original shard pages during startup to allow comparison to the publisher's tensors. It retains 142.314 GB while serving, 15.44 MB below the 2+26 reference. The separate 7.073 GB expert payload resides on disk. These page charges exclude file cache, allocator and transport overhead. The same 6,614 permanent GPU experts occupy 83,818,146,816 bytes.
+
+A native Linux check opened six selected experts from an authenticated checkpoint pack. All 72 tensors bound to the disk inode. Changing one trellis byte and recomputing the file receipt triggered the native base-tensor check. A second check kept the same `StModel` open while the loader truncated and repopulated all 29 tmpfs shard inodes. It released 95,846,400 tmpfs bytes. Every output byte read from the selected tensors had the same SHA-256 before and after the handoff. Full materialization uses only the six necessary source shards and authenticates each range before retaining the selected weights. The seven-minute wake collects the full native binding result.
+
+`extent-backing/study.py` and `whole_experts.py` reproduce the two fits and held-out replays from the compact geometry and the earlier prompt and route fixtures. `prepare_stages.py` emits the complete sparse writer plan. `qualify_overlay.py` uses the existing backing writer and native inode checker, and `check_handoff.py` exercises the live mapping across the host handoff.

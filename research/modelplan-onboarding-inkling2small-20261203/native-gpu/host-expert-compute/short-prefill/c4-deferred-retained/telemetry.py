@@ -24,8 +24,7 @@ def main():
     profiles = SHORT / "retained-transfer/divergence/native-visits/native-homes/backed-slots"
     sampler = (profiles / "sample_serving.py").read_text()
     phases = (profiles / "burst_phases.py").read_text()
-    jobs = json.loads(cli("jobs", "ls", "rtx6000", "--json"))
-    jobs = {row["jobId"]: row for row in (jobs if isinstance(jobs, list) else jobs["jobs"])}
+    jobs = None
     for directory, report in ((SHORT / "kv-c4-k8v5", "kv-serving"), (HERE, "c4-retained")):
         if not (directory / "job.json").exists():
             continue
@@ -34,6 +33,9 @@ def main():
         previous = json.loads(receipt.read_bytes()) if receipt.is_file() else {}
         same = (previous.get("observed_job"), previous.get("package_sha256")) == (job["job"], job["package_sha256"])
         if not same:
+            if jobs is None:
+                inventory = json.loads(cli("jobs", "ls", "rtx6000", "--json"))
+                jobs = {row["jobId"]: row for row in (inventory if isinstance(inventory, list) else inventory["jobs"])}
             target = jobs.get(job["job"], {})
             if target.get("status") != "running" or job["package_sha256"] not in target["command"]:
                 continue

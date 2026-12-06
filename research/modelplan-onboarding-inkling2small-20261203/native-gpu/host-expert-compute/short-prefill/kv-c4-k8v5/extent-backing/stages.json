@@ -1,0 +1,48 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "parent_sha256": "0938ddf8ca1e30ade7e83640930cef42307bf9525bc46eb2822e12c59c7c5b65",
+  "policy_sha256": "d837cdf8bd0d8b1457844434ba52340d67d8a1d160576261e18d132880a3a250",
+  "placement_sha256": "27ca8de32ae5e8c5763304a59bca9bbeaec27605a27111411e642e90f6f63e48",
+  "page_bytes": {
+    "host": 142313795584,
+    "device": 104260972544
+  },
+  "changed_shards": {
+    "model-00024.safetensors": {
+      "overlay_payload_bytes": 1325237760,
+      "boot_pages_bytes": 4516528128,
+      "host_pages_bytes": 4077498368
+    },
+    "model-00025.safetensors": {
+      "overlay_payload_bytes": 1676505600,
+      "boot_pages_bytes": 4552290304,
+      "host_pages_bytes": 4041383936
+    },
+    "model-00026.safetensors": {
+      "overlay_payload_bytes": 1468938240,
+      "boot_pages_bytes": 4839645184,
+      "host_pages_bytes": 3753877504
+    },
+    "model-00027.safetensors": {
+      "overlay_payload_bytes": 1676505600,
+      "boot_pages_bytes": 4983361536,
+      "host_pages_bytes": 3610214400
+    },
+    "model-00028.safetensors": {
+      "overlay_payload_bytes": 862202880,
+      "boot_pages_bytes": 3993567232,
+      "host_pages_bytes": 4600283136
+    },
+    "model-00029.safetensors": {
+      "overlay_payload_bytes": 63866880,
+      "boot_pages_bytes": 2587942912,
+      "host_pages_bytes": 3897176064
+    }
+  },
+  "normal_whole_publisher_fetch_wire_bytes": {
+    "host": 238515295672,
+    "device": 247136187504
+  },
+  "expert_payload": 83818146816,
+  "gpu_resident_experts": 6614
+}

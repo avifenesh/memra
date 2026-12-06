@@ -1,0 +1,25 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "policy_sha256": "d837cdf8bd0d8b1457844434ba52340d67d8a1d160576261e18d132880a3a250",
+  "native_parent": "a41f82c608da5d4fcb8e0b5d9ffb9b12effc413e",
+  "native_checker_sha256": "aa1233d91b1825280a1880ed3c6e362f72366ddca1f5a98147db36124ebf63c3",
+  "files": {
+    "model-00026.safetensors": {
+      "payload_sha256": "1d8fbfedaec5b53a5344e9ca459250afb7ac17c5d5cd657fd8f83b923516f05b",
+      "selected_bytes": 95800320,
+      "wire_bytes": 0,
+      "requests": 0,
+      "verified_pack_sha256": "cd02ad753ba4a6816a53a7ef4d8c276a489102d5c56a1574c3e89cfa3a3f0d37"
+    }
+  },
+  "native_bound_experts": 6,
+  "all_twelve_planes_disk_backed": true,
+  "contiguous_weight_span_per_expert": true,
+  "checked_weights_bytes": 95800320,
+  "recomputed_receipt_corruption_rejected": true,
+  "count": 6,
+  "planes": 72,
+  "payload_bytes": 95800320,
+  "backing_file_bytes": 95808584,
+  "shard_sha256": "c83173dd1120503d7fa28de296c29e5204b5c9f935aadd021adef75c8a8e861e"
+}
