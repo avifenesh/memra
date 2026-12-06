@@ -10,7 +10,7 @@ HERE = Path(__file__).resolve().parent
 BASE = HERE.parent / "kv-c4-k8v5"
 TRANSFER = HERE.parent / "c4-deferred-retained"
 SOURCE = "981bdb4d981a5d104436a23e9e54768017b47522"
-BASE_PACKAGE = "aa97fb720ca0ede9736c1a01f0e82b65b7be287b4996d8c0ecdf1cceed5b203a"
+BASE_PACKAGE = "cae63cec5614950da17b306e90f37a51167339de78ba30abd162ba98e654254a"
 
 
 def assets():

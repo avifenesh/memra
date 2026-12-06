@@ -10,7 +10,7 @@ import time
 
 import numpy as np
 
-from host_budget_serving import http_burst, layout, load_model
+from host_budget_serving import http_burst, layout
 from gather_affinity import observe_workers
 from placement_trial import snapshot
 from quality_helpers import differences, quality
@@ -76,12 +76,30 @@ def grade_answers(client, sched, members, contexts, reference, panel, decode_ans
                 capped=sum(r["stop"] == "length" for r in grades.values()))
 
 
+def rotation_workspace(width):
+    """Mirror ExpertMixTail for the pinned Mel checkpoint and 1024-pair tile."""
+    if width < 2:
+        raise ValueError("the paired serving trial requires at least two workspace rows")
+    hidden, intermediate, top_k = 4608, 2304, 8
+    pairs = min(width * top_k, 1024)
+    rotation_words = pairs * hidden
+    shared = 3 * pairs * intermediate + 2 * rotation_words <= 2 * width * hidden
+    # This checkpoint has no EXL3 dense projections. CUDA keeps one f32 per
+    # separate rotation allocation when expert rotations fit in the mix planes.
+    rotation_bytes = 4 if shared else 4 * rotation_words
+    return shared, [rotation_bytes, rotation_bytes]
+
+
 @contextmanager
 def load_mixed(cfg, loader, model, spec, price, dest, width, contexts):
     # The archived loader prices two 34-byte groups at each position. Keep its
     # context and convolution geometry, replacing only the two encoded planes.
     old = cfg.ring_price(price, contexts, width, 128)
-    pair_bytes = 34 + 22
+    mode = (dest / "runtime/cache-format").read_text().strip()
+    native_name, pair_bytes = {
+        "q8": ("q8_group32_f16_scale", 34 + 34),
+        "k8v5": ("k8_v5_group32_f16_scale", 34 + 22),
+    }[mode]
     full_stride, ring_stride = 8 * 32 * pair_bytes, 40 * 32 * pair_bytes
     capacity = 1023 + min(width, 128)
     states = [
@@ -92,9 +110,10 @@ def load_mixed(cfg, loader, model, spec, price, dest, width, contexts):
     ]
     physical = dict(spec, chunk=width, full_kv_bytes=cfg.CAP * full_stride,
                     window_kv_bytes=capacity * ring_stride)
-    mode = (dest / "runtime/cache-format").read_text().strip()
-    assert mode == "k8v5"
-    native_name = "k8_v5_group32_f16_scale"
+    if mode == "q8":
+        assert states == old["states"] and physical["window_kv_bytes"] == old["ring_bytes"]
+        assert physical["full_kv_bytes"] == spec["full_kv_bytes"]
+    shared_tail, rotation_bytes = rotation_workspace(width)
     model.MODEL = Path("/tmp") / (dest.name + "-weights")
     with model.mounted(physical) as (nonweight, metadata):
         def fill(wave):
@@ -111,23 +130,30 @@ def load_mixed(cfg, loader, model, spec, price, dest, width, contexts):
                 window_kv_format=native_name, full_kv_bytes=physical["full_kv_bytes"],
                 window_kv_bytes=physical["window_kv_bytes"], session_contexts=contexts,
                 session_state_bytes=states, normalization_workspace_bytes=price["normalization_workspace_bytes"],
-                projection_workspace_bytes=price["physical_projection_bytes"], exl3_rotation_bytes=[4, 4],
+                projection_workspace_bytes=price["physical_projection_bytes"], exl3_rotation_bytes=rotation_bytes,
+                exl3_uses_mix_tail=shared_tail,
                 resident_expert_layers=len(spec["full_layers"]), shared_expert_upload_bytes=spec["shared_top8_upload_bytes"],
                 expert_preload_bytes=spec["resident_payload"], log_scaling_n_floor=8192, expert_codebook="mul1",
             )
             difference = {k: [ready.get(k), v] for k, v in expected.items() if ready.get(k) != v}
             if difference:
-                raise ValueError(f"mixed native admission differs: {difference}")
+                raise ValueError(f"{mode} native admission differs at width {width}: {difference}")
             settings = ready["exl3_settings"]
-            assert ready["exl3_uses_mix_tail"] and settings["expert_pair_tile"] == 1024
+            assert settings["expert_pair_tile"] == 1024
             assert settings["packed_window_tile"] == 128 and settings["resident_routing"]
+            if mode == "q8":
+                snapshot = model.handoff(cfg.CAP, proc, ready, physical, device, nonweight, metadata, dest)
+                save(dest / "ready.json", snapshot)
+                proc.send_signal(signal.SIGCONT)
+                yield proc
+                return
             proc.send_signal(signal.SIGSTOP)
             _, status = os.waitpid(proc.pid, os.WUNTRACED)
             assert os.WIFSTOPPED(status)
-            model.restore_metadata(model.MODEL, model.FIXTURE, spec["shards"])
+            model.restore_metadata(model.MODEL, model.FIXTURE, physical["shards"])
             released = model.tmpfs_used(model.MODEL) - nonweight
             assert released == metadata
-            needed = spec["retained_tmpfs_pages"]["host"] - released
+            needed = physical["retained_tmpfs_pages"]["host"] - released
             for _ in range(5):
                 if needed <= model.memory(proc.pid)["MemAvailable"]:
                     break
@@ -183,8 +209,7 @@ def run(here, out, common, engine, cfg, loader, model, prices, sched, step, old,
         save(path, result)
         with layout(here, dest, "control", engine, loader, model, "host-budget-long") as (spec, _):
             (dest / "runtime/cache-format").write_text(mode)
-            launch = load_model if mode == "q8" else load_mixed
-            with launch(cfg, loader, model, spec, prices[str(width)], dest, width, contexts) as proc:
+            with load_mixed(cfg, loader, model, spec, prices[str(width)], dest, width, contexts) as proc:
                 assert sha(Path("/proc") / str(proc.pid) / "exe") == build["binary_sha256"]
                 ready = read(dest / "ready.json")["ready"]
                 assert ready["exl3_settings"]["on_demand_full_kv"] and ready["fixed_experts"] == ref["fixed_experts"]

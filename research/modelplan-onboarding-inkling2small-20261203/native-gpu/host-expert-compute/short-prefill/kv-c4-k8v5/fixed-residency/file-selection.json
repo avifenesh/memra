@@ -1,0 +1,134 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "policy_sha256": "ab541a4cdeb0ccc6e5ce83128c5875d166c484fdb5ca823dc20433693f81e32c",
+  "training_sha256": "587e480c2103a474f9932c2161baf8f73253b0367dd76ceab6e88e5e294d6fd1",
+  "fixed_experts": 6614,
+  "peak_comparison_bytes": 142899351552,
+  "total_pairs": 406,
+  "eligible": 376,
+  "selected": {
+    "files": [
+      "model-00002.safetensors",
+      "model-00024.safetensors"
+    ],
+    "ram_bytes": {
+      "device": 87236091904,
+      "host": 142149390336
+    },
+    "comparable_peak": true,
+    "mean_prompt_GB": 5.142014932114286,
+    "mean_decode_GB": 5.3284490496000005,
+    "mean_late_GB": 3.009076202057143,
+    "objective_bytes": 1465864957440
+  },
+  "runners_up": [
+    {
+      "files": [
+        "model-00002.safetensors",
+        "model-00026.safetensors"
+      ],
+      "ram_bytes": {
+        "device": 87056601088,
+        "host": 142329233408
+      },
+      "comparable_peak": true,
+      "mean_prompt_GB": 5.1412755456,
+      "mean_decode_GB": 5.341907898514286,
+      "mean_late_GB": 2.9752860013714284,
+      "objective_bytes": 1467645682176
+    },
+    {
+      "files": [
+        "model-00002.safetensors",
+        "model-00028.safetensors"
+      ],
+      "ram_bytes": {
+        "device": 87296057344,
+        "host": 142089662464
+      },
+      "comparable_peak": true,
+      "mean_prompt_GB": 5.337210009600001,
+      "mean_decode_GB": 5.175854010514286,
+      "mean_late_GB": 2.9795057773714286,
+      "objective_bytes": 1471828962816
+    },
+    {
+      "files": [
+        "model-00002.safetensors",
+        "model-00025.safetensors"
+      ],
+      "ram_bytes": {
+        "device": 87551664128,
+        "host": 141834272768
+      },
+      "comparable_peak": true,
+      "mean_prompt_GB": 5.2728869376,
+      "mean_decode_GB": 5.295832506514286,
+      "mean_late_GB": 2.9060588653714285,
+      "objective_bytes": 1479620722176
+    },
+    {
+      "files": [
+        "model-00002.safetensors",
+        "model-00027.safetensors"
+      ],
+      "ram_bytes": {
+        "device": 87120482304,
+        "host": 142265352192
+      },
+      "comparable_peak": true,
+      "mean_prompt_GB": 5.114360217600001,
+      "mean_decode_GB": 5.536587834514286,
+      "mean_late_GB": 3.1322160493714284,
+      "objective_bytes": 1491132727296
+    },
+    {
+      "files": [
+        "model-00002.safetensors",
+        "model-00022.safetensors"
+      ],
+      "ram_bytes": {
+        "device": 87968096256,
+        "host": 141413355520
+      },
+      "comparable_peak": true,
+      "mean_prompt_GB": 5.398741423542857,
+      "mean_decode_GB": 5.482382449371428,
+      "mean_late_GB": 3.067408347428571,
+      "objective_bytes": 1523357342208
+    }
+  ],
+  "controls": [
+    {
+      "files": [
+        "model-00002.safetensors",
+        "model-00003.safetensors"
+      ],
+      "ram_bytes": {
+        "device": 86481788928,
+        "host": 142899351552
+      },
+      "comparable_peak": true,
+      "mean_prompt_GB": 5.788780843885714,
+      "mean_decode_GB": 9.655787125028573,
+      "mean_late_GB": 5.416120265142857,
+      "objective_bytes": 2162239515648
+    },
+    {
+      "files": [
+        "model-00002.safetensors",
+        "model-00026.safetensors"
+      ],
+      "ram_bytes": {
+        "device": 87056601088,
+        "host": 142329233408
+      },
+      "comparable_peak": true,
+      "mean_prompt_GB": 5.1412755456,
+      "mean_decode_GB": 5.341907898514286,
+      "mean_late_GB": 2.9752860013714284,
+      "objective_bytes": 1467645682176
+    }
+  ],
+  "scope": "Minimize file-backed expert bytes over one prompt and 63 decode grants on the training cohorts. For the comparison, peak RAM-backed preload pages must fit within the observed control footprint. No changes to GPU residence, checkpoint bytes, or the number of file-backed shards."
+}

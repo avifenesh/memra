@@ -1,0 +1,29 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "bindings": [
+    {
+      "file": "model-00002.safetensors",
+      "dev": 22,
+      "inode": 19324
+    },
+    {
+      "file": "model-00003.safetensors",
+      "dev": 22,
+      "inode": 19325
+    }
+  ],
+  "original_tmpfs_bytes": {
+    "device": 97187454976,
+    "host": 149386842112
+  },
+  "expected_tmpfs_bytes": {
+    "device": 86481788928,
+    "host": 142899351552
+  },
+  "backed_wave_bytes": {
+    "device": 10705666048,
+    "host": 6487490560
+  },
+  "metadata_tmpfs_bytes": 23588864,
+  "link_tmpfs_bytes": 0
+}

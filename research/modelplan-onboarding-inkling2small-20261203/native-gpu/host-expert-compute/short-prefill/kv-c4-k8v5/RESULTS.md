@@ -10,6 +10,14 @@ The two cache planes occupy 56 bytes per group of 32 elements for K8/V5 and 68 f
 
 `live_timings.py` reads each finished four-client HTTP burst during the seven-minute wake, including while answer grading is still underway. It uses the pinned serving summarizer and the recorded SSE arrival and send times. It reproduced all eight recorded timing and concurrency metrics exactly on the first three completed bursts of the archived eight-user sharding run. Completed answer grades are tracked separately.
 
+## Four-user startup verification
+
+The first 1,024-row attempt verified all 29 device-preload shards and read 247,136,187,504 wire bytes. Native Memra returned ready. The Python runner then rejected the two 18 MiB rotation buffers because it assumed the eight-client workspace allocation. It exited before the host handoff and served zero requests. The prior attempt and device transfer receipt are archived under `previous-attempts/358c37e2`.
+
+On this checkpoint the top-eight expert schedule uses at most 1,024 pairs, with hidden width 4,608 and intermediate width 2,304. The native allocator can share rotation buffers with the two unused mix planes starting at 1,792 workspace rows. At 1,024 rows it allocates 18,874,368 bytes for each rotation buffer. At 2,304 rows each separate allocation uses four bytes. `check_admission.py` verified all 55,296 expert projection shapes across 29 checkpoint headers and found zero dense EXL3 projections. Both cache formats passed positive handoff fixtures at widths 1,024, 1,791, 1,792 and 2,304. Both rejected an incorrect shared-tail flag and the historical allocation expectation at 1,024 rows. See `admission-check.json`.
+
+Sponsored replacement `99d68fa0` uses this width-specific check, with the same binary, four clients, cache formats, placement and prompt protocol. Sampler `fe7e939c` is attached. The configured 262,144-token limit applies to the first client. All four trial prompts are short.
+
 ## Verified development build
 
 The source is on `research/inkling2-small-native` at `6302eb84362dfe0aa09620e5ae0e70dd1fc606bc`. The clean SM120a build passed 111 host-side Inkling tests across the engine, model pack, reference and tokenizer. Five engine tests were ignored. Its CUDA images contain the same multiset of 1,026 executable section payloads as the pinned sponsor build. The complete binaries have distinct digests. The four-user trial uses the sponsor executable recorded in `rtx-trials.json`. Build commands, hashes, test counts and the CUDA section comparison are in `native-source-verification.json`.
@@ -110,3 +118,30 @@ cmp /tmp/c4-prefill-report.json prompt-grants/c4-prefill-report.json
 ```
 
 The four-user shard crossover also samples native process and gather-worker CPU counters at the boundaries of its 30 full-width late decode grants. The Linux loopback check verified that the four measured windows aligned with the Layby throughput calculation. The RTX run records measurement overhead alongside its CPU deltas.
+
+## Four-user permanent expert placement
+
+The 77-donor layout has 6,614 permanent GPU experts and 426 mutable slots. I fitted 98 one-for-one permanent expert swaps across 42 layers using eight separate calibration histories. A swap keeps the same layer, EXL3 payload size and source-shard byte counts. The fit used every four-history combination at two decode offsets, giving 70 cohorts and 140 windows. Each swap had to score at least as well for both prompt traffic and decode traffic in every calibration cohort. The selection was frozen before the four target prompts and their 33 overlapping decode windows were evaluated.
+
+| Method | Median reduction in full decode uploads | Median reduction over the last 30 four-user grants |
+| --- | ---: | ---: |
+| 98 permanent expert swaps | 1.26% | 1.30% |
+| Decayed retention in mutable slots | 2.96% | 4.42% |
+| Both changes together | 4.22% | 5.91% |
+
+The combined method reduced late uploads in all 33 held-out windows. The median saving was 167.38 MB per four-user grant. Prompt uploads with the permanent swaps rose by 47.94 MB over the 80.24 GB joint prompt. On the 2+26 file-backing layout the new ranges add 4 KiB of tmpfs pages to device preload and 16 KiB to host preload. Counts were reproduced with the native retention code on fixed Q8 routing decisions. K8/V5 serving rates and output quality remain to be measured.
+
+The native loader inputs keep 83,818,146,816 bytes of expert weights permanently on the GPU. A Linux CPU scan verified all 247,136,187,504 publisher bytes across all 29 checkpoint shards. The swaps changed which weight ranges belong to the host and device in 28 shards. For file-backed shards 2 and 26, the two compact host-pack deltas occupy 95,883,264 and 15,966,720 bytes. The production reader restored 7,054,884,864 host bytes from the packs and verified their hashes in a private Linux mount. `fixed-residency/loader/qualification.json` and `pack-qualification.json` in the same directory record the payload and loader checks.
+
+`fixed-residency/frozen-policy.json` records the calibration-only swaps. `heldout-replay.json`, `combined-retention.json`, and `page-accounting.json` in that directory record the paired traffic and sparse-page checks. From this directory, the following command reproduces the combined replay using a Memra checkout with commit `981bdb4d981a5d104436a23e9e54768017b47522` available.
+
+```sh
+python3 fixed-residency/compose.py /path/to/memra cache-retention cache-retention/c4-retention-routes.npz cache-retention/c4-native-retention-report.json fixed-residency/frozen-policy.json fixed-residency/heldout-replay.json /tmp/c4-combined-retention.json
+cmp /tmp/c4-combined-retention.json fixed-residency/combined-retention.json
+```
+
+I also evaluated all 406 ways to select two file-backed shards with the original 77-donor policy. Of these, 376 fit within the control's peak RAM-backed preload footprint. The calibration workload favored shards 2 and 24 for total prompt and decode traffic. On the held-out four-user workload they saved 219.43 MB of file-backed prompt traffic against 2 and 26, but increased late file-backed bytes by a median of 20.86% and increased them in all 33 windows. The RTX crossover retains 2 and 26. These figures count addresses in file-backed weights. Actual storage reads and gather timings are measured independently. `fixed-residency/file-selection.json` and `fixed-residency/file-heldout.json` contain the two evaluations.
+
+## Grouped decode copies on the sponsored RTX
+
+On the returning eight-user Q8/Q8 control, grouping transfer fields into segments reduced late copy calls from 58,882 to 14,622 in one pair and from 58,891 to 14,618 in the other. Late aggregate throughput was 5.53 and 5.48 tok/s with segments, against 5.58 and 5.49 tok/s with the original fields. All 56 forced logit distributions and all generated token IDs matched. The benchmark's equal-native-work check matched only one of 30 grant positions in the first pair and 29 of 30 in the second. This test gives no throughput reason to enable segmented copies in the four-user run. `c8-decode-copy.json` records the complete four-burst experiment.

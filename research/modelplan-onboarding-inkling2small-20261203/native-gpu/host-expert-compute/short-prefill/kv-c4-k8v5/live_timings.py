@@ -7,7 +7,7 @@ from pathlib import Path
 import subprocess
 import sys
 
-BASE = "aa97fb720ca0ede9736c1a01f0e82b65b7be287b4996d8c0ecdf1cceed5b203a"
+BASE = "cae63cec5614950da17b306e90f37a51167339de78ba30abd162ba98e654254a"
 FIELDS = (
     "ttft_p50_s",
     "ttft_p95_s",
@@ -54,6 +54,37 @@ def completed_burst(folder, cases, summary):
     )
 
 
+def preload_progress(folder, checkpoint):
+    ledger = folder / "runtime/range-ledger.json"
+    if not ledger.is_file():
+        return {}
+    source = read(ledger)
+    assert source["revision"] == checkpoint
+    result = {}
+    for phase in ("device", "host"):
+        expected = {
+            name: obj
+            for name, obj in source["objects"].items()
+            if obj[phase]["retained_bytes"]
+        }
+        progress = folder / f"{phase}-transfer.json"
+        rows = read(progress) if progress.is_file() else {}
+        assert set(rows) <= expected.keys()
+        assert all(
+            row["file"] == name
+            and row["publisher_sha256"] == expected[name]["publisher_sha256"]
+            and isinstance(row["wire_bytes"], int)
+            and row["wire_bytes"] >= 0
+            for name, row in rows.items()
+        )
+        result[phase] = dict(
+            completed=len(rows),
+            expected=len(expected),
+            completed_wire_bytes=sum(row["wire_bytes"] for row in rows.values()),
+        )
+    return result
+
+
 def guest(root):
     package = root / "engine" / ("memra-mel-kv-c4-k8v5-" + BASE[:16])
     results = root / "results" / package.name
@@ -82,9 +113,11 @@ def guest(root):
     name = source.get("directory")
     mode = source.get("active")
     phase = source["phase"]
+    preload = {}
     if name is not None and mode in ("q8", "k8v5"):
         assert Path(name).name == name and name.startswith(mode + "-")
         folder = results / name
+        preload = preload_progress(folder, source["checkpoint"])
         rounds = []
         for ordinal in range(2):
             chunk = folder / f"timed-{ordinal}"
@@ -104,6 +137,7 @@ def guest(root):
         phase=phase,
         active=mode,
         completed_quality_arms=list(source["arms"]),
+        preload=preload,
         rounds=prior,
     )
 

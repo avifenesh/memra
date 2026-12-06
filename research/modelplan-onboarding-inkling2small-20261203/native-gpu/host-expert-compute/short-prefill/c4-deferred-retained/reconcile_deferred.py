@@ -19,7 +19,7 @@ def main():
         return
     job = json.loads((BASE / "job.json").read_bytes())
     assert original["package_sha256"] == job["package_sha256"]
-    assert job["package_sha256"] == "aa97fb720ca0ede9736c1a01f0e82b65b7be287b4996d8c0ecdf1cceed5b203a"
+    assert job["package_sha256"] == "cae63cec5614950da17b306e90f37a51167339de78ba30abd162ba98e654254a"
     assert original["concurrency"] == 4 and len(original["arms"]["k8v5"]["rounds"]) == 2
     spec = importlib.util.spec_from_file_location("kv_collector", BASE / "reconcile.py")
     collector = importlib.util.module_from_spec(spec)

@@ -1,0 +1,6629 @@
+{
+  "package_sha256": "244f972b9a837cee10d1ea48530fc230422193d4b696f76fae70789578a3f791",
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, GPU-cd2a0fff-afa1-46fa-e79a-3051683784d1, 580.178.04",
+  "context": 262144,
+  "kv": "q8_group32_f16_scale",
+  "native_commit": "b2b0d5099b500ccc1fdccefa3d739715adcbc290",
+  "binary_sha256": "eac7cf38c0f76f9037cb9f09820bdaceeabe082f8b750a50253e15f9836b7c44",
+  "visit_profile": {
+    "copy_bytes_per_second": 56086364326,
+    "initial_scale_milli": 408,
+    "visit_ns_3bit": [
+      891349,
+      1127077,
+      1294552,
+      1294552,
+      1923677,
+      2099573,
+      2106666,
+      2236521
+    ],
+    "visit_ns_4bit": [
+      1049242,
+      1244912,
+      1322855,
+      1667952,
+      2299311,
+      2418569,
+      2506100,
+      2698786
+    ]
+  },
+  "expert_cpus": [
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31
+  ],
+  "gather_cpus": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "composed_manifest_sha256": "7df4166f7d8d7f320a61d662d12ebda8bbfa27d59a66f4c61d2838b60bef1976",
+  "policy_sha256": "a9c8c1000a250e99a1f42f3cfdc70b70d43c006a7a15d9bf9b36d0a4a5176f48",
+  "phase": "complete",
+  "exact_heads": 56,
+  "same_argmax": 56,
+  "heads": {
+    "1-1": {
+      "fp32_exact": true,
+      "argmax_equal": true,
+      "max_abs": 0.0,
+      "kl_reference_to_arm": 0.0,
+      "sha256": "74e4c0cd2bdbec34dc7545af90eaad63655e94559cd42acc3a57d0d7551fe6b6"
+    },
+    "2-1": {
+      "fp32_exact": true,
+      "argmax_equal": true,
+      "max_abs": 0.0,
+      "kl_reference_to_arm": 0.0,
+      "sha256": "17f4a7cf73d9481cd867f1be41ee07c315527aee67debfe41323d4e69b247c9b"
+    },
+    "3-1": {
+      "fp32_exact": true,
+      "argmax_equal": true,
+      "max_abs": 0.0,
+      "kl_reference_to_arm": 0.0,
+      "sha256": "85a13afefec7a8f99117487ef3831cbfcfc5720cbb48c1ed115a41391e921947"
+    },
+    "4-1": {
+      "fp32_exact": true,
+      "argmax_equal": true,
+      "max_abs": 0.0,
+      "kl_reference_to_arm": 0.0,
+      "sha256": "f713801d8efb43c3d6a09e87904166e2fdd95541d586809f7dda13a8589515a1"
+    },
+    "6-1": {
+      "fp32_exact": true,
+      "argmax_equal": true,
+      "max_abs": 0.0,
+      "kl_reference_to_arm": 0.0,
+      "sha256": "4f81db7333fb7487b0fc880f4567c4c9c2a70a8a0700d9ea02df3b97c15d6ca8"
+    },
+    "7-1": {
+      "fp32_exact": true,
+      "argmax_equal": true,
+      "max_abs": 0.0,
+      "kl_reference_to_arm": 0.0,
+      "sha256": "04ee79f18776eb6ebb94b3eeaa67d6db36032e3213fa0adbc14cf188fed68e27"
+    },
+    "0-1": {
+      "fp32_exact": true,
+      "argmax_equal": true,
+      "max_abs": 0.0,
+      "kl_reference_to_arm": 0.0,
+      "sha256": "5cdad49af33f6d266c2019cb3c083c29780728775e5150cf9458f71762b94756"
+    },
+    "5-1": {
+      "fp32_exact": true,
+      "argmax_equal": true,
+      "max_abs": 0.0,
+      "kl_reference_to_arm": 0.0,
+      "sha256": "452b8e77071292e397c1fac73a0b4dbf23d068d9dc33082d4d6d4a2ea014218b"
+    },
+    "0-2": {
+      "fp32_exact": true,
+      "argmax_equal": true,
+      "max_abs": 0.0,
+      "kl_reference_to_arm": 0.0,
+      "sha256": "cf2b9b24cc182968f87d03889b47e2fcc8663d0c5148bc4ac63303be4f1b50eb"
+    },
+    "1-2": {
+      "fp32_exact": true,
+      "argmax_equal": true,
+      "max_abs": 0.0,
+      "kl_reference_to_arm": 0.0,
+      "sha256": "55cbf3ee7149c31eade0730c474b7b4aa9c2bb65d271fe4ce2685cd52c0e703b"
+    },
+    "2-2": {
+      "fp32_exact": true,
+      "argmax_equal": true,
+      "max_abs": 0.0,
+      "kl_reference_to_arm": 0.0,
+      "sha256": "0aaef276e098afa622877fa9838a03f0ac1e4a45dd093962f599b5137b1e3922"
+    },
+    "3-2": {
+      "fp32_exact": true,
+      "argmax_equal": true,
+      "max_abs": 0.0,
+      "kl_reference_to_arm": 0.0,
+      "sha256": "2e543fad41fd87fdb26ae12bce909dd3eed03ce1c84b1156aa868353fe0e2e1a"
+    },
+    "4-2": {
+      "fp32_exact": true,
+      "argmax_equal": true,
+      "max_abs": 0.0,
+      "kl_reference_to_arm": 0.0,
+      "sha256": "f7531a171fefc60fe888c1455d4c75f50a8e76a3f8eba7539d555b04eed9b64b"
+    },
+    "5-2": {
+      "fp32_exact": true,
+      "argmax_equal": true,
+      "max_abs": 0.0,
+      "kl_reference_to_arm": 0.0,
+      "sha256": "2b9f78e1f38360080d22642d53a24351565f81d782abf8528ab16d586daf0c0f"
+    },
+    "6-2": {
+      "fp32_exact": true,
+      "argmax_equal": true,
+      "max_abs": 0.0,
+      "kl_reference_to_arm": 0.0,
+      "sha256": "e71ac73099389522ebef141f4289eebdf4a969556d1e14f54826d602462575e8"
+    },
+    "7-2": {
+      "fp32_exact": true,
+      "argmax_equal": true,
+      "max_abs": 0.0,
+      "kl_reference_to_arm": 0.0,
+      "sha256": "90d6a563bc162751efec41672fbd44d99b54aa606a55241378416ce898645e98"
+    },
+    "0-6": {
+      "fp32_exact": true,
+      "argmax_equal": true,
+      "max_abs": 0.0,
+      "kl_reference_to_arm": 0.0,
+      "sha256": "61c6df5f8b02141c6eaf502da02039d2ffe5c58bf614d62c9962d99fc98f1306"
+    },
+    "1-6": {
+      "fp32_exact": true,
+      "argmax_equal": true,
+      "max_abs": 0.0,
+      "kl_reference_to_arm": 0.0,
+      "sha256": "2bb417f5f032a329a79a6f6ff84c3a855f1e24ae6058d62f6aef1778029dc14f"
+    },
+    "2-6": {
+      "fp32_exact": true,
+      "argmax_equal": true,
+      "max_abs": 0.0,
+      "kl_reference_to_arm": 0.0,
+      "sha256": "e303cafdea7f66033aadc1e33de00306b55863574618efb572e1824a1160c2c7"
+    },
+    "3-6": {
+      "fp32_exact": true,
+      "argmax_equal": true,
+      "max_abs": 0.0,
+      "kl_reference_to_arm": 0.0,
+      "sha256": "2e91be79f3558df4a94d2cfd71374dc03843475359c1c2f414934e113385fe4f"
+    },
+    "4-6": {
+      "fp32_exact": true,
+      "argmax_equal": true,
+      "max_abs": 0.0,
+      "kl_reference_to_arm": 0.0,
+      "sha256": "e7a7d50838ef8eabd84812c294c509bf2921b4df7871d0cd39d99ed8af2858d2"
+    },
+    "5-6": {
+      "fp32_exact": true,
+      "argmax_equal": true,
+      "max_abs": 0.0,
+      "kl_reference_to_arm": 0.0,
+      "sha256": "887cf867c8946ba961ae3f7555e7fb640fd4bc309574415a67ea573c6023bc2d"
+    },
+    "6-6": {
+      "fp32_exact": true,
+      "argmax_equal": true,
+      "max_abs": 0.0,
+      "kl_reference_to_arm": 0.0,
+      "sha256": "126fb6eb16cfed8a282693f6076c8b1fd212be41ffdbaabcf5e8b904c34a4ca9"
+    },
+    "7-6": {
+      "fp32_exact": true,
+      "argmax_equal": true,
+      "max_abs": 0.0,
+      "kl_reference_to_arm": 0.0,
+      "sha256": "cf0b7afabb92f35edb7e52025fe0567747e6ea83ea945ad83cc999549d16d9ff"
+    },
+    "0-12": {
+      "fp32_exact": true,
+      "argmax_equal": true,
+      "max_abs": 0.0,
+      "kl_reference_to_arm": 0.0,
+      "sha256": "c08466c2e06a615d6cceb9ddc7b75517f498d3b04409c5486b40dba1d5cab8d9"
+    },
+    "1-12": {
+      "fp32_exact": true,
+      "argmax_equal": true,
+      "max_abs": 0.0,
+      "kl_reference_to_arm": 0.0,
+      "sha256": "8acbe11359ff83d4f62ea26a084002a4e88ac3885ecb897cf85aaafc565f7594"
+    },
+    "2-12": {
+      "fp32_exact": true,
+      "argmax_equal": true,
+      "max_abs": 0.0,
+      "kl_reference_to_arm": 0.0,
+      "sha256": "651cc1fdf289d0ac789225bbac6d16f34463284beedc96a6803a386ac81c68d3"
+    },
+    "3-12": {
+      "fp32_exact": true,
+      "argmax_equal": true,
+      "max_abs": 0.0,
+      "kl_reference_to_arm": 0.0,
+      "sha256": "a0d2e4495d76395d9435e3a1c7929c3732e4cc1d29c30549b4ef91f289c542a5"
+    },
+    "4-12": {
+      "fp32_exact": true,
+      "argmax_equal": true,
+      "max_abs": 0.0,
+      "kl_reference_to_arm": 0.0,
+      "sha256": "5b509a703810f96dc83122a0ea874cdd06c957bbd00c66f21db277bd5e30964a"
+    },
+    "5-12": {
+      "fp32_exact": true,
+      "argmax_equal": true,
+      "max_abs": 0.0,
+      "kl_reference_to_arm": 0.0,
+      "sha256": "ef3f87adee86bb0d9297276a788affb314eded83495786684a0d671464d2f0ff"
+    },
+    "6-12": {
+      "fp32_exact": true,
+      "argmax_equal": true,
+      "max_abs": 0.0,
+      "kl_reference_to_arm": 0.0,
+      "sha256": "7d6d4594f533f3f8e70ec5fae93f417720819aefee34576093fc8f3610f0a8cf"
+    },
+    "7-12": {
+      "fp32_exact": true,
+      "argmax_equal": true,
+      "max_abs": 0.0,
+      "kl_reference_to_arm": 0.0,
+      "sha256": "15586d3f7394d0e4a62d0ae84caa85d8da7deeeee87dfb314088cb854e9a0eb4"
+    },
+    "0-24": {
+      "fp32_exact": true,
+      "argmax_equal": true,
+      "max_abs": 0.0,
+      "kl_reference_to_arm": 0.0,
+      "sha256": "7ecec8b4c88b7da5c0e0841d1e67c59494a506904cd7463624b1cac70a978193"
+    },
+    "1-24": {
+      "fp32_exact": true,
+      "argmax_equal": true,
+      "max_abs": 0.0,
+      "kl_reference_to_arm": 0.0,
+      "sha256": "0f51dd3ac6e5a8b22f30a64994b12c91f1e80aa9f630806a09372ff3801da527"
+    },
+    "2-24": {
+      "fp32_exact": true,
+      "argmax_equal": true,
+      "max_abs": 0.0,
+      "kl_reference_to_arm": 0.0,
+      "sha256": "0de819e1a96df98aa1e8969cf29e5b76d8c6aa0d7bf22b036a7121a281c933d5"
+    },
+    "3-24": {
+      "fp32_exact": true,
+      "argmax_equal": true,
+      "max_abs": 0.0,
+      "kl_reference_to_arm": 0.0,
+      "sha256": "3c85af9e5508a2241b90bcaa715560be01cfb032e5522380f82095607d0c3cba"
+    },
+    "4-24": {
+      "fp32_exact": true,
+      "argmax_equal": true,
+      "max_abs": 0.0,
+      "kl_reference_to_arm": 0.0,
+      "sha256": "e99188308afcd00687f57c2e9b8ca7d1ef8c47adfa9fdee6d3e59bb5d33b5fb1"
+    },
+    "5-24": {
+      "fp32_exact": true,
+      "argmax_equal": true,
+      "max_abs": 0.0,
+      "kl_reference_to_arm": 0.0,
+      "sha256": "c8ad35b012c0308b0ce57f721666d6df601948f10307c95218de9ac20bf68b2c"
+    },
+    "6-24": {
+      "fp32_exact": true,
+      "argmax_equal": true,
+      "max_abs": 0.0,
+      "kl_reference_to_arm": 0.0,
+      "sha256": "d0596e462d524d5c65b5523b6fabc001f8634a0346c981574ad62800f07e0986"
+    },
+    "7-24": {
+      "fp32_exact": true,
+      "argmax_equal": true,
+      "max_abs": 0.0,
+      "kl_reference_to_arm": 0.0,
+      "sha256": "46b99bed75cfe48a3457597a4a28c3b1b9d63b0637ca0d6d65151f8bcd441aea"
+    },
+    "0-34": {
+      "fp32_exact": true,
+      "argmax_equal": true,
+      "max_abs": 0.0,
+      "kl_reference_to_arm": 0.0,
+      "sha256": "c46513434eecbd941fade68505811cd9c7bbd7879c7f03e1a4b10007253774cc"
+    },
+    "1-34": {
+      "fp32_exact": true,
+      "argmax_equal": true,
+      "max_abs": 0.0,
+      "kl_reference_to_arm": 0.0,
+      "sha256": "2cd038dd591bb90e79625234782ce06dea5b7584ae9dd69f83c1b7034b52bea5"
+    },
+    "2-34": {
+      "fp32_exact": true,
+      "argmax_equal": true,
+      "max_abs": 0.0,
+      "kl_reference_to_arm": 0.0,
+      "sha256": "8b4d85e931169e38d07e8d53d8c2ef5ce70206e02187988e3e486e2a76a0f895"
+    },
+    "3-34": {
+      "fp32_exact": true,
+      "argmax_equal": true,
+      "max_abs": 0.0,
+      "kl_reference_to_arm": 0.0,
+      "sha256": "795d6fc4985ae8c619836d69ac92b2f9a605bac8ccb76048566e8be6ec4e976b"
+    },
+    "4-34": {
+      "fp32_exact": true,
+      "argmax_equal": true,
+      "max_abs": 0.0,
+      "kl_reference_to_arm": 0.0,
+      "sha256": "d58c16f5a0c1c189342eae80948cf128b79b04446257a27f365e3a5149295381"
+    },
+    "5-34": {
+      "fp32_exact": true,
+      "argmax_equal": true,
+      "max_abs": 0.0,
+      "kl_reference_to_arm": 0.0,
+      "sha256": "690a9ee329c1a32c75705ec3fe106d4dcc362dc3075ca9a9a13831efdd2660f2"
+    },
+    "6-34": {
+      "fp32_exact": true,
+      "argmax_equal": true,
+      "max_abs": 0.0,
+      "kl_reference_to_arm": 0.0,
+      "sha256": "789fd595e5b83dcdc4330c0883b5599c51dc57fe4bb4b6bc2fcbaecc76d99183"
+    },
+    "7-34": {
+      "fp32_exact": true,
+      "argmax_equal": true,
+      "max_abs": 0.0,
+      "kl_reference_to_arm": 0.0,
+      "sha256": "ce9af91be0c8a32c10ed2c16c5301e3b93f268a1472448d06af62da4d27ac692"
+    },
+    "0-64": {
+      "fp32_exact": true,
+      "argmax_equal": true,
+      "max_abs": 0.0,
+      "kl_reference_to_arm": 0.0,
+      "sha256": "a8b1963933c0be6aebbbf9563159abfceb8998c1e23ef4b1b5ea9b834ec7a7ff"
+    },
+    "1-64": {
+      "fp32_exact": true,
+      "argmax_equal": true,
+      "max_abs": 0.0,
+      "kl_reference_to_arm": 0.0,
+      "sha256": "d5fa9ed75a4a3770303d86d4786ff6a39dd1c4c3b4f65f0526fce39bb271e077"
+    },
+    "2-64": {
+      "fp32_exact": true,
+      "argmax_equal": true,
+      "max_abs": 0.0,
+      "kl_reference_to_arm": 0.0,
+      "sha256": "938ffe1df018e4a9af9e1223519250e4a374daa52b5ead95b7157a8f5a20f4c6"
+    },
+    "3-64": {
+      "fp32_exact": true,
+      "argmax_equal": true,
+      "max_abs": 0.0,
+      "kl_reference_to_arm": 0.0,
+      "sha256": "fe18a76fd56196c0593ba968cbae0e4ef751a2e4f25a0bd3f0786749f593ad8a"
+    },
+    "4-64": {
+      "fp32_exact": true,
+      "argmax_equal": true,
+      "max_abs": 0.0,
+      "kl_reference_to_arm": 0.0,
+      "sha256": "5c4a1524d88186ba87a762300c9cf170efec1b7c4c26ff8fb5d65341bdee075f"
+    },
+    "5-64": {
+      "fp32_exact": true,
+      "argmax_equal": true,
+      "max_abs": 0.0,
+      "kl_reference_to_arm": 0.0,
+      "sha256": "cc85491f32d34397486f4ee2a6eea72228a0c6d7d8b8d28b5eba372e51676463"
+    },
+    "6-64": {
+      "fp32_exact": true,
+      "argmax_equal": true,
+      "max_abs": 0.0,
+      "kl_reference_to_arm": 0.0,
+      "sha256": "50a7fea7c4a7b5f5e824778613ade89e34dc4f9fd622bb1e08ca953b175942a3"
+    },
+    "7-64": {
+      "fp32_exact": true,
+      "argmax_equal": true,
+      "max_abs": 0.0,
+      "kl_reference_to_arm": 0.0,
+      "sha256": "14f5ccdacb1a4b69b37002867da20c3df47398250dbbbada0a8b2d077dd68111"
+    }
+  },
+  "rounds": [
+    {
+      "arm": "fields",
+      "full_width_continuation_steps": 30,
+      "median_native_step_ms": 1397.4513155,
+      "continuation_aggregate_tok_s": 5.576916134518105,
+      "continuation_median_tok_s_user": 0.6971331501285101,
+      "late_ranked_layers": 1440,
+      "late_expert_upload_bytes": 168794025984,
+      "ttft_p50_s": 25.985200903999612,
+      "ttft_p95_s": 45.47820855299951,
+      "end_to_end_aggregate_tok_s": 4.369079120035496,
+      "matched_ids": true,
+      "peak_clients": 8,
+      "continuation_native_gather": {
+        "gathered_upload_waves": {
+          "sum": 1966,
+          "reported_grants": 30
+        },
+        "gathered_upload_bytes": {
+          "sum": 89857050624,
+          "reported_grants": 30
+        },
+        "gathered_prepare_ns": {
+          "sum": 24848967381,
+          "reported_grants": 30
+        },
+        "gathered_wait_ns": {
+          "sum": 7407090,
+          "reported_grants": 30
+        },
+        "copy_stream_waves": {
+          "sum": 1966,
+          "reported_grants": 30
+        }
+      },
+      "steps": [
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              33
+            ],
+            [
+              "boolean_expressions-063",
+              33
+            ],
+            [
+              "disambiguation_qa-003",
+              33
+            ],
+            [
+              "disambiguation_qa-028",
+              33
+            ],
+            [
+              "disambiguation_qa-069",
+              33
+            ],
+            [
+              "disambiguation_qa-074",
+              33
+            ],
+            [
+              "disambiguation_qa-076",
+              33
+            ],
+            [
+              "disambiguation_qa-095",
+              33
+            ]
+          ],
+          "ms": 1021.498677,
+          "counts": {
+            "kernel_launches": 5647,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2685,
+            "expert_cache_misses": 387,
+            "expert_upload_bytes": 4841399808,
+            "expert_upload_calls": 1758,
+            "gathered_upload_waves": 57,
+            "gathered_upload_bytes": 2464680960,
+            "gathered_prepare_ns": 498016484,
+            "gathered_wait_ns": 194680,
+            "copy_stream_waves": 57
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              34
+            ],
+            [
+              "boolean_expressions-063",
+              34
+            ],
+            [
+              "disambiguation_qa-003",
+              34
+            ],
+            [
+              "disambiguation_qa-028",
+              34
+            ],
+            [
+              "disambiguation_qa-069",
+              34
+            ],
+            [
+              "disambiguation_qa-074",
+              34
+            ],
+            [
+              "disambiguation_qa-076",
+              34
+            ],
+            [
+              "disambiguation_qa-095",
+              34
+            ]
+          ],
+          "ms": 1217.219856,
+          "counts": {
+            "kernel_launches": 5667,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2652,
+            "expert_cache_misses": 420,
+            "expert_upload_bytes": 5228955648,
+            "expert_upload_calls": 1967,
+            "gathered_upload_waves": 59,
+            "gathered_upload_bytes": 2580553728,
+            "gathered_prepare_ns": 554508914,
+            "gathered_wait_ns": 238420,
+            "copy_stream_waves": 59
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              35
+            ],
+            [
+              "boolean_expressions-063",
+              35
+            ],
+            [
+              "disambiguation_qa-003",
+              35
+            ],
+            [
+              "disambiguation_qa-028",
+              35
+            ],
+            [
+              "disambiguation_qa-069",
+              35
+            ],
+            [
+              "disambiguation_qa-074",
+              35
+            ],
+            [
+              "disambiguation_qa-076",
+              35
+            ],
+            [
+              "disambiguation_qa-095",
+              35
+            ]
+          ],
+          "ms": 1584.904832,
+          "counts": {
+            "kernel_launches": 5737,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2632,
+            "expert_cache_misses": 440,
+            "expert_upload_bytes": 5460701184,
+            "expert_upload_calls": 2001,
+            "gathered_upload_waves": 66,
+            "gathered_upload_bytes": 2748473856,
+            "gathered_prepare_ns": 1014837243,
+            "gathered_wait_ns": 232760,
+            "copy_stream_waves": 66
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              36
+            ],
+            [
+              "boolean_expressions-063",
+              36
+            ],
+            [
+              "disambiguation_qa-003",
+              36
+            ],
+            [
+              "disambiguation_qa-028",
+              36
+            ],
+            [
+              "disambiguation_qa-069",
+              36
+            ],
+            [
+              "disambiguation_qa-074",
+              36
+            ],
+            [
+              "disambiguation_qa-076",
+              36
+            ],
+            [
+              "disambiguation_qa-095",
+              36
+            ]
+          ],
+          "ms": 1387.057216,
+          "counts": {
+            "kernel_launches": 5797,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2582,
+            "expert_cache_misses": 490,
+            "expert_upload_bytes": 6107747328,
+            "expert_upload_calls": 1998,
+            "gathered_upload_waves": 72,
+            "gathered_upload_bytes": 3439355904,
+            "gathered_prepare_ns": 831051371,
+            "gathered_wait_ns": 270360,
+            "copy_stream_waves": 72
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              37
+            ],
+            [
+              "boolean_expressions-063",
+              37
+            ],
+            [
+              "disambiguation_qa-003",
+              37
+            ],
+            [
+              "disambiguation_qa-028",
+              37
+            ],
+            [
+              "disambiguation_qa-069",
+              37
+            ],
+            [
+              "disambiguation_qa-074",
+              37
+            ],
+            [
+              "disambiguation_qa-076",
+              37
+            ],
+            [
+              "disambiguation_qa-095",
+              37
+            ]
+          ],
+          "ms": 1081.559884,
+          "counts": {
+            "kernel_launches": 5707,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2636,
+            "expert_cache_misses": 436,
+            "expert_upload_bytes": 5436647424,
+            "expert_upload_calls": 1980,
+            "gathered_upload_waves": 63,
+            "gathered_upload_bytes": 2760334848,
+            "gathered_prepare_ns": 496854159,
+            "gathered_wait_ns": 222710,
+            "copy_stream_waves": 63
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              38
+            ],
+            [
+              "boolean_expressions-063",
+              38
+            ],
+            [
+              "disambiguation_qa-003",
+              38
+            ],
+            [
+              "disambiguation_qa-028",
+              38
+            ],
+            [
+              "disambiguation_qa-069",
+              38
+            ],
+            [
+              "disambiguation_qa-074",
+              38
+            ],
+            [
+              "disambiguation_qa-076",
+              38
+            ],
+            [
+              "disambiguation_qa-095",
+              38
+            ]
+          ],
+          "ms": 1329.532375,
+          "counts": {
+            "kernel_launches": 5527,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2706,
+            "expert_cache_misses": 366,
+            "expert_upload_bytes": 4518042624,
+            "expert_upload_calls": 1827,
+            "gathered_upload_waves": 45,
+            "gathered_upload_bytes": 2049380352,
+            "gathered_prepare_ns": 730655028,
+            "gathered_wait_ns": 183000,
+            "copy_stream_waves": 45
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              39
+            ],
+            [
+              "boolean_expressions-063",
+              39
+            ],
+            [
+              "disambiguation_qa-003",
+              39
+            ],
+            [
+              "disambiguation_qa-028",
+              39
+            ],
+            [
+              "disambiguation_qa-069",
+              39
+            ],
+            [
+              "disambiguation_qa-074",
+              39
+            ],
+            [
+              "disambiguation_qa-076",
+              39
+            ],
+            [
+              "disambiguation_qa-095",
+              39
+            ]
+          ],
+          "ms": 1484.9545,
+          "counts": {
+            "kernel_launches": 5757,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2611,
+            "expert_cache_misses": 461,
+            "expert_upload_bytes": 5644712448,
+            "expert_upload_calls": 1949,
+            "gathered_upload_waves": 68,
+            "gathered_upload_bytes": 3040229376,
+            "gathered_prepare_ns": 965899967,
+            "gathered_wait_ns": 235290,
+            "copy_stream_waves": 68
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              40
+            ],
+            [
+              "boolean_expressions-063",
+              40
+            ],
+            [
+              "disambiguation_qa-003",
+              40
+            ],
+            [
+              "disambiguation_qa-028",
+              40
+            ],
+            [
+              "disambiguation_qa-069",
+              40
+            ],
+            [
+              "disambiguation_qa-074",
+              40
+            ],
+            [
+              "disambiguation_qa-076",
+              40
+            ],
+            [
+              "disambiguation_qa-095",
+              40
+            ]
+          ],
+          "ms": 1209.336346,
+          "counts": {
+            "kernel_launches": 5477,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2724,
+            "expert_cache_misses": 348,
+            "expert_upload_bytes": 4302305280,
+            "expert_upload_calls": 1912,
+            "gathered_upload_waves": 40,
+            "gathered_upload_bytes": 1705826304,
+            "gathered_prepare_ns": 518809083,
+            "gathered_wait_ns": 179640,
+            "copy_stream_waves": 40
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              41
+            ],
+            [
+              "boolean_expressions-063",
+              41
+            ],
+            [
+              "disambiguation_qa-003",
+              41
+            ],
+            [
+              "disambiguation_qa-028",
+              41
+            ],
+            [
+              "disambiguation_qa-069",
+              41
+            ],
+            [
+              "disambiguation_qa-074",
+              41
+            ],
+            [
+              "disambiguation_qa-076",
+              41
+            ],
+            [
+              "disambiguation_qa-095",
+              41
+            ]
+          ],
+          "ms": 1733.645298,
+          "counts": {
+            "kernel_launches": 5757,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2591,
+            "expert_cache_misses": 481,
+            "expert_upload_bytes": 5987934720,
+            "expert_upload_calls": 2048,
+            "gathered_upload_waves": 68,
+            "gathered_upload_bytes": 3223742976,
+            "gathered_prepare_ns": 1090513537,
+            "gathered_wait_ns": 266560,
+            "copy_stream_waves": 68
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              42
+            ],
+            [
+              "boolean_expressions-063",
+              42
+            ],
+            [
+              "disambiguation_qa-003",
+              42
+            ],
+            [
+              "disambiguation_qa-028",
+              42
+            ],
+            [
+              "disambiguation_qa-069",
+              42
+            ],
+            [
+              "disambiguation_qa-074",
+              42
+            ],
+            [
+              "disambiguation_qa-076",
+              42
+            ],
+            [
+              "disambiguation_qa-095",
+              42
+            ]
+          ],
+          "ms": 1498.760151,
+          "counts": {
+            "kernel_launches": 5777,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2611,
+            "expert_cache_misses": 461,
+            "expert_upload_bytes": 5720357376,
+            "expert_upload_calls": 1789,
+            "gathered_upload_waves": 70,
+            "gathered_upload_bytes": 3319667712,
+            "gathered_prepare_ns": 907491986,
+            "gathered_wait_ns": 273010,
+            "copy_stream_waves": 70
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              43
+            ],
+            [
+              "boolean_expressions-063",
+              43
+            ],
+            [
+              "disambiguation_qa-003",
+              43
+            ],
+            [
+              "disambiguation_qa-028",
+              43
+            ],
+            [
+              "disambiguation_qa-069",
+              43
+            ],
+            [
+              "disambiguation_qa-074",
+              43
+            ],
+            [
+              "disambiguation_qa-076",
+              43
+            ],
+            [
+              "disambiguation_qa-095",
+              43
+            ]
+          ],
+          "ms": 1356.160664,
+          "counts": {
+            "kernel_launches": 5667,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2648,
+            "expert_cache_misses": 424,
+            "expert_upload_bytes": 5264953344,
+            "expert_upload_calls": 1994,
+            "gathered_upload_waves": 59,
+            "gathered_upload_bytes": 2576613888,
+            "gathered_prepare_ns": 795659511,
+            "gathered_wait_ns": 213820,
+            "copy_stream_waves": 59
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              44
+            ],
+            [
+              "boolean_expressions-063",
+              44
+            ],
+            [
+              "disambiguation_qa-003",
+              44
+            ],
+            [
+              "disambiguation_qa-028",
+              44
+            ],
+            [
+              "disambiguation_qa-069",
+              44
+            ],
+            [
+              "disambiguation_qa-074",
+              44
+            ],
+            [
+              "disambiguation_qa-076",
+              44
+            ],
+            [
+              "disambiguation_qa-095",
+              44
+            ]
+          ],
+          "ms": 1405.637503,
+          "counts": {
+            "kernel_launches": 5787,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2614,
+            "expert_cache_misses": 458,
+            "expert_upload_bytes": 5684401152,
+            "expert_upload_calls": 1826,
+            "gathered_upload_waves": 71,
+            "gathered_upload_bytes": 3247713792,
+            "gathered_prepare_ns": 831470511,
+            "gathered_wait_ns": 244640,
+            "copy_stream_waves": 71
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              45
+            ],
+            [
+              "boolean_expressions-063",
+              45
+            ],
+            [
+              "disambiguation_qa-003",
+              45
+            ],
+            [
+              "disambiguation_qa-028",
+              45
+            ],
+            [
+              "disambiguation_qa-069",
+              45
+            ],
+            [
+              "disambiguation_qa-074",
+              45
+            ],
+            [
+              "disambiguation_qa-076",
+              45
+            ],
+            [
+              "disambiguation_qa-095",
+              45
+            ]
+          ],
+          "ms": 1339.075435,
+          "counts": {
+            "kernel_launches": 5767,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2633,
+            "expert_cache_misses": 439,
+            "expert_upload_bytes": 5484547584,
+            "expert_upload_calls": 1914,
+            "gathered_upload_waves": 69,
+            "gathered_upload_bytes": 2920043520,
+            "gathered_prepare_ns": 694226046,
+            "gathered_wait_ns": 252500,
+            "copy_stream_waves": 69
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              46
+            ],
+            [
+              "boolean_expressions-063",
+              46
+            ],
+            [
+              "disambiguation_qa-003",
+              46
+            ],
+            [
+              "disambiguation_qa-028",
+              46
+            ],
+            [
+              "disambiguation_qa-069",
+              46
+            ],
+            [
+              "disambiguation_qa-074",
+              46
+            ],
+            [
+              "disambiguation_qa-076",
+              46
+            ],
+            [
+              "disambiguation_qa-095",
+              46
+            ]
+          ],
+          "ms": 1394.210647,
+          "counts": {
+            "kernel_launches": 5877,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2570,
+            "expert_cache_misses": 502,
+            "expert_upload_bytes": 6279441408,
+            "expert_upload_calls": 1790,
+            "gathered_upload_waves": 80,
+            "gathered_upload_bytes": 3918606336,
+            "gathered_prepare_ns": 755655365,
+            "gathered_wait_ns": 298580,
+            "copy_stream_waves": 80
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              47
+            ],
+            [
+              "boolean_expressions-063",
+              47
+            ],
+            [
+              "disambiguation_qa-003",
+              47
+            ],
+            [
+              "disambiguation_qa-028",
+              47
+            ],
+            [
+              "disambiguation_qa-069",
+              47
+            ],
+            [
+              "disambiguation_qa-074",
+              47
+            ],
+            [
+              "disambiguation_qa-076",
+              47
+            ],
+            [
+              "disambiguation_qa-095",
+              47
+            ]
+          ],
+          "ms": 1379.864083,
+          "counts": {
+            "kernel_launches": 5957,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2543,
+            "expert_cache_misses": 529,
+            "expert_upload_bytes": 6595084800,
+            "expert_upload_calls": 1753,
+            "gathered_upload_waves": 88,
+            "gathered_upload_bytes": 4290195456,
+            "gathered_prepare_ns": 832897512,
+            "gathered_wait_ns": 340350,
+            "copy_stream_waves": 88
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              48
+            ],
+            [
+              "boolean_expressions-063",
+              48
+            ],
+            [
+              "disambiguation_qa-003",
+              48
+            ],
+            [
+              "disambiguation_qa-028",
+              48
+            ],
+            [
+              "disambiguation_qa-069",
+              48
+            ],
+            [
+              "disambiguation_qa-074",
+              48
+            ],
+            [
+              "disambiguation_qa-076",
+              48
+            ],
+            [
+              "disambiguation_qa-095",
+              48
+            ]
+          ],
+          "ms": 1381.85697,
+          "counts": {
+            "kernel_launches": 5797,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2621,
+            "expert_cache_misses": 451,
+            "expert_upload_bytes": 5596521984,
+            "expert_upload_calls": 1737,
+            "gathered_upload_waves": 72,
+            "gathered_upload_bytes": 3295613952,
+            "gathered_prepare_ns": 838404116,
+            "gathered_wait_ns": 269030,
+            "copy_stream_waves": 72
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              49
+            ],
+            [
+              "boolean_expressions-063",
+              49
+            ],
+            [
+              "disambiguation_qa-003",
+              49
+            ],
+            [
+              "disambiguation_qa-028",
+              49
+            ],
+            [
+              "disambiguation_qa-069",
+              49
+            ],
+            [
+              "disambiguation_qa-074",
+              49
+            ],
+            [
+              "disambiguation_qa-076",
+              49
+            ],
+            [
+              "disambiguation_qa-095",
+              49
+            ]
+          ],
+          "ms": 1364.758533,
+          "counts": {
+            "kernel_launches": 5797,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2595,
+            "expert_cache_misses": 477,
+            "expert_upload_bytes": 5967862272,
+            "expert_upload_calls": 1881,
+            "gathered_upload_waves": 72,
+            "gathered_upload_bytes": 3467225088,
+            "gathered_prepare_ns": 826772412,
+            "gathered_wait_ns": 261330,
+            "copy_stream_waves": 72
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              50
+            ],
+            [
+              "boolean_expressions-063",
+              50
+            ],
+            [
+              "disambiguation_qa-003",
+              50
+            ],
+            [
+              "disambiguation_qa-028",
+              50
+            ],
+            [
+              "disambiguation_qa-069",
+              50
+            ],
+            [
+              "disambiguation_qa-074",
+              50
+            ],
+            [
+              "disambiguation_qa-076",
+              50
+            ],
+            [
+              "disambiguation_qa-095",
+              50
+            ]
+          ],
+          "ms": 1650.418032,
+          "counts": {
+            "kernel_launches": 5777,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2635,
+            "expert_cache_misses": 437,
+            "expert_upload_bytes": 5464558080,
+            "expert_upload_calls": 1690,
+            "gathered_upload_waves": 70,
+            "gathered_upload_bytes": 3211633152,
+            "gathered_prepare_ns": 1117673573,
+            "gathered_wait_ns": 245610,
+            "copy_stream_waves": 70
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              51
+            ],
+            [
+              "boolean_expressions-063",
+              51
+            ],
+            [
+              "disambiguation_qa-003",
+              51
+            ],
+            [
+              "disambiguation_qa-028",
+              51
+            ],
+            [
+              "disambiguation_qa-069",
+              51
+            ],
+            [
+              "disambiguation_qa-074",
+              51
+            ],
+            [
+              "disambiguation_qa-076",
+              51
+            ],
+            [
+              "disambiguation_qa-095",
+              51
+            ]
+          ],
+          "ms": 1293.324629,
+          "counts": {
+            "kernel_launches": 5737,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2608,
+            "expert_cache_misses": 464,
+            "expert_upload_bytes": 5764276224,
+            "expert_upload_calls": 2109,
+            "gathered_upload_waves": 66,
+            "gathered_upload_bytes": 2948037120,
+            "gathered_prepare_ns": 768478581,
+            "gathered_wait_ns": 245360,
+            "copy_stream_waves": 66
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              52
+            ],
+            [
+              "boolean_expressions-063",
+              52
+            ],
+            [
+              "disambiguation_qa-003",
+              52
+            ],
+            [
+              "disambiguation_qa-028",
+              52
+            ],
+            [
+              "disambiguation_qa-069",
+              52
+            ],
+            [
+              "disambiguation_qa-074",
+              52
+            ],
+            [
+              "disambiguation_qa-076",
+              52
+            ],
+            [
+              "disambiguation_qa-095",
+              52
+            ]
+          ],
+          "ms": 1610.192074,
+          "counts": {
+            "kernel_launches": 5707,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2604,
+            "expert_cache_misses": 468,
+            "expert_upload_bytes": 5788329984,
+            "expert_upload_calls": 2169,
+            "gathered_upload_waves": 63,
+            "gathered_upload_bytes": 2864305152,
+            "gathered_prepare_ns": 977954123,
+            "gathered_wait_ns": 219840,
+            "copy_stream_waves": 63
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              53
+            ],
+            [
+              "boolean_expressions-063",
+              53
+            ],
+            [
+              "disambiguation_qa-003",
+              53
+            ],
+            [
+              "disambiguation_qa-028",
+              53
+            ],
+            [
+              "disambiguation_qa-069",
+              53
+            ],
+            [
+              "disambiguation_qa-074",
+              53
+            ],
+            [
+              "disambiguation_qa-076",
+              53
+            ],
+            [
+              "disambiguation_qa-095",
+              53
+            ]
+          ],
+          "ms": 1701.045366,
+          "counts": {
+            "kernel_launches": 5707,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2594,
+            "expert_cache_misses": 478,
+            "expert_upload_bytes": 5959941120,
+            "expert_upload_calls": 2340,
+            "gathered_upload_waves": 63,
+            "gathered_upload_bytes": 2788286976,
+            "gathered_prepare_ns": 1006726119,
+            "gathered_wait_ns": 249860,
+            "copy_stream_waves": 63
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              54
+            ],
+            [
+              "boolean_expressions-063",
+              54
+            ],
+            [
+              "disambiguation_qa-003",
+              54
+            ],
+            [
+              "disambiguation_qa-028",
+              54
+            ],
+            [
+              "disambiguation_qa-069",
+              54
+            ],
+            [
+              "disambiguation_qa-074",
+              54
+            ],
+            [
+              "disambiguation_qa-076",
+              54
+            ],
+            [
+              "disambiguation_qa-095",
+              54
+            ]
+          ],
+          "ms": 1897.49452,
+          "counts": {
+            "kernel_launches": 5647,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2614,
+            "expert_cache_misses": 458,
+            "expert_upload_bytes": 5672457216,
+            "expert_upload_calls": 2235,
+            "gathered_upload_waves": 57,
+            "gathered_upload_bytes": 2660511744,
+            "gathered_prepare_ns": 1244293208,
+            "gathered_wait_ns": 208400,
+            "copy_stream_waves": 57
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              55
+            ],
+            [
+              "boolean_expressions-063",
+              55
+            ],
+            [
+              "disambiguation_qa-003",
+              55
+            ],
+            [
+              "disambiguation_qa-028",
+              55
+            ],
+            [
+              "disambiguation_qa-069",
+              55
+            ],
+            [
+              "disambiguation_qa-074",
+              55
+            ],
+            [
+              "disambiguation_qa-076",
+              55
+            ],
+            [
+              "disambiguation_qa-095",
+              55
+            ]
+          ],
+          "ms": 1254.656635,
+          "counts": {
+            "kernel_launches": 5767,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2574,
+            "expert_cache_misses": 498,
+            "expert_upload_bytes": 6199649280,
+            "expert_upload_calls": 2202,
+            "gathered_upload_waves": 69,
+            "gathered_upload_bytes": 3219761664,
+            "gathered_prepare_ns": 642578413,
+            "gathered_wait_ns": 239760,
+            "copy_stream_waves": 69
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              56
+            ],
+            [
+              "boolean_expressions-063",
+              56
+            ],
+            [
+              "disambiguation_qa-003",
+              56
+            ],
+            [
+              "disambiguation_qa-028",
+              56
+            ],
+            [
+              "disambiguation_qa-069",
+              56
+            ],
+            [
+              "disambiguation_qa-074",
+              56
+            ],
+            [
+              "disambiguation_qa-076",
+              56
+            ],
+            [
+              "disambiguation_qa-095",
+              56
+            ]
+          ],
+          "ms": 1333.119314,
+          "counts": {
+            "kernel_launches": 5867,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2589,
+            "expert_cache_misses": 483,
+            "expert_upload_bytes": 5984036352,
+            "expert_upload_calls": 1708,
+            "gathered_upload_waves": 79,
+            "gathered_upload_bytes": 3719126016,
+            "gathered_prepare_ns": 800829812,
+            "gathered_wait_ns": 309390,
+            "copy_stream_waves": 79
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              57
+            ],
+            [
+              "boolean_expressions-063",
+              57
+            ],
+            [
+              "disambiguation_qa-003",
+              57
+            ],
+            [
+              "disambiguation_qa-028",
+              57
+            ],
+            [
+              "disambiguation_qa-069",
+              57
+            ],
+            [
+              "disambiguation_qa-074",
+              57
+            ],
+            [
+              "disambiguation_qa-076",
+              57
+            ],
+            [
+              "disambiguation_qa-095",
+              57
+            ]
+          ],
+          "ms": 1754.992369,
+          "counts": {
+            "kernel_launches": 5697,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2645,
+            "expert_cache_misses": 427,
+            "expert_upload_bytes": 5249152512,
+            "expert_upload_calls": 1772,
+            "gathered_upload_waves": 62,
+            "gathered_upload_bytes": 2884336128,
+            "gathered_prepare_ns": 1099042697,
+            "gathered_wait_ns": 238650,
+            "copy_stream_waves": 62
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              58
+            ],
+            [
+              "boolean_expressions-063",
+              58
+            ],
+            [
+              "disambiguation_qa-003",
+              58
+            ],
+            [
+              "disambiguation_qa-028",
+              58
+            ],
+            [
+              "disambiguation_qa-069",
+              58
+            ],
+            [
+              "disambiguation_qa-074",
+              58
+            ],
+            [
+              "disambiguation_qa-076",
+              58
+            ],
+            [
+              "disambiguation_qa-095",
+              58
+            ]
+          ],
+          "ms": 1464.396826,
+          "counts": {
+            "kernel_launches": 5607,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2713,
+            "expert_cache_misses": 359,
+            "expert_upload_bytes": 4410256896,
+            "expert_upload_calls": 1691,
+            "gathered_upload_waves": 53,
+            "gathered_upload_bytes": 2165211648,
+            "gathered_prepare_ns": 839552509,
+            "gathered_wait_ns": 192020,
+            "copy_stream_waves": 53
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              59
+            ],
+            [
+              "boolean_expressions-063",
+              59
+            ],
+            [
+              "disambiguation_qa-003",
+              59
+            ],
+            [
+              "disambiguation_qa-028",
+              59
+            ],
+            [
+              "disambiguation_qa-069",
+              59
+            ],
+            [
+              "disambiguation_qa-074",
+              59
+            ],
+            [
+              "disambiguation_qa-076",
+              59
+            ],
+            [
+              "disambiguation_qa-095",
+              59
+            ]
+          ],
+          "ms": 1443.354131,
+          "counts": {
+            "kernel_launches": 5647,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2648,
+            "expert_cache_misses": 424,
+            "expert_upload_bytes": 5268934656,
+            "expert_upload_calls": 1983,
+            "gathered_upload_waves": 57,
+            "gathered_upload_bytes": 2596561920,
+            "gathered_prepare_ns": 767853264,
+            "gathered_wait_ns": 212050,
+            "copy_stream_waves": 57
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              60
+            ],
+            [
+              "boolean_expressions-063",
+              60
+            ],
+            [
+              "disambiguation_qa-003",
+              60
+            ],
+            [
+              "disambiguation_qa-028",
+              60
+            ],
+            [
+              "disambiguation_qa-069",
+              60
+            ],
+            [
+              "disambiguation_qa-074",
+              60
+            ],
+            [
+              "disambiguation_qa-076",
+              60
+            ],
+            [
+              "disambiguation_qa-095",
+              60
+            ]
+          ],
+          "ms": 1528.178341,
+          "counts": {
+            "kernel_launches": 5707,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2589,
+            "expert_cache_misses": 483,
+            "expert_upload_bytes": 5991998976,
+            "expert_upload_calls": 2214,
+            "gathered_upload_waves": 63,
+            "gathered_upload_bytes": 2992121856,
+            "gathered_prepare_ns": 902892897,
+            "gathered_wait_ns": 234780,
+            "copy_stream_waves": 63
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              61
+            ],
+            [
+              "boolean_expressions-063",
+              61
+            ],
+            [
+              "disambiguation_qa-003",
+              61
+            ],
+            [
+              "disambiguation_qa-028",
+              61
+            ],
+            [
+              "disambiguation_qa-069",
+              61
+            ],
+            [
+              "disambiguation_qa-074",
+              61
+            ],
+            [
+              "disambiguation_qa-076",
+              61
+            ],
+            [
+              "disambiguation_qa-095",
+              61
+            ]
+          ],
+          "ms": 1400.691984,
+          "counts": {
+            "kernel_launches": 5757,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2562,
+            "expert_cache_misses": 510,
+            "expert_upload_bytes": 6343474176,
+            "expert_upload_calls": 2381,
+            "gathered_upload_waves": 68,
+            "gathered_upload_bytes": 3175635456,
+            "gathered_prepare_ns": 696036381,
+            "gathered_wait_ns": 335200,
+            "copy_stream_waves": 68
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              62
+            ],
+            [
+              "boolean_expressions-063",
+              62
+            ],
+            [
+              "disambiguation_qa-003",
+              62
+            ],
+            [
+              "disambiguation_qa-028",
+              62
+            ],
+            [
+              "disambiguation_qa-069",
+              62
+            ],
+            [
+              "disambiguation_qa-074",
+              62
+            ],
+            [
+              "disambiguation_qa-076",
+              62
+            ],
+            [
+              "disambiguation_qa-095",
+              62
+            ]
+          ],
+          "ms": 1468.691641,
+          "counts": {
+            "kernel_launches": 5847,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2539,
+            "expert_cache_misses": 533,
+            "expert_upload_bytes": 6575344128,
+            "expert_upload_calls": 2264,
+            "gathered_upload_waves": 77,
+            "gathered_upload_bytes": 3583263744,
+            "gathered_prepare_ns": 801332559,
+            "gathered_wait_ns": 299490,
+            "copy_stream_waves": 77
+          }
+        }
+      ],
+      "client_turns_sha256": "841f24f73a731674333730babc7d97c8fbe2593aaa4acbb467373c9d5d4c83bc"
+    },
+    {
+      "arm": "segments",
+      "full_width_continuation_steps": 30,
+      "median_native_step_ms": 1410.1495129999998,
+      "continuation_aggregate_tok_s": 5.532524848742711,
+      "continuation_median_tok_s_user": 0.6915778438305251,
+      "late_ranked_layers": 1440,
+      "late_expert_upload_bytes": 168837986304,
+      "ttft_p50_s": 26.122963512999377,
+      "ttft_p95_s": 46.35163128150034,
+      "end_to_end_aggregate_tok_s": 4.319533450307391,
+      "matched_ids": true,
+      "peak_clients": 8,
+      "continuation_native_gather": {
+        "gathered_upload_waves": {
+          "sum": 1966,
+          "reported_grants": 30
+        },
+        "gathered_upload_bytes": {
+          "sum": 89853069312,
+          "reported_grants": 30
+        },
+        "gathered_prepare_ns": {
+          "sum": 25048349509,
+          "reported_grants": 30
+        },
+        "gathered_wait_ns": {
+          "sum": 9592570,
+          "reported_grants": 30
+        },
+        "copy_stream_waves": {
+          "sum": 1966,
+          "reported_grants": 30
+        }
+      },
+      "steps": [
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              33
+            ],
+            [
+              "boolean_expressions-063",
+              33
+            ],
+            [
+              "disambiguation_qa-003",
+              33
+            ],
+            [
+              "disambiguation_qa-028",
+              33
+            ],
+            [
+              "disambiguation_qa-069",
+              33
+            ],
+            [
+              "disambiguation_qa-074",
+              33
+            ],
+            [
+              "disambiguation_qa-076",
+              33
+            ],
+            [
+              "disambiguation_qa-095",
+              33
+            ]
+          ],
+          "ms": 1249.651217,
+          "counts": {
+            "kernel_launches": 5647,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2686,
+            "expert_cache_misses": 386,
+            "expert_upload_bytes": 4829414400,
+            "expert_upload_calls": 433,
+            "gathered_upload_waves": 57,
+            "gathered_upload_bytes": 2464680960,
+            "gathered_prepare_ns": 658176505,
+            "gathered_wait_ns": 212440,
+            "copy_stream_waves": 57
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              34
+            ],
+            [
+              "boolean_expressions-063",
+              34
+            ],
+            [
+              "disambiguation_qa-003",
+              34
+            ],
+            [
+              "disambiguation_qa-028",
+              34
+            ],
+            [
+              "disambiguation_qa-069",
+              34
+            ],
+            [
+              "disambiguation_qa-074",
+              34
+            ],
+            [
+              "disambiguation_qa-076",
+              34
+            ],
+            [
+              "disambiguation_qa-095",
+              34
+            ]
+          ],
+          "ms": 1207.580956,
+          "counts": {
+            "kernel_launches": 5667,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2653,
+            "expert_cache_misses": 419,
+            "expert_upload_bytes": 5216970240,
+            "expert_upload_calls": 481,
+            "gathered_upload_waves": 59,
+            "gathered_upload_bytes": 2580553728,
+            "gathered_prepare_ns": 552771114,
+            "gathered_wait_ns": 236890,
+            "copy_stream_waves": 59
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              35
+            ],
+            [
+              "boolean_expressions-063",
+              35
+            ],
+            [
+              "disambiguation_qa-003",
+              35
+            ],
+            [
+              "disambiguation_qa-028",
+              35
+            ],
+            [
+              "disambiguation_qa-069",
+              35
+            ],
+            [
+              "disambiguation_qa-074",
+              35
+            ],
+            [
+              "disambiguation_qa-076",
+              35
+            ],
+            [
+              "disambiguation_qa-095",
+              35
+            ]
+          ],
+          "ms": 1637.477771,
+          "counts": {
+            "kernel_launches": 5737,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2632,
+            "expert_cache_misses": 440,
+            "expert_upload_bytes": 5460701184,
+            "expert_upload_calls": 496,
+            "gathered_upload_waves": 66,
+            "gathered_upload_bytes": 2748473856,
+            "gathered_prepare_ns": 1057252725,
+            "gathered_wait_ns": 277500,
+            "copy_stream_waves": 66
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              36
+            ],
+            [
+              "boolean_expressions-063",
+              36
+            ],
+            [
+              "disambiguation_qa-003",
+              36
+            ],
+            [
+              "disambiguation_qa-028",
+              36
+            ],
+            [
+              "disambiguation_qa-069",
+              36
+            ],
+            [
+              "disambiguation_qa-074",
+              36
+            ],
+            [
+              "disambiguation_qa-076",
+              36
+            ],
+            [
+              "disambiguation_qa-095",
+              36
+            ]
+          ],
+          "ms": 1464.888272,
+          "counts": {
+            "kernel_launches": 5797,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2583,
+            "expert_cache_misses": 489,
+            "expert_upload_bytes": 6095761920,
+            "expert_upload_calls": 498,
+            "gathered_upload_waves": 72,
+            "gathered_upload_bytes": 3439355904,
+            "gathered_prepare_ns": 881650365,
+            "gathered_wait_ns": 285940,
+            "copy_stream_waves": 72
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              37
+            ],
+            [
+              "boolean_expressions-063",
+              37
+            ],
+            [
+              "disambiguation_qa-003",
+              37
+            ],
+            [
+              "disambiguation_qa-028",
+              37
+            ],
+            [
+              "disambiguation_qa-069",
+              37
+            ],
+            [
+              "disambiguation_qa-074",
+              37
+            ],
+            [
+              "disambiguation_qa-076",
+              37
+            ],
+            [
+              "disambiguation_qa-095",
+              37
+            ]
+          ],
+          "ms": 1084.075546,
+          "counts": {
+            "kernel_launches": 5707,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2638,
+            "expert_cache_misses": 434,
+            "expert_upload_bytes": 5412676608,
+            "expert_upload_calls": 483,
+            "gathered_upload_waves": 63,
+            "gathered_upload_bytes": 2772320256,
+            "gathered_prepare_ns": 484677507,
+            "gathered_wait_ns": 233870,
+            "copy_stream_waves": 63
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              38
+            ],
+            [
+              "boolean_expressions-063",
+              38
+            ],
+            [
+              "disambiguation_qa-003",
+              38
+            ],
+            [
+              "disambiguation_qa-028",
+              38
+            ],
+            [
+              "disambiguation_qa-069",
+              38
+            ],
+            [
+              "disambiguation_qa-074",
+              38
+            ],
+            [
+              "disambiguation_qa-076",
+              38
+            ],
+            [
+              "disambiguation_qa-095",
+              38
+            ]
+          ],
+          "ms": 1201.703756,
+          "counts": {
+            "kernel_launches": 5527,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2707,
+            "expert_cache_misses": 365,
+            "expert_upload_bytes": 4506057216,
+            "expert_upload_calls": 439,
+            "gathered_upload_waves": 45,
+            "gathered_upload_bytes": 2049380352,
+            "gathered_prepare_ns": 659644034,
+            "gathered_wait_ns": 179560,
+            "copy_stream_waves": 45
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              39
+            ],
+            [
+              "boolean_expressions-063",
+              39
+            ],
+            [
+              "disambiguation_qa-003",
+              39
+            ],
+            [
+              "disambiguation_qa-028",
+              39
+            ],
+            [
+              "disambiguation_qa-069",
+              39
+            ],
+            [
+              "disambiguation_qa-074",
+              39
+            ],
+            [
+              "disambiguation_qa-076",
+              39
+            ],
+            [
+              "disambiguation_qa-095",
+              39
+            ]
+          ],
+          "ms": 1464.977442,
+          "counts": {
+            "kernel_launches": 5757,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2610,
+            "expert_cache_misses": 462,
+            "expert_upload_bytes": 5652716544,
+            "expert_upload_calls": 488,
+            "gathered_upload_waves": 68,
+            "gathered_upload_bytes": 3040229376,
+            "gathered_prepare_ns": 953067330,
+            "gathered_wait_ns": 247390,
+            "copy_stream_waves": 68
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              40
+            ],
+            [
+              "boolean_expressions-063",
+              40
+            ],
+            [
+              "disambiguation_qa-003",
+              40
+            ],
+            [
+              "disambiguation_qa-028",
+              40
+            ],
+            [
+              "disambiguation_qa-069",
+              40
+            ],
+            [
+              "disambiguation_qa-074",
+              40
+            ],
+            [
+              "disambiguation_qa-076",
+              40
+            ],
+            [
+              "disambiguation_qa-095",
+              40
+            ]
+          ],
+          "ms": 1285.343885,
+          "counts": {
+            "kernel_launches": 5467,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2724,
+            "expert_cache_misses": 348,
+            "expert_upload_bytes": 4302305280,
+            "expert_upload_calls": 459,
+            "gathered_upload_waves": 39,
+            "gathered_upload_bytes": 1681855488,
+            "gathered_prepare_ns": 576145234,
+            "gathered_wait_ns": 161500,
+            "copy_stream_waves": 39
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              41
+            ],
+            [
+              "boolean_expressions-063",
+              41
+            ],
+            [
+              "disambiguation_qa-003",
+              41
+            ],
+            [
+              "disambiguation_qa-028",
+              41
+            ],
+            [
+              "disambiguation_qa-069",
+              41
+            ],
+            [
+              "disambiguation_qa-074",
+              41
+            ],
+            [
+              "disambiguation_qa-076",
+              41
+            ],
+            [
+              "disambiguation_qa-095",
+              41
+            ]
+          ],
+          "ms": 1640.793179,
+          "counts": {
+            "kernel_launches": 5757,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2590,
+            "expert_cache_misses": 482,
+            "expert_upload_bytes": 5999920128,
+            "expert_upload_calls": 510,
+            "gathered_upload_waves": 68,
+            "gathered_upload_bytes": 3223742976,
+            "gathered_prepare_ns": 1017841937,
+            "gathered_wait_ns": 286190,
+            "copy_stream_waves": 68
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              42
+            ],
+            [
+              "boolean_expressions-063",
+              42
+            ],
+            [
+              "disambiguation_qa-003",
+              42
+            ],
+            [
+              "disambiguation_qa-028",
+              42
+            ],
+            [
+              "disambiguation_qa-069",
+              42
+            ],
+            [
+              "disambiguation_qa-074",
+              42
+            ],
+            [
+              "disambiguation_qa-076",
+              42
+            ],
+            [
+              "disambiguation_qa-095",
+              42
+            ]
+          ],
+          "ms": 1522.469391,
+          "counts": {
+            "kernel_launches": 5777,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2611,
+            "expert_cache_misses": 461,
+            "expert_upload_bytes": 5724338688,
+            "expert_upload_calls": 452,
+            "gathered_upload_waves": 70,
+            "gathered_upload_bytes": 3319667712,
+            "gathered_prepare_ns": 918685389,
+            "gathered_wait_ns": 302820,
+            "copy_stream_waves": 70
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              43
+            ],
+            [
+              "boolean_expressions-063",
+              43
+            ],
+            [
+              "disambiguation_qa-003",
+              43
+            ],
+            [
+              "disambiguation_qa-028",
+              43
+            ],
+            [
+              "disambiguation_qa-069",
+              43
+            ],
+            [
+              "disambiguation_qa-074",
+              43
+            ],
+            [
+              "disambiguation_qa-076",
+              43
+            ],
+            [
+              "disambiguation_qa-095",
+              43
+            ]
+          ],
+          "ms": 1354.762405,
+          "counts": {
+            "kernel_launches": 5667,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2648,
+            "expert_cache_misses": 424,
+            "expert_upload_bytes": 5260972032,
+            "expert_upload_calls": 489,
+            "gathered_upload_waves": 59,
+            "gathered_upload_bytes": 2576613888,
+            "gathered_prepare_ns": 782380552,
+            "gathered_wait_ns": 802560,
+            "copy_stream_waves": 59
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              44
+            ],
+            [
+              "boolean_expressions-063",
+              44
+            ],
+            [
+              "disambiguation_qa-003",
+              44
+            ],
+            [
+              "disambiguation_qa-028",
+              44
+            ],
+            [
+              "disambiguation_qa-069",
+              44
+            ],
+            [
+              "disambiguation_qa-074",
+              44
+            ],
+            [
+              "disambiguation_qa-076",
+              44
+            ],
+            [
+              "disambiguation_qa-095",
+              44
+            ]
+          ],
+          "ms": 1390.143022,
+          "counts": {
+            "kernel_launches": 5787,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2612,
+            "expert_cache_misses": 460,
+            "expert_upload_bytes": 5708371968,
+            "expert_upload_calls": 463,
+            "gathered_upload_waves": 71,
+            "gathered_upload_bytes": 3259699200,
+            "gathered_prepare_ns": 833464360,
+            "gathered_wait_ns": 281230,
+            "copy_stream_waves": 71
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              45
+            ],
+            [
+              "boolean_expressions-063",
+              45
+            ],
+            [
+              "disambiguation_qa-003",
+              45
+            ],
+            [
+              "disambiguation_qa-028",
+              45
+            ],
+            [
+              "disambiguation_qa-069",
+              45
+            ],
+            [
+              "disambiguation_qa-074",
+              45
+            ],
+            [
+              "disambiguation_qa-076",
+              45
+            ],
+            [
+              "disambiguation_qa-095",
+              45
+            ]
+          ],
+          "ms": 1288.028976,
+          "counts": {
+            "kernel_launches": 5767,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2632,
+            "expert_cache_misses": 440,
+            "expert_upload_bytes": 5500514304,
+            "expert_upload_calls": 481,
+            "gathered_upload_waves": 69,
+            "gathered_upload_bytes": 2920043520,
+            "gathered_prepare_ns": 623824263,
+            "gathered_wait_ns": 289160,
+            "copy_stream_waves": 69
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              46
+            ],
+            [
+              "boolean_expressions-063",
+              46
+            ],
+            [
+              "disambiguation_qa-003",
+              46
+            ],
+            [
+              "disambiguation_qa-028",
+              46
+            ],
+            [
+              "disambiguation_qa-069",
+              46
+            ],
+            [
+              "disambiguation_qa-074",
+              46
+            ],
+            [
+              "disambiguation_qa-076",
+              46
+            ],
+            [
+              "disambiguation_qa-095",
+              46
+            ]
+          ],
+          "ms": 1402.995083,
+          "counts": {
+            "kernel_launches": 5877,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2569,
+            "expert_cache_misses": 503,
+            "expert_upload_bytes": 6299389440,
+            "expert_upload_calls": 460,
+            "gathered_upload_waves": 80,
+            "gathered_upload_bytes": 3930591744,
+            "gathered_prepare_ns": 793746091,
+            "gathered_wait_ns": 325100,
+            "copy_stream_waves": 80
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              47
+            ],
+            [
+              "boolean_expressions-063",
+              47
+            ],
+            [
+              "disambiguation_qa-003",
+              47
+            ],
+            [
+              "disambiguation_qa-028",
+              47
+            ],
+            [
+              "disambiguation_qa-069",
+              47
+            ],
+            [
+              "disambiguation_qa-074",
+              47
+            ],
+            [
+              "disambiguation_qa-076",
+              47
+            ],
+            [
+              "disambiguation_qa-095",
+              47
+            ]
+          ],
+          "ms": 1426.064973,
+          "counts": {
+            "kernel_launches": 5957,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2538,
+            "expert_cache_misses": 534,
+            "expert_upload_bytes": 6658993152,
+            "expert_upload_calls": 466,
+            "gathered_upload_waves": 88,
+            "gathered_upload_bytes": 4302180864,
+            "gathered_prepare_ns": 910828917,
+            "gathered_wait_ns": 1170090,
+            "copy_stream_waves": 88
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              48
+            ],
+            [
+              "boolean_expressions-063",
+              48
+            ],
+            [
+              "disambiguation_qa-003",
+              48
+            ],
+            [
+              "disambiguation_qa-028",
+              48
+            ],
+            [
+              "disambiguation_qa-069",
+              48
+            ],
+            [
+              "disambiguation_qa-074",
+              48
+            ],
+            [
+              "disambiguation_qa-076",
+              48
+            ],
+            [
+              "disambiguation_qa-095",
+              48
+            ]
+          ],
+          "ms": 1429.873492,
+          "counts": {
+            "kernel_launches": 5797,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2619,
+            "expert_cache_misses": 453,
+            "expert_upload_bytes": 5616511488,
+            "expert_upload_calls": 446,
+            "gathered_upload_waves": 72,
+            "gathered_upload_bytes": 3295613952,
+            "gathered_prepare_ns": 887744748,
+            "gathered_wait_ns": 331220,
+            "copy_stream_waves": 72
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              49
+            ],
+            [
+              "boolean_expressions-063",
+              49
+            ],
+            [
+              "disambiguation_qa-003",
+              49
+            ],
+            [
+              "disambiguation_qa-028",
+              49
+            ],
+            [
+              "disambiguation_qa-069",
+              49
+            ],
+            [
+              "disambiguation_qa-074",
+              49
+            ],
+            [
+              "disambiguation_qa-076",
+              49
+            ],
+            [
+              "disambiguation_qa-095",
+              49
+            ]
+          ],
+          "ms": 1401.091544,
+          "counts": {
+            "kernel_launches": 5807,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2596,
+            "expert_cache_misses": 476,
+            "expert_upload_bytes": 5955876864,
+            "expert_upload_calls": 471,
+            "gathered_upload_waves": 73,
+            "gathered_upload_bytes": 3479210496,
+            "gathered_prepare_ns": 823735248,
+            "gathered_wait_ns": 362020,
+            "copy_stream_waves": 73
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              50
+            ],
+            [
+              "boolean_expressions-063",
+              50
+            ],
+            [
+              "disambiguation_qa-003",
+              50
+            ],
+            [
+              "disambiguation_qa-028",
+              50
+            ],
+            [
+              "disambiguation_qa-069",
+              50
+            ],
+            [
+              "disambiguation_qa-074",
+              50
+            ],
+            [
+              "disambiguation_qa-076",
+              50
+            ],
+            [
+              "disambiguation_qa-095",
+              50
+            ]
+          ],
+          "ms": 1737.891689,
+          "counts": {
+            "kernel_launches": 5777,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2634,
+            "expert_cache_misses": 438,
+            "expert_upload_bytes": 5476543488,
+            "expert_upload_calls": 436,
+            "gathered_upload_waves": 70,
+            "gathered_upload_bytes": 3187662336,
+            "gathered_prepare_ns": 1223959186,
+            "gathered_wait_ns": 359450,
+            "copy_stream_waves": 70
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              51
+            ],
+            [
+              "boolean_expressions-063",
+              51
+            ],
+            [
+              "disambiguation_qa-003",
+              51
+            ],
+            [
+              "disambiguation_qa-028",
+              51
+            ],
+            [
+              "disambiguation_qa-069",
+              51
+            ],
+            [
+              "disambiguation_qa-074",
+              51
+            ],
+            [
+              "disambiguation_qa-076",
+              51
+            ],
+            [
+              "disambiguation_qa-095",
+              51
+            ]
+          ],
+          "ms": 1374.173453,
+          "counts": {
+            "kernel_launches": 5737,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2607,
+            "expert_cache_misses": 465,
+            "expert_upload_bytes": 5776261632,
+            "expert_upload_calls": 522,
+            "gathered_upload_waves": 66,
+            "gathered_upload_bytes": 2948037120,
+            "gathered_prepare_ns": 830772930,
+            "gathered_wait_ns": 344590,
+            "copy_stream_waves": 66
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              52
+            ],
+            [
+              "boolean_expressions-063",
+              52
+            ],
+            [
+              "disambiguation_qa-003",
+              52
+            ],
+            [
+              "disambiguation_qa-028",
+              52
+            ],
+            [
+              "disambiguation_qa-069",
+              52
+            ],
+            [
+              "disambiguation_qa-074",
+              52
+            ],
+            [
+              "disambiguation_qa-076",
+              52
+            ],
+            [
+              "disambiguation_qa-095",
+              52
+            ]
+          ],
+          "ms": 1576.669161,
+          "counts": {
+            "kernel_launches": 5707,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2605,
+            "expert_cache_misses": 467,
+            "expert_upload_bytes": 5776344576,
+            "expert_upload_calls": 529,
+            "gathered_upload_waves": 63,
+            "gathered_upload_bytes": 2864305152,
+            "gathered_prepare_ns": 943010810,
+            "gathered_wait_ns": 253460,
+            "copy_stream_waves": 63
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              53
+            ],
+            [
+              "boolean_expressions-063",
+              53
+            ],
+            [
+              "disambiguation_qa-003",
+              53
+            ],
+            [
+              "disambiguation_qa-028",
+              53
+            ],
+            [
+              "disambiguation_qa-069",
+              53
+            ],
+            [
+              "disambiguation_qa-074",
+              53
+            ],
+            [
+              "disambiguation_qa-076",
+              53
+            ],
+            [
+              "disambiguation_qa-095",
+              53
+            ]
+          ],
+          "ms": 1721.371219,
+          "counts": {
+            "kernel_launches": 5707,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2594,
+            "expert_cache_misses": 478,
+            "expert_upload_bytes": 5955959808,
+            "expert_upload_calls": 569,
+            "gathered_upload_waves": 63,
+            "gathered_upload_bytes": 2788286976,
+            "gathered_prepare_ns": 990358888,
+            "gathered_wait_ns": 265470,
+            "copy_stream_waves": 63
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              54
+            ],
+            [
+              "boolean_expressions-063",
+              54
+            ],
+            [
+              "disambiguation_qa-003",
+              54
+            ],
+            [
+              "disambiguation_qa-028",
+              54
+            ],
+            [
+              "disambiguation_qa-069",
+              54
+            ],
+            [
+              "disambiguation_qa-074",
+              54
+            ],
+            [
+              "disambiguation_qa-076",
+              54
+            ],
+            [
+              "disambiguation_qa-095",
+              54
+            ]
+          ],
+          "ms": 1801.062049,
+          "counts": {
+            "kernel_launches": 5647,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2617,
+            "expert_cache_misses": 455,
+            "expert_upload_bytes": 5632519680,
+            "expert_upload_calls": 535,
+            "gathered_upload_waves": 57,
+            "gathered_upload_bytes": 2660511744,
+            "gathered_prepare_ns": 1222922706,
+            "gathered_wait_ns": 244590,
+            "copy_stream_waves": 57
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              55
+            ],
+            [
+              "boolean_expressions-063",
+              55
+            ],
+            [
+              "disambiguation_qa-003",
+              55
+            ],
+            [
+              "disambiguation_qa-028",
+              55
+            ],
+            [
+              "disambiguation_qa-069",
+              55
+            ],
+            [
+              "disambiguation_qa-074",
+              55
+            ],
+            [
+              "disambiguation_qa-076",
+              55
+            ],
+            [
+              "disambiguation_qa-095",
+              55
+            ]
+          ],
+          "ms": 1314.207574,
+          "counts": {
+            "kernel_launches": 5767,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2573,
+            "expert_cache_misses": 499,
+            "expert_upload_bytes": 6211634688,
+            "expert_upload_calls": 543,
+            "gathered_upload_waves": 69,
+            "gathered_upload_bytes": 3231747072,
+            "gathered_prepare_ns": 673922042,
+            "gathered_wait_ns": 259840,
+            "copy_stream_waves": 69
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              56
+            ],
+            [
+              "boolean_expressions-063",
+              56
+            ],
+            [
+              "disambiguation_qa-003",
+              56
+            ],
+            [
+              "disambiguation_qa-028",
+              56
+            ],
+            [
+              "disambiguation_qa-069",
+              56
+            ],
+            [
+              "disambiguation_qa-074",
+              56
+            ],
+            [
+              "disambiguation_qa-076",
+              56
+            ],
+            [
+              "disambiguation_qa-095",
+              56
+            ]
+          ],
+          "ms": 1394.033251,
+          "counts": {
+            "kernel_launches": 5867,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2585,
+            "expert_cache_misses": 487,
+            "expert_upload_bytes": 6031977984,
+            "expert_upload_calls": 449,
+            "gathered_upload_waves": 79,
+            "gathered_upload_bytes": 3719126016,
+            "gathered_prepare_ns": 843862591,
+            "gathered_wait_ns": 313360,
+            "copy_stream_waves": 79
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              57
+            ],
+            [
+              "boolean_expressions-063",
+              57
+            ],
+            [
+              "disambiguation_qa-003",
+              57
+            ],
+            [
+              "disambiguation_qa-028",
+              57
+            ],
+            [
+              "disambiguation_qa-069",
+              57
+            ],
+            [
+              "disambiguation_qa-074",
+              57
+            ],
+            [
+              "disambiguation_qa-076",
+              57
+            ],
+            [
+              "disambiguation_qa-095",
+              57
+            ]
+          ],
+          "ms": 1751.410218,
+          "counts": {
+            "kernel_launches": 5697,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2646,
+            "expert_cache_misses": 426,
+            "expert_upload_bytes": 5237167104,
+            "expert_upload_calls": 442,
+            "gathered_upload_waves": 62,
+            "gathered_upload_bytes": 2868369408,
+            "gathered_prepare_ns": 1086641079,
+            "gathered_wait_ns": 260920,
+            "copy_stream_waves": 62
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              58
+            ],
+            [
+              "boolean_expressions-063",
+              58
+            ],
+            [
+              "disambiguation_qa-003",
+              58
+            ],
+            [
+              "disambiguation_qa-028",
+              58
+            ],
+            [
+              "disambiguation_qa-069",
+              58
+            ],
+            [
+              "disambiguation_qa-074",
+              58
+            ],
+            [
+              "disambiguation_qa-076",
+              58
+            ],
+            [
+              "disambiguation_qa-095",
+              58
+            ]
+          ],
+          "ms": 1373.838357,
+          "counts": {
+            "kernel_launches": 5607,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2713,
+            "expert_cache_misses": 359,
+            "expert_upload_bytes": 4406275584,
+            "expert_upload_calls": 417,
+            "gathered_upload_waves": 53,
+            "gathered_upload_bytes": 2165211648,
+            "gathered_prepare_ns": 763655846,
+            "gathered_wait_ns": 212210,
+            "copy_stream_waves": 53
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              59
+            ],
+            [
+              "boolean_expressions-063",
+              59
+            ],
+            [
+              "disambiguation_qa-003",
+              59
+            ],
+            [
+              "disambiguation_qa-028",
+              59
+            ],
+            [
+              "disambiguation_qa-069",
+              59
+            ],
+            [
+              "disambiguation_qa-074",
+              59
+            ],
+            [
+              "disambiguation_qa-076",
+              59
+            ],
+            [
+              "disambiguation_qa-095",
+              59
+            ]
+          ],
+          "ms": 1417.303943,
+          "counts": {
+            "kernel_launches": 5647,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2646,
+            "expert_cache_misses": 426,
+            "expert_upload_bytes": 5292905472,
+            "expert_upload_calls": 489,
+            "gathered_upload_waves": 57,
+            "gathered_upload_bytes": 2596561920,
+            "gathered_prepare_ns": 749250141,
+            "gathered_wait_ns": 206980,
+            "copy_stream_waves": 57
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              60
+            ],
+            [
+              "boolean_expressions-063",
+              60
+            ],
+            [
+              "disambiguation_qa-003",
+              60
+            ],
+            [
+              "disambiguation_qa-028",
+              60
+            ],
+            [
+              "disambiguation_qa-069",
+              60
+            ],
+            [
+              "disambiguation_qa-074",
+              60
+            ],
+            [
+              "disambiguation_qa-076",
+              60
+            ],
+            [
+              "disambiguation_qa-095",
+              60
+            ]
+          ],
+          "ms": 1474.407201,
+          "counts": {
+            "kernel_launches": 5707,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2591,
+            "expert_cache_misses": 481,
+            "expert_upload_bytes": 5968028160,
+            "expert_upload_calls": 539,
+            "gathered_upload_waves": 63,
+            "gathered_upload_bytes": 2980136448,
+            "gathered_prepare_ns": 888813699,
+            "gathered_wait_ns": 247830,
+            "copy_stream_waves": 63
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              61
+            ],
+            [
+              "boolean_expressions-063",
+              61
+            ],
+            [
+              "disambiguation_qa-003",
+              61
+            ],
+            [
+              "disambiguation_qa-028",
+              61
+            ],
+            [
+              "disambiguation_qa-069",
+              61
+            ],
+            [
+              "disambiguation_qa-074",
+              61
+            ],
+            [
+              "disambiguation_qa-076",
+              61
+            ],
+            [
+              "disambiguation_qa-095",
+              61
+            ]
+          ],
+          "ms": 1350.116654,
+          "counts": {
+            "kernel_launches": 5757,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2567,
+            "expert_cache_misses": 505,
+            "expert_upload_bytes": 6283547136,
+            "expert_upload_calls": 572,
+            "gathered_upload_waves": 68,
+            "gathered_upload_bytes": 3175635456,
+            "gathered_prepare_ns": 572467221,
+            "gathered_wait_ns": 287000,
+            "copy_stream_waves": 68
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              62
+            ],
+            [
+              "boolean_expressions-063",
+              62
+            ],
+            [
+              "disambiguation_qa-003",
+              62
+            ],
+            [
+              "disambiguation_qa-028",
+              62
+            ],
+            [
+              "disambiguation_qa-069",
+              62
+            ],
+            [
+              "disambiguation_qa-074",
+              62
+            ],
+            [
+              "disambiguation_qa-076",
+              62
+            ],
+            [
+              "disambiguation_qa-095",
+              62
+            ]
+          ],
+          "ms": 1582.67248,
+          "counts": {
+            "kernel_launches": 5847,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2538,
+            "expert_cache_misses": 534,
+            "expert_upload_bytes": 6587329536,
+            "expert_upload_calls": 565,
+            "gathered_upload_waves": 77,
+            "gathered_upload_bytes": 3583263744,
+            "gathered_prepare_ns": 843076051,
+            "gathered_wait_ns": 351390,
+            "copy_stream_waves": 77
+          }
+        }
+      ],
+      "client_turns_sha256": "437078c6ce1da8cc2e1bf4ae0b594ff86174e0108331222792e63b4baccff577"
+    },
+    {
+      "arm": "segments",
+      "full_width_continuation_steps": 30,
+      "median_native_step_ms": 1408.106409,
+      "continuation_aggregate_tok_s": 5.481289378232732,
+      "continuation_median_tok_s_user": 0.6851782200035128,
+      "late_ranked_layers": 1440,
+      "late_expert_upload_bytes": 168818038272,
+      "ttft_p50_s": 26.397496616999888,
+      "ttft_p95_s": 45.98516472799984,
+      "end_to_end_aggregate_tok_s": 4.318254971413055,
+      "matched_ids": true,
+      "peak_clients": 8,
+      "continuation_native_gather": {
+        "gathered_upload_waves": {
+          "sum": 1966,
+          "reported_grants": 30
+        },
+        "gathered_upload_bytes": {
+          "sum": 89865054720,
+          "reported_grants": 30
+        },
+        "gathered_prepare_ns": {
+          "sum": 25521104389,
+          "reported_grants": 30
+        },
+        "gathered_wait_ns": {
+          "sum": 7849360,
+          "reported_grants": 30
+        },
+        "copy_stream_waves": {
+          "sum": 1966,
+          "reported_grants": 30
+        }
+      },
+      "steps": [
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              33
+            ],
+            [
+              "boolean_expressions-063",
+              33
+            ],
+            [
+              "disambiguation_qa-003",
+              33
+            ],
+            [
+              "disambiguation_qa-028",
+              33
+            ],
+            [
+              "disambiguation_qa-069",
+              33
+            ],
+            [
+              "disambiguation_qa-074",
+              33
+            ],
+            [
+              "disambiguation_qa-076",
+              33
+            ],
+            [
+              "disambiguation_qa-095",
+              33
+            ]
+          ],
+          "ms": 1176.234056,
+          "counts": {
+            "kernel_launches": 5647,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2686,
+            "expert_cache_misses": 386,
+            "expert_upload_bytes": 4829414400,
+            "expert_upload_calls": 433,
+            "gathered_upload_waves": 57,
+            "gathered_upload_bytes": 2464680960,
+            "gathered_prepare_ns": 613464484,
+            "gathered_wait_ns": 195620,
+            "copy_stream_waves": 57
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              34
+            ],
+            [
+              "boolean_expressions-063",
+              34
+            ],
+            [
+              "disambiguation_qa-003",
+              34
+            ],
+            [
+              "disambiguation_qa-028",
+              34
+            ],
+            [
+              "disambiguation_qa-069",
+              34
+            ],
+            [
+              "disambiguation_qa-074",
+              34
+            ],
+            [
+              "disambiguation_qa-076",
+              34
+            ],
+            [
+              "disambiguation_qa-095",
+              34
+            ]
+          ],
+          "ms": 1264.260285,
+          "counts": {
+            "kernel_launches": 5667,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2653,
+            "expert_cache_misses": 419,
+            "expert_upload_bytes": 5216970240,
+            "expert_upload_calls": 481,
+            "gathered_upload_waves": 59,
+            "gathered_upload_bytes": 2580553728,
+            "gathered_prepare_ns": 606824241,
+            "gathered_wait_ns": 216840,
+            "copy_stream_waves": 59
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              35
+            ],
+            [
+              "boolean_expressions-063",
+              35
+            ],
+            [
+              "disambiguation_qa-003",
+              35
+            ],
+            [
+              "disambiguation_qa-028",
+              35
+            ],
+            [
+              "disambiguation_qa-069",
+              35
+            ],
+            [
+              "disambiguation_qa-074",
+              35
+            ],
+            [
+              "disambiguation_qa-076",
+              35
+            ],
+            [
+              "disambiguation_qa-095",
+              35
+            ]
+          ],
+          "ms": 1739.075009,
+          "counts": {
+            "kernel_launches": 5737,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2632,
+            "expert_cache_misses": 440,
+            "expert_upload_bytes": 5460701184,
+            "expert_upload_calls": 496,
+            "gathered_upload_waves": 66,
+            "gathered_upload_bytes": 2748473856,
+            "gathered_prepare_ns": 1156580637,
+            "gathered_wait_ns": 250720,
+            "copy_stream_waves": 66
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              36
+            ],
+            [
+              "boolean_expressions-063",
+              36
+            ],
+            [
+              "disambiguation_qa-003",
+              36
+            ],
+            [
+              "disambiguation_qa-028",
+              36
+            ],
+            [
+              "disambiguation_qa-069",
+              36
+            ],
+            [
+              "disambiguation_qa-074",
+              36
+            ],
+            [
+              "disambiguation_qa-076",
+              36
+            ],
+            [
+              "disambiguation_qa-095",
+              36
+            ]
+          ],
+          "ms": 1540.435642,
+          "counts": {
+            "kernel_launches": 5797,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2583,
+            "expert_cache_misses": 489,
+            "expert_upload_bytes": 6095761920,
+            "expert_upload_calls": 498,
+            "gathered_upload_waves": 72,
+            "gathered_upload_bytes": 3439355904,
+            "gathered_prepare_ns": 978174668,
+            "gathered_wait_ns": 287210,
+            "copy_stream_waves": 72
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              37
+            ],
+            [
+              "boolean_expressions-063",
+              37
+            ],
+            [
+              "disambiguation_qa-003",
+              37
+            ],
+            [
+              "disambiguation_qa-028",
+              37
+            ],
+            [
+              "disambiguation_qa-069",
+              37
+            ],
+            [
+              "disambiguation_qa-074",
+              37
+            ],
+            [
+              "disambiguation_qa-076",
+              37
+            ],
+            [
+              "disambiguation_qa-095",
+              37
+            ]
+          ],
+          "ms": 1048.080716,
+          "counts": {
+            "kernel_launches": 5707,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2638,
+            "expert_cache_misses": 434,
+            "expert_upload_bytes": 5412676608,
+            "expert_upload_calls": 483,
+            "gathered_upload_waves": 63,
+            "gathered_upload_bytes": 2772320256,
+            "gathered_prepare_ns": 472878893,
+            "gathered_wait_ns": 223660,
+            "copy_stream_waves": 63
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              38
+            ],
+            [
+              "boolean_expressions-063",
+              38
+            ],
+            [
+              "disambiguation_qa-003",
+              38
+            ],
+            [
+              "disambiguation_qa-028",
+              38
+            ],
+            [
+              "disambiguation_qa-069",
+              38
+            ],
+            [
+              "disambiguation_qa-074",
+              38
+            ],
+            [
+              "disambiguation_qa-076",
+              38
+            ],
+            [
+              "disambiguation_qa-095",
+              38
+            ]
+          ],
+          "ms": 1322.224284,
+          "counts": {
+            "kernel_launches": 5527,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2707,
+            "expert_cache_misses": 365,
+            "expert_upload_bytes": 4506057216,
+            "expert_upload_calls": 439,
+            "gathered_upload_waves": 45,
+            "gathered_upload_bytes": 2049380352,
+            "gathered_prepare_ns": 748141531,
+            "gathered_wait_ns": 151400,
+            "copy_stream_waves": 45
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              39
+            ],
+            [
+              "boolean_expressions-063",
+              39
+            ],
+            [
+              "disambiguation_qa-003",
+              39
+            ],
+            [
+              "disambiguation_qa-028",
+              39
+            ],
+            [
+              "disambiguation_qa-069",
+              39
+            ],
+            [
+              "disambiguation_qa-074",
+              39
+            ],
+            [
+              "disambiguation_qa-076",
+              39
+            ],
+            [
+              "disambiguation_qa-095",
+              39
+            ]
+          ],
+          "ms": 1543.105192,
+          "counts": {
+            "kernel_launches": 5757,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2610,
+            "expert_cache_misses": 462,
+            "expert_upload_bytes": 5652716544,
+            "expert_upload_calls": 488,
+            "gathered_upload_waves": 68,
+            "gathered_upload_bytes": 3040229376,
+            "gathered_prepare_ns": 1003949442,
+            "gathered_wait_ns": 314340,
+            "copy_stream_waves": 68
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              40
+            ],
+            [
+              "boolean_expressions-063",
+              40
+            ],
+            [
+              "disambiguation_qa-003",
+              40
+            ],
+            [
+              "disambiguation_qa-028",
+              40
+            ],
+            [
+              "disambiguation_qa-069",
+              40
+            ],
+            [
+              "disambiguation_qa-074",
+              40
+            ],
+            [
+              "disambiguation_qa-076",
+              40
+            ],
+            [
+              "disambiguation_qa-095",
+              40
+            ]
+          ],
+          "ms": 1233.170115,
+          "counts": {
+            "kernel_launches": 5477,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2725,
+            "expert_cache_misses": 347,
+            "expert_upload_bytes": 4286338560,
+            "expert_upload_calls": 456,
+            "gathered_upload_waves": 40,
+            "gathered_upload_bytes": 1693840896,
+            "gathered_prepare_ns": 574620918,
+            "gathered_wait_ns": 146040,
+            "copy_stream_waves": 40
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              41
+            ],
+            [
+              "boolean_expressions-063",
+              41
+            ],
+            [
+              "disambiguation_qa-003",
+              41
+            ],
+            [
+              "disambiguation_qa-028",
+              41
+            ],
+            [
+              "disambiguation_qa-069",
+              41
+            ],
+            [
+              "disambiguation_qa-074",
+              41
+            ],
+            [
+              "disambiguation_qa-076",
+              41
+            ],
+            [
+              "disambiguation_qa-095",
+              41
+            ]
+          ],
+          "ms": 1624.84039,
+          "counts": {
+            "kernel_launches": 5757,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2591,
+            "expert_cache_misses": 481,
+            "expert_upload_bytes": 5987934720,
+            "expert_upload_calls": 508,
+            "gathered_upload_waves": 68,
+            "gathered_upload_bytes": 3223742976,
+            "gathered_prepare_ns": 1012721607,
+            "gathered_wait_ns": 266390,
+            "copy_stream_waves": 68
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              42
+            ],
+            [
+              "boolean_expressions-063",
+              42
+            ],
+            [
+              "disambiguation_qa-003",
+              42
+            ],
+            [
+              "disambiguation_qa-028",
+              42
+            ],
+            [
+              "disambiguation_qa-069",
+              42
+            ],
+            [
+              "disambiguation_qa-074",
+              42
+            ],
+            [
+              "disambiguation_qa-076",
+              42
+            ],
+            [
+              "disambiguation_qa-095",
+              42
+            ]
+          ],
+          "ms": 1548.34138,
+          "counts": {
+            "kernel_launches": 5777,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2610,
+            "expert_cache_misses": 462,
+            "expert_upload_bytes": 5736324096,
+            "expert_upload_calls": 454,
+            "gathered_upload_waves": 70,
+            "gathered_upload_bytes": 3319667712,
+            "gathered_prepare_ns": 954441496,
+            "gathered_wait_ns": 237030,
+            "copy_stream_waves": 70
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              43
+            ],
+            [
+              "boolean_expressions-063",
+              43
+            ],
+            [
+              "disambiguation_qa-003",
+              43
+            ],
+            [
+              "disambiguation_qa-028",
+              43
+            ],
+            [
+              "disambiguation_qa-069",
+              43
+            ],
+            [
+              "disambiguation_qa-074",
+              43
+            ],
+            [
+              "disambiguation_qa-076",
+              43
+            ],
+            [
+              "disambiguation_qa-095",
+              43
+            ]
+          ],
+          "ms": 1354.116865,
+          "counts": {
+            "kernel_launches": 5667,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2647,
+            "expert_cache_misses": 425,
+            "expert_upload_bytes": 5272957440,
+            "expert_upload_calls": 491,
+            "gathered_upload_waves": 59,
+            "gathered_upload_bytes": 2576613888,
+            "gathered_prepare_ns": 794086312,
+            "gathered_wait_ns": 215630,
+            "copy_stream_waves": 59
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              44
+            ],
+            [
+              "boolean_expressions-063",
+              44
+            ],
+            [
+              "disambiguation_qa-003",
+              44
+            ],
+            [
+              "disambiguation_qa-028",
+              44
+            ],
+            [
+              "disambiguation_qa-069",
+              44
+            ],
+            [
+              "disambiguation_qa-074",
+              44
+            ],
+            [
+              "disambiguation_qa-076",
+              44
+            ],
+            [
+              "disambiguation_qa-095",
+              44
+            ]
+          ],
+          "ms": 1407.194253,
+          "counts": {
+            "kernel_launches": 5787,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2612,
+            "expert_cache_misses": 460,
+            "expert_upload_bytes": 5708371968,
+            "expert_upload_calls": 463,
+            "gathered_upload_waves": 71,
+            "gathered_upload_bytes": 3259699200,
+            "gathered_prepare_ns": 828226576,
+            "gathered_wait_ns": 262910,
+            "copy_stream_waves": 71
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              45
+            ],
+            [
+              "boolean_expressions-063",
+              45
+            ],
+            [
+              "disambiguation_qa-003",
+              45
+            ],
+            [
+              "disambiguation_qa-028",
+              45
+            ],
+            [
+              "disambiguation_qa-069",
+              45
+            ],
+            [
+              "disambiguation_qa-074",
+              45
+            ],
+            [
+              "disambiguation_qa-076",
+              45
+            ],
+            [
+              "disambiguation_qa-095",
+              45
+            ]
+          ],
+          "ms": 1254.332748,
+          "counts": {
+            "kernel_launches": 5767,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2632,
+            "expert_cache_misses": 440,
+            "expert_upload_bytes": 5500514304,
+            "expert_upload_calls": 481,
+            "gathered_upload_waves": 69,
+            "gathered_upload_bytes": 2920043520,
+            "gathered_prepare_ns": 609654886,
+            "gathered_wait_ns": 239520,
+            "copy_stream_waves": 69
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              46
+            ],
+            [
+              "boolean_expressions-063",
+              46
+            ],
+            [
+              "disambiguation_qa-003",
+              46
+            ],
+            [
+              "disambiguation_qa-028",
+              46
+            ],
+            [
+              "disambiguation_qa-069",
+              46
+            ],
+            [
+              "disambiguation_qa-074",
+              46
+            ],
+            [
+              "disambiguation_qa-076",
+              46
+            ],
+            [
+              "disambiguation_qa-095",
+              46
+            ]
+          ],
+          "ms": 1336.706024,
+          "counts": {
+            "kernel_launches": 5877,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2569,
+            "expert_cache_misses": 503,
+            "expert_upload_bytes": 6299389440,
+            "expert_upload_calls": 460,
+            "gathered_upload_waves": 80,
+            "gathered_upload_bytes": 3930591744,
+            "gathered_prepare_ns": 736014416,
+            "gathered_wait_ns": 276540,
+            "copy_stream_waves": 80
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              47
+            ],
+            [
+              "boolean_expressions-063",
+              47
+            ],
+            [
+              "disambiguation_qa-003",
+              47
+            ],
+            [
+              "disambiguation_qa-028",
+              47
+            ],
+            [
+              "disambiguation_qa-069",
+              47
+            ],
+            [
+              "disambiguation_qa-074",
+              47
+            ],
+            [
+              "disambiguation_qa-076",
+              47
+            ],
+            [
+              "disambiguation_qa-095",
+              47
+            ]
+          ],
+          "ms": 1411.187099,
+          "counts": {
+            "kernel_launches": 5957,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2538,
+            "expert_cache_misses": 534,
+            "expert_upload_bytes": 6658993152,
+            "expert_upload_calls": 466,
+            "gathered_upload_waves": 88,
+            "gathered_upload_bytes": 4302180864,
+            "gathered_prepare_ns": 882738847,
+            "gathered_wait_ns": 325690,
+            "copy_stream_waves": 88
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              48
+            ],
+            [
+              "boolean_expressions-063",
+              48
+            ],
+            [
+              "disambiguation_qa-003",
+              48
+            ],
+            [
+              "disambiguation_qa-028",
+              48
+            ],
+            [
+              "disambiguation_qa-069",
+              48
+            ],
+            [
+              "disambiguation_qa-074",
+              48
+            ],
+            [
+              "disambiguation_qa-076",
+              48
+            ],
+            [
+              "disambiguation_qa-095",
+              48
+            ]
+          ],
+          "ms": 1400.239573,
+          "counts": {
+            "kernel_launches": 5797,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2618,
+            "expert_cache_misses": 454,
+            "expert_upload_bytes": 5628496896,
+            "expert_upload_calls": 448,
+            "gathered_upload_waves": 72,
+            "gathered_upload_bytes": 3295613952,
+            "gathered_prepare_ns": 842608250,
+            "gathered_wait_ns": 281170,
+            "copy_stream_waves": 72
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              49
+            ],
+            [
+              "boolean_expressions-063",
+              49
+            ],
+            [
+              "disambiguation_qa-003",
+              49
+            ],
+            [
+              "disambiguation_qa-028",
+              49
+            ],
+            [
+              "disambiguation_qa-069",
+              49
+            ],
+            [
+              "disambiguation_qa-074",
+              49
+            ],
+            [
+              "disambiguation_qa-076",
+              49
+            ],
+            [
+              "disambiguation_qa-095",
+              49
+            ]
+          ],
+          "ms": 1386.841653,
+          "counts": {
+            "kernel_launches": 5797,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2596,
+            "expert_cache_misses": 476,
+            "expert_upload_bytes": 5955876864,
+            "expert_upload_calls": 472,
+            "gathered_upload_waves": 72,
+            "gathered_upload_bytes": 3467225088,
+            "gathered_prepare_ns": 812780515,
+            "gathered_wait_ns": 249500,
+            "copy_stream_waves": 72
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              50
+            ],
+            [
+              "boolean_expressions-063",
+              50
+            ],
+            [
+              "disambiguation_qa-003",
+              50
+            ],
+            [
+              "disambiguation_qa-028",
+              50
+            ],
+            [
+              "disambiguation_qa-069",
+              50
+            ],
+            [
+              "disambiguation_qa-074",
+              50
+            ],
+            [
+              "disambiguation_qa-076",
+              50
+            ],
+            [
+              "disambiguation_qa-095",
+              50
+            ]
+          ],
+          "ms": 1653.74602,
+          "counts": {
+            "kernel_launches": 5777,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2635,
+            "expert_cache_misses": 437,
+            "expert_upload_bytes": 5464558080,
+            "expert_upload_calls": 432,
+            "gathered_upload_waves": 70,
+            "gathered_upload_bytes": 3199647744,
+            "gathered_prepare_ns": 1170315556,
+            "gathered_wait_ns": 268950,
+            "copy_stream_waves": 70
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              51
+            ],
+            [
+              "boolean_expressions-063",
+              51
+            ],
+            [
+              "disambiguation_qa-003",
+              51
+            ],
+            [
+              "disambiguation_qa-028",
+              51
+            ],
+            [
+              "disambiguation_qa-069",
+              51
+            ],
+            [
+              "disambiguation_qa-074",
+              51
+            ],
+            [
+              "disambiguation_qa-076",
+              51
+            ],
+            [
+              "disambiguation_qa-095",
+              51
+            ]
+          ],
+          "ms": 1363.750833,
+          "counts": {
+            "kernel_launches": 5737,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2607,
+            "expert_cache_misses": 465,
+            "expert_upload_bytes": 5776261632,
+            "expert_upload_calls": 522,
+            "gathered_upload_waves": 66,
+            "gathered_upload_bytes": 2948037120,
+            "gathered_prepare_ns": 809560408,
+            "gathered_wait_ns": 252370,
+            "copy_stream_waves": 66
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              52
+            ],
+            [
+              "boolean_expressions-063",
+              52
+            ],
+            [
+              "disambiguation_qa-003",
+              52
+            ],
+            [
+              "disambiguation_qa-028",
+              52
+            ],
+            [
+              "disambiguation_qa-069",
+              52
+            ],
+            [
+              "disambiguation_qa-074",
+              52
+            ],
+            [
+              "disambiguation_qa-076",
+              52
+            ],
+            [
+              "disambiguation_qa-095",
+              52
+            ]
+          ],
+          "ms": 1677.957016,
+          "counts": {
+            "kernel_launches": 5707,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2605,
+            "expert_cache_misses": 467,
+            "expert_upload_bytes": 5776344576,
+            "expert_upload_calls": 529,
+            "gathered_upload_waves": 63,
+            "gathered_upload_bytes": 2864305152,
+            "gathered_prepare_ns": 1026833069,
+            "gathered_wait_ns": 233480,
+            "copy_stream_waves": 63
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              53
+            ],
+            [
+              "boolean_expressions-063",
+              53
+            ],
+            [
+              "disambiguation_qa-003",
+              53
+            ],
+            [
+              "disambiguation_qa-028",
+              53
+            ],
+            [
+              "disambiguation_qa-069",
+              53
+            ],
+            [
+              "disambiguation_qa-074",
+              53
+            ],
+            [
+              "disambiguation_qa-076",
+              53
+            ],
+            [
+              "disambiguation_qa-095",
+              53
+            ]
+          ],
+          "ms": 1745.569773,
+          "counts": {
+            "kernel_launches": 5707,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2594,
+            "expert_cache_misses": 478,
+            "expert_upload_bytes": 5955959808,
+            "expert_upload_calls": 569,
+            "gathered_upload_waves": 63,
+            "gathered_upload_bytes": 2788286976,
+            "gathered_prepare_ns": 1031642696,
+            "gathered_wait_ns": 246340,
+            "copy_stream_waves": 63
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              54
+            ],
+            [
+              "boolean_expressions-063",
+              54
+            ],
+            [
+              "disambiguation_qa-003",
+              54
+            ],
+            [
+              "disambiguation_qa-028",
+              54
+            ],
+            [
+              "disambiguation_qa-069",
+              54
+            ],
+            [
+              "disambiguation_qa-074",
+              54
+            ],
+            [
+              "disambiguation_qa-076",
+              54
+            ],
+            [
+              "disambiguation_qa-095",
+              54
+            ]
+          ],
+          "ms": 1911.995054,
+          "counts": {
+            "kernel_launches": 5647,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2618,
+            "expert_cache_misses": 454,
+            "expert_upload_bytes": 5616552960,
+            "expert_upload_calls": 533,
+            "gathered_upload_waves": 57,
+            "gathered_upload_bytes": 2660511744,
+            "gathered_prepare_ns": 1256316983,
+            "gathered_wait_ns": 219600,
+            "copy_stream_waves": 57
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              55
+            ],
+            [
+              "boolean_expressions-063",
+              55
+            ],
+            [
+              "disambiguation_qa-003",
+              55
+            ],
+            [
+              "disambiguation_qa-028",
+              55
+            ],
+            [
+              "disambiguation_qa-069",
+              55
+            ],
+            [
+              "disambiguation_qa-074",
+              55
+            ],
+            [
+              "disambiguation_qa-076",
+              55
+            ],
+            [
+              "disambiguation_qa-095",
+              55
+            ]
+          ],
+          "ms": 1333.981185,
+          "counts": {
+            "kernel_launches": 5767,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2573,
+            "expert_cache_misses": 499,
+            "expert_upload_bytes": 6211634688,
+            "expert_upload_calls": 543,
+            "gathered_upload_waves": 69,
+            "gathered_upload_bytes": 3231747072,
+            "gathered_prepare_ns": 681312462,
+            "gathered_wait_ns": 416950,
+            "copy_stream_waves": 69
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              56
+            ],
+            [
+              "boolean_expressions-063",
+              56
+            ],
+            [
+              "disambiguation_qa-003",
+              56
+            ],
+            [
+              "disambiguation_qa-028",
+              56
+            ],
+            [
+              "disambiguation_qa-069",
+              56
+            ],
+            [
+              "disambiguation_qa-074",
+              56
+            ],
+            [
+              "disambiguation_qa-076",
+              56
+            ],
+            [
+              "disambiguation_qa-095",
+              56
+            ]
+          ],
+          "ms": 1347.941575,
+          "counts": {
+            "kernel_launches": 5867,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2585,
+            "expert_cache_misses": 487,
+            "expert_upload_bytes": 6031977984,
+            "expert_upload_calls": 449,
+            "gathered_upload_waves": 79,
+            "gathered_upload_bytes": 3719126016,
+            "gathered_prepare_ns": 818239980,
+            "gathered_wait_ns": 676610,
+            "copy_stream_waves": 79
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              57
+            ],
+            [
+              "boolean_expressions-063",
+              57
+            ],
+            [
+              "disambiguation_qa-003",
+              57
+            ],
+            [
+              "disambiguation_qa-028",
+              57
+            ],
+            [
+              "disambiguation_qa-069",
+              57
+            ],
+            [
+              "disambiguation_qa-074",
+              57
+            ],
+            [
+              "disambiguation_qa-076",
+              57
+            ],
+            [
+              "disambiguation_qa-095",
+              57
+            ]
+          ],
+          "ms": 1852.729355,
+          "counts": {
+            "kernel_launches": 5697,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2646,
+            "expert_cache_misses": 426,
+            "expert_upload_bytes": 5237167104,
+            "expert_upload_calls": 442,
+            "gathered_upload_waves": 62,
+            "gathered_upload_bytes": 2868369408,
+            "gathered_prepare_ns": 1179594398,
+            "gathered_wait_ns": 240900,
+            "copy_stream_waves": 62
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              58
+            ],
+            [
+              "boolean_expressions-063",
+              58
+            ],
+            [
+              "disambiguation_qa-003",
+              58
+            ],
+            [
+              "disambiguation_qa-028",
+              58
+            ],
+            [
+              "disambiguation_qa-069",
+              58
+            ],
+            [
+              "disambiguation_qa-074",
+              58
+            ],
+            [
+              "disambiguation_qa-076",
+              58
+            ],
+            [
+              "disambiguation_qa-095",
+              58
+            ]
+          ],
+          "ms": 1504.363311,
+          "counts": {
+            "kernel_launches": 5607,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2713,
+            "expert_cache_misses": 359,
+            "expert_upload_bytes": 4406275584,
+            "expert_upload_calls": 417,
+            "gathered_upload_waves": 53,
+            "gathered_upload_bytes": 2165211648,
+            "gathered_prepare_ns": 884423421,
+            "gathered_wait_ns": 200340,
+            "copy_stream_waves": 53
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              59
+            ],
+            [
+              "boolean_expressions-063",
+              59
+            ],
+            [
+              "disambiguation_qa-003",
+              59
+            ],
+            [
+              "disambiguation_qa-028",
+              59
+            ],
+            [
+              "disambiguation_qa-069",
+              59
+            ],
+            [
+              "disambiguation_qa-074",
+              59
+            ],
+            [
+              "disambiguation_qa-076",
+              59
+            ],
+            [
+              "disambiguation_qa-095",
+              59
+            ]
+          ],
+          "ms": 1409.018565,
+          "counts": {
+            "kernel_launches": 5647,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2646,
+            "expert_cache_misses": 426,
+            "expert_upload_bytes": 5292905472,
+            "expert_upload_calls": 489,
+            "gathered_upload_waves": 57,
+            "gathered_upload_bytes": 2596561920,
+            "gathered_prepare_ns": 731676103,
+            "gathered_wait_ns": 194160,
+            "copy_stream_waves": 57
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              60
+            ],
+            [
+              "boolean_expressions-063",
+              60
+            ],
+            [
+              "disambiguation_qa-003",
+              60
+            ],
+            [
+              "disambiguation_qa-028",
+              60
+            ],
+            [
+              "disambiguation_qa-069",
+              60
+            ],
+            [
+              "disambiguation_qa-074",
+              60
+            ],
+            [
+              "disambiguation_qa-076",
+              60
+            ],
+            [
+              "disambiguation_qa-095",
+              60
+            ]
+          ],
+          "ms": 1472.978013,
+          "counts": {
+            "kernel_launches": 5707,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2591,
+            "expert_cache_misses": 481,
+            "expert_upload_bytes": 5968028160,
+            "expert_upload_calls": 539,
+            "gathered_upload_waves": 63,
+            "gathered_upload_bytes": 2980136448,
+            "gathered_prepare_ns": 906185750,
+            "gathered_wait_ns": 220270,
+            "copy_stream_waves": 63
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              61
+            ],
+            [
+              "boolean_expressions-063",
+              61
+            ],
+            [
+              "disambiguation_qa-003",
+              61
+            ],
+            [
+              "disambiguation_qa-028",
+              61
+            ],
+            [
+              "disambiguation_qa-069",
+              61
+            ],
+            [
+              "disambiguation_qa-074",
+              61
+            ],
+            [
+              "disambiguation_qa-076",
+              61
+            ],
+            [
+              "disambiguation_qa-095",
+              61
+            ]
+          ],
+          "ms": 1377.010279,
+          "counts": {
+            "kernel_launches": 5757,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2567,
+            "expert_cache_misses": 505,
+            "expert_upload_bytes": 6283547136,
+            "expert_upload_calls": 572,
+            "gathered_upload_waves": 68,
+            "gathered_upload_bytes": 3175635456,
+            "gathered_prepare_ns": 628661303,
+            "gathered_wait_ns": 248270,
+            "copy_stream_waves": 68
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              62
+            ],
+            [
+              "boolean_expressions-063",
+              62
+            ],
+            [
+              "disambiguation_qa-003",
+              62
+            ],
+            [
+              "disambiguation_qa-028",
+              62
+            ],
+            [
+              "disambiguation_qa-069",
+              62
+            ],
+            [
+              "disambiguation_qa-074",
+              62
+            ],
+            [
+              "disambiguation_qa-076",
+              62
+            ],
+            [
+              "disambiguation_qa-095",
+              62
+            ]
+          ],
+          "ms": 1478.800325,
+          "counts": {
+            "kernel_launches": 5847,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2538,
+            "expert_cache_misses": 534,
+            "expert_upload_bytes": 6587329536,
+            "expert_upload_calls": 565,
+            "gathered_upload_waves": 77,
+            "gathered_upload_bytes": 3583263744,
+            "gathered_prepare_ns": 768434541,
+            "gathered_wait_ns": 290910,
+            "copy_stream_waves": 77
+          }
+        }
+      ],
+      "client_turns_sha256": "b0e05af5866f19919314fa33f8f1007bcd9518bfda7c6ccfb753fe7835c93952"
+    },
+    {
+      "arm": "fields",
+      "full_width_continuation_steps": 30,
+      "median_native_step_ms": 1446.462692,
+      "continuation_aggregate_tok_s": 5.491484058331466,
+      "continuation_median_tok_s_user": 0.6864515871559476,
+      "late_ranked_layers": 1440,
+      "late_expert_upload_bytes": 168806052864,
+      "ttft_p50_s": 26.106160606998856,
+      "ttft_p95_s": 46.149094921500726,
+      "end_to_end_aggregate_tok_s": 4.303928936832272,
+      "matched_ids": true,
+      "peak_clients": 8,
+      "continuation_native_gather": {
+        "gathered_upload_waves": {
+          "sum": 1966,
+          "reported_grants": 30
+        },
+        "gathered_upload_bytes": {
+          "sum": 89865054720,
+          "reported_grants": 30
+        },
+        "gathered_prepare_ns": {
+          "sum": 25405841639,
+          "reported_grants": 30
+        },
+        "gathered_wait_ns": {
+          "sum": 7320240,
+          "reported_grants": 30
+        },
+        "copy_stream_waves": {
+          "sum": 1966,
+          "reported_grants": 30
+        }
+      },
+      "steps": [
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              33
+            ],
+            [
+              "boolean_expressions-063",
+              33
+            ],
+            [
+              "disambiguation_qa-003",
+              33
+            ],
+            [
+              "disambiguation_qa-028",
+              33
+            ],
+            [
+              "disambiguation_qa-069",
+              33
+            ],
+            [
+              "disambiguation_qa-074",
+              33
+            ],
+            [
+              "disambiguation_qa-076",
+              33
+            ],
+            [
+              "disambiguation_qa-095",
+              33
+            ]
+          ],
+          "ms": 1132.845927,
+          "counts": {
+            "kernel_launches": 5647,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2686,
+            "expert_cache_misses": 386,
+            "expert_upload_bytes": 4829414400,
+            "expert_upload_calls": 1749,
+            "gathered_upload_waves": 57,
+            "gathered_upload_bytes": 2464680960,
+            "gathered_prepare_ns": 606899078,
+            "gathered_wait_ns": 215440,
+            "copy_stream_waves": 57
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              34
+            ],
+            [
+              "boolean_expressions-063",
+              34
+            ],
+            [
+              "disambiguation_qa-003",
+              34
+            ],
+            [
+              "disambiguation_qa-028",
+              34
+            ],
+            [
+              "disambiguation_qa-069",
+              34
+            ],
+            [
+              "disambiguation_qa-074",
+              34
+            ],
+            [
+              "disambiguation_qa-076",
+              34
+            ],
+            [
+              "disambiguation_qa-095",
+              34
+            ]
+          ],
+          "ms": 1268.963654,
+          "counts": {
+            "kernel_launches": 5667,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2653,
+            "expert_cache_misses": 419,
+            "expert_upload_bytes": 5216970240,
+            "expert_upload_calls": 1958,
+            "gathered_upload_waves": 59,
+            "gathered_upload_bytes": 2580553728,
+            "gathered_prepare_ns": 540174005,
+            "gathered_wait_ns": 221460,
+            "copy_stream_waves": 59
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              35
+            ],
+            [
+              "boolean_expressions-063",
+              35
+            ],
+            [
+              "disambiguation_qa-003",
+              35
+            ],
+            [
+              "disambiguation_qa-028",
+              35
+            ],
+            [
+              "disambiguation_qa-069",
+              35
+            ],
+            [
+              "disambiguation_qa-074",
+              35
+            ],
+            [
+              "disambiguation_qa-076",
+              35
+            ],
+            [
+              "disambiguation_qa-095",
+              35
+            ]
+          ],
+          "ms": 1706.498151,
+          "counts": {
+            "kernel_launches": 5737,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2632,
+            "expert_cache_misses": 440,
+            "expert_upload_bytes": 5460701184,
+            "expert_upload_calls": 2001,
+            "gathered_upload_waves": 66,
+            "gathered_upload_bytes": 2748473856,
+            "gathered_prepare_ns": 1086152167,
+            "gathered_wait_ns": 225160,
+            "copy_stream_waves": 66
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              36
+            ],
+            [
+              "boolean_expressions-063",
+              36
+            ],
+            [
+              "disambiguation_qa-003",
+              36
+            ],
+            [
+              "disambiguation_qa-028",
+              36
+            ],
+            [
+              "disambiguation_qa-069",
+              36
+            ],
+            [
+              "disambiguation_qa-074",
+              36
+            ],
+            [
+              "disambiguation_qa-076",
+              36
+            ],
+            [
+              "disambiguation_qa-095",
+              36
+            ]
+          ],
+          "ms": 1479.177371,
+          "counts": {
+            "kernel_launches": 5797,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2583,
+            "expert_cache_misses": 489,
+            "expert_upload_bytes": 6095761920,
+            "expert_upload_calls": 1989,
+            "gathered_upload_waves": 72,
+            "gathered_upload_bytes": 3439355904,
+            "gathered_prepare_ns": 913591466,
+            "gathered_wait_ns": 298590,
+            "copy_stream_waves": 72
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              37
+            ],
+            [
+              "boolean_expressions-063",
+              37
+            ],
+            [
+              "disambiguation_qa-003",
+              37
+            ],
+            [
+              "disambiguation_qa-028",
+              37
+            ],
+            [
+              "disambiguation_qa-069",
+              37
+            ],
+            [
+              "disambiguation_qa-074",
+              37
+            ],
+            [
+              "disambiguation_qa-076",
+              37
+            ],
+            [
+              "disambiguation_qa-095",
+              37
+            ]
+          ],
+          "ms": 1217.313466,
+          "counts": {
+            "kernel_launches": 5707,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2638,
+            "expert_cache_misses": 434,
+            "expert_upload_bytes": 5412676608,
+            "expert_upload_calls": 1953,
+            "gathered_upload_waves": 63,
+            "gathered_upload_bytes": 2772320256,
+            "gathered_prepare_ns": 588188239,
+            "gathered_wait_ns": 214720,
+            "copy_stream_waves": 63
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              38
+            ],
+            [
+              "boolean_expressions-063",
+              38
+            ],
+            [
+              "disambiguation_qa-003",
+              38
+            ],
+            [
+              "disambiguation_qa-028",
+              38
+            ],
+            [
+              "disambiguation_qa-069",
+              38
+            ],
+            [
+              "disambiguation_qa-074",
+              38
+            ],
+            [
+              "disambiguation_qa-076",
+              38
+            ],
+            [
+              "disambiguation_qa-095",
+              38
+            ]
+          ],
+          "ms": 1306.664801,
+          "counts": {
+            "kernel_launches": 5527,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2707,
+            "expert_cache_misses": 365,
+            "expert_upload_bytes": 4506057216,
+            "expert_upload_calls": 1818,
+            "gathered_upload_waves": 45,
+            "gathered_upload_bytes": 2049380352,
+            "gathered_prepare_ns": 710354356,
+            "gathered_wait_ns": 160870,
+            "copy_stream_waves": 45
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              39
+            ],
+            [
+              "boolean_expressions-063",
+              39
+            ],
+            [
+              "disambiguation_qa-003",
+              39
+            ],
+            [
+              "disambiguation_qa-028",
+              39
+            ],
+            [
+              "disambiguation_qa-069",
+              39
+            ],
+            [
+              "disambiguation_qa-074",
+              39
+            ],
+            [
+              "disambiguation_qa-076",
+              39
+            ],
+            [
+              "disambiguation_qa-095",
+              39
+            ]
+          ],
+          "ms": 1474.939243,
+          "counts": {
+            "kernel_launches": 5757,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2611,
+            "expert_cache_misses": 461,
+            "expert_upload_bytes": 5640731136,
+            "expert_upload_calls": 1949,
+            "gathered_upload_waves": 68,
+            "gathered_upload_bytes": 3040229376,
+            "gathered_prepare_ns": 963500110,
+            "gathered_wait_ns": 230620,
+            "copy_stream_waves": 68
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              40
+            ],
+            [
+              "boolean_expressions-063",
+              40
+            ],
+            [
+              "disambiguation_qa-003",
+              40
+            ],
+            [
+              "disambiguation_qa-028",
+              40
+            ],
+            [
+              "disambiguation_qa-069",
+              40
+            ],
+            [
+              "disambiguation_qa-074",
+              40
+            ],
+            [
+              "disambiguation_qa-076",
+              40
+            ],
+            [
+              "disambiguation_qa-095",
+              40
+            ]
+          ],
+          "ms": 1286.439745,
+          "counts": {
+            "kernel_launches": 5477,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2725,
+            "expert_cache_misses": 347,
+            "expert_upload_bytes": 4286338560,
+            "expert_upload_calls": 1912,
+            "gathered_upload_waves": 40,
+            "gathered_upload_bytes": 1693840896,
+            "gathered_prepare_ns": 587697515,
+            "gathered_wait_ns": 148260,
+            "copy_stream_waves": 40
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              41
+            ],
+            [
+              "boolean_expressions-063",
+              41
+            ],
+            [
+              "disambiguation_qa-003",
+              41
+            ],
+            [
+              "disambiguation_qa-028",
+              41
+            ],
+            [
+              "disambiguation_qa-069",
+              41
+            ],
+            [
+              "disambiguation_qa-074",
+              41
+            ],
+            [
+              "disambiguation_qa-076",
+              41
+            ],
+            [
+              "disambiguation_qa-095",
+              41
+            ]
+          ],
+          "ms": 1550.345831,
+          "counts": {
+            "kernel_launches": 5757,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2591,
+            "expert_cache_misses": 481,
+            "expert_upload_bytes": 5987934720,
+            "expert_upload_calls": 2048,
+            "gathered_upload_waves": 68,
+            "gathered_upload_bytes": 3223742976,
+            "gathered_prepare_ns": 954637077,
+            "gathered_wait_ns": 253020,
+            "copy_stream_waves": 68
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              42
+            ],
+            [
+              "boolean_expressions-063",
+              42
+            ],
+            [
+              "disambiguation_qa-003",
+              42
+            ],
+            [
+              "disambiguation_qa-028",
+              42
+            ],
+            [
+              "disambiguation_qa-069",
+              42
+            ],
+            [
+              "disambiguation_qa-074",
+              42
+            ],
+            [
+              "disambiguation_qa-076",
+              42
+            ],
+            [
+              "disambiguation_qa-095",
+              42
+            ]
+          ],
+          "ms": 1475.921143,
+          "counts": {
+            "kernel_launches": 5777,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2610,
+            "expert_cache_misses": 462,
+            "expert_upload_bytes": 5736324096,
+            "expert_upload_calls": 1798,
+            "gathered_upload_waves": 70,
+            "gathered_upload_bytes": 3319667712,
+            "gathered_prepare_ns": 864295835,
+            "gathered_wait_ns": 263340,
+            "copy_stream_waves": 70
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              43
+            ],
+            [
+              "boolean_expressions-063",
+              43
+            ],
+            [
+              "disambiguation_qa-003",
+              43
+            ],
+            [
+              "disambiguation_qa-028",
+              43
+            ],
+            [
+              "disambiguation_qa-069",
+              43
+            ],
+            [
+              "disambiguation_qa-074",
+              43
+            ],
+            [
+              "disambiguation_qa-076",
+              43
+            ],
+            [
+              "disambiguation_qa-095",
+              43
+            ]
+          ],
+          "ms": 1364.548953,
+          "counts": {
+            "kernel_launches": 5667,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2647,
+            "expert_cache_misses": 425,
+            "expert_upload_bytes": 5272957440,
+            "expert_upload_calls": 2003,
+            "gathered_upload_waves": 59,
+            "gathered_upload_bytes": 2576613888,
+            "gathered_prepare_ns": 792663462,
+            "gathered_wait_ns": 219230,
+            "copy_stream_waves": 59
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              44
+            ],
+            [
+              "boolean_expressions-063",
+              44
+            ],
+            [
+              "disambiguation_qa-003",
+              44
+            ],
+            [
+              "disambiguation_qa-028",
+              44
+            ],
+            [
+              "disambiguation_qa-069",
+              44
+            ],
+            [
+              "disambiguation_qa-074",
+              44
+            ],
+            [
+              "disambiguation_qa-076",
+              44
+            ],
+            [
+              "disambiguation_qa-095",
+              44
+            ]
+          ],
+          "ms": 1402.981763,
+          "counts": {
+            "kernel_launches": 5787,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2612,
+            "expert_cache_misses": 460,
+            "expert_upload_bytes": 5708371968,
+            "expert_upload_calls": 1835,
+            "gathered_upload_waves": 71,
+            "gathered_upload_bytes": 3259699200,
+            "gathered_prepare_ns": 860069759,
+            "gathered_wait_ns": 240590,
+            "copy_stream_waves": 71
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              45
+            ],
+            [
+              "boolean_expressions-063",
+              45
+            ],
+            [
+              "disambiguation_qa-003",
+              45
+            ],
+            [
+              "disambiguation_qa-028",
+              45
+            ],
+            [
+              "disambiguation_qa-069",
+              45
+            ],
+            [
+              "disambiguation_qa-074",
+              45
+            ],
+            [
+              "disambiguation_qa-076",
+              45
+            ],
+            [
+              "disambiguation_qa-095",
+              45
+            ]
+          ],
+          "ms": 1228.592316,
+          "counts": {
+            "kernel_launches": 5767,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2632,
+            "expert_cache_misses": 440,
+            "expert_upload_bytes": 5500514304,
+            "expert_upload_calls": 1923,
+            "gathered_upload_waves": 69,
+            "gathered_upload_bytes": 2920043520,
+            "gathered_prepare_ns": 658685737,
+            "gathered_wait_ns": 254480,
+            "copy_stream_waves": 69
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              46
+            ],
+            [
+              "boolean_expressions-063",
+              46
+            ],
+            [
+              "disambiguation_qa-003",
+              46
+            ],
+            [
+              "disambiguation_qa-028",
+              46
+            ],
+            [
+              "disambiguation_qa-069",
+              46
+            ],
+            [
+              "disambiguation_qa-074",
+              46
+            ],
+            [
+              "disambiguation_qa-076",
+              46
+            ],
+            [
+              "disambiguation_qa-095",
+              46
+            ]
+          ],
+          "ms": 1381.826543,
+          "counts": {
+            "kernel_launches": 5877,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2569,
+            "expert_cache_misses": 503,
+            "expert_upload_bytes": 6299389440,
+            "expert_upload_calls": 1790,
+            "gathered_upload_waves": 80,
+            "gathered_upload_bytes": 3930591744,
+            "gathered_prepare_ns": 794299512,
+            "gathered_wait_ns": 316820,
+            "copy_stream_waves": 80
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              47
+            ],
+            [
+              "boolean_expressions-063",
+              47
+            ],
+            [
+              "disambiguation_qa-003",
+              47
+            ],
+            [
+              "disambiguation_qa-028",
+              47
+            ],
+            [
+              "disambiguation_qa-069",
+              47
+            ],
+            [
+              "disambiguation_qa-074",
+              47
+            ],
+            [
+              "disambiguation_qa-076",
+              47
+            ],
+            [
+              "disambiguation_qa-095",
+              47
+            ]
+          ],
+          "ms": 1440.015292,
+          "counts": {
+            "kernel_launches": 5957,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2538,
+            "expert_cache_misses": 534,
+            "expert_upload_bytes": 6658993152,
+            "expert_upload_calls": 1789,
+            "gathered_upload_waves": 88,
+            "gathered_upload_bytes": 4302180864,
+            "gathered_prepare_ns": 918404380,
+            "gathered_wait_ns": 348430,
+            "copy_stream_waves": 88
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              48
+            ],
+            [
+              "boolean_expressions-063",
+              48
+            ],
+            [
+              "disambiguation_qa-003",
+              48
+            ],
+            [
+              "disambiguation_qa-028",
+              48
+            ],
+            [
+              "disambiguation_qa-069",
+              48
+            ],
+            [
+              "disambiguation_qa-074",
+              48
+            ],
+            [
+              "disambiguation_qa-076",
+              48
+            ],
+            [
+              "disambiguation_qa-095",
+              48
+            ]
+          ],
+          "ms": 1472.680202,
+          "counts": {
+            "kernel_launches": 5797,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2618,
+            "expert_cache_misses": 454,
+            "expert_upload_bytes": 5628496896,
+            "expert_upload_calls": 1764,
+            "gathered_upload_waves": 72,
+            "gathered_upload_bytes": 3295613952,
+            "gathered_prepare_ns": 858532429,
+            "gathered_wait_ns": 266630,
+            "copy_stream_waves": 72
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              49
+            ],
+            [
+              "boolean_expressions-063",
+              49
+            ],
+            [
+              "disambiguation_qa-003",
+              49
+            ],
+            [
+              "disambiguation_qa-028",
+              49
+            ],
+            [
+              "disambiguation_qa-069",
+              49
+            ],
+            [
+              "disambiguation_qa-074",
+              49
+            ],
+            [
+              "disambiguation_qa-076",
+              49
+            ],
+            [
+              "disambiguation_qa-095",
+              49
+            ]
+          ],
+          "ms": 1385.474803,
+          "counts": {
+            "kernel_launches": 5797,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2596,
+            "expert_cache_misses": 476,
+            "expert_upload_bytes": 5955876864,
+            "expert_upload_calls": 1872,
+            "gathered_upload_waves": 72,
+            "gathered_upload_bytes": 3467225088,
+            "gathered_prepare_ns": 812772960,
+            "gathered_wait_ns": 266400,
+            "copy_stream_waves": 72
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              50
+            ],
+            [
+              "boolean_expressions-063",
+              50
+            ],
+            [
+              "disambiguation_qa-003",
+              50
+            ],
+            [
+              "disambiguation_qa-028",
+              50
+            ],
+            [
+              "disambiguation_qa-069",
+              50
+            ],
+            [
+              "disambiguation_qa-074",
+              50
+            ],
+            [
+              "disambiguation_qa-076",
+              50
+            ],
+            [
+              "disambiguation_qa-095",
+              50
+            ]
+          ],
+          "ms": 1670.856385,
+          "counts": {
+            "kernel_launches": 5777,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2635,
+            "expert_cache_misses": 437,
+            "expert_upload_bytes": 5464558080,
+            "expert_upload_calls": 1699,
+            "gathered_upload_waves": 70,
+            "gathered_upload_bytes": 3199647744,
+            "gathered_prepare_ns": 1196199057,
+            "gathered_wait_ns": 259430,
+            "copy_stream_waves": 70
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              51
+            ],
+            [
+              "boolean_expressions-063",
+              51
+            ],
+            [
+              "disambiguation_qa-003",
+              51
+            ],
+            [
+              "disambiguation_qa-028",
+              51
+            ],
+            [
+              "disambiguation_qa-069",
+              51
+            ],
+            [
+              "disambiguation_qa-074",
+              51
+            ],
+            [
+              "disambiguation_qa-076",
+              51
+            ],
+            [
+              "disambiguation_qa-095",
+              51
+            ]
+          ],
+          "ms": 1241.109892,
+          "counts": {
+            "kernel_launches": 5737,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2607,
+            "expert_cache_misses": 465,
+            "expert_upload_bytes": 5776261632,
+            "expert_upload_calls": 2118,
+            "gathered_upload_waves": 66,
+            "gathered_upload_bytes": 2948037120,
+            "gathered_prepare_ns": 706270654,
+            "gathered_wait_ns": 232060,
+            "copy_stream_waves": 66
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              52
+            ],
+            [
+              "boolean_expressions-063",
+              52
+            ],
+            [
+              "disambiguation_qa-003",
+              52
+            ],
+            [
+              "disambiguation_qa-028",
+              52
+            ],
+            [
+              "disambiguation_qa-069",
+              52
+            ],
+            [
+              "disambiguation_qa-074",
+              52
+            ],
+            [
+              "disambiguation_qa-076",
+              52
+            ],
+            [
+              "disambiguation_qa-095",
+              52
+            ]
+          ],
+          "ms": 1600.618789,
+          "counts": {
+            "kernel_launches": 5707,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2605,
+            "expert_cache_misses": 467,
+            "expert_upload_bytes": 5776344576,
+            "expert_upload_calls": 2160,
+            "gathered_upload_waves": 63,
+            "gathered_upload_bytes": 2864305152,
+            "gathered_prepare_ns": 957580370,
+            "gathered_wait_ns": 246590,
+            "copy_stream_waves": 63
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              53
+            ],
+            [
+              "boolean_expressions-063",
+              53
+            ],
+            [
+              "disambiguation_qa-003",
+              53
+            ],
+            [
+              "disambiguation_qa-028",
+              53
+            ],
+            [
+              "disambiguation_qa-069",
+              53
+            ],
+            [
+              "disambiguation_qa-074",
+              53
+            ],
+            [
+              "disambiguation_qa-076",
+              53
+            ],
+            [
+              "disambiguation_qa-095",
+              53
+            ]
+          ],
+          "ms": 1818.845957,
+          "counts": {
+            "kernel_launches": 5707,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2594,
+            "expert_cache_misses": 478,
+            "expert_upload_bytes": 5955959808,
+            "expert_upload_calls": 2340,
+            "gathered_upload_waves": 63,
+            "gathered_upload_bytes": 2788286976,
+            "gathered_prepare_ns": 1074315251,
+            "gathered_wait_ns": 256210,
+            "copy_stream_waves": 63
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              54
+            ],
+            [
+              "boolean_expressions-063",
+              54
+            ],
+            [
+              "disambiguation_qa-003",
+              54
+            ],
+            [
+              "disambiguation_qa-028",
+              54
+            ],
+            [
+              "disambiguation_qa-069",
+              54
+            ],
+            [
+              "disambiguation_qa-074",
+              54
+            ],
+            [
+              "disambiguation_qa-076",
+              54
+            ],
+            [
+              "disambiguation_qa-095",
+              54
+            ]
+          ],
+          "ms": 1904.412067,
+          "counts": {
+            "kernel_launches": 5647,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2618,
+            "expert_cache_misses": 454,
+            "expert_upload_bytes": 5616552960,
+            "expert_upload_calls": 2199,
+            "gathered_upload_waves": 57,
+            "gathered_upload_bytes": 2660511744,
+            "gathered_prepare_ns": 1286947904,
+            "gathered_wait_ns": 205930,
+            "copy_stream_waves": 57
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              55
+            ],
+            [
+              "boolean_expressions-063",
+              55
+            ],
+            [
+              "disambiguation_qa-003",
+              55
+            ],
+            [
+              "disambiguation_qa-028",
+              55
+            ],
+            [
+              "disambiguation_qa-069",
+              55
+            ],
+            [
+              "disambiguation_qa-074",
+              55
+            ],
+            [
+              "disambiguation_qa-076",
+              55
+            ],
+            [
+              "disambiguation_qa-095",
+              55
+            ]
+          ],
+          "ms": 1290.318983,
+          "counts": {
+            "kernel_launches": 5767,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2573,
+            "expert_cache_misses": 499,
+            "expert_upload_bytes": 6211634688,
+            "expert_upload_calls": 2202,
+            "gathered_upload_waves": 69,
+            "gathered_upload_bytes": 3231747072,
+            "gathered_prepare_ns": 685418051,
+            "gathered_wait_ns": 240280,
+            "copy_stream_waves": 69
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              56
+            ],
+            [
+              "boolean_expressions-063",
+              56
+            ],
+            [
+              "disambiguation_qa-003",
+              56
+            ],
+            [
+              "disambiguation_qa-028",
+              56
+            ],
+            [
+              "disambiguation_qa-069",
+              56
+            ],
+            [
+              "disambiguation_qa-074",
+              56
+            ],
+            [
+              "disambiguation_qa-076",
+              56
+            ],
+            [
+              "disambiguation_qa-095",
+              56
+            ]
+          ],
+          "ms": 1328.686364,
+          "counts": {
+            "kernel_launches": 5867,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2585,
+            "expert_cache_misses": 487,
+            "expert_upload_bytes": 6031977984,
+            "expert_upload_calls": 1744,
+            "gathered_upload_waves": 79,
+            "gathered_upload_bytes": 3719126016,
+            "gathered_prepare_ns": 795448879,
+            "gathered_wait_ns": 287830,
+            "copy_stream_waves": 79
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              57
+            ],
+            [
+              "boolean_expressions-063",
+              57
+            ],
+            [
+              "disambiguation_qa-003",
+              57
+            ],
+            [
+              "disambiguation_qa-028",
+              57
+            ],
+            [
+              "disambiguation_qa-069",
+              57
+            ],
+            [
+              "disambiguation_qa-074",
+              57
+            ],
+            [
+              "disambiguation_qa-076",
+              57
+            ],
+            [
+              "disambiguation_qa-095",
+              57
+            ]
+          ],
+          "ms": 1786.276039,
+          "counts": {
+            "kernel_launches": 5697,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2646,
+            "expert_cache_misses": 426,
+            "expert_upload_bytes": 5237167104,
+            "expert_upload_calls": 1772,
+            "gathered_upload_waves": 62,
+            "gathered_upload_bytes": 2868369408,
+            "gathered_prepare_ns": 1129971007,
+            "gathered_wait_ns": 236890,
+            "copy_stream_waves": 62
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              58
+            ],
+            [
+              "boolean_expressions-063",
+              58
+            ],
+            [
+              "disambiguation_qa-003",
+              58
+            ],
+            [
+              "disambiguation_qa-028",
+              58
+            ],
+            [
+              "disambiguation_qa-069",
+              58
+            ],
+            [
+              "disambiguation_qa-074",
+              58
+            ],
+            [
+              "disambiguation_qa-076",
+              58
+            ],
+            [
+              "disambiguation_qa-095",
+              58
+            ]
+          ],
+          "ms": 1573.74258,
+          "counts": {
+            "kernel_launches": 5607,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2713,
+            "expert_cache_misses": 359,
+            "expert_upload_bytes": 4406275584,
+            "expert_upload_calls": 1691,
+            "gathered_upload_waves": 53,
+            "gathered_upload_bytes": 2165211648,
+            "gathered_prepare_ns": 942854797,
+            "gathered_wait_ns": 189000,
+            "copy_stream_waves": 53
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              59
+            ],
+            [
+              "boolean_expressions-063",
+              59
+            ],
+            [
+              "disambiguation_qa-003",
+              59
+            ],
+            [
+              "disambiguation_qa-028",
+              59
+            ],
+            [
+              "disambiguation_qa-069",
+              59
+            ],
+            [
+              "disambiguation_qa-074",
+              59
+            ],
+            [
+              "disambiguation_qa-076",
+              59
+            ],
+            [
+              "disambiguation_qa-095",
+              59
+            ]
+          ],
+          "ms": 1474.620403,
+          "counts": {
+            "kernel_launches": 5647,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2646,
+            "expert_cache_misses": 426,
+            "expert_upload_bytes": 5292905472,
+            "expert_upload_calls": 2001,
+            "gathered_upload_waves": 57,
+            "gathered_upload_bytes": 2596561920,
+            "gathered_prepare_ns": 791975270,
+            "gathered_wait_ns": 205880,
+            "copy_stream_waves": 57
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              60
+            ],
+            [
+              "boolean_expressions-063",
+              60
+            ],
+            [
+              "disambiguation_qa-003",
+              60
+            ],
+            [
+              "disambiguation_qa-028",
+              60
+            ],
+            [
+              "disambiguation_qa-069",
+              60
+            ],
+            [
+              "disambiguation_qa-074",
+              60
+            ],
+            [
+              "disambiguation_qa-076",
+              60
+            ],
+            [
+              "disambiguation_qa-095",
+              60
+            ]
+          ],
+          "ms": 1511.294072,
+          "counts": {
+            "kernel_launches": 5707,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2591,
+            "expert_cache_misses": 481,
+            "expert_upload_bytes": 5968028160,
+            "expert_upload_calls": 2205,
+            "gathered_upload_waves": 63,
+            "gathered_upload_bytes": 2980136448,
+            "gathered_prepare_ns": 908395028,
+            "gathered_wait_ns": 237350,
+            "copy_stream_waves": 63
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              61
+            ],
+            [
+              "boolean_expressions-063",
+              61
+            ],
+            [
+              "disambiguation_qa-003",
+              61
+            ],
+            [
+              "disambiguation_qa-028",
+              61
+            ],
+            [
+              "disambiguation_qa-069",
+              61
+            ],
+            [
+              "disambiguation_qa-074",
+              61
+            ],
+            [
+              "disambiguation_qa-076",
+              61
+            ],
+            [
+              "disambiguation_qa-095",
+              61
+            ]
+          ],
+          "ms": 1410.877722,
+          "counts": {
+            "kernel_launches": 5757,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2567,
+            "expert_cache_misses": 505,
+            "expert_upload_bytes": 6283547136,
+            "expert_upload_calls": 2336,
+            "gathered_upload_waves": 68,
+            "gathered_upload_bytes": 3175635456,
+            "gathered_prepare_ns": 652924192,
+            "gathered_wait_ns": 267950,
+            "copy_stream_waves": 68
+          }
+        },
+        {
+          "tokens": [
+            [
+              "boardgame_qa-161",
+              62
+            ],
+            [
+              "boolean_expressions-063",
+              62
+            ],
+            [
+              "disambiguation_qa-003",
+              62
+            ],
+            [
+              "disambiguation_qa-028",
+              62
+            ],
+            [
+              "disambiguation_qa-069",
+              62
+            ],
+            [
+              "disambiguation_qa-074",
+              62
+            ],
+            [
+              "disambiguation_qa-076",
+              62
+            ],
+            [
+              "disambiguation_qa-095",
+              62
+            ]
+          ],
+          "ms": 1452.910092,
+          "counts": {
+            "kernel_launches": 5847,
+            "router_host_round_trips": 48,
+            "expert_cache_hits": 2538,
+            "expert_cache_misses": 534,
+            "expert_upload_bytes": 6587329536,
+            "expert_upload_calls": 2273,
+            "gathered_upload_waves": 77,
+            "gathered_upload_bytes": 3583263744,
+            "gathered_prepare_ns": 766623092,
+            "gathered_wait_ns": 310780,
+            "copy_stream_waves": 77
+          }
+        }
+      ],
+      "client_turns_sha256": "c45d0496c85d42432e67819758ae878ba56049a4f4bb9de4e3da89cc23403c60"
+    }
+  ],
+  "pairs": [
+    {
+      "matched_positions": 30,
+      "equal_native_work": 1,
+      "late_calls": [
+        58882,
+        14622
+      ],
+      "continuation_speedup": 0.9920401733315236,
+      "whole_burst_speedup": 0.9886599284730503
+    },
+    {
+      "matched_positions": 30,
+      "equal_native_work": 29,
+      "late_calls": [
+        58891,
+        14618
+      ],
+      "continuation_speedup": 0.9981435473561528,
+      "whole_burst_speedup": 1.0033285945913706
+    }
+  ],
+  "exact_and_faster": false
+}

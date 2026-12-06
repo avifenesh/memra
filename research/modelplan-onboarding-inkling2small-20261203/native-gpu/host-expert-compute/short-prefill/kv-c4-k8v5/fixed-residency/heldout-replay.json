@@ -1,0 +1,243 @@
+{
+  "policy_file_sha256": "7d66cc203c928877ce7af6db1151c3b02b044a093e56218cae0c2c5a784e1c23",
+  "fixture_sha256": "b4d129af455f5ae9fc32e585b7540b92899eaad42d44e3dc4b4acee191dd71ec",
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "control_prompt_bytes": 80237786112,
+  "candidate_prompt_bytes": 80285727744,
+  "route_windows": 33,
+  "prices": {
+    "prompt": {
+      "lower": 0,
+      "equal": 0,
+      "higher": 33,
+      "minimum": -0.0005974944514679503,
+      "median": -0.0005974944514679503,
+      "maximum": -0.0005974944514679503
+    },
+    "decode": {
+      "lower": 33,
+      "equal": 0,
+      "higher": 0,
+      "minimum": 0.009564555332759905,
+      "median": 0.01259321862378604,
+      "maximum": 0.017020183754274942
+    },
+    "late": {
+      "lower": 33,
+      "equal": 0,
+      "higher": 0,
+      "minimum": 0.00863780029333594,
+      "median": 0.012957871415538946,
+      "maximum": 0.021364632016079077
+    },
+    "total": {
+      "lower": 33,
+      "equal": 0,
+      "higher": 0,
+      "minimum": 0.0063111188480697855,
+      "median": 0.008379563797406564,
+      "maximum": 0.011503801342644171
+    }
+  },
+  "windows": {
+    "synchronous": {
+      "control_decode_bytes": 144769171968,
+      "candidate_decode_bytes": 143239352832,
+      "control_late_bytes": 88632133632,
+      "candidate_late_bytes": 87741398016
+    },
+    "staggered": {
+      "control_decode_bytes": 176630865408,
+      "candidate_decode_bytes": 174681556992,
+      "control_late_bytes": 79605172224,
+      "candidate_late_bytes": 78546599424
+    },
+    "span4-0": {
+      "control_decode_bytes": 147573425664,
+      "candidate_decode_bytes": 145827952128,
+      "control_late_bytes": 85895562240,
+      "candidate_late_bytes": 84821147136
+    },
+    "span4-1": {
+      "control_decode_bytes": 150753498624,
+      "candidate_decode_bytes": 149071891968,
+      "control_late_bytes": 86351173632,
+      "candidate_late_bytes": 85436508672
+    },
+    "span4-2": {
+      "control_decode_bytes": 151140847104,
+      "candidate_decode_bytes": 149051736576,
+      "control_late_bytes": 87633404928,
+      "candidate_late_bytes": 86506983936
+    },
+    "span4-3": {
+      "control_decode_bytes": 147249861120,
+      "candidate_decode_bytes": 145708056576,
+      "control_late_bytes": 88044931584,
+      "candidate_late_bytes": 87166181376
+    },
+    "span4-4": {
+      "control_decode_bytes": 151795648512,
+      "candidate_decode_bytes": 150141993984,
+      "control_late_bytes": 89039305728,
+      "candidate_late_bytes": 88016730624
+    },
+    "span4-5": {
+      "control_decode_bytes": 149878480896,
+      "candidate_decode_bytes": 148053090816,
+      "control_late_bytes": 86454978048,
+      "candidate_late_bytes": 85504356864
+    },
+    "span12-0": {
+      "control_decode_bytes": 154437000192,
+      "candidate_decode_bytes": 152539697664,
+      "control_late_bytes": 87186419712,
+      "candidate_late_bytes": 85812369408
+    },
+    "span12-1": {
+      "control_decode_bytes": 163108422144,
+      "candidate_decode_bytes": 161442699264,
+      "control_late_bytes": 87401452032,
+      "candidate_late_bytes": 86646495744
+    },
+    "span12-2": {
+      "control_decode_bytes": 162932746752,
+      "candidate_decode_bytes": 160927534080,
+      "control_late_bytes": 86926224384,
+      "candidate_late_bytes": 86031507456
+    },
+    "span12-3": {
+      "control_decode_bytes": 158430919680,
+      "candidate_decode_bytes": 156118150656,
+      "control_late_bytes": 86063731200,
+      "candidate_late_bytes": 84717674496
+    },
+    "span12-4": {
+      "control_decode_bytes": 165565679616,
+      "candidate_decode_bytes": 163480674816,
+      "control_late_bytes": 84193841664,
+      "candidate_late_bytes": 83383022592
+    },
+    "span12-5": {
+      "control_decode_bytes": 165529681920,
+      "candidate_decode_bytes": 163672275456,
+      "control_late_bytes": 85228858368,
+      "candidate_late_bytes": 84342104064
+    },
+    "span32-0": {
+      "control_decode_bytes": 178616378880,
+      "candidate_decode_bytes": 176275657728,
+      "control_late_bytes": 85465165824,
+      "candidate_late_bytes": 84290720256
+    },
+    "span32-1": {
+      "control_decode_bytes": 181460196864,
+      "candidate_decode_bytes": 179219340288,
+      "control_late_bytes": 86032088064,
+      "candidate_late_bytes": 85165323264
+    },
+    "span32-2": {
+      "control_decode_bytes": 170383481856,
+      "candidate_decode_bytes": 168753839616,
+      "control_late_bytes": 82177970688,
+      "candidate_late_bytes": 81263264256
+    },
+    "span32-3": {
+      "control_decode_bytes": 177697069056,
+      "candidate_decode_bytes": 175528166400,
+      "control_late_bytes": 78918561792,
+      "candidate_late_bytes": 77895945216
+    },
+    "span32-4": {
+      "control_decode_bytes": 157831898112,
+      "candidate_decode_bytes": 155866705920,
+      "control_late_bytes": 87489497088,
+      "candidate_late_bytes": 86470944768
+    },
+    "span32-5": {
+      "control_decode_bytes": 170930373120,
+      "candidate_decode_bytes": 168665670144,
+      "control_late_bytes": 79456951296,
+      "candidate_late_bytes": 78218680320
+    },
+    "span64-0": {
+      "control_decode_bytes": 177888960000,
+      "candidate_decode_bytes": 175624132608,
+      "control_late_bytes": 81858221568,
+      "candidate_late_bytes": 80687757312
+    },
+    "span64-1": {
+      "control_decode_bytes": 172289286144,
+      "candidate_decode_bytes": 169932515328,
+      "control_late_bytes": 81103348224,
+      "candidate_late_bytes": 79401544704
+    },
+    "span64-2": {
+      "control_decode_bytes": 178947864576,
+      "candidate_decode_bytes": 176111884800,
+      "control_late_bytes": 85445632512,
+      "candidate_late_bytes": 83620118016
+    },
+    "span64-3": {
+      "control_decode_bytes": 167951107584,
+      "candidate_decode_bytes": 165578328576,
+      "control_late_bytes": 76409713152,
+      "candidate_late_bytes": 75191390208
+    },
+    "span64-4": {
+      "control_decode_bytes": 174977044992,
+      "candidate_decode_bytes": 172660128768,
+      "control_late_bytes": 84406302720,
+      "candidate_late_bytes": 83179975680
+    },
+    "span64-5": {
+      "control_decode_bytes": 172185689088,
+      "candidate_decode_bytes": 169784916480,
+      "control_late_bytes": 72455814144,
+      "candidate_late_bytes": 70981733376
+    },
+    "span128-0": {
+      "control_decode_bytes": 171874151424,
+      "candidate_decode_bytes": 169357713408,
+      "control_late_bytes": 83696136192,
+      "candidate_late_bytes": 82314081792
+    },
+    "span128-1": {
+      "control_decode_bytes": 185579817984,
+      "candidate_decode_bytes": 183638596608,
+      "control_late_bytes": 92104708608,
+      "candidate_late_bytes": 90930387456
+    },
+    "span128-2": {
+      "control_decode_bytes": 176017743360,
+      "candidate_decode_bytes": 173021889024,
+      "control_late_bytes": 85047376896,
+      "candidate_late_bytes": 83249814528
+    },
+    "span128-3": {
+      "control_decode_bytes": 177258336768,
+      "candidate_decode_bytes": 174717927936,
+      "control_late_bytes": 75902593536,
+      "candidate_late_bytes": 74612316672
+    },
+    "span128-4": {
+      "control_decode_bytes": 184741129728,
+      "candidate_decode_bytes": 181940940288,
+      "control_late_bytes": 84723190272,
+      "candidate_late_bytes": 83033413632
+    },
+    "span128-5": {
+      "control_decode_bytes": 187655657472,
+      "candidate_decode_bytes": 185107203072,
+      "control_late_bytes": 80867870208,
+      "candidate_late_bytes": 79861261824
+    },
+    "late-history": {
+      "control_decode_bytes": 187285976064,
+      "candidate_decode_bytes": 184505776128,
+      "control_late_bytes": 91813575168,
+      "candidate_late_bytes": 90467435520
+    }
+  },
+  "scope": "Held-out frozen Q8 routing, same 426 mutable slots and 6,614 permanent experts. The 33 offset windows overlap. CUDA serving, new sparse page allocation and quality are unmeasured."
+}

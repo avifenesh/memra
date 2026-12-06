@@ -1,0 +1,89 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "host_proofs": {
+    "model-00002.safetensors": {
+      "file": "model-00002.safetensors",
+      "publisher_sha256": "f442a6e67da6ae5cce1dc797cede5706cffb5f3192777134f33bd2f03b64ca94",
+      "retained_sha256": "b436d996ca73295c74520ef6490158f945a342956ddd90d69bba8869f5a83c3b",
+      "metadata_sha256": "aa217f90d2368661d7514e04c8a0ce06c40e6f2542d404a491fb31ae87119bd4",
+      "retained_bytes": 1833767424,
+      "transfer_mode": "verified_host_pack_delta",
+      "pack_bytes": 1833767424,
+      "wire_bytes": 0,
+      "requests": 0,
+      "scatter_s": 2.283965395006817,
+      "elapsed_s": 4.89272369700484
+    },
+    "model-00026.safetensors": {
+      "file": "model-00026.safetensors",
+      "publisher_sha256": "666710a8cde66793bfc15c8c3bcf9158187e64a5355eddf5608ff54985119f59",
+      "retained_sha256": "7696346603156b944bade3378945fa5e88c466134a545cf816b43adc4cc5d7d3",
+      "metadata_sha256": "daff3d1d08e6e2475e01710971fe6d40e9e6336b6a9a2501910334185d791cd6",
+      "retained_bytes": 5221117440,
+      "transfer_mode": "verified_host_pack_delta",
+      "pack_bytes": 5221117440,
+      "wire_bytes": 0,
+      "requests": 0,
+      "scatter_s": 14.835760419955477,
+      "elapsed_s": 17.365178726962768
+    }
+  },
+  "device_proofs": {
+    "model-00002.safetensors": [
+      "5ad96a1111a0928e93e9de28e49da8978133841fd64b649ec74ae2ec88f336af",
+      6759161856
+    ],
+    "model-00026.safetensors": [
+      "4dc2bcbae6b8ffe1de668462888ee88e2b2e3c81adf19d2a3bba40b11aa33287",
+      3368977920
+    ]
+  },
+  "backing": {
+    "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+    "bindings": [
+      {
+        "file": "model-00002.safetensors",
+        "dev": 66307,
+        "inode": 31741892
+      },
+      {
+        "file": "model-00026.safetensors",
+        "dev": 66307,
+        "inode": 31741893
+      }
+    ],
+    "original_tmpfs_bytes": {
+      "device": 10130972672,
+      "host": 7057727488
+    },
+    "expected_tmpfs_bytes": {
+      "device": 110592,
+      "host": 110592
+    },
+    "backed_wave_bytes": {
+      "device": 10130862080,
+      "host": 7057616896
+    },
+    "metadata_tmpfs_bytes": 110592,
+    "link_tmpfs_bytes": 0
+  },
+  "native_indexed_reader": {
+    "device": [
+      "model.llm.layers.21.mlp.gate.bias\t1536\t6f72013d1ec38cbd",
+      "model.llm.layers.42.mlp.experts.354.w1.mul1\t4\t2dd1dc83",
+      "model.llm.attn_res.attn_queries.0\t18432\t0000000000000000"
+    ],
+    "host": [
+      "model.llm.layers.21.mlp.gate.bias\t1536\t0000000000000000",
+      "model.llm.layers.42.mlp.experts.354.w1.mul1\t4\t2dd1dc83",
+      "model.llm.attn_res.attn_queries.0\t18432\t0000000000000000"
+    ]
+  },
+  "full_model_expected_tmpfs_bytes": {
+    "device": 87056605184,
+    "host": 142329249792
+  },
+  "native_mmap_bytes_checked": "device range starts and host/metadata range starts, middles, ends",
+  "full_payload_readback": true,
+  "production_metadata_handoff": true
+}
