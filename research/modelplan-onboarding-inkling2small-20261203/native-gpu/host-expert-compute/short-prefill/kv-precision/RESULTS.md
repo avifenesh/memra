@@ -6,6 +6,8 @@ The CPU replay measures the error introduced at the attention output when only t
 |---|---:|---:|---:|
 | 8 / 8 | 4.25 GiB | 0.00324% | 0.00379% |
 | 8 / 5 | 3.50 GiB | 0.25266% | 0.20610% |
+| 5 / 8 | 3.50 GiB | 0.00741% | 0.08123% |
+| 8 / 4 | 3.25 GiB | 0.93912% | 0.89261% |
 | 4 / 8 | 3.25 GiB | 0.02482% | 0.29363% |
 | 4 / 4 | 2.25 GiB | 0.96221% | 1.16941% |
 | 4 / 5 | 2.50 GiB | 0.27491% | 0.50575% |
@@ -14,4 +16,6 @@ The CPU replay measures the error introduced at the attention output when only t
 
 NMSE pools squared output error over squared FP-cache output norm within each capture set. Q4 keys with Q5 values gave lower error than both Q4/Q4 and Q5/Q4 in every capture. The eight global layers require 4.25 GiB at full capacity with Q8/Q8 and 2.50 GiB with Q4/Q5. Short requests map the global cache on demand. Each Q5 group stores two scale bytes, sixteen low-nibble bytes and four high-bit bytes. A Q8/Q8 key/value group costs 68 bytes and a Q4/Q5 group costs 40 bytes.
 
-Full-model validation uses the fixed Mel EXL3 3.17 bpw checkpoint, the measured expert placement and identical client prompts. The replay above measures neither answer quality nor serving speed. Per-capture measurements and source hashes are in `attention-replay.json`. `replay.py` reproduces the table.
+With the other plane fixed at eight bits, moving V to four bits caused more output error than moving K to four bits in all 27 captures. Keys have a separate effect on attention weights. Mean attention-weight total variation from FP keys was 3.35% with Q4 keys, 1.60% with Q5 keys and 0.19% with Q8 keys across the window captures. Across the two short global captures it was 5.45%, 2.72% and 0.29%, respectively. Each capture contributes equally to these weight-shift means. The larger key width roughly halved the shift going from Q4 to Q5.
+
+The full-model trial holds the Mel EXL3 3.17 bpw checkpoint and expert placement fixed. It tests Q8/Q8, K5/V4 and K4/V5 with the same eight-client Layby prompts, 56 teacher-forced logit comparisons and four greedy disambiguation answers with archived same-model OpenRouter responses. Each answer has a 576-token budget with length stops recorded separately. The global captures contain at most 251 keys, so long-context retrieval remains an open question. Per-capture measurements and source hashes are in `attention-replay.json`. `replay.py` reproduces the table.

@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 
 
-ARMS = ((8, 8), (8, 5), (4, 8), (4, 4), (4, 5), (5, 4), (5, 5))
+ARMS = ((8, 8), (8, 5), (5, 8), (8, 4), (4, 8), (4, 4), (4, 5), (5, 4), (5, 5))
 
 
 def digest(path):
