@@ -1,0 +1,29 @@
+# Inkling 2 Small on Memra · 2026-12-06
+
+The measured configuration uses the Mel EXL3 3.17 bpw checkpoint at `16555f40a5860090da898f1bafec667a271fc402`, Q8 KV and one sponsored RTX PRO 6000 Blackwell Server Edition. Memra was configured for 262,144 tokens. The timed requests used short prompts.
+
+## Serving measurements
+
+| Workload | Time to first token | Generation rate |
+| --- | --- | --- |
+| One request, 145 prompt tokens | 1.549 s median | 16.960 decode tok/s |
+| Eight concurrent Layby requests, 12 output tokens each | 8.501 s median, 13.048 s p95 | 18.878 aggregate tok/s after token two |
+
+Across the full eight-user burst, including prompt processing and time to first token, the rate was **5.415 aggregate tok/s**. The two measured continuation rates were 18.8782 and 18.8784 tok/s. The retained quality evidence covers the first logit vector and the 12 generated IDs on eight inputs. [Serving summary](transport/native/summary.json) · [Per-burst observations](transport/native/burst-8.json) · [Continuation calculation](retained-transfer/divergence/transfer-budget.json)
+
+## RTX operator measurements
+
+| Paired workload | Control | Candidate | Speedup |
+| --- | ---: | ---: | ---: |
+| Eight-row BF16 projection, warm cache | 145.41 µs | 55.30 µs | 2.63× |
+| Eight-row BF16 projection, evicted cache | 182.24 µs | 59.39 µs | 3.07× |
+| Three-request expert exchange, 11,985,408-byte slot | 102.11 ms | 75.86 ms | 1.35× |
+| Three-request expert exchange, 15,966,720-byte slot | 117.92 ms | 88.59 ms | 1.33× |
+
+The grouped projection matched the raw GPU reference exactly at 2, 4, 6 and 8 rows in both cache conditions. The exchange candidate retained logical ownership of the backing buffers across requests, eliminating 1.29 GB and 1.44 GB of host restore copies at the respective widths. The operator measured byte readback between requests. [Projection trials and timing distributions](narrow-columns/native-grouped/group-shared-report.json) · [Expert exchange trials](retained-transfer/divergence/native-visits/native-homes/owned-report.json)
+
+## Eight-user follow-up
+
+The 64-output Layby run is in progress with 77 versus 333 donor slots at fixed GPU weight capacity. Its first attempt reached native startup and failed to resolve a disk-backed shard. The loader now places sparse weight files in the active repository's `blobs` directory. Memra's indexed reader accepted the corrected layout across both preload waves on the RTX and rejected an external shard. Linux verified the candidate placement against real checkpoint bytes. [RTX native reader check](retained-transfer/divergence/native-visits/native-homes/shard-pair/guest-reader.json) · [Checkpoint readback](retained-transfer/divergence/native-visits/native-homes/shard-pair/file-home-check.json)
+
+The next placement comparison holds the 333-slot policy fixed and changes only the disk-backed pair from shards 02+03 to 02+26. Each arm will record client TTFT, continuation rate, full-burst rate, exact output IDs and full-vocabulary logit checks. Its protocol fixture exercised the control–candidate–control order and detected an injected mismatch at token 64. Serving gains from the new placement and the two operators are pending. [Placement comparison](retained-transfer/divergence/native-visits/native-homes/shard-pair/comparison.json) · [Protocol fixture](retained-transfer/divergence/native-visits/native-homes/shard-pair/serving-protocol.json)

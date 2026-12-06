@@ -1,0 +1,41 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "parent_directory": "memra-inkling-visit-profile-ad8465a8f13eead9",
+  "parent_package_sha256": "ad8465a8f13eead9e826210c852d707c342830a18c1f35cd39132565c2271bf4",
+  "control": "912f72a22c738cf3de0aee5cba56ccec5ab065610359778e0ce06637fb9787ec",
+  "candidate": "43dac838abc548438e6ef6669482ea979f65ab074c10d73674c4ea9c2541aae6",
+  "donor_slots": [
+    333,
+    333
+  ],
+  "output_tokens": 64,
+  "overrides": {
+    "run.py": "visit_trial.py",
+    "host_budget_serving.py": "host_budget_serving.py",
+    "host-pack-plan.json": "host-pack-plan.json",
+    "host_pack.py": "host_pack.py",
+    "variant_pack.py": "variant_pack.py",
+    "file_home.py": "file_home.py",
+    "cache_transport.py": "cache_transport.py",
+    "control-placement.json": "control-placement.json",
+    "host-budget-long-placement.json": "placement.json",
+    "control-policy.json": "control-policy.json",
+    "host-budget-long-policy.json": "policy.json",
+    "control-range-ledger.json": "control-range-ledger.json",
+    "host-budget-long-range-ledger.json": "range-ledger.json",
+    "control-qualification.json": "control-qualification.json",
+    "host-budget-long-qualification.json": "qualification.json",
+    "control-host-pack-plan.json": "control-host-pack-plan.json",
+    "heldout_http.py": "heldout_http.py",
+    "visit_serving.py": "visit_serving.py"
+  },
+  "control_files": [
+    "model-00002.safetensors",
+    "model-00003.safetensors"
+  ],
+  "candidate_files": [
+    "model-00002.safetensors",
+    "model-00026.safetensors"
+  ],
+  "backing_choice_sha256": "ac31bd94e576c06e6006b74386e5ddefea1f39271966c5c4e50f74ec62ca332b"
+}

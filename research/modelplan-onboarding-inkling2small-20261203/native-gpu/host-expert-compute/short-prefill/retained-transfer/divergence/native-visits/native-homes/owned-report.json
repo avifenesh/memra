@@ -1,0 +1,494 @@
+{
+  "package_sha256": "7be5613631d0f44ab2a8a47e2496b9dfd24187c0a390d9a4434c745169f31a32",
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB",
+  "scope": "CUDA two-run exchange operator with four-worker physical control, three consecutive requests and byte readback between requests.",
+  "cases": [
+    {
+      "width": 11985408,
+      "layers": [
+        8,
+        23,
+        29
+      ],
+      "trials": [
+        {
+          "physical_handback": true,
+          "requests": [
+            {
+              "request": 1,
+              "active_ms": 15.24022,
+              "drain_ms": 17.96683,
+              "normalize_ms": 7.98355,
+              "total_ms": 33.20705,
+              "restore_bytes": 431474688,
+              "dma_per_direction": 695153664,
+              "fences": 31
+            },
+            {
+              "request": 2,
+              "active_ms": 15.52608,
+              "drain_ms": 17.54113,
+              "normalize_ms": 7.58468,
+              "total_ms": 33.06721,
+              "restore_bytes": 431474688,
+              "dma_per_direction": 695153664,
+              "fences": 31
+            },
+            {
+              "request": 3,
+              "active_ms": 15.250309,
+              "drain_ms": 21.1368,
+              "normalize_ms": 11.18692,
+              "total_ms": 36.387109,
+              "restore_bytes": 431474688,
+              "dma_per_direction": 695153664,
+              "fences": 31
+            }
+          ]
+        },
+        {
+          "physical_handback": false,
+          "requests": [
+            {
+              "request": 1,
+              "active_ms": 15.2801,
+              "drain_ms": 10.001879,
+              "normalize_ms": 0.00017,
+              "total_ms": 25.281979,
+              "restore_bytes": 0,
+              "dma_per_direction": 695153664,
+              "fences": 31
+            },
+            {
+              "request": 2,
+              "active_ms": 15.349419,
+              "drain_ms": 10.08422,
+              "normalize_ms": 0.00015,
+              "total_ms": 25.433639,
+              "restore_bytes": 0,
+              "dma_per_direction": 695153664,
+              "fences": 31
+            },
+            {
+              "request": 3,
+              "active_ms": 16.0412,
+              "drain_ms": 9.99507,
+              "normalize_ms": 0.00014,
+              "total_ms": 26.036270000000002,
+              "restore_bytes": 0,
+              "dma_per_direction": 695153664,
+              "fences": 31
+            }
+          ]
+        },
+        {
+          "physical_handback": false,
+          "requests": [
+            {
+              "request": 1,
+              "active_ms": 15.33998,
+              "drain_ms": 9.947309,
+              "normalize_ms": 0.00017,
+              "total_ms": 25.287289,
+              "restore_bytes": 0,
+              "dma_per_direction": 695153664,
+              "fences": 31
+            },
+            {
+              "request": 2,
+              "active_ms": 15.211,
+              "drain_ms": 9.95455,
+              "normalize_ms": 0.00015,
+              "total_ms": 25.16555,
+              "restore_bytes": 0,
+              "dma_per_direction": 695153664,
+              "fences": 31
+            },
+            {
+              "request": 3,
+              "active_ms": 15.32784,
+              "drain_ms": 10.07972,
+              "normalize_ms": 0.00015,
+              "total_ms": 25.40756,
+              "restore_bytes": 0,
+              "dma_per_direction": 695153664,
+              "fences": 31
+            }
+          ]
+        },
+        {
+          "physical_handback": true,
+          "requests": [
+            {
+              "request": 1,
+              "active_ms": 15.27007,
+              "drain_ms": 17.27225,
+              "normalize_ms": 7.27296,
+              "total_ms": 32.542320000000004,
+              "restore_bytes": 431474688,
+              "dma_per_direction": 695153664,
+              "fences": 31
+            },
+            {
+              "request": 2,
+              "active_ms": 15.28042,
+              "drain_ms": 21.24636,
+              "normalize_ms": 10.97892,
+              "total_ms": 36.52678,
+              "restore_bytes": 431474688,
+              "dma_per_direction": 695153664,
+              "fences": 31
+            },
+            {
+              "request": 3,
+              "active_ms": 15.29908,
+              "drain_ms": 17.73898,
+              "normalize_ms": 7.73779,
+              "total_ms": 33.03806,
+              "restore_bytes": 431474688,
+              "dma_per_direction": 695153664,
+              "fences": 31
+            }
+          ]
+        },
+        {
+          "physical_handback": true,
+          "requests": [
+            {
+              "request": 1,
+              "active_ms": 15.26439,
+              "drain_ms": 18.23954,
+              "normalize_ms": 7.80331,
+              "total_ms": 33.503930000000004,
+              "restore_bytes": 431474688,
+              "dma_per_direction": 695153664,
+              "fences": 31
+            },
+            {
+              "request": 2,
+              "active_ms": 15.56752,
+              "drain_ms": 17.68679,
+              "normalize_ms": 7.52401,
+              "total_ms": 33.25431,
+              "restore_bytes": 431474688,
+              "dma_per_direction": 695153664,
+              "fences": 31
+            },
+            {
+              "request": 3,
+              "active_ms": 15.28614,
+              "drain_ms": 17.44776,
+              "normalize_ms": 7.48636,
+              "total_ms": 32.7339,
+              "restore_bytes": 431474688,
+              "dma_per_direction": 695153664,
+              "fences": 31
+            }
+          ]
+        },
+        {
+          "physical_handback": false,
+          "requests": [
+            {
+              "request": 1,
+              "active_ms": 15.27618,
+              "drain_ms": 9.99537,
+              "normalize_ms": 0.00017,
+              "total_ms": 25.271549999999998,
+              "restore_bytes": 0,
+              "dma_per_direction": 695153664,
+              "fences": 31
+            },
+            {
+              "request": 2,
+              "active_ms": 15.252009,
+              "drain_ms": 9.968599,
+              "normalize_ms": 0.00018,
+              "total_ms": 25.220608,
+              "restore_bytes": 0,
+              "dma_per_direction": 695153664,
+              "fences": 31
+            },
+            {
+              "request": 3,
+              "active_ms": 15.26425,
+              "drain_ms": 10.08484,
+              "normalize_ms": 0.00016,
+              "total_ms": 25.34909,
+              "restore_bytes": 0,
+              "dma_per_direction": 695153664,
+              "fences": 31
+            }
+          ]
+        }
+      ],
+      "arms": {
+        "four_worker_physical": {
+          "active_ms": 46.016609,
+          "drain_ms": 56.25758999999999,
+          "normalize_ms": 25.98967,
+          "total_ms": 102.10716000000001,
+          "restore_bytes": 1294424064,
+          "dma_per_direction": 2085460992
+        },
+        "logical": {
+          "active_ms": 45.878820000000005,
+          "drain_ms": 30.048809,
+          "normalize_ms": 0.00046999999999999993,
+          "total_ms": 75.860399,
+          "restore_bytes": 0,
+          "dma_per_direction": 2085460992
+        }
+      },
+      "paired_total_speedups": [
+        1.3375745102192145,
+        1.3459876476526311,
+        1.311847347237746
+      ]
+    },
+    {
+      "width": 15966720,
+      "layers": [
+        40,
+        44,
+        47
+      ],
+      "trials": [
+        {
+          "physical_handback": true,
+          "requests": [
+            {
+              "request": 1,
+              "active_ms": 15.96602,
+              "drain_ms": 22.29071,
+              "normalize_ms": 8.82903,
+              "total_ms": 38.256730000000005,
+              "restore_bytes": 479001600,
+              "dma_per_direction": 798336000,
+              "fences": 28
+            },
+            {
+              "request": 2,
+              "active_ms": 16.355549,
+              "drain_ms": 25.35461,
+              "normalize_ms": 12.09028,
+              "total_ms": 41.710159000000004,
+              "restore_bytes": 479001600,
+              "dma_per_direction": 798336000,
+              "fences": 28
+            },
+            {
+              "request": 3,
+              "active_ms": 16.42884,
+              "drain_ms": 21.52643,
+              "normalize_ms": 8.27608,
+              "total_ms": 37.95527,
+              "restore_bytes": 479001600,
+              "dma_per_direction": 798336000,
+              "fences": 28
+            }
+          ]
+        },
+        {
+          "physical_handback": false,
+          "requests": [
+            {
+              "request": 1,
+              "active_ms": 15.80039,
+              "drain_ms": 13.45229,
+              "normalize_ms": 0.00033,
+              "total_ms": 29.252679999999998,
+              "restore_bytes": 0,
+              "dma_per_direction": 798336000,
+              "fences": 28
+            },
+            {
+              "request": 2,
+              "active_ms": 15.5794,
+              "drain_ms": 13.3382,
+              "normalize_ms": 0.00017,
+              "total_ms": 28.9176,
+              "restore_bytes": 0,
+              "dma_per_direction": 798336000,
+              "fences": 28
+            },
+            {
+              "request": 3,
+              "active_ms": 16.88149,
+              "drain_ms": 13.27617,
+              "normalize_ms": 0.00015,
+              "total_ms": 30.15766,
+              "restore_bytes": 0,
+              "dma_per_direction": 798336000,
+              "fences": 28
+            }
+          ]
+        },
+        {
+          "physical_handback": false,
+          "requests": [
+            {
+              "request": 1,
+              "active_ms": 16.24058,
+              "drain_ms": 14.24561,
+              "normalize_ms": 0.00017,
+              "total_ms": 30.48619,
+              "restore_bytes": 0,
+              "dma_per_direction": 798336000,
+              "fences": 28
+            },
+            {
+              "request": 2,
+              "active_ms": 15.572029,
+              "drain_ms": 13.91136,
+              "normalize_ms": 0.00014,
+              "total_ms": 29.483389000000003,
+              "restore_bytes": 0,
+              "dma_per_direction": 798336000,
+              "fences": 28
+            },
+            {
+              "request": 3,
+              "active_ms": 16.25672,
+              "drain_ms": 13.25447,
+              "normalize_ms": 0.00015,
+              "total_ms": 29.51119,
+              "restore_bytes": 0,
+              "dma_per_direction": 798336000,
+              "fences": 28
+            }
+          ]
+        },
+        {
+          "physical_handback": true,
+          "requests": [
+            {
+              "request": 1,
+              "active_ms": 15.864409,
+              "drain_ms": 26.477769,
+              "normalize_ms": 12.117409,
+              "total_ms": 42.342178,
+              "restore_bytes": 479001600,
+              "dma_per_direction": 798336000,
+              "fences": 28
+            },
+            {
+              "request": 2,
+              "active_ms": 15.61748,
+              "drain_ms": 21.83241,
+              "normalize_ms": 8.34271,
+              "total_ms": 37.449889999999996,
+              "restore_bytes": 479001600,
+              "dma_per_direction": 798336000,
+              "fences": 28
+            },
+            {
+              "request": 3,
+              "active_ms": 16.29148,
+              "drain_ms": 25.13519,
+              "normalize_ms": 11.86738,
+              "total_ms": 41.42667,
+              "restore_bytes": 479001600,
+              "dma_per_direction": 798336000,
+              "fences": 28
+            }
+          ]
+        },
+        {
+          "physical_handback": true,
+          "requests": [
+            {
+              "request": 1,
+              "active_ms": 15.58508,
+              "drain_ms": 22.28612,
+              "normalize_ms": 8.42774,
+              "total_ms": 37.8712,
+              "restore_bytes": 479001600,
+              "dma_per_direction": 798336000,
+              "fences": 28
+            },
+            {
+              "request": 2,
+              "active_ms": 16.02204,
+              "drain_ms": 21.57248,
+              "normalize_ms": 8.30333,
+              "total_ms": 37.59452,
+              "restore_bytes": 479001600,
+              "dma_per_direction": 798336000,
+              "fences": 28
+            },
+            {
+              "request": 3,
+              "active_ms": 15.57629,
+              "drain_ms": 21.86413,
+              "normalize_ms": 8.60725,
+              "total_ms": 37.44042,
+              "restore_bytes": 479001600,
+              "dma_per_direction": 798336000,
+              "fences": 28
+            }
+          ]
+        },
+        {
+          "physical_handback": false,
+          "requests": [
+            {
+              "request": 1,
+              "active_ms": 15.60853,
+              "drain_ms": 13.79166,
+              "normalize_ms": 0.00018,
+              "total_ms": 29.400190000000002,
+              "restore_bytes": 0,
+              "dma_per_direction": 798336000,
+              "fences": 28
+            },
+            {
+              "request": 2,
+              "active_ms": 16.33391,
+              "drain_ms": 13.25875,
+              "normalize_ms": 0.00015,
+              "total_ms": 29.59266,
+              "restore_bytes": 0,
+              "dma_per_direction": 798336000,
+              "fences": 28
+            },
+            {
+              "request": 3,
+              "active_ms": 16.111,
+              "drain_ms": 13.48667,
+              "normalize_ms": 0.00015,
+              "total_ms": 29.59767,
+              "restore_bytes": 0,
+              "dma_per_direction": 798336000,
+              "fences": 28
+            }
+          ]
+        }
+      ],
+      "arms": {
+        "four_worker_physical": {
+          "active_ms": 47.773369,
+          "drain_ms": 69.17175,
+          "normalize_ms": 29.19539,
+          "total_ms": 117.92215900000001,
+          "restore_bytes": 1437004800,
+          "dma_per_direction": 2395008000
+        },
+        "logical": {
+          "active_ms": 48.069329,
+          "drain_ms": 40.53708,
+          "normalize_ms": 0.00047999999999999996,
+          "total_ms": 88.59052,
+          "restore_bytes": 0,
+          "dma_per_direction": 2395008000
+        }
+      },
+      "paired_total_speedups": [
+        1.3350493513151107,
+        1.3546903916304072,
+        1.2744720315446847
+      ]
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "policy_sha256": "a9c8c1000a250e99a1f42f3cfdc70b70d43c006a7a15d9bf9b36d0a4a5176f48",
+  "placement_sha256": "43dac838abc548438e6ef6669482ea979f65ab074c10d73674c4ea9c2541aae6",
+  "range_ledger_sha256": "f93b9cd4773503660f483bf200c8184f2375fbefb787adc56165471fa65bb31a",
+  "original_stock_placement_sha256": "7aef56e322f7ee88b38f0f38429e64af6cc000fe9574a32a7bad216f9869e04d",
+  "fit_sha256": "cc07a3cae5b45223017f0ed293542392812a19600c1bf3dbc3fd7fc457cccfe6",
+  "selected_level": "50",
+  "required_file_backing": [
+    "model-00002.safetensors",
+    "model-00026.safetensors"
+  ],
+  "guaranteed_file_backed_page_bytes": {
+    "host": 7241195520,
+    "device": 9947168768
+  },
+  "maximum_compulsory_host_bytes": 145384366080,
+  "actual_extra_host_page_bytes": 4217221120,
+  "available_at_historic_floor_bytes": 4113928192,
+  "expert_payload_delta_vram": 0,
+  "donor_slots": 333,
+  "largest_cache_tier": 682,
+  "changed_shards": 28,
+  "backing_choice_sha256": "ac31bd94e576c06e6006b74386e5ddefea1f39271966c5c4e50f74ec62ca332b",
+  "backing_profile_sha256": "b223d65d57bb7b3793bc609b411913bdc0552da48e8d6a599be56cb30af8825f"
+}
