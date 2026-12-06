@@ -1,0 +1,60 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "policy_sha256": "d837cdf8bd0d8b1457844434ba52340d67d8a1d160576261e18d132880a3a250",
+  "native_parent": "a41f82c608da5d4fcb8e0b5d9ffb9b12effc413e",
+  "native_checker_sha256": "aa1233d91b1825280a1880ed3c6e362f72366ddca1f5a98147db36124ebf63c3",
+  "files": {
+    "model-00024.safetensors": {
+      "payload_sha256": "9f1818a7b8d87113bb38e3bcb476dbc23f0fd1edb66d215942c47df9184d4e8d",
+      "selected_bytes": 1325237760,
+      "wire_bytes": 3238871040,
+      "requests": 62,
+      "verified_pack_sha256": null
+    },
+    "model-00025.safetensors": {
+      "payload_sha256": "57cec58a65d875e182ac8f80b5ffcdf5742daf1d9a5b891f9f799701132ae4be",
+      "selected_bytes": 1676505600,
+      "wire_bytes": 4018917888,
+      "requests": 72,
+      "verified_pack_sha256": null
+    },
+    "model-00026.safetensors": {
+      "payload_sha256": "9614e03438a4ada45b861fe7dded700bdfeff9a7da1471272749c9f0ffbd5c44",
+      "selected_bytes": 1468938240,
+      "wire_bytes": 0,
+      "requests": 0,
+      "verified_pack_sha256": "cd02ad753ba4a6816a53a7ef4d8c276a489102d5c56a1574c3e89cfa3a3f0d37"
+    },
+    "model-00027.safetensors": {
+      "payload_sha256": "5c08a14ad28f71469f3848ddd93f5bebd872d6e9854020c244b5bcb941644419",
+      "selected_bytes": 1676505600,
+      "wire_bytes": 3668520960,
+      "requests": 79,
+      "verified_pack_sha256": null
+    },
+    "model-00028.safetensors": {
+      "payload_sha256": "85f73780ab1461a63efaba9b64e8cd9bccfdbee8040cc80f3efe84309f0ee803",
+      "selected_bytes": 862202880,
+      "wire_bytes": 2207907840,
+      "requests": 39,
+      "verified_pack_sha256": null
+    },
+    "model-00029.safetensors": {
+      "payload_sha256": "d8fcdfb00f25412126b1a122bcdc435f47eaa3b42852af9a246b9ad9e1a40122",
+      "selected_bytes": 63866880,
+      "wire_bytes": 160164864,
+      "requests": 3,
+      "verified_pack_sha256": null
+    }
+  },
+  "native_bound_experts": 443,
+  "all_twelve_planes_disk_backed": true,
+  "contiguous_weight_span_per_expert": true,
+  "checked_weights_bytes": 7073256960,
+  "recomputed_receipt_corruption_rejected": false,
+  "count": 443,
+  "planes": 5316,
+  "payload_bytes": 7073256960,
+  "backing_file_bytes": 7073880772,
+  "shard_sha256": "aab33377c07ff43c228998acc674ba82bd7442dbbc9a1afdbf7038c88546763a"
+}

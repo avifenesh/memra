@@ -43,6 +43,15 @@ def main(package, out):
     for name in ("armed.json", "host-budget-launcher"):
         replacements[name] = parent / name
     fixed = "resident-study.json" in files
+    cold_backing = "overlay-qualified.json" in files
+    assert not (fixed and cold_backing)
+    if cold_backing:
+        for name in ("visit-retention.native", "cache-build.json", "visit_serving.py", "heldout_http.py"):
+            replacements[name] = parent / name
+        for name in ("extent_layout.py", "extent-launcher", "file_backing.py", "whole_publisher.py", "expert-ranges.npz",
+                     "trained-weights.json", "staged-placement.json", "extent-stages.json",
+                     "overlay-qualified.json", "expert-policy.json", "late_cpu.py"):
+            replacements[name] = HERE / name
     if fixed:
         for name in (
             "resident-study.json",
@@ -81,6 +90,9 @@ def main(package, out):
         if fixed:
             result = json.loads((out / "c4-fixed.json").read_bytes())
             assert result["phase"] == "complete" and len(result["loads"]) == 3
+        elif cold_backing:
+            result = json.loads((out / "c4-cold-experts.json").read_bytes())
+            assert result["phase"] == "complete" and len(result["rounds"]) == 2
         else:
             result = json.loads((out / "c4-retention.json").read_bytes())
             assert result["phase"] == "complete" and len(result["rounds"]) == 4

@@ -1,0 +1,15 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "four_http_clients": true,
+  "runs": 2,
+  "warm_bursts": 2,
+  "measured_bursts": 4,
+  "all_measured_full_width_grants": 30,
+  "exact_reference_heads": [
+    28,
+    27
+  ],
+  "changed_late_logit_detected": true,
+  "driver_sha256": "bbf9a096d43141353c402dfa529e90e20701468dc95be6c3877c19af3932d0d8",
+  "scope": "Real loopback HTTP/SSE and CPU counters, fixture native events and logits."
+}

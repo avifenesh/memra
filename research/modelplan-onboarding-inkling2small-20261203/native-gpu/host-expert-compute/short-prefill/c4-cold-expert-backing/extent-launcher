@@ -1,0 +1,11 @@
+#!/opt/venv/bin/python
+import os
+from pathlib import Path
+import sys
+
+root = Path(__file__).resolve().parent
+backing = root.parent / "complete-expert-overlay"
+assert (backing / "memra-exl3-expert-overlay.json").is_file()
+launcher = root / "cache-launcher"
+env = dict(os.environ, MEMRA_INKLING_EXL3_EXPERT_OVERLAY=str(backing))
+os.execve(launcher, [str(launcher), *sys.argv[1:]], env)
