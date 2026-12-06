@@ -50,6 +50,7 @@ pub fn numeric_class(plan: &ModelPlan) -> Result<String, String> {
 mod bf16_blocks;
 mod decode_slots;
 mod decode_visits;
+pub use decode_visits::VisitScoring;
 mod exl3;
 mod expert_product_groups;
 mod expert_waves;
@@ -1036,7 +1037,7 @@ pub struct Dev {
     pub first_four_promoted_bytes: Cell<u64>,
     exl3_decode_slots_for_request: bool,
     exl3_joint_decode_retention: bool,
-    decode_visit_sessions: Option<Vec<(usize, u64)>>,
+    decode_visit_sessions: Option<(VisitScoring, Vec<(usize, u64)>)>,
     ranked_visit_layers: Cell<u64>,
     pub deferred_retained_bytes: Cell<u64>,
     pub deferred_retained_layers: Cell<u64>,
@@ -4421,6 +4422,17 @@ impl<'a> Route<'a> {
         logits: bool,
         transfer: Option<&str>,
     ) -> Result<(Vec<u64>, CallOut), String> {
+        self.decode_sessions_with_visit_scoring(batch, logits, transfer, VisitScoring::FourGrants)
+    }
+
+    /// Keep expert weights in the existing decode slots using the selected visit history.
+    pub fn decode_sessions_with_visit_scoring(
+        &mut self,
+        batch: &[(usize, u32)],
+        logits: bool,
+        transfer: Option<&str>,
+        scoring: VisitScoring,
+    ) -> Result<(Vec<u64>, CallOut), String> {
         if batch.is_empty()
             || batch.len() > 8
             || self.dev.exl3_options.decode_host_ranks(batch.len()) != 0
@@ -4435,7 +4447,7 @@ impl<'a> Route<'a> {
                 .ok_or("visit retention session out of range")?;
             sessions.push((id, state.as_ref().map_or(self.position, |s| s.position)));
         }
-        let previous = self.dev.decode_visit_sessions.replace(sessions);
+        let previous = self.dev.decode_visit_sessions.replace((scoring, sessions));
         let result = self.decode_sessions_with_expert_transfer(batch, logits, true, transfer);
         self.dev.decode_visit_sessions = previous;
         result

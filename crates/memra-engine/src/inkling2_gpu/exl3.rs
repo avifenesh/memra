@@ -1917,15 +1917,10 @@ impl<'a> Cache<'a> {
             };
             Ok(())
         };
-        let result = if let Some(sessions) = dev.decode_visit_sessions.as_deref() {
-            visits.get_or_insert_with(Default::default).retain(
-                &mut owners,
-                sessions,
-                ids,
-                top,
-                sizes,
-                upload,
-            )
+        let result = if let Some((scoring, sessions)) = dev.decode_visit_sessions.as_ref() {
+            let history = visits.get_or_insert_with(Default::default);
+            history.set_scoring(*scoring);
+            history.retain(&mut owners, sessions, ids, top, sizes, upload)
         } else {
             visits = None;
             owners.retain_routed(ordered.as_deref().unwrap_or(ids), sizes, upload)

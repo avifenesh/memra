@@ -9,7 +9,7 @@ mod prompt_lookup;
 mod source;
 use memra_engine::inkling2_gpu::{
     Dev, Exl3HostPriorities, Exl3ServingOptions, Head, HostPlanCounters, HostVisitProfile,
-    Observer, Route, SessionChunk, SmallBf16Plan, Tap,
+    Observer, Route, SessionChunk, SmallBf16Plan, Tap, VisitScoring,
 };
 use memra_gguf::model_packs::inkling2::exl3::Exl3TextWeights;
 use memra_gguf::safetensors::StModel;
@@ -81,6 +81,7 @@ fn expert_wave_transfer(request: &Value) -> Result<Option<&str>, String> {
 enum JointExpertSchedule<'a> {
     Default,
     VisitRetained {
+        scoring: VisitScoring,
         transfer: Option<&'a str>,
     },
     Wave {
@@ -99,7 +100,14 @@ fn joint_expert_schedule(request: &Value) -> Result<JointExpertSchedule<'_>, Str
                 retain: false,
                 transfer,
             }),
-            Some("visit_retained_wave") => Ok(JointExpertSchedule::VisitRetained { transfer }),
+            Some("visit_retained_wave") => Ok(JointExpertSchedule::VisitRetained {
+                scoring: VisitScoring::FourGrants,
+                transfer,
+            }),
+            Some("decayed_visit_retained_wave") => Ok(JointExpertSchedule::VisitRetained {
+                scoring: VisitScoring::Decayed,
+                transfer,
+            }),
             Some("retained_wave") => Ok(JointExpertSchedule::Wave {
                 retain: true,
                 transfer,
@@ -120,7 +128,15 @@ fn joint_expert_transfers_require_an_explicit_schedule() {
             &json!({"expert_schedule":"visit_retained_wave", "expert_wave_transfer":"overlap_gather"})
         ),
         Ok(JointExpertSchedule::VisitRetained {
+            scoring: VisitScoring::FourGrants,
             transfer: Some("overlap_gather")
+        })
+    );
+    assert_eq!(
+        joint_expert_schedule(&json!({"expert_schedule":"decayed_visit_retained_wave"})),
+        Ok(JointExpertSchedule::VisitRetained {
+            scoring: VisitScoring::Decayed,
+            transfer: None
         })
     );
     assert!(joint_expert_schedule(&json!({"expert_wave_transfer":"overlap_gather"})).is_err());
@@ -1312,7 +1328,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                             let schedule = joint_expert_schedule(&req)?;
                             let router_threads = req.get("host_router_threads").map(|v| v.as_u64()
                                 .and_then(|n| usize::try_from(n).ok()).ok_or("host_router_threads must be a nonnegative integer")).transpose()?.unwrap_or(0);
-                            let quartet = matches!(&schedule, JointExpertSchedule::Wave{transfer:Some("first_four"),..} | JointExpertSchedule::VisitRetained{transfer:Some("first_four")});
+                            let quartet = matches!(&schedule, JointExpertSchedule::Wave{transfer:Some("first_four"),..} | JointExpertSchedule::VisitRetained{transfer:Some("first_four"),..});
                             let joint_q8 = req.get("joint_q8_attention").map(|v| v.as_bool()
                                 .ok_or("joint_q8_attention must be a boolean")).transpose()?.unwrap_or(false);
                             let plan = match req.get("small_bf16_projections") {
@@ -1329,8 +1345,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                             let decoded = route.with_host_router(router_threads,batch.len(),quartet,|route| route.with_small_bf16_plan(plan, |route| {
                                 route.with_joint_q8_attention(joint_q8, |route| route.with_single_decode_host_limit(limit, |route| match schedule {
                                     JointExpertSchedule::Default => route.decode_sessions(&batch, all_logits),
-                                    JointExpertSchedule::VisitRetained {transfer} =>
-                                        route.decode_sessions_with_visit_retention(&batch, all_logits, transfer),
+                                    JointExpertSchedule::VisitRetained {scoring,transfer} =>
+                                        route.decode_sessions_with_visit_scoring(&batch, all_logits, transfer, scoring),
                                     JointExpertSchedule::Wave { retain, transfer } =>
                                         route.decode_sessions_with_expert_transfer(&batch, all_logits, retain, transfer),
                                 }))

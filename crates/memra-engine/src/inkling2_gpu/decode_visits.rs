@@ -2,14 +2,32 @@
 use super::decode_slots::Slots;
 use std::collections::VecDeque;
 
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum VisitScoring {
+    #[default]
+    FourGrants,
+    Decayed,
+}
+
 #[derive(Default)]
 pub(super) struct VisitRetention {
+    scoring: VisitScoring,
+    decayed: Vec<u16>,
     grants: VecDeque<Vec<(usize, u64, Vec<u32>)>>,
     consecutive: usize,
     touched: Vec<u64>,
 }
 
 impl VisitRetention {
+    pub(super) fn set_scoring(&mut self, scoring: VisitScoring) {
+        if self.scoring != scoring {
+            *self = Self {
+                scoring,
+                ..Self::default()
+            };
+        }
+    }
+
     pub(super) fn ranked(&self) -> bool {
         self.consecutive > 11
     }
@@ -32,20 +50,39 @@ impl VisitRetention {
             return Err("invalid joint decode visit grant".into());
         }
         let continuous = self.grants.back().is_some_and(|previous| {
-            sessions.iter().any(|&(id, pos)| {
+            let follows = |&(id, pos): &(usize, u64)| {
                 previous
                     .iter()
                     .any(|(old, at, _)| *old == id && at.checked_add(1) == Some(pos))
-            })
+            };
+            match self.scoring {
+                VisitScoring::FourGrants => sessions.iter().any(follows),
+                // The accumulator pools votes across the current cohort. A reused or
+                // retired session invalidates that cohort's history. Reordering is fine.
+                VisitScoring::Decayed => {
+                    sessions.len() == previous.len() && sessions.iter().all(follows)
+                }
+            }
         });
         if !continuous {
             self.grants.clear();
             self.consecutive = 0;
             self.touched.clear();
+            self.decayed.clear();
         }
         self.consecutive += 1;
-        if self.grants.len() == 4 {
-            self.grants.pop_front();
+        match self.scoring {
+            VisitScoring::Decayed => {
+                self.grants.clear();
+                self.decayed.resize(sizes.len(), 0);
+                for score in &mut self.decayed {
+                    *score = (u32::from(*score) * 7 / 8) as u16;
+                }
+            }
+            VisitScoring::FourGrants if self.grants.len() == 4 => {
+                self.grants.pop_front();
+            }
+            VisitScoring::FourGrants => {}
         }
         let mut grant = Vec::with_capacity(sessions.len());
         for (&(id, pos), row) in sessions.iter().zip(routed.chunks_exact(top)) {
@@ -53,6 +90,11 @@ impl VisitRetention {
             for &e in row {
                 if !unique.contains(&e) {
                     unique.push(e);
+                    if self.scoring == VisitScoring::Decayed {
+                        // Q8 fixed point. Eight distinct sessions can add at most 8192
+                        // per expert after the 7/8 decay, keeping the result in u16.
+                        self.decayed[e as usize] += 4 * 256;
+                    }
                 }
             }
             grant.push((id, pos, unique));
@@ -66,6 +108,10 @@ impl VisitRetention {
                 self.touched[slot] = step;
             }
             return Ok(result);
+        }
+        if self.scoring == VisitScoring::Decayed {
+            let scores: Vec<_> = self.decayed.iter().map(|v| (v >> 8) as u8).collect();
+            return slots.retain_by_visits(routed, sizes, &scores, &mut self.touched, step, fill);
         }
         let mut scores = vec![0u8; sizes.len()];
         for (age, entries) in self.grants.iter().rev().enumerate() {
@@ -87,6 +133,50 @@ impl VisitRetention {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn decayed_votes_follow_the_cohort_and_count_duplicate_ranks_once() {
+        let mut slots = Slots::new(2);
+        let mut history = VisitRetention::default();
+        history.set_scoring(VisitScoring::Decayed);
+        let sizes = [1; 3];
+        for step in 0..128 {
+            let mut sessions: Vec<_> = (0..8).map(|id| (id, step)).collect();
+            if step % 2 == 1 {
+                sessions.reverse();
+            }
+            history
+                .retain(&mut slots, &sessions, &[1; 16], 2, &sizes, |_, _| Ok(()))
+                .unwrap();
+        }
+        assert!(history.ranked());
+        assert_eq!(history.decayed[1] >> 8, 255);
+        history
+            .retain(
+                &mut slots,
+                &[(0, 128), (7, 128)],
+                &[2, 2, 2, 2],
+                2,
+                &sizes,
+                |_, _| Ok(()),
+            )
+            .unwrap();
+        assert_eq!(history.decayed, [0, 0, 8 * 256]);
+        history
+            .retain(
+                &mut slots,
+                &[(0, 0), (7, 129)],
+                &[1, 1, 1, 1],
+                2,
+                &sizes,
+                |_, _| Ok(()),
+            )
+            .unwrap();
+        assert_eq!(history.decayed, [0, 8 * 256, 0]);
+        assert!(!history.ranked());
+        history.set_scoring(VisitScoring::FourGrants);
+        assert!(history.decayed.is_empty());
+    }
 
     #[test]
     fn recent_sessions_follow_ids_through_reordering_and_clear_on_rewind() {
