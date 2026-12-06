@@ -1,0 +1,267 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "captured_routes_sha256": "819196456a7a96f563157ecf3e1138ba3a02fe22634438b78747062b5b3b1d11",
+  "planner_sha256": "4eee0a0bbc07b7fb3929d91f1f4921ece20f8600e79079b80ae4204121cabb00",
+  "observed_control_sha256": "73c8dfca08d8ada5f7e4cd8d32e97bafd3c11700f0b38bb8d31ea4dabec54047",
+  "measured_control_bytes": [
+    112468621824,
+    86504785920
+  ],
+  "replay_minus_measured_bytes": [
+    199687680,
+    87962112
+  ],
+  "layouts": {
+    "77": {
+      "policy_sha256": "ab541a4cdeb0ccc6e5ce83128c5875d166c484fdb5ca823dc20433693f81e32c",
+      "disk_files": [
+        "model-00002.safetensors",
+        "model-00003.safetensors"
+      ],
+      "schedules": {
+        "2304-fair": [
+          {
+            "rows": 2304,
+            "waves": 1876,
+            "upload_bytes": 112668309504,
+            "repeated_bytes": 0,
+            "backed_bytes": 5860864512,
+            "shard_bytes": {
+              "model-00002.safetensors": 1594059264,
+              "model-00003.safetensors": 4266805248,
+              "model-00004.safetensors": 4470557184,
+              "model-00005.safetensors": 4614382080,
+              "model-00006.safetensors": 4398644736,
+              "model-00007.safetensors": 4254819840,
+              "model-00008.safetensors": 4470557184,
+              "model-00009.safetensors": 4494528000,
+              "model-00010.safetensors": 4578425856,
+              "model-00011.safetensors": 4722250752,
+              "model-00012.safetensors": 4410630144,
+              "model-00013.safetensors": 4374673920,
+              "model-00014.safetensors": 4242834432,
+              "model-00015.safetensors": 3487753728,
+              "model-00016.safetensors": 3823345152,
+              "model-00017.safetensors": 3667534848,
+              "model-00018.safetensors": 3883272192,
+              "model-00019.safetensors": 3847315968,
+              "model-00020.safetensors": 4482542592,
+              "model-00021.safetensors": 4242834432,
+              "model-00022.safetensors": 4087024128,
+              "model-00023.safetensors": 4698279936,
+              "model-00024.safetensors": 3991845888,
+              "model-00025.safetensors": 4055546880,
+              "model-00026.safetensors": 3847979520,
+              "model-00027.safetensors": 3640412160,
+              "model-00028.safetensors": 3608478720,
+              "model-00029.safetensors": 2410974720
+            }
+          },
+          {
+            "rows": 719,
+            "waves": 1445,
+            "upload_bytes": 86592748032,
+            "repeated_bytes": 81887334912,
+            "backed_bytes": 4926002688,
+            "shard_bytes": {
+              "model-00002.safetensors": 1330380288,
+              "model-00003.safetensors": 3595622400,
+              "model-00004.safetensors": 4146951168,
+              "model-00005.safetensors": 4182907392,
+              "model-00006.safetensors": 3427826688,
+              "model-00007.safetensors": 3020322816,
+              "model-00008.safetensors": 3571651584,
+              "model-00009.safetensors": 2960395776,
+              "model-00010.safetensors": 3607607808,
+              "model-00011.safetensors": 3643564032,
+              "model-00012.safetensors": 3571651584,
+              "model-00013.safetensors": 3020322816,
+              "model-00014.safetensors": 3056279040,
+              "model-00015.safetensors": 2744658432,
+              "model-00016.safetensors": 2780614656,
+              "model-00017.safetensors": 2804585472,
+              "model-00018.safetensors": 2852527104,
+              "model-00019.safetensors": 2828556288,
+              "model-00020.safetensors": 3547680768,
+              "model-00021.safetensors": 3355914240,
+              "model-00022.safetensors": 2864512512,
+              "model-00023.safetensors": 3583636992,
+              "model-00024.safetensors": 3081701376,
+              "model-00025.safetensors": 2778209280,
+              "model-00026.safetensors": 2618542080,
+              "model-00027.safetensors": 2826109440,
+              "model-00028.safetensors": 2889976320,
+              "model-00029.safetensors": 1900039680
+            }
+          }
+        ],
+        "3023-fair": [
+          {
+            "rows": 3023,
+            "waves": 1955,
+            "upload_bytes": 117373722624,
+            "repeated_bytes": 0,
+            "backed_bytes": 5980718592,
+            "shard_bytes": {
+              "model-00002.safetensors": 1642000896,
+              "model-00003.safetensors": 4338717696,
+              "model-00004.safetensors": 4530484224,
+              "model-00005.safetensors": 4710265344,
+              "model-00006.safetensors": 4626367488,
+              "model-00007.safetensors": 4470557184,
+              "model-00008.safetensors": 4686294528,
+              "model-00009.safetensors": 4650338304,
+              "model-00010.safetensors": 4686294528,
+              "model-00011.safetensors": 4878061056,
+              "model-00012.safetensors": 4578425856,
+              "model-00013.safetensors": 4578425856,
+              "model-00014.safetensors": 4362688512,
+              "model-00015.safetensors": 3703491072,
+              "model-00016.safetensors": 4122980352,
+              "model-00017.safetensors": 3979155456,
+              "model-00018.safetensors": 4134965760,
+              "model-00019.safetensors": 4015111680,
+              "model-00020.safetensors": 4602396672,
+              "model-00021.safetensors": 4326732288,
+              "model-00022.safetensors": 4338717696,
+              "model-00023.safetensors": 4866075648,
+              "model-00024.safetensors": 4167479808,
+              "model-00025.safetensors": 4199247360,
+              "model-00026.safetensors": 3991680000,
+              "model-00027.safetensors": 3752179200,
+              "model-00028.safetensors": 3800079360,
+              "model-00029.safetensors": 2634508800
+            }
+          }
+        ]
+      },
+      "avoided_repeat_bytes": 81887334912
+    },
+    "333": {
+      "policy_sha256": "a9c8c1000a250e99a1f42f3cfdc70b70d43c006a7a15d9bf9b36d0a4a5176f48",
+      "disk_files": [
+        "model-00002.safetensors",
+        "model-00003.safetensors"
+      ],
+      "schedules": {
+        "2304-fair": [
+          {
+            "rows": 2304,
+            "waves": 1926,
+            "upload_bytes": 115787916288,
+            "repeated_bytes": 0,
+            "backed_bytes": 5956747776,
+            "shard_bytes": {
+              "model-00002.safetensors": 1618030080,
+              "model-00003.safetensors": 4338717696,
+              "model-00004.safetensors": 4530484224,
+              "model-00005.safetensors": 4686294528,
+              "model-00006.safetensors": 4506513408,
+              "model-00007.safetensors": 4446586368,
+              "model-00008.safetensors": 4674309120,
+              "model-00009.safetensors": 4638352896,
+              "model-00010.safetensors": 4674309120,
+              "model-00011.safetensors": 4890046464,
+              "model-00012.safetensors": 4530484224,
+              "model-00013.safetensors": 4494528000,
+              "model-00014.safetensors": 4314746880,
+              "model-00015.safetensors": 3655549440,
+              "model-00016.safetensors": 3943199232,
+              "model-00017.safetensors": 3727461888,
+              "model-00018.safetensors": 4027097088,
+              "model-00019.safetensors": 3979155456,
+              "model-00020.safetensors": 4566440448,
+              "model-00021.safetensors": 4326732288,
+              "model-00022.safetensors": 4170921984,
+              "model-00023.safetensors": 4794163200,
+              "model-00024.safetensors": 4099631616,
+              "model-00025.safetensors": 4135380480,
+              "model-00026.safetensors": 4007646720,
+              "model-00027.safetensors": 3752179200,
+              "model-00028.safetensors": 3752179200,
+              "model-00029.safetensors": 2506775040
+            }
+          },
+          {
+            "rows": 719,
+            "waves": 1495,
+            "upload_bytes": 89364819456,
+            "repeated_bytes": 84647420928,
+            "backed_bytes": 4997915136,
+            "shard_bytes": {
+              "model-00002.safetensors": 1354351104,
+              "model-00003.safetensors": 3643564032,
+              "model-00004.safetensors": 4194892800,
+              "model-00005.safetensors": 4254819840,
+              "model-00006.safetensors": 3511724544,
+              "model-00007.safetensors": 3164147712,
+              "model-00008.safetensors": 3715476480,
+              "model-00009.safetensors": 3068264448,
+              "model-00010.safetensors": 3691505664,
+              "model-00011.safetensors": 3811359744,
+              "model-00012.safetensors": 3691505664,
+              "model-00013.safetensors": 3128191488,
+              "model-00014.safetensors": 3128191488,
+              "model-00015.safetensors": 2888483328,
+              "model-00016.safetensors": 2888483328,
+              "model-00017.safetensors": 2864512512,
+              "model-00018.safetensors": 2996352000,
+              "model-00019.safetensors": 2948410368,
+              "model-00020.safetensors": 3631578624,
+              "model-00021.safetensors": 3439812096,
+              "model-00022.safetensors": 2948410368,
+              "model-00023.safetensors": 3655549440,
+              "model-00024.safetensors": 3173520384,
+              "model-00025.safetensors": 2842076160,
+              "model-00026.safetensors": 2778209280,
+              "model-00027.safetensors": 2937876480,
+              "model-00028.safetensors": 3017710080,
+              "model-00029.safetensors": 1995840000
+            }
+          }
+        ],
+        "3023-fair": [
+          {
+            "rows": 3023,
+            "waves": 2010,
+            "upload_bytes": 120505314816,
+            "repeated_bytes": 0,
+            "backed_bytes": 6076601856,
+            "shard_bytes": {
+              "model-00002.safetensors": 1665971712,
+              "model-00003.safetensors": 4410630144,
+              "model-00004.safetensors": 4590411264,
+              "model-00005.safetensors": 4782177792,
+              "model-00006.safetensors": 4734236160,
+              "model-00007.safetensors": 4662323712,
+              "model-00008.safetensors": 4890046464,
+              "model-00009.safetensors": 4794163200,
+              "model-00010.safetensors": 4782177792,
+              "model-00011.safetensors": 5045856768,
+              "model-00012.safetensors": 4710265344,
+              "model-00013.safetensors": 4698279936,
+              "model-00014.safetensors": 4434600960,
+              "model-00015.safetensors": 3871286784,
+              "model-00016.safetensors": 4242834432,
+              "model-00017.safetensors": 4039082496,
+              "model-00018.safetensors": 4278790656,
+              "model-00019.safetensors": 4146951168,
+              "model-00020.safetensors": 4686294528,
+              "model-00021.safetensors": 4410630144,
+              "model-00022.safetensors": 4422615552,
+              "model-00023.safetensors": 4961958912,
+              "model-00024.safetensors": 4275265536,
+              "model-00025.safetensors": 4279080960,
+              "model-00026.safetensors": 4151347200,
+              "model-00027.safetensors": 3863946240,
+              "model-00028.safetensors": 3943779840,
+              "model-00029.safetensors": 2730309120
+            }
+          }
+        ]
+      },
+      "avoided_repeat_bytes": 84647420928
+    }
+  },
+  "scope": "Native planner replay on the eight archived prompt trajectories. Per-shard bytes describe source reads. Joint-grant wall time and output quality require serving measurements."
+}
