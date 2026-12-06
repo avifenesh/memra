@@ -1,0 +1,53 @@
+{
+  "package_sha256": "cae63cec5614950da17b306e90f37a51167339de78ba30abd162ba98e654254a",
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, GPU-cd2a0fff-afa1-46fa-e79a-3051683784d1, 580.178.04",
+  "concurrency": 4,
+  "cache": "K8/V8",
+  "max_new_tokens": 576,
+  "cases": {
+    "disambiguation_qa-003": {
+      "target": "(B)",
+      "answer": "B",
+      "correct": true,
+      "stop": "eos",
+      "hosted_answer": "B",
+      "hosted_correct": true,
+      "hosted_row_sha256": "42ccf6f8b486c9d2199d300cd0cb1ea19f8ad88a0fc36645e2ed0ab5674e16c3",
+      "generated_token_count": 304
+    },
+    "disambiguation_qa-028": {
+      "target": "(F)",
+      "answer": "",
+      "correct": false,
+      "stop": "length",
+      "hosted_answer": "C",
+      "hosted_correct": false,
+      "hosted_row_sha256": "d2605e58da2d329d87356664e1ee65ea5d6ae9f8f1a6c91262088a22c708c1f8",
+      "generated_token_count": 576
+    },
+    "disambiguation_qa-074": {
+      "target": "(B)",
+      "answer": "B",
+      "correct": true,
+      "stop": "eos",
+      "hosted_answer": "B",
+      "hosted_correct": true,
+      "hosted_row_sha256": "2950f3d18f766fb5f148faa3b84bd840c2a11d05f5ec5c23da9998080592ffd9",
+      "generated_token_count": 211
+    },
+    "disambiguation_qa-076": {
+      "target": "(D)",
+      "answer": "D",
+      "correct": true,
+      "stop": "eos",
+      "hosted_answer": "D",
+      "hosted_correct": true,
+      "hosted_row_sha256": "119997a6e37b3c05ba8d2bd2b4afdad77d45fd3a76bcc3c04217c12f158efe50",
+      "generated_token_count": 134
+    }
+  },
+  "memra_correct": 3,
+  "openrouter_correct": 3,
+  "capped": 1
+}
