@@ -3,6 +3,10 @@
   "job": "4616fb55",
   "device_sampler": "d3616ef6",
   "worker_sampler": "31ba0655",
+  "worker_samplers": [
+    "31ba0655",
+    "b1c43c4a"
+  ],
   "bursts": {
     "host-budget-long-0-control-1796584713716296450/timed-0": {
       "http_sha256": "73c8dfca08d8ada5f7e4cd8d32e97bafd3c11700f0b38bb8d31ea4dabec54047",
@@ -91,7 +95,9 @@
           },
           "clock_offset_range_s": 9.86e-07,
           "gather_worker_cores": 2.9144679379897847,
-          "worker_coverage_s": 26.032195795000003
+          "worker_coverage_s": 26.032195795000003,
+          "gather_minor_faults": 0,
+          "gather_major_faults": 0
         },
         "late_c8_tokens_34_to_64": {
           "duration_s": 42.58924102783203,
@@ -108,7 +114,9 @@
           },
           "clock_offset_range_s": 7.39e-07,
           "gather_worker_cores": 1.8683113425296551,
-          "worker_coverage_s": 42.07007590800001
+          "worker_coverage_s": 42.07007590800001,
+          "gather_minor_faults": 0,
+          "gather_major_faults": 0
         }
       }
     },
@@ -131,7 +139,9 @@
           },
           "clock_offset_range_s": 7.71e-07,
           "gather_worker_cores": 2.7964001948358037,
-          "worker_coverage_s": 25.042910570999997
+          "worker_coverage_s": 25.042910570999997,
+          "gather_minor_faults": 0,
+          "gather_major_faults": 0
         },
         "late_c8_tokens_34_to_64": {
           "duration_s": 41.945274114608765,
@@ -148,7 +158,9 @@
           },
           "clock_offset_range_s": 1.04e-06,
           "gather_worker_cores": 1.8549041294952837,
-          "worker_coverage_s": 41.074899122
+          "worker_coverage_s": 41.074899122,
+          "gather_minor_faults": 0,
+          "gather_major_faults": 0
         }
       }
     },
@@ -171,7 +183,9 @@
           },
           "clock_offset_range_s": 1.311e-06,
           "gather_worker_cores": 3.0108458264395828,
-          "worker_coverage_s": 27.048877523
+          "worker_coverage_s": 27.048877523,
+          "gather_minor_faults": 0,
+          "gather_major_faults": 0
         },
         "late_c8_tokens_34_to_64": {
           "duration_s": 42.70909929275513,
@@ -188,7 +202,9 @@
           },
           "clock_offset_range_s": 8.29e-07,
           "gather_worker_cores": 1.9066735455913346,
-          "worker_coverage_s": 41.076774879
+          "worker_coverage_s": 41.076774879,
+          "gather_minor_faults": 0,
+          "gather_major_faults": 0
         }
       }
     }
