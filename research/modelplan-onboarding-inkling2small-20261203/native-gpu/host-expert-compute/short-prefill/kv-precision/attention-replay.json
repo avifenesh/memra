@@ -1,6 +1,6 @@
 {
   "scope": "CPU attention-output replay at captured states. No autoregressive feedback.",
-  "implementation_sha256": "752d21b910ff5740a123ac194572ce720b10c8cb2b762e29e14d32bc1a851d23",
+  "implementation_sha256": "fe12af744c1e2f5df4391b227e390fa282006d8f1f3e3bb34abdb70fb31e6988",
   "reference_sha256": "23c846e84026aed911cbe1beb089ab3faa7ab3730ca714285f92f3ee19dae6d1",
   "window_manifest_sha256": "eddadc77874a03f842f8ffa265773852333cf8631368e30c545755fe074d8e1f",
   "pooled_nmse": {
@@ -34,6 +34,29 @@
         "keys": 256,
         "heads": 48,
         "reference_squared_norm": 3192.825318557997,
+        "key_attention": {
+          "4": {
+            "heads": 48,
+            "live_winners": 23,
+            "winner_changes": 6,
+            "live_winner_changes": 5,
+            "max_head_tv": 0.11063538694407632
+          },
+          "5": {
+            "heads": 48,
+            "live_winners": 23,
+            "winner_changes": 2,
+            "live_winner_changes": 2,
+            "max_head_tv": 0.03608317959435629
+          },
+          "8": {
+            "heads": 48,
+            "live_winners": 23,
+            "winner_changes": 1,
+            "live_winner_changes": 1,
+            "max_head_tv": 0.003524737843016467
+          }
+        },
         "arms": {
           "K8/V8": {
             "squared_error": 0.10279511920838011,
@@ -87,6 +110,29 @@
         "keys": 1024,
         "heads": 48,
         "reference_squared_norm": 3078.8822348824333,
+        "key_attention": {
+          "4": {
+            "heads": 48,
+            "live_winners": 22,
+            "winner_changes": 2,
+            "live_winner_changes": 2,
+            "max_head_tv": 0.13462777406038937
+          },
+          "5": {
+            "heads": 48,
+            "live_winners": 22,
+            "winner_changes": 2,
+            "live_winner_changes": 2,
+            "max_head_tv": 0.05764005816034836
+          },
+          "8": {
+            "heads": 48,
+            "live_winners": 22,
+            "winner_changes": 0,
+            "live_winner_changes": 0,
+            "max_head_tv": 0.0069357474467108115
+          }
+        },
         "arms": {
           "K8/V8": {
             "squared_error": 0.06225873103243833,
@@ -140,6 +186,29 @@
         "keys": 1024,
         "heads": 48,
         "reference_squared_norm": 3357.8097487177665,
+        "key_attention": {
+          "4": {
+            "heads": 48,
+            "live_winners": 25,
+            "winner_changes": 3,
+            "live_winner_changes": 3,
+            "max_head_tv": 0.06338846100281878
+          },
+          "5": {
+            "heads": 48,
+            "live_winners": 25,
+            "winner_changes": 2,
+            "live_winner_changes": 2,
+            "max_head_tv": 0.02786236754641243
+          },
+          "8": {
+            "heads": 48,
+            "live_winners": 25,
+            "winner_changes": 0,
+            "live_winner_changes": 0,
+            "max_head_tv": 0.003803294301944116
+          }
+        },
         "arms": {
           "K8/V8": {
             "squared_error": 0.11888046036692512,
@@ -193,6 +262,29 @@
         "keys": 1024,
         "heads": 48,
         "reference_squared_norm": 3217.2793166914635,
+        "key_attention": {
+          "4": {
+            "heads": 48,
+            "live_winners": 27,
+            "winner_changes": 1,
+            "live_winner_changes": 1,
+            "max_head_tv": 0.0620045172148599
+          },
+          "5": {
+            "heads": 48,
+            "live_winners": 27,
+            "winner_changes": 0,
+            "live_winner_changes": 0,
+            "max_head_tv": 0.03200932442499426
+          },
+          "8": {
+            "heads": 48,
+            "live_winners": 27,
+            "winner_changes": 1,
+            "live_winner_changes": 1,
+            "max_head_tv": 0.004047747570041807
+          }
+        },
         "arms": {
           "K8/V8": {
             "squared_error": 0.08545877932577824,
@@ -246,6 +338,29 @@
         "keys": 1024,
         "heads": 48,
         "reference_squared_norm": 4393.565790685725,
+        "key_attention": {
+          "4": {
+            "heads": 48,
+            "live_winners": 37,
+            "winner_changes": 4,
+            "live_winner_changes": 4,
+            "max_head_tv": 0.14376851920614236
+          },
+          "5": {
+            "heads": 48,
+            "live_winners": 37,
+            "winner_changes": 2,
+            "live_winner_changes": 2,
+            "max_head_tv": 0.0758994569196252
+          },
+          "8": {
+            "heads": 48,
+            "live_winners": 37,
+            "winner_changes": 0,
+            "live_winner_changes": 0,
+            "max_head_tv": 0.007572788356655175
+          }
+        },
         "arms": {
           "K8/V8": {
             "squared_error": 0.16218957601088083,
@@ -299,6 +414,29 @@
         "keys": 256,
         "heads": 48,
         "reference_squared_norm": 3691.172419694343,
+        "key_attention": {
+          "4": {
+            "heads": 48,
+            "live_winners": 37,
+            "winner_changes": 4,
+            "live_winner_changes": 4,
+            "max_head_tv": 0.09060821717305986
+          },
+          "5": {
+            "heads": 48,
+            "live_winners": 37,
+            "winner_changes": 1,
+            "live_winner_changes": 1,
+            "max_head_tv": 0.03963119971778195
+          },
+          "8": {
+            "heads": 48,
+            "live_winners": 37,
+            "winner_changes": 0,
+            "live_winner_changes": 0,
+            "max_head_tv": 0.005416739063134729
+          }
+        },
         "arms": {
           "K8/V8": {
             "squared_error": 0.10337835930302311,
@@ -352,6 +490,29 @@
         "keys": 1024,
         "heads": 48,
         "reference_squared_norm": 3636.9074219591303,
+        "key_attention": {
+          "4": {
+            "heads": 48,
+            "live_winners": 29,
+            "winner_changes": 5,
+            "live_winner_changes": 3,
+            "max_head_tv": 0.12990812660118134
+          },
+          "5": {
+            "heads": 48,
+            "live_winners": 29,
+            "winner_changes": 2,
+            "live_winner_changes": 2,
+            "max_head_tv": 0.07218970944129054
+          },
+          "8": {
+            "heads": 48,
+            "live_winners": 29,
+            "winner_changes": 0,
+            "live_winner_changes": 0,
+            "max_head_tv": 0.00739615322882425
+          }
+        },
         "arms": {
           "K8/V8": {
             "squared_error": 0.0884552007140904,
@@ -405,6 +566,29 @@
         "keys": 1024,
         "heads": 48,
         "reference_squared_norm": 4063.7481348859483,
+        "key_attention": {
+          "4": {
+            "heads": 48,
+            "live_winners": 34,
+            "winner_changes": 2,
+            "live_winner_changes": 2,
+            "max_head_tv": 0.19975828801380643
+          },
+          "5": {
+            "heads": 48,
+            "live_winners": 34,
+            "winner_changes": 1,
+            "live_winner_changes": 1,
+            "max_head_tv": 0.07227729503601368
+          },
+          "8": {
+            "heads": 48,
+            "live_winners": 34,
+            "winner_changes": 0,
+            "live_winner_changes": 0,
+            "max_head_tv": 0.006685490408136167
+          }
+        },
         "arms": {
           "K8/V8": {
             "squared_error": 0.1261729468904761,
@@ -458,6 +642,29 @@
         "keys": 1024,
         "heads": 48,
         "reference_squared_norm": 4211.0294431218135,
+        "key_attention": {
+          "4": {
+            "heads": 48,
+            "live_winners": 35,
+            "winner_changes": 4,
+            "live_winner_changes": 3,
+            "max_head_tv": 0.10323618124006062
+          },
+          "5": {
+            "heads": 48,
+            "live_winners": 35,
+            "winner_changes": 3,
+            "live_winner_changes": 3,
+            "max_head_tv": 0.08844968832613724
+          },
+          "8": {
+            "heads": 48,
+            "live_winners": 35,
+            "winner_changes": 1,
+            "live_winner_changes": 1,
+            "max_head_tv": 0.006660601431236975
+          }
+        },
         "arms": {
           "K8/V8": {
             "squared_error": 0.21045149466474175,
@@ -511,6 +718,29 @@
         "keys": 1024,
         "heads": 48,
         "reference_squared_norm": 4408.9766744455455,
+        "key_attention": {
+          "4": {
+            "heads": 48,
+            "live_winners": 38,
+            "winner_changes": 5,
+            "live_winner_changes": 5,
+            "max_head_tv": 0.1608316066091421
+          },
+          "5": {
+            "heads": 48,
+            "live_winners": 38,
+            "winner_changes": 2,
+            "live_winner_changes": 2,
+            "max_head_tv": 0.07273162216268272
+          },
+          "8": {
+            "heads": 48,
+            "live_winners": 38,
+            "winner_changes": 0,
+            "live_winner_changes": 0,
+            "max_head_tv": 0.00951292900813719
+          }
+        },
         "arms": {
           "K8/V8": {
             "squared_error": 0.15008953381181003,
@@ -564,6 +794,29 @@
         "keys": 256,
         "heads": 48,
         "reference_squared_norm": 3334.163960739616,
+        "key_attention": {
+          "4": {
+            "heads": 48,
+            "live_winners": 27,
+            "winner_changes": 3,
+            "live_winner_changes": 3,
+            "max_head_tv": 0.09963253346261094
+          },
+          "5": {
+            "heads": 48,
+            "live_winners": 27,
+            "winner_changes": 0,
+            "live_winner_changes": 0,
+            "max_head_tv": 0.059205698840249815
+          },
+          "8": {
+            "heads": 48,
+            "live_winners": 27,
+            "winner_changes": 0,
+            "live_winner_changes": 0,
+            "max_head_tv": 0.005732763453933238
+          }
+        },
         "arms": {
           "K8/V8": {
             "squared_error": 0.10393676439451804,
@@ -617,6 +870,29 @@
         "keys": 1024,
         "heads": 48,
         "reference_squared_norm": 3601.8798856800504,
+        "key_attention": {
+          "4": {
+            "heads": 48,
+            "live_winners": 35,
+            "winner_changes": 2,
+            "live_winner_changes": 2,
+            "max_head_tv": 0.08969505900543873
+          },
+          "5": {
+            "heads": 48,
+            "live_winners": 35,
+            "winner_changes": 1,
+            "live_winner_changes": 1,
+            "max_head_tv": 0.049918615929889804
+          },
+          "8": {
+            "heads": 48,
+            "live_winners": 35,
+            "winner_changes": 0,
+            "live_winner_changes": 0,
+            "max_head_tv": 0.005012504690768529
+          }
+        },
         "arms": {
           "K8/V8": {
             "squared_error": 0.13629719352823605,
@@ -670,6 +946,29 @@
         "keys": 1024,
         "heads": 48,
         "reference_squared_norm": 3733.48284756387,
+        "key_attention": {
+          "4": {
+            "heads": 48,
+            "live_winners": 31,
+            "winner_changes": 3,
+            "live_winner_changes": 2,
+            "max_head_tv": 0.11205603297566605
+          },
+          "5": {
+            "heads": 48,
+            "live_winners": 31,
+            "winner_changes": 1,
+            "live_winner_changes": 1,
+            "max_head_tv": 0.036976570849902
+          },
+          "8": {
+            "heads": 48,
+            "live_winners": 31,
+            "winner_changes": 0,
+            "live_winner_changes": 0,
+            "max_head_tv": 0.004777634870895914
+          }
+        },
         "arms": {
           "K8/V8": {
             "squared_error": 0.10067961839877934,
@@ -723,6 +1022,29 @@
         "keys": 1024,
         "heads": 48,
         "reference_squared_norm": 3202.823912864407,
+        "key_attention": {
+          "4": {
+            "heads": 48,
+            "live_winners": 25,
+            "winner_changes": 3,
+            "live_winner_changes": 3,
+            "max_head_tv": 0.09798858764123852
+          },
+          "5": {
+            "heads": 48,
+            "live_winners": 25,
+            "winner_changes": 0,
+            "live_winner_changes": 0,
+            "max_head_tv": 0.03735961515535005
+          },
+          "8": {
+            "heads": 48,
+            "live_winners": 25,
+            "winner_changes": 0,
+            "live_winner_changes": 0,
+            "max_head_tv": 0.0030844554171748483
+          }
+        },
         "arms": {
           "K8/V8": {
             "squared_error": 0.11157413040132318,
@@ -776,6 +1098,29 @@
         "keys": 1024,
         "heads": 48,
         "reference_squared_norm": 4375.792758979869,
+        "key_attention": {
+          "4": {
+            "heads": 48,
+            "live_winners": 34,
+            "winner_changes": 5,
+            "live_winner_changes": 4,
+            "max_head_tv": 0.21464223884687753
+          },
+          "5": {
+            "heads": 48,
+            "live_winners": 34,
+            "winner_changes": 3,
+            "live_winner_changes": 2,
+            "max_head_tv": 0.07594538673352302
+          },
+          "8": {
+            "heads": 48,
+            "live_winners": 34,
+            "winner_changes": 2,
+            "live_winner_changes": 2,
+            "max_head_tv": 0.009168377732045456
+          }
+        },
         "arms": {
           "K8/V8": {
             "squared_error": 0.1533152658208548,
@@ -829,6 +1174,29 @@
         "keys": 256,
         "heads": 48,
         "reference_squared_norm": 3813.1361364951904,
+        "key_attention": {
+          "4": {
+            "heads": 48,
+            "live_winners": 35,
+            "winner_changes": 0,
+            "live_winner_changes": 0,
+            "max_head_tv": 0.07125575899926707
+          },
+          "5": {
+            "heads": 48,
+            "live_winners": 35,
+            "winner_changes": 2,
+            "live_winner_changes": 1,
+            "max_head_tv": 0.034021657716045386
+          },
+          "8": {
+            "heads": 48,
+            "live_winners": 35,
+            "winner_changes": 0,
+            "live_winner_changes": 0,
+            "max_head_tv": 0.005856865121139614
+          }
+        },
         "arms": {
           "K8/V8": {
             "squared_error": 0.12142773249382414,
@@ -882,6 +1250,29 @@
         "keys": 1024,
         "heads": 48,
         "reference_squared_norm": 3317.5086877861563,
+        "key_attention": {
+          "4": {
+            "heads": 48,
+            "live_winners": 28,
+            "winner_changes": 6,
+            "live_winner_changes": 6,
+            "max_head_tv": 0.09182546202646051
+          },
+          "5": {
+            "heads": 48,
+            "live_winners": 28,
+            "winner_changes": 1,
+            "live_winner_changes": 1,
+            "max_head_tv": 0.04792642334695436
+          },
+          "8": {
+            "heads": 48,
+            "live_winners": 28,
+            "winner_changes": 0,
+            "live_winner_changes": 0,
+            "max_head_tv": 0.005748815157468357
+          }
+        },
         "arms": {
           "K8/V8": {
             "squared_error": 0.09479553349210176,
@@ -935,6 +1326,29 @@
         "keys": 1024,
         "heads": 48,
         "reference_squared_norm": 3439.6008392670674,
+        "key_attention": {
+          "4": {
+            "heads": 48,
+            "live_winners": 29,
+            "winner_changes": 1,
+            "live_winner_changes": 1,
+            "max_head_tv": 0.07280236531775891
+          },
+          "5": {
+            "heads": 48,
+            "live_winners": 29,
+            "winner_changes": 0,
+            "live_winner_changes": 0,
+            "max_head_tv": 0.03141425750873938
+          },
+          "8": {
+            "heads": 48,
+            "live_winners": 29,
+            "winner_changes": 0,
+            "live_winner_changes": 0,
+            "max_head_tv": 0.006030294484070237
+          }
+        },
         "arms": {
           "K8/V8": {
             "squared_error": 0.09627617353364554,
@@ -988,6 +1402,29 @@
         "keys": 1024,
         "heads": 48,
         "reference_squared_norm": 3413.6115555234587,
+        "key_attention": {
+          "4": {
+            "heads": 48,
+            "live_winners": 30,
+            "winner_changes": 2,
+            "live_winner_changes": 2,
+            "max_head_tv": 0.10629588127910453
+          },
+          "5": {
+            "heads": 48,
+            "live_winners": 30,
+            "winner_changes": 3,
+            "live_winner_changes": 3,
+            "max_head_tv": 0.04861353773411107
+          },
+          "8": {
+            "heads": 48,
+            "live_winners": 30,
+            "winner_changes": 0,
+            "live_winner_changes": 0,
+            "max_head_tv": 0.004407917331176415
+          }
+        },
         "arms": {
           "K8/V8": {
             "squared_error": 0.09487638538524683,
@@ -1041,6 +1478,29 @@
         "keys": 1024,
         "heads": 48,
         "reference_squared_norm": 4418.381669549094,
+        "key_attention": {
+          "4": {
+            "heads": 48,
+            "live_winners": 37,
+            "winner_changes": 7,
+            "live_winner_changes": 7,
+            "max_head_tv": 0.20431074502647817
+          },
+          "5": {
+            "heads": 48,
+            "live_winners": 37,
+            "winner_changes": 3,
+            "live_winner_changes": 3,
+            "max_head_tv": 0.0971113438697061
+          },
+          "8": {
+            "heads": 48,
+            "live_winners": 37,
+            "winner_changes": 0,
+            "live_winner_changes": 0,
+            "max_head_tv": 0.009403647654082848
+          }
+        },
         "arms": {
           "K8/V8": {
             "squared_error": 0.15414934330654678,
@@ -1094,6 +1554,29 @@
         "keys": 256,
         "heads": 48,
         "reference_squared_norm": 3692.7189134024457,
+        "key_attention": {
+          "4": {
+            "heads": 48,
+            "live_winners": 33,
+            "winner_changes": 2,
+            "live_winner_changes": 2,
+            "max_head_tv": 0.12000229092433384
+          },
+          "5": {
+            "heads": 48,
+            "live_winners": 33,
+            "winner_changes": 1,
+            "live_winner_changes": 1,
+            "max_head_tv": 0.07194413349092377
+          },
+          "8": {
+            "heads": 48,
+            "live_winners": 33,
+            "winner_changes": 0,
+            "live_winner_changes": 0,
+            "max_head_tv": 0.00832112156046636
+          }
+        },
         "arms": {
           "K8/V8": {
             "squared_error": 0.12271671165993389,
@@ -1147,6 +1630,29 @@
         "keys": 1024,
         "heads": 48,
         "reference_squared_norm": 3489.691877069962,
+        "key_attention": {
+          "4": {
+            "heads": 48,
+            "live_winners": 30,
+            "winner_changes": 4,
+            "live_winner_changes": 3,
+            "max_head_tv": 0.11020720380842706
+          },
+          "5": {
+            "heads": 48,
+            "live_winners": 30,
+            "winner_changes": 2,
+            "live_winner_changes": 2,
+            "max_head_tv": 0.041168654813870845
+          },
+          "8": {
+            "heads": 48,
+            "live_winners": 30,
+            "winner_changes": 1,
+            "live_winner_changes": 1,
+            "max_head_tv": 0.004301012440337749
+          }
+        },
         "arms": {
           "K8/V8": {
             "squared_error": 0.06655041175098209,
@@ -1200,6 +1706,29 @@
         "keys": 1024,
         "heads": 48,
         "reference_squared_norm": 3006.9753433875353,
+        "key_attention": {
+          "4": {
+            "heads": 48,
+            "live_winners": 25,
+            "winner_changes": 2,
+            "live_winner_changes": 2,
+            "max_head_tv": 0.0844015804337703
+          },
+          "5": {
+            "heads": 48,
+            "live_winners": 25,
+            "winner_changes": 2,
+            "live_winner_changes": 2,
+            "max_head_tv": 0.028555674082719223
+          },
+          "8": {
+            "heads": 48,
+            "live_winners": 25,
+            "winner_changes": 0,
+            "live_winner_changes": 0,
+            "max_head_tv": 0.0035549236602188078
+          }
+        },
         "arms": {
           "K8/V8": {
             "squared_error": 0.10536938130368415,
@@ -1253,6 +1782,29 @@
         "keys": 1024,
         "heads": 48,
         "reference_squared_norm": 3969.334073654094,
+        "key_attention": {
+          "4": {
+            "heads": 48,
+            "live_winners": 32,
+            "winner_changes": 2,
+            "live_winner_changes": 2,
+            "max_head_tv": 0.12550482203785354
+          },
+          "5": {
+            "heads": 48,
+            "live_winners": 32,
+            "winner_changes": 0,
+            "live_winner_changes": 0,
+            "max_head_tv": 0.0532562627349278
+          },
+          "8": {
+            "heads": 48,
+            "live_winners": 32,
+            "winner_changes": 0,
+            "live_winner_changes": 0,
+            "max_head_tv": 0.0089065623704919
+          }
+        },
         "arms": {
           "K8/V8": {
             "squared_error": 0.15950381300850525,
@@ -1306,6 +1858,29 @@
         "keys": 1024,
         "heads": 48,
         "reference_squared_norm": 4359.475772435453,
+        "key_attention": {
+          "4": {
+            "heads": 48,
+            "live_winners": 35,
+            "winner_changes": 7,
+            "live_winner_changes": 6,
+            "max_head_tv": 0.15506981026228545
+          },
+          "5": {
+            "heads": 48,
+            "live_winners": 35,
+            "winner_changes": 3,
+            "live_winner_changes": 3,
+            "max_head_tv": 0.09069273893146731
+          },
+          "8": {
+            "heads": 48,
+            "live_winners": 35,
+            "winner_changes": 0,
+            "live_winner_changes": 0,
+            "max_head_tv": 0.009963981291936009
+          }
+        },
         "arms": {
           "K8/V8": {
             "squared_error": 0.16612302802338874,
@@ -1361,6 +1936,29 @@
         "keys": 251,
         "heads": 48,
         "reference_squared_norm": 2691.6664236988545,
+        "key_attention": {
+          "4": {
+            "heads": 48,
+            "live_winners": 41,
+            "winner_changes": 4,
+            "live_winner_changes": 4,
+            "max_head_tv": 0.14389260313182398
+          },
+          "5": {
+            "heads": 48,
+            "live_winners": 41,
+            "winner_changes": 2,
+            "live_winner_changes": 2,
+            "max_head_tv": 0.08085559211378462
+          },
+          "8": {
+            "heads": 48,
+            "live_winners": 41,
+            "winner_changes": 0,
+            "live_winner_changes": 0,
+            "max_head_tv": 0.007987636262387979
+          }
+        },
         "arms": {
           "K8/V8": {
             "squared_error": 0.10140712684647304,
@@ -1414,6 +2012,29 @@
         "keys": 172,
         "heads": 48,
         "reference_squared_norm": 2706.0044737513613,
+        "key_attention": {
+          "4": {
+            "heads": 48,
+            "live_winners": 41,
+            "winner_changes": 5,
+            "live_winner_changes": 5,
+            "max_head_tv": 0.14308060789900545
+          },
+          "5": {
+            "heads": 48,
+            "live_winners": 41,
+            "winner_changes": 4,
+            "live_winner_changes": 4,
+            "max_head_tv": 0.07105263456346363
+          },
+          "8": {
+            "heads": 48,
+            "live_winners": 41,
+            "winner_changes": 0,
+            "live_winner_changes": 0,
+            "max_head_tv": 0.008612047027736715
+          }
+        },
         "arms": {
           "K8/V8": {
             "squared_error": 0.10305004388247002,

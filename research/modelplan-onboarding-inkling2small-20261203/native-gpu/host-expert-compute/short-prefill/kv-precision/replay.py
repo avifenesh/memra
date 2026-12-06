@@ -76,6 +76,15 @@ def capture(path, expected_hash, table, old):
         encoded_k = {bits: round_trip(k, bits).astype("f8") for bits in (4, 5, 8)}
         encoded_v = {bits: round_trip(v, bits).astype("f8") for bits in (4, 5, 8)}
         scores = {bits: distribution(q, plane, bias, sink) for bits, plane in encoded_k.items()}
+        winners = weights.argmax(axis=1)
+        live_winner = winners != len(k)
+        routing = {}
+        for bits, probs in scores.items():
+            moved_mass = np.abs(weights - probs).sum(axis=1) / 2
+            routing[str(bits)] = dict(heads=len(q), live_winners=int(live_winner.sum()),
+                                      winner_changes=int((winners != probs.argmax(axis=1)).sum()),
+                                      live_winner_changes=int(np.count_nonzero(live_winner & (winners != probs.argmax(axis=1)))),
+                                      max_head_tv=float(moved_mass.max()))
         rows = {}
         for key_bits, value_bits in ARMS:
             y = attend(scores[key_bits], encoded_v[value_bits])
@@ -91,7 +100,7 @@ def capture(path, expected_hash, table, old):
                 eager_target = target if table is not None else y
                 assert np.linalg.norm(eager - eager_target) / np.linalg.norm(eager) < 1e-4
     return dict(source_sha256=expected_hash, keys=len(k), heads=len(q),
-                reference_squared_norm=energy, arms=rows)
+                reference_squared_norm=energy, key_attention=routing, arms=rows)
 
 
 def main():
