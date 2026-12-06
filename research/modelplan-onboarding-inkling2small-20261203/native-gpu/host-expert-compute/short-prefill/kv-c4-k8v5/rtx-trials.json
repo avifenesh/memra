@@ -1,0 +1,46 @@
+{
+  "protocol": {
+    "concurrency": 4,
+    "cases": [
+      "disambiguation_qa-003",
+      "disambiguation_qa-028",
+      "disambiguation_qa-074",
+      "disambiguation_qa-076"
+    ],
+    "session_contexts": [
+      262144,
+      820,
+      820,
+      820
+    ],
+    "workspace_rows": 1024,
+    "prompt_tokens": 795,
+    "candidate": "k8v5",
+    "control": "q8",
+    "hard_eval_sha256": "afbd105017a72f60fa5f21600ae9d2de9176b2f05e51a6aad2d47c22e98ab057",
+    "visible_module_sha256": "1774d10e3850a65d2696b9551ef8e02bd19ab4abd34bc1b5751f441298b097c2"
+  },
+  "native": {
+    "native_commit": "a41f82c608da5d4fcb8e0b5d9ffb9b12effc413e",
+    "binary_sha256": "b88027f779ceb545c0266872ef35eaf97c0a46216e3ca09e0899e73b57debd82",
+    "control_package_sha256": "93456bca3ede3bfd69cc7410b8aabeda319a964bc4c63647e7e0bec6a72318af",
+    "engine_tests": "test result: ok. 80 passed; 0 failed; 5 ignored; 0 measured; 845 filtered out; finished in 0.02s",
+    "test_log_sha256": "6045caacaf2cb82a0929d61f5d2faf50f15b1bfc378f061acbcacada82d10cd6"
+  },
+  "sponsored_sandbox": "rtx6000",
+  "serving_job": {
+    "job": "336683cd",
+    "package_sha256": "43953b24d3d54fe3d2159d6f48d9fbe615ce53609aeff5ecc64c6d1809dae041",
+    "output": "/data/workspace/inkling-small/results/memra-mel-kv-c4-k8v5-43953b24d3d54fe3"
+  },
+  "operator_job": {
+    "job": "cde0bca3",
+    "package_sha256": "05933ddac8f20045006f1f0750eeeb81f18ed5aa19ab25bc781ab130f354fe30",
+    "output": "/data/workspace/inkling-small/results/memra-mel-kv8v5-operator-05933ddac8f20045"
+  },
+  "superseded_serving_job": {
+    "job": "9ee2a41f",
+    "exit_code": 143,
+    "state_when_stopped": "waiting on GPU flock before native process start"
+  }
+}

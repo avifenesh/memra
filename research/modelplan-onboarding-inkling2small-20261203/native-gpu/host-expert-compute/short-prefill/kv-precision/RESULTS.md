@@ -1,5 +1,7 @@
 # Inkling 2 Small KV precision
 
+The active RTX serving trial uses four concurrent users, Q8 keys and Q5 values, with Q8/Q8 as its control. The earlier eight-client serving job was canceled in the GPU queue. The four-user protocol and job receipts are recorded in `../kv-c4-k8v5/`.
+
 The CPU replay measures the error introduced at the attention output when only the cache representation changes. It uses 25 original-checkpoint sliding-window captures from five 8K prompts and two Mel-source global-attention captures from disambiguation QA prefixes of 172 and 251 tokens. The sliding captures cover positions 255 through 8191 and each query sees at most 1024 cached rows. Every trial uses the captured query, learned bias and sink. The replay reproduces the archived Q8 control for each capture before scoring alternative formats.
 
 | Key / value bits | Global KV at 262,144 tokens | Window attention NMSE | Global attention NMSE |
