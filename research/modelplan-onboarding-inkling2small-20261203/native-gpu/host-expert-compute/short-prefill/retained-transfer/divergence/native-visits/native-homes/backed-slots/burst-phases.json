@@ -207,6 +207,98 @@
           "gather_major_faults": 0
         }
       }
+    },
+    "host-budget-long-2-control-1796587467197462612/timed-0": {
+      "http_sha256": "77eb71ee3ffbbf796a7820e3ce149e007859577512acee25c38879be653a8290",
+      "server_sha256": "3b4507ee980906cd8024874d029e348ae521d843cc48af06ffadb59f43f2b19c",
+      "windows": {
+        "until_first_user_token": {
+          "duration_s": 19.007615327835083,
+          "measured_device_s": 17.814620525,
+          "device_intervals": 17,
+          "native_process_cores": 2.468197396531409,
+          "native_coverage_s": 17.814620525,
+          "device": {
+            "power_w": 242.99093147761567,
+            "sm_pct": 41.22854994684205,
+            "memory_activity_pct": 1.5269918075338853,
+            "pcie_rx_mb_s": 3900.6571990027282,
+            "pcie_tx_mb_s": 336.2940980259809
+          },
+          "clock_offset_range_s": 8.79e-07,
+          "gather_worker_cores": 2.167499007193572,
+          "worker_coverage_s": 18.039223949,
+          "gather_minor_faults": 0,
+          "gather_major_faults": 0,
+          "process_read_bytes": 0
+        },
+        "late_c8_tokens_34_to_64": {
+          "duration_s": 18.981494665145874,
+          "measured_device_s": 17.831434000999998,
+          "device_intervals": 17,
+          "native_process_cores": 1.5197880326663695,
+          "native_coverage_s": 17.831434001,
+          "device": {
+            "power_w": 170.70315230453687,
+            "sm_pct": 72.34604228188569,
+            "memory_activity_pct": 4.293144639444414,
+            "pcie_rx_mb_s": 10833.612910200458,
+            "pcie_tx_mb_s": 1142.7392980935388
+          },
+          "clock_offset_range_s": 6.31e-07,
+          "gather_worker_cores": 0.8110110744521795,
+          "worker_coverage_s": 18.039211128999998,
+          "gather_minor_faults": 0,
+          "gather_major_faults": 0,
+          "process_read_bytes": 0
+        }
+      }
+    },
+    "host-budget-long-2-control-1796587467197462612/warm": {
+      "http_sha256": "7160c6ae247f3998e7a375020c532d3c190617aadbc80edd184fc044c32901c4",
+      "server_sha256": "973ef2f4167f32165f4916f2f8d76de2419f18b507e5c46507aa8d40ffc22fe2",
+      "windows": {
+        "until_first_user_token": {
+          "duration_s": 27.569100856781006,
+          "measured_device_s": 26.202987871,
+          "device_intervals": 25,
+          "native_process_cores": 3.1458244535245883,
+          "native_coverage_s": 26.202987871000005,
+          "device": {
+            "power_w": 186.4722877336327,
+            "sm_pct": 34.21529431344902,
+            "memory_activity_pct": 1.2377269260157189,
+            "pcie_rx_mb_s": 6766.611101824908,
+            "pcie_tx_mb_s": 520.5864118543903
+          },
+          "clock_offset_range_s": 1.251e-06,
+          "gather_worker_cores": 2.927296648107776,
+          "worker_coverage_s": 27.059095651,
+          "gather_minor_faults": 0,
+          "gather_major_faults": 0,
+          "process_read_bytes": 0
+        },
+        "late_c8_tokens_34_to_64": {
+          "duration_s": 19.775511503219604,
+          "measured_device_s": 18.875152427,
+          "device_intervals": 18,
+          "native_process_cores": 1.510981175399861,
+          "native_coverage_s": 18.875152427,
+          "device": {
+            "power_w": 187.66511016340414,
+            "sm_pct": 75.73334062877288,
+            "memory_activity_pct": 4.386343179648644,
+            "pcie_rx_mb_s": 10900.53038995514,
+            "pcie_tx_mb_s": 1087.1359182408685
+          },
+          "clock_offset_range_s": 8.3e-07,
+          "gather_worker_cores": 0.8391303764437453,
+          "worker_coverage_s": 18.042488301,
+          "gather_minor_faults": 0,
+          "gather_major_faults": 0,
+          "process_read_bytes": 0
+        }
+      }
     }
   },
   "scope": "Intervals wholly between server token boundaries. GPU samples are device-wide. CPU counts are mean cores. Time to the first user token covers the first prompt grant; the late window begins when all eight have token 34 and ends when any has token 64."

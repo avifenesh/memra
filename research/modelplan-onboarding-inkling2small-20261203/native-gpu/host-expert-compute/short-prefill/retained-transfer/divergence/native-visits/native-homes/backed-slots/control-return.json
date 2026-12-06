@@ -1,0 +1,127 @@
+{
+  "phase": "complete",
+  "package_sha256": "94570147cbb38ce5ce15471916866d49baba65c922c0beb38f483bb634702a3b",
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "kv": "q8_group32_f16_scale",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, GPU-cd2a0fff-afa1-46fa-e79a-3051683784d1, 580.178.04",
+  "heads": [
+    {
+      "arm": "control",
+      "matched_heads": 56,
+      "tested_heads": 56
+    },
+    {
+      "arm": "budget",
+      "matched_heads": 56,
+      "tested_heads": 56
+    },
+    {
+      "arm": "control",
+      "matched_heads": 56,
+      "tested_heads": 56
+    }
+  ],
+  "rounds": [
+    {
+      "arm": "control",
+      "client_turns_sha256": "b4a4d5aeb8f277df6a6f9bb386407b285aa7593e2b9c568fca03b0317002f516",
+      "server_turns_sha256": "0fa4dd4deb30613d0fb6fc58345642e3fc51dbea20357ce1a9ba00f9c0e50de8",
+      "matched_generated_ids": 512,
+      "generated_ids": 512,
+      "peak_clients": 8,
+      "ttft_p50_s": 20.767124677000083,
+      "ttft_p95_s": 34.89893862349993,
+      "late_aggregate_tok_s": 12.839305273006076,
+      "whole_aggregate_tok_s": 7.0460714309092,
+      "median_native_step_ms": 618.156039,
+      "full_width_steps": 30,
+      "first_to_second_by_prompt_grant": [
+        {
+          "clients": 6,
+          "median_first_to_second_s": 14.634538915999883
+        },
+        {
+          "clients": 2,
+          "median_first_to_second_s": 0.503234049999719
+        }
+      ],
+      "median_late_intertoken_s": 0.6195062589999907
+    },
+    {
+      "arm": "budget",
+      "client_turns_sha256": "7f2852f66239e634a1edbba6d69572f571c9927c87d4e44df318565610be418b",
+      "server_turns_sha256": "89c7f045dd05717e612f2e7044da96e0ff80e1302240f8ad19bcfd5d4900aac0",
+      "matched_generated_ids": 512,
+      "generated_ids": 512,
+      "peak_clients": 8,
+      "ttft_p50_s": 26.848640255999953,
+      "ttft_p95_s": 46.75119585300001,
+      "late_aggregate_tok_s": 5.634142920440411,
+      "whole_aggregate_tok_s": 4.321837777832111,
+      "median_native_step_ms": 1417.72573,
+      "full_width_steps": 30,
+      "first_to_second_by_prompt_grant": [
+        {
+          "clients": 6,
+          "median_first_to_second_s": 20.52532340899984
+        },
+        {
+          "clients": 2,
+          "median_first_to_second_s": 0.6234738079999715
+        }
+      ],
+      "median_late_intertoken_s": 1.4186635195001145
+    },
+    {
+      "arm": "budget",
+      "client_turns_sha256": "b998b1c01ddea1a132c8bd9fbb7661054e83c157509597f6237fb2ed07d8218b",
+      "server_turns_sha256": "5a13632b8a8890b9fce4863f59a80bfe2d7893020327bd88903760cf3e7db34a",
+      "matched_generated_ids": 512,
+      "generated_ids": 512,
+      "peak_clients": 8,
+      "ttft_p50_s": 25.987906490000114,
+      "ttft_p95_s": 45.57547710349995,
+      "late_aggregate_tok_s": 5.720461578482639,
+      "whole_aggregate_tok_s": 4.419611085957381,
+      "median_native_step_ms": 1390.7021100000002,
+      "full_width_steps": 30,
+      "first_to_second_by_prompt_grant": [
+        {
+          "clients": 6,
+          "median_first_to_second_s": 20.17040742999984
+        },
+        {
+          "clients": 2,
+          "median_first_to_second_s": 0.5834599390000221
+        }
+      ],
+      "median_late_intertoken_s": 1.3926418849998754
+    },
+    {
+      "arm": "control",
+      "client_turns_sha256": "eb0561d5caf029243a122749e95f9104e191025580fd8f2464697f70420c3a56",
+      "server_turns_sha256": "3b4507ee980906cd8024874d029e348ae521d843cc48af06ffadb59f43f2b19c",
+      "matched_generated_ids": 512,
+      "generated_ids": 512,
+      "peak_clients": 8,
+      "ttft_p50_s": 19.013036885999554,
+      "ttft_p95_s": 31.71128123400017,
+      "late_aggregate_tok_s": 12.63896653090914,
+      "whole_aggregate_tok_s": 7.467777790512991,
+      "median_native_step_ms": 611.666916,
+      "full_width_steps": 30,
+      "first_to_second_by_prompt_grant": [
+        {
+          "clients": 6,
+          "median_first_to_second_s": 13.182256171000517
+        },
+        {
+          "clients": 2,
+          "median_first_to_second_s": 0.48451902699980565
+        }
+      ],
+      "median_late_intertoken_s": 0.6134589560001587
+    }
+  ],
+  "scope": "Eight-user Layby, 64 outputs each. Decoding is aggregate client throughput after token 34. Full-burst throughput includes stream close. The two middle 333-slot bursts share one model load."
+}
