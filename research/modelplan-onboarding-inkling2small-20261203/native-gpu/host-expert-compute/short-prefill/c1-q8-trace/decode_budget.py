@@ -29,6 +29,8 @@ def run():
     assert sha256(stream).hexdigest() == raw["extracted"] == windows["activity_sha256"]
     limits = read(HERE.parent / "c4-q8-scaling/measured-limits.json")
     assert limits["checkpoint"] == receipt["checkpoint"]
+    headers = read(HERE.parent / "decode-transfer/live-header-layout.json")
+    assert headers["checkpoint"] == receipt["checkpoint"] and headers["contiguous_source_runs"] == {"2": 48 * 384}
     rate = limits["rates_GB_s"]["registered_host_copy_replay"]
     gemvs = []
     for line in stream.splitlines():
@@ -60,9 +62,15 @@ def run():
         assert copy["source"] == "pageable" and copy["with_kernels_ms"] == step["overlap_ms"] == 0
         assert copy["bytes"] == step["h2d_bytes"] and copy["calls"] == step["h2d_calls"]
         assert copy["bytes"] >= step["counters"]["expert_upload_bytes"] > 0
+        misses = step["counters"]["expert_cache_misses"]
+        expert_calls = step["counters"]["expert_upload_calls"]
+        other_calls = copy["calls"] - expert_calls
+        assert expert_calls == 9 * misses and other_calls == 49
         rows.append(dict(case=step["case"], position=step["position"], wall_ms=step["wall_ms"],
             kernel_ms=step["kernel_ms"], h2d_ms=step["h2d_ms"], kernel_copy_overlap_ms=step["overlap_ms"],
             idle_ms=step["idle_ms"], h2d_calls=copy["calls"], h2d_bytes=copy["bytes"],
+            expert_misses=misses,expert_upload_calls=expert_calls,other_h2d_calls=other_calls,
+            h2d_calls_at_two_source_runs_per_miss=2*misses+other_calls,
             h2d_active_GB_s=copy["bytes"]/(1e6*copy["active_ms"]), expert_window_ms=region["expert_intervals_ms"],
             other_intervals_ms=region["remaining_intervals_ms"], gemv=measured,
             minimum_kernel_ms_to_remove_for_40=max(0.,step["kernel_ms"]-25),
@@ -75,7 +83,9 @@ def run():
         registered_copy_GB_s=rate, scope="Eight marked greedy continuation steps with matched original expert counters. "
         "Active-kernel ceilings price the observed serial kernels, allowing all independent host work to overlap. "
         "Eight sampled positions do not estimate sustained HTTP throughput. BF16 launches are attributed by native "
-        "layer order and the matching template geometry. The registered copy rate is a separate sponsor measurement.")
+        "layer order and the matching template geometry. The registered copy rate is a separate sponsor measurement. "
+        "The call-count scenario uses the publisher's two physical source runs per expert with unchanged cache misses. "
+        "The actual active backing, driver duration and serving speed require a matched transfer trial.")
 
 
 if __name__ == "__main__":
