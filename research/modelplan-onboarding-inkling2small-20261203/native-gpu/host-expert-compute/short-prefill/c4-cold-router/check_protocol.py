@@ -12,7 +12,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 
-def check(short, bench, base, shard, output):
+def check(short, bench, base, shard, output, q8_driver=None):
     here_source = Path(__file__).resolve().parent
     study = here_source.parent / "c4-q5-fold-projections"
     retained = here_source.parent / "c4-deferred-retained"
@@ -27,11 +27,21 @@ def check(short, bench, base, shard, output):
     def extension(here, out, common, pipe, sched, step, old, members, heads, ready, _):
         helpers = sys.modules["serving_helpers"]
         sys.modules["extent_layout"] = SimpleNamespace(layout=None)
-        trial = fixture.load("stack_driver", here_source / "focused_serving.py")
+        driver = q8_driver or here_source / "focused_serving.py"
+        trial = fixture.load("stack_driver", driver)
         expected = {"five_shapes": (336, 48), "six_shapes": (384, 48)}
+        control = "five_shapes"
         ready["decode_cache_bytes"] = 5
         parent = helpers.read(here / "parent-result.json")
         original = parent["arms"]["k8v5"]
+        build = dict(parent_package_sha256=parent["package_sha256"],
+                     binary_sha256=helpers.sha(here / "visit-retention.native"))
+        if q8_driver:
+            control = "default"
+            expected = {control: (0, 0), **expected}
+            parent["build"] = build
+            parent["arms"]["q8"] = parent["arms"].pop("k8v5")
+            ready.update(full_kv_format="q8_group32_f16_scale", window_kv_format="q8_group32_f16_scale")
         original["ready"] = ready
         grades = {
             case: {"correct": True, "generated_ids": seq}
@@ -53,20 +63,14 @@ def check(short, bench, base, shard, output):
                 parent_report_sha256=helpers.sha(here / "parent-result.json"),
                 expert_policy_sha256=parent["policy_sha256"],
                 overlay=overlay,
-                heads={k: v["sha256"] for k, v in original["heads"].items()},
+                heads={k: ("unrelated-q5-head" if q8_driver else v["sha256"]) for k, v in original["heads"].items()},
             ),
         )
         shutil.copyfile(
             short / "retained-transfer/divergence/native-visits/host-budget-layout-90/policy.json",
             here / "expert-policy.json",
         )
-        helpers.save(
-            here / "cache-build.json",
-            dict(
-                parent_package_sha256=parent["package_sha256"],
-                binary_sha256=helpers.sha(here / "visit-retention.native"),
-            ),
-        )
+        helpers.save(here / "cache-build.json", build)
         plan = helpers.read(study / "projection-plan.json")
         helpers.save(
             here / "projection-plan.json", dict(plan, parent_package_sha256=parent["package_sha256"])
@@ -76,11 +80,15 @@ def check(short, bench, base, shard, output):
         helpers.save(here / "router-plan.json", ruler)
 
         @contextmanager
-        def layout(*args):
+        def layout(here, dest, *args):
+            if q8_driver:
+                (dest / "runtime").mkdir()
             yield {}
 
         @contextmanager
         def native(cfg, loader, model, physical, price, dest, width, contexts):
+            if q8_driver:
+                assert (dest / "runtime/cache-format").read_text() == "q8"
             folder = dest / "complete-expert-overlay"
             folder.mkdir()
             mapped = folder / "experts.safetensors"
@@ -91,30 +99,34 @@ def check(short, bench, base, shard, output):
                 yield pipe
 
         wire_write = pipe.write
-        counted = {5: 0, 6: 0}
+        counted = {0 if q8_driver else 5: 0, 6: 0}
 
         def wire(raw):
             req = json.loads(raw)
             wire_write(raw)
             if "decode_sessions" in req:
-                n = len(req.get("small_bf16_projections", []))
-                assert len(req["decode_sessions"]) == 4 and n in (5, 6)
+                requested = req.get("small_bf16_projections", [])
+                n = len(requested)
+                assert len(req["decode_sessions"]) == 4 and n in counted
                 assert req["expert_schedule"] == "visit_retained_wave" and req["segmented_uploads"] is False
-                assert ([4, 4608, 384, "shared_weights"] in req["small_bf16_projections"]) == (n == 6)
+                assert ([4, 4608, 384, "shared_weights"] in requested) == (n == 6)
                 counted[n] += 1
+                calls, groups = expected["six_shapes" if n == 6 else control]
+                if n == 6 and missed:
+                    calls = expected["five_shapes"][0]
                 pipe.reply["counters"].update(
-                    small_bf16_projections=336 if n == 5 or missed else 384, grouped_bf16_launches=48
+                    small_bf16_projections=calls, grouped_bf16_launches=groups
                 )
 
         def heads_for(client, *args, **kw):
             response = {k: v.copy() for k, v in heads.items()}
-            if perturb and len(client.projections[4]) == 6:
+            if perturb and len(client.projections.get(4, ())) == 6:
                 response["0-64"][0] += 0.25
             return response, []
 
         def grades_for(here, dest, model, protocol, client, *args):
             answer = copy.deepcopy(original["answer_grades"])
-            if perturb and len(client.projections[4]) == 6:
+            if perturb and len(client.projections.get(4, ())) == 6:
                 answer["cases"][next(iter(grades))]["generated_ids"].append(17)
             return answer
 
@@ -150,7 +162,7 @@ def check(short, bench, base, shard, output):
                 assert not missed
                 report = helpers.read(out / "c4-cold-router.json")
                 assert report["phase"] == "complete" and len(report["trial"]["rounds"]) == 4
-                assert report["quality"]["five_shapes"]["measured_quality_preserved"]
+                assert report["quality"][control]["measured_quality_preserved"]
                 six = report["quality"]["six_shapes"]
                 assert six["measured_quality_preserved"] == (not perturb)
                 assert six["exact_heads"] == (27 if perturb else 28) and six["exact_uncertain_heads"] == (
@@ -162,8 +174,9 @@ def check(short, bench, base, shard, output):
                     for r in report["trial"]["rounds"]
                 )
         trace = []
+        positions = trial.TRACE_POSITIONS if q8_driver else trial.transfer_trace.POSITIONS
         for arm, (calls, groups) in expected.items():
-            for pos in trial.transfer_trace.POSITIONS:
+            for pos in positions:
                 trace.append(
                     dict(
                         arm=arm,
@@ -181,11 +194,18 @@ def check(short, bench, base, shard, output):
                 )
         trace[-1]["counters"]["expert_upload_bytes"] += 1
         pairs = trial.compare_trace({"steps": trace}, expected)
-        assert [p["differing_expert_work"] for p in pairs] == [[], [], ["expert_upload_bytes"]]
+        assert [p["differing_expert_work"] for p in pairs] == [[]] * (len(positions) - 1) + [["expert_upload_bytes"]]
+        if q8_driver:
+            assert all(not p["differing_expert_work"] for p in trial.compare_trace(
+                {"steps": trace}, expected, ("default", "five_shapes")))
+            assert pairs[-1]["differing_expert_work"] == trial.compare_trace(
+                {"steps": trace}, expected, ("five_shapes", "six_shapes"))[-1]["differing_expert_work"]
         helpers.save(
             output,
             dict(
-                driver_sha256=helpers.sha(here_source / "focused_serving.py"),
+                driver_sha256=helpers.sha(driver),
+                physical_q8_format_checked=bool(q8_driver),
+                trace_markers=len(trace),
                 timed_bursts_completed=8,
                 full_width_steps_each=30,
                 users=4,

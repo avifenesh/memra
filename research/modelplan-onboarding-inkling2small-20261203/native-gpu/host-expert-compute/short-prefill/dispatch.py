@@ -52,6 +52,9 @@ def poll_ready_lanes(root):
         ("kv-c4-k8v5/kv-serving.json", root / "kv-c4-k8v5/kv8v5-fold-profile/reconcile_fold.py", 120, []),
         ("kv-c4-k8v5/kv8v5-fold-candidate/build.json", root / "kv-c4-k8v5/kv8v5-fold-candidate/reconcile_candidate.py", 120, []),
         ("c4-q5-fold-projections/protocol-check.json", root / "c4-q5-fold-projections/reconcile_projections.py", 230, []),
+        ("c4-q8-scaling/protocol-check.json", root / "c4-q8-scaling/reconcile_scaling.py", 230, []),
+        ("c4-q8-projections/protocol-check.json", root / "c4-q8-projections/reconcile_projections.py", 230, []),
+        ("c4-q8-scaling/target-budget.json", root / "c4-q8-scaling/measured_limits.py", 12, []),
         ("c4-cold-router/protocol-check.json", root / "c4-cold-router/reconcile_router.py", 230, []),
         ("kv-c4-k8v5/kv-serving.json", root / "c4-shard-backing/reconcile_shard.py", 230, []),
         ("kv-c4-k8v5/kv-serving.json", root / "c4-deferred-retained/reconcile_deferred.py", 230, []),
@@ -97,6 +100,8 @@ def poll_ready_lanes(root):
         ("conv-rows/serving/armed.json", serving, 260, ["--conv-rows-serving"]),
     )
     for marker, script, timeout, flags in lanes:
+        if script.parent.name.startswith("c4-") and (script.parent / "superseded.json").is_file() and script.name != "telemetry.py":
+            continue
         if not (root / marker).is_file():
             continue
         if marker == "narrow-columns/armed.json" and (root / "narrow-columns/job.json").is_file():

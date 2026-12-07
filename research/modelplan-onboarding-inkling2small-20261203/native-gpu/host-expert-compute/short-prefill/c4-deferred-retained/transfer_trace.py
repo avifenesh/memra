@@ -50,9 +50,11 @@ def loaded(load, environment):
 
 
 def capture(proc, dest, sched, clients, members, ids, recorded, activate=timing.activate, marker=mark,
-            *, arms=("immediate", "deferred")):
+            *, arms=("immediate", "deferred"), positions=POSITIONS):
+    assert positions and tuple(sorted(set(positions))) == tuple(positions) and positions[0] >= 1
+    assert len(arms) == len(set(arms)) and 1 <= len(arms) * len(positions) <= 8
     by_length = {len(m["tokens"]): m for m in members}
-    assert len(by_length) == len(members) == 4 and len(recorded) >= POSITIONS[-1]
+    assert len(by_length) == len(members) == 4 and len(recorded) >= positions[-1]
     opening = recorded[0]["positions"]
     users = {slot: by_length[length] for slot, length in opening}
     assert set(users) == set(range(4)) and {m["case"] for m in users.values()} == set(ids)
@@ -64,7 +66,7 @@ def capture(proc, dest, sched, clients, members, ids, recorded, activate=timing.
         cold_start(sched, proc, members[0]["tokens"][0])
         first = sched.prefill(client, [[s, 0, users[s]["tokens"], True] for s, _ in opening])
         assert first["tokens"] == [ids[users[s]["case"]][0] for s, _ in opening]
-        for position in range(1, POSITIONS[-1] + 1):
+        for position in range(1, positions[-1] + 1):
             grant = recorded[position - 1]["positions"]
             assert len(grant) == 4 and {s for s, _ in grant} == set(users)
             assert all(at == len(users[s]["tokens"]) + position - 1 for s, at in grant)
@@ -73,7 +75,7 @@ def capture(proc, dest, sched, clients, members, ids, recorded, activate=timing.
             def decode():
                 return sched.event(client, decode_sessions=previous, segmented_uploads=False)
 
-            if position in POSITIONS:
+            if position in positions:
                 if not windows:
                     activate(proc, dest)
                 number = len(windows) + 1

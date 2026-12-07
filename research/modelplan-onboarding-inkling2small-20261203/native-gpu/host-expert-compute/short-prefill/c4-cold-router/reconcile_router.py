@@ -21,7 +21,7 @@ def module(name, path):
     return mod
 
 
-def main():
+def main(directory=HERE, native=FOLD):
     evidence = json.loads((COLD / "c4-cold-experts.json").read_bytes())
     parent = json.loads((BASE / "kv-serving.json").read_bytes())
     assert evidence["phase"] == parent["phase"] == "complete" and evidence["quality_preserved"]
@@ -29,28 +29,32 @@ def main():
     cold = module("cold_assets", COLD / "reconcile_cold.py")
     trace = module("trace_assets", RETAINED / "reconcile_deferred.py")
     package = json.loads((PROJECTIONS / "files.json").read_bytes())
-    build = json.loads((FOLD / "cache-build.json").read_bytes())
+    build = json.loads((native / "cache-build.json").read_bytes())
+    native_package = package if native == FOLD else json.loads((BASE / "files.json").read_bytes())
     assert (
-        collector.sha(FOLD / "visit-retention.native")
+        collector.sha(native / "visit-retention.native")
         == build["binary_sha256"]
-        == package["visit-retention.native"]
+        == native_package["visit-retention.native"]
     )
     assert collector.sha(BASE / "focused_serving.py") == package["focused_serving.py"]
     assert collector.sha(PROJECTIONS / "projection-plan.json") == package["projection-plan.json"]
-    proof = json.loads((HERE / "protocol-check.json").read_bytes())
+    proof = json.loads((directory / "protocol-check.json").read_bytes())
+    if native == BASE:
+        assert build == parent["build"] and proof["physical_q8_format_checked"]
+        assert proof["trace_markers"] == 6
     assert (
-        proof["driver_sha256"] == collector.sha(HERE / "focused_serving.py")
+        proof["driver_sha256"] == collector.sha(directory / "focused_serving.py")
         and proof["missing_router_dispatch_rejected"]
     )
     assets = cold.assets(parent)
     assets.update(trace.trace_assets())
     assets.update(
         {
-            "focused_serving.py": HERE / "focused_serving.py",
+            "focused_serving.py": directory / "focused_serving.py",
             "cache_control.py": BASE / "focused_serving.py",
             "visit_serving.py": BASE / "visit_serving.py",
-            "visit-retention.native": FOLD / "visit-retention.native",
-            "cache-build.json": FOLD / "cache-build.json",
+            "visit-retention.native": native / "visit-retention.native",
+            "cache-build.json": native / "cache-build.json",
             "cold-result.json": COLD / "c4-cold-experts.json",
             "router-plan.json": PROJECTIONS / "shape-coverage.json",
             "projection-plan.json": PROJECTIONS / "projection-plan.json",
@@ -60,7 +64,7 @@ def main():
             "trajectories.json": BASE.parents[1] / "answer-path-quality/trajectories.json",
         }
     )
-    collector.reconcile_lane(HERE, assets, "c4-cold-router", "c4-error")
+    collector.reconcile_lane(directory, assets, "c4-cold-router", "c4-error")
 
 
 if __name__ == "__main__":

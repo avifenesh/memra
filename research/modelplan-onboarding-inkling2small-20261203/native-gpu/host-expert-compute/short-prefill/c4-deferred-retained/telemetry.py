@@ -27,6 +27,8 @@ def main():
     inventory = json.loads(cli("jobs", "ls", "rtx6000", "--json"))
     jobs = {row["jobId"]: row for row in (inventory if isinstance(inventory, list) else inventory["jobs"])}
     for directory, report in (
+        (SHORT / "c4-q8-scaling", "c4-cold-experts"),
+        (SHORT / "c4-q8-projections", "c4-cold-router"),
         (SHORT / "c4-q5-fold-projections", "kv-serving"),
         (SHORT / "c4-cold-router", "c4-cold-router"),
         (SHORT / "c4-cold-expert-backing", "c4-cold-experts"),

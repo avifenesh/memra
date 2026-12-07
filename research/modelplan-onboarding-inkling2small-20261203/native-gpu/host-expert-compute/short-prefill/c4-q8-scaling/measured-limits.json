@@ -1,0 +1,137 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "cache": "q8_group32_f16_scale",
+  "gpu": {
+    "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "uuid": "GPU-cd2a0fff-afa1-46fa-e79a-3051683784d1",
+    "pcie.link.gen.current": "5",
+    "pcie.link.gen.max": "5",
+    "pcie.link.width.current": "16",
+    "pcie.link.width.max": "16",
+    "memory.total_MiB": "97887"
+  },
+  "rates_GB_s": {
+    "pcie_line_rate": 63.01538461538462,
+    "registered_host_copy_replay": 56.08636432562972,
+    "historical_eight_user_copy_active": 31.360958668453218
+  },
+  "source_sha256": {
+    "c4-q8-scaling/target-budget.json": "cb4081f0c07e26385897324bb93fd223fbf2d3a84357f7c0bafdcaa5f79d6c5f",
+    "transport/report.json": "0f3fd59bcee58b842f5c32a907f0004643f69927e382be84bf3a89f975172a9a",
+    "transport/job.json": "9bc047423b2be0ca8742f54dc3d8fd35aca6c57a6d47ca249f0aee2799a0dffe",
+    "kv-c4-k8v5/kv-serving.json": "ad794343ecff49a492b05e067b01aa487873f07cb8845b656742e254d70e98f2",
+    "c4-q8-scaling/c4-cold-experts.json": "ad902fc234b02e68effc30c8b5e02909bea7a6291fcec490a4a15f62195d87f1",
+    "c4-q8-scaling/job.json": "8c3114f9bd4a6ba38ff5127fd159523acb253778adb3bc4e583d26d1ec3961cf"
+  },
+  "cases": {
+    "historical_early_solo": {
+      "tokens_per_step": 1,
+      "mean_expert_GB_per_step": 0.5944935796363636,
+      "observed_tok_s": 16.960190291802956,
+      "observed_ms_per_step": 58.961602599666044,
+      "observed_expert_GB_per_wall_second": 10.082724237887842,
+      "transfer_only": {
+        "pcie_line_rate": {
+          "copy_ms": 9.43410221590909,
+          "tok_s": 105.99842752537295
+        },
+        "registered_host_copy_replay": {
+          "copy_ms": 10.599609847855634,
+          "tok_s": 94.34309510951539
+        },
+        "historical_eight_user_copy_active": {
+          "copy_ms": 18.95648618147569,
+          "tok_s": 52.7523925281681
+        }
+      }
+    },
+    "historical_late_four": [
+      {
+        "tokens_per_step": 4,
+        "mean_expert_GB_per_step": 2.9288687616,
+        "observed_tok_s": 8.526785570820508,
+        "observed_ms_per_step": 469.10995553686615,
+        "observed_expert_GB_per_wall_second": 6.243458973809452,
+        "transfer_only": {
+          "pcie_line_rate": {
+            "copy_ms": 46.47863025,
+            "tok_s": 86.06105598389489
+          },
+          "registered_host_copy_replay": {
+            "copy_ms": 52.22069208471762,
+            "tok_s": 76.59798904064314
+          },
+          "historical_eight_user_copy_active": {
+            "copy_ms": 93.3921948166152,
+            "tok_s": 42.830131659871526
+          }
+        },
+        "arm": "default",
+        "median_ttft_s": 11.153033450000294,
+        "generated_ids_match": true,
+        "late_cpu": null
+      },
+      {
+        "tokens_per_step": 4,
+        "mean_expert_GB_per_step": 2.9296677888000002,
+        "observed_tok_s": 9.053392878183251,
+        "observed_ms_per_step": 441.8233090976476,
+        "observed_expert_GB_per_wall_second": 6.630858373641199,
+        "transfer_only": {
+          "pcie_line_rate": {
+            "copy_ms": 46.491310125000005,
+            "tok_s": 86.03758399677922
+          },
+          "registered_host_copy_replay": {
+            "copy_ms": 52.23493845653379,
+            "tok_s": 76.57709797683626
+          },
+          "historical_eight_user_copy_active": {
+            "copy_ms": 93.41767322141932,
+            "tok_s": 42.81845032169842
+          }
+        },
+        "arm": "default",
+        "median_ttft_s": 10.20056759200088,
+        "generated_ids_match": true,
+        "late_cpu": null
+      }
+    ],
+    "same_load_four": [],
+    "same_load_solo": []
+  },
+  "milestones": {
+    "c1": {
+      "tok_s": 40,
+      "budget_ms": 25.0,
+      "current_expert_GB_per_step": 0.5944935796363636,
+      "allowable_expert_GB_per_step": {
+        "pcie_line_rate": 1.5753846153846154,
+        "registered_host_copy_replay": 1.402159108140743,
+        "historical_eight_user_copy_active": 0.7840239667113305
+      },
+      "minimum_traffic_reduction_fraction": {
+        "pcie_line_rate": 0.0,
+        "registered_host_copy_replay": 0.0,
+        "historical_eight_user_copy_active": 0.0
+      }
+    },
+    "c4": {
+      "tok_s": 100,
+      "budget_ms": 40.0,
+      "current_expert_GB_per_step": 2.9292682751999997,
+      "allowable_expert_GB_per_step": {
+        "pcie_line_rate": 2.5206153846153847,
+        "registered_host_copy_replay": 2.2434545730251885,
+        "historical_eight_user_copy_active": 1.2544383467381288
+      },
+      "minimum_traffic_reduction_fraction": {
+        "pcie_line_rate": 0.13950681610297833,
+        "registered_host_copy_replay": 0.23412457915893214,
+        "historical_eight_user_copy_active": 0.5717570980580533
+      }
+    }
+  },
+  "same_load_phase": "loading",
+  "scope": "Short prompts, one decode grant emits one token per active client. Solo historical traffic covers the first 11 steps. Four-user traffic and same-load solo traffic cover the last 30. Transfer-only rates assume the stated bytes and bandwidth, perfect overlap, and no additional limiting work. Registered replay used already-registered memory and real copy sizes. CUPTI interval accounting is restricted to the captured positions; device idle includes host work."
+}
