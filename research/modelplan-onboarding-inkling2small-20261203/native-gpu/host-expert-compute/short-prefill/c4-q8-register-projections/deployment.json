@@ -1,0 +1,15 @@
+{
+  "package_sha256": "12b6b385e443cfcee4962fb1a831fff43b1cbeabd3e3904861c71e33a31015c2",
+  "binary_sha256": "3892379e1d580f2bf5ae9b2be601ff8e87917299541d5a7e335ec63e1dd5c8ad",
+  "raw_fixture_sha256": {
+    "run.py": "b9eb80f7b9e390cf27aac9c003b808e73ed8cc92162899f1f53ed2187d0dd612",
+    "inputs.npy": "7a67a3f6695bbff2d647517054382e94c81c95a4f8f0df30085824039b2b45df",
+    "wq.bf16": "4890204cacca05c7561ed878a99dfaf5ab63b036dc88a66432518388e96a6a39",
+    "wo.bf16": "baac1ebca1e558a6b83cdf8ad6540ffdbcbea5850e912f7271dc1ffb59457913",
+    "router.bf16": "46ee23864d43fdb1c53d0a943699bda240ead1ffe11161322cd23631a187ccb7",
+    "gate.bf16": "22c9eb4714dd9089d0d1ff07644fadfc5426ba8ec5a222f23bc17afaff679ef8"
+  },
+  "cpu_proof_sha256": "e1437f62ad746fdfa48ab2c5b2b034acf5c133e7ec21d2961d4486a07317e279",
+  "invalid_abi_input_rejected": true,
+  "scope": "Real staged shared library and all checkpoint input bytes verified without running CUDA kernels."
+}

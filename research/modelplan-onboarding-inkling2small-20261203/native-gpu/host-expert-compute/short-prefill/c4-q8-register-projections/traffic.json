@@ -1,0 +1,122 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "packed_scan_sha256": "3cb6b488a5bee60d9420f4698b022996bedf2f834c89b12378f285f6e622b533",
+  "complete_trace_sha256": "278508b4d0627712c40309e788724223c5e1d59fea76c67a178ce352fc3a8dc0",
+  "roles": {
+    "query": {
+      "matrix": [
+        6144,
+        4608
+      ],
+      "total_checkpoint_bytes": 2090357504,
+      "mean_net_ms": 3.268087499999999,
+      "useful_weights_GB_s": 639.627153189748,
+      "byte_range_by_layer": [
+        43535104,
+        43568768
+      ],
+      "activation_working_set_bytes": 73728,
+      "requested_stock_activation_bytes": 56623104,
+      "requested_register_activation_bytes": {
+        "1": 452984832,
+        "2": 226492416
+      },
+      "layer_zero_stock_blocks": 768,
+      "layer_zero_register_blocks": {
+        "4warps_1columns": 1536,
+        "4warps_2columns": 768,
+        "8warps_1columns": 768,
+        "8warps_2columns": 384
+      }
+    },
+    "gate": {
+      "matrix": [
+        6144,
+        4608
+      ],
+      "total_checkpoint_bytes": 2090339200,
+      "mean_net_ms": 3.2870025000000007,
+      "useful_weights_GB_s": 635.9408610124268,
+      "byte_range_by_layer": [
+        43532032,
+        43565440
+      ],
+      "activation_working_set_bytes": 73728,
+      "requested_stock_activation_bytes": 56623104,
+      "requested_register_activation_bytes": {
+        "1": 452984832,
+        "2": 226492416
+      },
+      "layer_zero_stock_blocks": 768,
+      "layer_zero_register_blocks": {
+        "4warps_1columns": 1536,
+        "4warps_2columns": 768,
+        "8warps_1columns": 768,
+        "8warps_2columns": 384
+      }
+    },
+    "output": {
+      "matrix": [
+        4608,
+        6144
+      ],
+      "total_checkpoint_bytes": 2091524096,
+      "mean_net_ms": 3.4661859999999995,
+      "useful_weights_GB_s": 603.4079232909025,
+      "byte_range_by_layer": [
+        43560960,
+        43589632
+      ],
+      "activation_working_set_bytes": 98304,
+      "requested_stock_activation_bytes": 56623104,
+      "requested_register_activation_bytes": {
+        "1": 452984832,
+        "2": 226492416
+      },
+      "layer_zero_stock_blocks": 576,
+      "layer_zero_register_blocks": {
+        "4warps_1columns": 1152,
+        "4warps_2columns": 576,
+        "8warps_1columns": 576,
+        "8warps_2columns": 288
+      }
+    },
+    "router": {
+      "matrix": [
+        384,
+        4608
+      ],
+      "total_checkpoint_bytes": 130720000,
+      "mean_net_ms": 1.1040975,
+      "useful_weights_GB_s": 118.39534099117152,
+      "byte_range_by_layer": [
+        2719360,
+        2727936
+      ],
+      "activation_working_set_bytes": 73728,
+      "requested_stock_activation_bytes": 3538944,
+      "requested_register_activation_bytes": {
+        "1": 28311552,
+        "2": 14155776
+      },
+      "layer_zero_stock_blocks": 48,
+      "layer_zero_register_blocks": {
+        "4warps_1columns": 96,
+        "4warps_2columns": 48,
+        "8warps_1columns": 48,
+        "8warps_2columns": 24
+      }
+    }
+  },
+  "four_row_quartet_access": {
+    "sectors_per_warp_instruction": [
+      32,
+      32,
+      32,
+      32
+    ],
+    "sectors_if_lane_contiguous": 16,
+    "distinct_sectors_across_four_instructions": 64
+  },
+  "scope": "Useful packed bytes include native descriptors and count each weight once. Activation bytes count logical input requests per matrix across all CTAs or warps. A 32-byte sector calculation describes addresses issued by one warp. It excludes broadcast and cache hits in subsequent blocks and makes no claim about DRAM traffic."
+}

@@ -1,0 +1,722 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "full_activity_sha256": "278508b4d0627712c40309e788724223c5e1d59fea76c67a178ce352fc3a8dc0",
+  "windows": [
+    {
+      "marker": 5,
+      "position": 34,
+      "total_ms": {
+        "query": 3.2678449999999994,
+        "gate": 3.2864750000000007,
+        "grouped_attention": 1.53767,
+        "output": 3.459501000000001,
+        "router": 1.1026889999999998,
+        "vocabulary": 1.503941
+      },
+      "layers": [
+        {
+          "query": 0.067104,
+          "gate": 0.066752,
+          "grouped_attention": 0.03136,
+          "output": 0.071744,
+          "router": 0.022336
+        },
+        {
+          "query": 0.06688,
+          "gate": 0.066848,
+          "grouped_attention": 0.031489,
+          "output": 0.071072,
+          "router": 0.022432
+        },
+        {
+          "query": 0.067584,
+          "gate": 0.067264,
+          "grouped_attention": 0.031552,
+          "output": 0.07088,
+          "router": 0.022592
+        },
+        {
+          "query": 0.066944,
+          "gate": 0.06704,
+          "grouped_attention": 0.031456,
+          "output": 0.071232,
+          "router": 0.022976
+        },
+        {
+          "query": 0.066976,
+          "gate": 0.067392,
+          "grouped_attention": 0.031648,
+          "output": 0.071616,
+          "router": 0.023104
+        },
+        {
+          "query": 0.068289,
+          "gate": 0.067648,
+          "grouped_attention": 0.031712,
+          "output": 0.071392,
+          "router": 0.02256
+        },
+        {
+          "query": 0.067809,
+          "gate": 0.066816,
+          "grouped_attention": 0.031488,
+          "output": 0.071296,
+          "router": 0.022656
+        },
+        {
+          "query": 0.067296,
+          "gate": 0.068128,
+          "grouped_attention": 0.031328,
+          "output": 0.071713,
+          "router": 0.02256
+        },
+        {
+          "query": 0.06736,
+          "gate": 0.067872,
+          "grouped_attention": 0.031521,
+          "output": 0.071232,
+          "router": 0.022752
+        },
+        {
+          "query": 0.068096,
+          "gate": 0.068224,
+          "grouped_attention": 0.031488,
+          "output": 0.071265,
+          "router": 0.022944
+        },
+        {
+          "query": 0.067072,
+          "gate": 0.067681,
+          "grouped_attention": 0.031584,
+          "output": 0.07184,
+          "router": 0.022528
+        },
+        {
+          "query": 0.067136,
+          "gate": 0.067873,
+          "grouped_attention": 0.031776,
+          "output": 0.07056,
+          "router": 0.0224
+        },
+        {
+          "query": 0.068672,
+          "gate": 0.067584,
+          "grouped_attention": 0.031424,
+          "output": 0.071201,
+          "router": 0.02288
+        },
+        {
+          "query": 0.067296,
+          "gate": 0.067584,
+          "grouped_attention": 0.031424,
+          "output": 0.071329,
+          "router": 0.022592
+        },
+        {
+          "query": 0.067296,
+          "gate": 0.066848,
+          "grouped_attention": 0.03152,
+          "output": 0.071297,
+          "router": 0.02288
+        },
+        {
+          "query": 0.067584,
+          "gate": 0.06848,
+          "grouped_attention": 0.031616,
+          "output": 0.071169,
+          "router": 0.0224
+        },
+        {
+          "query": 0.0672,
+          "gate": 0.067968,
+          "grouped_attention": 0.031424,
+          "output": 0.071105,
+          "router": 0.02272
+        },
+        {
+          "query": 0.068064,
+          "gate": 0.067808,
+          "grouped_attention": 0.031904,
+          "output": 0.070496,
+          "router": 0.022816
+        },
+        {
+          "query": 0.066528,
+          "gate": 0.067457,
+          "grouped_attention": 0.032,
+          "output": 0.07168,
+          "router": 0.022752
+        },
+        {
+          "query": 0.06752,
+          "gate": 0.067616,
+          "grouped_attention": 0.031968,
+          "output": 0.071616,
+          "router": 0.023104
+        },
+        {
+          "query": 0.067296,
+          "gate": 0.06816,
+          "grouped_attention": 0.031776,
+          "output": 0.071617,
+          "router": 0.023232
+        },
+        {
+          "query": 0.067008,
+          "gate": 0.068384,
+          "grouped_attention": 0.031808,
+          "output": 0.071616,
+          "router": 0.023072
+        },
+        {
+          "query": 0.068224,
+          "gate": 0.067425,
+          "grouped_attention": 0.031904,
+          "output": 0.07168,
+          "router": 0.02288
+        },
+        {
+          "query": 0.069216,
+          "gate": 0.068288,
+          "grouped_attention": 0.031904,
+          "output": 0.071264,
+          "router": 0.022944
+        },
+        {
+          "query": 0.068192,
+          "gate": 0.067968,
+          "grouped_attention": 0.03168,
+          "output": 0.070624,
+          "router": 0.022784
+        },
+        {
+          "query": 0.075585,
+          "gate": 0.076032,
+          "grouped_attention": 0.035488,
+          "output": 0.073504,
+          "router": 0.023552
+        },
+        {
+          "query": 0.070336,
+          "gate": 0.069121,
+          "grouped_attention": 0.032928,
+          "output": 0.074048,
+          "router": 0.023617
+        },
+        {
+          "query": 0.070816,
+          "gate": 0.071041,
+          "grouped_attention": 0.033088,
+          "output": 0.074272,
+          "router": 0.023456
+        },
+        {
+          "query": 0.0696,
+          "gate": 0.070592,
+          "grouped_attention": 0.033216,
+          "output": 0.074688,
+          "router": 0.023424
+        },
+        {
+          "query": 0.06944,
+          "gate": 0.070881,
+          "grouped_attention": 0.033152,
+          "output": 0.075008,
+          "router": 0.023776
+        },
+        {
+          "query": 0.069184,
+          "gate": 0.071552,
+          "grouped_attention": 0.033408,
+          "output": 0.074688,
+          "router": 0.02384
+        },
+        {
+          "query": 0.069729,
+          "gate": 0.070656,
+          "grouped_attention": 0.032768,
+          "output": 0.073248,
+          "router": 0.023488
+        },
+        {
+          "query": 0.071008,
+          "gate": 0.071104,
+          "grouped_attention": 0.033024,
+          "output": 0.074337,
+          "router": 0.023296
+        },
+        {
+          "query": 0.069216,
+          "gate": 0.070848,
+          "grouped_attention": 0.032769,
+          "output": 0.074496,
+          "router": 0.023904
+        },
+        {
+          "query": 0.070496,
+          "gate": 0.069504,
+          "grouped_attention": 0.033088,
+          "output": 0.075041,
+          "router": 0.02368
+        },
+        {
+          "query": 0.069216,
+          "gate": 0.070785,
+          "grouped_attention": 0.033248,
+          "output": 0.074304,
+          "router": 0.023328
+        },
+        {
+          "query": 0.067648,
+          "gate": 0.067904,
+          "grouped_attention": 0.032128,
+          "output": 0.071328,
+          "router": 0.023296
+        },
+        {
+          "query": 0.067456,
+          "gate": 0.068417,
+          "grouped_attention": 0.031744,
+          "output": 0.071968,
+          "router": 0.022784
+        },
+        {
+          "query": 0.068609,
+          "gate": 0.067744,
+          "grouped_attention": 0.031808,
+          "output": 0.071552,
+          "router": 0.02304
+        },
+        {
+          "query": 0.067296,
+          "gate": 0.067713,
+          "grouped_attention": 0.031904,
+          "output": 0.072384,
+          "router": 0.023168
+        },
+        {
+          "query": 0.066624,
+          "gate": 0.067648,
+          "grouped_attention": 0.031712,
+          "output": 0.071936,
+          "router": 0.022656
+        },
+        {
+          "query": 0.067008,
+          "gate": 0.066784,
+          "grouped_attention": 0.032033,
+          "output": 0.071968,
+          "router": 0.023264
+        },
+        {
+          "query": 0.067328,
+          "gate": 0.067552,
+          "grouped_attention": 0.031809,
+          "output": 0.071232,
+          "router": 0.023136
+        },
+        {
+          "query": 0.066592,
+          "gate": 0.067521,
+          "grouped_attention": 0.031392,
+          "output": 0.071456,
+          "router": 0.022848
+        },
+        {
+          "query": 0.066272,
+          "gate": 0.068096,
+          "grouped_attention": 0.03168,
+          "output": 0.071873,
+          "router": 0.02256
+        },
+        {
+          "query": 0.066464,
+          "gate": 0.068544,
+          "grouped_attention": 0.031457,
+          "output": 0.071168,
+          "router": 0.022816
+        },
+        {
+          "query": 0.066784,
+          "gate": 0.068128,
+          "grouped_attention": 0.031584,
+          "output": 0.071361,
+          "router": 0.022368
+        },
+        {
+          "query": 0.066496,
+          "gate": 0.0672,
+          "grouped_attention": 0.031488,
+          "output": 0.071105,
+          "router": 0.022496
+        }
+      ]
+    },
+    {
+      "marker": 6,
+      "position": 36,
+      "total_ms": {
+        "query": 3.26833,
+        "gate": 3.2875300000000003,
+        "grouped_attention": 1.542246,
+        "output": 3.4728709999999996,
+        "router": 1.1055059999999997,
+        "vocabulary": 1.595461
+      },
+      "layers": [
+        {
+          "query": 0.067713,
+          "gate": 0.06752,
+          "grouped_attention": 0.031808,
+          "output": 0.0712,
+          "router": 0.022784
+        },
+        {
+          "query": 0.067104,
+          "gate": 0.068096,
+          "grouped_attention": 0.03184,
+          "output": 0.071872,
+          "router": 0.022944
+        },
+        {
+          "query": 0.067552,
+          "gate": 0.067969,
+          "grouped_attention": 0.031968,
+          "output": 0.071424,
+          "router": 0.022944
+        },
+        {
+          "query": 0.066944,
+          "gate": 0.067296,
+          "grouped_attention": 0.032032,
+          "output": 0.071232,
+          "router": 0.023264
+        },
+        {
+          "query": 0.067392,
+          "gate": 0.067488,
+          "grouped_attention": 0.031936,
+          "output": 0.071745,
+          "router": 0.023168
+        },
+        {
+          "query": 0.067616,
+          "gate": 0.068256,
+          "grouped_attention": 0.031968,
+          "output": 0.072001,
+          "router": 0.022784
+        },
+        {
+          "query": 0.068032,
+          "gate": 0.068513,
+          "grouped_attention": 0.032704,
+          "output": 0.072544,
+          "router": 0.023488
+        },
+        {
+          "query": 0.070592,
+          "gate": 0.069952,
+          "grouped_attention": 0.033152,
+          "output": 0.073633,
+          "router": 0.023712
+        },
+        {
+          "query": 0.069504,
+          "gate": 0.070752,
+          "grouped_attention": 0.032801,
+          "output": 0.074752,
+          "router": 0.023584
+        },
+        {
+          "query": 0.069376,
+          "gate": 0.070272,
+          "grouped_attention": 0.032833,
+          "output": 0.074464,
+          "router": 0.023392
+        },
+        {
+          "query": 0.07024,
+          "gate": 0.071328,
+          "grouped_attention": 0.033024,
+          "output": 0.073984,
+          "router": 0.023392
+        },
+        {
+          "query": 0.070528,
+          "gate": 0.069888,
+          "grouped_attention": 0.033217,
+          "output": 0.073888,
+          "router": 0.023104
+        },
+        {
+          "query": 0.069697,
+          "gate": 0.070912,
+          "grouped_attention": 0.032896,
+          "output": 0.074432,
+          "router": 0.023681
+        },
+        {
+          "query": 0.068832,
+          "gate": 0.070113,
+          "grouped_attention": 0.033024,
+          "output": 0.074784,
+          "router": 0.023713
+        },
+        {
+          "query": 0.07056,
+          "gate": 0.070016,
+          "grouped_attention": 0.03312,
+          "output": 0.075424,
+          "router": 0.023616
+        },
+        {
+          "query": 0.068928,
+          "gate": 0.070465,
+          "grouped_attention": 0.0328,
+          "output": 0.075328,
+          "router": 0.023328
+        },
+        {
+          "query": 0.069632,
+          "gate": 0.071137,
+          "grouped_attention": 0.033056,
+          "output": 0.07392,
+          "router": 0.023456
+        },
+        {
+          "query": 0.070464,
+          "gate": 0.070528,
+          "grouped_attention": 0.033216,
+          "output": 0.074144,
+          "router": 0.023264
+        },
+        {
+          "query": 0.069761,
+          "gate": 0.070688,
+          "grouped_attention": 0.033184,
+          "output": 0.073952,
+          "router": 0.023232
+        },
+        {
+          "query": 0.068641,
+          "gate": 0.067616,
+          "grouped_attention": 0.032192,
+          "output": 0.071712,
+          "router": 0.023328
+        },
+        {
+          "query": 0.066848,
+          "gate": 0.067488,
+          "grouped_attention": 0.031904,
+          "output": 0.071616,
+          "router": 0.022432
+        },
+        {
+          "query": 0.067424,
+          "gate": 0.06816,
+          "grouped_attention": 0.031648,
+          "output": 0.071553,
+          "router": 0.022432
+        },
+        {
+          "query": 0.068224,
+          "gate": 0.067456,
+          "grouped_attention": 0.031456,
+          "output": 0.071328,
+          "router": 0.022816
+        },
+        {
+          "query": 0.067521,
+          "gate": 0.067264,
+          "grouped_attention": 0.03184,
+          "output": 0.070816,
+          "router": 0.022528
+        },
+        {
+          "query": 0.06832,
+          "gate": 0.06848,
+          "grouped_attention": 0.031616,
+          "output": 0.071456,
+          "router": 0.022464
+        },
+        {
+          "query": 0.066816,
+          "gate": 0.066976,
+          "grouped_attention": 0.03184,
+          "output": 0.070689,
+          "router": 0.02272
+        },
+        {
+          "query": 0.067297,
+          "gate": 0.067936,
+          "grouped_attention": 0.031488,
+          "output": 0.071488,
+          "router": 0.02304
+        },
+        {
+          "query": 0.067104,
+          "gate": 0.067393,
+          "grouped_attention": 0.031584,
+          "output": 0.071008,
+          "router": 0.022912
+        },
+        {
+          "query": 0.068096,
+          "gate": 0.06752,
+          "grouped_attention": 0.031648,
+          "output": 0.071553,
+          "router": 0.02304
+        },
+        {
+          "query": 0.067392,
+          "gate": 0.068448,
+          "grouped_attention": 0.03184,
+          "output": 0.070848,
+          "router": 0.022976
+        },
+        {
+          "query": 0.067201,
+          "gate": 0.067648,
+          "grouped_attention": 0.031648,
+          "output": 0.070944,
+          "router": 0.02272
+        },
+        {
+          "query": 0.068544,
+          "gate": 0.067712,
+          "grouped_attention": 0.031745,
+          "output": 0.071712,
+          "router": 0.022528
+        },
+        {
+          "query": 0.06624,
+          "gate": 0.06768,
+          "grouped_attention": 0.031776,
+          "output": 0.070497,
+          "router": 0.02256
+        },
+        {
+          "query": 0.067424,
+          "gate": 0.066944,
+          "grouped_attention": 0.031585,
+          "output": 0.071392,
+          "router": 0.022656
+        },
+        {
+          "query": 0.067264,
+          "gate": 0.067489,
+          "grouped_attention": 0.03152,
+          "output": 0.071584,
+          "router": 0.02256
+        },
+        {
+          "query": 0.068128,
+          "gate": 0.06768,
+          "grouped_attention": 0.031681,
+          "output": 0.071808,
+          "router": 0.022816
+        },
+        {
+          "query": 0.066753,
+          "gate": 0.067936,
+          "grouped_attention": 0.031328,
+          "output": 0.070816,
+          "router": 0.022624
+        },
+        {
+          "query": 0.067328,
+          "gate": 0.067648,
+          "grouped_attention": 0.031712,
+          "output": 0.071424,
+          "router": 0.022496
+        },
+        {
+          "query": 0.068416,
+          "gate": 0.066656,
+          "grouped_attention": 0.031648,
+          "output": 0.072,
+          "router": 0.022752
+        },
+        {
+          "query": 0.066305,
+          "gate": 0.067744,
+          "grouped_attention": 0.031616,
+          "output": 0.070976,
+          "router": 0.022624
+        },
+        {
+          "query": 0.066624,
+          "gate": 0.067328,
+          "grouped_attention": 0.031584,
+          "output": 0.07104,
+          "router": 0.022944
+        },
+        {
+          "query": 0.066816,
+          "gate": 0.066688,
+          "grouped_attention": 0.031552,
+          "output": 0.071584,
+          "router": 0.02336
+        },
+        {
+          "query": 0.066688,
+          "gate": 0.067648,
+          "grouped_attention": 0.031392,
+          "output": 0.071456,
+          "router": 0.022688
+        },
+        {
+          "query": 0.066528,
+          "gate": 0.06752,
+          "grouped_attention": 0.031328,
+          "output": 0.07136,
+          "router": 0.022784
+        },
+        {
+          "query": 0.068,
+          "gate": 0.067585,
+          "grouped_attention": 0.031392,
+          "output": 0.07248,
+          "router": 0.023296
+        },
+        {
+          "query": 0.067552,
+          "gate": 0.069185,
+          "grouped_attention": 0.033088,
+          "output": 0.073632,
+          "router": 0.023616
+        },
+        {
+          "query": 0.069312,
+          "gate": 0.070241,
+          "grouped_attention": 0.032992,
+          "output": 0.074528,
+          "router": 0.023424
+        },
+        {
+          "query": 0.069057,
+          "gate": 0.070272,
+          "grouped_attention": 0.033024,
+          "output": 0.074848,
+          "router": 0.02352
+        }
+      ]
+    }
+  ],
+  "mean_ms": {
+    "query": 3.2680875,
+    "gate": 3.2870025000000007,
+    "grouped_attention": 1.539958,
+    "output": 3.4661860000000004,
+    "router": 1.1040974999999997,
+    "vocabulary": 1.549701
+  },
+  "targeted_mean_ms": 11.1253735,
+  "targeted_roles_ms": {
+    "query": 3.2680875,
+    "gate": 3.2870025000000007,
+    "output": 3.4661860000000004,
+    "router": 1.1040974999999997
+  },
+  "method": "The four-user dispatcher iterates the layer's query and gate projections in native order, dispatches the remaining grouped jobs, then projects attention output and router logits. All launches are bounded by the preceding rank reduction and this layer's router launch. The final shared-row launch is the vocabulary head."
+}
