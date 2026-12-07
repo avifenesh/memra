@@ -1,0 +1,261 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "package_sha256": "cae63cec5614950da17b306e90f37a51167339de78ba30abd162ba98e654254a",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, GPU-cd2a0fff-afa1-46fa-e79a-3051683784d1, 580.178.04",
+  "concurrency": 4,
+  "work_counters": [
+    "expert_upload_bytes",
+    "gathered_upload_bytes",
+    "expert_upload_calls",
+    "expert_cache_hits",
+    "expert_cache_misses",
+    "router_host_round_trips",
+    "kernel_launches",
+    "gathered_upload_waves",
+    "copy_stream_waves"
+  ],
+  "arms": {
+    "q8": {
+      "late_steps": 30,
+      "same_tokens": true,
+      "matched_native_work": 28,
+      "steps": [
+        {
+          "output_token": 35,
+          "same_slot_order": true,
+          "differing_or_missing_counters": [],
+          "roundtrip_saved_ms": 80.20706800000005,
+          "gather_prepare_saved_ms": 81.003398
+        },
+        {
+          "output_token": 36,
+          "same_slot_order": true,
+          "differing_or_missing_counters": [],
+          "roundtrip_saved_ms": -15.00284099999999,
+          "gather_prepare_saved_ms": -15.201909
+        },
+        {
+          "output_token": 37,
+          "same_slot_order": true,
+          "differing_or_missing_counters": [],
+          "roundtrip_saved_ms": 48.732665000000054,
+          "gather_prepare_saved_ms": 41.147348
+        },
+        {
+          "output_token": 38,
+          "same_slot_order": true,
+          "differing_or_missing_counters": [],
+          "roundtrip_saved_ms": 73.45564499999995,
+          "gather_prepare_saved_ms": 70.820106
+        },
+        {
+          "output_token": 39,
+          "same_slot_order": true,
+          "differing_or_missing_counters": [],
+          "roundtrip_saved_ms": 0.7505249999999819,
+          "gather_prepare_saved_ms": -0.35452
+        },
+        {
+          "output_token": 40,
+          "same_slot_order": true,
+          "differing_or_missing_counters": [],
+          "roundtrip_saved_ms": 69.06163400000003,
+          "gather_prepare_saved_ms": 62.89659
+        },
+        {
+          "output_token": 41,
+          "same_slot_order": true,
+          "differing_or_missing_counters": [
+            "expert_upload_bytes",
+            "expert_upload_calls",
+            "expert_cache_hits",
+            "expert_cache_misses"
+          ],
+          "roundtrip_saved_ms": 2.3884800000000155,
+          "gather_prepare_saved_ms": 2.514339
+        },
+        {
+          "output_token": 42,
+          "same_slot_order": true,
+          "differing_or_missing_counters": [],
+          "roundtrip_saved_ms": 6.884540000000015,
+          "gather_prepare_saved_ms": 1.39627
+        },
+        {
+          "output_token": 43,
+          "same_slot_order": true,
+          "differing_or_missing_counters": [],
+          "roundtrip_saved_ms": 12.614238,
+          "gather_prepare_saved_ms": 12.815029
+        },
+        {
+          "output_token": 44,
+          "same_slot_order": true,
+          "differing_or_missing_counters": [],
+          "roundtrip_saved_ms": 44.43552500000004,
+          "gather_prepare_saved_ms": 44.799579
+        },
+        {
+          "output_token": 45,
+          "same_slot_order": true,
+          "differing_or_missing_counters": [],
+          "roundtrip_saved_ms": -5.6567850000000135,
+          "gather_prepare_saved_ms": -5.955511
+        },
+        {
+          "output_token": 46,
+          "same_slot_order": true,
+          "differing_or_missing_counters": [],
+          "roundtrip_saved_ms": 83.07864799999999,
+          "gather_prepare_saved_ms": 82.440919
+        },
+        {
+          "output_token": 47,
+          "same_slot_order": true,
+          "differing_or_missing_counters": [],
+          "roundtrip_saved_ms": 53.952579999999955,
+          "gather_prepare_saved_ms": 5.506779
+        },
+        {
+          "output_token": 48,
+          "same_slot_order": true,
+          "differing_or_missing_counters": [],
+          "roundtrip_saved_ms": 2.558392999999967,
+          "gather_prepare_saved_ms": -1.184469
+        },
+        {
+          "output_token": 49,
+          "same_slot_order": true,
+          "differing_or_missing_counters": [],
+          "roundtrip_saved_ms": 38.39659399999999,
+          "gather_prepare_saved_ms": 38.349751
+        },
+        {
+          "output_token": 50,
+          "same_slot_order": true,
+          "differing_or_missing_counters": [],
+          "roundtrip_saved_ms": 46.80307299999998,
+          "gather_prepare_saved_ms": 47.814739
+        },
+        {
+          "output_token": 51,
+          "same_slot_order": true,
+          "differing_or_missing_counters": [],
+          "roundtrip_saved_ms": 0.12206100000003062,
+          "gather_prepare_saved_ms": 2.14141
+        },
+        {
+          "output_token": 52,
+          "same_slot_order": true,
+          "differing_or_missing_counters": [],
+          "roundtrip_saved_ms": 43.27294899999998,
+          "gather_prepare_saved_ms": 43.800999
+        },
+        {
+          "output_token": 53,
+          "same_slot_order": true,
+          "differing_or_missing_counters": [],
+          "roundtrip_saved_ms": 37.32592400000004,
+          "gather_prepare_saved_ms": 35.913219
+        },
+        {
+          "output_token": 54,
+          "same_slot_order": true,
+          "differing_or_missing_counters": [],
+          "roundtrip_saved_ms": 80.88685399999997,
+          "gather_prepare_saved_ms": 83.671979
+        },
+        {
+          "output_token": 55,
+          "same_slot_order": true,
+          "differing_or_missing_counters": [],
+          "roundtrip_saved_ms": 29.990743000000066,
+          "gather_prepare_saved_ms": 31.7457
+        },
+        {
+          "output_token": 56,
+          "same_slot_order": true,
+          "differing_or_missing_counters": [],
+          "roundtrip_saved_ms": 37.042269999999974,
+          "gather_prepare_saved_ms": 41.864171
+        },
+        {
+          "output_token": 57,
+          "same_slot_order": true,
+          "differing_or_missing_counters": [],
+          "roundtrip_saved_ms": 31.156293000000005,
+          "gather_prepare_saved_ms": -0.49947
+        },
+        {
+          "output_token": 58,
+          "same_slot_order": true,
+          "differing_or_missing_counters": [],
+          "roundtrip_saved_ms": -12.947024999999996,
+          "gather_prepare_saved_ms": -0.55847
+        },
+        {
+          "output_token": 59,
+          "same_slot_order": true,
+          "differing_or_missing_counters": [
+            "expert_upload_bytes",
+            "expert_upload_calls",
+            "expert_cache_hits",
+            "expert_cache_misses"
+          ],
+          "roundtrip_saved_ms": -4.774884999999983,
+          "gather_prepare_saved_ms": -7.32836
+        },
+        {
+          "output_token": 60,
+          "same_slot_order": true,
+          "differing_or_missing_counters": [],
+          "roundtrip_saved_ms": -0.9531220000000076,
+          "gather_prepare_saved_ms": -5.46362
+        },
+        {
+          "output_token": 61,
+          "same_slot_order": true,
+          "differing_or_missing_counters": [],
+          "roundtrip_saved_ms": 23.69107299999996,
+          "gather_prepare_saved_ms": 35.99294
+        },
+        {
+          "output_token": 62,
+          "same_slot_order": true,
+          "differing_or_missing_counters": [],
+          "roundtrip_saved_ms": -9.47945500000003,
+          "gather_prepare_saved_ms": -2.150629
+        },
+        {
+          "output_token": 63,
+          "same_slot_order": true,
+          "differing_or_missing_counters": [],
+          "roundtrip_saved_ms": -5.159999999999968,
+          "gather_prepare_saved_ms": -0.917659
+        },
+        {
+          "output_token": 64,
+          "same_slot_order": true,
+          "differing_or_missing_counters": [],
+          "roundtrip_saved_ms": 26.12257199999999,
+          "gather_prepare_saved_ms": 35.37886
+        }
+      ],
+      "matched": {
+        "mean_roundtrip_saved_ms": 29.33366567857143,
+        "mean_gather_prepare_saved_ms": 27.400483178571427,
+        "median_roundtrip_saved_ms": 30.573518000000035,
+        "median_gather_prepare_saved_ms": 33.56228,
+        "faster_native_steps": 22,
+        "faster_gathers": 19,
+        "pearson_r": 0.9219766201609951
+      },
+      "http_result_sha256": [
+        "6a8142058f8d6ce953396fab0e08a9f5d1765a7d04a227244eddc6bf9ac0c0e8",
+        "796aeddf8bde670b5fbdb24e6cd8ae7e2575f67825dd3118b0bb84e49b8314b8"
+      ],
+      "workload_sha256": "30a49edb53ddb0d87863a47ed2febc7cc6ddbfa981a0e26afc03e216227594d6"
+    }
+  },
+  "scope": "Differences are first timed burst minus second timed burst in the same arm. Adjacent grants reuse state. Correlations are descriptive."
+}

@@ -1,0 +1,120 @@
+"""Check four-user request encoding and GPU time accounting without a new model load."""
+
+from contextlib import contextmanager
+import hashlib
+import json
+import os
+from pathlib import Path
+import sys
+from unittest.mock import patch
+
+
+def verify(short, bench, base, shard, archive, output):
+    assets = Path(__file__).resolve().parent
+    sys.path[:0] = [str(shard), str(assets / "cupti"), str(assets)]
+    import check_protocol as fixture
+
+    def extension(here, dest, common, pipe, sched, step, old, panel, heads, ready, result_path):
+        from serving_helpers import read, save
+        Admission = fixture.load("visit_serving", assets / "visit_serving.py").Admission
+        import transfer_trace as trace
+
+        protocol = read(base / "armed.json")
+        lookup = {m["case"]: m for m in panel}
+        members = [lookup[key] for key in protocol["cases"]]
+        slots = (1, 2, 3, 0)
+        ids = {m["case"]: [index] * 64 for index, m in enumerate(members)}
+        order = list(zip(slots, members, strict=True))
+        recorded = [dict(positions=[[s, len(m["tokens"]) + i] for s, m in (order if i % 2 == 0 else order[::-1])])
+                    for i in range(63)]
+        options = old.Options(pipe, 64, "overlap_gather", True, 0)
+        clients = {arm: Admission(options, "visit_retained_wave", segmented_uploads=False, decode_transfer=mode)
+                   for arm, mode in (("immediate", "overlap_gather"), ("deferred", "overlap_gather_deferred_retained"))}
+        starts, markers, modes = [], [], []
+        write = pipe.write
+        def wire(raw):
+            req = json.loads(raw)
+            write(raw)
+            if "decode_sessions" in req:
+                modes.append(req["expert_wave_transfer"])
+                assert req["expert_schedule"] == "visit_retained_wave" and not req["segmented_uploads"]
+                pipe.reply["counters"]["router_host_round_trips"] = 48
+                pipe.reply["counters"]["deferred_retained_bytes"] = 1024 if modes[-1].endswith("deferred_retained") else 0
+        def activate(proc, folder):
+            assert proc is pipe and folder == dest
+            starts.append(len(modes))
+        clocks = []
+        def mark(proc, path, number, decode):
+            markers.append(number)
+            start = number * 1000
+            clocks.append((start, start + 850))
+            return decode(), {"start_ns": start, "end_ns": start + 850}
+
+        pipe.clears = 0
+        with patch.object(pipe, "write", wire):
+            windows = trace.capture(pipe, dest, sched, clients, members, ids, recorded, activate, mark)
+        assert starts == [33] and markers == list(range(1, 7)) and pipe.clears == 2
+        assert modes == ["overlap_gather"] * 36 + ["overlap_gather_deferred_retained"] * 36
+        host = dest / "host.tsv"
+        host.write_text("".join(f"{i}\tmain\tcuLaunchKernel\t2\t10\t5\t0\n" for i in markers) + "# end\n")
+        device = dest / "activity.tsv"
+        events = []
+        for row, (start, end) in zip(windows, clocks, strict=True):
+            # Equal physical transfers. The second arm's kernel covers more of the copy.
+            kernel = start + (250 if row["arm"] == "immediate" else 175)
+            events.extend([f"{start+50}\t{start+350}\t0\t2\t1\t4096\tmemcpy",
+                           f"{kernel}\t{start+650}\t0\t3\t0\t0\tcompute",
+                           f"{start+680}\t{end-20}\t0\t2\t2\t16\tmemcpy"])
+        device.write_text("\n".join(events + ["# end\tdropped=0\tmalformed=0", ""]))
+        split = trace.report(dest, windows)
+        assert all(abs(p["overlap_change_ms"] - .000075) < 1e-12 for p in split["pairs"])
+        assert all(p["matched_expert_bytes"] and p["matched_gather_bytes"] for p in split["pairs"])
+        corrupted = [dict(w) for w in windows]
+        corrupted[-1]["output"] = [-1] * 4
+        try:
+            trace.report(dest, corrupted)
+        except AssertionError:
+            pass
+        else:
+            raise AssertionError("unmatched outputs accepted")
+        device.write_text(device.read_text().replace("dropped=0", "dropped=1"))
+        try:
+            trace.report(dest, windows)
+        except AssertionError:
+            pass
+        else:
+            raise AssertionError("incomplete device trace accepted")
+        # Independently compare the device parser with the published, single-stream RTX step.
+        captured = archive / "partial-decode"
+        prior = read(archive / "partial-decode.json")
+        raw = (captured / "activity.tsv").read_text().splitlines()[:-1]
+        bounds = [(int(r.split("\t", 2)[0]), int(r.split("\t", 2)[1])) for r in raw]
+        full = trace.analyze(captured, [dict(start_ns=min(x for x, _ in bounds),
+            end_ns=max(y for _, y in bounds), counters={"expert_upload_bytes": prior["h2d_bytes"]})])
+        measured = full["steps"][0]
+        assert full["activity_sha256"] == prior["activity_sha256"]
+        for new, original in (("wall_ms", "device_interval_ms"), ("idle_ms", "gpu_idle_ms"),
+                              ("kernel_ms", "kernel_ms"), ("h2d_ms", "h2d_ms"), ("h2d_bytes", "h2d_bytes")):
+            assert abs(measured[new] - prior[original]) < 1e-7
+        env_key = "MEMRA_CUPTI_TRACE"
+        previous = os.environ.get(env_key)
+        @contextmanager
+        def load():
+            assert os.environ[env_key] == "capture"
+            yield pipe
+            assert os.environ.get(env_key) == previous
+        with trace.loaded(load(), {env_key: "capture"}) as native:
+            assert native is pipe and os.environ.get(env_key) == previous
+        save(result_path, dict(scope="Linux CPU wire replay, synthetic intersecting streams and archived sponsored C8 trace",
+             four_user_decode_grants=len(modes), cold_resets=pipe.clears, trace_activation_after_grants=starts[0],
+             markers=markers, matched_positions=trace.POSITIONS, recorded_slot_order_verified=True, mismatched_outputs_rejected=True,
+             dropped_activity_rejected=True, isolated_launch_environment=True,
+             archived_activity_sha256=full["activity_sha256"], archived_h2d_bytes=measured["h2d_bytes"],
+             archived_ms={k:measured[k] for k in ("wall_ms","kernel_ms","h2d_ms","overlap_ms","idle_ms")},
+             method_sha256=hashlib.sha256((assets/"transfer_trace.py").read_bytes()).hexdigest()))
+
+    fixture.exercise(short, bench, base, output, extension=extension)
+
+
+if __name__ == "__main__":
+    verify(*map(Path, sys.argv[1:]))

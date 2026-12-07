@@ -41,6 +41,9 @@ def main(package, out):
     }
     for name in ("visit-retention.native", "armed.json", "host-budget-launcher", "cache-build.json"):
         replacements[name] = parent / name
+    for name in ("transfer_trace.py", "activity.cpp", "host_trace.cpp", "trace_now.inc", "check_deferred.cpp",
+                 "c4_trace_timing.py", "c4_device_activity.py", "c4_driver_profile.py", "kernel_costs.py"):
+        replacements[name] = HERE / name
     for name in replacements:
         composition["overrides"][name] = name
     with tempfile.TemporaryDirectory(prefix="c4-retained-", dir=ROOT / "engine") as temp:

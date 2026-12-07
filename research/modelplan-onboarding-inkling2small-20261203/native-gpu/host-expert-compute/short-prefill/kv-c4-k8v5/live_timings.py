@@ -1,9 +1,11 @@
 """Read completed C4 timing bursts as soon as Layby writes them, including during answer grading."""
 
 import argparse
+import fcntl
 import hashlib
 import json
 from pathlib import Path
+from statistics import mean
 import subprocess
 import sys
 
@@ -47,11 +49,34 @@ def completed_burst(folder, cases, summary):
     for k, v in sent.items():
         row["users"][k]["sent_s"] = v
     measured = summary(row, members, output_tokens=64, prefix_tokens=34)
+    lengths = {row["users"][m["case"]]["slot"]: len(m["tokens"]) for m in members}
+    late = [s for grant, s in zip(row["decode_grants"], row["decode_steps"], strict=True)
+            if len(grant) == 4 and all(pos - lengths[slot] >= 33 for slot, pos in grant)]
+    assert len(late) == measured["full_width_continuation_steps"]
+    totals = {key: sum(s["counts"][key] for s in late) for key in
+              ("expert_upload_bytes", "expert_upload_calls", "kernel_launches", "router_host_round_trips")}
+    gathered = [s["counts"]["gathered_upload_bytes"] for s in late if "gathered_upload_bytes" in s["counts"]]
+    assert totals["expert_upload_bytes"] == measured["late_expert_upload_bytes"]
+    assert len(late) > 0 and sum(gathered) <= totals["expert_upload_bytes"]
+    if len(gathered) == len(late):
+        totals.update(gathered_upload_bytes=sum(gathered),
+                      outside_gathered_waves_bytes=totals["expert_upload_bytes"] - sum(gathered))
     return dict(
         metrics={k: measured[k] for k in FIELDS},
         http_result_sha256=digest(folder / "http-result.json"),
         workload_sha256=digest(folder / "http-workload.json"),
+        native_prompt=[g["native_counters"] for g in row["grants"]],
+        native_late=dict(steps=len(late), reported_gathered_steps=len(gathered), totals=totals),
     )
+
+def quality_summary(heads):
+    assert len(heads) == 28
+    uncertain = [r for r in heads.values() if r["control_top_probability"] <= 0.90]
+    return dict(heads=len(heads), exact_fp32=sum(r["fp32_exact"] for r in heads.values()),
+                argmax_matches=sum(r["argmax_equal"] for r in heads.values()),
+                mean_kl=mean(r["kl_reference_to_arm"] for r in heads.values()),
+                non_saturated_heads=len(uncertain), non_saturated_argmax_matches=sum(r["argmax_equal"] for r in uncertain),
+                non_saturated_kl=mean(r["kl_reference_to_arm"] for r in uncertain) if uncertain else None)
 
 
 def preload_progress(folder, checkpoint):
@@ -106,29 +131,35 @@ def guest(root):
     ]
     from visit_serving import summarize
 
-    prior = {
-        mode: [dict(metrics={k: r[k] for k in FIELDS}) for r in arm["rounds"]]
-        for mode, arm in source["arms"].items()
-    }
+    prior = {}
+    quality = {mode: quality_summary(arm["heads"]) for mode, arm in source["arms"].items()}
+    for finished, arm in source["arms"].items():
+        expected = [{k: r[k] for k in FIELDS} for r in arm["rounds"]]
+        for folder in sorted(results.glob(f"{finished}-[0-9]*"), reverse=True):
+            chunks = [folder / f"timed-{i}" for i in range(len(expected))]
+            if any(not (chunk / "http-result.json").is_file() for chunk in chunks):
+                continue
+            measured = [completed_burst(chunk, source["cases"], summarize) for chunk in chunks]
+            if [r["metrics"] for r in measured] == expected:
+                prior[finished] = measured
+                break
+        assert finished in prior, f"completed {finished} arm has no matching HTTP receipts"
     name = source.get("directory")
     mode = source.get("active")
     phase = source["phase"]
     preload = {}
+    if mode in ("q8", "k8v5") and mode not in quality and phase in ("serving", "grading"):
+        quality[mode] = quality_summary(source["active_quality"]["heads"])
     if name is not None and mode in ("q8", "k8v5"):
         assert Path(name).name == name and name.startswith(mode + "-")
         folder = results / name
         preload = preload_progress(folder, source["checkpoint"])
-        rounds = []
-        for ordinal in range(2):
-            chunk = folder / f"timed-{ordinal}"
-            if (chunk / "http-result.json").exists():
-                rounds.append(completed_burst(chunk, source["cases"], summarize))
-        if rounds:
-            if mode in prior:
-                assert [r["metrics"] for r in rounds] == [
-                    r["metrics"] for r in prior[mode]
-                ]
-            prior[mode] = rounds
+        if mode not in prior:
+            chunks = [folder / f"timed-{ordinal}" for ordinal in range(2)]
+            rounds = [completed_burst(chunk, source["cases"], summarize) for chunk in chunks
+                      if (chunk / "http-result.json").is_file()]
+            if rounds:
+                prior[mode] = rounds
     return dict(
         package_sha256=BASE,
         checkpoint=source["checkpoint"],
@@ -137,21 +168,16 @@ def guest(root):
         phase=phase,
         active=mode,
         completed_quality_arms=list(source["arms"]),
+        teacher_forced_against_q8=quality,
         preload=preload,
         rounds=prior,
     )
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--guest", type=Path)
-    args = parser.parse_args()
-    if args.guest:
-        print(json.dumps(guest(args.guest), separators=(",", ":")))
-        return
-    here = Path(__file__).resolve().parent
+def refresh(here):
     out = here / "serving-live.json"
-    if out.is_file() and read(out)["phase"] == "complete":
+    existing = read(out) if out.is_file() else {}
+    if existing.get("phase") == "complete" and "teacher_forced_against_q8" in existing:
         return
     cli = Path.home() / ".local/bin/instabox"
     proc = subprocess.run(
@@ -174,10 +200,23 @@ def main():
         check=True,
     )
     obs = json.loads(proc.stdout)
-    if obs is not None and (not out.is_file() or read(out) != obs):
+    if obs is not None and existing != obs:
         pending = out.with_suffix(".pending")
         pending.write_text(json.dumps(obs, indent=2) + "\n")
         pending.replace(out)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--guest", type=Path)
+    args = parser.parse_args()
+    if args.guest:
+        print(json.dumps(guest(args.guest), separators=(",", ":")))
+        return
+    here = Path(__file__).resolve().parent
+    with (here / "live-timings.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        refresh(here)
 
 
 if __name__ == "__main__":

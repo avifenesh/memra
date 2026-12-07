@@ -9,6 +9,12 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 BASE = HERE.parent / "kv-c4-k8v5"
 
+def trace_assets():
+    inputs = ("activity.cpp", "host_trace.cpp", "trace_now.inc", "check_deferred.cpp",
+              "c4_trace_timing.py", "c4_device_activity.py", "c4_driver_profile.py", "kernel_costs.py")
+    return {"transfer_trace.py": HERE / "transfer_trace.py",
+            **{name: HERE / "cupti" / name for name in inputs}}
+
 
 def main():
     source = BASE / "kv-serving.json"
@@ -29,6 +35,7 @@ def main():
     assets["host_gather_profile.py"] = BASE / "cpu-gather/profile.py"
     assets["host-gather.so"] = BASE / "cpu-gather/host-gather.so"
     assets["host-gather-fixture.json"] = BASE / "c4-host-gather.json"
+    assets.update(trace_assets())
     collector.reconcile_lane(HERE, assets, "c4-retained", "c4-error")
 
 

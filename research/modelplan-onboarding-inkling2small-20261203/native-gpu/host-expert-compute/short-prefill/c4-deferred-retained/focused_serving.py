@@ -2,8 +2,10 @@
 
 from pathlib import Path
 import os
+import subprocess
 import time
 
+import transfer_trace
 from cache_control import POSITIONS, load_mixed
 from gather_affinity import observe_workers
 from host_budget_serving import http_burst, layout
@@ -41,8 +43,19 @@ def run(here, out, common, engine, cfg, loader, model, prices, sched, step, old,
     save(path, result)
     with layout(here, dest, "control", engine, loader, model, "host-budget-long") as (spec, _):
         (dest / "runtime/cache-format").write_text("k8v5")
-        with load_mixed(cfg, loader, model, spec, prices[str(width)], dest, width, contexts) as proc:
+        try:
+            probe, env = transfer_trace.prepare(here, dest)
+        except (OSError, subprocess.SubprocessError) as exc:
+            probe, env = {"verified": False, "error": str(exc)}, {}
+        result["transfer_trace"] = {"probe": probe}
+        load = load_mixed(cfg, loader, model, spec, prices[str(width)], dest, width, contexts)
+        windows = []
+        with transfer_trace.loaded(load, env) as proc:
             assert sha(Path("/proc") / str(proc.pid) / "exe") == parent["build"]["binary_sha256"]
+            if env and not (dest / "trace-start.loaded").exists():
+                result["transfer_trace"]["error"] = "Native loader did not load the deferred trace library"
+                env = {}
+            assert not (dest / "trace-start.active").exists()
             ready = read(dest / "ready.json")["ready"]
             for field in ("fixed_experts", "session_contexts", "session_state_bytes", "full_kv_format", "window_kv_format",
                           "shared_expert_upload_bytes", "normalization_workspace_bytes", "expert_preload_bytes"):
@@ -111,6 +124,21 @@ def run(here, out, common, engine, cfg, loader, model, prices, sched, step, old,
                 library_sha256=sha(here / "host-gather.so"),
                 scope="CPU preparation after every serving timing, warm actual model mappings and ordinary host destination buffers.",
             )
+            if env:
+                assert not (dest / "trace-start.active").exists() and not (dest / "activity.tsv").exists()
+                result["phase"] = "transfer_trace"
+                save(path, result)
+                try:
+                    windows = transfer_trace.capture(proc, dest, sched, clients, members, ids,
+                                                     baseline["rounds"][0]["decode_profile"])
+                    save(dest / "transfer-windows.json", windows)
+                except (AssertionError, KeyError, OSError, RuntimeError, ValueError) as exc:
+                    result["transfer_trace"]["error"] = f"{type(exc).__name__} during capture: {exc}"
+        if windows:
+            try:
+                result["transfer_trace"]["activity"] = transfer_trace.report(dest, windows)
+            except (AssertionError, KeyError, OSError, ValueError, subprocess.SubprocessError) as exc:
+                result["transfer_trace"]["error"] = f"{type(exc).__name__} during analysis: {exc}"
     rounds = result["rounds"]
     assert len({row["workload_sha256"] for row in rounds}) == 1
     pairs = [(rounds[0], rounds[1]), (rounds[3], rounds[2])]
