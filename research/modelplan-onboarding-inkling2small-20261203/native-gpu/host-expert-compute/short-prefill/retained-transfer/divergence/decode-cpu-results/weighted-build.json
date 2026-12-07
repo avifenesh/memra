@@ -1,0 +1,21 @@
+{
+  "parent_source_sha256": "68c7f9fec42d767e302e43821cc15047874252c4325c550fe9cd3104c4bc7e03",
+  "partition_sha256": "d69fbab1ea95c2ce96a2e8a08dfae7dab6a5986375488854fd97d05d547f2747",
+  "variants": {
+    "1": {
+      "so": "weighted-1.so",
+      "elf_sha256": "69efc589df3e91d220f0c7baa1a80bd5f15aa02422915fb0ae42f863b619f251",
+      "cpp_sha256": "406ce7d46f1fd71539518246e9f4a229c477c3259f211603580eed5a1e822367"
+    },
+    "2": {
+      "so": "weighted-2.so",
+      "elf_sha256": "482436a19da1d029896ab04cb4cff96e27a85fe13658690237bdb6bfdd2f591e",
+      "cpp_sha256": "406ce7d46f1fd71539518246e9f4a229c477c3259f211603580eed5a1e822367"
+    },
+    "3": {
+      "so": "weighted-3.so",
+      "elf_sha256": "0ad45d436c9d63bd7e07406ad6304bd402c352f0b458c57d0cf682dcdb9177fe",
+      "cpp_sha256": "406ce7d46f1fd71539518246e9f4a229c477c3259f211603580eed5a1e822367"
+    }
+  }
+}

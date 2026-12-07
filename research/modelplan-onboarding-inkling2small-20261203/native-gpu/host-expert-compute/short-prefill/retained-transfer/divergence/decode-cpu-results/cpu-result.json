@@ -1,0 +1,165 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "timing_sha256": "72752e13df0efcab4e072c4a8c55adb51469504e35eecdd71b18608a0d5bf828",
+  "cases_sha256": "089e2ab1c40a2ed4415d0ca271493fd4110a07c9bd01a8a408a34a5b0c4a2b1c",
+  "build_sha256": "f4c00d19c8b06abcddb0fe77d1491c7b2b25221e800c89895dfba74bddcebefb",
+  "sixfold_target_step_ms": 70.62792319874227,
+  "screen_winner": "all_weight1",
+  "heldout_pass_against_both_controls": false,
+  "matching_fp32_rank_words_across_cases": 5598720,
+  "steps": [
+    {
+      "case": "C8-synchronous-median",
+      "step": 22,
+      "rank_products": 276,
+      "unique_experts": 273,
+      "median_cpu_ms": {
+        "P8": 795.046204,
+        "all_static": 730.604248,
+        "all_dynamic_3bit": 733.7290605,
+        "all_weight1": 638.1691765,
+        "all_weight2": 740.691091,
+        "all_weight3": 750.200157
+      },
+      "screen_winner_vs_controls": {
+        "P8": {
+          "wins": 9,
+          "rounds": 12,
+          "median_speedup": 1.134869834416162
+        },
+        "all_static": {
+          "wins": 8,
+          "rounds": 12,
+          "median_speedup": 1.1221116591220839
+        }
+      },
+      "winner_rank_products_per_s": 432.4871995756755,
+      "required_rank_products_per_s_this_step": 3907.802856150172,
+      "winner_cpu_time_as_fraction_of_target": 9.035649748672839
+    },
+    {
+      "case": "C8-synchronous-upper_quartile",
+      "step": 20,
+      "rank_products": 287,
+      "unique_experts": 283,
+      "median_cpu_ms": {
+        "P8": 915.025167,
+        "all_static": 779.2211195,
+        "all_weight1": 877.884205
+      },
+      "screen_winner_vs_controls": {
+        "P8": {
+          "wins": 2,
+          "rounds": 4,
+          "median_speedup": 1.017206060302012
+        },
+        "all_static": {
+          "wins": 1,
+          "rounds": 4,
+          "median_speedup": 0.9552956751208026
+        }
+      },
+      "winner_rank_products_per_s": 326.92238721848287,
+      "required_rank_products_per_s_this_step": 4063.548622156157,
+      "winner_cpu_time_as_fraction_of_target": 12.429704361116386
+    },
+    {
+      "case": "C8-staggered-median",
+      "step": 33,
+      "rank_products": 324,
+      "unique_experts": 315,
+      "median_cpu_ms": {
+        "P8": 810.7860065,
+        "all_static": 879.0836395,
+        "all_weight1": 870.751117
+      },
+      "screen_winner_vs_controls": {
+        "P8": {
+          "wins": 2,
+          "rounds": 6,
+          "median_speedup": 0.9082147964613119
+        },
+        "all_static": {
+          "wins": 3,
+          "rounds": 6,
+          "median_speedup": 1.0171710489971937
+        }
+      },
+      "winner_rank_products_per_s": 372.0925459346841,
+      "required_rank_products_per_s_this_step": 4587.420744176288,
+      "winner_cpu_time_as_fraction_of_target": 12.328709065248379
+    },
+    {
+      "case": "C8-staggered-upper_quartile",
+      "step": 12,
+      "rank_products": 328,
+      "unique_experts": 310,
+      "median_cpu_ms": {
+        "P8": 931.811817,
+        "all_static": 934.272502,
+        "all_weight1": 980.8621035
+      },
+      "screen_winner_vs_controls": {
+        "P8": {
+          "wins": 3,
+          "rounds": 6,
+          "median_speedup": 0.9972292637874982
+        },
+        "all_static": {
+          "wins": 2,
+          "rounds": 6,
+          "median_speedup": 0.9488064403608178
+        }
+      },
+      "winner_rank_products_per_s": 334.39970698184896,
+      "required_rank_products_per_s_this_step": 4644.055568178465,
+      "winner_cpu_time_as_fraction_of_target": 13.887738150531758
+    }
+  ],
+  "screen_pmu": {
+    "P8": {
+      "groups": {
+        "P": {
+          "worker_count": 8,
+          "work_ms": 1495.8188553333332,
+          "runqueue_ms": 813.1781626666666,
+          "work_ms_per_worker": 186.97735691666665,
+          "cycles_per_rank": 20472637.82246377,
+          "instructions_per_rank": 43377215.25603864,
+          "cache_misses_per_rank": 209550.52415458937,
+          "ipc": 2.1187897540219582
+        }
+      },
+      "instrumented_wall_ms": 849.7044853333334,
+      "minimum_ms_at_observed_worker_work": 186.97735691666665
+    },
+    "all_weight1": {
+      "groups": {
+        "P": {
+          "worker_count": 8,
+          "work_ms": 584.7938933333334,
+          "runqueue_ms": 951.6621676666666,
+          "work_ms_per_worker": 73.09923666666667,
+          "cycles_per_rank": 7813113.7536231885,
+          "instructions_per_rank": 15147158.43357488,
+          "cache_misses_per_rank": 72400.84420289854,
+          "ipc": 1.9386839755853627
+        },
+        "E": {
+          "worker_count": 16,
+          "work_ms": 1620.8429213333332,
+          "runqueue_ms": 328.6922876666667,
+          "work_ms_per_worker": 101.30268258333332,
+          "cycles_per_rank": 22371110.986714974,
+          "instructions_per_rank": 28236703.63164251,
+          "cache_misses_per_rank": 181733.70652173914,
+          "ipc": 1.262194964229126
+        }
+      },
+      "instrumented_wall_ms": 971.5365716666666,
+      "minimum_ms_at_observed_worker_work": 101.30268258333332
+    }
+  },
+  "scope": "Physical cold-expert IDs and rank slots from the late Mel C8 cache replay, all selected layers. Hidden rows and routing probabilities from genuine held-out captures of nearby layers, used consistently as substitute numerical operands. Timed region includes row gathering, model arithmetic and weighted rank outputs; physical weight mapping, plan construction, worker startup, GPU math and DMA are outside. All arms use passive OpenMP workers pinned to CPU places.",
+  "worker_floor_scope": "Maximum per-team worker CPU time divided by that team size. Assumes perfect utilization at the measured per-call CPU work. Linux work includes runtime/benchmark activity and depends on placement and operating conditions."
+}

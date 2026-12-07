@@ -29,6 +29,7 @@ def main():
     for directory, report in (
         (SHORT / "c4-q8-scaling", "c4-cold-experts"),
         (SHORT / "c4-q8-projections", "c4-cold-router"),
+        (SHORT / "c4-q8-retention", "c4-retention"),
         (SHORT / "c4-q5-fold-projections", "kv-serving"),
         (SHORT / "c4-cold-router", "c4-cold-router"),
         (SHORT / "c4-cold-expert-backing", "c4-cold-experts"),

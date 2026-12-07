@@ -103,8 +103,13 @@ def focused(output, identity, *, c4=False):
         load, tag = path.parent.parent.name, path.parent.name
         selected = [v for v in samples if v["load"] == load and v["stage"] == tag]
         workers = [v for v in selected if "worker_stat" in v]
-        burst = measure(path.parent, selected, workers, hz, hz, width=4 if c4 else (1 if tag.startswith("c1-") else 8))
         http = json.loads(path.read_bytes())
+        if c4:
+            width = len(http["users"])
+            assert http["physical_slots"] == 4 and width in (1, 4)
+        else:
+            width = 1 if tag.startswith("c1-") else 8
+        burst = measure(path.parent, selected, workers, hz, hz, width=width)
         groups = []
         for grant in http["grants"]:
             gaps = [u["second_token_gap_s"] for u in http["users"].values() if u["slot"] in grant["emitted_sessions"]]

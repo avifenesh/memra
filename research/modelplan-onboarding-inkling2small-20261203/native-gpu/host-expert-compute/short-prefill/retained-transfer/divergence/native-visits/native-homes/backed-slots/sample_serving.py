@@ -144,6 +144,6 @@ def run(job, output, package, *, focused=False, c4_state=None):
 
 if __name__ == "__main__":
     c4 = sys.argv[5] if sys.argv[4:5] == ["--c4"] else None
-    if c4 and c4 not in ("kv-serving.json", "c4-retained.json", "c4-cold-experts.json", "c4-cold-router.json"):
+    if c4 and c4 not in ("kv-serving.json", "c4-retained.json", "c4-cold-experts.json", "c4-cold-router.json", "c4-retention.json"):
         raise ValueError("unknown C4 serving receipt")
     run(sys.argv[1], Path(sys.argv[2]), sys.argv[3], focused=bool(c4) or "--focused" in sys.argv[4:], c4_state=c4)

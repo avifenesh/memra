@@ -1,0 +1,44 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "decision_sha256": "1fe9c50f527596db2c22457be76c664af7c461d666ffab3f0223aa07f3b4f40f",
+  "selection": "Rank the 22 late steps by host rank count. Take the lower median and upper quartile for each start pattern, before timing.",
+  "cases": {
+    "C8-synchronous-median": {
+      "step": 22,
+      "limit": 6,
+      "rank_products": 276,
+      "unique_experts": 273,
+      "physical_gpu_weight_bytes": 2744575488,
+      "route_sha256": "62295644c7faf49e4d2fb8cde53628df7bf77d2f4c3f6a6a301cf84fc2052c8e",
+      "mask_sha256": "7c5e09e269eb03678fd833604d9a1c31cb12bcaca0c9e1d203fc002b77b6a05a"
+    },
+    "C8-synchronous-upper_quartile": {
+      "step": 20,
+      "limit": 6,
+      "rank_products": 287,
+      "unique_experts": 283,
+      "physical_gpu_weight_bytes": 2213111808,
+      "route_sha256": "be33e79448f659725221507a574d07f3e5255f34eb29143484a4fb31b2037855",
+      "mask_sha256": "8850d2d6717c5e6295e09159d81267bf82a218a86c18cc7463ab7665e5fa60c7"
+    },
+    "C8-staggered-median": {
+      "step": 33,
+      "limit": 7,
+      "rank_products": 324,
+      "unique_experts": 315,
+      "physical_gpu_weight_bytes": 2580636672,
+      "route_sha256": "10182b6b2f6c266fcf752800b7862615f6b631e8236fd5c975a61bbbf3d9f23c",
+      "mask_sha256": "3af3e6c632ad995aadcb053c8548488a12c4ba36b7c110f416fab215b30f4b53"
+    },
+    "C8-staggered-upper_quartile": {
+      "step": 12,
+      "limit": 7,
+      "rank_products": 328,
+      "unique_experts": 310,
+      "physical_gpu_weight_bytes": 1881626112,
+      "route_sha256": "8fefb3c85c8fc25e1c9d75fc235cbc5fbfda245968c246ed98b0509f4cc0040a",
+      "mask_sha256": "062f4db2024f7f404d5423bb0263bf4308ac2ebc016e7284e0a121ae492c849b"
+    }
+  },
+  "npz_sha256": "9604fb4aa69958e090d90b39feae76fa3e84bfdaed635b95caf20065506d95de"
+}

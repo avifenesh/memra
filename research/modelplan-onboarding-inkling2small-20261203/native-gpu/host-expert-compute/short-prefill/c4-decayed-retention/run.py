@@ -45,6 +45,7 @@ def main(package, out):
     fixed = "resident-study.json" in files
     cold_backing = "overlay-qualified.json" in files
     solo_trace = "solo-reference.json" in files
+    q8_retention = "q8-projection-result.json" in files
     router = "router-plan.json" in files
     restored = "restored-budget.json" in files
     assert sum((fixed, cold_backing, restored)) <= 1
@@ -64,6 +65,11 @@ def main(package, out):
         for name in ("solo-reference.json", "scaling.py", "transfer_trace.py", "copy_loop.py", "activity.cpp",
                      "host_trace.cpp", "trace_now.inc", "check_deferred.cpp", "c4_trace_timing.py",
                      "c4_device_activity.py", "c4_driver_profile.py", "kernel_costs.py"):
+            replacements[name] = HERE / name
+    if q8_retention:
+        assert cold_backing and not router and not solo_trace
+        for name in ("q8-projection-result.json", "retention_trial.py", "cache-build.json", "visit-retention.native",
+                     "visit_serving.py", "heldout_http.py", "trajectories.json"):
             replacements[name] = HERE / name
     if router:
         assert cold_backing
@@ -117,6 +123,9 @@ def main(package, out):
         elif solo_trace:
             result = json.loads((out / "c1-trace.json").read_bytes())
             assert result["phase"] == "complete" and len(result["activity"]["steps"]) == 8
+        elif q8_retention:
+            result = json.loads((out / "c4-retention.json").read_bytes())
+            assert result["phase"] == "complete" and len(result["rounds"]) == 4
         elif cold_backing:
             result = json.loads((out / "c4-cold-experts.json").read_bytes())
             assert result["phase"] == "complete" and len(result["rounds"]) == 2

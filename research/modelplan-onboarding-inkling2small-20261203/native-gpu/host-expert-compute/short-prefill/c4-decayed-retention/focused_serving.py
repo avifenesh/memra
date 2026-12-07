@@ -51,12 +51,14 @@ def run(
     layout_arm="control",
     expected_layout=None,
     measured_order=("four_grants", "decayed", "decayed", "four_grants"),
+    cold_q8=None,
 ):
     protocol = read(here / "armed.json")
     parent = read(here / "parent-result.json")
     build = read(here / "cache-build.json")
     ref = read(here / "serving-reference.json")
-    baseline = parent["arms"]["k8v5"]
+    cache = "q8" if cold_q8 else "k8v5"
+    baseline = parent["arms"][cache]
     assert parent["phase"] == "complete" and parent["protocol_sha256"] == sha(
         here / "armed.json"
     )
@@ -93,15 +95,22 @@ def run(
         policy_sha256=expected_layout["policy_sha256"]
         if expected_layout
         else ref["policy_sha256"],
-        cache="k8v5",
+        cache=cache,
         concurrency=4,
         rounds=[],
     )
     save(path, result)
-    with layout(here, dest, layout_arm, engine, loader, model, "host-budget-long") as (
-        physical,
-        _,
-    ):
+    if cold_q8:
+        from extent_layout import layout as cold_layout
+        from late_cpu import LateCPU
+        from cache_control import natural_grades
+        physical_load = cold_layout(here, dest, engine, loader, model)
+        result.update(projection_arm=cold_q8["arm"], projection_rules=cold_q8["rules"],
+                      projection_reference_sha256=sha(here/"q8-projection-result.json"))
+    else:
+        physical_load = layout(here, dest, layout_arm, engine, loader, model, "host-budget-long")
+    with physical_load as prepared:
+        physical = prepared if cold_q8 else prepared[0]
         if expected_layout:
             assert (
                 read(dest / "runtime/selection.json")["placement_sha256"]
@@ -113,12 +122,16 @@ def run(
                 == expected_layout["range_ledger_sha256"]
             )
             result["placement_sha256"] = expected_layout["placement_sha256"]
-        (dest / "runtime/cache-format").write_text("k8v5")
+        (dest / "runtime/cache-format").write_text(cache)
         with load_mixed(
             cfg, loader, model, physical, prices[str(width)], dest, width, contexts
         ) as proc:
             assert sha(Path("/proc") / str(proc.pid) / "exe") == build["binary_sha256"]
             ready = read(dest / "ready.json")["ready"]
+            if cold_q8:
+                assert ready["full_kv_format"] == ready["window_kv_format"] == "q8_group32_f16_scale"
+                assert read(dest/"overlay-build.json") == cold_q8["overlay"]
+                assert str(dest/"complete-expert-overlay/experts.safetensors") in (Path("/proc")/str(proc.pid)/"maps").read_text()
             if expected_layout:
                 files = expected_layout["host_streams"]
                 assert sorted(
@@ -153,7 +166,7 @@ def run(
                     options,
                     schedule,
                     segmented_uploads=False,
-                    decode_transfer="overlap_gather",
+                    **({"projection_rules":cold_q8["rules"]} if cold_q8 else {"decode_transfer":"overlap_gather"}),
                 )
                 for key, schedule in [
                     ("four_grants", "visit_retained_wave"),
@@ -180,16 +193,18 @@ def run(
                     heads["four_grants"], heads["four_grants"]
                 ).items()
             )
-            observer = observe_workers(proc.pid, snapshot(proc.pid))
+            workers = snapshot(proc.pid)
+            observer = observe_workers(proc.pid, workers)
             for i, mode in enumerate(("four_grants", "decayed", *measured_order)):
                 cold_start(sched, proc, root_token)
                 result["phase"] = "warmup" if i < 2 else "timing"
                 save(path, result)
+                late_cpu = LateCPU(proc.pid, workers, users=4, prefix=34, output=64) if cold_q8 and i >= 2 else None
                 row = http_burst(
                     here,
                     dest / f"{i}-{mode}",
                     dict(arm=mode, profile_gather=True),
-                    sched,
+                    late_cpu.scheduler(sched) if late_cpu else sched,
                     clients[mode],
                     step,
                     members,
@@ -216,6 +231,14 @@ def run(
                     retained = sum(c["immediate_retained_h2d_bytes"] for c in late)
                     assert 0 < retained <= summary["late_expert_upload_bytes"]
                     assert all(c["deferred_retained_bytes"] == 0 for c in late)
+                    if cold_q8:
+                        dispatch = {(c.get("small_bf16_projections",0), c.get("grouped_bf16_launches",0)) for c in late}
+                        assert dispatch == {tuple(cold_q8["dispatch"])}, (mode, dispatch)
+                        summary.update(late_dispatch=sorted(dispatch), late_cpu=late_cpu.result(30),
+                            http_result_sha256=sha(dest/f"{i}-{mode}"/"http-result.json"),
+                            late_steps=[dict(positions=g,native_ms=s["native_roundtrip_ms"],counts=s["counts"])
+                                        for g,s in zip(row["decode_grants"],row["decode_steps"],strict=True)
+                                        if len(g)==4 and all(p-lengths[slot]>=33 for slot,p in g)])
                     summary["late_immediate_retained_h2d_bytes"] = retained
                     summary["late_other_expert_h2d_bytes"] = (
                         summary["late_expert_upload_bytes"] - retained
@@ -237,6 +260,16 @@ def run(
                         )
                     )
                     save(path, result)
+            if cold_q8:
+                result["phase"] = "grading"
+                save(path, result)
+                result["natural_answers"] = {}
+                for mode, client in clients.items():
+                    cold_start(sched, proc, root_token)
+                    directory = dest/("grades-"+mode)
+                    directory.mkdir()
+                    grades = natural_grades(here, directory, model, protocol, client, sched, members, contexts)
+                    result["natural_answers"][mode] = dict(grades=grades, exact=grades["cases"] == baseline["answer_grades"]["cases"])
     rounds = result["rounds"]
     assert (
         len(rounds) == len(measured_order)
@@ -271,6 +304,7 @@ def run(
         result["parent_logits_reproduced"]
         and result["exact_logits"] == 28
         and all(r["generated_ids"] == ids for r in rounds)
+        and all(row["exact"] for row in result.get("natural_answers", {}).values())
     )
     result["full_width"] = all(
         r["full_width_continuation_steps"] == 30 and r["late_ranked_layers"] > 0

@@ -55,6 +55,7 @@ def poll_ready_lanes(root):
         ("c4-q8-scaling/protocol-check.json", root / "c4-q8-scaling/reconcile_scaling.py", 230, []),
         ("c4-q8-projections/protocol-check.json", root / "c4-q8-projections/reconcile_projections.py", 230, []),
         ("c1-q8-trace/protocol-check.json", root / "c1-q8-trace/reconcile_trace.py", 230, []),
+        ("c4-q8-retention/protocol-check.json", root / "c4-q8-retention/reconcile_retention.py", 230, []),
         ("c4-q8-scaling/target-budget.json", root / "c4-q8-scaling/measured_limits.py", 12, []),
         ("c4-cold-router/protocol-check.json", root / "c4-cold-router/reconcile_router.py", 230, []),
         ("kv-c4-k8v5/kv-serving.json", root / "c4-shard-backing/reconcile_shard.py", 230, []),

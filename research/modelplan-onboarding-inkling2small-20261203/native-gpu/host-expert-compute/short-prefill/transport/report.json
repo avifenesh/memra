@@ -1,0 +1,160 @@
+{
+  "probe": {
+    "probe": true,
+    "device": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "register_supported": 1,
+    "readonly_supported": 1,
+    "register_rc": 0,
+    "bounce_rc": 0,
+    "bounce_alloc_ms": 25.48794,
+    "source_bytes": 99864576
+  },
+  "arms": {
+    "pageable-8": {
+      "median_wall_ms": 3.564295,
+      "end_to_end_gb_s": 28.0180445221285,
+      "median_submit_ms": 3.542125,
+      "median_event_ms": 3.55656,
+      "median_prepare_ms": 2e-05,
+      "median_register_ms": 0.0,
+      "median_unregister_ms": 0.0,
+      "paired_speedup": 1.0
+    },
+    "pageable-16": {
+      "median_wall_ms": 3.58338,
+      "end_to_end_gb_s": 27.868821057214138,
+      "median_submit_ms": 3.554495,
+      "median_event_ms": 3.5738399999999997,
+      "median_prepare_ms": 2.5e-05,
+      "median_register_ms": 0.0,
+      "median_unregister_ms": 0.0,
+      "paired_speedup": 1.0
+    },
+    "registered-8": {
+      "median_wall_ms": 1.78055,
+      "end_to_end_gb_s": 56.08636432562972,
+      "median_submit_ms": 0.015245,
+      "median_event_ms": 1.7725279999999999,
+      "median_prepare_ms": 2e-05,
+      "median_register_ms": 3.030125,
+      "median_unregister_ms": 0.5326500000000001,
+      "paired_speedup": 2.001457730409445
+    },
+    "registered-16": {
+      "median_wall_ms": 1.79143,
+      "end_to_end_gb_s": 55.74573162222359,
+      "median_submit_ms": 0.027115,
+      "median_event_ms": 1.783264,
+      "median_prepare_ms": 2e-05,
+      "median_register_ms": 3.2327250000000003,
+      "median_unregister_ms": 0.5297499999999999,
+      "paired_speedup": 2.000513577274191
+    },
+    "bounce-8": {
+      "median_wall_ms": 5.6559595,
+      "end_to_end_gb_s": 17.656522469794915,
+      "median_submit_ms": 0.017425,
+      "median_event_ms": 1.774352,
+      "median_prepare_ms": 3.8734545000000002,
+      "median_register_ms": 0.0,
+      "median_unregister_ms": 0.0,
+      "paired_speedup": 0.6309328734853994
+    },
+    "bounce-16": {
+      "median_wall_ms": 5.7031095,
+      "end_to_end_gb_s": 17.510548587573147,
+      "median_submit_ms": 0.02862,
+      "median_event_ms": 1.7848,
+      "median_prepare_ms": 3.9097894999999996,
+      "median_register_ms": 0.0,
+      "median_unregister_ms": 0.0,
+      "paired_speedup": 0.627367297884422
+    }
+  },
+  "verified_rows": 180,
+  "link": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 5, 16",
+  "package_sha256": "056484ae2cc354b8f45c1e3237b93ef3ff3130bdcd77a8cd0181df5acb464acb",
+  "geometry": [
+    [
+      11943936,
+      41472
+    ],
+    [
+      11943936,
+      41472
+    ],
+    [
+      11943936,
+      41472
+    ],
+    [
+      11943936,
+      41472
+    ],
+    [
+      11943936,
+      41472
+    ],
+    [
+      11943936,
+      41472
+    ],
+    [
+      11943936,
+      41472
+    ],
+    [
+      15925248,
+      41472
+    ]
+  ],
+  "fixture_sha256": "2ee427d3d8ccee2bb0250b68febf27361fe6ab2c56e66797814195c01c84f81f",
+  "host_cpus": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43
+  ],
+  "source": "Deterministic file-backed bytes replaying the observed Mel H2D sizes.",
+  "trace_sha256": "9c8264c8c957ef04892f86c368279b6f1f624ce1e3770532b1b4b555c407cee4"
+}
