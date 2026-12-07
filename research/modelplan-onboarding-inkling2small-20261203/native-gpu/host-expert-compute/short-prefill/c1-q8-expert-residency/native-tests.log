@@ -1,0 +1,28 @@
+
+running 23 tests
+test decode_slots::tests::shrinking_discards_only_returned_slots_and_regrowing_starts_empty ... ok
+test expert_waves::tests::fixed_shards_share_only_gpu_selected_experts_across_rows ... ok
+test decode_slots::tests::protects_late_hits_and_publishes_only_completed_uploads ... ok
+test expert_waves::tests::resident_tiles_spread_before_copies_and_keep_every_router_slot ... ok
+test expert_waves::tests::accepts_resident_only_and_rejects_invalid_experts_or_capacity ... ok
+test expert_waves::tests::deferred_retention_keeps_bank_geometry_and_groups_repeated_ranks ... ok
+test decode_slots::tests::sharded_rows_retain_only_gpu_owned_ranks_and_keep_original_wave_indices ... ok
+test decode_slots::tests::seed_plan_and_partial_upload_do_not_expose_unwritten_weights ... ok
+test expert_waves::tests::cached_waves_consume_hits_first_and_fit_actual_mixed_sizes ... ok
+test decode_slots::tests::joint_rows_protect_peer_hits_and_publish_each_distinct_fill_once ... ok
+test decode_visits::tests::partial_fill_invalidates_only_its_victim_and_can_be_retried ... ok
+test expert_waves::tests::host_owns_all_uses_or_leaves_the_whole_expert_on_device ... ok
+test expert_waves::tests::banked_plan_separates_residents_and_preserves_original_ranks_and_upload_bounds ... ok
+test expert_waves::tests::descriptor_runs_preserve_pair_order_and_resolve_again_on_the_next_wave ... ok
+test decode_slots::tests::prompt_priority_uses_each_session_tail_and_protects_previously_loaded_ranks ... ok
+test expert_waves::tests::nonretained_split_banks_only_gpu_owned_experts_and_preserves_rank_slots ... ok
+test decode_visits::tests::recent_sessions_follow_ids_through_reordering_and_clear_on_rewind ... ok
+test expert_waves::tests::retained_only_waves_keep_all_original_rank_positions ... ok
+test expert_waves::tests::retained_uploads_keep_original_rank_and_stage_each_missing_expert_once ... ok
+test expert_waves::tests::scatters_mixed_sizes_and_repeated_routes_without_aliasing ... ok
+test expert_waves::tests::split_device_waves_keep_original_ranks_when_an_expert_exceeds_the_pair_workspace ... ok
+test repeat_admission_protects_hits_and_priced_bypasses ... ok
+test decode_visits::tests::decayed_votes_follow_the_cohort_and_count_duplicate_ranks_once ... ok
+
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

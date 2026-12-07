@@ -3,6 +3,7 @@
 from collections import Counter
 import gzip
 from hashlib import sha256
+from itertools import combinations
 import json
 from pathlib import Path
 import sys
@@ -123,11 +124,12 @@ def analyze(raw, windows, users):
     if users==4:
         by_key={(w["arm"],w["position"]):w for w in result}
         arms = list(dict.fromkeys(w["arm"] for w in result))
-        if len(arms) == 2:
-            pairs = [tuple(arms)]
-        else:
-            first, middle, last = arms
-            pairs = ((first, last), (first, middle), (middle, last))
+        assert len(by_key) == len(result)
+        pairs = list(combinations(arms, 2))
+        if pairs:
+            primary = (arms[0], arms[-1])
+            pairs.remove(primary)
+            pairs.insert(0, primary)
         for pos in signatures:
             for left,right in pairs:
                 comparisons.append(compare(by_key[left,pos],by_key[right,pos]))

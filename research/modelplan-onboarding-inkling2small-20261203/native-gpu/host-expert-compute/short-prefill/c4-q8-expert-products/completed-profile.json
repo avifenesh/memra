@@ -1,0 +1,220 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "package_sha256": "41f7fc3a1b51b922f0fd9a9d5d6a869d6fd852e20214f596670f8bd012525811",
+  "activity_sha256": "e4ca19232709c1a520959144f6b129613e0c2da931d89ad750e8d84939dc43dd",
+  "arms": {
+    "separate": [
+      {
+        "position": 34,
+        "product_ms": 20.585718,
+        "product_calls": 243,
+        "whole_grant_ms": 195.198427,
+        "kernel_ms": 75.749856,
+        "exposed_h2d_ms": 62.97988,
+        "idle_ms": 56.425074,
+        "route_through_expert_reduction_ms": 134.712313,
+        "idle_before_first_copy_ms": 9.077772,
+        "idle_between_expert_copies_ms": 38.547067
+      },
+      {
+        "position": 36,
+        "product_ms": 20.906325,
+        "product_calls": 273,
+        "whole_grant_ms": 206.630858,
+        "kernel_ms": 76.271894,
+        "exposed_h2d_ms": 66.760267,
+        "idle_ms": 63.555368,
+        "route_through_expert_reduction_ms": 146.241652,
+        "idle_before_first_copy_ms": 11.490042,
+        "idle_between_expert_copies_ms": 43.362696
+      }
+    ],
+    "fused": [
+      {
+        "position": 34,
+        "product_ms": 19.426589,
+        "product_calls": 162,
+        "whole_grant_ms": 200.504718,
+        "kernel_ms": 74.345482,
+        "exposed_h2d_ms": 63.592661,
+        "idle_ms": 62.523343,
+        "route_through_expert_reduction_ms": 140.872291,
+        "idle_before_first_copy_ms": 10.522131,
+        "idle_between_expert_copies_ms": 43.184697
+      },
+      {
+        "position": 36,
+        "product_ms": 19.66528,
+        "product_calls": 182,
+        "whole_grant_ms": 208.642708,
+        "kernel_ms": 74.747052,
+        "exposed_h2d_ms": 67.714621,
+        "idle_ms": 66.137835,
+        "route_through_expert_reduction_ms": 149.343216,
+        "idle_before_first_copy_ms": 12.543473,
+        "idle_between_expert_copies_ms": 46.00966
+      }
+    ],
+    "grouped": [
+      {
+        "position": 34,
+        "product_ms": 17.568037,
+        "product_calls": 243,
+        "whole_grant_ms": 186.274848,
+        "kernel_ms": 72.715098,
+        "exposed_h2d_ms": 62.935154000000004,
+        "idle_ms": 50.581172,
+        "route_through_expert_reduction_ms": 127.205786,
+        "idle_before_first_copy_ms": 8.670588,
+        "idle_between_expert_copies_ms": 34.710428
+      },
+      {
+        "position": 36,
+        "product_ms": 18.604452000000002,
+        "product_calls": 273,
+        "whole_grant_ms": 201.748068,
+        "kernel_ms": 73.940714,
+        "exposed_h2d_ms": 66.831275,
+        "idle_ms": 60.932591,
+        "route_through_expert_reduction_ms": 141.945298,
+        "idle_before_first_copy_ms": 12.710248,
+        "idle_between_expert_copies_ms": 40.45089
+      }
+    ],
+    "both": [
+      {
+        "position": 34,
+        "product_ms": 16.798330999999997,
+        "product_calls": 162,
+        "whole_grant_ms": 193.101187,
+        "kernel_ms": 71.71649,
+        "exposed_h2d_ms": 63.612195,
+        "idle_ms": 57.72927,
+        "route_through_expert_reduction_ms": 133.854763,
+        "idle_before_first_copy_ms": 10.215146,
+        "idle_between_expert_copies_ms": 39.724598
+      },
+      {
+        "position": 36,
+        "product_ms": 17.917666,
+        "product_calls": 182,
+        "whole_grant_ms": 213.101288,
+        "kernel_ms": 73.017581,
+        "exposed_h2d_ms": 67.706236,
+        "idle_ms": 72.334047,
+        "route_through_expert_reduction_ms": 152.465905,
+        "idle_before_first_copy_ms": 12.854671,
+        "idle_between_expert_copies_ms": 49.95791
+      }
+    ]
+  },
+  "means": {
+    "separate": {
+      "product_ms": 20.746021499999998,
+      "product_calls": 258,
+      "whole_grant_ms": 200.9146425,
+      "kernel_ms": 76.010875,
+      "exposed_h2d_ms": 64.8700735,
+      "idle_ms": 59.990221000000005,
+      "route_through_expert_reduction_ms": 140.4769825,
+      "idle_before_first_copy_ms": 10.283907,
+      "idle_between_expert_copies_ms": 40.9548815
+    },
+    "fused": {
+      "product_ms": 19.5459345,
+      "product_calls": 172,
+      "whole_grant_ms": 204.573713,
+      "kernel_ms": 74.546267,
+      "exposed_h2d_ms": 65.653641,
+      "idle_ms": 64.330589,
+      "route_through_expert_reduction_ms": 145.1077535,
+      "idle_before_first_copy_ms": 11.532802,
+      "idle_between_expert_copies_ms": 44.5971785
+    },
+    "grouped": {
+      "product_ms": 18.0862445,
+      "product_calls": 258,
+      "whole_grant_ms": 194.011458,
+      "kernel_ms": 73.327906,
+      "exposed_h2d_ms": 64.88321450000001,
+      "idle_ms": 55.756881500000006,
+      "route_through_expert_reduction_ms": 134.575542,
+      "idle_before_first_copy_ms": 10.690418000000001,
+      "idle_between_expert_copies_ms": 37.580659
+    },
+    "both": {
+      "product_ms": 17.3579985,
+      "product_calls": 172,
+      "whole_grant_ms": 203.10123750000002,
+      "kernel_ms": 72.3670355,
+      "exposed_h2d_ms": 65.6592155,
+      "idle_ms": 65.03165849999999,
+      "route_through_expert_reduction_ms": 143.16033399999998,
+      "idle_before_first_copy_ms": 11.5349085,
+      "idle_between_expert_copies_ms": 44.841254
+    }
+  },
+  "paired_http": {
+    "fused": {
+      "control": "separate",
+      "late_gain_percent": [
+        0.5093455165718241,
+        0.639608759535637
+      ],
+      "control_http_tok_s": [
+        22.945185540924506,
+        22.923127685107943
+      ],
+      "candidate_http_tok_s": [
+        23.06205581474629,
+        23.06974601774143
+      ],
+      "median_ttft_s": {
+        "separate": 3.9274590345012257,
+        "fused": 3.914374987498377
+      },
+      "exact_heads": 28
+    },
+    "grouped": {
+      "control": "separate",
+      "late_gain_percent": [
+        0.33322633262586887,
+        -0.07124562923856992
+      ],
+      "control_http_tok_s": [
+        22.962396244717358,
+        22.972203566548178
+      ],
+      "candidate_http_tok_s": [
+        23.03891299560665,
+        22.955836875567226
+      ],
+      "median_ttft_s": {
+        "separate": 3.9259513364995655,
+        "grouped": 3.903951226000572
+      },
+      "exact_heads": 28
+    },
+    "both": {
+      "control": "grouped",
+      "late_gain_percent": [
+        0.7317721994379633,
+        1.9569596709262838
+      ],
+      "control_http_tok_s": [
+        23.044308381592003,
+        22.656890508922896
+      ],
+      "candidate_http_tok_s": [
+        23.212940223881247,
+        23.100276718868443
+      ],
+      "median_ttft_s": {
+        "grouped": 3.8926179879999836,
+        "both": 3.905263198998
+      },
+      "exact_heads": 28
+    }
+  },
+  "scope": "Short-context six-rule pinned baseline. Each mode has two marked CUDA steps with matching router work and token results. Instrumented wall time is reported separately from each crossover\u2019s original four-client HTTP arrivals. The combined mode was paired against grouped products; comparison to separate products on the marked CUDA steps is descriptive."
+}

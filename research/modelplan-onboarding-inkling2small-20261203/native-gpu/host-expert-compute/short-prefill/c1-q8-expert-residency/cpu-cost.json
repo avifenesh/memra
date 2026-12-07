@@ -1,0 +1,473 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "input_sha256": "1ee6adfdd41d00eebf8737b9b7e9d678e808d60af10ad27b7c3d03a38aa2d6b4",
+  "parser_sha256": "08793495e070293622c4afd539b71d1aa1303283641b399a20b093f40cc38e30",
+  "processor": "Intel(R) Core(TM) Ultra 9 275HX",
+  "pinned_cpu": 23,
+  "retained_slots": 426,
+  "measured_sweeps": 8,
+  "summary": {
+    "lru": {
+      "median_grant_us": 7.19525,
+      "minimum_us": 6.567,
+      "maximum_us": 9.3215
+    },
+    "decay": {
+      "median_grant_us": 19.059,
+      "minimum_us": 18.3525,
+      "maximum_us": 20.181
+    }
+  },
+  "median_paired_extra_us": 11.81225,
+  "samples": [
+    {
+      "sweep": 1,
+      "case": "disambiguation_qa-076",
+      "mode": "decay",
+      "median_us": 19.794,
+      "mean_bytes": 700390195.2
+    },
+    {
+      "sweep": 1,
+      "case": "disambiguation_qa-076",
+      "mode": "lru",
+      "median_us": 7.727,
+      "mean_bytes": 730214092.8
+    },
+    {
+      "sweep": 1,
+      "case": "disambiguation_qa-074",
+      "mode": "decay",
+      "median_us": 18.7835,
+      "mean_bytes": 631553587.2
+    },
+    {
+      "sweep": 1,
+      "case": "disambiguation_qa-074",
+      "mode": "lru",
+      "median_us": 6.5775,
+      "mean_bytes": 646997760
+    },
+    {
+      "sweep": 1,
+      "case": "disambiguation_qa-028",
+      "mode": "decay",
+      "median_us": 19.059,
+      "mean_bytes": 649115596.8
+    },
+    {
+      "sweep": 1,
+      "case": "disambiguation_qa-028",
+      "mode": "lru",
+      "median_us": 6.7745,
+      "mean_bytes": 682005657.6
+    },
+    {
+      "sweep": 1,
+      "case": "disambiguation_qa-003",
+      "mode": "decay",
+      "median_us": 19.7465,
+      "mean_bytes": 837528422.4
+    },
+    {
+      "sweep": 1,
+      "case": "disambiguation_qa-003",
+      "mode": "lru",
+      "median_us": 9.0635,
+      "mean_bytes": 897447168
+    },
+    {
+      "sweep": 2,
+      "case": "disambiguation_qa-003",
+      "mode": "lru",
+      "median_us": 8.9975,
+      "mean_bytes": 897447168
+    },
+    {
+      "sweep": 2,
+      "case": "disambiguation_qa-003",
+      "mode": "decay",
+      "median_us": 19.628,
+      "mean_bytes": 837528422.4
+    },
+    {
+      "sweep": 2,
+      "case": "disambiguation_qa-028",
+      "mode": "lru",
+      "median_us": 6.76,
+      "mean_bytes": 682005657.6
+    },
+    {
+      "sweep": 2,
+      "case": "disambiguation_qa-028",
+      "mode": "decay",
+      "median_us": 18.57,
+      "mean_bytes": 649115596.8
+    },
+    {
+      "sweep": 2,
+      "case": "disambiguation_qa-074",
+      "mode": "lru",
+      "median_us": 6.67,
+      "mean_bytes": 646997760
+    },
+    {
+      "sweep": 2,
+      "case": "disambiguation_qa-074",
+      "mode": "decay",
+      "median_us": 19.059,
+      "mean_bytes": 631553587.2
+    },
+    {
+      "sweep": 2,
+      "case": "disambiguation_qa-076",
+      "mode": "lru",
+      "median_us": 7.616,
+      "mean_bytes": 730214092.8
+    },
+    {
+      "sweep": 2,
+      "case": "disambiguation_qa-076",
+      "mode": "decay",
+      "median_us": 19.012,
+      "mean_bytes": 700390195.2
+    },
+    {
+      "sweep": 3,
+      "case": "disambiguation_qa-076",
+      "mode": "decay",
+      "median_us": 19.7975,
+      "mean_bytes": 700390195.2
+    },
+    {
+      "sweep": 3,
+      "case": "disambiguation_qa-076",
+      "mode": "lru",
+      "median_us": 7.707,
+      "mean_bytes": 730214092.8
+    },
+    {
+      "sweep": 3,
+      "case": "disambiguation_qa-074",
+      "mode": "decay",
+      "median_us": 18.6115,
+      "mean_bytes": 631553587.2
+    },
+    {
+      "sweep": 3,
+      "case": "disambiguation_qa-074",
+      "mode": "lru",
+      "median_us": 6.652,
+      "mean_bytes": 646997760
+    },
+    {
+      "sweep": 3,
+      "case": "disambiguation_qa-028",
+      "mode": "decay",
+      "median_us": 18.3935,
+      "mean_bytes": 649115596.8
+    },
+    {
+      "sweep": 3,
+      "case": "disambiguation_qa-028",
+      "mode": "lru",
+      "median_us": 6.774,
+      "mean_bytes": 682005657.6
+    },
+    {
+      "sweep": 3,
+      "case": "disambiguation_qa-003",
+      "mode": "decay",
+      "median_us": 19.7,
+      "mean_bytes": 837528422.4
+    },
+    {
+      "sweep": 3,
+      "case": "disambiguation_qa-003",
+      "mode": "lru",
+      "median_us": 9.074,
+      "mean_bytes": 897447168
+    },
+    {
+      "sweep": 4,
+      "case": "disambiguation_qa-003",
+      "mode": "lru",
+      "median_us": 9.213,
+      "mean_bytes": 897447168
+    },
+    {
+      "sweep": 4,
+      "case": "disambiguation_qa-003",
+      "mode": "decay",
+      "median_us": 19.876,
+      "mean_bytes": 837528422.4
+    },
+    {
+      "sweep": 4,
+      "case": "disambiguation_qa-028",
+      "mode": "lru",
+      "median_us": 6.769,
+      "mean_bytes": 682005657.6
+    },
+    {
+      "sweep": 4,
+      "case": "disambiguation_qa-028",
+      "mode": "decay",
+      "median_us": 18.3525,
+      "mean_bytes": 649115596.8
+    },
+    {
+      "sweep": 4,
+      "case": "disambiguation_qa-074",
+      "mode": "lru",
+      "median_us": 6.773,
+      "mean_bytes": 646997760
+    },
+    {
+      "sweep": 4,
+      "case": "disambiguation_qa-074",
+      "mode": "decay",
+      "median_us": 18.6085,
+      "mean_bytes": 631553587.2
+    },
+    {
+      "sweep": 4,
+      "case": "disambiguation_qa-076",
+      "mode": "lru",
+      "median_us": 7.7045,
+      "mean_bytes": 730214092.8
+    },
+    {
+      "sweep": 4,
+      "case": "disambiguation_qa-076",
+      "mode": "decay",
+      "median_us": 19.0565,
+      "mean_bytes": 700390195.2
+    },
+    {
+      "sweep": 5,
+      "case": "disambiguation_qa-076",
+      "mode": "decay",
+      "median_us": 19.006,
+      "mean_bytes": 700390195.2
+    },
+    {
+      "sweep": 5,
+      "case": "disambiguation_qa-076",
+      "mode": "lru",
+      "median_us": 7.69,
+      "mean_bytes": 730214092.8
+    },
+    {
+      "sweep": 5,
+      "case": "disambiguation_qa-074",
+      "mode": "decay",
+      "median_us": 18.6555,
+      "mean_bytes": 631553587.2
+    },
+    {
+      "sweep": 5,
+      "case": "disambiguation_qa-074",
+      "mode": "lru",
+      "median_us": 6.628,
+      "mean_bytes": 646997760
+    },
+    {
+      "sweep": 5,
+      "case": "disambiguation_qa-028",
+      "mode": "decay",
+      "median_us": 19.157,
+      "mean_bytes": 649115596.8
+    },
+    {
+      "sweep": 5,
+      "case": "disambiguation_qa-028",
+      "mode": "lru",
+      "median_us": 6.701,
+      "mean_bytes": 682005657.6
+    },
+    {
+      "sweep": 5,
+      "case": "disambiguation_qa-003",
+      "mode": "decay",
+      "median_us": 20.181,
+      "mean_bytes": 837528422.4
+    },
+    {
+      "sweep": 5,
+      "case": "disambiguation_qa-003",
+      "mode": "lru",
+      "median_us": 9.1965,
+      "mean_bytes": 897447168
+    },
+    {
+      "sweep": 6,
+      "case": "disambiguation_qa-003",
+      "mode": "lru",
+      "median_us": 9.3215,
+      "mean_bytes": 897447168
+    },
+    {
+      "sweep": 6,
+      "case": "disambiguation_qa-003",
+      "mode": "decay",
+      "median_us": 19.73,
+      "mean_bytes": 837528422.4
+    },
+    {
+      "sweep": 6,
+      "case": "disambiguation_qa-028",
+      "mode": "lru",
+      "median_us": 6.6135,
+      "mean_bytes": 682005657.6
+    },
+    {
+      "sweep": 6,
+      "case": "disambiguation_qa-028",
+      "mode": "decay",
+      "median_us": 18.428,
+      "mean_bytes": 649115596.8
+    },
+    {
+      "sweep": 6,
+      "case": "disambiguation_qa-074",
+      "mode": "lru",
+      "median_us": 6.728,
+      "mean_bytes": 646997760
+    },
+    {
+      "sweep": 6,
+      "case": "disambiguation_qa-074",
+      "mode": "decay",
+      "median_us": 18.513,
+      "mean_bytes": 631553587.2
+    },
+    {
+      "sweep": 6,
+      "case": "disambiguation_qa-076",
+      "mode": "lru",
+      "median_us": 7.623,
+      "mean_bytes": 730214092.8
+    },
+    {
+      "sweep": 6,
+      "case": "disambiguation_qa-076",
+      "mode": "decay",
+      "median_us": 19.6595,
+      "mean_bytes": 700390195.2
+    },
+    {
+      "sweep": 7,
+      "case": "disambiguation_qa-076",
+      "mode": "decay",
+      "median_us": 19.6295,
+      "mean_bytes": 700390195.2
+    },
+    {
+      "sweep": 7,
+      "case": "disambiguation_qa-076",
+      "mode": "lru",
+      "median_us": 7.8135,
+      "mean_bytes": 730214092.8
+    },
+    {
+      "sweep": 7,
+      "case": "disambiguation_qa-074",
+      "mode": "decay",
+      "median_us": 18.563,
+      "mean_bytes": 631553587.2
+    },
+    {
+      "sweep": 7,
+      "case": "disambiguation_qa-074",
+      "mode": "lru",
+      "median_us": 6.567,
+      "mean_bytes": 646997760
+    },
+    {
+      "sweep": 7,
+      "case": "disambiguation_qa-028",
+      "mode": "decay",
+      "median_us": 19.183,
+      "mean_bytes": 649115596.8
+    },
+    {
+      "sweep": 7,
+      "case": "disambiguation_qa-028",
+      "mode": "lru",
+      "median_us": 6.7005,
+      "mean_bytes": 682005657.6
+    },
+    {
+      "sweep": 7,
+      "case": "disambiguation_qa-003",
+      "mode": "decay",
+      "median_us": 20.123,
+      "mean_bytes": 837528422.4
+    },
+    {
+      "sweep": 7,
+      "case": "disambiguation_qa-003",
+      "mode": "lru",
+      "median_us": 9.091,
+      "mean_bytes": 897447168
+    },
+    {
+      "sweep": 8,
+      "case": "disambiguation_qa-003",
+      "mode": "lru",
+      "median_us": 9.14,
+      "mean_bytes": 897447168
+    },
+    {
+      "sweep": 8,
+      "case": "disambiguation_qa-003",
+      "mode": "decay",
+      "median_us": 19.6075,
+      "mean_bytes": 837528422.4
+    },
+    {
+      "sweep": 8,
+      "case": "disambiguation_qa-028",
+      "mode": "lru",
+      "median_us": 6.605,
+      "mean_bytes": 682005657.6
+    },
+    {
+      "sweep": 8,
+      "case": "disambiguation_qa-028",
+      "mode": "decay",
+      "median_us": 18.4945,
+      "mean_bytes": 649115596.8
+    },
+    {
+      "sweep": 8,
+      "case": "disambiguation_qa-074",
+      "mode": "lru",
+      "median_us": 6.6505,
+      "mean_bytes": 646997760
+    },
+    {
+      "sweep": 8,
+      "case": "disambiguation_qa-074",
+      "mode": "decay",
+      "median_us": 18.548,
+      "mean_bytes": 631553587.2
+    },
+    {
+      "sweep": 8,
+      "case": "disambiguation_qa-076",
+      "mode": "lru",
+      "median_us": 7.7025,
+      "mean_bytes": 730214092.8
+    },
+    {
+      "sweep": 8,
+      "case": "disambiguation_qa-076",
+      "mode": "decay",
+      "median_us": 19.218,
+      "mean_bytes": 700390195.2
+    }
+  ],
+  "scope": "Single pinned Linux host CPU with the same production Rust slot and scoring methods. Fresh singleton history per case and mode, warm-up excluded and order reversed each sweep. Timers enclose all 48 layers and identical replay byte accounting. PCIe, CUDA and full serving CPU overhead are excluded."
+}
