@@ -1,0 +1,68 @@
+"""Recalculate the two projection crossovers from the sponsored client timestamps."""
+
+from hashlib import file_digest
+import json
+from math import isclose
+from pathlib import Path
+from statistics import median
+import sys
+
+
+def sha(path):
+    with path.open("rb") as stream:
+        return file_digest(stream, "sha256").hexdigest()
+
+
+def verify(root, pinned, package):
+    report_path = root / "c4-cold-router.json"
+    report = json.loads(report_path.read_bytes())
+    reference = json.loads(pinned.read_bytes())
+    assert report["phase"] == "complete" and report["package_sha256"] == package
+    assert report["checkpoint"] == reference["checkpoint"] and report["gpu"] == reference["gpu"]
+    control = reference["trial"]["rounds"][0]["generated_ids"]
+    grades = reference["trial"]["answer_grades"]["cases"]
+    model = root / report["directory"]
+    bursts = []
+    for before, after in report["timed_pairs"]:
+        trial = report["trials"][after]
+        assert trial["phase"] == "complete" and [r["arm"] for r in trial["rounds"]] == [before, after, after, before]
+        for i, row in enumerate(trial["rounds"], start=2):
+            d = model / f"{before}-to-{after}" / f"projection-{i}-{row['arm']}"
+            path = d / "http-result.json"
+            raw = json.loads(path.read_bytes())
+            assert sha(path) == row["http_result_sha256"] and sha(d / "http-workload.json") == row["workload_sha256"]
+            assert sha(d / "turns.jsonl") == raw["client_turns_sha256"]
+            assert raw["physical_slots"] == raw["client_peak_inflight"] == row["peak_clients"] == 4
+            assert row["full_width_continuation_steps"] == 30 and len(raw["users"]) == 4 and raw["output_tokens"] == 64
+            events = [json.loads(line) for line in (d / "turns.jsonl").read_text().splitlines()]
+            sent = {e["session"]: e["sent"] for e in events if "session" in e}
+            assert sent.keys() == raw["users"].keys() == control.keys()
+            ids = {case: user["ids"] for case, user in raw["users"].items()}
+            assert ids == row["generated_ids"] and all(len(v) == 64 for v in ids.values())
+            assert (ids == control) == row["matched_ids"]
+            arrivals = {case: u["client_arrivals_s"] for case, u in raw["users"].items()}
+            assert all(len(ts) == 64 and ts == sorted(ts) for ts in arrivals.values())
+            start = min(sent[k] + ts[33] for k, ts in arrivals.items())
+            finish = max(sent[k] + ts[63] for k, ts in arrivals.items())
+            metrics = dict(continuation_aggregate_tok_s=120 / (finish - start),
+                           continuation_median_tok_s_user=median(30 / (ts[63] - ts[33]) for ts in arrivals.values()),
+                           ttft_p50_s=median(ts[0] for ts in arrivals.values()))
+            assert all(isclose(value, row[name], rel_tol=1e-9) for name, value in metrics.items())
+            bursts.append(dict(path=str(path.relative_to(model)), sha256=row["http_result_sha256"], arm=row["arm"],
+                               matched_tokens=ids == control, peak_clients=4, **metrics))
+    assert len(bursts) == 8
+    for arm, quality in report["quality"].items():
+        compare = [r for r in bursts if r["arm"] == arm]
+        assert all(r["matched_tokens"] for r in compare) == quality["exact_http_paths"]
+        assert (quality["answer_grades"]["cases"] == grades) == quality["exact_answer_paths"]
+    digest = None
+    if "activity" in report["trace"]:
+        digest = sha(model / "activity.tsv")
+        assert digest == report["trace"]["activity"]["activity_sha256"]
+        assert len(report["trace"]["activity"]["steps"]) == 6
+    return dict(package_sha256=package, report_sha256=sha(report_path), pinned_reference_sha256=sha(pinned),
+                raw_http=bursts, device_activity_sha256=digest)
+
+
+if __name__ == "__main__":
+    print(json.dumps(verify(Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]), indent=2))

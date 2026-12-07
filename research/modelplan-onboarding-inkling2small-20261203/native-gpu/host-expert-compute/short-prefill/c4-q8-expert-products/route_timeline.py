@@ -22,10 +22,12 @@ def partition(step, events):
     assert len(layers) == 48 and all(a <= b < c for a, b, c in layers)
     starts = [step["start_ns"]]
     phases = ["outside_routed_products"]
-    for router_end, first_product, last_product in layers:
+    owners = [None]
+    for layer, (router_end, first_product, last_product) in enumerate(layers):
         assert starts[-1] < router_end
         starts.extend((router_end, first_product, last_product))
         phases.extend(("after_router_before_first_product", "first_to_last_product", "outside_routed_products"))
+        owners.extend((layer, layer, None))
     # Count each nanosecond once in its region, including device-copy overlaps.
     changes = defaultdict(Counter)
     for tick in [*starts, step["end_ns"]]:
@@ -36,12 +38,14 @@ def partition(step, events):
     clocks = sorted(changes)
     assert clocks[0] == step["start_ns"] and clocks[-1] == step["end_ns"]
     regions = defaultdict(Counter)
+    layer_times = [Counter() for _ in layers]
     active = Counter()
     for begin, end in zip(clocks, clocks[1:]):
         active.update(changes[begin])
         assert min(active.values(), default=0) >= 0
         span = end - begin
-        counts = regions[phases[bisect_right(starts, begin) - 1]]
+        index = bisect_right(starts, begin) - 1
+        counts = Counter()
         counts["wall"] += span
         if active["kernel"]:
             counts["kernel"] += span
@@ -50,13 +54,21 @@ def partition(step, events):
             counts["h2d_with_kernel" if active["kernel"] else "h2d_exposed"] += span
         if not active.total():
             counts["idle"] += span
+        regions[phases[index]].update(counts)
+        if owners[index] is not None:
+            layer_times[owners[index]].update(counts)
     active.update(changes[clocks[-1]])
     assert not any(active.values())
     archived = {"wall": "wall_ms", "kernel": "kernel_ms", "h2d": "h2d_ms", "idle": "idle_ms",
                 "h2d_with_kernel": "overlap_ms", "h2d_exposed": "h2d_outside_kernels_ms"}
     for key, old in archived.items():
         assert abs(sum(region[key] for region in regions.values()) / 1e6 - step[old]) < 1e-6
-    return {phase: {key: times[key] / 1e6 for key in archived} for phase, times in regions.items()}
+    by_region = {phase: {key: times[key] / 1e6 for key in archived} for phase, times in regions.items()}
+    by_layer = [{key: times[key] / 1e6 for key in archived} for times in layer_times]
+    for key in archived:
+        assert abs(sum(row[key] for row in by_layer) - sum(row[key] for name, row in by_region.items()
+                                                           if name != "outside_routed_products")) < 1e-6
+    return dict(regions_ms=by_region, routed_layers_ms=by_layer)
 
 
 def measure(report, trace):
@@ -87,7 +99,7 @@ def measure(report, trace):
     assert footer and digest.hexdigest() == activity["activity_sha256"]
     return dict(checkpoint=report["checkpoint"], package_sha256=report["package_sha256"], activity_sha256=digest.hexdigest(),
                 scope="Device-timestamp regions. Exposed H2D is H2D outside any kernel. Idle excludes every recorded kernel and copy. A region identifies when activity happens and does not establish its host-side cause.",
-                steps=[dict(arm=s["arm"], position=s["position"], regions_ms=partition(s, w))
+                steps=[dict(arm=s["arm"], position=s["position"], **partition(s, w))
                        for s, w in zip(steps, windows, strict=True)])
 
 

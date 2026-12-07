@@ -1,0 +1,1657 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "fixture_sha256": "b4d129af455f5ae9fc32e585b7540b92899eaad42d44e3dc4b4acee191dd71ec",
+  "classified_routes_sha256": "880831b71dfb2fe0a66371994e810e5e8d71f342cef833feec92ee2cb42230fa",
+  "scratch_budget_bytes": 63866880,
+  "warm_steps": 33,
+  "measured_steps": 30,
+  "cases": {
+    "1-recent": {
+      "synchronous": {
+        "proposed_GB": 0.3646895616,
+        "usable_GB": 0.0065235456,
+        "retained_destination_GB": 0.0695043072,
+        "redundant_GB": 0.2886617088,
+        "direct_use_precision": 0.017887941654757798,
+        "required_GB": 2.9544044544
+      },
+      "staggered": {
+        "proposed_GB": 0.282541824,
+        "usable_GB": 0.0037269504,
+        "retained_destination_GB": 0.0423415296,
+        "redundant_GB": 0.236473344,
+        "direct_use_precision": 0.013190791887858698,
+        "required_GB": 2.6535057408
+      },
+      "span4-0": {
+        "proposed_GB": 0.3504425472,
+        "usable_GB": 0.0055904256,
+        "retained_destination_GB": 0.0675067392,
+        "redundant_GB": 0.2773453824,
+        "direct_use_precision": 0.015952473935219702,
+        "required_GB": 2.863185408
+      },
+      "span4-1": {
+        "proposed_GB": 0.3520406016,
+        "usable_GB": 0.0058586112,
+        "retained_destination_GB": 0.064578816,
+        "redundant_GB": 0.2816031744,
+        "direct_use_precision": 0.01664186225501553,
+        "required_GB": 2.8783724544
+      },
+      "span4-2": {
+        "proposed_GB": 0.3549699072,
+        "usable_GB": 0.0070557696,
+        "retained_destination_GB": 0.0663081984,
+        "redundant_GB": 0.2816059392,
+        "direct_use_precision": 0.019877092274260256,
+        "required_GB": 2.9211134976
+      },
+      "span4-3": {
+        "proposed_GB": 0.3436549632,
+        "usable_GB": 0.0067903488,
+        "retained_destination_GB": 0.0625784832,
+        "redundant_GB": 0.2742861312,
+        "direct_use_precision": 0.019759204804640516,
+        "required_GB": 2.9348310528
+      },
+      "span4-4": {
+        "proposed_GB": 0.3682865664,
+        "usable_GB": 0.007057152,
+        "retained_destination_GB": 0.0774918144,
+        "redundant_GB": 0.2837376,
+        "direct_use_precision": 0.019162121684164694,
+        "required_GB": 2.9679768576
+      },
+      "span4-5": {
+        "proposed_GB": 0.3612252672,
+        "usable_GB": 0.0053250048,
+        "retained_destination_GB": 0.0656404992,
+        "redundant_GB": 0.2902597632,
+        "direct_use_precision": 0.014741506986142525,
+        "required_GB": 2.8818326016
+      },
+      "span12-0": {
+        "proposed_GB": 0.3416546304,
+        "usable_GB": 0.0037269504,
+        "retained_destination_GB": 0.0623172096,
+        "redundant_GB": 0.2756104704,
+        "direct_use_precision": 0.010908531799017586,
+        "required_GB": 2.9062139904
+      },
+      "span12-1": {
+        "proposed_GB": 0.3456497664,
+        "usable_GB": 0.0070557696,
+        "retained_destination_GB": 0.0632461824,
+        "redundant_GB": 0.2753478144,
+        "direct_use_precision": 0.020413060519285223,
+        "required_GB": 2.9133817344
+      },
+      "span12-2": {
+        "proposed_GB": 0.3429858816,
+        "usable_GB": 0.0045259776,
+        "retained_destination_GB": 0.0603154944,
+        "redundant_GB": 0.2781444096,
+        "direct_use_precision": 0.013195813130519247,
+        "required_GB": 2.8975408128
+      },
+      "span12-3": {
+        "proposed_GB": 0.3377991168,
+        "usable_GB": 0.0059899392,
+        "retained_destination_GB": 0.0696384,
+        "redundant_GB": 0.2621707776,
+        "direct_use_precision": 0.017732252401199883,
+        "required_GB": 2.86879104
+      },
+      "span12-4": {
+        "proposed_GB": 0.329135616,
+        "usable_GB": 0.0074552832,
+        "retained_destination_GB": 0.0641751552,
+        "redundant_GB": 0.2575051776,
+        "direct_use_precision": 0.022651098324163132,
+        "required_GB": 2.8064613888
+      },
+      "span12-5": {
+        "proposed_GB": 0.3381944832,
+        "usable_GB": 0.0057245184,
+        "retained_destination_GB": 0.0571193856,
+        "redundant_GB": 0.2753505792,
+        "direct_use_precision": 0.016926705444259595,
+        "required_GB": 2.8409619456
+      },
+      "span32-0": {
+        "proposed_GB": 0.3184869888,
+        "usable_GB": 0.0042591744,
+        "retained_destination_GB": 0.0559208448,
+        "redundant_GB": 0.2583069696,
+        "direct_use_precision": 0.013373150394770538,
+        "required_GB": 2.8488388608
+      },
+      "span32-1": {
+        "proposed_GB": 0.3315368448,
+        "usable_GB": 0.0042591744,
+        "retained_destination_GB": 0.058586112,
+        "redundant_GB": 0.2686915584,
+        "direct_use_precision": 0.012846760373102279,
+        "required_GB": 2.8677362688
+      },
+      "span32-2": {
+        "proposed_GB": 0.3061089792,
+        "usable_GB": 0.00359424,
+        "retained_destination_GB": 0.0463339008,
+        "redundant_GB": 0.2561808384,
+        "direct_use_precision": 0.01174170064985797,
+        "required_GB": 2.7392656896
+      },
+      "span32-3": {
+        "proposed_GB": 0.2838716928,
+        "usable_GB": 0.0018634752,
+        "retained_destination_GB": 0.0456689664,
+        "redundant_GB": 0.2363392512,
+        "direct_use_precision": 0.006564498142169109,
+        "required_GB": 2.6306187264
+      },
+      "span32-4": {
+        "proposed_GB": 0.351240192,
+        "usable_GB": 0.0085183488,
+        "retained_destination_GB": 0.0684398592,
+        "redundant_GB": 0.274281984,
+        "direct_use_precision": 0.0242522040302267,
+        "required_GB": 2.9163165696
+      },
+      "span32-5": {
+        "proposed_GB": 0.3116994048,
+        "usable_GB": 0.0063894528,
+        "retained_destination_GB": 0.0573875712,
+        "redundant_GB": 0.2479223808,
+        "direct_use_precision": 0.02049876484075981,
+        "required_GB": 2.6485650432
+      },
+      "span64-0": {
+        "proposed_GB": 0.3059776512,
+        "usable_GB": 0.003062016,
+        "retained_destination_GB": 0.0552600576,
+        "redundant_GB": 0.2476555776,
+        "direct_use_precision": 0.01000731912278958,
+        "required_GB": 2.7286073856
+      },
+      "span64-1": {
+        "proposed_GB": 0.3111740928,
+        "usable_GB": 0.0023956992,
+        "retained_destination_GB": 0.0583220736,
+        "redundant_GB": 0.25045632,
+        "direct_use_precision": 0.007698903139535401,
+        "required_GB": 2.7034449408
+      },
+      "span64-2": {
+        "proposed_GB": 0.3372668928,
+        "usable_GB": 0.0045245952,
+        "retained_destination_GB": 0.0696370176,
+        "redundant_GB": 0.26310528,
+        "direct_use_precision": 0.013415473906841769,
+        "required_GB": 2.8481877504
+      },
+      "span64-3": {
+        "proposed_GB": 0.2694878208,
+        "usable_GB": 0.0043932672,
+        "retained_destination_GB": 0.0444731904,
+        "redundant_GB": 0.2206213632,
+        "direct_use_precision": 0.01630228478214033,
+        "required_GB": 2.5469904384
+      },
+      "span64-4": {
+        "proposed_GB": 0.357502464,
+        "usable_GB": 0.0059913216,
+        "retained_destination_GB": 0.0587188224,
+        "redundant_GB": 0.29279232,
+        "direct_use_precision": 0.01675882603147597,
+        "required_GB": 2.813543424
+      },
+      "span64-5": {
+        "proposed_GB": 0.2599091712,
+        "usable_GB": 0.0017307648,
+        "retained_destination_GB": 0.036350208,
+        "redundant_GB": 0.2218281984,
+        "direct_use_precision": 0.006659113997436347,
+        "required_GB": 2.4151938048
+      },
+      "span128-0": {
+        "proposed_GB": 0.3464557056,
+        "usable_GB": 0.0034615296,
+        "retained_destination_GB": 0.0567226368,
+        "redundant_GB": 0.2862715392,
+        "direct_use_precision": 0.009991261636188797,
+        "required_GB": 2.7898712064
+      },
+      "span128-1": {
+        "proposed_GB": 0.3833353728,
+        "usable_GB": 0.0089192448,
+        "retained_destination_GB": 0.0696384,
+        "redundant_GB": 0.304777728,
+        "direct_use_precision": 0.023267471339394222,
+        "required_GB": 3.0701569536
+      },
+      "span128-2": {
+        "proposed_GB": 0.3376747008,
+        "usable_GB": 0.0065235456,
+        "retained_destination_GB": 0.0585833472,
+        "redundant_GB": 0.272567808,
+        "direct_use_precision": 0.019319023855043867,
+        "required_GB": 2.8349125632
+      },
+      "span128-3": {
+        "proposed_GB": 0.259241472,
+        "usable_GB": 0.0019961856,
+        "retained_destination_GB": 0.048466944,
+        "redundant_GB": 0.2087783424,
+        "direct_use_precision": 0.007700101317122594,
+        "required_GB": 2.5300864512
+      },
+      "span128-4": {
+        "proposed_GB": 0.3141033984,
+        "usable_GB": 0.0034615296,
+        "retained_destination_GB": 0.05965056,
+        "redundant_GB": 0.2509913088,
+        "direct_use_precision": 0.011020350679529611,
+        "required_GB": 2.8241063424
+      },
+      "span128-5": {
+        "proposed_GB": 0.3164977152,
+        "usable_GB": 0.007057152,
+        "retained_destination_GB": 0.0536592384,
+        "redundant_GB": 0.2557813248,
+        "direct_use_precision": 0.02229763963869525,
+        "required_GB": 2.6955956736
+      },
+      "late-history": {
+        "proposed_GB": 0.369487872,
+        "usable_GB": 0.0055904256,
+        "retained_destination_GB": 0.0643120128,
+        "redundant_GB": 0.2995854336,
+        "direct_use_precision": 0.01513020053876085,
+        "required_GB": 3.0604525056
+      }
+    },
+    "1-repeat": {
+      "synchronous": {
+        "proposed_GB": 0.041271552,
+        "usable_GB": 0.0003995136,
+        "retained_destination_GB": 0.0099850752,
+        "redundant_GB": 0.0308869632,
+        "direct_use_precision": 0.009680120582816948,
+        "required_GB": 2.9544044544
+      },
+      "staggered": {
+        "proposed_GB": 0.0149078016,
+        "usable_GB": 0.000532224,
+        "retained_destination_GB": 0.0023956992,
+        "redundant_GB": 0.0119798784,
+        "direct_use_precision": 0.03570103857566766,
+        "required_GB": 2.6535057408
+      },
+      "span4-0": {
+        "proposed_GB": 0.0288893952,
+        "usable_GB": 0.000532224,
+        "retained_destination_GB": 0.0063908352,
+        "redundant_GB": 0.021966336,
+        "direct_use_precision": 0.01842281558043832,
+        "required_GB": 2.863185408
+      },
+      "span4-1": {
+        "proposed_GB": 0.0354143232,
+        "usable_GB": 0.0011985408,
+        "retained_destination_GB": 0.0079875072,
+        "redundant_GB": 0.0262282752,
+        "direct_use_precision": 0.033843391365446174,
+        "required_GB": 2.8783724544
+      },
+      "span4-2": {
+        "proposed_GB": 0.0383436288,
+        "usable_GB": 0.0013312512,
+        "retained_destination_GB": 0.0077220864,
+        "redundant_GB": 0.0292902912,
+        "direct_use_precision": 0.0347189674442081,
+        "required_GB": 2.9211134976
+      },
+      "span4-3": {
+        "proposed_GB": 0.040739328,
+        "usable_GB": 0.0011985408,
+        "retained_destination_GB": 0.0099836928,
+        "redundant_GB": 0.0295570944,
+        "direct_use_precision": 0.029419748897183576,
+        "required_GB": 2.9348310528
+      },
+      "span4-4": {
+        "proposed_GB": 0.038610432,
+        "usable_GB": 0.0007990272,
+        "retained_destination_GB": 0.0073225728,
+        "redundant_GB": 0.030488832,
+        "direct_use_precision": 0.020694593626924454,
+        "required_GB": 2.9679768576
+      },
+      "span4-5": {
+        "proposed_GB": 0.0392781312,
+        "usable_GB": 0.0,
+        "retained_destination_GB": 0.0083884032,
+        "redundant_GB": 0.030889728,
+        "direct_use_precision": 0.0,
+        "required_GB": 2.8818326016
+      },
+      "span12-0": {
+        "proposed_GB": 0.0343498752,
+        "usable_GB": 0.0013312512,
+        "retained_destination_GB": 0.0086552064,
+        "redundant_GB": 0.0243634176,
+        "direct_use_precision": 0.03875563425627817,
+        "required_GB": 2.9062139904
+      },
+      "span12-1": {
+        "proposed_GB": 0.0319514112,
+        "usable_GB": 0.0,
+        "retained_destination_GB": 0.0114504192,
+        "redundant_GB": 0.020500992,
+        "direct_use_precision": 0.0,
+        "required_GB": 2.9133817344
+      },
+      "span12-2": {
+        "proposed_GB": 0.0288907776,
+        "usable_GB": 0.0013312512,
+        "retained_destination_GB": 0.0059913216,
+        "redundant_GB": 0.0215682048,
+        "direct_use_precision": 0.0460787597492703,
+        "required_GB": 2.8975408128
+      },
+      "span12-3": {
+        "proposed_GB": 0.0322195968,
+        "usable_GB": 0.0009317376,
+        "retained_destination_GB": 0.008653824,
+        "redundant_GB": 0.0226340352,
+        "direct_use_precision": 0.0289183507100871,
+        "required_GB": 2.86879104
+      },
+      "span12-4": {
+        "proposed_GB": 0.0295543296,
+        "usable_GB": 0.0,
+        "retained_destination_GB": 0.0093201408,
+        "redundant_GB": 0.0202341888,
+        "direct_use_precision": 0.0,
+        "required_GB": 2.8064613888
+      },
+      "span12-5": {
+        "proposed_GB": 0.0296884224,
+        "usable_GB": 0.0007990272,
+        "retained_destination_GB": 0.0083870208,
+        "redundant_GB": 0.0205023744,
+        "direct_use_precision": 0.026913764201899795,
+        "required_GB": 2.8409619456
+      },
+      "span32-0": {
+        "proposed_GB": 0.0258259968,
+        "usable_GB": 0.000532224,
+        "retained_destination_GB": 0.0059913216,
+        "redundant_GB": 0.0193024512,
+        "direct_use_precision": 0.020608071940905685,
+        "required_GB": 2.8488388608
+      },
+      "span32-1": {
+        "proposed_GB": 0.0259587072,
+        "usable_GB": 0.001064448,
+        "retained_destination_GB": 0.0089192448,
+        "redundant_GB": 0.0159750144,
+        "direct_use_precision": 0.04100543188838002,
+        "required_GB": 2.8677362688
+      },
+      "span32-2": {
+        "proposed_GB": 0.0177043968,
+        "usable_GB": 0.000532224,
+        "retained_destination_GB": 0.003062016,
+        "redundant_GB": 0.0141101568,
+        "direct_use_precision": 0.03006168501600687,
+        "required_GB": 2.7392656896
+      },
+      "span32-3": {
+        "proposed_GB": 0.0115817472,
+        "usable_GB": 0.0,
+        "retained_destination_GB": 0.0037269504,
+        "redundant_GB": 0.0078547968,
+        "direct_use_precision": 0.0,
+        "required_GB": 2.6306187264
+      },
+      "span32-4": {
+        "proposed_GB": 0.03967488,
+        "usable_GB": 0.0013312512,
+        "retained_destination_GB": 0.0058586112,
+        "redundant_GB": 0.0324850176,
+        "direct_use_precision": 0.033554006968641116,
+        "required_GB": 2.9163165696
+      },
+      "span32-5": {
+        "proposed_GB": 0.0210345984,
+        "usable_GB": 0.0,
+        "retained_destination_GB": 0.0042591744,
+        "redundant_GB": 0.016775424,
+        "direct_use_precision": 0.0,
+        "required_GB": 2.6485650432
+      },
+      "span64-0": {
+        "proposed_GB": 0.021033216,
+        "usable_GB": 0.0003995136,
+        "retained_destination_GB": 0.0051922944,
+        "redundant_GB": 0.015441408,
+        "direct_use_precision": 0.01899441340782123,
+        "required_GB": 2.7286073856
+      },
+      "span64-1": {
+        "proposed_GB": 0.015842304,
+        "usable_GB": 0.0,
+        "retained_destination_GB": 0.0029293056,
+        "redundant_GB": 0.0129129984,
+        "direct_use_precision": 0.0,
+        "required_GB": 2.7034449408
+      },
+      "span64-2": {
+        "proposed_GB": 0.0215668224,
+        "usable_GB": 0.001596672,
+        "retained_destination_GB": 0.0051922944,
+        "redundant_GB": 0.014777856,
+        "direct_use_precision": 0.07403371578744952,
+        "required_GB": 2.8481877504
+      },
+      "span64-3": {
+        "proposed_GB": 0.0133138944,
+        "usable_GB": 0.0003995136,
+        "retained_destination_GB": 0.0015980544,
+        "redundant_GB": 0.0113163264,
+        "direct_use_precision": 0.03000726819644897,
+        "required_GB": 2.5469904384
+      },
+      "span64-4": {
+        "proposed_GB": 0.0292902912,
+        "usable_GB": 0.0007990272,
+        "retained_destination_GB": 0.0082543104,
+        "redundant_GB": 0.0202369536,
+        "direct_use_precision": 0.02727959222201246,
+        "required_GB": 2.813543424
+      },
+      "span64-5": {
+        "proposed_GB": 0.0105172992,
+        "usable_GB": 0.0,
+        "retained_destination_GB": 0.0033288192,
+        "redundant_GB": 0.00718848,
+        "direct_use_precision": 0.0,
+        "required_GB": 2.4151938048
+      },
+      "span128-0": {
+        "proposed_GB": 0.0175730688,
+        "usable_GB": 0.000532224,
+        "retained_destination_GB": 0.003062016,
+        "redundant_GB": 0.0139788288,
+        "direct_use_precision": 0.0302863436123348,
+        "required_GB": 2.7898712064
+      },
+      "span128-1": {
+        "proposed_GB": 0.0448671744,
+        "usable_GB": 0.0018634752,
+        "retained_destination_GB": 0.0123821568,
+        "redundant_GB": 0.0306215424,
+        "direct_use_precision": 0.04153315257579492,
+        "required_GB": 3.0701569536
+      },
+      "span128-2": {
+        "proposed_GB": 0.0171735552,
+        "usable_GB": 0.0009317376,
+        "retained_destination_GB": 0.0026625024,
+        "redundant_GB": 0.0135793152,
+        "direct_use_precision": 0.05425420590839572,
+        "required_GB": 2.8349125632
+      },
+      "span128-3": {
+        "proposed_GB": 0.01078272,
+        "usable_GB": 0.0,
+        "retained_destination_GB": 0.0029279232,
+        "redundant_GB": 0.0078547968,
+        "direct_use_precision": 0.0,
+        "required_GB": 2.5300864512
+      },
+      "span128-4": {
+        "proposed_GB": 0.0154441728,
+        "usable_GB": 0.000532224,
+        "retained_destination_GB": 0.0038596608,
+        "redundant_GB": 0.011052288,
+        "direct_use_precision": 0.03446115288220551,
+        "required_GB": 2.8241063424
+      },
+      "span128-5": {
+        "proposed_GB": 0.0254278656,
+        "usable_GB": 0.0007990272,
+        "retained_destination_GB": 0.0075879936,
+        "redundant_GB": 0.0170408448,
+        "direct_use_precision": 0.031423290203327174,
+        "required_GB": 2.6955956736
+      },
+      "late-history": {
+        "proposed_GB": 0.0270286848,
+        "usable_GB": 0.001064448,
+        "retained_destination_GB": 0.0058586112,
+        "redundant_GB": 0.0201056256,
+        "direct_use_precision": 0.03938216039279869,
+        "required_GB": 3.0604525056
+      }
+    },
+    "2-recent": {
+      "synchronous": {
+        "proposed_GB": 0.6680074752,
+        "usable_GB": 0.0145110528,
+        "retained_destination_GB": 0.121436928,
+        "redundant_GB": 0.5320594944,
+        "direct_use_precision": 0.02172288984588896,
+        "required_GB": 2.9544044544
+      },
+      "staggered": {
+        "proposed_GB": 0.4994486784,
+        "usable_GB": 0.0061226496,
+        "retained_destination_GB": 0.0720354816,
+        "redundant_GB": 0.4212905472,
+        "direct_use_precision": 0.012258816300433722,
+        "required_GB": 2.6535057408
+      },
+      "span4-0": {
+        "proposed_GB": 0.6397788672,
+        "usable_GB": 0.0125134848,
+        "retained_destination_GB": 0.1236957696,
+        "redundant_GB": 0.5035696128,
+        "direct_use_precision": 0.01955907805264875,
+        "required_GB": 2.863185408
+      },
+      "span4-1": {
+        "proposed_GB": 0.641108736,
+        "usable_GB": 0.0130484736,
+        "retained_destination_GB": 0.1150447104,
+        "redundant_GB": 0.513015552,
+        "direct_use_precision": 0.02035298049658771,
+        "required_GB": 2.8783724544
+      },
+      "span4-2": {
+        "proposed_GB": 0.6476350464,
+        "usable_GB": 0.0139788288,
+        "retained_destination_GB": 0.120635136,
+        "redundant_GB": 0.5130210816,
+        "direct_use_precision": 0.021584423013707988,
+        "required_GB": 2.9211134976
+      },
+      "span4-3": {
+        "proposed_GB": 0.633788928,
+        "usable_GB": 0.0135793152,
+        "retained_destination_GB": 0.1115790336,
+        "redundant_GB": 0.5086305792,
+        "direct_use_precision": 0.021425611272275175,
+        "required_GB": 2.9348310528
+      },
+      "span4-4": {
+        "proposed_GB": 0.6735992832,
+        "usable_GB": 0.0145138176,
+        "retained_destination_GB": 0.12835584,
+        "redundant_GB": 0.5307296256,
+        "direct_use_precision": 0.021546664258683106,
+        "required_GB": 2.9679768576
+      },
+      "span4-5": {
+        "proposed_GB": 0.6610733568,
+        "usable_GB": 0.0103845888,
+        "retained_destination_GB": 0.11477376,
+        "redundant_GB": 0.535915008,
+        "direct_use_precision": 0.015708678459328284,
+        "required_GB": 2.8818326016
+      },
+      "span12-0": {
+        "proposed_GB": 0.6244674048,
+        "usable_GB": 0.0110495232,
+        "retained_destination_GB": 0.1101192192,
+        "redundant_GB": 0.5032986624,
+        "direct_use_precision": 0.017694315371894972,
+        "required_GB": 2.9062139904
+      },
+      "span12-1": {
+        "proposed_GB": 0.6264635904,
+        "usable_GB": 0.0110495232,
+        "retained_destination_GB": 0.1146438144,
+        "redundant_GB": 0.5007702528,
+        "direct_use_precision": 0.01763793358357,
+        "required_GB": 2.9133817344
+      },
+      "span12-2": {
+        "proposed_GB": 0.6265976832,
+        "usable_GB": 0.0083870208,
+        "retained_destination_GB": 0.1018593792,
+        "redundant_GB": 0.5163512832,
+        "direct_use_precision": 0.013385017252486388,
+        "required_GB": 2.8975408128
+      },
+      "span12-3": {
+        "proposed_GB": 0.6154182144,
+        "usable_GB": 0.013844736,
+        "retained_destination_GB": 0.1183735296,
+        "redundant_GB": 0.4831999488,
+        "direct_use_precision": 0.022496467728856353,
+        "required_GB": 2.86879104
+      },
+      "span12-4": {
+        "proposed_GB": 0.5979626496,
+        "usable_GB": 0.013312512,
+        "retained_destination_GB": 0.1085128704,
+        "redundant_GB": 0.4761372672,
+        "direct_use_precision": 0.02226311628143538,
+        "required_GB": 2.8064613888
+      },
+      "span12-5": {
+        "proposed_GB": 0.6164785152,
+        "usable_GB": 0.009718272,
+        "retained_destination_GB": 0.1026597888,
+        "redundant_GB": 0.5041004544,
+        "direct_use_precision": 0.01576416981352086,
+        "required_GB": 2.8409619456
+      },
+      "span32-0": {
+        "proposed_GB": 0.5742683136,
+        "usable_GB": 0.008785152,
+        "retained_destination_GB": 0.0956026368,
+        "redundant_GB": 0.4698805248,
+        "direct_use_precision": 0.015297991882796439,
+        "required_GB": 2.8488388608
+      },
+      "span32-1": {
+        "proposed_GB": 0.5973046272,
+        "usable_GB": 0.0061226496,
+        "retained_destination_GB": 0.1018635264,
+        "redundant_GB": 0.4893184512,
+        "direct_use_precision": 0.010250464036585987,
+        "required_GB": 2.8677362688
+      },
+      "span32-2": {
+        "proposed_GB": 0.5492441088,
+        "usable_GB": 0.0098496,
+        "retained_destination_GB": 0.0845503488,
+        "redundant_GB": 0.45484416,
+        "direct_use_precision": 0.017933009826030927,
+        "required_GB": 2.7392656896
+      },
+      "span32-3": {
+        "proposed_GB": 0.5059680768,
+        "usable_GB": 0.0049254912,
+        "retained_destination_GB": 0.0794907648,
+        "redundant_GB": 0.4215518208,
+        "direct_use_precision": 0.009734786493154502,
+        "required_GB": 2.6306187264
+      },
+      "span32-4": {
+        "proposed_GB": 0.6468360192,
+        "usable_GB": 0.0146437632,
+        "retained_destination_GB": 0.1190398464,
+        "redundant_GB": 0.5131524096,
+        "direct_use_precision": 0.022639065799259683,
+        "required_GB": 2.9163165696
+      },
+      "span32-5": {
+        "proposed_GB": 0.5616248832,
+        "usable_GB": 0.0109154304,
+        "retained_destination_GB": 0.0997318656,
+        "redundant_GB": 0.4509775872,
+        "direct_use_precision": 0.01943544655252198,
+        "required_GB": 2.6485650432
+      },
+      "span64-0": {
+        "proposed_GB": 0.548446464,
+        "usable_GB": 0.0079875072,
+        "retained_destination_GB": 0.087485184,
+        "redundant_GB": 0.4529737728,
+        "direct_use_precision": 0.014563877651328973,
+        "required_GB": 2.7286073856
+      },
+      "span64-1": {
+        "proposed_GB": 0.5589720576,
+        "usable_GB": 0.0070543872,
+        "retained_destination_GB": 0.1011972096,
+        "redundant_GB": 0.4507204608,
+        "direct_use_precision": 0.012620285941105333,
+        "required_GB": 2.7034449408
+      },
+      "span64-2": {
+        "proposed_GB": 0.5977138176,
+        "usable_GB": 0.0098482176,
+        "retained_destination_GB": 0.1146438144,
+        "redundant_GB": 0.4732217856,
+        "direct_use_precision": 0.01647647638387137,
+        "required_GB": 2.8481877504
+      },
+      "span64-3": {
+        "proposed_GB": 0.486922752,
+        "usable_GB": 0.006124032,
+        "retained_destination_GB": 0.0770950656,
+        "redundant_GB": 0.4037036544,
+        "direct_use_precision": 0.01257700934048775,
+        "required_GB": 2.5469904384
+      },
+      "span64-4": {
+        "proposed_GB": 0.6435127296,
+        "usable_GB": 0.014245632,
+        "retained_destination_GB": 0.1055904768,
+        "redundant_GB": 0.5236766208,
+        "direct_use_precision": 0.022137296349762837,
+        "required_GB": 2.813543424
+      },
+      "span64-5": {
+        "proposed_GB": 0.4672290816,
+        "usable_GB": 0.0049254912,
+        "retained_destination_GB": 0.0685725696,
+        "redundant_GB": 0.3937310208,
+        "direct_use_precision": 0.010541919144101497,
+        "required_GB": 2.4151938048
+      },
+      "span128-0": {
+        "proposed_GB": 0.613032192,
+        "usable_GB": 0.006124032,
+        "retained_destination_GB": 0.093871872,
+        "redundant_GB": 0.513036288,
+        "direct_use_precision": 0.00998973965791343,
+        "required_GB": 2.7898712064
+      },
+      "span128-1": {
+        "proposed_GB": 0.6950458368,
+        "usable_GB": 0.0206350848,
+        "retained_destination_GB": 0.122501376,
+        "redundant_GB": 0.551909376,
+        "direct_use_precision": 0.02968881145307509,
+        "required_GB": 3.0701569536
+      },
+      "span128-2": {
+        "proposed_GB": 0.6081122304,
+        "usable_GB": 0.011183616,
+        "retained_destination_GB": 0.09853056,
+        "redundant_GB": 0.4983980544,
+        "direct_use_precision": 0.01839071053158019,
+        "required_GB": 2.8349125632
+      },
+      "span128-3": {
+        "proposed_GB": 0.4612349952,
+        "usable_GB": 0.0050582016,
+        "retained_destination_GB": 0.07416576,
+        "redundant_GB": 0.3820110336,
+        "direct_use_precision": 0.010966647484774373,
+        "required_GB": 2.5300864512
+      },
+      "span128-4": {
+        "proposed_GB": 0.557908992,
+        "usable_GB": 0.0051922944,
+        "retained_destination_GB": 0.0966698496,
+        "redundant_GB": 0.456046848,
+        "direct_use_precision": 0.009306704990336489,
+        "required_GB": 2.8241063424
+      },
+      "span128-5": {
+        "proposed_GB": 0.566424576,
+        "usable_GB": 0.0107841024,
+        "retained_destination_GB": 0.0957353472,
+        "redundant_GB": 0.4599051264,
+        "direct_use_precision": 0.019038902718797285,
+        "required_GB": 2.6955956736
+      },
+      "late-history": {
+        "proposed_GB": 0.6668158464,
+        "usable_GB": 0.0121139712,
+        "retained_destination_GB": 0.1171749888,
+        "redundant_GB": 0.5375268864,
+        "direct_use_precision": 0.01816689160193299,
+        "required_GB": 3.0604525056
+      }
+    },
+    "2-repeat": {
+      "synchronous": {
+        "proposed_GB": 0.056049408,
+        "usable_GB": 0.0007990272,
+        "retained_destination_GB": 0.013713408,
+        "redundant_GB": 0.0415369728,
+        "direct_use_precision": 0.014255765199161425,
+        "required_GB": 2.9544044544
+      },
+      "staggered": {
+        "proposed_GB": 0.0203655168,
+        "usable_GB": 0.000532224,
+        "retained_destination_GB": 0.0038596608,
+        "redundant_GB": 0.015973632,
+        "direct_use_precision": 0.02613358674993212,
+        "required_GB": 2.6535057408
+      },
+      "span4-0": {
+        "proposed_GB": 0.0424700928,
+        "usable_GB": 0.0009317376,
+        "retained_destination_GB": 0.0097196544,
+        "redundant_GB": 0.0318187008,
+        "direct_use_precision": 0.021938675867456545,
+        "required_GB": 2.863185408
+      },
+      "span4-1": {
+        "proposed_GB": 0.0507257856,
+        "usable_GB": 0.0027965952,
+        "retained_destination_GB": 0.010250496,
+        "redundant_GB": 0.0376786944,
+        "direct_use_precision": 0.055131629149179705,
+        "required_GB": 2.8783724544
+      },
+      "span4-2": {
+        "proposed_GB": 0.0527219712,
+        "usable_GB": 0.0022629888,
+        "retained_destination_GB": 0.0107841024,
+        "redundant_GB": 0.03967488,
+        "direct_use_precision": 0.04292306885521003,
+        "required_GB": 2.9211134976
+      },
+      "span4-3": {
+        "proposed_GB": 0.057514752,
+        "usable_GB": 0.0021302784,
+        "retained_destination_GB": 0.0125134848,
+        "redundant_GB": 0.0428709888,
+        "direct_use_precision": 0.03703881744982574,
+        "required_GB": 2.9348310528
+      },
+      "span4-4": {
+        "proposed_GB": 0.0572507136,
+        "usable_GB": 0.0011985408,
+        "retained_destination_GB": 0.0094528512,
+        "redundant_GB": 0.0465993216,
+        "direct_use_precision": 0.02093494953397402,
+        "required_GB": 2.9679768576
+      },
+      "span4-5": {
+        "proposed_GB": 0.0517929984,
+        "usable_GB": 0.000532224,
+        "retained_destination_GB": 0.0105186816,
+        "redundant_GB": 0.0407420928,
+        "direct_use_precision": 0.010275983558426306,
+        "required_GB": 2.8818326016
+      },
+      "span12-0": {
+        "proposed_GB": 0.0464652288,
+        "usable_GB": 0.0017307648,
+        "retained_destination_GB": 0.0102532608,
+        "redundant_GB": 0.0344812032,
+        "direct_use_precision": 0.037248601689872665,
+        "required_GB": 2.9062139904
+      },
+      "span12-1": {
+        "proposed_GB": 0.046593792,
+        "usable_GB": 0.0,
+        "retained_destination_GB": 0.01531008,
+        "redundant_GB": 0.031283712,
+        "direct_use_precision": 0.0,
+        "required_GB": 2.9133817344
+      },
+      "span12-2": {
+        "proposed_GB": 0.0406066176,
+        "usable_GB": 0.0022629888,
+        "retained_destination_GB": 0.0079888896,
+        "redundant_GB": 0.0303547392,
+        "direct_use_precision": 0.05572955675086812,
+        "required_GB": 2.8975408128
+      },
+      "span12-3": {
+        "proposed_GB": 0.044333568,
+        "usable_GB": 0.0009317376,
+        "retained_destination_GB": 0.0107841024,
+        "redundant_GB": 0.032617728,
+        "direct_use_precision": 0.02101652634861241,
+        "required_GB": 2.86879104
+      },
+      "span12-4": {
+        "proposed_GB": 0.0379413504,
+        "usable_GB": 0.000532224,
+        "retained_destination_GB": 0.0109168128,
+        "redundant_GB": 0.0264923136,
+        "direct_use_precision": 0.014027544997449537,
+        "required_GB": 2.8064613888
+      },
+      "span12-5": {
+        "proposed_GB": 0.040870656,
+        "usable_GB": 0.0013312512,
+        "retained_destination_GB": 0.009718272,
+        "redundant_GB": 0.0298211328,
+        "direct_use_precision": 0.03257229832572298,
+        "required_GB": 2.8409619456
+      },
+      "span32-0": {
+        "proposed_GB": 0.0347452416,
+        "usable_GB": 0.001064448,
+        "retained_destination_GB": 0.0071898624,
+        "redundant_GB": 0.0264909312,
+        "direct_use_precision": 0.030635792154054268,
+        "required_GB": 2.8488388608
+      },
+      "span32-1": {
+        "proposed_GB": 0.0359437824,
+        "usable_GB": 0.001596672,
+        "retained_destination_GB": 0.0130470912,
+        "redundant_GB": 0.0213000192,
+        "direct_use_precision": 0.04442136840890735,
+        "required_GB": 2.8677362688
+      },
+      "span32-2": {
+        "proposed_GB": 0.0204996096,
+        "usable_GB": 0.000532224,
+        "retained_destination_GB": 0.003062016,
+        "redundant_GB": 0.0169053696,
+        "direct_use_precision": 0.025962640771461327,
+        "required_GB": 2.7392656896
+      },
+      "span32-3": {
+        "proposed_GB": 0.0145096704,
+        "usable_GB": 0.0,
+        "retained_destination_GB": 0.004126464,
+        "redundant_GB": 0.0103832064,
+        "direct_use_precision": 0.0,
+        "required_GB": 2.6306187264
+      },
+      "span32-4": {
+        "proposed_GB": 0.0565830144,
+        "usable_GB": 0.0017307648,
+        "retained_destination_GB": 0.0097196544,
+        "redundant_GB": 0.0451325952,
+        "direct_use_precision": 0.03058806283745816,
+        "required_GB": 2.9163165696
+      },
+      "span32-5": {
+        "proposed_GB": 0.0295543296,
+        "usable_GB": 0.0,
+        "retained_destination_GB": 0.0047913984,
+        "redundant_GB": 0.0247629312,
+        "direct_use_precision": 0.0,
+        "required_GB": 2.6485650432
+      },
+      "span64-0": {
+        "proposed_GB": 0.0248928768,
+        "usable_GB": 0.0009317376,
+        "retained_destination_GB": 0.005591808,
+        "redundant_GB": 0.0183693312,
+        "direct_use_precision": 0.037429888376742375,
+        "required_GB": 2.7286073856
+      },
+      "span64-1": {
+        "proposed_GB": 0.021434112,
+        "usable_GB": 0.0,
+        "retained_destination_GB": 0.005591808,
+        "redundant_GB": 0.015842304,
+        "direct_use_precision": 0.0,
+        "required_GB": 2.7034449408
+      },
+      "span64-2": {
+        "proposed_GB": 0.0300865536,
+        "usable_GB": 0.002128896,
+        "retained_destination_GB": 0.0073225728,
+        "redundant_GB": 0.0206350848,
+        "direct_use_precision": 0.07075905164491822,
+        "required_GB": 2.8481877504
+      },
+      "span64-3": {
+        "proposed_GB": 0.0179739648,
+        "usable_GB": 0.0003995136,
+        "retained_destination_GB": 0.0021302784,
+        "redundant_GB": 0.0154441728,
+        "direct_use_precision": 0.022227349638517153,
+        "required_GB": 2.5469904384
+      },
+      "span64-4": {
+        "proposed_GB": 0.0414056448,
+        "usable_GB": 0.0011985408,
+        "retained_destination_GB": 0.008653824,
+        "redundant_GB": 0.03155328,
+        "direct_use_precision": 0.028946314102564104,
+        "required_GB": 2.813543424
+      },
+      "span64-5": {
+        "proposed_GB": 0.0130470912,
+        "usable_GB": 0.0,
+        "retained_destination_GB": 0.0033288192,
+        "redundant_GB": 0.009718272,
+        "direct_use_precision": 0.0,
+        "required_GB": 2.4151938048
+      },
+      "span128-0": {
+        "proposed_GB": 0.0231648768,
+        "usable_GB": 0.000532224,
+        "retained_destination_GB": 0.0045259776,
+        "redundant_GB": 0.0181066752,
+        "direct_use_precision": 0.022975472936683176,
+        "required_GB": 2.7898712064
+      },
+      "span128-1": {
+        "proposed_GB": 0.061108992,
+        "usable_GB": 0.0033274368,
+        "retained_destination_GB": 0.0174417408,
+        "redundant_GB": 0.0403398144,
+        "direct_use_precision": 0.05445085397579459,
+        "required_GB": 3.0701569536
+      },
+      "span128-2": {
+        "proposed_GB": 0.0201028608,
+        "usable_GB": 0.0009317376,
+        "retained_destination_GB": 0.0034615296,
+        "redundant_GB": 0.0157095936,
+        "direct_use_precision": 0.046348507770595515,
+        "required_GB": 2.8349125632
+      },
+      "span128-3": {
+        "proposed_GB": 0.0135793152,
+        "usable_GB": 0.0,
+        "retained_destination_GB": 0.0033274368,
+        "redundant_GB": 0.0102518784,
+        "direct_use_precision": 0.0,
+        "required_GB": 2.5300864512
+      },
+      "span128-4": {
+        "proposed_GB": 0.0190384128,
+        "usable_GB": 0.000532224,
+        "retained_destination_GB": 0.0038596608,
+        "redundant_GB": 0.014646528,
+        "direct_use_precision": 0.027955271565495207,
+        "required_GB": 2.8241063424
+      },
+      "span128-5": {
+        "proposed_GB": 0.0332826624,
+        "usable_GB": 0.0013312512,
+        "retained_destination_GB": 0.0094514688,
+        "redundant_GB": 0.0224999424,
+        "direct_use_precision": 0.039998338594450907,
+        "required_GB": 2.6955956736
+      },
+      "late-history": {
+        "proposed_GB": 0.0347507712,
+        "usable_GB": 0.001596672,
+        "retained_destination_GB": 0.0081216,
+        "redundant_GB": 0.0250324992,
+        "direct_use_precision": 0.045946376004455405,
+        "required_GB": 3.0604525056
+      }
+    },
+    "4-recent": {
+      "synchronous": {
+        "proposed_GB": 1.078258176,
+        "usable_GB": 0.030488832,
+        "retained_destination_GB": 0.1850867712,
+        "redundant_GB": 0.8626825728,
+        "direct_use_precision": 0.028276003538506903,
+        "required_GB": 2.9544044544
+      },
+      "staggered": {
+        "proposed_GB": 0.7822738944,
+        "usable_GB": 0.011978496,
+        "retained_destination_GB": 0.1059913728,
+        "redundant_GB": 0.6643040256,
+        "direct_use_precision": 0.015312406672074164,
+        "required_GB": 2.6535057408
+      },
+      "span4-0": {
+        "proposed_GB": 1.0292562432,
+        "usable_GB": 0.0238311936,
+        "retained_destination_GB": 0.1773591552,
+        "redundant_GB": 0.8280658944,
+        "direct_use_precision": 0.023153800384934115,
+        "required_GB": 2.863185408
+      },
+      "span4-1": {
+        "proposed_GB": 1.0185979392,
+        "usable_GB": 0.025429248,
+        "retained_destination_GB": 0.164180736,
+        "redundant_GB": 0.8289879552,
+        "direct_use_precision": 0.024964951352613143,
+        "required_GB": 2.8783724544
+      },
+      "span4-2": {
+        "proposed_GB": 1.0435032576,
+        "usable_GB": 0.0243634176,
+        "retained_destination_GB": 0.1849526784,
+        "redundant_GB": 0.8341871616,
+        "direct_use_precision": 0.023347715900796054,
+        "required_GB": 2.9211134976
+      },
+      "span4-3": {
+        "proposed_GB": 1.0541518848,
+        "usable_GB": 0.0288893952,
+        "retained_destination_GB": 0.1683058176,
+        "redundant_GB": 0.856956672,
+        "direct_use_precision": 0.027405344160135965,
+        "required_GB": 2.9348310528
+      },
+      "span4-4": {
+        "proposed_GB": 1.0821164544,
+        "usable_GB": 0.028359936,
+        "retained_destination_GB": 0.176961024,
+        "redundant_GB": 0.8767954944,
+        "direct_use_precision": 0.026207841018113624,
+        "required_GB": 2.9679768576
+      },
+      "span4-5": {
+        "proposed_GB": 1.0743860736,
+        "usable_GB": 0.0242320896,
+        "retained_destination_GB": 0.1772250624,
+        "redundant_GB": 0.8729289216,
+        "direct_use_precision": 0.022554359364324508,
+        "required_GB": 2.8818326016
+      },
+      "span12-0": {
+        "proposed_GB": 1.026860544,
+        "usable_GB": 0.0235657728,
+        "retained_destination_GB": 0.1695057408,
+        "redundant_GB": 0.8337890304,
+        "direct_use_precision": 0.022949341015872163,
+        "required_GB": 2.9062139904
+      },
+      "span12-1": {
+        "proposed_GB": 1.0106118144,
+        "usable_GB": 0.0252937728,
+        "retained_destination_GB": 0.1740344832,
+        "redundant_GB": 0.8112835584,
+        "direct_use_precision": 0.02502817841588059,
+        "required_GB": 2.9133817344
+      },
+      "span12-2": {
+        "proposed_GB": 1.0020920832,
+        "usable_GB": 0.0187716096,
+        "retained_destination_GB": 0.1596519936,
+        "redundant_GB": 0.82366848,
+        "direct_use_precision": 0.0187324198192009,
+        "required_GB": 2.8975408128
+      },
+      "span12-3": {
+        "proposed_GB": 0.9951800832,
+        "usable_GB": 0.024496128,
+        "retained_destination_GB": 0.1744367616,
+        "redundant_GB": 0.7962471936,
+        "direct_use_precision": 0.024614769139302647,
+        "required_GB": 2.86879104
+      },
+      "span12-4": {
+        "proposed_GB": 0.9622651392,
+        "usable_GB": 0.0201014784,
+        "retained_destination_GB": 0.1624416768,
+        "redundant_GB": 0.779721984,
+        "direct_use_precision": 0.020889750216569,
+        "required_GB": 2.8064613888
+      },
+      "span12-5": {
+        "proposed_GB": 0.9802570752,
+        "usable_GB": 0.019968768,
+        "retained_destination_GB": 0.1547265024,
+        "redundant_GB": 0.8055618048,
+        "direct_use_precision": 0.02037095013665248,
+        "required_GB": 2.8409619456
+      },
+      "span32-0": {
+        "proposed_GB": 0.9167440896,
+        "usable_GB": 0.0161077248,
+        "retained_destination_GB": 0.1450054656,
+        "redundant_GB": 0.7556308992,
+        "direct_use_precision": 0.017570579382767803,
+        "required_GB": 2.8488388608
+      },
+      "span32-1": {
+        "proposed_GB": 0.964147968,
+        "usable_GB": 0.0171721728,
+        "retained_destination_GB": 0.151400448,
+        "redundant_GB": 0.7955753472,
+        "direct_use_precision": 0.01781072342621999,
+        "required_GB": 2.8677362688
+      },
+      "span32-2": {
+        "proposed_GB": 0.8591049216,
+        "usable_GB": 0.0153073152,
+        "retained_destination_GB": 0.12849408,
+        "redundant_GB": 0.7153035264,
+        "direct_use_precision": 0.0178177482343968,
+        "required_GB": 2.7392656896
+      },
+      "span32-3": {
+        "proposed_GB": 0.791728128,
+        "usable_GB": 0.0081202176,
+        "retained_destination_GB": 0.1146465792,
+        "redundant_GB": 0.6689613312,
+        "direct_use_precision": 0.010256320715183684,
+        "required_GB": 2.6306187264
+      },
+      "span32-4": {
+        "proposed_GB": 1.0529588736,
+        "usable_GB": 0.0282244608,
+        "retained_destination_GB": 0.1845545472,
+        "redundant_GB": 0.8401798656,
+        "direct_use_precision": 0.02680490331355711,
+        "required_GB": 2.9163165696
+      },
+      "span32-5": {
+        "proposed_GB": 0.8845300224,
+        "usable_GB": 0.0163731456,
+        "retained_destination_GB": 0.1392809472,
+        "redundant_GB": 0.7288759296,
+        "direct_use_precision": 0.01851055948963118,
+        "required_GB": 2.6485650432
+      },
+      "span64-0": {
+        "proposed_GB": 0.8606974464,
+        "usable_GB": 0.0145096704,
+        "retained_destination_GB": 0.126634752,
+        "redundant_GB": 0.719553024,
+        "direct_use_precision": 0.01685803816508221,
+        "required_GB": 2.7286073856
+      },
+      "span64-1": {
+        "proposed_GB": 0.8852046336,
+        "usable_GB": 0.0127789056,
+        "retained_destination_GB": 0.145939968,
+        "redundant_GB": 0.72648576,
+        "direct_use_precision": 0.014436103376492765,
+        "required_GB": 2.7034449408
+      },
+      "span64-2": {
+        "proposed_GB": 0.9452519424,
+        "usable_GB": 0.0193010688,
+        "retained_destination_GB": 0.15831936,
+        "redundant_GB": 0.7676315136,
+        "direct_use_precision": 0.020418967615125422,
+        "required_GB": 2.8481877504
+      },
+      "span64-3": {
+        "proposed_GB": 0.764550144,
+        "usable_GB": 0.0089192448,
+        "retained_destination_GB": 0.1097197056,
+        "redundant_GB": 0.6459111936,
+        "direct_use_precision": 0.011666003688569052,
+        "required_GB": 2.5469904384
+      },
+      "span64-4": {
+        "proposed_GB": 1.0159492608,
+        "usable_GB": 0.0262282752,
+        "retained_destination_GB": 0.1584548352,
+        "redundant_GB": 0.8312661504,
+        "direct_use_precision": 0.025816520777176197,
+        "required_GB": 2.813543424
+      },
+      "span64-5": {
+        "proposed_GB": 0.717168384,
+        "usable_GB": 0.0074552832,
+        "retained_destination_GB": 0.1019962368,
+        "redundant_GB": 0.607716864,
+        "direct_use_precision": 0.01039544319901308,
+        "required_GB": 2.4151938048
+      },
+      "span128-0": {
+        "proposed_GB": 0.932477184,
+        "usable_GB": 0.0103845888,
+        "retained_destination_GB": 0.1378156032,
+        "redundant_GB": 0.784276992,
+        "direct_use_precision": 0.011136560741844381,
+        "required_GB": 2.7898712064
+      },
+      "span128-1": {
+        "proposed_GB": 1.1179496448,
+        "usable_GB": 0.0364787712,
+        "retained_destination_GB": 0.1816252416,
+        "redundant_GB": 0.899845632,
+        "direct_use_precision": 0.03263006645216656,
+        "required_GB": 3.0701569536
+      },
+      "span128-2": {
+        "proposed_GB": 0.968170752,
+        "usable_GB": 0.0119826432,
+        "retained_destination_GB": 0.1487337984,
+        "redundant_GB": 0.8074543104,
+        "direct_use_precision": 0.01237658044848684,
+        "required_GB": 2.8349125632
+      },
+      "span128-3": {
+        "proposed_GB": 0.715965696,
+        "usable_GB": 0.0061226496,
+        "retained_destination_GB": 0.1063908864,
+        "redundant_GB": 0.60345216,
+        "direct_use_precision": 0.008551596304412887,
+        "required_GB": 2.5300864512
+      },
+      "span128-4": {
+        "proposed_GB": 0.8734957056,
+        "usable_GB": 0.0102518784,
+        "retained_destination_GB": 0.1360876032,
+        "redundant_GB": 0.727156224,
+        "direct_use_precision": 0.011736609961875009,
+        "required_GB": 2.8241063424
+      },
+      "span128-5": {
+        "proposed_GB": 0.8810740224,
+        "usable_GB": 0.0177071616,
+        "retained_destination_GB": 0.1400799744,
+        "redundant_GB": 0.7232868864,
+        "direct_use_precision": 0.020097246258341164,
+        "required_GB": 2.6955956736
+      },
+      "late-history": {
+        "proposed_GB": 1.0714802688,
+        "usable_GB": 0.0206350848,
+        "retained_destination_GB": 0.1788300288,
+        "redundant_GB": 0.8720151552,
+        "direct_use_precision": 0.019258483241236145,
+        "required_GB": 3.0604525056
+      }
+    },
+    "4-repeat": {
+      "synchronous": {
+        "proposed_GB": 0.0632392704,
+        "usable_GB": 0.0007990272,
+        "retained_destination_GB": 0.0150446592,
+        "redundant_GB": 0.047395584,
+        "direct_use_precision": 0.012634984479517336,
+        "required_GB": 2.9544044544
+      },
+      "staggered": {
+        "proposed_GB": 0.0207650304,
+        "usable_GB": 0.000532224,
+        "retained_destination_GB": 0.0038596608,
+        "redundant_GB": 0.0163731456,
+        "direct_use_precision": 0.02563078356966913,
+        "required_GB": 2.6535057408
+      },
+      "span4-0": {
+        "proposed_GB": 0.048860928,
+        "usable_GB": 0.0009317376,
+        "retained_destination_GB": 0.010119168,
+        "redundant_GB": 0.0378100224,
+        "direct_use_precision": 0.019069175272315744,
+        "required_GB": 2.863185408
+      },
+      "span4-1": {
+        "proposed_GB": 0.0552531456,
+        "usable_GB": 0.0027965952,
+        "retained_destination_GB": 0.0118485504,
+        "redundant_GB": 0.040608,
+        "direct_use_precision": 0.050614226025169504,
+        "required_GB": 2.8783724544
+      },
+      "span4-2": {
+        "proposed_GB": 0.0592455168,
+        "usable_GB": 0.0026625024,
+        "retained_destination_GB": 0.011183616,
+        "redundant_GB": 0.0453993984,
+        "direct_use_precision": 0.04494014980049933,
+        "required_GB": 2.9211134976
+      },
+      "span4-3": {
+        "proposed_GB": 0.0660344832,
+        "usable_GB": 0.0021302784,
+        "retained_destination_GB": 0.0125134848,
+        "redundant_GB": 0.05139072,
+        "direct_use_precision": 0.03226009043711271,
+        "required_GB": 2.9348310528
+      },
+      "span4-4": {
+        "proposed_GB": 0.0631093248,
+        "usable_GB": 0.0015980544,
+        "retained_destination_GB": 0.0098523648,
+        "redundant_GB": 0.0516589056,
+        "direct_use_precision": 0.025322001226671338,
+        "required_GB": 2.9679768576
+      },
+      "span4-5": {
+        "proposed_GB": 0.0560535552,
+        "usable_GB": 0.000532224,
+        "retained_destination_GB": 0.0114504192,
+        "redundant_GB": 0.044070912,
+        "direct_use_precision": 0.009494919601459997,
+        "required_GB": 2.8818326016
+      },
+      "span12-0": {
+        "proposed_GB": 0.0509925888,
+        "usable_GB": 0.0017307648,
+        "retained_destination_GB": 0.0119840256,
+        "redundant_GB": 0.0372777984,
+        "direct_use_precision": 0.03394149700436468,
+        "required_GB": 2.9062139904
+      },
+      "span12-1": {
+        "proposed_GB": 0.0520528896,
+        "usable_GB": 0.0,
+        "retained_destination_GB": 0.0161091072,
+        "redundant_GB": 0.0359437824,
+        "direct_use_precision": 0.0,
+        "required_GB": 2.9133817344
+      },
+      "span12-2": {
+        "proposed_GB": 0.0448671744,
+        "usable_GB": 0.0022629888,
+        "retained_destination_GB": 0.0079888896,
+        "redundant_GB": 0.034615296,
+        "direct_use_precision": 0.050437515405472026,
+        "required_GB": 2.8975408128
+      },
+      "span12-3": {
+        "proposed_GB": 0.0495258624,
+        "usable_GB": 0.0009317376,
+        "retained_destination_GB": 0.011183616,
+        "redundant_GB": 0.0374105088,
+        "direct_use_precision": 0.01881315245910791,
+        "required_GB": 2.86879104
+      },
+      "span12-4": {
+        "proposed_GB": 0.0408692736,
+        "usable_GB": 0.000532224,
+        "retained_destination_GB": 0.0119812608,
+        "redundant_GB": 0.0283557888,
+        "direct_use_precision": 0.01302259504803139,
+        "required_GB": 2.8064613888
+      },
+      "span12-5": {
+        "proposed_GB": 0.0465951744,
+        "usable_GB": 0.0013312512,
+        "retained_destination_GB": 0.0101177856,
+        "redundant_GB": 0.0351461376,
+        "direct_use_precision": 0.028570580905476768,
+        "required_GB": 2.8409619456
+      },
+      "span32-0": {
+        "proposed_GB": 0.039937536,
+        "usable_GB": 0.001064448,
+        "retained_destination_GB": 0.0079888896,
+        "redundant_GB": 0.0308841984,
+        "direct_use_precision": 0.02665282104534441,
+        "required_GB": 2.8488388608
+      },
+      "span32-1": {
+        "proposed_GB": 0.0398048256,
+        "usable_GB": 0.001596672,
+        "retained_destination_GB": 0.0138461184,
+        "redundant_GB": 0.0243620352,
+        "direct_use_precision": 0.04011252344238383,
+        "required_GB": 2.8677362688
+      },
+      "span32-2": {
+        "proposed_GB": 0.0208991232,
+        "usable_GB": 0.000532224,
+        "retained_destination_GB": 0.003062016,
+        "redundant_GB": 0.0173048832,
+        "direct_use_precision": 0.02546633152533404,
+        "required_GB": 2.7392656896
+      },
+      "span32-3": {
+        "proposed_GB": 0.0145096704,
+        "usable_GB": 0.0,
+        "retained_destination_GB": 0.004126464,
+        "redundant_GB": 0.0103832064,
+        "direct_use_precision": 0.0,
+        "required_GB": 2.6306187264
+      },
+      "span32-4": {
+        "proposed_GB": 0.0633719808,
+        "usable_GB": 0.0017307648,
+        "retained_destination_GB": 0.0102518784,
+        "redundant_GB": 0.0513893376,
+        "direct_use_precision": 0.02731119933685267,
+        "required_GB": 2.9163165696
+      },
+      "span32-5": {
+        "proposed_GB": 0.0344798208,
+        "usable_GB": 0.0,
+        "retained_destination_GB": 0.0059899392,
+        "redundant_GB": 0.0284898816,
+        "direct_use_precision": 0.0,
+        "required_GB": 2.6485650432
+      },
+      "span64-0": {
+        "proposed_GB": 0.0254251008,
+        "usable_GB": 0.0009317376,
+        "retained_destination_GB": 0.005591808,
+        "redundant_GB": 0.0189015552,
+        "direct_use_precision": 0.036646367986080904,
+        "required_GB": 2.7286073856
+      },
+      "span64-1": {
+        "proposed_GB": 0.0223658496,
+        "usable_GB": 0.0,
+        "retained_destination_GB": 0.0059913216,
+        "redundant_GB": 0.016374528,
+        "direct_use_precision": 0.0,
+        "required_GB": 2.7034449408
+      },
+      "span64-2": {
+        "proposed_GB": 0.034345728,
+        "usable_GB": 0.002128896,
+        "retained_destination_GB": 0.0078547968,
+        "redundant_GB": 0.0243620352,
+        "direct_use_precision": 0.06198430267659489,
+        "required_GB": 2.8481877504
+      },
+      "span64-3": {
+        "proposed_GB": 0.0195720192,
+        "usable_GB": 0.0003995136,
+        "retained_destination_GB": 0.002529792,
+        "redundant_GB": 0.0166427136,
+        "direct_use_precision": 0.020412487639497105,
+        "required_GB": 2.5469904384
+      },
+      "span64-4": {
+        "proposed_GB": 0.0465979392,
+        "usable_GB": 0.0015980544,
+        "retained_destination_GB": 0.0099850752,
+        "redundant_GB": 0.0350148096,
+        "direct_use_precision": 0.03429452948854871,
+        "required_GB": 2.813543424
+      },
+      "span64-5": {
+        "proposed_GB": 0.0139788288,
+        "usable_GB": 0.0,
+        "retained_destination_GB": 0.0033288192,
+        "redundant_GB": 0.0106500096,
+        "direct_use_precision": 0.0,
+        "required_GB": 2.4151938048
+      },
+      "span128-0": {
+        "proposed_GB": 0.0251624448,
+        "usable_GB": 0.000532224,
+        "retained_destination_GB": 0.0053250048,
+        "redundant_GB": 0.019305216,
+        "direct_use_precision": 0.02115152181079002,
+        "required_GB": 2.7898712064
+      },
+      "span128-1": {
+        "proposed_GB": 0.0701609472,
+        "usable_GB": 0.0043918848,
+        "retained_destination_GB": 0.0189057024,
+        "redundant_GB": 0.04686336,
+        "direct_use_precision": 0.06259728488956318,
+        "required_GB": 3.0701569536
+      },
+      "span128-2": {
+        "proposed_GB": 0.0222331392,
+        "usable_GB": 0.0009317376,
+        "retained_destination_GB": 0.0038610432,
+        "redundant_GB": 0.0174403584,
+        "direct_use_precision": 0.04190760430267985,
+        "required_GB": 2.8349125632
+      },
+      "span128-3": {
+        "proposed_GB": 0.0143783424,
+        "usable_GB": 0.0,
+        "retained_destination_GB": 0.0033274368,
+        "redundant_GB": 0.0110509056,
+        "direct_use_precision": 0.0,
+        "required_GB": 2.5300864512
+      },
+      "span128-4": {
+        "proposed_GB": 0.0207691776,
+        "usable_GB": 0.000532224,
+        "retained_destination_GB": 0.0038596608,
+        "redundant_GB": 0.0163772928,
+        "direct_use_precision": 0.02562566560170394,
+        "required_GB": 2.8241063424
+      },
+      "span128-5": {
+        "proposed_GB": 0.0374091264,
+        "usable_GB": 0.0013312512,
+        "retained_destination_GB": 0.0094514688,
+        "redundant_GB": 0.0266264064,
+        "direct_use_precision": 0.03558626806104726,
+        "required_GB": 2.6955956736
+      },
+      "late-history": {
+        "proposed_GB": 0.03701376,
+        "usable_GB": 0.001596672,
+        "retained_destination_GB": 0.0085211136,
+        "redundant_GB": 0.0268959744,
+        "direct_use_precision": 0.043137254901960784,
+        "required_GB": 3.0604525056
+      }
+    }
+  },
+  "median_across_offsets": {
+    "1-recent": {
+      "proposed_GB": 0.3377991168,
+      "usable_GB": 0.0055904256,
+      "retained_destination_GB": 0.05965056,
+      "redundant_GB": 0.272567808,
+      "direct_use_precision": 0.015952473935219702,
+      "required_GB": 2.8481877504
+    },
+    "1-repeat": {
+      "proposed_GB": 0.0270286848,
+      "usable_GB": 0.000532224,
+      "retained_destination_GB": 0.0059913216,
+      "redundant_GB": 0.0201056256,
+      "direct_use_precision": 0.029419748897183576,
+      "required_GB": 2.8481877504
+    },
+    "2-recent": {
+      "proposed_GB": 0.613032192,
+      "usable_GB": 0.0107841024,
+      "retained_destination_GB": 0.1026597888,
+      "redundant_GB": 0.4983980544,
+      "direct_use_precision": 0.017694315371894972,
+      "required_GB": 2.8481877504
+    },
+    "2-repeat": {
+      "proposed_GB": 0.0359437824,
+      "usable_GB": 0.0009317376,
+      "retained_destination_GB": 0.008653824,
+      "redundant_GB": 0.0264909312,
+      "direct_use_precision": 0.027955271565495207,
+      "required_GB": 2.8481877504
+    },
+    "4-recent": {
+      "proposed_GB": 0.968170752,
+      "usable_GB": 0.0193010688,
+      "retained_destination_GB": 0.15831936,
+      "redundant_GB": 0.7962471936,
+      "direct_use_precision": 0.020097246258341164,
+      "required_GB": 2.8481877504
+    },
+    "4-repeat": {
+      "proposed_GB": 0.039937536,
+      "usable_GB": 0.0009317376,
+      "retained_destination_GB": 0.0094514688,
+      "redundant_GB": 0.0284898816,
+      "direct_use_precision": 0.02563078356966913,
+      "required_GB": 2.8481877504
+    }
+  },
+  "scope": "Four frozen Q8 trajectories at 33 correlated offsets. Predictions use only this layer's temporary upload decisions from the previous three tokens. A hit changes when a copy could start. A retained-slab destination would need additional placement handling. Redundant bytes increase traffic even with perfect placement. No serving speed or scratch lifetime is measured."
+}
