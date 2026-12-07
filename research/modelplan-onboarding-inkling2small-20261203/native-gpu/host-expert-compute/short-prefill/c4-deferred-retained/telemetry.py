@@ -24,7 +24,8 @@ def main():
     profiles = SHORT / "retained-transfer/divergence/native-visits/native-homes/backed-slots"
     sampler = (profiles / "sample_serving.py").read_text()
     phases = (profiles / "burst_phases.py").read_text()
-    jobs = None
+    inventory = json.loads(cli("jobs", "ls", "rtx6000", "--json"))
+    jobs = {row["jobId"]: row for row in (inventory if isinstance(inventory, list) else inventory["jobs"])}
     for directory, report in (
         (SHORT / "c4-q5-fold-projections", "kv-serving"),
         (SHORT / "c4-cold-expert-backing", "c4-cold-experts"),
@@ -37,11 +38,16 @@ def main():
         receipt = directory / "phase-sampler-job.json"
         previous = json.loads(receipt.read_bytes()) if receipt.is_file() else {}
         same = (previous.get("observed_job"), previous.get("package_sha256")) == (job["job"], job["package_sha256"])
+        target = jobs.get(job["job"], {})
+        last_sampler = jobs.get(previous.get("sampler_job"), {})
+        failed = last_sampler.get("status") == "exited" and last_sampler.get("exitCode") != 0
+        if same and failed:
+            if target.get("status") != "running":
+                write(receipt, dict(previous, sampler_exit_code=last_sampler["exitCode"],
+                                    target_status=target.get("status"), sample_status="unavailable"))
+                continue
+            same = False
         if not same:
-            if jobs is None:
-                inventory = json.loads(cli("jobs", "ls", "rtx6000", "--json"))
-                jobs = {row["jobId"]: row for row in (inventory if isinstance(inventory, list) else inventory["jobs"])}
-            target = jobs.get(job["job"], {})
             if target.get("status") != "running" or job["package_sha256"] not in target["command"]:
                 continue
             sampler_id = cli("exec", "--background", "rtx6000", "--", "python3", "-u", "-c", sampler,
