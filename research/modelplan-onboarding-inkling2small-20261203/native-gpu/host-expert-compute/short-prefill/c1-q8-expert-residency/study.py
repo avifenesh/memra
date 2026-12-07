@@ -154,7 +154,7 @@ def main(live):
                             index=grant-1; event=measured[index]; assert trace['input']==[[1,event['input']]] and trace['output']==[event['output']] and trace['starting_positions']==[event['position']]
                             matched=control_layers[index]==[l['expert_bytes'] for l in w['layers']]
                             projected=w['kernels_outside_routed_windows_ms']+sum(max(l['routed_kernels_ms'],n/(rate*1e6)) for l,n in zip(w['layers'],rows[index]['layer_bytes'],strict=True))
-                            windows.append(dict(grant=grant,base_matches_all_48_layer_transfers=matched,scenario_step_ms=projected))
+                            windows.append(dict(grant=grant,base_matches_all_48_layer_transfers=matched,scenario_step_ms=projected,layer_bytes=rows[index]['layer_bytes']))
                         arm['marked_steps']=windows
     summary={}
     for label in layouts:

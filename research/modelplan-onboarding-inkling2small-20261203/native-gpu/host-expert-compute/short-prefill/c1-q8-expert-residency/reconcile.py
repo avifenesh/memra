@@ -5,6 +5,7 @@ from pathlib import Path
 import sys
 from study import CAPTURE, main
 from slot_budget import main as slot_budget
+from service_limits import measure
 
 HERE=Path(__file__).resolve().parent
 
@@ -24,3 +25,7 @@ if __name__=='__main__':
         if output.is_file() and not budget.exists():
             result=slot_budget(True)
             pending=budget.with_suffix('.pending');pending.write_text(json.dumps(result,indent=2)+'\n');pending.replace(budget)
+        limits=HERE/'service-limits-live.json'
+        if output.is_file() and not limits.exists():
+            result=measure(output)
+            pending=limits.with_suffix('.pending');pending.write_text(json.dumps(result,indent=2)+'\n');pending.replace(limits)

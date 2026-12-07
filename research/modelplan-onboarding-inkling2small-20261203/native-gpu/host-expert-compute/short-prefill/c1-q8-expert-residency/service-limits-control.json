@@ -1,0 +1,89 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "registered_host_GB_s": 56.08636432562972,
+  "source_sha256": {
+    "c4-q8-joint-shortlist/joint-ceiling.json": "67a7e5a45c8d7a31402e9a3cdd2b4b2dc20b9b64ae506c25c1548527475cb1d2",
+    "c1-q8-solo-projections/expert-windows.tsv.gz": "d1d8ee421a7e568db7cce66cb69c65ce9061c56e2225b3406809f797e8d9904f",
+    "c1-q8-solo-projections/c1-trace.json": "95677934ad6af5d064d692b84553eebefa8ec9af36e816b0c607d302b6e0e357",
+    "c1-q8-expert-residency/service_limits.py": "3847a3a5a672e3a6931e6a4c726699fa98e96f2220f6ac43b16817a004f66bb3"
+  },
+  "measured_route_scenarios": {
+    "solo": {
+      "marked_grants": 4,
+      "required_step_ms": 25.0,
+      "current_kernel_perfect_overlap_tok_s": 29.23691078282522,
+      "transfer_only_ms": 13.19459274813123,
+      "minimum_mean_transfer_MB_to_remove_even_with_free_compute": 0,
+      "required_uniform_kernel_speedup_at_same_traffic": 1.7795868284573035,
+      "budgets": [
+        {
+          "uniform_kernel_speedup": 1,
+          "ideal_layer_service_ms": 34.20333999813123,
+          "mean_ms_left_for_exposed_work": -9.203339998131227,
+          "minimum_mean_MB_to_remove_from_exposed_layers": null,
+          "worst_marked_ms_left_for_exposed_work": -13.045401471760798
+        },
+        {
+          "uniform_kernel_speedup": 1.5,
+          "ideal_layer_service_ms": 27.200424248131228,
+          "mean_ms_left_for_exposed_work": -2.2004242481312275,
+          "minimum_mean_MB_to_remove_from_exposed_layers": 123.41379605163787,
+          "worst_marked_ms_left_for_exposed_work": -6.204120471760795
+        },
+        {
+          "uniform_kernel_speedup": 2,
+          "ideal_layer_service_ms": 23.698966373131228,
+          "mean_ms_left_for_exposed_work": 1.3010336268687723,
+          "minimum_mean_MB_to_remove_from_exposed_layers": 0.0,
+          "worst_marked_ms_left_for_exposed_work": -2.783479971760798
+        },
+        {
+          "uniform_kernel_speedup": 3,
+          "ideal_layer_service_ms": 20.197508498131228,
+          "mean_ms_left_for_exposed_work": 4.802491501868772,
+          "minimum_mean_MB_to_remove_from_exposed_layers": 0.0,
+          "worst_marked_ms_left_for_exposed_work": 0.6371605282392032
+        }
+      ]
+    },
+    "four": {
+      "marked_grants": 2,
+      "required_step_ms": 40.0,
+      "current_kernel_perfect_overlap_tok_s": 45.25929068593176,
+      "transfer_only_ms": 56.800506260382065,
+      "minimum_mean_transfer_MB_to_remove_even_with_free_compute": 942.2793149748113,
+      "required_uniform_kernel_speedup_at_same_traffic": null,
+      "budgets": [
+        {
+          "uniform_kernel_speedup": 1,
+          "ideal_layer_service_ms": 88.3796440328073,
+          "mean_ms_left_for_exposed_work": -48.379644032807306,
+          "minimum_mean_MB_to_remove_from_exposed_layers": null,
+          "worst_marked_ms_left_for_exposed_work": -51.9898612358804
+        },
+        {
+          "uniform_kernel_speedup": 1.5,
+          "ideal_layer_service_ms": 77.64618968313954,
+          "mean_ms_left_for_exposed_work": -37.64618968313954,
+          "minimum_mean_MB_to_remove_from_exposed_layers": 2111.437910040327,
+          "worst_marked_ms_left_for_exposed_work": -41.60566001633444
+        },
+        {
+          "uniform_kernel_speedup": 2,
+          "ideal_layer_service_ms": 72.38134493313953,
+          "mean_ms_left_for_exposed_work": -32.38134493313953,
+          "minimum_mean_MB_to_remove_from_exposed_layers": 1816.1519092739475,
+          "worst_marked_ms_left_for_exposed_work": -36.48144534966778
+        },
+        {
+          "uniform_kernel_speedup": 3,
+          "ideal_layer_service_ms": 67.1782430937154,
+          "mean_ms_left_for_exposed_work": -27.178243093715395,
+          "minimum_mean_MB_to_remove_from_exposed_layers": 1524.3288438846514,
+          "worst_marked_ms_left_for_exposed_work": -31.357230683001106
+        }
+      ]
+    }
+  },
+  "scope": "Mean of four marked solo and two marked four-user grants. Each layer's exact expert transfers run at measured registered bandwidth and overlap its routed kernels completely. Outside kernels remain sequential. Positive time left is the maximum exposed host and submission time allowed by the milestone under those assumptions. Negative time is the additional saving needed. The minimum byte reduction allows removing any fraction of a byte from any transfer-bound layer or grant with no added cost. A null byte budget means kernels alone miss the deadline. Accelerations scale recorded kernel durations uniformly. These service budgets exclude long-context KV growth."
+}
