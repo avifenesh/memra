@@ -1,0 +1,125 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "package_sha256": "34597b33c2269fbee26c44234273d4b85cba6f4b70a559284b652311f7ccc6f5",
+  "archive_sha256": "b1de5a035c7a7499928827f81ce125ba6ffa0ed74a0f5d4ab65d05bcec6236b2",
+  "partial_report_sha256": "30b8a317319ec535dc7a7f557f7c099bdaceb96dddccc10ca2710fe9f297d88a",
+  "pair": [
+    "grouped",
+    "joint"
+  ],
+  "raw_http": [
+    {
+      "path": "grouped-to-joint/projection-2-grouped/http-result.json",
+      "sha256": "42733fcbe6517a7bf21655f1464848316b2c2c3bc0915f73a33c1d82f91255c3",
+      "arm": "grouped",
+      "matched_tokens": true,
+      "peak_clients": 4,
+      "continuation_aggregate_tok_s": 24.382480605103723,
+      "continuation_median_tok_s_user": 6.096288999053581,
+      "ttft_p50_s": 3.911695528000564
+    },
+    {
+      "path": "grouped-to-joint/projection-3-joint/http-result.json",
+      "sha256": "2a3137aaaa741670828ac27743fdfe7bba5a07a6715e6bd48424289dec1aad2b",
+      "arm": "joint",
+      "matched_tokens": true,
+      "peak_clients": 4,
+      "continuation_aggregate_tok_s": 25.859911606019075,
+      "continuation_median_tok_s_user": 6.465492262864622,
+      "ttft_p50_s": 3.8932677939992573
+    },
+    {
+      "path": "grouped-to-joint/projection-4-joint/http-result.json",
+      "sha256": "b705b70ef24d037d22d24377734bd6c4258fadc764854429369c4587a9442e4c",
+      "arm": "joint",
+      "matched_tokens": true,
+      "peak_clients": 4,
+      "continuation_aggregate_tok_s": 25.826953125720294,
+      "continuation_median_tok_s_user": 6.4571832709887325,
+      "ttft_p50_s": 3.8875070299982326
+    },
+    {
+      "path": "grouped-to-joint/projection-5-grouped/http-result.json",
+      "sha256": "703cb07c9c0f915457f969008ee0a005a8d3b9ebce25abccd95cfb1f106d7a65",
+      "arm": "grouped",
+      "matched_tokens": true,
+      "peak_clients": 4,
+      "continuation_aggregate_tok_s": 24.455375114257055,
+      "continuation_median_tok_s_user": 6.114534615594087,
+      "ttft_p50_s": 3.9088797850017727
+    }
+  ],
+  "paired_late_gain_percent": [
+    6.059395780288646,
+    5.608493041121387
+  ],
+  "exact_heads": 28,
+  "measured_quality_preserved": true,
+  "exact_uncertain_heads": 10,
+  "natural_correct": 3,
+  "hosted_correct": 3,
+  "capped": 1,
+  "peak_clients": 4,
+  "matched_native_grants_per_order": [
+    30,
+    30
+  ],
+  "native_late_grants": [
+    {
+      "arm": "grouped",
+      "native_median_step_ms": 162.3889575,
+      "mean_counters": {
+        "expert_upload_bytes": 2925273139.2,
+        "pinned_retained_fills": 71.43333333333334,
+        "pinned_retained_packs": 26.8,
+        "pinned_retained_bytes": 885221222.4,
+        "pinned_retained_prepare_ns": 20164281.066666666,
+        "pinned_retained_wait_ns": 52365.666666666664,
+        "gathered_prepare_ns": 28473494.6
+      }
+    },
+    {
+      "arm": "joint",
+      "native_median_step_ms": 153.022086,
+      "mean_counters": {
+        "expert_upload_bytes": 2925273139.2,
+        "pinned_retained_fills": 71.43333333333334,
+        "pinned_retained_packs": 26.8,
+        "pinned_retained_bytes": 885221222.4,
+        "pinned_retained_prepare_ns": 19252729.6,
+        "pinned_retained_wait_ns": 63260.666666666664,
+        "gathered_prepare_ns": 28438713.5
+      }
+    },
+    {
+      "arm": "joint",
+      "native_median_step_ms": 152.4752125,
+      "mean_counters": {
+        "expert_upload_bytes": 2925273139.2,
+        "pinned_retained_fills": 71.43333333333334,
+        "pinned_retained_packs": 26.8,
+        "pinned_retained_bytes": 885221222.4,
+        "pinned_retained_prepare_ns": 19493913.666666668,
+        "pinned_retained_wait_ns": 66039.66666666667,
+        "gathered_prepare_ns": 28442662.1
+      }
+    },
+    {
+      "arm": "grouped",
+      "native_median_step_ms": 161.2666275,
+      "mean_counters": {
+        "expert_upload_bytes": 2925273139.2,
+        "pinned_retained_fills": 71.43333333333334,
+        "pinned_retained_packs": 26.8,
+        "pinned_retained_bytes": 885221222.4,
+        "pinned_retained_prepare_ns": 19766045.533333335,
+        "pinned_retained_wait_ns": 54589.333333333336,
+        "gathered_prepare_ns": 28666313.033333335
+      }
+    }
+  ],
+  "median_ttft_s": {
+    "grouped": 3.9102876565011684,
+    "joint": 3.890387411998745
+  }
+}

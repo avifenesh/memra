@@ -1,0 +1,111 @@
+{
+  "report_sha256": "30b8a317319ec535dc7a7f557f7c099bdaceb96dddccc10ca2710fe9f297d88a",
+  "trace_sha256": "9bdce191b57ff6d47e7f8ce9c2d83b555efaf97de03989e551fb67699f2194f8",
+  "extracted_rows": 35764,
+  "windows": [
+    {
+      "arm": "six",
+      "position": 34,
+      "attention_calls": 384,
+      "joint_layers": 0,
+      "attention_ms": 13.901039,
+      "kernel_ms": 75.754811,
+      "h2d_bytes": 2996090896,
+      "expert_upload_bytes": 2995937280,
+      "exposed_h2d_ms": 62.534189,
+      "idle_ms": 53.823268,
+      "full_step_ms": 192.15614
+    },
+    {
+      "arm": "six",
+      "position": 36,
+      "attention_calls": 384,
+      "joint_layers": 0,
+      "attention_ms": 13.932334,
+      "kernel_ms": 76.268354,
+      "h2d_bytes": 3355611664,
+      "expert_upload_bytes": 3355458048,
+      "exposed_h2d_ms": 66.451515,
+      "idle_ms": 58.30789,
+      "full_step_ms": 201.071247
+    },
+    {
+      "arm": "eight",
+      "position": 34,
+      "attention_calls": 384,
+      "joint_layers": 0,
+      "attention_ms": 13.90197,
+      "kernel_ms": 64.006475,
+      "h2d_bytes": 2996090896,
+      "expert_upload_bytes": 2995937280,
+      "exposed_h2d_ms": 62.448558,
+      "idle_ms": 47.826184,
+      "full_step_ms": 174.325217
+    },
+    {
+      "arm": "eight",
+      "position": 36,
+      "attention_calls": 384,
+      "joint_layers": 0,
+      "attention_ms": 13.931097,
+      "kernel_ms": 64.509227,
+      "h2d_bytes": 3355611664,
+      "expert_upload_bytes": 3355458048,
+      "exposed_h2d_ms": 66.587811,
+      "idle_ms": 60.451127,
+      "full_step_ms": 191.591717
+    },
+    {
+      "arm": "grouped",
+      "position": 34,
+      "attention_calls": 384,
+      "joint_layers": 0,
+      "attention_ms": 13.89548,
+      "kernel_ms": 63.989858,
+      "h2d_bytes": 2996090896,
+      "expert_upload_bytes": 2995937280,
+      "exposed_h2d_ms": 63.547542,
+      "idle_ms": 55.074542,
+      "full_step_ms": 182.655047
+    },
+    {
+      "arm": "grouped",
+      "position": 36,
+      "attention_calls": 384,
+      "joint_layers": 0,
+      "attention_ms": 13.940085,
+      "kernel_ms": 64.522104,
+      "h2d_bytes": 3355611664,
+      "expert_upload_bytes": 3355458048,
+      "exposed_h2d_ms": 67.48517199999999,
+      "idle_ms": 61.421137,
+      "full_step_ms": 193.471997
+    },
+    {
+      "arm": "joint",
+      "position": 34,
+      "attention_calls": 96,
+      "joint_layers": 48,
+      "attention_ms": 6.077465,
+      "kernel_ms": 56.14027,
+      "h2d_bytes": 2996090896,
+      "expert_upload_bytes": 2995937280,
+      "exposed_h2d_ms": 62.944169,
+      "idle_ms": 45.097838,
+      "full_step_ms": 164.225957
+    },
+    {
+      "arm": "joint",
+      "position": 36,
+      "attention_calls": 96,
+      "joint_layers": 48,
+      "attention_ms": 6.08585,
+      "kernel_ms": 56.628341,
+      "h2d_bytes": 3355611664,
+      "expert_upload_bytes": 3355458048,
+      "exposed_h2d_ms": 66.899712,
+      "idle_ms": 56.646393,
+      "full_step_ms": 180.218095
+    }
+  ]
+}

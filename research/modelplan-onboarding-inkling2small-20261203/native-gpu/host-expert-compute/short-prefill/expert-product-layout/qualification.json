@@ -1,0 +1,96 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "native_activity_sha256": "1452b9415d16d43352704bd25d08f7f9b6c3f456c2f2461769ff2964625da146",
+  "product_cost_sha256": "7fe637271179d8f14257afde70db3c52a50666e3ec795665c77379b741405ced",
+  "profile": [
+    {
+      "position": 34,
+      "tiles": 81,
+      "milliseconds": {
+        "3": {
+          "gate": 6.079164000000001,
+          "up": 6.058657000000001,
+          "down": 5.840257
+        },
+        "4": {
+          "gate": 0.956327,
+          "up": 0.938947,
+          "down": 0.943397
+        }
+      }
+    },
+    {
+      "position": 35,
+      "tiles": 90,
+      "milliseconds": {
+        "3": {
+          "gate": 6.223449,
+          "up": 6.184902000000001,
+          "down": 5.914713999999998
+        },
+        "4": {
+          "gate": 1.0016690000000001,
+          "up": 0.99015,
+          "down": 0.9885809999999999
+        }
+      }
+    },
+    {
+      "position": 36,
+      "tiles": 91,
+      "milliseconds": {
+        "3": {
+          "gate": 6.258019,
+          "up": 6.250591999999998,
+          "down": 6.002435
+        },
+        "4": {
+          "gate": 0.9738910000000001,
+          "up": 0.958756,
+          "down": 0.964421
+        }
+      }
+    }
+  ],
+  "resources": {
+    "_ZN40_GLOBAL__N__5d625505_8_probe_cu_8bcf09b416selected_productILb0ELb1EEEvPK9Exl3PlanePKjiPKfPfiib": {
+      "registers": 48,
+      "shared_bytes": 6144
+    },
+    "_Z13fixed_productILi4ELj8EEvPK9Exl3PlaneiPKfPfii": {
+      "registers": 37,
+      "shared_bytes": 512
+    },
+    "_Z13fixed_productILi4ELj1EEvPK9Exl3PlaneiPKfPfii": {
+      "registers": 37,
+      "shared_bytes": 512
+    },
+    "_Z13fixed_productILi4ELj0EEvPK9Exl3PlaneiPKfPfii": {
+      "registers": 37,
+      "shared_bytes": 512
+    },
+    "_Z13fixed_productILi3ELj8EEvPK9Exl3PlaneiPKfPfii": {
+      "registers": 40,
+      "shared_bytes": 512
+    },
+    "_Z13fixed_productILi3ELj1EEvPK9Exl3PlaneiPKfPfii": {
+      "registers": 40,
+      "shared_bytes": 512
+    },
+    "_Z13fixed_productILi3ELj0EEvPK9Exl3PlaneiPKfPfii": {
+      "registers": 40,
+      "shared_bytes": 512
+    }
+  },
+  "development_cpu_median_repack_GB_s": {
+    "1": 19.007469336361396,
+    "8": 23.923276000672317
+  },
+  "sources_sha256": {
+    "cpu-layout.json": "66405c52a784981f0de90098de916ed4d1bdb15e88d4cadeaa8ff2104ce25317",
+    "probe.cu": "48eac1a006631c631ec5e8d46e39a837d8f4d838021c277af09195cc721b1db3",
+    "layout_native.cu": "e8cbb7219e42dadc44f9def0df756c3d1701c9edb1dad1a319f58ed246257708",
+    "packed_tile_index.cuh": "bbb70dde1aaddac93a8b6f68554451d699a755bc8ed4bea534611b828418f3f5",
+    "run.py": "ca3c18ec11fdbfd644fb16c1528e8657adb434c2ccf7d8b6f48e07f26c421bdb"
+  }
+}
