@@ -12,11 +12,16 @@
       "matched_grants": 63,
       "deliberate_mismatch_rejected": true,
       "mismatched_layer_or_token_excluded": true,
-      "example_candidate_late_GB": 2.0105570304000002
+      "example_candidate_late_GB": 2.0105570304000002,
+      "grants_with_pinned_bytes_below_all_fills": 62,
+      "verified_staging_records": 63,
+      "separate_field_mismatches_rejected": 3
     }
   },
   "historical_joint_late_grants_compared": 30,
   "historical_c4_sha256": "462624cb685b91bfd631fda72031df208149d6ca885c98701c4a5c8668bd2c4b",
-  "live_code_sha256": "83a5373ca1dc1c48d0f7d551650501a1cdc18246ed63346558b1c4c3165d9d8d",
+  "live_code_sha256": "fa7002954ffe58ea3965916dd6dd179ba9c3b8becce6ee183984a3e7cc747b29",
+  "bank_code_sha256": "b758a162b0ec9826bfc4dd859b4671aa286807e9cf84300f7ea94bb46662d201",
+  "trace_code_sha256": "09d3d26f4f7467ab59919c2e9710306d712e8c67f079d807e046f78d0192d9ae",
   "scope": "Functional fixture covering tier identification and one-bit and token mismatches. CUDA marker values in the matching-rule test are synthetic."
 }

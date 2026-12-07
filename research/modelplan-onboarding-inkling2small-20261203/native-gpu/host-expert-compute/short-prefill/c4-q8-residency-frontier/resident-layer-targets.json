@@ -1,0 +1,567 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "report_sha256": "88499ecb27dafac4fdb589e951953a5abc36c5b3662a991cbbf729b09d3041a6",
+  "trace_sha256": "77ce5691f5e878c343b22b678c9a7f7b22f17b11c8a0eeae7692580b9e19e9ea",
+  "historical_placement_sha256": "27458170ed4eb7c41ebcf1ba5a2143ec06b7d3e1d1dc1590e64caa524411e603",
+  "link_GB_s": 56.08636432562972,
+  "mean_exposed_ideal_copy_ms": 34.50955445556479,
+  "current_ideal_layer_local_ms": 88.54526695556481,
+  "current_ideal_layer_local_aggregate_tok_s": 45.17463369337791,
+  "top8_share_percent": 31.658710650008445,
+  "top8_current_trace": [
+    12,
+    38,
+    3,
+    40,
+    33,
+    14,
+    5,
+    43
+  ],
+  "top8_historical_native_savings": [
+    40,
+    42,
+    12,
+    14,
+    36,
+    41,
+    13,
+    9
+  ],
+  "overlapping_layers": [
+    12,
+    14,
+    40
+  ],
+  "layers": [
+    {
+      "layer": 12,
+      "mean_exposed_ideal_copy_ms": 1.7215780610465117,
+      "markers_exposed_ms": [
+        2.231897504152824,
+        1.2112586179401994
+      ],
+      "mean_measured_expert_copy_ms": 2.2179124999999997,
+      "mean_measured_routed_kernel_ms": 0.5222255,
+      "historical_mean_saved_MB": 35.145090327272726
+    },
+    {
+      "layer": 38,
+      "mean_exposed_ideal_copy_ms": 1.719561561046512,
+      "markers_exposed_ms": [
+        1.8320563496677744,
+        1.6070667724252494
+      ],
+      "mean_measured_expert_copy_ms": 2.2161999999999997,
+      "mean_measured_routed_kernel_ms": 0.5242420000000001,
+      "historical_mean_saved_MB": 18.401838545454545
+    },
+    {
+      "layer": 3,
+      "mean_exposed_ideal_copy_ms": 1.4859299838039868,
+      "markers_exposed_ms": [
+        1.8245703496677743,
+        1.1472896179401992
+      ],
+      "mean_measured_expert_copy_ms": 2.0065835,
+      "mean_measured_routed_kernel_ms": 0.544178,
+      "historical_mean_saved_MB": 2.990298763636365
+    },
+    {
+      "layer": 40,
+      "mean_exposed_ideal_copy_ms": 1.2733327558139536,
+      "markers_exposed_ms": [
+        1.5636137151162792,
+        0.9830517965116279
+      ],
+      "mean_measured_expert_copy_ms": 1.6880380000000001,
+      "mean_measured_routed_kernel_ms": 0.434753,
+      "historical_mean_saved_MB": 41.239296
+    },
+    {
+      "layer": 33,
+      "mean_exposed_ideal_copy_ms": 1.2062976179401996,
+      "markers_exposed_ms": [
+        1.6169527724252495,
+        0.7956424634551496
+      ],
+      "mean_measured_expert_copy_ms": 1.688277,
+      "mean_measured_routed_kernel_ms": 0.503267,
+      "historical_mean_saved_MB": 15.18151680000001
+    },
+    {
+      "layer": 14,
+      "mean_exposed_ideal_copy_ms": 1.1885221179401995,
+      "markers_exposed_ms": [
+        2.0141689269102994,
+        0.3628753089700997
+      ],
+      "mean_measured_expert_copy_ms": 1.6902455,
+      "mean_measured_routed_kernel_ms": 0.5210425,
+      "historical_mean_saved_MB": 30.326714181818183
+    },
+    {
+      "layer": 5,
+      "mean_exposed_ideal_copy_ms": 1.1777541179401996,
+      "markers_exposed_ms": [
+        0.5666188862126247,
+        1.7888893496677745
+      ],
+      "mean_measured_expert_copy_ms": 1.6895259999999999,
+      "mean_measured_routed_kernel_ms": 0.5318105,
+      "historical_mean_saved_MB": 1.9854615272727334
+    },
+    {
+      "layer": 43,
+      "mean_exposed_ideal_copy_ms": 1.1523037761627908,
+      "markers_exposed_ms": [
+        1.023722796511628,
+        1.2808847558139536
+      ],
+      "mean_measured_expert_copy_ms": 1.5477175,
+      "mean_measured_routed_kernel_ms": 0.4134415,
+      "historical_mean_saved_MB": 20.482559999999996
+    },
+    {
+      "layer": 1,
+      "mean_exposed_ideal_copy_ms": 1.079626829318937,
+      "markers_exposed_ms": [
+        0.36463630897009963,
+        1.7946173496677744
+      ],
+      "mean_measured_expert_copy_ms": 1.5834135,
+      "mean_measured_routed_kernel_ms": 0.52309,
+      "historical_mean_saved_MB": 2.276016872727271
+    },
+    {
+      "layer": 34,
+      "mean_exposed_ideal_copy_ms": 1.0783623293189368,
+      "markers_exposed_ms": [
+        0.9815940406976744,
+        1.1751306179401992
+      ],
+      "mean_measured_expert_copy_ms": 1.583734,
+      "mean_measured_routed_kernel_ms": 0.5243545000000001,
+      "historical_mean_saved_MB": 12.711796363636369
+    },
+    {
+      "layer": 32,
+      "mean_exposed_ideal_copy_ms": 0.9987155406976744,
+      "markers_exposed_ms": [
+        1.2076106179401993,
+        0.7898204634551496
+      ],
+      "mean_measured_expert_copy_ms": 1.481605,
+      "mean_measured_routed_kernel_ms": 0.4971535,
+      "historical_mean_saved_MB": 13.377652363636361
+    },
+    {
+      "layer": 4,
+      "mean_exposed_ideal_copy_ms": 0.9805235406976747,
+      "markers_exposed_ms": [
+        0.3585243089700997,
+        1.6025227724252495
+      ],
+      "mean_measured_expert_copy_ms": 1.4783415,
+      "mean_measured_routed_kernel_ms": 0.5153455,
+      "historical_mean_saved_MB": 2.154952145454539
+    },
+    {
+      "layer": 10,
+      "mean_exposed_ideal_copy_ms": 0.9799480406976746,
+      "markers_exposed_ms": [
+        0.5967338862126248,
+        1.3631621951827244
+      ],
+      "mean_measured_expert_copy_ms": 1.479253,
+      "mean_measured_routed_kernel_ms": 0.515921,
+      "historical_mean_saved_MB": 7.7118231272727265
+    },
+    {
+      "layer": 15,
+      "mean_exposed_ideal_copy_ms": 0.9708745406976744,
+      "markers_exposed_ms": [
+        0.8003474634551496,
+        1.1414016179401993
+      ],
+      "mean_measured_expert_copy_ms": 1.479285,
+      "mean_measured_routed_kernel_ms": 0.5249945,
+      "historical_mean_saved_MB": 21.089475490909088
+    },
+    {
+      "layer": 16,
+      "mean_exposed_ideal_copy_ms": 0.9680265406976745,
+      "markers_exposed_ms": [
+        0.9589390406976744,
+        0.9771140406976745
+      ],
+      "mean_measured_expert_copy_ms": 1.479541,
+      "mean_measured_routed_kernel_ms": 0.5278425,
+      "historical_mean_saved_MB": 19.697231127272715
+    },
+    {
+      "layer": 9,
+      "mean_exposed_ideal_copy_ms": 0.8813877520764121,
+      "markers_exposed_ms": [
+        0.36495730897009965,
+        1.3978181951827244
+      ],
+      "mean_measured_expert_copy_ms": 1.373173,
+      "mean_measured_routed_kernel_ms": 0.5076335,
+      "historical_mean_saved_MB": 23.413918254545454
+    },
+    {
+      "layer": 36,
+      "mean_exposed_ideal_copy_ms": 0.8813877520764121,
+      "markers_exposed_ms": [
+        0.7993554634551496,
+        0.9634200406976745
+      ],
+      "mean_measured_expert_copy_ms": 1.3739729999999999,
+      "mean_measured_routed_kernel_ms": 0.5076335,
+      "historical_mean_saved_MB": 29.6971776
+    },
+    {
+      "layer": 0,
+      "mean_exposed_ideal_copy_ms": 0.880027752076412,
+      "markers_exposed_ms": [
+        0.5795168862126248,
+        1.1805386179401993
+      ],
+      "mean_measured_expert_copy_ms": 1.3728045,
+      "mean_measured_routed_kernel_ms": 0.5089935,
+      "historical_mean_saved_MB": 11.64642676363635
+    },
+    {
+      "layer": 8,
+      "mean_exposed_ideal_copy_ms": 0.8007479634551495,
+      "markers_exposed_ms": [
+        0.6010208862126247,
+        1.0004750406976743
+      ],
+      "mean_measured_expert_copy_ms": 1.2676370000000001,
+      "mean_measured_routed_kernel_ms": 0.4814255,
+      "historical_mean_saved_MB": 17.953899054545452
+    },
+    {
+      "layer": 39,
+      "mean_exposed_ideal_copy_ms": 0.7945564634551496,
+      "markers_exposed_ms": [
+        0.7950674634551496,
+        0.7940454634551496
+      ],
+      "mean_measured_expert_copy_ms": 1.26778,
+      "mean_measured_routed_kernel_ms": 0.48761699999999997,
+      "historical_mean_saved_MB": 20.42361949090909
+    },
+    {
+      "layer": 22,
+      "mean_exposed_ideal_copy_ms": 0.7840279634551496,
+      "markers_exposed_ms": [
+        0.9814360406976744,
+        0.5866198862126247
+      ],
+      "mean_measured_expert_copy_ms": 1.2682765,
+      "mean_measured_routed_kernel_ms": 0.4981455,
+      "historical_mean_saved_MB": 23.111256436363643
+    },
+    {
+      "layer": 28,
+      "mean_exposed_ideal_copy_ms": 0.7685559634551495,
+      "markers_exposed_ms": [
+        1.3746501951827244,
+        0.16246173172757478
+      ],
+      "mean_measured_expert_copy_ms": 1.2678775,
+      "mean_measured_routed_kernel_ms": 0.5136175000000001,
+      "historical_mean_saved_MB": 11.77959796363636
+    },
+    {
+      "layer": 42,
+      "mean_exposed_ideal_copy_ms": 0.7248983372093023,
+      "markers_exposed_ms": [
+        1.2794117558139535,
+        0.17038491860465121
+      ],
+      "mean_measured_expert_copy_ms": 1.126532,
+      "mean_measured_routed_kernel_ms": 0.4138255,
+      "historical_mean_saved_MB": 38.981376000000004
+    },
+    {
+      "layer": 41,
+      "mean_exposed_ideal_copy_ms": 0.7150748372093023,
+      "markers_exposed_ms": [
+        0.16862491860465123,
+        1.2615247558139535
+      ],
+      "mean_measured_expert_copy_ms": 1.125956,
+      "mean_measured_routed_kernel_ms": 0.423649,
+      "historical_mean_saved_MB": 27.562751999999996
+    },
+    {
+      "layer": 11,
+      "mean_exposed_ideal_copy_ms": 0.6927636748338872,
+      "markers_exposed_ms": [
+        0.7971794634551497,
+        0.5883478862126248
+      ],
+      "mean_measured_expert_copy_ms": 1.1635885,
+      "mean_measured_routed_kernel_ms": 0.482562,
+      "historical_mean_saved_MB": 4.164626618181809
+    },
+    {
+      "layer": 19,
+      "mean_exposed_ideal_copy_ms": 0.6887161748338873,
+      "markers_exposed_ms": [
+        0.5839638862126247,
+        0.7934684634551497
+      ],
+      "mean_measured_expert_copy_ms": 1.1642605000000001,
+      "mean_measured_routed_kernel_ms": 0.48660950000000003,
+      "historical_mean_saved_MB": 6.670666472727273
+    },
+    {
+      "layer": 13,
+      "mean_exposed_ideal_copy_ms": 0.655980174833887,
+      "markers_exposed_ms": [
+        0.9448280406976745,
+        0.3671323089700997
+      ],
+      "mean_measured_expert_copy_ms": 1.162692,
+      "mean_measured_routed_kernel_ms": 0.5193455,
+      "historical_mean_saved_MB": 23.668154181818167
+    },
+    {
+      "layer": 45,
+      "mean_exposed_ideal_copy_ms": 0.6328413779069768,
+      "markers_exposed_ms": [
+        0,
+        1.2656827558139536
+      ],
+      "mean_measured_expert_copy_ms": 1.1051715,
+      "mean_measured_routed_kernel_ms": 0.4211705,
+      "historical_mean_saved_MB": 8.370432000000001
+    },
+    {
+      "layer": 18,
+      "mean_exposed_ideal_copy_ms": 0.5940443862126247,
+      "markers_exposed_ms": [
+        0.5915478862126247,
+        0.5965408862126247
+      ],
+      "mean_measured_expert_copy_ms": 1.0569315000000001,
+      "mean_measured_routed_kernel_ms": 0.4744335,
+      "historical_mean_saved_MB": 7.893420218181818
+    },
+    {
+      "layer": 17,
+      "mean_exposed_ideal_copy_ms": 0.5775318862126247,
+      "markers_exposed_ms": [
+        0.5758998862126248,
+        0.5791638862126247
+      ],
+      "mean_measured_expert_copy_ms": 1.05826,
+      "mean_measured_routed_kernel_ms": 0.490946,
+      "historical_mean_saved_MB": 13.510823563636357
+    },
+    {
+      "layer": 37,
+      "mean_exposed_ideal_copy_ms": 0.5758523862126247,
+      "markers_exposed_ms": [
+        0.36598030897009964,
+        0.7857244634551497
+      ],
+      "mean_measured_expert_copy_ms": 1.057652,
+      "mean_measured_routed_kernel_ms": 0.4926255,
+      "historical_mean_saved_MB": 20.73838778181818
+    },
+    {
+      "layer": 2,
+      "mean_exposed_ideal_copy_ms": 0.5685563862126246,
+      "markers_exposed_ms": [
+        0.36697330897009967,
+        0.7701394634551496
+      ],
+      "mean_measured_expert_copy_ms": 1.0577475,
+      "mean_measured_routed_kernel_ms": 0.4999215,
+      "historical_mean_saved_MB": 4.733630836363634
+    },
+    {
+      "layer": 6,
+      "mean_exposed_ideal_copy_ms": 0.49625402034883725,
+      "markers_exposed_ms": [
+        0,
+        0.9925080406976745
+      ],
+      "mean_measured_expert_copy_ms": 0.8457315,
+      "mean_measured_routed_kernel_ms": 0.49459349999999996,
+      "historical_mean_saved_MB": 5.254209163636364
+    },
+    {
+      "layer": 29,
+      "mean_exposed_ideal_copy_ms": 0.47305309759136216,
+      "markers_exposed_ms": [
+        0.36534130897009964,
+        0.5807648862126247
+      ],
+      "mean_measured_expert_copy_ms": 0.9523395000000001,
+      "mean_measured_routed_kernel_ms": 0.48857700000000004,
+      "historical_mean_saved_MB": 9.03142865454545
+    },
+    {
+      "layer": 27,
+      "mean_exposed_ideal_copy_ms": 0.3803013089700998,
+      "markers_exposed_ms": [
+        0.17010973172757482,
+        0.5904928862126247
+      ],
+      "mean_measured_expert_copy_ms": 0.8450595,
+      "mean_measured_routed_kernel_ms": 0.474481,
+      "historical_mean_saved_MB": 14.61251258181818
+    },
+    {
+      "layer": 31,
+      "mean_exposed_ideal_copy_ms": 0.37397980897009975,
+      "markers_exposed_ms": [
+        0.1525087317275748,
+        0.5954508862126248
+      ],
+      "mean_measured_expert_copy_ms": 1.094244,
+      "mean_measured_routed_kernel_ms": 0.4808025,
+      "historical_mean_saved_MB": 9.648858763636365
+    },
+    {
+      "layer": 47,
+      "mean_exposed_ideal_copy_ms": 0.36379341860465125,
+      "markers_exposed_ms": [
+        0,
+        0.7275868372093025
+      ],
+      "mean_measured_expert_copy_ms": 0.562738,
+      "mean_measured_routed_kernel_ms": 0.388273,
+      "historical_mean_saved_MB": 9.209088000000001
+    },
+    {
+      "layer": 35,
+      "mean_exposed_ideal_copy_ms": 0.3634848089700997,
+      "markers_exposed_ms": [
+        0.5818198862126247,
+        0.14514973172757478
+      ],
+      "mean_measured_expert_copy_ms": 0.8459875,
+      "mean_measured_routed_kernel_ms": 0.4912975,
+      "historical_mean_saved_MB": 7.239670690909083
+    },
+    {
+      "layer": 21,
+      "mean_exposed_ideal_copy_ms": 0.29650944310631233,
+      "markers_exposed_ms": [
+        0,
+        0.5930188862126247
+      ],
+      "mean_measured_expert_copy_ms": 0.528194,
+      "mean_measured_routed_kernel_ms": 0.452738,
+      "historical_mean_saved_MB": 12.505986327272733
+    },
+    {
+      "layer": 24,
+      "mean_exposed_ideal_copy_ms": 0.2931184431063124,
+      "markers_exposed_ms": [
+        0,
+        0.5862368862126248
+      ],
+      "mean_measured_expert_copy_ms": 1.3082445,
+      "mean_measured_routed_kernel_ms": 0.47942549999999995,
+      "historical_mean_saved_MB": 7.953952581818182
+    },
+    {
+      "layer": 26,
+      "mean_exposed_ideal_copy_ms": 0.26718102034883723,
+      "markers_exposed_ms": [
+        0.1671647317275748,
+        0.36719730897009967
+      ],
+      "mean_measured_expert_copy_ms": 0.7395864999999999,
+      "mean_measured_routed_kernel_ms": 0.4807535,
+      "historical_mean_saved_MB": 11.222700218181819
+    },
+    {
+      "layer": 20,
+      "mean_exposed_ideal_copy_ms": 0.26113252034883727,
+      "markers_exposed_ms": [
+        0.3656283089700997,
+        0.1566367317275748
+      ],
+      "mean_measured_expert_copy_ms": 0.741075,
+      "mean_measured_routed_kernel_ms": 0.48680199999999996,
+      "historical_mean_saved_MB": 19.96357352727273
+    },
+    {
+      "layer": 7,
+      "mean_exposed_ideal_copy_ms": 0.2587330203488372,
+      "markers_exposed_ms": [
+        0.36015630897009965,
+        0.1573097317275748
+      ],
+      "mean_measured_expert_copy_ms": 0.739667,
+      "mean_measured_routed_kernel_ms": 0.4892015,
+      "historical_mean_saved_MB": 11.246913163636362
+    },
+    {
+      "layer": 46,
+      "mean_exposed_ideal_copy_ms": 0.22726043895348838,
+      "markers_exposed_ms": [
+        0,
+        0.45452087790697676
+      ],
+      "mean_measured_expert_copy_ms": 0.6845785,
+      "mean_measured_routed_kernel_ms": 0.397474,
+      "historical_mean_saved_MB": 10.563839999999997
+    },
+    {
+      "layer": 23,
+      "mean_exposed_ideal_copy_ms": 0.17991815448504983,
+      "markers_exposed_ms": [
+        0,
+        0.35983630897009966
+      ],
+      "mean_measured_expert_copy_ms": 0.614258,
+      "mean_measured_routed_kernel_ms": 0.490386,
+      "historical_mean_saved_MB": 7.021754181818183
+    },
+    {
+      "layer": 30,
+      "mean_exposed_ideal_copy_ms": 0.07652636586378739,
+      "markers_exposed_ms": [
+        0,
+        0.15305273172757478
+      ],
+      "mean_measured_expert_copy_ms": 0.9330755000000001,
+      "mean_measured_routed_kernel_ms": 0.48139350000000003,
+      "historical_mean_saved_MB": 3.946710109090909
+    },
+    {
+      "layer": 25,
+      "mean_exposed_ideal_copy_ms": 0,
+      "markers_exposed_ms": [
+        0,
+        0
+      ],
+      "mean_measured_expert_copy_ms": 0.7475555,
+      "mean_measured_routed_kernel_ms": 0.496273,
+      "historical_mean_saved_MB": 9.09196101818182
+    },
+    {
+      "layer": 44,
+      "mean_exposed_ideal_copy_ms": 0,
+      "markers_exposed_ms": [
+        0,
+        0
+      ],
+      "mean_measured_expert_copy_ms": 0.4055525,
+      "mean_measured_routed_kernel_ms": 0.4060815,
+      "historical_mean_saved_MB": 18.031104000000003
+    }
+  ],
+  "scope": "Two qualified resident-first grants. Exposed ideal copy time is max(0, layer bytes / measured bulk rate minus observed routed kernel time). This grants perfect within-layer overlap and excludes CPU, launch and queue time. The independent archived 426-to-1106-slot deltas cover 33 correlated route schedules. Intersecting rankings describes agreement only. Actual candidate step times require matching live token IDs, layer bytes and prospective serving measurements."
+}

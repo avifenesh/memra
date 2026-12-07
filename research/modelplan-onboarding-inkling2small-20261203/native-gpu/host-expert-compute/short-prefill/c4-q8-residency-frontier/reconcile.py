@@ -85,7 +85,14 @@ def main():
             ("joint", [SHORT / "c4-q8-host-packs/route-physical-limits.json"]),
         ):
             output = HERE / ("actual-" + mode + ".json")
-            if output.exists() or not all(p.exists() for p in sources):
+            if not all(p.exists() for p in sources):
+                continue
+            inputs = [*sources, HERE / "price_live.py"]
+            if mode == "joint":
+                inputs.extend([HERE / "bank_counts.py", HERE / "resident_windows.py",
+                               SHORT / "c4-q8-joint-resident/cuda-verification.json"])
+            evidence = {p.name: sha256(p.read_bytes()).hexdigest() for p in inputs}
+            if output.exists() and read(output).get("analysis_inputs_sha256") == evidence:
                 continue
             python = sys.executable
             if importlib.util.find_spec("numpy") is None:
@@ -104,6 +111,8 @@ def main():
                         (HERE / "disk/expert-policy.json").read_bytes()
                     ).hexdigest()
                 )
+                saved["analysis_inputs_sha256"] = evidence
+                pending.write_text(json.dumps(saved, indent=2) + "\n")
                 pending.replace(output)
 
 

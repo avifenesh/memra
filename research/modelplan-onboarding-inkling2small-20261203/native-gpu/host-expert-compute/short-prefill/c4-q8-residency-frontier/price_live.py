@@ -8,6 +8,7 @@ import sys
 import tempfile
 import numpy as np
 
+from bank_counts import counts as staged_counts
 from frontier import (
     HERE,
     SHORT,
@@ -21,18 +22,23 @@ from frontier import (
 )
 
 
-def matching(counters, rows, width, sizes):
-    totals = rows.sum(axis=1)
-    if width == 1:
-        assert np.all(rows[:, :, 0] % sizes == 0)
-        second = (rows[:, :, 0] // sizes).sum(axis=1)
-        key = "expert_cache_misses"
-    else:
-        second = totals[:, 1]
-        key = "pinned_retained_bytes"
+def matching(counters, rows, sizes, staged=None):
+    uploads = rows[:, :, 0]
+    assert np.all(uploads % sizes == 0)
+    misses = (uploads // sizes).sum(axis=1)
     return [
-        int(a) == r["expert_upload_bytes"] and int(b) == r.get(key, 0)
-        for r, a, b in zip(counters, totals[:, 0], second, strict=True)
+        int(total) == row["expert_upload_bytes"]
+        and int(miss) == row["expert_cache_misses"]
+        and (
+            staged is None
+            or (
+                int(staged[i, 0]) == row.get("pinned_retained_bytes", 0)
+                and int(staged[i, 1]) == row.get("gathered_upload_bytes", 0)
+            )
+        )
+        for i, (row, total, miss) in enumerate(
+            zip(counters, uploads.sum(axis=1), misses, strict=True)
+        )
     ]
 
 
@@ -68,7 +74,14 @@ def price_case(work, data, mode, routes, tiers, counters, visited, windows):
     matched = []
     for tier in tiers:
         control = run(base, host, backing, tier)
-        same = matching(counters, control, width, host.max(axis=1))
+        staged = None
+        if mode == "joint":
+            caps = [base["decode_cache_slots"], *base["borrowed_decode_cache_slots"]][
+                tier
+            ]
+            staged = staged_counts(work, routes, host, caps)
+            assert np.all(staged[:, 0] <= control[:, :, 1].sum(axis=1))
+        same = matching(counters, control, host.max(axis=1), staged)
         counts[tier] = dict(all_grants=sum(same), late_grants=sum(same[-30:]))
         if all(same):
             matched.append((tier, control))
@@ -77,6 +90,10 @@ def price_case(work, data, mode, routes, tiers, counters, visited, windows):
         matched_tiers=[tier for tier, _ in matched],
         actual_mean_late_upload_bytes=float(
             np.mean([c["expert_upload_bytes"] for c in counters[-30:]])
+        ),
+        verified_counter_fields=(
+            ["expert_upload_bytes", "expert_cache_misses"]
+            + (["pinned_retained_bytes", "gathered_upload_bytes"] if width == 4 else [])
         ),
     )
     if len(matched) != 1:
@@ -136,6 +153,20 @@ def price_case(work, data, mode, routes, tiers, counters, visited, windows):
                 )
                 for s in (1, 1.25, 1.5, 2)
             }
+            row["layer_traffic"] = [
+                dict(
+                    layer=layer,
+                    measured_control_bytes=int(a),
+                    candidate_replay_bytes=int(b),
+                    observed_kernel_ms=float(k),
+                    ideal_layer_ms_reduced=float(
+                        max(k, a / (speed * 1e6)) - max(k, b / (speed * 1e6))
+                    ),
+                )
+                for layer, (a, b, k) in enumerate(
+                    zip(original, treatment[index, :, 0], compute, strict=True)
+                )
+            ]
         result["marked_steps"].append(row)
     return result
 
@@ -149,8 +180,6 @@ def source(name, path):
 
 def main(mode):
     data = inputs()
-    joint_folder = SHORT / "c4-q8-joint-shortlist"
-    limits = read(joint_folder / "joint-ceiling.json")
     raw = {}
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
@@ -161,7 +190,9 @@ def main(mode):
             )
             cases = study.captured_cases()
             assert set(cases) == set(data["test_names"])
-            cpu_rate = limits["rates_GB_s"]["registered_host_copy_replay"]
+            cpu_rate = read(SHORT / "c1-q8-route-capture/host-transfers.json")[
+                "registered_host_GB_s"
+            ]
             target = source(
                 "captured_solo_target", SHORT / "c1-q8-route-capture/price_target.py"
             )
@@ -241,14 +272,15 @@ def main(mode):
                 layers = sorted(row["expert_routes"])
                 assert [layer for layer, _ in layers] == list(range(48))
                 routes.append([ids for _, ids in layers])
-            traces = read(joint_folder / "c4-joint-shortlist.json")["activity"]["steps"]
+            from resident_windows import current
+
+            measured, traces = current()
             matches = {}
-            for w in limits["windows"]["joint_shortlist_decay"]:
+            for w in measured:
                 t = next(
                     t
                     for t in traces
-                    if t["marker"] == w["marker"]
-                    and t["arm"] == "joint_shortlist_decay"
+                    if t["marker"] == w["marker"] and t["arm"] == "resident_first"
                 )
                 index = w["position"] - 1
                 e = records[index]

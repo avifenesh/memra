@@ -16,7 +16,8 @@ from frontier import (
     sha,
     write,
 )
-from price_live import price_case
+from price_live import matching, price_case
+from bank_counts import counts as staged_counts
 
 
 def check():
@@ -50,20 +51,56 @@ def check():
                 dict(
                     expert_upload_bytes=int(r[:, 0].sum()),
                     expert_cache_misses=int((r[:, 0] // host.max(axis=1)).sum()),
-                    pinned_retained_bytes=int(r[:, 1].sum()),
                 )
                 for r in rows
             ]
             if mode == "joint":
+                fixture = read(SHORT / "c4-q8-host-packs/route-fixture-check.json")
+                expected = [r["fixture_bytes"] for r in fixture["grant_comparison"]]
+                staged = staged_counts(
+                    work, routes, host, stock["borrowed_decode_cache_slots"][-1]
+                )
+                assert len(expected) == len(counts) == 63
+                for count, record, (pinned, gathered) in zip(
+                    counts, expected, staged, strict=True
+                ):
+                    assert (
+                        count["expert_upload_bytes"],
+                        int(pinned),
+                        int(gathered),
+                    ) == (
+                        record["expert_upload_bytes"],
+                        record["pinned_retained_bytes"],
+                        record["gathered_upload_bytes"],
+                    )
+                    count.update(
+                        pinned_retained_bytes=int(pinned),
+                        gathered_upload_bytes=int(gathered),
+                    )
+                differing = int(np.sum(staged[:, 0] != rows[:, :, 1].sum(axis=1)))
+                assert differing > 0 and all(
+                    matching(counts, rows, host.max(axis=1), staged)
+                )
+                for key in (
+                    "expert_cache_misses",
+                    "gathered_upload_bytes",
+                    "pinned_retained_bytes",
+                ):
+                    wrong = [
+                        *counts[:-1],
+                        dict(counts[-1], **{key: counts[-1][key] + 1}),
+                    ]
+                    assert matching(wrong, rows, host.max(axis=1), staged) == [
+                        True
+                    ] * 62 + [False]
                 assert len(historic) == 30
                 for record, reference in zip(counts[-30:], historic, strict=True):
                     assert (
                         record["expert_upload_bytes"] == reference["gpu_weight_bytes"]
                     )
-                    assert (
-                        record["pinned_retained_bytes"]
-                        == reference["retained_fill_bytes"]
-                    )
+                assert rows[-30:, :, 1].sum(axis=1).tolist() == [
+                    r["retained_fill_bytes"] for r in historic
+                ]
             link = read(SHORT / "c1-q8-route-capture/target-budget.json")[
                 "registered_GB_s"
             ]
@@ -119,11 +156,19 @@ def check():
                 example_candidate_late_GB=good["candidate_mean_late_upload_bytes"]
                 / 1e9,
             )
+            if mode == "joint":
+                result[mode].update(
+                    grants_with_pinned_bytes_below_all_fills=differing,
+                    verified_staging_records=63,
+                    separate_field_mismatches_rejected=3,
+                )
     return dict(
         tests=result,
         historical_joint_late_grants_compared=30,
         historical_c4_sha256=sha(historic_file),
         live_code_sha256=sha(HERE / "price_live.py"),
+        bank_code_sha256=sha(HERE / "bank_counts.py"),
+        trace_code_sha256=sha(HERE / "resident_windows.py"),
         scope="Functional fixture covering tier identification and one-bit and token mismatches. CUDA marker values in the matching-rule test are synthetic.",
     )
 
