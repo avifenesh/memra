@@ -1,0 +1,483 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "registered_GB_s": 56.08636432562972,
+  "solo": {
+    "marked_grants": 4,
+    "target_tok_s": 40,
+    "deadline_ms": 25.0,
+    "points": [
+      {
+        "kernel_speedup": 1.0,
+        "unchanged_traffic_ms": 34.20333999813123,
+        "zero_traffic_ms": 25.9455065,
+        "uniform_removed_fraction_needed": null
+      },
+      {
+        "kernel_speedup": 1.1,
+        "unchanged_traffic_ms": 32.293453884494866,
+        "zero_traffic_ms": 23.58682409090909,
+        "uniform_removed_fraction_needed": 0.6042124850875794
+      },
+      {
+        "kernel_speedup": 1.25,
+        "unchanged_traffic_ms": 30.00159054813123,
+        "zero_traffic_ms": 20.756405200000003,
+        "uniform_removed_fraction_needed": 0.37906365460499813
+      },
+      {
+        "kernel_speedup": 1.5,
+        "unchanged_traffic_ms": 27.200424248131228,
+        "zero_traffic_ms": 17.297004333333334,
+        "uniform_removed_fraction_needed": 0.16676712120901982
+      },
+      {
+        "kernel_speedup": 2.0,
+        "unchanged_traffic_ms": 23.698966373131228,
+        "zero_traffic_ms": 12.97275325,
+        "uniform_removed_fraction_needed": 3.552713678800501e-15
+      },
+      {
+        "kernel_speedup": 3.0,
+        "unchanged_traffic_ms": 20.197508498131228,
+        "zero_traffic_ms": 8.648502166666667,
+        "uniform_removed_fraction_needed": 3.552713678800501e-15
+      }
+    ],
+    "ranked_layers": [
+      {
+        "layer": 12,
+        "possible_ms_if_entire_layer_resident": 0.4881344817275748
+      },
+      {
+        "layer": 40,
+        "possible_ms_if_entire_layer_resident": 0.36939942877906984
+      },
+      {
+        "layer": 38,
+        "possible_ms_if_entire_layer_resident": 0.32743054879568106
+      },
+      {
+        "layer": 16,
+        "possible_ms_if_entire_layer_resident": 0.32733479879568106
+      },
+      {
+        "layer": 33,
+        "possible_ms_if_entire_layer_resident": 0.31258290448504983
+      },
+      {
+        "layer": 3,
+        "possible_ms_if_entire_layer_resident": 0.31245490448504987
+      },
+      {
+        "layer": 28,
+        "possible_ms_if_entire_layer_resident": 0.31209490448504984
+      },
+      {
+        "layer": 17,
+        "possible_ms_if_entire_layer_resident": 0.2975027601744186
+      },
+      {
+        "layer": 15,
+        "possible_ms_if_entire_layer_resident": 0.27429465448504986
+      },
+      {
+        "layer": 10,
+        "possible_ms_if_entire_layer_resident": 0.27426290448504986
+      },
+      {
+        "layer": 39,
+        "possible_ms_if_entire_layer_resident": 0.2725666544850498
+      },
+      {
+        "layer": 1,
+        "possible_ms_if_entire_layer_resident": 0.25931876017441857
+      },
+      {
+        "layer": 5,
+        "possible_ms_if_entire_layer_resident": 0.2591910101744186
+      },
+      {
+        "layer": 13,
+        "possible_ms_if_entire_layer_resident": 0.2212630101744186
+      },
+      {
+        "layer": 2,
+        "possible_ms_if_entire_layer_resident": 0.2210625101744186
+      },
+      {
+        "layer": 14,
+        "possible_ms_if_entire_layer_resident": 0.22095101017441862
+      },
+      {
+        "layer": 34,
+        "possible_ms_if_entire_layer_resident": 0.2207507601744186
+      },
+      {
+        "layer": 4,
+        "possible_ms_if_entire_layer_resident": 0.2061671158637874
+      },
+      {
+        "layer": 8,
+        "possible_ms_if_entire_layer_resident": 0.20579061586378739
+      },
+      {
+        "layer": 22,
+        "possible_ms_if_entire_layer_resident": 0.20576686586378737
+      },
+      {
+        "layer": 18,
+        "possible_ms_if_entire_layer_resident": 0.20559861586378736
+      },
+      {
+        "layer": 20,
+        "possible_ms_if_entire_layer_resident": 0.20365511586378737
+      },
+      {
+        "layer": 19,
+        "possible_ms_if_entire_layer_resident": 0.19074322155315615
+      },
+      {
+        "layer": 37,
+        "possible_ms_if_entire_layer_resident": 0.18911922155315614
+      },
+      {
+        "layer": 43,
+        "possible_ms_if_entire_layer_resident": 0.18255871947674418
+      },
+      {
+        "layer": 0,
+        "possible_ms_if_entire_layer_resident": 0.16785486586378737
+      },
+      {
+        "layer": 35,
+        "possible_ms_if_entire_layer_resident": 0.15175897155315615
+      },
+      {
+        "layer": 29,
+        "possible_ms_if_entire_layer_resident": 0.13709507724252493
+      },
+      {
+        "layer": 9,
+        "possible_ms_if_entire_layer_resident": 0.11427122155315614
+      },
+      {
+        "layer": 32,
+        "possible_ms_if_entire_layer_resident": 0.11407097155315615
+      },
+      {
+        "layer": 7,
+        "possible_ms_if_entire_layer_resident": 0.09925482724252492
+      },
+      {
+        "layer": 31,
+        "possible_ms_if_entire_layer_resident": 0.09839132724252492
+      },
+      {
+        "layer": 36,
+        "possible_ms_if_entire_layer_resident": 0.09832757724252492
+      },
+      {
+        "layer": 26,
+        "possible_ms_if_entire_layer_resident": 0.08366318293189369
+      },
+      {
+        "layer": 30,
+        "possible_ms_if_entire_layer_resident": 0.08361518293189368
+      },
+      {
+        "layer": 46,
+        "possible_ms_if_entire_layer_resident": 0.0798204796511628
+      },
+      {
+        "layer": 42,
+        "possible_ms_if_entire_layer_resident": 0.07902047965116281
+      },
+      {
+        "layer": 44,
+        "possible_ms_if_entire_layer_resident": 0.07790847965116282
+      },
+      {
+        "layer": 25,
+        "possible_ms_if_entire_layer_resident": 0.06840778862126246
+      },
+      {
+        "layer": 6,
+        "possible_ms_if_entire_layer_resident": 0.04565518293189368
+      },
+      {
+        "layer": 11,
+        "possible_ms_if_entire_layer_resident": 0.044887432931893685
+      },
+      {
+        "layer": 45,
+        "possible_ms_if_entire_layer_resident": 0.040282239825581406
+      },
+      {
+        "layer": 47,
+        "possible_ms_if_entire_layer_resident": 0.038385989825581404
+      },
+      {
+        "layer": 24,
+        "possible_ms_if_entire_layer_resident": 0.030463538621262456
+      },
+      {
+        "layer": 21,
+        "possible_ms_if_entire_layer_resident": 0.030103538621262457
+      },
+      {
+        "layer": 23,
+        "possible_ms_if_entire_layer_resident": 0.014599644310631231
+      },
+      {
+        "layer": 27,
+        "possible_ms_if_entire_layer_resident": 0
+      },
+      {
+        "layer": 41,
+        "possible_ms_if_entire_layer_resident": 0
+      }
+    ],
+    "exposed_link_ms": 8.25783349813123,
+    "top_eight_exposure_fraction": 0.3326459333854592
+  },
+  "four": {
+    "marked_grants": 2,
+    "target_tok_s": 100,
+    "deadline_ms": 40.0,
+    "points": [
+      {
+        "kernel_speedup": 1.0,
+        "unchanged_traffic_ms": 88.3796440328073,
+        "zero_traffic_ms": 53.822477,
+        "uniform_removed_fraction_needed": null
+      },
+      {
+        "kernel_speedup": 1.1,
+        "unchanged_traffic_ms": 85.41875740089853,
+        "zero_traffic_ms": 48.92952454545454,
+        "uniform_removed_fraction_needed": null
+      },
+      {
+        "kernel_speedup": 1.25,
+        "unchanged_traffic_ms": 81.89060036453489,
+        "zero_traffic_ms": 43.057981600000005,
+        "uniform_removed_fraction_needed": null
+      },
+      {
+        "kernel_speedup": 1.5,
+        "unchanged_traffic_ms": 77.64618968313954,
+        "zero_traffic_ms": 35.88165133333333,
+        "uniform_removed_fraction_needed": 0.69390322821857
+      },
+      {
+        "kernel_speedup": 2.0,
+        "unchanged_traffic_ms": 72.38134493313953,
+        "zero_traffic_ms": 26.9112385,
+        "uniform_removed_fraction_needed": 0.5759322019205975
+      },
+      {
+        "kernel_speedup": 3.0,
+        "unchanged_traffic_ms": 67.1782430937154,
+        "zero_traffic_ms": 17.940825666666665,
+        "uniform_removed_fraction_needed": 0.47920177609902126
+      }
+    ],
+    "ranked_layers": [
+      {
+        "layer": 12,
+        "possible_ms_if_entire_layer_resident": 1.7213060610465116
+      },
+      {
+        "layer": 38,
+        "possible_ms_if_entire_layer_resident": 1.720985561046512
+      },
+      {
+        "layer": 3,
+        "possible_ms_if_entire_layer_resident": 1.486890483803987
+      },
+      {
+        "layer": 40,
+        "possible_ms_if_entire_layer_resident": 1.2730602558139537
+      },
+      {
+        "layer": 33,
+        "possible_ms_if_entire_layer_resident": 1.2055796179401996
+      },
+      {
+        "layer": 14,
+        "possible_ms_if_entire_layer_resident": 1.1896571179401993
+      },
+      {
+        "layer": 5,
+        "possible_ms_if_entire_layer_resident": 1.1781706179401996
+      },
+      {
+        "layer": 43,
+        "possible_ms_if_entire_layer_resident": 1.1519032761627908
+      },
+      {
+        "layer": 34,
+        "possible_ms_if_entire_layer_resident": 1.0787308293189368
+      },
+      {
+        "layer": 1,
+        "possible_ms_if_entire_layer_resident": 1.076091329318937
+      },
+      {
+        "layer": 32,
+        "possible_ms_if_entire_layer_resident": 0.9984435406976745
+      },
+      {
+        "layer": 4,
+        "possible_ms_if_entire_layer_resident": 0.9809550406976746
+      },
+      {
+        "layer": 10,
+        "possible_ms_if_entire_layer_resident": 0.9802830406976746
+      },
+      {
+        "layer": 15,
+        "possible_ms_if_entire_layer_resident": 0.9708265406976744
+      },
+      {
+        "layer": 16,
+        "possible_ms_if_entire_layer_resident": 0.9684590406976745
+      },
+      {
+        "layer": 36,
+        "possible_ms_if_entire_layer_resident": 0.882924252076412
+      },
+      {
+        "layer": 0,
+        "possible_ms_if_entire_layer_resident": 0.880731752076412
+      },
+      {
+        "layer": 9,
+        "possible_ms_if_entire_layer_resident": 0.8790837520764121
+      },
+      {
+        "layer": 8,
+        "possible_ms_if_entire_layer_resident": 0.7989714634551497
+      },
+      {
+        "layer": 39,
+        "possible_ms_if_entire_layer_resident": 0.7961079634551496
+      },
+      {
+        "layer": 22,
+        "possible_ms_if_entire_layer_resident": 0.7839644634551496
+      },
+      {
+        "layer": 28,
+        "possible_ms_if_entire_layer_resident": 0.7660599634551495
+      },
+      {
+        "layer": 42,
+        "possible_ms_if_entire_layer_resident": 0.7234733372093023
+      },
+      {
+        "layer": 41,
+        "possible_ms_if_entire_layer_resident": 0.7143058372093024
+      },
+      {
+        "layer": 11,
+        "possible_ms_if_entire_layer_resident": 0.6919476748338871
+      },
+      {
+        "layer": 19,
+        "possible_ms_if_entire_layer_resident": 0.6872281748338871
+      },
+      {
+        "layer": 13,
+        "possible_ms_if_entire_layer_resident": 0.6546676748338871
+      },
+      {
+        "layer": 45,
+        "possible_ms_if_entire_layer_resident": 0.6347463779069767
+      },
+      {
+        "layer": 18,
+        "possible_ms_if_entire_layer_resident": 0.5908118862126247
+      },
+      {
+        "layer": 17,
+        "possible_ms_if_entire_layer_resident": 0.5765398862126248
+      },
+      {
+        "layer": 37,
+        "possible_ms_if_entire_layer_resident": 0.5747958862126247
+      },
+      {
+        "layer": 2,
+        "possible_ms_if_entire_layer_resident": 0.5691323862126246
+      },
+      {
+        "layer": 6,
+        "possible_ms_if_entire_layer_resident": 0.4952295203488372
+      },
+      {
+        "layer": 29,
+        "possible_ms_if_entire_layer_resident": 0.47319609759136216
+      },
+      {
+        "layer": 31,
+        "possible_ms_if_entire_layer_resident": 0.3959008089700997
+      },
+      {
+        "layer": 27,
+        "possible_ms_if_entire_layer_resident": 0.38060580897009977
+      },
+      {
+        "layer": 47,
+        "possible_ms_if_entire_layer_resident": 0.36344141860465123
+      },
+      {
+        "layer": 35,
+        "possible_ms_if_entire_layer_resident": 0.3621883089700998
+      },
+      {
+        "layer": 24,
+        "possible_ms_if_entire_layer_resident": 0.3108139431063124
+      },
+      {
+        "layer": 21,
+        "possible_ms_if_entire_layer_resident": 0.29612644310631236
+      },
+      {
+        "layer": 26,
+        "possible_ms_if_entire_layer_resident": 0.2665090203488372
+      },
+      {
+        "layer": 20,
+        "possible_ms_if_entire_layer_resident": 0.2587165203488372
+      },
+      {
+        "layer": 7,
+        "possible_ms_if_entire_layer_resident": 0.2581725203488372
+      },
+      {
+        "layer": 46,
+        "possible_ms_if_entire_layer_resident": 0.22788493895348838
+      },
+      {
+        "layer": 23,
+        "possible_ms_if_entire_layer_resident": 0.18062165448504983
+      },
+      {
+        "layer": 30,
+        "possible_ms_if_entire_layer_resident": 0.10092494310631231
+      },
+      {
+        "layer": 25,
+        "possible_ms_if_entire_layer_resident": 0
+      },
+      {
+        "layer": 44,
+        "possible_ms_if_entire_layer_resident": 0
+      }
+    ],
+    "exposed_link_ms": 34.557167032807314,
+    "top_eight_exposure_fraction": 0.31621669048623496
+  },
+  "scope": "Mean marked-step service with perfect overlap inside each layer, preserved layer dependencies, registered bulk PCIe service, zero CPU and submission overhead, and uniform kernel and traffic scaling across layers. A necessary reduction in this scenario is not an attainable end-to-end rate. The layer ranking uses each layer\u2019s marginal exposed PCIe time at the current kernel speed."
+}

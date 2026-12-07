@@ -1,0 +1,53 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "source_report_sha256": "30b8a317319ec535dc7a7f557f7c099bdaceb96dddccc10ca2710fe9f297d88a",
+  "measured_C4_prepare": {
+    "eight": {
+      "eligible_grants": 60,
+      "GB_s": 40.66761790665149,
+      "mean_experts_per_pack": 1.0
+    },
+    "grouped": {
+      "eligible_grants": 60,
+      "GB_s": 44.576500971325544,
+      "mean_experts_per_pack": 2.665422885572139
+    }
+  },
+  "solo": {
+    "projections": {
+      "marked_grants": 4,
+      "active_copy_credit_ms": 10.07076825186877,
+      "break_even_serial_pack_GB_s": 73.48364270647137,
+      "borrowed_C4_preparation_rates": {
+        "eight": {
+          "predicted_CPU_prepare_ms": 18.197199002377797,
+          "min_prep_ms_to_hide_or_avoid": 8.126430750509027,
+          "min_prep_fraction_to_hide_or_avoid": 0.4465759125592439
+        },
+        "grouped": {
+          "predicted_CPU_prepare_ms": 16.601498993293326,
+          "min_prep_ms_to_hide_or_avoid": 6.530730741424556,
+          "min_prep_fraction_to_hide_or_avoid": 0.39338199183476386
+        }
+      }
+    },
+    "segmented": {
+      "marked_grants": 4,
+      "active_copy_credit_ms": 12.35975550186877,
+      "break_even_serial_pack_GB_s": 59.874706735752824,
+      "borrowed_C4_preparation_rates": {
+        "eight": {
+          "predicted_CPU_prepare_ms": 18.197199002377797,
+          "min_prep_ms_to_hide_or_avoid": 5.837443500509027,
+          "min_prep_fraction_to_hide_or_avoid": 0.320788023461537
+        },
+        "grouped": {
+          "predicted_CPU_prepare_ms": 16.601498993293326,
+          "min_prep_ms_to_hide_or_avoid": 4.241743491424556,
+          "min_prep_fraction_to_hide_or_avoid": 0.2555036441672005
+        }
+      }
+    }
+  },
+  "scope": "Byte-weighted native CPU prepare rates in 2 x 30 C4 grants per arm. Apply those rates to the four measured C1 payloads only as a sensitivity estimate. Single-user locality, grouping, worker utilization, CPU stalls and overlap require direct measurement. The break-even calculation credits transfer service only and holds submission gaps fixed."
+}

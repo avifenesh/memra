@@ -1,0 +1,89 @@
+diff --git a/crates/memra-engine/src/bin/inkling2_exl3.rs b/crates/memra-engine/src/bin/inkling2_exl3.rs
+index 00290ff851..f187177a46 100644
+--- a/crates/memra-engine/src/bin/inkling2_exl3.rs
++++ b/crates/memra-engine/src/bin/inkling2_exl3.rs
+@@ -754,6 +754,33 @@ fn optional_bool(req: &Value, key: &str) -> Result<Option<bool>, String> {
+         .transpose()
+ }
+ 
++fn solo_route_capture(
++    req: &Value,
++    append: bool,
++    inputs: usize,
++    outputs: usize,
++) -> Result<bool, String> {
++    let requested = optional_bool(req, "capture_expert_routes")?.unwrap_or(false);
++    if requested && !(append && inputs == 1 && outputs == 1) {
++        return Err("capture_expert_routes requires a one-token append and one output".into());
++    }
++    Ok(requested)
++}
++
++#[test]
++fn solo_route_capture_requires_one_decode_grant() {
++    let enabled = json!({"capture_expert_routes": true});
++    assert_eq!(solo_route_capture(&enabled, true, 1, 1), Ok(true));
++    for (append, inputs, outputs) in [(false, 1, 1), (true, 2, 1), (true, 1, 0), (true, 1, 2)] {
++        assert!(solo_route_capture(&enabled, append, inputs, outputs).is_err());
++        assert_eq!(
++            solo_route_capture(&json!({}), append, inputs, outputs),
++            Ok(false)
++        );
++    }
++    assert!(solo_route_capture(&json!({"capture_expert_routes": 1}), true, 1, 1).is_err());
++}
++
+ fn segmented_uploads(req: &Value) -> Result<Option<bool>, String> {
+     optional_bool(req, "segmented_uploads")
+ }
+@@ -898,6 +925,7 @@ fn serve(
+     )
+     .map_err(|_| "max_tokens exceeds this platform")?;
+     let append = req.get("append").and_then(Value::as_bool).unwrap_or(false);
++    let capture = solo_route_capture(req, append, ids.len(), count)?;
+     configure_prefill(route, req)?;
+     let stream = req.get("stream").and_then(Value::as_bool).unwrap_or(false);
+     let logits = req
+@@ -964,17 +992,23 @@ fn serve(
+     let mut response = chat.map(chat_io::Chat::response);
+     let mut first = None;
+     let mut stop = "length";
++    let mut captured_routes = None;
+     for (i, batch) in ids.chunks(prefill_chunk).enumerate() {
+         let last = i + 1 == ids.len().div_ceil(prefill_chunk);
+-        let result = route.forward(
+-            batch,
+-            if last && count > 0 {
+-                Head::LastArgmax
+-            } else {
+-                Head::None
+-            },
+-            routing.as_mut().map(|hist| hist as &mut dyn Observer),
+-        )?;
++        let head = if last && count > 0 {
++            Head::LastArgmax
++        } else {
++            Head::None
++        };
++        let observer = routing.as_mut().map(|hist| hist as &mut dyn Observer);
++        let result = if capture {
++            let (result, routes) = route
++                .with_decoded_expert_routes(true, |route| route.forward(batch, head, observer))?;
++            captured_routes = routes;
++            result
++        } else {
++            route.forward(batch, head, observer)?
++        };
+         if last && count > 0 {
+             let mut block = vec![result.argmax[0]];
+             'decode: loop {
+@@ -1045,6 +1079,9 @@ fn serve(
+     done.as_object_mut()
+         .unwrap()
+         .extend(now.since(initial).as_object().unwrap().clone());
++    if let Some(routes) = captured_routes {
++        done["expert_routes"] = json!(routes);
++    }
+     if lookup_requested {
+         done["prompt_lookup"] = json!({"active":lookup.is_some(), "calls_by_proposal_width":lookup_widths,
+             "accepted_proposals":accepted_proposals});

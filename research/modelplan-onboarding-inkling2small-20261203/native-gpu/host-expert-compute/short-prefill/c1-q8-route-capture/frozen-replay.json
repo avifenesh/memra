@@ -1,0 +1,43 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "cohort": [
+    "disambiguation_qa-003",
+    "disambiguation_qa-028",
+    "disambiguation_qa-074",
+    "disambiguation_qa-076"
+  ],
+  "policy_sha256": "ab541a4cdeb0ccc6e5ce83128c5875d166c484fdb5ca823dc20433693f81e32c",
+  "route_sha256": "3d66f2e6eadc77db5a63999d143dc91c3816f02045c0be35d253e0bad06bf6c1",
+  "report_sha256": "95677934ad6af5d064d692b84553eebefa8ec9af36e816b0c607d302b6e0e357",
+  "cases": {
+    "disambiguation_qa-003": {
+      "all_matches": 10,
+      "late_matches": 2,
+      "late_mean_replay_bytes": 897447168,
+      "late_mean_observed_bytes": 890526873.6
+    },
+    "disambiguation_qa-028": {
+      "all_matches": 11,
+      "late_matches": 4,
+      "late_mean_replay_bytes": 682005657.6,
+      "late_mean_observed_bytes": 681342105.6
+    },
+    "disambiguation_qa-074": {
+      "all_matches": 1,
+      "late_matches": 0,
+      "late_mean_replay_bytes": 646997760,
+      "late_mean_observed_bytes": 677767219.2
+    },
+    "disambiguation_qa-076": {
+      "all_matches": 0,
+      "late_matches": 0,
+      "late_mean_replay_bytes": 730214092.8,
+      "late_mean_observed_bytes": 672433920
+    }
+  },
+  "matched_grants": 22,
+  "matched_late_grants": 6,
+  "total_grants": 252,
+  "total_late_grants": 120,
+  "scope": "Frozen synchronous router rows, selected cohort and checkpoint, matching 6614 fixed experts and maximum 426 slots, initially empty. Serving prefill can populate slots and live routing can differ. Matching native bytes and misses is necessary but does not identify the experts. Do not attribute replay savings to live requests without runtime routes."
+}
