@@ -43,7 +43,7 @@ def collect():
             "joint_expert_transfers_require_an_explicit_schedule","joint_product_modes_match_explicit_wave_settings",
             "router_shortlist_defaults_and_overrides"))
         for n in names:(dest/n).replace(HERE/n)
-        proof=dict(native_commit=COMMIT,parent_commit=PARENT,digests=digests,tests=summaries,
+        proof=dict(native_commit=COMMIT,parent_commit=PARENT,binary_sha256=digests["visit-retention.native"],digests=digests,tests=summaries,
                    build_host="Linux CPU, offline CUDA compilation for sm_120a")
         pending=HERE/"cache-build.pending";pending.write_text(json.dumps(proof,indent=2)+"\n");pending.replace(HERE/"cache-build.json")
 

@@ -1,0 +1,366 @@
+{
+  "trace_sha256": "9bdce191b57ff6d47e7f8ce9c2d83b555efaf97de03989e551fb67699f2194f8",
+  "windows": [
+    {
+      "arm": "six",
+      "position": 34,
+      "layers": 48,
+      "weight_copy_calls": 687,
+      "observed_idle_ms": 53.823268,
+      "idle_by_stage_ms": {
+        "before_route": 5.988427,
+        "route_and_readback": 0.186368,
+        "before_first_expert_copy": 9.213894,
+        "between_first_and_last_expert_copy": 36.361145,
+        "after_last_expert_copy": 1.727977,
+        "after_final_reduction": 0.345457
+      },
+      "idle_by_next_activity_ms": {
+        "before_route": {
+          "metadata_pageable": 0.259423,
+          "kernel": 5.71486,
+          "other_copy": 0.014144
+        },
+        "route_and_readback": {
+          "other_copy": 0.186368
+        },
+        "before_first_expert_copy": {
+          "metadata_pageable": 3.880044,
+          "kernel": 1.068453,
+          "expert_pageable": 2.461966,
+          "expert_pinned": 1.803431
+        },
+        "between_first_and_last_expert_copy": {
+          "expert_pinned": 25.774517,
+          "expert_pageable": 10.545796,
+          "kernel": 0.040832
+        },
+        "after_last_expert_copy": {
+          "kernel": 1.330984,
+          "metadata_pageable": 0.396993
+        },
+        "after_final_reduction": {
+          "kernel": 0.018208,
+          "other_copy": 0.156352,
+          "end_of_grant": 0.170897
+        }
+      }
+    },
+    {
+      "arm": "six",
+      "position": 36,
+      "layers": 48,
+      "weight_copy_calls": 598,
+      "observed_idle_ms": 58.30789,
+      "idle_by_stage_ms": {
+        "before_route": 5.182447,
+        "route_and_readback": 0.17008,
+        "before_first_expert_copy": 12.065223,
+        "between_first_and_last_expert_copy": 39.090465,
+        "after_last_expert_copy": 1.412297,
+        "after_final_reduction": 0.387378
+      },
+      "idle_by_next_activity_ms": {
+        "before_route": {
+          "metadata_pageable": 0.302627,
+          "kernel": 4.864268,
+          "other_copy": 0.015552
+        },
+        "route_and_readback": {
+          "other_copy": 0.17008
+        },
+        "before_first_expert_copy": {
+          "metadata_pageable": 4.874802,
+          "kernel": 1.680515,
+          "expert_pinned": 4.320015,
+          "expert_pageable": 1.189891
+        },
+        "between_first_and_last_expert_copy": {
+          "expert_pinned": 31.597289,
+          "kernel": 0.044224,
+          "expert_pageable": 7.448952
+        },
+        "after_last_expert_copy": {
+          "kernel": 1.232232,
+          "metadata_pageable": 0.180065
+        },
+        "after_final_reduction": {
+          "kernel": 0.016192,
+          "other_copy": 0.195648,
+          "end_of_grant": 0.175538
+        }
+      }
+    },
+    {
+      "arm": "eight",
+      "position": 34,
+      "layers": 48,
+      "weight_copy_calls": 687,
+      "observed_idle_ms": 47.826184,
+      "idle_by_stage_ms": {
+        "before_route": 4.985344,
+        "route_and_readback": 0.159392,
+        "before_first_expert_copy": 7.936267,
+        "between_first_and_last_expert_copy": 32.898264,
+        "after_last_expert_copy": 1.663564,
+        "after_final_reduction": 0.183353
+      },
+      "idle_by_next_activity_ms": {
+        "before_route": {
+          "metadata_pageable": 0.277763,
+          "kernel": 4.693437,
+          "other_copy": 0.014144
+        },
+        "route_and_readback": {
+          "other_copy": 0.159392
+        },
+        "before_first_expert_copy": {
+          "metadata_pageable": 3.035825,
+          "kernel": 1.139653,
+          "expert_pinned": 1.616329,
+          "expert_pageable": 2.14446
+        },
+        "between_first_and_last_expert_copy": {
+          "expert_pinned": 21.386298,
+          "expert_pageable": 11.482558,
+          "kernel": 0.029408
+        },
+        "after_last_expert_copy": {
+          "kernel": 1.293417,
+          "metadata_pageable": 0.370147
+        },
+        "after_final_reduction": {
+          "kernel": 0.017024,
+          "other_copy": 0.037664,
+          "end_of_grant": 0.128665
+        }
+      }
+    },
+    {
+      "arm": "eight",
+      "position": 36,
+      "layers": 48,
+      "weight_copy_calls": 598,
+      "observed_idle_ms": 60.451127,
+      "idle_by_stage_ms": {
+        "before_route": 5.094395,
+        "route_and_readback": 0.181441,
+        "before_first_expert_copy": 9.44675,
+        "between_first_and_last_expert_copy": 43.628122,
+        "after_last_expert_copy": 1.781672,
+        "after_final_reduction": 0.318747
+      },
+      "idle_by_next_activity_ms": {
+        "before_route": {
+          "metadata_pageable": 0.283107,
+          "kernel": 4.793112,
+          "other_copy": 0.018176
+        },
+        "route_and_readback": {
+          "other_copy": 0.181441
+        },
+        "before_first_expert_copy": {
+          "metadata_pageable": 3.320246,
+          "kernel": 1.201387,
+          "expert_pinned": 3.035057,
+          "expert_pageable": 1.89006
+        },
+        "between_first_and_last_expert_copy": {
+          "expert_pinned": 32.698721,
+          "kernel": 0.048576,
+          "expert_pageable": 10.880825
+        },
+        "after_last_expert_copy": {
+          "kernel": 1.410344,
+          "metadata_pageable": 0.371328
+        },
+        "after_final_reduction": {
+          "kernel": 0.017824,
+          "other_copy": 0.153249,
+          "end_of_grant": 0.147674
+        }
+      }
+    },
+    {
+      "arm": "grouped",
+      "position": 34,
+      "layers": 48,
+      "weight_copy_calls": 687,
+      "observed_idle_ms": 55.074542,
+      "idle_by_stage_ms": {
+        "before_route": 5.353512,
+        "route_and_readback": 0.203456,
+        "before_first_expert_copy": 20.211473,
+        "between_first_and_last_expert_copy": 26.446994,
+        "after_last_expert_copy": 2.62321,
+        "after_final_reduction": 0.235897
+      },
+      "idle_by_next_activity_ms": {
+        "before_route": {
+          "metadata_pageable": 0.187407,
+          "kernel": 5.150457,
+          "other_copy": 0.015648
+        },
+        "route_and_readback": {
+          "other_copy": 0.203456
+        },
+        "before_first_expert_copy": {
+          "metadata_pageable": 3.079946,
+          "kernel": 1.091331,
+          "expert_pinned": 13.596953,
+          "expert_pageable": 2.443243
+        },
+        "between_first_and_last_expert_copy": {
+          "expert_pinned": 11.977586,
+          "expert_pageable": 14.417248,
+          "kernel": 0.05216
+        },
+        "after_last_expert_copy": {
+          "kernel": 1.710276,
+          "metadata_pageable": 0.912934
+        },
+        "after_final_reduction": {
+          "kernel": 0.015808,
+          "other_copy": 0.068993,
+          "end_of_grant": 0.151096
+        }
+      }
+    },
+    {
+      "arm": "grouped",
+      "position": 36,
+      "layers": 48,
+      "weight_copy_calls": 598,
+      "observed_idle_ms": 61.421137,
+      "idle_by_stage_ms": {
+        "before_route": 4.995517,
+        "route_and_readback": 0.188545,
+        "before_first_expert_copy": 24.735884,
+        "between_first_and_last_expert_copy": 29.131061,
+        "after_last_expert_copy": 2.164201,
+        "after_final_reduction": 0.205929
+      },
+      "idle_by_next_activity_ms": {
+        "before_route": {
+          "metadata_pageable": 0.209737,
+          "kernel": 4.774036,
+          "other_copy": 0.011744
+        },
+        "route_and_readback": {
+          "other_copy": 0.188545
+        },
+        "before_first_expert_copy": {
+          "metadata_pageable": 4.453876,
+          "kernel": 1.510987,
+          "expert_pinned": 17.247333,
+          "expert_pageable": 1.523688
+        },
+        "between_first_and_last_expert_copy": {
+          "kernel": 0.065984,
+          "expert_pinned": 17.118213,
+          "expert_pageable": 11.946864
+        },
+        "after_last_expert_copy": {
+          "kernel": 1.565701,
+          "metadata_pageable": 0.5985
+        },
+        "after_final_reduction": {
+          "kernel": 0.01552,
+          "other_copy": 0.041888,
+          "end_of_grant": 0.148521
+        }
+      }
+    },
+    {
+      "arm": "joint",
+      "position": 34,
+      "layers": 48,
+      "weight_copy_calls": 687,
+      "observed_idle_ms": 45.097838,
+      "idle_by_stage_ms": {
+        "before_route": 4.474627,
+        "route_and_readback": 0.167969,
+        "before_first_expert_copy": 18.618659,
+        "between_first_and_last_expert_copy": 19.770791,
+        "after_last_expert_copy": 1.670728,
+        "after_final_reduction": 0.395064
+      },
+      "idle_by_next_activity_ms": {
+        "before_route": {
+          "metadata_pageable": 0.213556,
+          "kernel": 4.243087,
+          "other_copy": 0.017984
+        },
+        "route_and_readback": {
+          "other_copy": 0.167969
+        },
+        "before_first_expert_copy": {
+          "metadata_pageable": 3.257452,
+          "kernel": 1.24471,
+          "expert_pinned": 12.359148,
+          "expert_pageable": 1.757349
+        },
+        "between_first_and_last_expert_copy": {
+          "expert_pinned": 10.967527,
+          "expert_pageable": 8.770784,
+          "kernel": 0.03248
+        },
+        "after_last_expert_copy": {
+          "kernel": 1.259813,
+          "metadata_pageable": 0.410915
+        },
+        "after_final_reduction": {
+          "kernel": 0.014464,
+          "other_copy": 0.190817,
+          "end_of_grant": 0.189783
+        }
+      }
+    },
+    {
+      "arm": "joint",
+      "position": 36,
+      "layers": 48,
+      "weight_copy_calls": 598,
+      "observed_idle_ms": 56.646393,
+      "idle_by_stage_ms": {
+        "before_route": 5.102074,
+        "route_and_readback": 0.189314,
+        "before_first_expert_copy": 22.069198,
+        "between_first_and_last_expert_copy": 27.222074,
+        "after_last_expert_copy": 1.741733,
+        "after_final_reduction": 0.322
+      },
+      "idle_by_next_activity_ms": {
+        "before_route": {
+          "metadata_pageable": 0.310156,
+          "kernel": 4.780206,
+          "other_copy": 0.011712
+        },
+        "route_and_readback": {
+          "other_copy": 0.189314
+        },
+        "before_first_expert_copy": {
+          "metadata_pageable": 3.510251,
+          "kernel": 1.310276,
+          "expert_pinned": 15.926491,
+          "expert_pageable": 1.32218
+        },
+        "between_first_and_last_expert_copy": {
+          "expert_pinned": 18.168993,
+          "kernel": 0.04128,
+          "expert_pageable": 9.011801
+        },
+        "after_last_expert_copy": {
+          "kernel": 1.309285,
+          "metadata_pageable": 0.432448
+        },
+        "after_final_reduction": {
+          "kernel": 0.017088,
+          "other_copy": 0.13664,
+          "end_of_grant": 0.168272
+        }
+      }
+    }
+  ],
+  "scope": "CUDA activity timestamps from two instrumented short-context grants per arm. Gaps have no recorded kernel or copy on either stream. Host-side causes require additional instrumentation."
+}

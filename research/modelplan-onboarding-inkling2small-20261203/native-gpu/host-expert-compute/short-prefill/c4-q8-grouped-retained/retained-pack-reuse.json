@@ -1,0 +1,2488 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "fixture_sha256": "b4d129af455f5ae9fc32e585b7540b92899eaad42d44e3dc4b4acee191dd71ec",
+  "report_sha256": "30b8a317319ec535dc7a7f557f7c099bdaceb96dddccc10ca2710fe9f297d88a",
+  "classified_routes_sha256": "880831b71dfb2fe0a66371994e810e5e8d71f342cef833feec92ee2cb42230fa",
+  "prepare_ns_per_byte": [
+    0.021749060136405512,
+    0.022021516399951445
+  ],
+  "offsets": 33,
+  "median_over_offsets": {
+    "1GiB_first_visit_lru": {
+      "eligible_MB_per_grant": 869.3692416,
+      "reused_MB_per_grant": 0.0,
+      "hit_fraction": 0.0,
+      "nominal_pack_ms_avoided": 0.0
+    },
+    "1GiB_second_visit_lru": {
+      "eligible_MB_per_grant": 869.3692416,
+      "reused_MB_per_grant": 13.049856,
+      "hit_fraction": 0.014795417954364601,
+      "nominal_pack_ms_avoided": 0.28559986041821855
+    },
+    "1GiB_fixed_prefix": {
+      "eligible_MB_per_grant": 869.3692416,
+      "reused_MB_per_grant": 30.3588864,
+      "hit_fraction": 0.03762366685650443,
+      "nominal_pack_ms_avoided": 0.6644129803648832
+    },
+    "4GiB_first_visit_lru": {
+      "eligible_MB_per_grant": 869.3692416,
+      "reused_MB_per_grant": 112.7858688,
+      "hit_fraction": 0.13249085888100953,
+      "nominal_pack_ms_avoided": 2.468351251264957
+    },
+    "4GiB_second_visit_lru": {
+      "eligible_MB_per_grant": 869.3692416,
+      "reused_MB_per_grant": 168.7094784,
+      "hit_fraction": 0.19651898126516165,
+      "nominal_pack_ms_avoided": 3.6922555683580303
+    },
+    "4GiB_fixed_prefix": {
+      "eligible_MB_per_grant": 869.3692416,
+      "reused_MB_per_grant": 89.3500416,
+      "hit_fraction": 0.10989402322652123,
+      "nominal_pack_ms_avoided": 1.955451417189739
+    },
+    "8GiB_first_visit_lru": {
+      "eligible_MB_per_grant": 869.3692416,
+      "reused_MB_per_grant": 270.7070976,
+      "hit_fraction": 0.3161574264934967,
+      "nominal_pack_ms_avoided": 5.924502867217926
+    },
+    "8GiB_second_visit_lru": {
+      "eligible_MB_per_grant": 869.3692416,
+      "reused_MB_per_grant": 290.9509632,
+      "hit_fraction": 0.36237598294256784,
+      "nominal_pack_ms_avoided": 6.367545701536188
+    },
+    "8GiB_fixed_prefix": {
+      "eligible_MB_per_grant": 869.3692416,
+      "reused_MB_per_grant": 139.6818432,
+      "hit_fraction": 0.16030250964975323,
+      "nominal_pack_ms_avoided": 3.056977404262506
+    },
+    "16GiB_first_visit_lru": {
+      "eligible_MB_per_grant": 869.3692416,
+      "reused_MB_per_grant": 487.7425152,
+      "hit_fraction": 0.5582264973931926,
+      "nominal_pack_ms_avoided": 10.674385545798424
+    },
+    "16GiB_second_visit_lru": {
+      "eligible_MB_per_grant": 869.3692416,
+      "reused_MB_per_grant": 316.5156864,
+      "hit_fraction": 0.3984461168870631,
+      "nominal_pack_ms_avoided": 6.927037038264379
+    },
+    "16GiB_fixed_prefix": {
+      "eligible_MB_per_grant": 869.3692416,
+      "reused_MB_per_grant": 180.423936,
+      "hit_fraction": 0.2184669673929649,
+      "nominal_pack_ms_avoided": 3.9486298498393846
+    }
+  },
+  "per_offset": {
+    "1GiB_first_visit_lru": {
+      "synchronous": {
+        "eligible_MB_per_grant": 901.9759104,
+        "reused_MB_per_grant": 0.0,
+        "hit_fraction": 0.0,
+        "nominal_pack_ms_avoided": 0.0
+      },
+      "staggered": {
+        "eligible_MB_per_grant": 760.4527104,
+        "reused_MB_per_grant": 0.3995136,
+        "hit_fraction": 0.0005253628457578313,
+        "nominal_pack_ms_avoided": 0.00874347030305775
+      },
+      "span4-0": {
+        "eligible_MB_per_grant": 837.672192,
+        "reused_MB_per_grant": 0.3995136,
+        "hit_fraction": 0.0004769331055936497,
+        "nominal_pack_ms_avoided": 0.00874347030305775
+      },
+      "span4-1": {
+        "eligible_MB_per_grant": 886.1377536,
+        "reused_MB_per_grant": 0.0,
+        "hit_fraction": 0.0,
+        "nominal_pack_ms_avoided": 0.0
+      },
+      "span4-2": {
+        "eligible_MB_per_grant": 873.752832,
+        "reused_MB_per_grant": 0.3995136,
+        "hit_fraction": 0.0004572386896709938,
+        "nominal_pack_ms_avoided": 0.00874347030305775
+      },
+      "span4-3": {
+        "eligible_MB_per_grant": 857.3879808,
+        "reused_MB_per_grant": 0.7990272,
+        "hit_fraction": 0.0009319318883552047,
+        "nominal_pack_ms_avoided": 0.0174869406061155
+      },
+      "span4-4": {
+        "eligible_MB_per_grant": 919.6844544,
+        "reused_MB_per_grant": 0.0,
+        "hit_fraction": 0.0,
+        "nominal_pack_ms_avoided": 0.0
+      },
+      "span4-5": {
+        "eligible_MB_per_grant": 880.9426944,
+        "reused_MB_per_grant": 0.0,
+        "hit_fraction": 0.0,
+        "nominal_pack_ms_avoided": 0.0
+      },
+      "span12-0": {
+        "eligible_MB_per_grant": 861.3720576,
+        "reused_MB_per_grant": 0.0,
+        "hit_fraction": 0.0,
+        "nominal_pack_ms_avoided": 0.0
+      },
+      "span12-1": {
+        "eligible_MB_per_grant": 878.5456128,
+        "reused_MB_per_grant": 0.0,
+        "hit_fraction": 0.0,
+        "nominal_pack_ms_avoided": 0.0
+      },
+      "span12-2": {
+        "eligible_MB_per_grant": 889.7209344,
+        "reused_MB_per_grant": 0.0,
+        "hit_fraction": 0.0,
+        "nominal_pack_ms_avoided": 0.0
+      },
+      "span12-3": {
+        "eligible_MB_per_grant": 863.9059968,
+        "reused_MB_per_grant": 0.0,
+        "hit_fraction": 0.0,
+        "nominal_pack_ms_avoided": 0.0
+      },
+      "span12-4": {
+        "eligible_MB_per_grant": 825.9549696,
+        "reused_MB_per_grant": 0.0,
+        "hit_fraction": 0.0,
+        "nominal_pack_ms_avoided": 0.0
+      },
+      "span12-5": {
+        "eligible_MB_per_grant": 869.3692416,
+        "reused_MB_per_grant": 0.0,
+        "hit_fraction": 0.0,
+        "nominal_pack_ms_avoided": 0.0
+      },
+      "span32-0": {
+        "eligible_MB_per_grant": 861.3831168,
+        "reused_MB_per_grant": 0.0,
+        "hit_fraction": 0.0,
+        "nominal_pack_ms_avoided": 0.0
+      },
+      "span32-1": {
+        "eligible_MB_per_grant": 871.3640448,
+        "reused_MB_per_grant": 0.0,
+        "hit_fraction": 0.0,
+        "nominal_pack_ms_avoided": 0.0
+      },
+      "span32-2": {
+        "eligible_MB_per_grant": 838.4919552,
+        "reused_MB_per_grant": 0.0,
+        "hit_fraction": 0.0,
+        "nominal_pack_ms_avoided": 0.0
+      },
+      "span32-3": {
+        "eligible_MB_per_grant": 747.007488,
+        "reused_MB_per_grant": 0.0,
+        "hit_fraction": 0.0,
+        "nominal_pack_ms_avoided": 0.0
+      },
+      "span32-4": {
+        "eligible_MB_per_grant": 878.6769408,
+        "reused_MB_per_grant": 0.3995136,
+        "hit_fraction": 0.0004546763223765255,
+        "nominal_pack_ms_avoided": 0.00874347030305775
+      },
+      "span32-5": {
+        "eligible_MB_per_grant": 780.1519104,
+        "reused_MB_per_grant": 2.529792,
+        "hit_fraction": 0.0032426915402962012,
+        "nominal_pack_ms_avoided": 0.05536522717853177
+      },
+      "span64-0": {
+        "eligible_MB_per_grant": 819.1812096,
+        "reused_MB_per_grant": 0.7990272,
+        "hit_fraction": 0.0009753973731772473,
+        "nominal_pack_ms_avoided": 0.0174869406061155
+      },
+      "span64-1": {
+        "eligible_MB_per_grant": 823.4528256,
+        "reused_MB_per_grant": 0.0,
+        "hit_fraction": 0.0,
+        "nominal_pack_ms_avoided": 0.0
+      },
+      "span64-2": {
+        "eligible_MB_per_grant": 917.5804416,
+        "reused_MB_per_grant": 0.0,
+        "hit_fraction": 0.0,
+        "nominal_pack_ms_avoided": 0.0
+      },
+      "span64-3": {
+        "eligible_MB_per_grant": 695.340288,
+        "reused_MB_per_grant": 6.524928,
+        "hit_fraction": 0.009383791091362738,
+        "nominal_pack_ms_avoided": 0.14279993020910928
+      },
+      "span64-4": {
+        "eligible_MB_per_grant": 888.4048896,
+        "reused_MB_per_grant": 0.7990272,
+        "hit_fraction": 0.0008993953200322413,
+        "nominal_pack_ms_avoided": 0.0174869406061155
+      },
+      "span64-5": {
+        "eligible_MB_per_grant": 687.9002112,
+        "reused_MB_per_grant": 13.049856,
+        "hit_fraction": 0.01897056547959961,
+        "nominal_pack_ms_avoided": 0.28559986041821855
+      },
+      "span128-0": {
+        "eligible_MB_per_grant": 919.9789056,
+        "reused_MB_per_grant": 0.3995136,
+        "hit_fraction": 0.0004342638701475896,
+        "nominal_pack_ms_avoided": 0.00874347030305775
+      },
+      "span128-1": {
+        "eligible_MB_per_grant": 976.5702144,
+        "reused_MB_per_grant": 0.0,
+        "hit_fraction": 0.0,
+        "nominal_pack_ms_avoided": 0.0
+      },
+      "span128-2": {
+        "eligible_MB_per_grant": 903.0998016,
+        "reused_MB_per_grant": 0.0,
+        "hit_fraction": 0.0,
+        "nominal_pack_ms_avoided": 0.0
+      },
+      "span128-3": {
+        "eligible_MB_per_grant": 694.2868992,
+        "reused_MB_per_grant": 1.5980544,
+        "hit_fraction": 0.0023017205161747637,
+        "nominal_pack_ms_avoided": 0.034973881212231
+      },
+      "span128-4": {
+        "eligible_MB_per_grant": 907.2082944,
+        "reused_MB_per_grant": 0.0,
+        "hit_fraction": 0.0,
+        "nominal_pack_ms_avoided": 0.0
+      },
+      "span128-5": {
+        "eligible_MB_per_grant": 821.9791872,
+        "reused_MB_per_grant": 1.1985408,
+        "hit_fraction": 0.001458115751181881,
+        "nominal_pack_ms_avoided": 0.026230410909173246
+      },
+      "late-history": {
+        "eligible_MB_per_grant": 968.5771776,
+        "reused_MB_per_grant": 0.0,
+        "hit_fraction": 0.0,
+        "nominal_pack_ms_avoided": 0.0
+      }
+    },
+    "1GiB_second_visit_lru": {
+      "synchronous": {
+        "eligible_MB_per_grant": 901.9759104,
+        "reused_MB_per_grant": 15.4469376,
+        "hit_fraction": 0.01712566535524184,
+        "nominal_pack_ms_avoided": 0.33806068223656505
+      },
+      "staggered": {
+        "eligible_MB_per_grant": 760.4527104,
+        "reused_MB_per_grant": 16.9081344,
+        "hit_fraction": 0.022234300922020885,
+        "nominal_pack_ms_avoided": 0.370039395421105
+      },
+      "span4-0": {
+        "eligible_MB_per_grant": 837.672192,
+        "reused_MB_per_grant": 14.3811072,
+        "hit_fraction": 0.017167941513808783,
+        "nominal_pack_ms_avoided": 0.31473467668757704
+      },
+      "span4-1": {
+        "eligible_MB_per_grant": 886.1377536,
+        "reused_MB_per_grant": 13.049856,
+        "hit_fraction": 0.014726667436280642,
+        "nominal_pack_ms_avoided": 0.28559986041821855
+      },
+      "span4-2": {
+        "eligible_MB_per_grant": 873.752832,
+        "reused_MB_per_grant": 15.0460416,
+        "hit_fraction": 0.017220020409616253,
+        "nominal_pack_ms_avoided": 0.32928695771100536
+      },
+      "span4-3": {
+        "eligible_MB_per_grant": 857.3879808,
+        "reused_MB_per_grant": 15.4469376,
+        "hit_fraction": 0.018016274948929167,
+        "nominal_pack_ms_avoided": 0.33806068223656505
+      },
+      "span4-4": {
+        "eligible_MB_per_grant": 919.6844544,
+        "reused_MB_per_grant": 14.114304,
+        "hit_fraction": 0.015346898528591679,
+        "nominal_pack_ms_avoided": 0.3088956117447046
+      },
+      "span4-5": {
+        "eligible_MB_per_grant": 880.9426944,
+        "reused_MB_per_grant": 16.5113856,
+        "hit_fraction": 0.01874286001230275,
+        "nominal_pack_ms_avoided": 0.3613564335630511
+      },
+      "span12-0": {
+        "eligible_MB_per_grant": 861.3720576,
+        "reused_MB_per_grant": 16.1132544,
+        "hit_fraction": 0.01870649768335369,
+        "nominal_pack_ms_avoided": 0.3526432174824952
+      },
+      "span12-1": {
+        "eligible_MB_per_grant": 878.5456128,
+        "reused_MB_per_grant": 14.2470144,
+        "hit_fraction": 0.01621659045634927,
+        "nominal_pack_ms_avoided": 0.31180001710488986
+      },
+      "span12-2": {
+        "eligible_MB_per_grant": 889.7209344,
+        "reused_MB_per_grant": 12.7830528,
+        "hit_fraction": 0.014367485697771618,
+        "nominal_pack_ms_avoided": 0.27976079547534605
+      },
+      "span12-3": {
+        "eligible_MB_per_grant": 863.9059968,
+        "reused_MB_per_grant": 9.8537472,
+        "hit_fraction": 0.011406040977258326,
+        "nominal_pack_ms_avoided": 0.21565209799375656
+      },
+      "span12-4": {
+        "eligible_MB_per_grant": 825.9549696,
+        "reused_MB_per_grant": 20.639232,
+        "hit_fraction": 0.024988325949531282,
+        "nominal_pack_ms_avoided": 0.45169554195381384
+      },
+      "span12-5": {
+        "eligible_MB_per_grant": 869.3692416,
+        "reused_MB_per_grant": 12.517632,
+        "hit_fraction": 0.014398521825964725,
+        "nominal_pack_ms_avoided": 0.2739519847549755
+      },
+      "span32-0": {
+        "eligible_MB_per_grant": 861.3831168,
+        "reused_MB_per_grant": 13.049856,
+        "hit_fraction": 0.01514988597463999,
+        "nominal_pack_ms_avoided": 0.28559986041821855
+      },
+      "span32-1": {
+        "eligible_MB_per_grant": 871.3640448,
+        "reused_MB_per_grant": 11.4518016,
+        "hit_fraction": 0.013142384825653986,
+        "nominal_pack_ms_avoided": 0.2506259792059875
+      },
+      "span32-2": {
+        "eligible_MB_per_grant": 838.4919552,
+        "reused_MB_per_grant": 16.3772928,
+        "hit_fraction": 0.019531842492267717,
+        "nominal_pack_ms_avoided": 0.35842177398036384
+      },
+      "span32-3": {
+        "eligible_MB_per_grant": 747.007488,
+        "reused_MB_per_grant": 11.052288,
+        "hit_fraction": 0.014795417954364601,
+        "nominal_pack_ms_avoided": 0.2418825089029298
+      },
+      "span32-4": {
+        "eligible_MB_per_grant": 878.6769408,
+        "reused_MB_per_grant": 10.520064,
+        "hit_fraction": 0.011972618731091208,
+        "nominal_pack_ms_avoided": 0.23023463323968676
+      },
+      "span32-5": {
+        "eligible_MB_per_grant": 780.1519104,
+        "reused_MB_per_grant": 16.5100032,
+        "hit_fraction": 0.021162549216260946,
+        "nominal_pack_ms_avoided": 0.3613261793405491
+      },
+      "span64-0": {
+        "eligible_MB_per_grant": 819.1812096,
+        "reused_MB_per_grant": 11.5858944,
+        "hit_fraction": 0.014143261911070085,
+        "nominal_pack_ms_avoided": 0.25356063878867474
+      },
+      "span64-1": {
+        "eligible_MB_per_grant": 823.4528256,
+        "reused_MB_per_grant": 11.1863808,
+        "hit_fraction": 0.013584725745338434,
+        "nominal_pack_ms_avoided": 0.244817168485617
+      },
+      "span64-2": {
+        "eligible_MB_per_grant": 917.5804416,
+        "reused_MB_per_grant": 12.3835392,
+        "hit_fraction": 0.013495862202998378,
+        "nominal_pack_ms_avoided": 0.27101732517228827
+      },
+      "span64-3": {
+        "eligible_MB_per_grant": 695.340288,
+        "reused_MB_per_grant": 21.3055488,
+        "hit_fraction": 0.030640463622898836,
+        "nominal_pack_ms_avoided": 0.46627807719974407
+      },
+      "span64-4": {
+        "eligible_MB_per_grant": 888.4048896,
+        "reused_MB_per_grant": 8.3884032,
+        "hit_fraction": 0.009442094813072042,
+        "nominal_pack_ms_avoided": 0.18358262214171084
+      },
+      "span64-5": {
+        "eligible_MB_per_grant": 687.9002112,
+        "reused_MB_per_grant": 27.9645696,
+        "hit_fraction": 0.04065207299648522,
+        "nominal_pack_ms_avoided": 0.6120126669915406
+      },
+      "span128-0": {
+        "eligible_MB_per_grant": 919.9789056,
+        "reused_MB_per_grant": 5.3263872,
+        "hit_fraction": 0.005789684054251429,
+        "nominal_pack_ms_avoided": 0.11656951929993602
+      },
+      "span128-1": {
+        "eligible_MB_per_grant": 976.5702144,
+        "reused_MB_per_grant": 6.1254144,
+        "hit_fraction": 0.006272374796689273,
+        "nominal_pack_ms_avoided": 0.13405645990605153
+      },
+      "span128-2": {
+        "eligible_MB_per_grant": 903.0998016,
+        "reused_MB_per_grant": 12.3849216,
+        "hit_fraction": 0.01371379063317026,
+        "nominal_pack_ms_avoided": 0.27104757939479024
+      },
+      "span128-3": {
+        "eligible_MB_per_grant": 694.2868992,
+        "reused_MB_per_grant": 17.3090304,
+        "hit_fraction": 0.024930659673896377,
+        "nominal_pack_ms_avoided": 0.37881311994666467
+      },
+      "span128-4": {
+        "eligible_MB_per_grant": 907.2082944,
+        "reused_MB_per_grant": 11.1849984,
+        "hit_fraction": 0.012329030134581627,
+        "nominal_pack_ms_avoided": 0.24478691426311505
+      },
+      "span128-5": {
+        "eligible_MB_per_grant": 821.9791872,
+        "reused_MB_per_grant": 10.6527744,
+        "hit_fraction": 0.012959907703122924,
+        "nominal_pack_ms_avoided": 0.23313903859987203
+      },
+      "late-history": {
+        "eligible_MB_per_grant": 968.5771776,
+        "reused_MB_per_grant": 3.995136,
+        "hit_fraction": 0.004124747198668663,
+        "nominal_pack_ms_avoided": 0.0874347030305775
+      }
+    },
+    "1GiB_fixed_prefix": {
+      "synchronous": {
+        "eligible_MB_per_grant": 901.9759104,
+        "reused_MB_per_grant": 29.0304,
+        "hit_fraction": 0.03218533850546614,
+        "nominal_pack_ms_avoided": 0.6353386725405286
+      },
+      "staggered": {
+        "eligible_MB_per_grant": 760.4527104,
+        "reused_MB_per_grant": 32.0910336,
+        "hit_fraction": 0.04219990692533667,
+        "nominal_pack_ms_avoided": 0.7023215211598014
+      },
+      "span4-0": {
+        "eligible_MB_per_grant": 837.672192,
+        "reused_MB_per_grant": 23.300352,
+        "hit_fraction": 0.027815596867754207,
+        "nominal_pack_ms_avoided": 0.509934920270029
+      },
+      "span4-1": {
+        "eligible_MB_per_grant": 886.1377536,
+        "reused_MB_per_grant": 26.7660288,
+        "hit_fraction": 0.030205268527676462,
+        "nominal_pack_ms_avoided": 0.5857822560823673
+      },
+      "span4-2": {
+        "eligible_MB_per_grant": 873.752832,
+        "reused_MB_per_grant": 26.4992256,
+        "hit_fraction": 0.030328056893782977,
+        "nominal_pack_ms_avoided": 0.5799431911394948
+      },
+      "span4-3": {
+        "eligible_MB_per_grant": 857.3879808,
+        "reused_MB_per_grant": 28.6281216,
+        "hit_fraction": 0.03338992642897567,
+        "nominal_pack_ms_avoided": 0.6265346937924668
+      },
+      "span4-4": {
+        "eligible_MB_per_grant": 919.6844544,
+        "reused_MB_per_grant": 25.7001984,
+        "hit_fraction": 0.02794458281538177,
+        "nominal_pack_ms_avoided": 0.5624562505333793
+      },
+      "span4-5": {
+        "eligible_MB_per_grant": 880.9426944,
+        "reused_MB_per_grant": 26.2338048,
+        "hit_fraction": 0.02977924099576936,
+        "nominal_pack_ms_avoided": 0.5741343804191243
+      },
+      "span12-0": {
+        "eligible_MB_per_grant": 861.3720576,
+        "reused_MB_per_grant": 26.3665152,
+        "hit_fraction": 0.030609903081211812,
+        "nominal_pack_ms_avoided": 0.5770387857793094
+      },
+      "span12-1": {
+        "eligible_MB_per_grant": 878.5456128,
+        "reused_MB_per_grant": 27.696384,
+        "hit_fraction": 0.031525265844455426,
+        "nominal_pack_ms_avoided": 0.6061433478261661
+      },
+      "span12-2": {
+        "eligible_MB_per_grant": 889.7209344,
+        "reused_MB_per_grant": 34.089984,
+        "hit_fraction": 0.038315366854877055,
+        "nominal_pack_ms_avoided": 0.7460691268975921
+      },
+      "span12-3": {
+        "eligible_MB_per_grant": 863.9059968,
+        "reused_MB_per_grant": 33.288192,
+        "hit_fraction": 0.038532192302522514,
+        "nominal_pack_ms_avoided": 0.7285216778464727
+      },
+      "span12-4": {
+        "eligible_MB_per_grant": 825.9549696,
+        "reused_MB_per_grant": 29.8280448,
+        "hit_fraction": 0.036113403148897286,
+        "nominal_pack_ms_avoided": 0.6527953589241421
+      },
+      "span12-5": {
+        "eligible_MB_per_grant": 869.3692416,
+        "reused_MB_per_grant": 29.4285312,
+        "hit_fraction": 0.0338504398267407,
+        "nominal_pack_ms_avoided": 0.6440518886210843
+      },
+      "span32-0": {
+        "eligible_MB_per_grant": 861.3831168,
+        "reused_MB_per_grant": 35.5539456,
+        "hit_fraction": 0.04127541497688198,
+        "nominal_pack_ms_avoided": 0.7781083485271358
+      },
+      "span32-1": {
+        "eligible_MB_per_grant": 871.3640448,
+        "reused_MB_per_grant": 30.3588864,
+        "hit_fraction": 0.03484064620427175,
+        "nominal_pack_ms_avoided": 0.6644129803648832
+      },
+      "span32-2": {
+        "eligible_MB_per_grant": 838.4919552,
+        "reused_MB_per_grant": 28.0958976,
+        "hit_fraction": 0.033507653145340516,
+        "nominal_pack_ms_avoided": 0.6148868181292239
+      },
+      "span32-3": {
+        "eligible_MB_per_grant": 747.007488,
+        "reused_MB_per_grant": 35.6838912,
+        "hit_fraction": 0.04776912115772526,
+        "nominal_pack_ms_avoided": 0.7809522454423172
+      },
+      "span32-4": {
+        "eligible_MB_per_grant": 878.6769408,
+        "reused_MB_per_grant": 29.693952,
+        "hit_fraction": 0.03379393565622065,
+        "nominal_pack_ms_avoided": 0.6498606993414549
+      },
+      "span32-5": {
+        "eligible_MB_per_grant": 780.1519104,
+        "reused_MB_per_grant": 30.7597824,
+        "hit_fraction": 0.03942793959733922,
+        "nominal_pack_ms_avoided": 0.6731867048904429
+      },
+      "span64-0": {
+        "eligible_MB_per_grant": 819.1812096,
+        "reused_MB_per_grant": 35.1558144,
+        "hit_fraction": 0.04291579688109096,
+        "nominal_pack_ms_avoided": 0.76939513244658
+      },
+      "span64-1": {
+        "eligible_MB_per_grant": 823.4528256,
+        "reused_MB_per_grant": 32.4891648,
+        "hit_fraction": 0.03945479788271675,
+        "nominal_pack_ms_avoided": 0.7110347372403572
+      },
+      "span64-2": {
+        "eligible_MB_per_grant": 917.5804416,
+        "reused_MB_per_grant": 40.0785408,
+        "hit_fraction": 0.043678503794298836,
+        "nominal_pack_ms_avoided": 0.8771304187759524
+      },
+      "span64-3": {
+        "eligible_MB_per_grant": 695.340288,
+        "reused_MB_per_grant": 27.4309632,
+        "hit_fraction": 0.0394496963190489,
+        "nominal_pack_ms_avoided": 0.6003345371057957
+      },
+      "span64-4": {
+        "eligible_MB_per_grant": 888.4048896,
+        "reused_MB_per_grant": 33.4250496,
+        "hit_fraction": 0.03762366685650443,
+        "nominal_pack_ms_avoided": 0.7315168458741638
+      },
+      "span64-5": {
+        "eligible_MB_per_grant": 687.9002112,
+        "reused_MB_per_grant": 25.4347776,
+        "hit_fraction": 0.03697451634101199,
+        "nominal_pack_ms_avoided": 0.5566474398130088
+      },
+      "span128-0": {
+        "eligible_MB_per_grant": 919.9789056,
+        "reused_MB_per_grant": 35.2871424,
+        "hit_fraction": 0.03835646902902205,
+        "nominal_pack_ms_avoided": 0.7722692835842634
+      },
+      "span128-1": {
+        "eligible_MB_per_grant": 976.5702144,
+        "reused_MB_per_grant": 42.7451904,
+        "hit_fraction": 0.043770729200728734,
+        "nominal_pack_ms_avoided": 0.9354908139821753
+      },
+      "span128-2": {
+        "eligible_MB_per_grant": 903.0998016,
+        "reused_MB_per_grant": 44.6059008,
+        "hit_fraction": 0.04939199490573778,
+        "nominal_pack_ms_avoided": 0.9762129974697731
+      },
+      "span128-3": {
+        "eligible_MB_per_grant": 694.2868992,
+        "reused_MB_per_grant": 19.3079808,
+        "hit_fraction": 0.027809801426827787,
+        "nominal_pack_ms_avoided": 0.4225607256844553
+      },
+      "span128-4": {
+        "eligible_MB_per_grant": 907.2082944,
+        "reused_MB_per_grant": 35.2885248,
+        "hit_fraction": 0.03889793007606788,
+        "nominal_pack_ms_avoided": 0.7722995378067652
+      },
+      "span128-5": {
+        "eligible_MB_per_grant": 821.9791872,
+        "reused_MB_per_grant": 35.023104,
+        "hit_fraction": 0.04260826131048784,
+        "nominal_pack_ms_avoided": 0.7664907270863947
+      },
+      "late-history": {
+        "eligible_MB_per_grant": 968.5771776,
+        "reused_MB_per_grant": 40.8803328,
+        "hit_fraction": 0.042206582753989516,
+        "nominal_pack_ms_avoided": 0.8946778678270718
+      }
+    },
+    "4GiB_first_visit_lru": {
+      "synchronous": {
+        "eligible_MB_per_grant": 901.9759104,
+        "reused_MB_per_grant": 116.6427648,
+        "hit_fraction": 0.12931915747979603,
+        "nominal_pack_ms_avoided": 2.5527605320453417
+      },
+      "staggered": {
+        "eligible_MB_per_grant": 760.4527104,
+        "reused_MB_per_grant": 115.7096448,
+        "hit_fraction": 0.15215889590180623,
+        "nominal_pack_ms_avoided": 2.5323389318565392
+      },
+      "span4-0": {
+        "eligible_MB_per_grant": 837.672192,
+        "reused_MB_per_grant": 106.5235968,
+        "hit_fraction": 0.12716620871186804,
+        "nominal_pack_ms_avoided": 2.3312996233312147
+      },
+      "span4-1": {
+        "eligible_MB_per_grant": 886.1377536,
+        "reused_MB_per_grant": 113.9774976,
+        "hit_fraction": 0.12862277578960835,
+        "nominal_pack_ms_avoided": 2.494430391061621
+      },
+      "span4-2": {
+        "eligible_MB_per_grant": 873.752832,
+        "reused_MB_per_grant": 107.053056,
+        "hit_fraction": 0.12252098314228983,
+        "nominal_pack_ms_avoided": 2.3428869905494536
+      },
+      "span4-3": {
+        "eligible_MB_per_grant": 857.3879808,
+        "reused_MB_per_grant": 109.8579456,
+        "hit_fraction": 0.12813096061539753,
+        "nominal_pack_ms_avoided": 2.4042728080058695
+      },
+      "span4-4": {
+        "eligible_MB_per_grant": 919.6844544,
+        "reused_MB_per_grant": 108.5197824,
+        "hit_fraction": 0.117996756257882,
+        "nominal_pack_ms_avoided": 2.374986720624001
+      },
+      "span4-5": {
+        "eligible_MB_per_grant": 880.9426944,
+        "reused_MB_per_grant": 113.0512896,
+        "hit_fraction": 0.12832990195463048,
+        "nominal_pack_ms_avoided": 2.474160061985328
+      },
+      "span12-0": {
+        "eligible_MB_per_grant": 861.3720576,
+        "reused_MB_per_grant": 109.7197056,
+        "hit_fraction": 0.1273778324150737,
+        "nominal_pack_ms_avoided": 2.4012473857556764
+      },
+      "span12-1": {
+        "eligible_MB_per_grant": 878.5456128,
+        "reused_MB_per_grant": 110.2505472,
+        "hit_fraction": 0.12549211514314218,
+        "nominal_pack_ms_avoided": 2.4128650071964177
+      },
+      "span12-2": {
+        "eligible_MB_per_grant": 889.7209344,
+        "reused_MB_per_grant": 118.5020928,
+        "hit_fraction": 0.13319018157071252,
+        "nominal_pack_ms_avoided": 2.5934524613104375
+      },
+      "span12-3": {
+        "eligible_MB_per_grant": 863.9059968,
+        "reused_MB_per_grant": 106.1254656,
+        "hit_fraction": 0.1228437654016757,
+        "nominal_pack_ms_avoided": 2.322586407250659
+      },
+      "span12-4": {
+        "eligible_MB_per_grant": 825.9549696,
+        "reused_MB_per_grant": 118.3762944,
+        "hit_fraction": 0.1433205183780518,
+        "nominal_pack_ms_avoided": 2.590699327062762
+      },
+      "span12-5": {
+        "eligible_MB_per_grant": 869.3692416,
+        "reused_MB_per_grant": 106.7904,
+        "hit_fraction": 0.12283664395977636,
+        "nominal_pack_ms_avoided": 2.337138688274087
+      },
+      "span32-0": {
+        "eligible_MB_per_grant": 861.3831168,
+        "reused_MB_per_grant": 98.9356032,
+        "hit_fraction": 0.11485667790604182,
+        "nominal_pack_ms_avoided": 2.165234196018121
+      },
+      "span32-1": {
+        "eligible_MB_per_grant": 871.3640448,
+        "reused_MB_per_grant": 121.1687424,
+        "hit_fraction": 0.13905639453807309,
+        "nominal_pack_ms_avoided": 2.6518128565166603
+      },
+      "span32-2": {
+        "eligible_MB_per_grant": 838.4919552,
+        "reused_MB_per_grant": 112.7858688,
+        "hit_fraction": 0.13451037675501362,
+        "nominal_pack_ms_avoided": 2.468351251264957
+      },
+      "span32-3": {
+        "eligible_MB_per_grant": 747.007488,
+        "reused_MB_per_grant": 107.592192,
+        "hit_fraction": 0.14403094176212594,
+        "nominal_pack_ms_avoided": 2.3546861373252064
+      },
+      "span32-4": {
+        "eligible_MB_per_grant": 878.6769408,
+        "reused_MB_per_grant": 133.0200576,
+        "hit_fraction": 0.1513867627832484,
+        "nominal_pack_ms_avoided": 2.9111823060257054
+      },
+      "span32-5": {
+        "eligible_MB_per_grant": 780.1519104,
+        "reused_MB_per_grant": 122.10048,
+        "hit_fraction": 0.15650859579052567,
+        "nominal_pack_ms_avoided": 2.672204202482961
+      },
+      "span64-0": {
+        "eligible_MB_per_grant": 819.1812096,
+        "reused_MB_per_grant": 131.9625216,
+        "hit_fraction": 0.1610907575192506,
+        "nominal_pack_ms_avoided": 2.888037825811729
+      },
+      "span64-1": {
+        "eligible_MB_per_grant": 823.4528256,
+        "reused_MB_per_grant": 95.6081664,
+        "hit_fraction": 0.1161064282344725,
+        "nominal_pack_ms_avoided": 2.092412282455976
+      },
+      "span64-2": {
+        "eligible_MB_per_grant": 917.5804416,
+        "reused_MB_per_grant": 121.5710208,
+        "hit_fraction": 0.13249085888100953,
+        "nominal_pack_ms_avoided": 2.660616835264722
+      },
+      "span64-3": {
+        "eligible_MB_per_grant": 695.340288,
+        "reused_MB_per_grant": 105.0596352,
+        "hit_fraction": 0.15109096511893758,
+        "nominal_pack_ms_avoided": 2.299260401701671
+      },
+      "span64-4": {
+        "eligible_MB_per_grant": 888.4048896,
+        "reused_MB_per_grant": 121.706496,
+        "hit_fraction": 0.13699440134193516,
+        "nominal_pack_ms_avoided": 2.663581749069911
+      },
+      "span64-5": {
+        "eligible_MB_per_grant": 687.9002112,
+        "reused_MB_per_grant": 119.5803648,
+        "hit_fraction": 0.17383388295723784,
+        "nominal_pack_ms_avoided": 2.6170507548619426
+      },
+      "span128-0": {
+        "eligible_MB_per_grant": 919.9789056,
+        "reused_MB_per_grant": 111.9854592,
+        "hit_fraction": 0.12172611623846345,
+        "nominal_pack_ms_avoided": 2.4508340564363396
+      },
+      "span128-1": {
+        "eligible_MB_per_grant": 976.5702144,
+        "reused_MB_per_grant": 144.3474432,
+        "hit_fraction": 0.14781061420011296,
+        "nominal_pack_ms_avoided": 3.159085405206519
+      },
+      "span128-2": {
+        "eligible_MB_per_grant": 903.0998016,
+        "reused_MB_per_grant": 135.9604224,
+        "hit_fraction": 0.15054861285444002,
+        "nominal_pack_ms_avoided": 2.9755330372873106
+      },
+      "span128-3": {
+        "eligible_MB_per_grant": 694.2868992,
+        "reused_MB_per_grant": 104.9283072,
+        "hit_fraction": 0.15113104873634348,
+        "nominal_pack_ms_avoided": 2.2963862505639874
+      },
+      "span128-4": {
+        "eligible_MB_per_grant": 907.2082944,
+        "reused_MB_per_grant": 108.2598912,
+        "hit_fraction": 0.11933300419348547,
+        "nominal_pack_ms_avoided": 2.3692989267936384
+      },
+      "span128-5": {
+        "eligible_MB_per_grant": 821.9791872,
+        "reused_MB_per_grant": 109.7238528,
+        "hit_fraction": 0.1334873857010476,
+        "nominal_pack_ms_avoided": 2.4013381484231826
+      },
+      "late-history": {
+        "eligible_MB_per_grant": 968.5771776,
+        "reused_MB_per_grant": 123.572736,
+        "hit_fraction": 0.12758171352560269,
+        "nominal_pack_ms_avoided": 2.7044249494475165
+      }
+    },
+    "4GiB_second_visit_lru": {
+      "synchronous": {
+        "eligible_MB_per_grant": 901.9759104,
+        "reused_MB_per_grant": 161.7864192,
+        "hit_fraction": 0.17936889149096283,
+        "nominal_pack_ms_avoided": 3.5407424220683654
+      },
+      "staggered": {
+        "eligible_MB_per_grant": 760.4527104,
+        "reused_MB_per_grant": 171.237888,
+        "hit_fraction": 0.2251788778685902,
+        "nominal_pack_ms_avoided": 3.7475905413140604
+      },
+      "span4-0": {
+        "eligible_MB_per_grant": 837.672192,
+        "reused_MB_per_grant": 168.4399104,
+        "hit_fraction": 0.2010809383535081,
+        "nominal_pack_ms_avoided": 3.686355994970154
+      },
+      "span4-1": {
+        "eligible_MB_per_grant": 886.1377536,
+        "reused_MB_per_grant": 178.2908928,
+        "hit_fraction": 0.20119997379152404,
+        "nominal_pack_ms_avoided": 3.901947584518907
+      },
+      "span4-2": {
+        "eligible_MB_per_grant": 873.752832,
+        "reused_MB_per_grant": 164.4447744,
+        "hit_fraction": 0.188205140375442,
+        "nominal_pack_ms_avoided": 3.5989212919395768
+      },
+      "span4-3": {
+        "eligible_MB_per_grant": 857.3879808,
+        "reused_MB_per_grant": 160.32384,
+        "hit_fraction": 0.18699100476123678,
+        "nominal_pack_ms_avoided": 3.508733454661323
+      },
+      "span4-4": {
+        "eligible_MB_per_grant": 919.6844544,
+        "reused_MB_per_grant": 166.040064,
+        "hit_fraction": 0.18054025291568526,
+        "nominal_pack_ms_avoided": 3.6338346647068036
+      },
+      "span4-5": {
+        "eligible_MB_per_grant": 880.9426944,
+        "reused_MB_per_grant": 170.4402432,
+        "hit_fraction": 0.19347483585874437,
+        "nominal_pack_ms_avoided": 3.730133854930447
+      },
+      "span12-0": {
+        "eligible_MB_per_grant": 861.3720576,
+        "reused_MB_per_grant": 173.3723136,
+        "hit_fraction": 0.20127459681366847,
+        "nominal_pack_ms_avoided": 3.7943030608570405
+      },
+      "span12-1": {
+        "eligible_MB_per_grant": 878.5456128,
+        "reused_MB_per_grant": 184.2835968,
+        "hit_fraction": 0.20975985095716593,
+        "nominal_pack_ms_avoided": 4.033099639064773
+      },
+      "span12-2": {
+        "eligible_MB_per_grant": 889.7209344,
+        "reused_MB_per_grant": 169.765632,
+        "hit_fraction": 0.19080773019518152,
+        "nominal_pack_ms_avoided": 3.715369794349505
+      },
+      "span12-3": {
+        "eligible_MB_per_grant": 863.9059968,
+        "reused_MB_per_grant": 169.7739264,
+        "hit_fraction": 0.19651898126516165,
+        "nominal_pack_ms_avoided": 3.7155513196845162
+      },
+      "span12-4": {
+        "eligible_MB_per_grant": 825.9549696,
+        "reused_MB_per_grant": 164.1835008,
+        "hit_fraction": 0.19878020817468062,
+        "nominal_pack_ms_avoided": 3.5932032438867116
+      },
+      "span12-5": {
+        "eligible_MB_per_grant": 869.3692416,
+        "reused_MB_per_grant": 158.989824,
+        "hit_fraction": 0.18287951355098875,
+        "nominal_pack_ms_avoided": 3.479538129946961
+      },
+      "span32-0": {
+        "eligible_MB_per_grant": 861.3831168,
+        "reused_MB_per_grant": 182.158848,
+        "hit_fraction": 0.21147250793202452,
+        "nominal_pack_ms_avoided": 3.986598899079307
+      },
+      "span32-1": {
+        "eligible_MB_per_grant": 871.3640448,
+        "reused_MB_per_grant": 182.290176,
+        "hit_fraction": 0.20920093856046149,
+        "nominal_pack_ms_avoided": 3.98947305021699
+      },
+      "span32-2": {
+        "eligible_MB_per_grant": 838.4919552,
+        "reused_MB_per_grant": 168.7094784,
+        "hit_fraction": 0.2012058402632603,
+        "nominal_pack_ms_avoided": 3.6922555683580303
+      },
+      "span32-3": {
+        "eligible_MB_per_grant": 747.007488,
+        "reused_MB_per_grant": 144.8782848,
+        "hit_fraction": 0.1939448896126728,
+        "nominal_pack_ms_avoided": 3.17070302664726
+      },
+      "span32-4": {
+        "eligible_MB_per_grant": 878.6769408,
+        "reused_MB_per_grant": 175.8951936,
+        "hit_fraction": 0.20018187052895062,
+        "nominal_pack_ms_avoided": 3.849517016923062
+      },
+      "span32-5": {
+        "eligible_MB_per_grant": 780.1519104,
+        "reused_MB_per_grant": 159.2538624,
+        "hit_fraction": 0.2041318623681217,
+        "nominal_pack_ms_avoided": 3.48531668644483
+      },
+      "span64-0": {
+        "eligible_MB_per_grant": 819.1812096,
+        "reused_MB_per_grant": 180.5663232,
+        "hit_fraction": 0.2204229309509787,
+        "nominal_pack_ms_avoided": 3.9517460347570834
+      },
+      "span64-1": {
+        "eligible_MB_per_grant": 823.4528256,
+        "reused_MB_per_grant": 152.6003712,
+        "hit_fraction": 0.18531768482160393,
+        "nominal_pack_ms_avoided": 3.3397031135430413
+      },
+      "span64-2": {
+        "eligible_MB_per_grant": 917.5804416,
+        "reused_MB_per_grant": 169.3744128,
+        "hit_fraction": 0.18458808091491039,
+        "nominal_pack_ms_avoided": 3.7068078493814585
+      },
+      "span64-3": {
+        "eligible_MB_per_grant": 695.340288,
+        "reused_MB_per_grant": 151.7971968,
+        "hit_fraction": 0.218306344993489,
+        "nominal_pack_ms_avoided": 3.3221254102694195
+      },
+      "span64-4": {
+        "eligible_MB_per_grant": 888.4048896,
+        "reused_MB_per_grant": 166.3137792,
+        "hit_fraction": 0.1872049345370915,
+        "nominal_pack_ms_avoided": 3.639825000762186
+      },
+      "span64-5": {
+        "eligible_MB_per_grant": 687.9002112,
+        "reused_MB_per_grant": 146.2150656,
+        "hit_fraction": 0.21255272671734862,
+        "nominal_pack_ms_avoided": 3.199958859806627
+      },
+      "span128-0": {
+        "eligible_MB_per_grant": 919.9789056,
+        "reused_MB_per_grant": 171.6415488,
+        "hit_fraction": 0.18657117870333917,
+        "nominal_pack_ms_avoided": 3.756424774284624
+      },
+      "span128-1": {
+        "eligible_MB_per_grant": 976.5702144,
+        "reused_MB_per_grant": 183.6255744,
+        "hit_fraction": 0.188031102825329,
+        "nominal_pack_ms_avoided": 4.018698629153855
+      },
+      "span128-2": {
+        "eligible_MB_per_grant": 903.0998016,
+        "reused_MB_per_grant": 191.2232448,
+        "hit_fraction": 0.21174098860526203,
+        "nominal_pack_ms_avoided": 4.184975836024462
+      },
+      "span128-3": {
+        "eligible_MB_per_grant": 694.2868992,
+        "reused_MB_per_grant": 138.0865536,
+        "hit_fraction": 0.19888975833925687,
+        "nominal_pack_ms_avoided": 3.0220640314952787
+      },
+      "span128-4": {
+        "eligible_MB_per_grant": 907.2082944,
+        "reused_MB_per_grant": 165.2534784,
+        "hit_fraction": 0.18215604885898187,
+        "nominal_pack_ms_avoided": 3.6166200121032057
+      },
+      "span128-5": {
+        "eligible_MB_per_grant": 821.9791872,
+        "reused_MB_per_grant": 125.8343424,
+        "hit_fraction": 0.15308701772443126,
+        "nominal_pack_ms_avoided": 2.7539208574606735
+      },
+      "late-history": {
+        "eligible_MB_per_grant": 968.5771776,
+        "reused_MB_per_grant": 171.2420352,
+        "hit_fraction": 0.17679751202099767,
+        "nominal_pack_ms_avoided": 3.747681303981566
+      }
+    },
+    "4GiB_fixed_prefix": {
+      "synchronous": {
+        "eligible_MB_per_grant": 901.9759104,
+        "reused_MB_per_grant": 73.7676288,
+        "hit_fraction": 0.0817844777775564,
+        "nominal_pack_ms_avoided": 1.6144258211479847
+      },
+      "staggered": {
+        "eligible_MB_per_grant": 760.4527104,
+        "reused_MB_per_grant": 95.2086528,
+        "hit_fraction": 0.12519996509700126,
+        "nominal_pack_ms_avoided": 2.083668812152918
+      },
+      "span4-0": {
+        "eligible_MB_per_grant": 837.672192,
+        "reused_MB_per_grant": 80.0257536,
+        "hit_fraction": 0.09553349671180203,
+        "nominal_pack_ms_avoided": 1.7513866864142218
+      },
+      "span4-1": {
+        "eligible_MB_per_grant": 886.1377536,
+        "reused_MB_per_grant": 79.8902784,
+        "hit_fraction": 0.09015559722564562,
+        "nominal_pack_ms_avoided": 1.7484217726090325
+      },
+      "span4-2": {
+        "eligible_MB_per_grant": 873.752832,
+        "reused_MB_per_grant": 78.5659392,
+        "hit_fraction": 0.08991780778571486,
+        "nominal_pack_ms_avoided": 1.7194382274521838
+      },
+      "span4-3": {
+        "eligible_MB_per_grant": 857.3879808,
+        "reused_MB_per_grant": 81.7592832,
+        "hit_fraction": 0.09535855998787521,
+        "nominal_pack_ms_avoided": 1.7893254814316417
+      },
+      "span4-4": {
+        "eligible_MB_per_grant": 919.6844544,
+        "reused_MB_per_grant": 73.8989568,
+        "hit_fraction": 0.08035251269764204,
+        "nominal_pack_ms_avoided": 1.617299972285668
+      },
+      "span4-5": {
+        "eligible_MB_per_grant": 880.9426944,
+        "reused_MB_per_grant": 67.2454656,
+        "hit_fraction": 0.07633353000991752,
+        "nominal_pack_ms_avoided": 1.4716863993838796
+      },
+      "span12-0": {
+        "eligible_MB_per_grant": 861.3720576,
+        "reused_MB_per_grant": 82.4283648,
+        "hit_fraction": 0.09569426367238593,
+        "nominal_pack_ms_avoided": 1.8039685251225759
+      },
+      "span12-1": {
+        "eligible_MB_per_grant": 878.5456128,
+        "reused_MB_per_grant": 88.0146432,
+        "hit_fraction": 0.10018221241750876,
+        "nominal_pack_ms_avoided": 1.9262258382528745
+      },
+      "span12-2": {
+        "eligible_MB_per_grant": 889.7209344,
+        "reused_MB_per_grant": 98.2720512,
+        "hit_fraction": 0.11045266824734387,
+        "nominal_pack_ms_avoided": 2.150712169217195
+      },
+      "span12-3": {
+        "eligible_MB_per_grant": 863.9059968,
+        "reused_MB_per_grant": 86.2852608,
+        "hit_fraction": 0.09987806673366062,
+        "nominal_pack_ms_avoided": 1.8883778059029603
+      },
+      "span12-4": {
+        "eligible_MB_per_grant": 825.9549696,
+        "reused_MB_per_grant": 76.8324096,
+        "hit_fraction": 0.09302251627253845,
+        "nominal_pack_ms_avoided": 1.6814994324347636
+      },
+      "span12-5": {
+        "eligible_MB_per_grant": 869.3692416,
+        "reused_MB_per_grant": 91.48032,
+        "hit_fraction": 0.10522608302962072,
+        "nominal_pack_ms_avoided": 2.002073174065213
+      },
+      "span32-0": {
+        "eligible_MB_per_grant": 861.3831168,
+        "reused_MB_per_grant": 106.7931648,
+        "hit_fraction": 0.12397870670687378,
+        "nominal_pack_ms_avoided": 2.337199196719091
+      },
+      "span32-1": {
+        "eligible_MB_per_grant": 871.3640448,
+        "reused_MB_per_grant": 100.3995648,
+        "hit_fraction": 0.11522114711887639,
+        "nominal_pack_ms_avoided": 2.197273417647665
+      },
+      "span32-2": {
+        "eligible_MB_per_grant": 838.4919552,
+        "reused_MB_per_grant": 92.1452544,
+        "hit_fraction": 0.10989402322652123,
+        "nominal_pack_ms_avoided": 2.0166254550886413
+      },
+      "span32-3": {
+        "eligible_MB_per_grant": 747.007488,
+        "reused_MB_per_grant": 80.2953216,
+        "hit_fraction": 0.10748931287821308,
+        "nominal_pack_ms_avoided": 1.757286259802098
+      },
+      "span32-4": {
+        "eligible_MB_per_grant": 878.6769408,
+        "reused_MB_per_grant": 88.2828288,
+        "hit_fraction": 0.10047245432390889,
+        "nominal_pack_ms_avoided": 1.9320951574182492
+      },
+      "span32-5": {
+        "eligible_MB_per_grant": 780.1519104,
+        "reused_MB_per_grant": 89.3500416,
+        "hit_fraction": 0.1145290300631173,
+        "nominal_pack_ms_avoided": 1.955451417189739
+      },
+      "span64-0": {
+        "eligible_MB_per_grant": 819.1812096,
+        "reused_MB_per_grant": 96.9435648,
+        "hit_fraction": 0.11834202697024362,
+        "nominal_pack_ms_avoided": 2.1216378613928404
+      },
+      "span64-1": {
+        "eligible_MB_per_grant": 823.4528256,
+        "reused_MB_per_grant": 90.809856,
+        "hit_fraction": 0.11027936656095919,
+        "nominal_pack_ms_avoided": 1.987399876151777
+      },
+      "span64-2": {
+        "eligible_MB_per_grant": 917.5804416,
+        "reused_MB_per_grant": 103.1920128,
+        "hit_fraction": 0.11246099864559275,
+        "nominal_pack_ms_avoided": 2.2583869471015636
+      },
+      "span64-3": {
+        "eligible_MB_per_grant": 695.340288,
+        "reused_MB_per_grant": 77.8968576,
+        "hit_fraction": 0.11202695851847434,
+        "nominal_pack_ms_avoided": 1.7047951837612496
+      },
+      "span64-4": {
+        "eligible_MB_per_grant": 888.4048896,
+        "reused_MB_per_grant": 99.8687232,
+        "hit_fraction": 0.11241352267316472,
+        "nominal_pack_ms_avoided": 2.185655796206924
+      },
+      "span64-5": {
+        "eligible_MB_per_grant": 687.9002112,
+        "reused_MB_per_grant": 64.4516352,
+        "hit_fraction": 0.09369329177493353,
+        "nominal_pack_ms_avoided": 1.410542615707479
+      },
+      "span128-0": {
+        "eligible_MB_per_grant": 919.9789056,
+        "reused_MB_per_grant": 104.3960832,
+        "hit_fraction": 0.11347660534880856,
+        "nominal_pack_ms_avoided": 2.2847383749007446
+      },
+      "span128-1": {
+        "eligible_MB_per_grant": 976.5702144,
+        "reused_MB_per_grant": 133.1582976,
+        "hit_fraction": 0.13635301961550386,
+        "nominal_pack_ms_avoided": 2.9142077282758985
+      },
+      "span128-2": {
+        "eligible_MB_per_grant": 903.0998016,
+        "reused_MB_per_grant": 105.8614272,
+        "hit_fraction": 0.11722007580164216,
+        "nominal_pack_ms_avoided": 2.31680785075279
+      },
+      "span128-3": {
+        "eligible_MB_per_grant": 694.2868992,
+        "reused_MB_per_grant": 62.7181056,
+        "hit_fraction": 0.09033456582900765,
+        "nominal_pack_ms_avoided": 1.372603820690059
+      },
+      "span128-4": {
+        "eligible_MB_per_grant": 907.2082944,
+        "reused_MB_per_grant": 101.8676736,
+        "hit_fraction": 0.11228697337624342,
+        "nominal_pack_ms_avoided": 2.2294034019447144
+      },
+      "span128-5": {
+        "eligible_MB_per_grant": 821.9791872,
+        "reused_MB_per_grant": 94.6750464,
+        "hit_fraction": 0.11517937178251707,
+        "nominal_pack_ms_avoided": 2.071990682267173
+      },
+      "late-history": {
+        "eligible_MB_per_grant": 968.5771776,
+        "reused_MB_per_grant": 115.5852288,
+        "hit_fraction": 0.11933507362459662,
+        "nominal_pack_ms_avoided": 2.5296160518313653
+      }
+    },
+    "8GiB_first_visit_lru": {
+      "synchronous": {
+        "eligible_MB_per_grant": 901.9759104,
+        "reused_MB_per_grant": 284.4177408,
+        "hit_fraction": 0.31532742451388646,
+        "nominal_pack_ms_avoided": 6.224564245992068
+      },
+      "staggered": {
+        "eligible_MB_per_grant": 760.4527104,
+        "reused_MB_per_grant": 238.8828672,
+        "hit_fraction": 0.3141324423373375,
+        "nominal_pack_ms_avoided": 5.228020411000998
+      },
+      "span4-0": {
+        "eligible_MB_per_grant": 837.672192,
+        "reused_MB_per_grant": 268.303104,
+        "hit_fraction": 0.32029606158873186,
+        "nominal_pack_ms_avoided": 5.8718907742870705
+      },
+      "span4-1": {
+        "eligible_MB_per_grant": 886.1377536,
+        "reused_MB_per_grant": 282.2833152,
+        "hit_fraction": 0.31855466495271556,
+        "nominal_pack_ms_avoided": 6.177851726449088
+      },
+      "span4-2": {
+        "eligible_MB_per_grant": 873.752832,
+        "reused_MB_per_grant": 279.4881024,
+        "hit_fraction": 0.3198708973111517,
+        "nominal_pack_ms_avoided": 6.116677688550185
+      },
+      "span4-3": {
+        "eligible_MB_per_grant": 857.3879808,
+        "reused_MB_per_grant": 286.820352,
+        "hit_fraction": 0.3345280764635603,
+        "nominal_pack_ms_avoided": 6.277146084700422
+      },
+      "span4-4": {
+        "eligible_MB_per_grant": 919.6844544,
+        "reused_MB_per_grant": 305.849088,
+        "hit_fraction": 0.33255872330639236,
+        "nominal_pack_ms_avoided": 6.693595457439487
+      },
+      "span4-5": {
+        "eligible_MB_per_grant": 880.9426944,
+        "reused_MB_per_grant": 280.426752,
+        "hit_fraction": 0.318325759192538,
+        "nominal_pack_ms_avoided": 6.137220305628996
+      },
+      "span12-0": {
+        "eligible_MB_per_grant": 861.3720576,
+        "reused_MB_per_grant": 281.3584896,
+        "hit_fraction": 0.3266399079440025,
+        "nominal_pack_ms_avoided": 6.157611651595296
+      },
+      "span12-1": {
+        "eligible_MB_per_grant": 878.5456128,
+        "reused_MB_per_grant": 277.75872,
+        "hit_fraction": 0.3161574264934967,
+        "nominal_pack_ms_avoided": 6.078829656200271
+      },
+      "span12-2": {
+        "eligible_MB_per_grant": 889.7209344,
+        "reused_MB_per_grant": 294.789888,
+        "hit_fraction": 0.3313284835753551,
+        "nominal_pack_ms_avoided": 6.451561677424048
+      },
+      "span12-3": {
+        "eligible_MB_per_grant": 863.9059968,
+        "reused_MB_per_grant": 264.577536,
+        "hit_fraction": 0.30625732079650264,
+        "nominal_pack_ms_avoided": 5.790355644644369
+      },
+      "span12-4": {
+        "eligible_MB_per_grant": 825.9549696,
+        "reused_MB_per_grant": 259.5193344,
+        "hit_fraction": 0.3142051854542168,
+        "nominal_pack_ms_avoided": 5.679655444509807
+      },
+      "span12-5": {
+        "eligible_MB_per_grant": 869.3692416,
+        "reused_MB_per_grant": 264.8443392,
+        "hit_fraction": 0.3046396473753506,
+        "nominal_pack_ms_avoided": 5.796194709587241
+      },
+      "span32-0": {
+        "eligible_MB_per_grant": 861.3831168,
+        "reused_MB_per_grant": 270.7070976,
+        "hit_fraction": 0.3142702617688455,
+        "nominal_pack_ms_avoided": 5.924502867217926
+      },
+      "span32-1": {
+        "eligible_MB_per_grant": 871.3640448,
+        "reused_MB_per_grant": 284.0237568,
+        "hit_fraction": 0.3259530370744074,
+        "nominal_pack_ms_avoided": 6.2159417925790175
+      },
+      "span32-2": {
+        "eligible_MB_per_grant": 838.4919552,
+        "reused_MB_per_grant": 260.7234048,
+        "hit_fraction": 0.3109432394468368,
+        "nominal_pack_ms_avoided": 5.706006872308989
+      },
+      "span32-3": {
+        "eligible_MB_per_grant": 747.007488,
+        "reused_MB_per_grant": 237.0221568,
+        "hit_fraction": 0.317295556748154,
+        "nominal_pack_ms_avoided": 5.1872982275134
+      },
+      "span32-4": {
+        "eligible_MB_per_grant": 878.6769408,
+        "reused_MB_per_grant": 288.5386752,
+        "hit_fraction": 0.32837856759652434,
+        "nominal_pack_ms_avoided": 6.314752083270321
+      },
+      "span32-5": {
+        "eligible_MB_per_grant": 780.1519104,
+        "reused_MB_per_grant": 237.0166272,
+        "hit_fraction": 0.30380830199912817,
+        "nominal_pack_ms_avoided": 5.187177210623392
+      },
+      "span64-0": {
+        "eligible_MB_per_grant": 819.1812096,
+        "reused_MB_per_grant": 302.6737152,
+        "hit_fraction": 0.3694832250214739,
+        "nominal_pack_ms_avoided": 6.624101508352554
+      },
+      "span64-1": {
+        "eligible_MB_per_grant": 823.4528256,
+        "reused_MB_per_grant": 242.880768,
+        "hit_fraction": 0.2949540768446906,
+        "nominal_pack_ms_avoided": 5.315515622476578
+      },
+      "span64-2": {
+        "eligible_MB_per_grant": 917.5804416,
+        "reused_MB_per_grant": 265.9129344,
+        "hit_fraction": 0.28979795377539136,
+        "nominal_pack_ms_avoided": 5.819581223581233
+      },
+      "span64-3": {
+        "eligible_MB_per_grant": 695.340288,
+        "reused_MB_per_grant": 242.6098176,
+        "hit_fraction": 0.348908040835396,
+        "nominal_pack_ms_avoided": 5.309585794866201
+      },
+      "span64-4": {
+        "eligible_MB_per_grant": 888.4048896,
+        "reused_MB_per_grant": 274.4368128,
+        "hit_fraction": 0.30890961543847856,
+        "nominal_pack_ms_avoided": 6.006128759528133
+      },
+      "span64-5": {
+        "eligible_MB_per_grant": 687.9002112,
+        "reused_MB_per_grant": 227.4421248,
+        "hit_fraction": 0.33063243926505137,
+        "nominal_pack_ms_avoided": 4.977636465575025
+      },
+      "span128-0": {
+        "eligible_MB_per_grant": 919.9789056,
+        "reused_MB_per_grant": 269.9122176,
+        "hit_fraction": 0.2933895722576011,
+        "nominal_pack_ms_avoided": 5.907106689279317
+      },
+      "span128-1": {
+        "eligible_MB_per_grant": 976.5702144,
+        "reused_MB_per_grant": 302.1387264,
+        "hit_fraction": 0.30938761181205243,
+        "nominal_pack_ms_avoided": 6.612393124244307
+      },
+      "span128-2": {
+        "eligible_MB_per_grant": 903.0998016,
+        "reused_MB_per_grant": 306.6757632,
+        "hit_fraction": 0.33958125409469697,
+        "nominal_pack_ms_avoided": 6.711687482495641
+      },
+      "span128-3": {
+        "eligible_MB_per_grant": 694.2868992,
+        "reused_MB_per_grant": 222.372864,
+        "hit_fraction": 0.320289586705772,
+        "nominal_pack_ms_avoided": 4.866694231660448
+      },
+      "span128-4": {
+        "eligible_MB_per_grant": 907.2082944,
+        "reused_MB_per_grant": 269.1173376,
+        "hit_fraction": 0.29664338307002147,
+        "nominal_pack_ms_avoided": 5.889710511340707
+      },
+      "span128-5": {
+        "eligible_MB_per_grant": 821.9791872,
+        "reused_MB_per_grant": 233.9601408,
+        "hit_fraction": 0.28463024909056966,
+        "nominal_pack_ms_avoided": 5.120285124671625
+      },
+      "late-history": {
+        "eligible_MB_per_grant": 968.5771776,
+        "reused_MB_per_grant": 279.1010304,
+        "hit_fraction": 0.2881556956478922,
+        "nominal_pack_ms_avoided": 6.108206506249645
+      }
+    },
+    "8GiB_second_visit_lru": {
+      "synchronous": {
+        "eligible_MB_per_grant": 901.9759104,
+        "reused_MB_per_grant": 241.5453696,
+        "hit_fraction": 0.26779581008198067,
+        "nominal_pack_ms_avoided": 5.286290043539714
+      },
+      "staggered": {
+        "eligible_MB_per_grant": 760.4527104,
+        "reused_MB_per_grant": 298.6716672,
+        "hit_fraction": 0.39275508274919285,
+        "nominal_pack_ms_avoided": 6.536515534209467
+      },
+      "span4-0": {
+        "eligible_MB_per_grant": 837.672192,
+        "reused_MB_per_grant": 249.0006528,
+        "hit_fraction": 0.29725309635203934,
+        "nominal_pack_ms_avoided": 5.449451065492623
+      },
+      "span4-1": {
+        "eligible_MB_per_grant": 886.1377536,
+        "reused_MB_per_grant": 279.0913536,
+        "hit_fraction": 0.3149525595384812,
+        "nominal_pack_ms_avoided": 6.107994726692131
+      },
+      "span4-2": {
+        "eligible_MB_per_grant": 873.752832,
+        "reused_MB_per_grant": 274.4299008,
+        "hit_fraction": 0.3140818441433103,
+        "nominal_pack_ms_avoided": 6.005977488415623
+      },
+      "span4-3": {
+        "eligible_MB_per_grant": 857.3879808,
+        "reused_MB_per_grant": 246.4777728,
+        "hit_fraction": 0.2874751901350656,
+        "nominal_pack_ms_avoided": 5.394237109426601
+      },
+      "span4-4": {
+        "eligible_MB_per_grant": 919.6844544,
+        "reused_MB_per_grant": 266.7036672,
+        "hit_fraction": 0.28999475409638936,
+        "nominal_pack_ms_avoided": 5.836886638852337
+      },
+      "span4-5": {
+        "eligible_MB_per_grant": 880.9426944,
+        "reused_MB_per_grant": 266.1783552,
+        "hit_fraction": 0.30215172552318065,
+        "nominal_pack_ms_avoided": 5.825390034301604
+      },
+      "span12-0": {
+        "eligible_MB_per_grant": 861.3720576,
+        "reused_MB_per_grant": 271.6457472,
+        "hit_fraction": 0.3153640111763941,
+        "nominal_pack_ms_avoided": 5.945045484296737
+      },
+      "span12-1": {
+        "eligible_MB_per_grant": 878.5456128,
+        "reused_MB_per_grant": 300.5282304,
+        "hit_fraction": 0.3420747039441593,
+        "nominal_pack_ms_avoided": 6.5771469550295585
+      },
+      "span12-2": {
+        "eligible_MB_per_grant": 889.7209344,
+        "reused_MB_per_grant": 304.3851264,
+        "hit_fraction": 0.3421130318859675,
+        "nominal_pack_ms_avoided": 6.661556235809943
+      },
+      "span12-3": {
+        "eligible_MB_per_grant": 863.9059968,
+        "reused_MB_per_grant": 285.8858496,
+        "hit_fraction": 0.3309224043575941,
+        "nominal_pack_ms_avoided": 6.256694230289116
+      },
+      "span12-4": {
+        "eligible_MB_per_grant": 825.9549696,
+        "reused_MB_per_grant": 277.6329216,
+        "hit_fraction": 0.33613566334548994,
+        "nominal_pack_ms_avoided": 6.0760765219525945
+      },
+      "span12-5": {
+        "eligible_MB_per_grant": 869.3692416,
+        "reused_MB_per_grant": 300.7991808,
+        "hit_fraction": 0.34599703601936127,
+        "nominal_pack_ms_avoided": 6.583076782639937
+      },
+      "span32-0": {
+        "eligible_MB_per_grant": 861.3831168,
+        "reused_MB_per_grant": 329.0305536,
+        "hit_fraction": 0.3819793390220299,
+        "nominal_pack_ms_avoided": 7.2009285145743505
+      },
+      "span32-1": {
+        "eligible_MB_per_grant": 871.3640448,
+        "reused_MB_per_grant": 344.0738304,
+        "hit_fraction": 0.3948680605463513,
+        "nominal_pack_ms_avoided": 7.530154963840352
+      },
+      "span32-2": {
+        "eligible_MB_per_grant": 838.4919552,
+        "reused_MB_per_grant": 305.1938304,
+        "hit_fraction": 0.3639794377361726,
+        "nominal_pack_ms_avoided": 6.6792549559735725
+      },
+      "span32-3": {
+        "eligible_MB_per_grant": 747.007488,
+        "reused_MB_per_grant": 288.9520128,
+        "hit_fraction": 0.3868127394192868,
+        "nominal_pack_ms_avoided": 6.323798095798397
+      },
+      "span32-4": {
+        "eligible_MB_per_grant": 878.6769408,
+        "reused_MB_per_grant": 287.4797568,
+        "hit_fraction": 0.32717343935105575,
+        "nominal_pack_ms_avoided": 6.291577348833843
+      },
+      "span32-5": {
+        "eligible_MB_per_grant": 780.1519104,
+        "reused_MB_per_grant": 290.9509632,
+        "hit_fraction": 0.372941422460689,
+        "nominal_pack_ms_avoided": 6.367545701536188
+      },
+      "span64-0": {
+        "eligible_MB_per_grant": 819.1812096,
+        "reused_MB_per_grant": 333.967104,
+        "hit_fraction": 0.40768403875263887,
+        "nominal_pack_ms_avoided": 7.308966343128742
+      },
+      "span64-1": {
+        "eligible_MB_per_grant": 823.4528256,
+        "reused_MB_per_grant": 305.0638848,
+        "hit_fraction": 0.37046916995848367,
+        "nominal_pack_ms_avoided": 6.676411059058391
+      },
+      "span64-2": {
+        "eligible_MB_per_grant": 917.5804416,
+        "reused_MB_per_grant": 337.4120448,
+        "hit_fraction": 0.3677193077607987,
+        "nominal_pack_ms_avoided": 7.384359865603551
+      },
+      "span64-3": {
+        "eligible_MB_per_grant": 695.340288,
+        "reused_MB_per_grant": 268.84224,
+        "hit_fraction": 0.38663406196880684,
+        "nominal_pack_ms_avoided": 5.883689921062823
+      },
+      "span64-4": {
+        "eligible_MB_per_grant": 888.4048896,
+        "reused_MB_per_grant": 331.0308864,
+        "hit_fraction": 0.372612634481385,
+        "nominal_pack_ms_avoided": 7.244706374534642
+      },
+      "span64-5": {
+        "eligible_MB_per_grant": 687.9002112,
+        "reused_MB_per_grant": 249.2785152,
+        "hit_fraction": 0.36237598294256784,
+        "nominal_pack_ms_avoided": 5.45553216421551
+      },
+      "span128-0": {
+        "eligible_MB_per_grant": 919.9789056,
+        "reused_MB_per_grant": 338.4916992,
+        "hit_fraction": 0.3679341962512059,
+        "nominal_pack_ms_avoided": 7.407988413377559
+      },
+      "span128-1": {
+        "eligible_MB_per_grant": 976.5702144,
+        "reused_MB_per_grant": 362.7224064,
+        "hit_fraction": 0.3714248100663759,
+        "nominal_pack_ms_avoided": 7.9382844253913865
+      },
+      "span128-2": {
+        "eligible_MB_per_grant": 903.0998016,
+        "reused_MB_per_grant": 344.6267904,
+        "hit_fraction": 0.3816043252245578,
+        "nominal_pack_ms_avoided": 7.5422566528411235
+      },
+      "span128-3": {
+        "eligible_MB_per_grant": 694.2868992,
+        "reused_MB_per_grant": 264.7213056,
+        "hit_fraction": 0.38128518038440323,
+        "nominal_pack_ms_avoided": 5.79350208378457
+      },
+      "span128-4": {
+        "eligible_MB_per_grant": 907.2082944,
+        "reused_MB_per_grant": 326.7772416,
+        "hit_fraction": 0.36020089721084453,
+        "nominal_pack_ms_avoided": 7.1516141318962045
+      },
+      "span128-5": {
+        "eligible_MB_per_grant": 821.9791872,
+        "reused_MB_per_grant": 286.6876416,
+        "hit_fraction": 0.34877725137612825,
+        "nominal_pack_ms_avoided": 6.2742416793402365
+      },
+      "late-history": {
+        "eligible_MB_per_grant": 968.5771776,
+        "reused_MB_per_grant": 358.0664832,
+        "hit_fraction": 0.36968296536496875,
+        "nominal_pack_ms_avoided": 7.836388204004886
+      }
+    },
+    "8GiB_fixed_prefix": {
+      "synchronous": {
+        "eligible_MB_per_grant": 901.9759104,
+        "reused_MB_per_grant": 143.1433728,
+        "hit_fraction": 0.15869977362978585,
+        "nominal_pack_ms_avoided": 3.1327339774073386
+      },
+      "staggered": {
+        "eligible_MB_per_grant": 760.4527104,
+        "reused_MB_per_grant": 128.8977408,
+        "hit_fraction": 0.16950132340536925,
+        "nominal_pack_ms_avoided": 2.8209642145249507
+      },
+      "span4-0": {
+        "eligible_MB_per_grant": 837.672192,
+        "reused_MB_per_grant": 133.422336,
+        "hit_fraction": 0.1592775041050903,
+        "nominal_pack_ms_avoided": 2.919986284773767
+      },
+      "span4-1": {
+        "eligible_MB_per_grant": 886.1377536,
+        "reused_MB_per_grant": 149.6613888,
+        "hit_fraction": 0.16889178707485328,
+        "nominal_pack_ms_avoided": 3.275382636503938
+      },
+      "span4-2": {
+        "eligible_MB_per_grant": 873.752832,
+        "reused_MB_per_grant": 146.8703232,
+        "hit_fraction": 0.1680913844523024,
+        "nominal_pack_ms_avoided": 3.2142993612725417
+      },
+      "span4-3": {
+        "eligible_MB_per_grant": 857.3879808,
+        "reused_MB_per_grant": 141.9462144,
+        "hit_fraction": 0.1655565713290671,
+        "nominal_pack_ms_avoided": 3.106533820720667
+      },
+      "span4-4": {
+        "eligible_MB_per_grant": 919.6844544,
+        "reused_MB_per_grant": 159.1156224,
+        "hit_fraction": 0.17301110357878852,
+        "nominal_pack_ms_avoided": 3.482291264194637
+      },
+      "span4-5": {
+        "eligible_MB_per_grant": 880.9426944,
+        "reused_MB_per_grant": 129.4272,
+        "hit_fraction": 0.1469189776165309,
+        "nominal_pack_ms_avoided": 2.8325515817431897
+      },
+      "span12-0": {
+        "eligible_MB_per_grant": 861.3720576,
+        "reused_MB_per_grant": 140.7532032,
+        "hit_fraction": 0.16340581512729116,
+        "nominal_pack_ms_avoided": 3.0804244267015015
+      },
+      "span12-1": {
+        "eligible_MB_per_grant": 878.5456128,
+        "reused_MB_per_grant": 127.0301184,
+        "hit_fraction": 0.1445913752789046,
+        "nominal_pack_ms_avoided": 2.7800907599248434
+      },
+      "span12-2": {
+        "eligible_MB_per_grant": 889.7209344,
+        "reused_MB_per_grant": 142.6070016,
+        "hit_fraction": 0.16028284385167324,
+        "nominal_pack_ms_avoided": 3.120995339076589
+      },
+      "span12-3": {
+        "eligible_MB_per_grant": 863.9059968,
+        "reused_MB_per_grant": 129.5626752,
+        "hit_fraction": 0.14997311707513777,
+        "nominal_pack_ms_avoided": 2.835516495548379
+      },
+      "span12-4": {
+        "eligible_MB_per_grant": 825.9549696,
+        "reused_MB_per_grant": 114.649344,
+        "hit_fraction": 0.13880822589580555,
+        "nominal_pack_ms_avoided": 2.5091339431975586
+      },
+      "span12-5": {
+        "eligible_MB_per_grant": 869.3692416,
+        "reused_MB_per_grant": 126.2324736,
+        "hit_fraction": 0.14520006869311353,
+        "nominal_pack_ms_avoided": 2.76263407354123
+      },
+      "span32-0": {
+        "eligible_MB_per_grant": 861.3831168,
+        "reused_MB_per_grant": 143.8124544,
+        "hit_fraction": 0.16695527413429795,
+        "nominal_pack_ms_avoided": 3.1473770210982726
+      },
+      "span32-1": {
+        "eligible_MB_per_grant": 871.3640448,
+        "reused_MB_per_grant": 139.6818432,
+        "hit_fraction": 0.16030250964975323,
+        "nominal_pack_ms_avoided": 3.056977404262506
+      },
+      "span32-2": {
+        "eligible_MB_per_grant": 838.4919552,
+        "reused_MB_per_grant": 135.8180352,
+        "hit_fraction": 0.16197893653923515,
+        "nominal_pack_ms_avoided": 2.9724168523696117
+      },
+      "span32-3": {
+        "eligible_MB_per_grant": 747.007488,
+        "reused_MB_per_grant": 117.1777536,
+        "hit_fraction": 0.1568628902418713,
+        "nominal_pack_ms_avoided": 2.5644689161535887
+      },
+      "span32-4": {
+        "eligible_MB_per_grant": 878.6769408,
+        "reused_MB_per_grant": 144.2092032,
+        "hit_fraction": 0.1641208463587349,
+        "nominal_pack_ms_avoided": 3.156059982956326
+      },
+      "span32-5": {
+        "eligible_MB_per_grant": 780.1519104,
+        "reused_MB_per_grant": 127.5651072,
+        "hit_fraction": 0.16351316391008353,
+        "nominal_pack_ms_avoided": 2.79179914403309
+      },
+      "span64-0": {
+        "eligible_MB_per_grant": 819.1812096,
+        "reused_MB_per_grant": 143.6852736,
+        "hit_fraction": 0.17540108576240468,
+        "nominal_pack_ms_avoided": 3.1445936326280948
+      },
+      "span64-1": {
+        "eligible_MB_per_grant": 823.4528256,
+        "reused_MB_per_grant": 131.5574784,
+        "hit_fraction": 0.15976322420673225,
+        "nominal_pack_ms_avoided": 2.879173338618664
+      },
+      "span64-2": {
+        "eligible_MB_per_grant": 917.5804416,
+        "reused_MB_per_grant": 163.3747968,
+        "hit_fraction": 0.17804956316976492,
+        "nominal_pack_ms_avoided": 3.575504523723083
+      },
+      "span64-3": {
+        "eligible_MB_per_grant": 695.340288,
+        "reused_MB_per_grant": 106.1254656,
+        "hit_fraction": 0.15262378353661568,
+        "nominal_pack_ms_avoided": 2.322586407250659
+      },
+      "span64-4": {
+        "eligible_MB_per_grant": 888.4048896,
+        "reused_MB_per_grant": 147.53664,
+        "hit_fraction": 0.16606914451633384,
+        "nominal_pack_ms_avoided": 3.228881896518472
+      },
+      "span64-5": {
+        "eligible_MB_per_grant": 687.9002112,
+        "reused_MB_per_grant": 93.8801664,
+        "hit_fraction": 0.1364735246064713,
+        "nominal_pack_ms_avoided": 2.054594504328563
+      },
+      "span128-0": {
+        "eligible_MB_per_grant": 919.9789056,
+        "reused_MB_per_grant": 145.4105088,
+        "hit_fraction": 0.15805852494537892,
+        "nominal_pack_ms_avoided": 3.1823509023105037
+      },
+      "span128-1": {
+        "eligible_MB_per_grant": 976.5702144,
+        "reused_MB_per_grant": 178.163712,
+        "hit_fraction": 0.18243819990912064,
+        "nominal_pack_ms_avoided": 3.8991641960487295
+      },
+      "span128-2": {
+        "eligible_MB_per_grant": 903.0998016,
+        "reused_MB_per_grant": 154.7347968,
+        "hit_fraction": 0.17133742752003722,
+        "nominal_pack_ms_avoided": 3.386415633086021
+      },
+      "span128-3": {
+        "eligible_MB_per_grant": 694.2868992,
+        "reused_MB_per_grant": 98.6715648,
+        "hit_fraction": 0.14211929522751393,
+        "nominal_pack_ms_avoided": 2.1594556395202527
+      },
+      "span128-4": {
+        "eligible_MB_per_grant": 907.2082944,
+        "reused_MB_per_grant": 137.9552256,
+        "hit_fraction": 0.15206565730446656,
+        "nominal_pack_ms_avoided": 3.0191898803575956
+      },
+      "span128-5": {
+        "eligible_MB_per_grant": 821.9791872,
+        "reused_MB_per_grant": 128.0959488,
+        "hit_fraction": 0.15583843337487366,
+        "nominal_pack_ms_avoided": 2.8034167654738313
+      },
+      "late-history": {
+        "eligible_MB_per_grant": 968.5771776,
+        "reused_MB_per_grant": 173.373696,
+        "hit_fraction": 0.17899832869239804,
+        "nominal_pack_ms_avoided": 3.794333315079542
+      }
+    },
+    "16GiB_first_visit_lru": {
+      "synchronous": {
+        "eligible_MB_per_grant": 901.9759104,
+        "reused_MB_per_grant": 474.6926592,
+        "hit_fraction": 0.5262808615248801,
+        "nominal_pack_ms_avoided": 10.388785685380205
+      },
+      "staggered": {
+        "eligible_MB_per_grant": 760.4527104,
+        "reused_MB_per_grant": 431.1608832,
+        "hit_fraction": 0.566979218172828,
+        "nominal_pack_ms_avoided": 9.436080218794432
+      },
+      "span4-0": {
+        "eligible_MB_per_grant": 837.672192,
+        "reused_MB_per_grant": 449.2634112,
+        "hit_fraction": 0.5363236543967786,
+        "nominal_pack_ms_avoided": 9.832259262457203
+      },
+      "span4-1": {
+        "eligible_MB_per_grant": 886.1377536,
+        "reused_MB_per_grant": 494.6655744,
+        "hit_fraction": 0.5582264973931926,
+        "nominal_pack_ms_avoided": 10.825898692088089
+      },
+      "span4-2": {
+        "eligible_MB_per_grant": 873.752832,
+        "reused_MB_per_grant": 490.4022528,
+        "hit_fraction": 0.5612597005007476,
+        "nominal_pack_ms_avoided": 10.732594669892137
+      },
+      "span4-3": {
+        "eligible_MB_per_grant": 857.3879808,
+        "reused_MB_per_grant": 467.5124736,
+        "hit_fraction": 0.5452752826833189,
+        "nominal_pack_ms_avoided": 10.231645253705182
+      },
+      "span4-4": {
+        "eligible_MB_per_grant": 919.6844544,
+        "reused_MB_per_grant": 499.1874048,
+        "hit_fraction": 0.5427811706632235,
+        "nominal_pack_ms_avoided": 10.924860253891902
+      },
+      "span4-5": {
+        "eligible_MB_per_grant": 880.9426944,
+        "reused_MB_per_grant": 470.036736,
+        "hit_fraction": 0.533561080633215,
+        "nominal_pack_ms_avoided": 10.286889463993706
+      },
+      "span12-0": {
+        "eligible_MB_per_grant": 861.3720576,
+        "reused_MB_per_grant": 486.15552,
+        "hit_fraction": 0.564396668908151,
+        "nominal_pack_ms_avoided": 10.639653698366208
+      },
+      "span12-1": {
+        "eligible_MB_per_grant": 878.5456128,
+        "reused_MB_per_grant": 490.2723072,
+        "hit_fraction": 0.5580499180201473,
+        "nominal_pack_ms_avoided": 10.729750772976955
+      },
+      "span12-2": {
+        "eligible_MB_per_grant": 889.7209344,
+        "reused_MB_per_grant": 516.4895232,
+        "hit_fraction": 0.5805073290180639,
+        "nominal_pack_ms_avoided": 11.303522102726056
+      },
+      "span12-3": {
+        "eligible_MB_per_grant": 863.9059968,
+        "reused_MB_per_grant": 479.2241664,
+        "hit_fraction": 0.5547179533133205,
+        "nominal_pack_ms_avoided": 10.487959026741532
+      },
+      "span12-4": {
+        "eligible_MB_per_grant": 825.9549696,
+        "reused_MB_per_grant": 454.3271424,
+        "hit_fraction": 0.5500628473971471,
+        "nominal_pack_ms_avoided": 9.943080479481774
+      },
+      "span12-5": {
+        "eligible_MB_per_grant": 869.3692416,
+        "reused_MB_per_grant": 499.46112,
+        "hit_fraction": 0.5745097665070188,
+        "nominal_pack_ms_avoided": 10.930850589947283
+      },
+      "span32-0": {
+        "eligible_MB_per_grant": 861.3831168,
+        "reused_MB_per_grant": 490.281984,
+        "hit_fraction": 0.5691799321785825,
+        "nominal_pack_ms_avoided": 10.729962552534468
+      },
+      "span32-1": {
+        "eligible_MB_per_grant": 871.3640448,
+        "reused_MB_per_grant": 514.9122048,
+        "hit_fraction": 0.5909266142811588,
+        "nominal_pack_ms_avoided": 11.269002034851354
+      },
+      "span32-2": {
+        "eligible_MB_per_grant": 838.4919552,
+        "reused_MB_per_grant": 459.6590592,
+        "hit_fraction": 0.5481973396994138,
+        "nominal_pack_ms_avoided": 10.059771015671718
+      },
+      "span32-3": {
+        "eligible_MB_per_grant": 747.007488,
+        "reused_MB_per_grant": 438.2180352,
+        "hit_fraction": 0.5866313822010845,
+        "nominal_pack_ms_avoided": 9.590528024666783
+      },
+      "span32-4": {
+        "eligible_MB_per_grant": 878.6769408,
+        "reused_MB_per_grant": 487.7425152,
+        "hit_fraction": 0.5550874189960306,
+        "nominal_pack_ms_avoided": 10.674385545798424
+      },
+      "span32-5": {
+        "eligible_MB_per_grant": 780.1519104,
+        "reused_MB_per_grant": 443.8112256,
+        "hit_fraction": 0.5688779578485539,
+        "nominal_pack_ms_avoided": 9.712936608909592
+      },
+      "span64-0": {
+        "eligible_MB_per_grant": 819.1812096,
+        "reused_MB_per_grant": 488.028672,
+        "hit_fraction": 0.5957517900566844,
+        "nominal_pack_ms_avoided": 10.680648169856322
+      },
+      "span64-1": {
+        "eligible_MB_per_grant": 823.4528256,
+        "reused_MB_per_grant": 453.2723712,
+        "hit_fraction": 0.5504533558066644,
+        "nominal_pack_ms_avoided": 9.919996507712801
+      },
+      "span64-2": {
+        "eligible_MB_per_grant": 917.5804416,
+        "reused_MB_per_grant": 490.2792192,
+        "hit_fraction": 0.5343174254511049,
+        "nominal_pack_ms_avoided": 10.729902044089465
+      },
+      "span64-3": {
+        "eligible_MB_per_grant": 695.340288,
+        "reused_MB_per_grant": 413.8477056,
+        "hit_fraction": 0.5951729142436804,
+        "nominal_pack_ms_avoided": 9.05717633618026
+      },
+      "span64-4": {
+        "eligible_MB_per_grant": 888.4048896,
+        "reused_MB_per_grant": 515.3144832,
+        "hit_fraction": 0.580044627435603,
+        "nominal_pack_ms_avoided": 11.277806013599417
+      },
+      "span64-5": {
+        "eligible_MB_per_grant": 687.9002112,
+        "reused_MB_per_grant": 363.5283456,
+        "hit_fraction": 0.5284608722039015,
+        "nominal_pack_ms_avoided": 7.955922637110012
+      },
+      "span128-0": {
+        "eligible_MB_per_grant": 919.9789056,
+        "reused_MB_per_grant": 520.1183232,
+        "hit_fraction": 0.5653589664219362,
+        "nominal_pack_ms_avoided": 11.382939436793622
+      },
+      "span128-1": {
+        "eligible_MB_per_grant": 976.5702144,
+        "reused_MB_per_grant": 571.249152,
+        "hit_fraction": 0.5849545107731682,
+        "nominal_pack_ms_avoided": 12.501952364472505
+      },
+      "span128-2": {
+        "eligible_MB_per_grant": 903.0998016,
+        "reused_MB_per_grant": 506.552832,
+        "hit_fraction": 0.5609045989186938,
+        "nominal_pack_ms_avoided": 11.086054751382184
+      },
+      "span128-3": {
+        "eligible_MB_per_grant": 694.2868992,
+        "reused_MB_per_grant": 388.5539328,
+        "hit_fraction": 0.559644627095392,
+        "nominal_pack_ms_avoided": 8.50361482706245
+      },
+      "span128-4": {
+        "eligible_MB_per_grant": 907.2082944,
+        "reused_MB_per_grant": 488.2954752,
+        "hit_fraction": 0.5382396503803394,
+        "nominal_pack_ms_avoided": 10.686487234799195
+      },
+      "span128-5": {
+        "eligible_MB_per_grant": 821.9791872,
+        "reused_MB_per_grant": 457.7928192,
+        "hit_fraction": 0.5569396723528136,
+        "nominal_pack_ms_avoided": 10.018927815294111
+      },
+      "late-history": {
+        "eligible_MB_per_grant": 968.5771776,
+        "reused_MB_per_grant": 532.6331904,
+        "hit_fraction": 0.5499130092243049,
+        "nominal_pack_ms_avoided": 11.656830913103594
+      }
+    },
+    "16GiB_second_visit_lru": {
+      "synchronous": {
+        "eligible_MB_per_grant": 901.9759104,
+        "reused_MB_per_grant": 246.8717568,
+        "hit_fraction": 0.2737010533801502,
+        "nominal_pack_ms_avoided": 5.402859562839651
+      },
+      "staggered": {
+        "eligible_MB_per_grant": 760.4527104,
+        "reused_MB_per_grant": 316.5156864,
+        "hit_fraction": 0.4162200779500305,
+        "nominal_pack_ms_avoided": 6.927037038264379
+      },
+      "span4-0": {
+        "eligible_MB_per_grant": 837.672192,
+        "reused_MB_per_grant": 252.7289856,
+        "hit_fraction": 0.3017039219083925,
+        "nominal_pack_ms_avoided": 5.531046703580327
+      },
+      "span4-1": {
+        "eligible_MB_per_grant": 886.1377536,
+        "reused_MB_per_grant": 286.5480192,
+        "hit_fraction": 0.3233673523511187,
+        "nominal_pack_ms_avoided": 6.271186002867541
+      },
+      "span4-2": {
+        "eligible_MB_per_grant": 873.752832,
+        "reused_MB_per_grant": 280.8221184,
+        "hit_fraction": 0.3213976631780462,
+        "nominal_pack_ms_avoided": 6.1458730132645485
+      },
+      "span4-3": {
+        "eligible_MB_per_grant": 857.3879808,
+        "reused_MB_per_grant": 247.2768,
+        "hit_fraction": 0.28840712202342084,
+        "nominal_pack_ms_avoided": 5.411724050032716
+      },
+      "span4-4": {
+        "eligible_MB_per_grant": 919.6844544,
+        "reused_MB_per_grant": 275.6256768,
+        "hit_fraction": 0.2996959179654913,
+        "nominal_pack_ms_avoided": 6.032147390879794
+      },
+      "span4-5": {
+        "eligible_MB_per_grant": 880.9426944,
+        "reused_MB_per_grant": 269.374464,
+        "hit_fraction": 0.30577978081022383,
+        "nominal_pack_ms_avoided": 5.895337796726066
+      },
+      "span12-0": {
+        "eligible_MB_per_grant": 861.3720576,
+        "reused_MB_per_grant": 277.7697792,
+        "hit_fraction": 0.3224736358106818,
+        "nominal_pack_ms_avoided": 6.079071689980287
+      },
+      "span12-1": {
+        "eligible_MB_per_grant": 878.5456128,
+        "reused_MB_per_grant": 317.7059328,
+        "hit_fraction": 0.3616271348592181,
+        "nominal_pack_ms_avoided": 6.9530859238385405
+      },
+      "span12-2": {
+        "eligible_MB_per_grant": 889.7209344,
+        "reused_MB_per_grant": 320.2315776,
+        "hit_fraction": 0.3599236178655886,
+        "nominal_pack_ms_avoided": 7.0083603883495655
+      },
+      "span12-3": {
+        "eligible_MB_per_grant": 863.9059968,
+        "reused_MB_per_grant": 293.7420288,
+        "hit_fraction": 0.3400161937618813,
+        "nominal_pack_ms_avoided": 6.428628976767585
+      },
+      "span12-4": {
+        "eligible_MB_per_grant": 825.9549696,
+        "reused_MB_per_grant": 296.1404928,
+        "hit_fraction": 0.3585431454494635,
+        "nominal_pack_ms_avoided": 6.481120052808433
+      },
+      "span12-5": {
+        "eligible_MB_per_grant": 869.3692416,
+        "reused_MB_per_grant": 323.0364672,
+        "hit_fraction": 0.3715756800936262,
+        "nominal_pack_ms_avoided": 7.069746205805982
+      },
+      "span32-0": {
+        "eligible_MB_per_grant": 861.3831168,
+        "reused_MB_per_grant": 352.0668672,
+        "hit_fraction": 0.40872273943319526,
+        "nominal_pack_ms_avoided": 7.7050848783465105
+      },
+      "span32-1": {
+        "eligible_MB_per_grant": 871.3640448,
+        "reused_MB_per_grant": 367.110144,
+        "hit_fraction": 0.42130513209810144,
+        "nominal_pack_ms_avoided": 8.034311327612512
+      },
+      "span32-2": {
+        "eligible_MB_per_grant": 838.4919552,
+        "reused_MB_per_grant": 320.2412544,
+        "hit_fraction": 0.38192525570935854,
+        "nominal_pack_ms_avoided": 7.008572167907079
+      },
+      "span32-3": {
+        "eligible_MB_per_grant": 747.007488,
+        "reused_MB_per_grant": 311.855616,
+        "hit_fraction": 0.41747321279863797,
+        "nominal_pack_ms_avoided": 6.825050054210372
+      },
+      "span32-4": {
+        "eligible_MB_per_grant": 878.6769408,
+        "reused_MB_per_grant": 298.3993344,
+        "hit_fraction": 0.3396007344045235,
+        "nominal_pack_ms_avoided": 6.5305554523765865
+      },
+      "span32-5": {
+        "eligible_MB_per_grant": 780.1519104,
+        "reused_MB_per_grant": 311.8569984,
+        "hit_fraction": 0.399738812714186,
+        "nominal_pack_ms_avoided": 6.825080308432875
+      },
+      "span64-0": {
+        "eligible_MB_per_grant": 819.1812096,
+        "reused_MB_per_grant": 364.3259904,
+        "hit_fraction": 0.44474407631725055,
+        "nominal_pack_ms_avoided": 7.973379323493625
+      },
+      "span64-1": {
+        "eligible_MB_per_grant": 823.4528256,
+        "reused_MB_per_grant": 328.1015808,
+        "hit_fraction": 0.3984461168870631,
+        "nominal_pack_ms_avoided": 7.180597677053053
+      },
+      "span64-2": {
+        "eligible_MB_per_grant": 917.5804416,
+        "reused_MB_per_grant": 368.7054336,
+        "hit_fraction": 0.4018235534282774,
+        "nominal_pack_ms_avoided": 8.069224700379738
+      },
+      "span64-3": {
+        "eligible_MB_per_grant": 695.340288,
+        "reused_MB_per_grant": 278.5618944,
+        "hit_fraction": 0.4006123321305381,
+        "nominal_pack_ms_avoided": 6.096407359473893
+      },
+      "span64-4": {
+        "eligible_MB_per_grant": 888.4048896,
+        "reused_MB_per_grant": 357.2619264,
+        "hit_fraction": 0.40213863136306627,
+        "nominal_pack_ms_avoided": 7.818780246508763
+      },
+      "span64-5": {
+        "eligible_MB_per_grant": 687.9002112,
+        "reused_MB_per_grant": 267.3893376,
+        "hit_fraction": 0.3887036713269147,
+        "nominal_pack_ms_avoided": 5.851892733213294
+      },
+      "span128-0": {
+        "eligible_MB_per_grant": 919.9789056,
+        "reused_MB_per_grant": 367.918848,
+        "hit_fraction": 0.39992096097034685,
+        "nominal_pack_ms_avoided": 8.052010047776141
+      },
+      "span128-1": {
+        "eligible_MB_per_grant": 976.5702144,
+        "reused_MB_per_grant": 408.5296128,
+        "hit_fraction": 0.41833101888224045,
+        "nominal_pack_ms_avoided": 8.940788342215336
+      },
+      "span128-2": {
+        "eligible_MB_per_grant": 903.0998016,
+        "reused_MB_per_grant": 374.3207424,
+        "hit_fraction": 0.41448435902302827,
+        "nominal_pack_ms_avoided": 8.192117352182578
+      },
+      "span128-3": {
+        "eligible_MB_per_grant": 694.2868992,
+        "reused_MB_per_grant": 288.2898432,
+        "hit_fraction": 0.4152315757825551,
+        "nominal_pack_ms_avoided": 6.309306323219974
+      },
+      "span128-4": {
+        "eligible_MB_per_grant": 907.2082944,
+        "reused_MB_per_grant": 364.1946624,
+        "hit_fraction": 0.4014454724985372,
+        "nominal_pack_ms_avoided": 7.970505172355942
+      },
+      "span128-5": {
+        "eligible_MB_per_grant": 821.9791872,
+        "reused_MB_per_grant": 362.1874176,
+        "hit_fraction": 0.4406284529341426,
+        "nominal_pack_ms_avoided": 7.926576041283139
+      },
+      "late-history": {
+        "eligible_MB_per_grant": 968.5771776,
+        "reused_MB_per_grant": 419.3178624,
+        "hit_fraction": 0.4329214770876716,
+        "nominal_pack_ms_avoided": 9.176892294620398
+      }
+    },
+    "16GiB_fixed_prefix": {
+      "synchronous": {
+        "eligible_MB_per_grant": 901.9759104,
+        "reused_MB_per_grant": 156.1932288,
+        "hit_fraction": 0.17316784960557635,
+        "nominal_pack_ms_avoided": 3.418333837825557
+      },
+      "staggered": {
+        "eligible_MB_per_grant": 760.4527104,
+        "reused_MB_per_grant": 173.7704448,
+        "hit_fraction": 0.22850920566592012,
+        "nominal_pack_ms_avoided": 3.803016276937596
+      },
+      "span4-0": {
+        "eligible_MB_per_grant": 837.672192,
+        "reused_MB_per_grant": 154.9919232,
+        "hit_fraction": 0.18502694094445957,
+        "nominal_pack_ms_avoided": 3.39204291847138
+      },
+      "span4-1": {
+        "eligible_MB_per_grant": 886.1377536,
+        "reused_MB_per_grant": 186.5465856,
+        "hit_fraction": 0.2105164629789677,
+        "nominal_pack_ms_avoided": 4.082625801300432
+      },
+      "span4-2": {
+        "eligible_MB_per_grant": 873.752832,
+        "reused_MB_per_grant": 180.423936,
+        "hit_fraction": 0.20649310582148706,
+        "nominal_pack_ms_avoided": 3.9486298498393846
+      },
+      "span4-3": {
+        "eligible_MB_per_grant": 857.3879808,
+        "reused_MB_per_grant": 158.9912064,
+        "hit_fraction": 0.18543671005470666,
+        "nominal_pack_ms_avoided": 3.4795683841694633
+      },
+      "span4-4": {
+        "eligible_MB_per_grant": 919.6844544,
+        "reused_MB_per_grant": 175.8924288,
+        "hit_fraction": 0.19125301940082462,
+        "nominal_pack_ms_avoided": 3.8494565084780583
+      },
+      "span4-5": {
+        "eligible_MB_per_grant": 880.9426944,
+        "reused_MB_per_grant": 163.3830912,
+        "hit_fraction": 0.1854639265852342,
+        "nominal_pack_ms_avoided": 3.575686049058094
+      },
+      "span12-0": {
+        "eligible_MB_per_grant": 861.3720576,
+        "reused_MB_per_grant": 172.9769472,
+        "hit_fraction": 0.20081560073118396,
+        "nominal_pack_ms_avoided": 3.7856503532214885
+      },
+      "span12-1": {
+        "eligible_MB_per_grant": 878.5456128,
+        "reused_MB_per_grant": 200.6636544,
+        "hit_fraction": 0.2284043668039816,
+        "nominal_pack_ms_avoided": 4.3915819214901415
+      },
+      "span12-2": {
+        "eligible_MB_per_grant": 889.7209344,
+        "reused_MB_per_grant": 198.5278464,
+        "hit_fraction": 0.2231349614515713,
+        "nominal_pack_ms_avoided": 4.344839147724659
+      },
+      "span12-3": {
+        "eligible_MB_per_grant": 863.9059968,
+        "reused_MB_per_grant": 174.4339968,
+        "hit_fraction": 0.201913168152695,
+        "nominal_pack_ms_avoided": 3.817538303738522
+      },
+      "span12-4": {
+        "eligible_MB_per_grant": 825.9549696,
+        "reused_MB_per_grant": 163.385856,
+        "hit_fraction": 0.19781448385633638,
+        "nominal_pack_ms_avoided": 3.575746557503098
+      },
+      "span12-5": {
+        "eligible_MB_per_grant": 869.3692416,
+        "reused_MB_per_grant": 187.4838528,
+        "hit_fraction": 0.21565503336068337,
+        "nominal_pack_ms_avoided": 4.103138164156741
+      },
+      "span32-0": {
+        "eligible_MB_per_grant": 861.3831168,
+        "reused_MB_per_grant": 214.1171712,
+        "hit_fraction": 0.24857367996186852,
+        "nominal_pack_ms_avoided": 4.6860160148789225
+      },
+      "span32-1": {
+        "eligible_MB_per_grant": 871.3640448,
+        "reused_MB_per_grant": 218.7758592,
+        "hit_fraction": 0.2510728558351459,
+        "nominal_pack_ms_avoided": 4.7879727447104266
+      },
+      "span32-2": {
+        "eligible_MB_per_grant": 838.4919552,
+        "reused_MB_per_grant": 190.4145408,
+        "hit_fraction": 0.2270916728766726,
+        "nominal_pack_ms_avoided": 4.167277115860832
+      },
+      "span32-3": {
+        "eligible_MB_per_grant": 747.007488,
+        "reused_MB_per_grant": 162.584064,
+        "hit_fraction": 0.2176471676814035,
+        "nominal_pack_ms_avoided": 3.558199108451979
+      },
+      "span32-4": {
+        "eligible_MB_per_grant": 878.6769408,
+        "reused_MB_per_grant": 192.6733824,
+        "hit_fraction": 0.2192767027942928,
+        "nominal_pack_ms_avoided": 4.216712515428986
+      },
+      "span32-5": {
+        "eligible_MB_per_grant": 780.1519104,
+        "reused_MB_per_grant": 172.1737728,
+        "hit_fraction": 0.22069262473730655,
+        "nominal_pack_ms_avoided": 3.7680726499478667
+      },
+      "span64-0": {
+        "eligible_MB_per_grant": 819.1812096,
+        "reused_MB_per_grant": 202.0073472,
+        "hit_fraction": 0.24659665631080413,
+        "nominal_pack_ms_avoided": 4.420989025762017
+      },
+      "span64-1": {
+        "eligible_MB_per_grant": 823.4528256,
+        "reused_MB_per_grant": 179.8972416,
+        "hit_fraction": 0.2184669673929649,
+        "nominal_pack_ms_avoided": 3.9371029910661495
+      },
+      "span64-2": {
+        "eligible_MB_per_grant": 917.5804416,
+        "reused_MB_per_grant": 208.5184512,
+        "hit_fraction": 0.22724814277471192,
+        "nominal_pack_ms_avoided": 4.563486413746106
+      },
+      "span64-3": {
+        "eligible_MB_per_grant": 695.340288,
+        "reused_MB_per_grant": 156.8595456,
+        "hit_fraction": 0.2255867354546268,
+        "nominal_pack_ms_avoided": 3.4329163730714867
+      },
+      "span64-4": {
+        "eligible_MB_per_grant": 888.4048896,
+        "reused_MB_per_grant": 213.7162752,
+        "hit_fraction": 0.2405617953050942,
+        "nominal_pack_ms_avoided": 4.677242290353363
+      },
+      "span64-5": {
+        "eligible_MB_per_grant": 687.9002112,
+        "reused_MB_per_grant": 129.1673088,
+        "hit_fraction": 0.18777041596582084,
+        "nominal_pack_ms_avoided": 2.826863787912827
+      },
+      "span128-0": {
+        "eligible_MB_per_grant": 919.9789056,
+        "reused_MB_per_grant": 212.5218816,
+        "hit_fraction": 0.23100734191442748,
+        "nominal_pack_ms_avoided": 4.651102642111696
+      },
+      "span128-1": {
+        "eligible_MB_per_grant": 976.5702144,
+        "reused_MB_per_grant": 247.408128,
+        "hit_fraction": 0.2533439217701375,
+        "nominal_pack_ms_avoided": 5.414598201170399
+      },
+      "span128-2": {
+        "eligible_MB_per_grant": 903.0998016,
+        "reused_MB_per_grant": 220.2536448,
+        "hit_fraction": 0.2438862730451075,
+        "nominal_pack_ms_avoided": 4.82031450856499
+      },
+      "span128-3": {
+        "eligible_MB_per_grant": 694.2868992,
+        "reused_MB_per_grant": 132.3606528,
+        "hit_fraction": 0.19064259019220162,
+        "nominal_pack_ms_avoided": 2.896751041892285
+      },
+      "span128-4": {
+        "eligible_MB_per_grant": 907.2082944,
+        "reused_MB_per_grant": 192.4190208,
+        "hit_fraction": 0.21210015603666862,
+        "nominal_pack_ms_avoided": 4.21114573848863
+      },
+      "span128-5": {
+        "eligible_MB_per_grant": 821.9791872,
+        "reused_MB_per_grant": 166.1810688,
+        "hit_fraction": 0.20217186929766584,
+        "nominal_pack_ms_avoided": 3.6369205954020005
+      },
+      "late-history": {
+        "eligible_MB_per_grant": 968.5771776,
+        "reused_MB_per_grant": 238.3547904,
+        "hit_fraction": 0.2460875559659687,
+        "nominal_pack_ms_avoided": 5.2164632980052605
+      }
+    }
+  },
+  "scope": "CPU replay on 33 offsets of four archived prompts with initially empty device slots and bounded host packs. Credit only repeated packs of an expert that enters a deferred retained slot, with one original payload transfer per expert. New packs cost the baseline preparation. Nominal saved preparation scales with reused bytes. Allocation, buffer retirement, CPU dispatch, changes in grouped-pack efficiency and actual GPU overlap need serving measurements."
+}

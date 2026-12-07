@@ -27,15 +27,12 @@ def ideal_coverage(visits, prices, budget):
     return credit
 
 
-def analyze(repo, short, output, causal_output=None):
+def replay_uploads(repo, short):
     sys.path.insert(0, str(short / "c4-q8-sharding"))
     from frontier import native, sha
     fixture = short / "kv-c4-k8v5/cache-retention/c4-retention-routes.npz"
     prior = json.loads((short / "c4-q8-sharding/frontier.json").read_bytes())
-    registration = short / "retained-transfer/divergence/prompt-profile/wide-registration-map.json"
-    plan = json.loads(registration.read_bytes())
-    assert sha(fixture) == prior["input_sha256"][fixture.name] and prior["checkpoint"] == plan["checkpoint"]
-    assert len(plan["calibration"]) == 8
+    assert sha(fixture) == prior["input_sha256"][fixture.name]
     with np.load(fixture, allow_pickle=False) as data:
         routes = data["rows"][data["indexes"]].transpose(0, 1, 3, 2, 4).reshape(-1,63,48,32)
         prices, caps, names = data["host_bytes"], data["slots"], data["names"].tolist()
@@ -55,6 +52,17 @@ def analyze(repo, short, output, causal_output=None):
         prices.astype("<u4").tofile(work/"prices")
         subprocess.run([work/"planner",work/"routes",work/"states",work/"prices",str(capacity),work/"flags"],check=True)
         flags = np.fromfile(work/"flags", np.uint8).reshape(33,63,48)
+    return routes, states, prices, names, flags, prior, src, fixture
+
+
+def analyze(repo, short, output, causal_output=None):
+    routes, states, prices, names, flags, prior, src, fixture = replay_uploads(repo, short)
+    from frontier import sha
+    stock = prior["schedules"]["stock"]
+    commit = prior["commits"]["stock"]
+    registration = short / "retained-transfer/divergence/prompt-profile/wide-registration-map.json"
+    plan = json.loads(registration.read_bytes())
+    assert prior["checkpoint"] == plan["checkpoint"] and len(plan["calibration"]) == 8
     maps = {}
     for budget, entry in plan["maps"].items():
         selected = entry["selected_experts"]
