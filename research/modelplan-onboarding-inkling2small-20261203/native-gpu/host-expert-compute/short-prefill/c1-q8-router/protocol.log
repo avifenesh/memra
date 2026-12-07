@@ -1,0 +1,34 @@
+   Compiling memra-spec v0.141.1 (/home/avifenesh/projects/inference/memra-inkling2-router-choice/crates/memra-spec)
+   Compiling cudarc v0.19.8
+   Compiling memra-engine v0.141.1 (/home/avifenesh/projects/inference/memra-inkling2-router-choice/crates/memra-engine)
+   Compiling memra-validate v0.141.1 (/home/avifenesh/projects/inference/memra-inkling2-router-choice/crates/memra-validate)
+   Compiling memra-sampling v0.141.1 (/home/avifenesh/projects/inference/memra-inkling2-router-choice/crates/memra-sampling)
+   Compiling memra-quant v0.141.1 (/home/avifenesh/projects/inference/memra-inkling2-router-choice/crates/memra-quant)
+   Compiling memra-profile v0.141.1 (/home/avifenesh/projects/inference/memra-inkling2-router-choice/crates/memra-profile)
+   Compiling memra-tier v0.141.1 (/home/avifenesh/projects/inference/memra-inkling2-router-choice/crates/memra-tier)
+   Compiling memra-gguf v0.141.1 (/home/avifenesh/projects/inference/memra-inkling2-router-choice/crates/memra-gguf)
+   Compiling memra-tokenizer v0.141.1 (/home/avifenesh/projects/inference/memra-inkling2-router-choice/crates/memra-tokenizer)
+   Compiling memra-runtime v0.141.1 (/home/avifenesh/projects/inference/memra-inkling2-router-choice/crates/memra-runtime)
+   Compiling memra-parallel v0.141.1 (/home/avifenesh/projects/inference/memra-inkling2-router-choice/crates/memra-parallel)
+   Compiling memra-kv v0.141.1 (/home/avifenesh/projects/inference/memra-inkling2-router-choice/crates/memra-kv)
+   Compiling memra-vocab v0.141.1 (/home/avifenesh/projects/inference/memra-inkling2-router-choice/crates/memra-vocab)
+   Compiling memra-reference v0.141.1 (/home/avifenesh/projects/inference/memra-inkling2-router-choice/crates/memra-reference)
+warning: memra-engine@0.141.1: nvcc from $CUDA_HOME: /usr/local/cuda-13.1/bin/nvcc
+    Finished `release` profile [optimized] target(s) in 5m 19s
+     Running unittests src/bin/inkling2_exl3.rs (/home/avifenesh/bench-runs/memra-inkling2-small/q8-router-choice-target/release/deps/inkling2_exl3-39f7ad251eb68079)
+
+running 11 tests
+test host_visit_profile_validates_calibration_geometry ... ok
+test joint_expert_transfers_require_an_explicit_schedule ... ok
+test host_prefill_byte_settings_decode_positive_limits_without_clipping ... ok
+test expert_wave_pair_tile_accepts_only_positive_driver_grid_sizes ... ok
+test host_prefill_max_uses_keeps_absent_and_zero_distinct ... ok
+test prompt_lookup::tests::uses_longest_suffix_then_recent_consensus ... ok
+test request_decode_rank_limit_accepts_explicit_zero_and_rejects_invalid_values ... ok
+test router_shortlist_defaults_and_overrides ... ok
+test prompt_lookup::tests::votes_use_only_the_latest_eight_matches_and_observed_followers ... ok
+test segmented_uploads_distinguishes_launch_default_and_request_overrides ... ok
+test session_contexts_validate_primary_and_all_secondary_limits ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

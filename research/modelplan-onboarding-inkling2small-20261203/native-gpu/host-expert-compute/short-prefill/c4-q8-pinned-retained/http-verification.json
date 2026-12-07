@@ -1,0 +1,39 @@
+{
+    "package_sha256": "2010dbb9d6e90a6853d7f703152978309d8a54351daccb5e0ed769b26072d5b7",
+    "raw_http": [
+        {
+            "path": "projection-2-deferred/http-result.json",
+            "sha256": "b4fd77326c3d3a1c8feb4f8d12918a467e9cc53755fa47cb88bdbb8dc34cea5d",
+            "arm": "deferred",
+            "peak_clients": 4,
+            "generated_tokens": 256
+        },
+        {
+            "path": "projection-3-pinned/http-result.json",
+            "sha256": "e8a47e6fca100390fdb9e87660b3733299b1f590266d28fe41c0c0bb472590be",
+            "arm": "pinned",
+            "peak_clients": 4,
+            "generated_tokens": 256
+        },
+        {
+            "path": "projection-4-pinned/http-result.json",
+            "sha256": "b52dd9dd7c44cf3a5ae74bd43a845225a8525ce024fd81af4f21dd8e8d3157af",
+            "arm": "pinned",
+            "peak_clients": 4,
+            "generated_tokens": 256
+        },
+        {
+            "path": "projection-5-deferred/http-result.json",
+            "sha256": "9698f4273c39680357b24c119d279a40abb1cbb409d0bca85aab6caef80eed14",
+            "arm": "deferred",
+            "peak_clients": 4,
+            "generated_tokens": 256
+        }
+    ],
+    "device_activity_sha256": "1452b9415d16d43352704bd25d08f7f9b6c3f456c2f2461769ff2964625da146",
+    "matched_cuda_positions": [
+        34,
+        35,
+        36
+    ]
+}

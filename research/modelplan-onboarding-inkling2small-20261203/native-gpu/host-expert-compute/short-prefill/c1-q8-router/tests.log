@@ -1,0 +1,94 @@
+warning: memra-engine@0.141.1: nvcc from $CUDA_HOME: /usr/local/cuda-13.1/bin/nvcc
+   Compiling memra-engine v0.141.1 (/home/avifenesh/projects/inference/memra-inkling2-router-choice/crates/memra-engine)
+    Finished `release` profile [optimized] target(s) in 1m 37s
+     Running unittests src/lib.rs (/home/avifenesh/bench-runs/memra-inkling2-small/q8-router-choice-target/release/deps/memra_engine-262e4da7577ce3b7)
+
+running 85 tests
+test inkling2_gpu::attention_workspace_tests::capacity_counts_preallocated_workspace_once_at_segment_boundaries ... ok
+test inkling2_gpu::decode_slots::tests::joint_rows_protect_peer_hits_and_publish_each_distinct_fill_once ... ok
+test inkling2_gpu::decode_slots::tests::protects_late_hits_and_publishes_only_completed_uploads ... ok
+test inkling2_gpu::bf16_blocks::tests::uses_flat_storage_for_ineligible_or_unprofitable_buffers ... ok
+test inkling2_gpu::decode_slots::tests::prompt_priority_uses_each_session_tail_and_protects_previously_loaded_ranks ... ok
+test inkling2_gpu::bf16_blocks::tests::recovers_all_bf16_patterns_including_mixed_raw_blocks ... ok
+test inkling2_gpu::decode_slots::tests::seed_plan_and_partial_upload_do_not_expose_unwritten_weights ... ok
+test inkling2_gpu::decode_slots::tests::sharded_rows_retain_only_gpu_owned_ranks_and_keep_original_wave_indices ... ok
+test inkling2_gpu::decode_slots::tests::shrinking_discards_only_returned_slots_and_regrowing_starts_empty ... ok
+test inkling2_gpu::decode_visits::tests::partial_fill_invalidates_only_its_victim_and_can_be_retried ... ok
+test inkling2_gpu::compact_window_preserves_every_key_across_bulk_writes_and_rewinds ... ok
+test inkling2_gpu::exl3::borrowed_decode_tiers_price_page_padding_and_reject_overlapping_slots ... ok
+test inkling2_gpu::exl3::sharding_tests::expert_mix_tail_preserves_all_ranked_outputs_and_fits_fused_decode ... ok
+test inkling2_gpu::decode_visits::tests::recent_sessions_follow_ids_through_reordering_and_clear_on_rewind ... ok
+test inkling2_gpu::exl3::sharding_tests::fixed_experts_and_one_shared_token_are_charged_exactly_once ... ok
+test inkling2_gpu::exl3::sharding_tests::mapped_gate_up_respects_both_padded_rotation_buffers_and_row_limit ... ok
+test inkling2_gpu::exl3::sharding_tests::only_rotated_projections_reserve_scratch_and_both_physical_widths_count ... ok
+test inkling2_gpu::expert_product_groups::tests::embeds_only_group_words_and_preserves_plane_bits_and_pointers ... ok
+test inkling2_gpu::expert_product_groups::tests::packs_contiguous_equal_experts_and_preserves_gather_order ... ok
+test inkling2_gpu::exl3::sharding_tests::pair_tile_preserves_full_rows_and_fused_decode_geometry ... ok
+test inkling2_gpu::expert_waves::tests::accepts_resident_only_and_rejects_invalid_experts_or_capacity ... ok
+test inkling2_gpu::expert_waves::tests::banked_plan_separates_residents_and_preserves_original_ranks_and_upload_bounds ... ok
+test inkling2_gpu::expert_waves::tests::cached_waves_consume_hits_first_and_fit_actual_mixed_sizes ... ok
+test inkling2_gpu::expert_waves::tests::deferred_retention_keeps_bank_geometry_and_groups_repeated_ranks ... ok
+test inkling2_gpu::expert_waves::tests::descriptor_runs_preserve_pair_order_and_resolve_again_on_the_next_wave ... ok
+test inkling2_gpu::expert_waves::tests::fixed_shards_share_only_gpu_selected_experts_across_rows ... ok
+test inkling2_gpu::expert_waves::tests::host_owns_all_uses_or_leaves_the_whole_expert_on_device ... ok
+test inkling2_gpu::expert_waves::tests::nonretained_split_banks_only_gpu_owned_experts_and_preserves_rank_slots ... ok
+test inkling2_gpu::expert_waves::tests::resident_tiles_spread_before_copies_and_keep_every_router_slot ... ok
+test inkling2_gpu::expert_waves::tests::retained_uploads_keep_original_rank_and_stage_each_missing_expert_once ... ok
+test inkling2_gpu::expert_waves::tests::scatters_mixed_sizes_and_repeated_routes_without_aliasing ... ok
+test inkling2_gpu::expert_waves::tests::split_device_waves_keep_original_ranks_when_an_expert_exceeds_the_pair_workspace ... ok
+test inkling2_gpu::full_kv_pages_price_each_plane_and_keep_pooled_small_contexts ... ok
+test inkling2_gpu::host_chunk_plan::tests::active_wave_protects_a_future_hit_and_evicts_its_actual_size ... ok
+test inkling2_gpu::host_chunk_plan::tests::three_visits_take_two_tiles_and_the_seventeenth_row_starts_a_new_group ... ok
+test inkling2_gpu::host_chunk_plan::tests::unsupported_sources_and_duplicate_routes_preserve_the_baseline ... ok
+test inkling2_gpu::host_experts::tests::complete_layer_widens_only_expert_ordered_calls_that_fit ... ok
+test inkling2_gpu::host_experts::tests::early_joint_host_batch_matches_independent_rows_in_original_rank_slots ... ignored, requires an AVX-512 host expert worker
+test inkling2_gpu::host_experts::tests::early_prefill_preserves_all_panels_and_original_rank_slots ... ignored, runs the native host expert kernel
+test inkling2_gpu::host_experts::tests::deterministic_source_ranks_exclude_permanent_device_weights_and_leave_a_gpu_rank ... ok
+test inkling2_gpu::host_experts::tests::current_cache_hits_release_cpu_ranks_even_when_their_frozen_priority_is_high ... ok
+test inkling2_gpu::host_experts::tests::prefill_overlap_prices_all_selected_output_rows_and_checks_overflow ... ok
+test inkling2_gpu::host_experts::tests::upload_overlap_checks_only_gpu_owned_experts_across_both_rows ... ok
+test inkling2_gpu::host_experts::tests::only_missing_experts_count_toward_the_gpu_floor ... ok
+test inkling2_gpu::host_pair_batches::tests::handles_empty_rows_and_groups_larger_than_one_call ... ok
+test inkling2_gpu::host_pair_batches::tests::packs_sparse_rows_and_never_loses_original_rank_slots ... ok
+test inkling2_gpu::host_experts::tests::rank_pairs_save_unique_cold_payloads_and_keep_retained_hits_on_device ... ok
+test inkling2_gpu::host_worker::tests::reuses_worker_keeps_submission_on_caller_and_joins_on_error ... ok
+test inkling2_gpu::lending_accounts_for_pending_growth_and_already_backed_pages ... ok
+test inkling2_gpu::quartet_stage::tests::promotion_relocates_nine_pointers_preserving_all_three_quant_widths ... ok
+test inkling2_gpu::projection_workspace::tests::live_planes_remain_aligned_disjoint_and_in_bounds ... ok
+test inkling2_gpu::ragged_attention::tests::accepts_real_c8_full_context_and_rejects_ineligible_requests ... ok
+test inkling2_gpu::ragged_attention::tests::positions_and_ring_capacities_select_exact_disjoint_subslices ... ok
+test inkling2_gpu::rank_storage::tests::compact_records_reuse_only_after_original_rank_order_is_read ... ok
+test inkling2_gpu::registered_wave::tests::checkpoint_mixed_wave_destinations ... ignored, requires the research checkpoint, native C8 wave fixture and original semantic config
+test inkling2_gpu::prefill_host_budget::tests::calibrated_choice_matches_exhaustive_whole_expert_subsets ... ok
+test inkling2_gpu::session_heads_group_only_requested_rows ... ok
+test inkling2_gpu::registered_wave::tests::compacted_and_direct_ranges_reconstruct_all_device_offsets ... ok
+test inkling2_gpu::session_state_sizes_exclude_shared_workspace ... ok
+test inkling2_gpu::tests::indexed_expert_sum_matches_dense_weighted_and_unweighted ... ignored, requires the sponsored CUDA device
+test inkling2_gpu::tests::straight_gpu_prefill_decode_and_graph_replay ... ignored, requires an sm_120a GPU
+test inkling2_gpu::rank_storage::tests::reserved_slots_cover_hostile_rank_order_and_the_largest_subtile ... ok
+test inkling2_gpu::small_bf16::tests::lookup_requires_the_measured_batch_and_matrix ... ok
+test inkling2_gpu::staged_prefill::tests::preserves_every_pair_across_evictions_and_shared_rows ... ok
+test inkling2_gpu::suffix_probe_bounds_all_forward_writes_including_decode ... ok
+test inkling2_gpu::wave_copy::tests::independent_ranges_reconstruct_payload_and_preserve_padding ... ok
+test inkling2_gpu::staged_prefill::tests::rejects_bad_routes_and_splits_at_kernel_limit ... ok
+test inkling2_gpu::wave_copy::tests::rejects_partial_overlap_overflow_and_bank_overrun_before_submission ... ok
+test inkling2_gpu::rank_storage::tests::compact_records_reject_incomplete_or_invalid_routes ... ok
+test inkling2_gpu::wave_gather::workers::tests::cpu_list_rejects_missing_duplicate_and_oversized_ids ... ok
+test inkling2_gpu::tests::logits_keep_one_row_when_the_whole_tile_fits_shared_scratch ... ok
+test inkling2_gpu::packed_kv::tests::asymmetric_plane_extents_include_the_high_bit_and_independent_scales ... ok
+test inkling2_gpu::quartet_stage::tests::early_bank_filters_resident_and_duplicate_routes_and_keeps_alignment ... ok
+test inkling2_gpu::tests::single_decode_rank_limit_preserves_batched_limits_and_accepts_zero ... ok
+test inkling2_gpu::wave_packet::tests::metadata_fits_the_actual_bank_address_or_uses_the_separate_buffers ... ok
+test inkling2_gpu::window_ring::tests::bounded_writes_and_backup_preserve_queries_and_rejected_prefixes ... ok
+test inkling2_gpu::packed_kv::tests::full_cache_sizes_include_every_group_scale ... ok
+test inkling2_gpu::wave_gather::copy::file_tests::reads_the_open_extent_between_unaligned_memory_spans_and_propagates_short_reads ... ok
+test inkling2_gpu::wave_gather::tests::copies_borrowed_spans_across_worker_and_cache_line_boundaries ... ok
+test inkling2_gpu::norm_destinations_preserve_all_pending_sources_and_projection_inputs ... ok
+test inkling2_gpu::prefill_host_budget::tests::visit_feedback_uses_only_completed_work_and_keeps_width_histories_separate ... ok
+test inkling2_gpu::prefill_host_budget::tests::trimming_preserves_rows_and_slots_and_counts_gpu_only_weights_once ... ok
+test inkling2_gpu::wave_gather::workers::tests::explicit_pool_binds_only_its_workers ... ok
+test inkling2_gpu::tests::straight_checkpoint_opens_under_the_full_contract ... ok
+test inkling2_gpu::host_router::tests::packs_bf16_in_input_major_groups_of_eight_columns_once ... ok
+
+test result: ok. 80 passed; 0 failed; 5 ignored; 0 measured; 845 filtered out; finished in 0.02s
+

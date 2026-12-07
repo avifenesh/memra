@@ -12,7 +12,7 @@ from unittest.mock import patch
 HERE=Path(__file__).resolve().parent
 
 
-def check(short, bench, base, shard, output):
+def check(short, bench, base, shard, output, router=None):
     retained=HERE.parent/"c4-deferred-retained"
     sys.path[:0]=list(map(str,(shard,retained,retained/"cupti",HERE.parent/"kv-c4-k8v5",base)))
     spec=importlib.util.spec_from_file_location("solo_fixture",shard/"check_protocol.py")
@@ -23,7 +23,9 @@ def check(short, bench, base, shard, output):
         h=sys.modules["serving_helpers"]
         sys.modules["extent_layout"]=SimpleNamespace(layout=None)
         scaling=fixture.load("scaling",HERE.parent/"c4-q8-scaling/focused_serving.py")
-        trial=fixture.load("solo_segments",HERE/"focused_serving.py")
+        solo=fixture.load("solo_upload_trial",HERE/"focused_serving.py")
+        directory=router if router else HERE
+        trial=fixture.load("solo_router",router/"focused_serving.py") if router else solo
         protocol=h.read(here/"armed.json")
         cases=protocol["cases"]
         members=[dict(next(m for m in panel if m["case"]==k),context=c)
@@ -41,7 +43,10 @@ def check(short, bench, base, shard, output):
             request=json.loads(raw)
             if request.get("append"):
                 assert request["stream"] is False and len(request["tokens"])==request["max_tokens"]==1
-                mode=request["segmented_uploads"]
+                segmented=request["segmented_uploads"]
+                mode=request.get("router_shortlist",False) if router else segmented
+                if router:
+                    assert segmented is False
                 calls[mode]+=1
                 slot=request["session"]
                 before=pipe.positions[slot]
@@ -49,7 +54,7 @@ def check(short, bench, base, shard, output):
                 misses=active[slot]
                 selected=active[slot]-1
                 pipe.reply=dict(event="done",tokens=[selected],starting_position=before,prompt_tokens=1,
-                    expert_upload_bytes=misses*12582912,expert_upload_calls=misses*(2 if mode else 9),
+                    expert_upload_bytes=misses*12582912,expert_upload_calls=misses*(2 if segmented else 9),
                     expert_cache_misses=misses,expert_cache_hits=384-misses,kernel_launches=1461,
                     router_host_round_trips=48)
                 if request.get("last_logits"):
@@ -63,7 +68,7 @@ def check(short, bench, base, shard, output):
                         pipe.reply["logits"]=logits(pipe.reply["tokens"][0])
         def step(client,slot,ids,do_append,emit):
             assert do_append and emit
-            result=trial.append(sched,client,slot,ids[0])
+            result=solo.append(sched,client,slot,ids[0])
             return result["tokens"],None,result
         def grade(here, folder, model, protocol, client, adapter, members, contexts):
             assert len(contexts)==1
@@ -95,7 +100,9 @@ def check(short, bench, base, shard, output):
         def activities(dest,windows):
             return dict(steps=[dict(w,h2d_calls=w["counters"]["expert_upload_calls"]+49,
                 h2d_bytes=w["counters"]["expert_upload_bytes"]+64,h2d_by_stream_and_source=[],h2d_ms=2,
-                wall_ms=10,kernel_ms=5,idle_ms=3) for w in windows])
+                wall_ms=10,kernel_ms=5,idle_ms=3,kernels_by_time=[dict(
+                    kernel="inkling_router_topk<128>" if w["arm"]=="shortlist" else "ink2g_route_kernel(",
+                    calls=48, milliseconds=1 if w["arm"]=="shortlist" else 4)]) for w in windows])
         host=sys.modules["host_budget_serving"]
         with (patch.object(host,"heldout_http",sys.modules["heldout_http"]),patch.object(h,"ROOT",here),
               patch.object(pipe,"write",handle),patch.object(trial,"layout",layout),patch.object(scaling,"load_mixed",native),
@@ -103,7 +110,7 @@ def check(short, bench, base, shard, output):
               patch.object(trial.transfer_trace,"prepare",return_value=({"verified":True},{"fixture":"1"})),
               patch.object(trial.transfer_trace.timing,"activate",lambda *_:None),
               patch.object(trial.transfer_trace,"mark",mark),patch.object(trial.transfer_trace,"activity_report",activities)):
-            control=trial.Admission(old.Options(pipe,64,"overlap_gather",True,0),"visit_retained_wave",segmented_uploads=False)
+            control=solo.Admission(old.Options(pipe,64,"overlap_gather",True,0),"visit_retained_wave",segmented_uploads=False)
             refs=[]
             for m in members:
                 case=m["case"]
@@ -113,35 +120,52 @@ def check(short, bench, base, shard, output):
             h.save(here/"solo-reference.json",dict(parent_report_sha256=h.sha(here/"parent-result.json"),
                 phase="complete",cache="q8",gpu=common["gpu"],checkpoint=common["checkpoint"],solo=refs,
                 build=dict(binary_sha256=h.sha(here/"visit-retention.native")),overlay={"checked":True}))
+            if router:
+                binary=h.sha(here/"visit-retention.native")
+                h.save(here/"cache-build.json",dict(binary_sha256=binary,baseline_binary_sha256=binary))
             calls[False]=0
             trial.run(here,out,common,None,None,None,None,{str(width):{}},sched,step,old,members)
         report=h.read(out/"c1-trace.json")
         assert report["phase"]=="complete" and report["quality"]["measured_quality_preserved"]
         assert report["quality"]["uncertain_heads"]==len(report["quality"]["heads"])==28
-        assert len(report["archived_control_checks"])==8 and all(r["same_copy_counts"] and r["same_ids"] and not r["changed_work"]
+        assert len(report["archived_control_checks"])==8 and all(r.get("same_copy_counts",r["late_upload_calls"][0]==r["late_upload_calls"][1]) and r["same_ids"] and not r["changed_work"]
                                                               for r in report["archived_control_checks"])
-        sample={"uncertain":trial.np.asarray([0.0,0.2,0.1],dtype="<f4")}
+        sample={"uncertain":solo.np.asarray([0.0,0.2,0.1],dtype="<f4")}
         changed={"uncertain":sample["uncertain"].copy()}
         changed["uncertain"][0]+=0.125
-        negative=trial.score_quality([sample,changed],report["quality"]["grades"],report["rounds"])
+        score=trial.quality_result if router else solo.score_quality
+        negative=score([sample,changed],report["quality"]["grades"],report["rounds"])
         assert not negative["measured_quality_preserved"] and negative["exact_uncertain_heads"]==0 and negative["uncertain_heads"]==1
         assert len(report["activity"]["steps"])==len(marks)==8
         assert len(report["matched_pairs"])==8 and calls[False]==calls[True]>0
-        assert all(x["same_ids"] and not x["changed_work"] and x["late_upload_calls"][0]*2==x["late_upload_calls"][1]*9
-                   for x in report["matched_pairs"])
+        for x in report["matched_pairs"]:
+            a,b=x["late_upload_calls"]
+            assert x["same_ids"] and not x["changed_work"] and (a==b if router else a*2==b*9)
         first=report["rounds"][0]["cases"][0]
         second=copy.deepcopy(report["rounds"][1]["cases"][0])
         second["steps"][38]["counts"]["expert_upload_bytes"]+=16
-        assert trial.paired(first,second)["changed_work"]==[dict(output_position=40,fields=["expert_upload_bytes"])]
+        assert solo.paired(first,second)["changed_work"]==[dict(output_position=40,fields=["expert_upload_bytes"])]
         altered=copy.deepcopy(report["activity"])
         altered["steps"][-1]["starting_positions"][0]+=1
+        analyze=trial.router_times if router else solo.price
         try:
-            trial.price(altered)
+            analyze(altered)
         except AssertionError:
             pass
         else:
             raise AssertionError("accepted a mismatched CUDA marker")
-        h.save(output,dict(driver_sha256=h.sha(HERE/"focused_serving.py"),scaling_driver_sha256=h.sha(HERE.parent/"c4-q8-scaling/focused_serving.py"),
+        if router:
+            assert all(r["router_saved_ms"]==3 and r["same_expert_work"] for r in report["router_comparison"])
+            wrong_kernel=copy.deepcopy(report["activity"])
+            wrong_kernel["steps"][-1]["kernels_by_time"][0]["calls"]-=1
+            try:
+                analyze(wrong_kernel)
+            except AssertionError:
+                pass
+            else:
+                raise AssertionError("accepted the wrong shortlist launch count")
+        h.save(output,dict(driver_sha256=h.sha(directory/"focused_serving.py"),scaling_driver_sha256=h.sha(HERE.parent/"c4-q8-scaling/focused_serving.py"),
+                           rejected_wrong_selector=bool(router),shared_solo_driver_sha256=h.sha(HERE/"focused_serving.py"),
                            matched_gpu_markers=len(marks),changed_work_detected=True,replayed_sessions=16,
                            timed_late_tokens=480,forced_heads=28,full_vocabulary=200058,native_append_calls=calls,
                            scope="Real four-history solo HTTP/SSE through Layby; native replies, logits, grades and CUDA intervals are fixtures."))

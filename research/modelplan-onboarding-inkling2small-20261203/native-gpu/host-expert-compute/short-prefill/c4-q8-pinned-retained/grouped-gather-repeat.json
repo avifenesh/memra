@@ -1,0 +1,98 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "manifest_sha256": "fd1e1b023391089b47cc2223ce353d4adab287b121f7d4ad55675d29bd83383d",
+  "verified_experts": 95,
+  "bytes_per_sweep": 1238146560,
+  "experts_per_group": [
+    5,
+    5,
+    4,
+    5,
+    4,
+    1,
+    5,
+    2,
+    5,
+    5,
+    5,
+    5,
+    2,
+    4,
+    3,
+    4,
+    1,
+    3,
+    4,
+    1,
+    2,
+    1,
+    1,
+    1,
+    5,
+    4,
+    1,
+    5,
+    2
+  ],
+  "max_pinned_slot_bytes": 67108864,
+  "workers": 4,
+  "runs": [
+    {
+      "grouped": false,
+      "copy_ns": 49631560,
+      "effective_GB_s": 24.946758876811447,
+      "voluntary_context_switches": 463,
+      "reverse": true
+    },
+    {
+      "grouped": true,
+      "copy_ns": 40791223,
+      "effective_GB_s": 30.353259082229528,
+      "voluntary_context_switches": 143,
+      "reverse": true
+    },
+    {
+      "grouped": true,
+      "copy_ns": 42169018,
+      "effective_GB_s": 29.36152224365291,
+      "voluntary_context_switches": 145,
+      "reverse": false
+    },
+    {
+      "grouped": false,
+      "copy_ns": 47913955,
+      "effective_GB_s": 25.841042760924243,
+      "voluntary_context_switches": 445,
+      "reverse": false
+    },
+    {
+      "grouped": false,
+      "copy_ns": 45370750,
+      "effective_GB_s": 27.289532573298878,
+      "voluntary_context_switches": 442,
+      "reverse": true
+    },
+    {
+      "grouped": true,
+      "copy_ns": 40443686,
+      "effective_GB_s": 30.61408794440744,
+      "voluntary_context_switches": 144,
+      "reverse": true
+    },
+    {
+      "grouped": true,
+      "copy_ns": 41957061,
+      "effective_GB_s": 29.509849605528853,
+      "voluntary_context_switches": 145,
+      "reverse": false
+    },
+    {
+      "grouped": false,
+      "copy_ns": 41353718,
+      "effective_GB_s": 29.940392784029722,
+      "voluntary_context_switches": 415,
+      "reverse": false
+    }
+  ],
+  "scope": "Linux development CPU, ordinary host destination, physical EXL3 fields from one 95-expert corpus. Groups assume same-layer sources already available. Excludes per-expert DMA and buffer lifetime."
+}

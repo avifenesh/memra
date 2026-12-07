@@ -1,0 +1,105 @@
+diff --git a/crates/memra-engine/src/bin/inkling2_exl3.rs b/crates/memra-engine/src/bin/inkling2_exl3.rs
+index 63d9244e7f..4db6c317ef 100644
+--- a/crates/memra-engine/src/bin/inkling2_exl3.rs
++++ b/crates/memra-engine/src/bin/inkling2_exl3.rs
+@@ -621,16 +621,35 @@ fn host_prefill_max_uses_keeps_absent_and_zero_distinct() {
+     }
+ }
+ 
+-fn segmented_uploads(req: &Value) -> Result<Option<bool>, String> {
+-    req.get("segmented_uploads")
++fn optional_bool(req: &Value, key: &str) -> Result<Option<bool>, String> {
++    req.get(key)
+         .map(|value| {
+             value
+                 .as_bool()
+-                .ok_or_else(|| "segmented_uploads must be a boolean".to_owned())
++                .ok_or_else(|| format!("{key} must be a boolean"))
+         })
+         .transpose()
+ }
+ 
++fn segmented_uploads(req: &Value) -> Result<Option<bool>, String> {
++    optional_bool(req, "segmented_uploads")
++}
++
++#[test]
++fn router_shortlist_defaults_and_overrides() {
++    for default in [true, false] {
++        let select =
++            |req: &Value| optional_bool(req, "router_shortlist").map(|v| v.unwrap_or(default));
++        assert_eq!(select(&json!({})), Ok(default));
++        for value in [false, true] {
++            assert_eq!(select(&json!({"router_shortlist": value})), Ok(value));
++        }
++        for invalid in [Value::Null, json!("true"), json!(1)] {
++            assert!(select(&json!({"router_shortlist": invalid})).is_err());
++        }
++    }
++}
++
+ #[test]
+ fn segmented_uploads_distinguishes_launch_default_and_request_overrides() {
+     assert_eq!(segmented_uploads(&json!({})), Ok(None));
+@@ -1164,6 +1183,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
+         return Err("invalid expert byte budget".into());
+     }
+     let route_start = Instant::now();
++    let default_router_shortlist = options.router_shortlist;
+     let mut route = Route::load_exl3_mapped(
+         Dev::with_exl3_options(0, options)?,
+         &weights,
+@@ -1199,11 +1219,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
+         let s = line?;
+         let parsed = serde_json::from_str::<Value>(&s).map_err(|e| e.to_string());
+         let request = parsed.and_then(|req| {
++            let shortlist =
++                optional_bool(&req, "router_shortlist")?.unwrap_or(default_router_shortlist);
+             if req.get("decode_sessions").is_some()
+                 || req.get("prefill_sessions").is_some()
+                 || req.get("memory_state") == Some(&Value::Bool(true))
+             {
+-                return Ok(req);
++                return Ok((req, shortlist));
+             }
+             let id = match req.get("session") {
+                 None => 0,
+@@ -1213,10 +1235,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
+                     .ok_or("invalid session id")?,
+             };
+             route.select_session(id)?;
+-            Ok(req)
++            Ok((req, shortlist))
+         });
+         match request {
+-            Ok(req) => {
++            Ok((req, shortlist)) => {
++                route.set_router_shortlist(shortlist);
+                 if req.get("memory_state") == Some(&Value::Bool(true)) {
+                     emit(
+                         &mut out,
+diff --git a/crates/memra-engine/src/inkling2_gpu.rs b/crates/memra-engine/src/inkling2_gpu.rs
+index 2341ec53c0..65e12a9f7b 100644
+--- a/crates/memra-engine/src/inkling2_gpu.rs
++++ b/crates/memra-engine/src/inkling2_gpu.rs
+@@ -3743,6 +3743,20 @@ impl<'a> Route<'a> {
+         Ok(())
+     }
+ 
++    /// Captured CUDA graphs contain the router kernel selected at capture time.
++    pub fn set_router_shortlist(&mut self, enabled: bool) {
++        if self.dev.exl3_options.router_shortlist == enabled {
++            return;
++        }
++        self.dev.exl3_options.router_shortlist = enabled;
++        self.graphs = [None, None];
++        self.warm = [false, false];
++        for session in self.sessions.iter_mut().flatten() {
++            session.graphs = [None, None];
++            session.warm = [false, false];
++        }
++    }
++
+     /// Switch request-local KV, convolution history and the graphs capturing their addresses.
+     pub fn select_session(&mut self, id: usize) -> Result<(), String> {
+         if id == self.active_session {
