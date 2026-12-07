@@ -20,8 +20,10 @@
     "transport/report.json": "0f3fd59bcee58b842f5c32a907f0004643f69927e382be84bf3a89f975172a9a",
     "transport/job.json": "9bc047423b2be0ca8742f54dc3d8fd35aca6c57a6d47ca249f0aee2799a0dffe",
     "kv-c4-k8v5/kv-serving.json": "ad794343ecff49a492b05e067b01aa487873f07cb8845b656742e254d70e98f2",
-    "c4-q8-scaling/c4-cold-experts.json": "ad902fc234b02e68effc30c8b5e02909bea7a6291fcec490a4a15f62195d87f1",
-    "c4-q8-scaling/job.json": "8c3114f9bd4a6ba38ff5127fd159523acb253778adb3bc4e583d26d1ec3961cf"
+    "c4-q8-scaling/c4-cold-experts.json": "466e5c9c2bd50b8451ee235b4e034fa7f910cf97199681a9581f8a4140a21318",
+    "c4-q8-scaling/job.json": "8c3114f9bd4a6ba38ff5127fd159523acb253778adb3bc4e583d26d1ec3961cf",
+    "c4-q8-projections/c4-cold-router.json": "aa4f8d6cb654840758d2f41885657bf5c306dd212767a92247b9f5bf945f6fb6",
+    "c4-q8-projections/job.json": "fd3d9c4ee3c15a5154acddd267bc991c4b7adecedf42e3cb42f6b34b304b017b"
   },
   "cases": {
     "historical_early_solo": {
@@ -30,18 +32,24 @@
       "observed_tok_s": 16.960190291802956,
       "observed_ms_per_step": 58.961602599666044,
       "observed_expert_GB_per_wall_second": 10.082724237887842,
+      "milestone_tok_s": 40,
+      "milestone_ms_per_step": 25.0,
+      "required_expert_GB_s_at_milestone": 23.779743185454546,
       "transfer_only": {
         "pcie_line_rate": {
           "copy_ms": 9.43410221590909,
-          "tok_s": 105.99842752537295
+          "tok_s": 105.99842752537295,
+          "minimum_GB_to_remove_for_milestone": 0.0
         },
         "registered_host_copy_replay": {
           "copy_ms": 10.599609847855634,
-          "tok_s": 94.34309510951539
+          "tok_s": 94.34309510951539,
+          "minimum_GB_to_remove_for_milestone": 0.0
         },
         "historical_eight_user_copy_active": {
           "copy_ms": 18.95648618147569,
-          "tok_s": 52.7523925281681
+          "tok_s": 52.7523925281681,
+          "minimum_GB_to_remove_for_milestone": 0.0
         }
       }
     },
@@ -52,18 +60,24 @@
         "observed_tok_s": 8.526785570820508,
         "observed_ms_per_step": 469.10995553686615,
         "observed_expert_GB_per_wall_second": 6.243458973809452,
+        "milestone_tok_s": 100,
+        "milestone_ms_per_step": 40.0,
+        "required_expert_GB_s_at_milestone": 73.22171904000001,
         "transfer_only": {
           "pcie_line_rate": {
             "copy_ms": 46.47863025,
-            "tok_s": 86.06105598389489
+            "tok_s": 86.06105598389489,
+            "minimum_GB_to_remove_for_milestone": 0.4082533769846153
           },
           "registered_host_copy_replay": {
             "copy_ms": 52.22069208471762,
-            "tok_s": 76.59798904064314
+            "tok_s": 76.59798904064314,
+            "minimum_GB_to_remove_for_milestone": 0.6854141885748115
           },
           "historical_eight_user_copy_active": {
             "copy_ms": 93.3921948166152,
-            "tok_s": 42.830131659871526
+            "tok_s": 42.830131659871526,
+            "minimum_GB_to_remove_for_milestone": 1.6744304148618712
           }
         },
         "arm": "default",
@@ -77,18 +91,24 @@
         "observed_tok_s": 9.053392878183251,
         "observed_ms_per_step": 441.8233090976476,
         "observed_expert_GB_per_wall_second": 6.630858373641199,
+        "milestone_tok_s": 100,
+        "milestone_ms_per_step": 40.0,
+        "required_expert_GB_s_at_milestone": 73.24169472000001,
         "transfer_only": {
           "pcie_line_rate": {
             "copy_ms": 46.491310125000005,
-            "tok_s": 86.03758399677922
+            "tok_s": 86.03758399677922,
+            "minimum_GB_to_remove_for_milestone": 0.4090524041846155
           },
           "registered_host_copy_replay": {
             "copy_ms": 52.23493845653379,
-            "tok_s": 76.57709797683626
+            "tok_s": 76.57709797683626,
+            "minimum_GB_to_remove_for_milestone": 0.6862132157748118
           },
           "historical_eight_user_copy_active": {
             "copy_ms": 93.41767322141932,
-            "tok_s": 42.81845032169842
+            "tok_s": 42.81845032169842,
+            "minimum_GB_to_remove_for_milestone": 1.6752294420618714
           }
         },
         "arm": "default",
@@ -97,8 +117,445 @@
         "late_cpu": null
       }
     ],
-    "same_load_four": [],
-    "same_load_solo": []
+    "same_load_four": [
+      {
+        "tokens_per_step": 4,
+        "mean_expert_GB_per_step": 2.9252731391999998,
+        "observed_tok_s": 9.70172397635094,
+        "observed_ms_per_step": 412.29785652018717,
+        "observed_expert_GB_per_wall_second": 7.095048137988005,
+        "milestone_tok_s": 100,
+        "milestone_ms_per_step": 40.0,
+        "required_expert_GB_s_at_milestone": 73.13182848,
+        "transfer_only": {
+          "pcie_line_rate": {
+            "copy_ms": 46.42157081249999,
+            "tok_s": 86.16683860518815,
+            "minimum_GB_to_remove_for_milestone": 0.40465775458461506
+          },
+          "registered_host_copy_replay": {
+            "copy_ms": 52.15658341154485,
+            "tok_s": 76.69214005905533,
+            "minimum_GB_to_remove_for_milestone": 0.6818185661748113
+          },
+          "historical_eight_user_copy_active": {
+            "copy_ms": 93.27754199499665,
+            "tok_s": 42.882776651796384,
+            "minimum_GB_to_remove_for_milestone": 1.670834792461871
+          }
+        },
+        "arm": "default",
+        "median_ttft_s": 3.9489435710002,
+        "generated_ids_match": true,
+        "late_cpu": {
+          "full_width_grants": 30,
+          "intervening_grants": 0,
+          "complete": true,
+          "wall_ns": 12364475860,
+          "ticks_per_second": 100,
+          "observation_ns": 5238090,
+          "process_cores": 1.2527825825687688,
+          "gather_worker_cores": 0.36475464476340524,
+          "task_deltas": {
+            "process": {
+              "user_ticks": 1501,
+              "system_ticks": 48,
+              "minor_faults": 0,
+              "major_faults": 0,
+              "voluntary_ctxt_switches": 0,
+              "nonvoluntary_ctxt_switches": 0
+            },
+            "19042": {
+              "user_ticks": 116,
+              "system_ticks": 14,
+              "minor_faults": 0,
+              "major_faults": 0,
+              "voluntary_ctxt_switches": 31145,
+              "nonvoluntary_ctxt_switches": 0
+            },
+            "19043": {
+              "user_ticks": 107,
+              "system_ticks": 9,
+              "minor_faults": 0,
+              "major_faults": 0,
+              "voluntary_ctxt_switches": 31104,
+              "nonvoluntary_ctxt_switches": 0
+            },
+            "19044": {
+              "user_ticks": 96,
+              "system_ticks": 7,
+              "minor_faults": 0,
+              "major_faults": 0,
+              "voluntary_ctxt_switches": 31280,
+              "nonvoluntary_ctxt_switches": 0
+            },
+            "19045": {
+              "user_ticks": 91,
+              "system_ticks": 11,
+              "minor_faults": 0,
+              "major_faults": 0,
+              "voluntary_ctxt_switches": 31884,
+              "nonvoluntary_ctxt_switches": 0
+            }
+          },
+          "guest_ticks": [
+            2216,
+            0,
+            110,
+            52058,
+            0,
+            0,
+            0,
+            0
+          ],
+          "guest_steal_fraction": 0.0
+        }
+      },
+      {
+        "tokens_per_step": 4,
+        "mean_expert_GB_per_step": 2.9252731391999998,
+        "observed_tok_s": 9.701170007781824,
+        "observed_ms_per_step": 412.3214000776594,
+        "observed_expert_GB_per_wall_second": 7.094643010644206,
+        "milestone_tok_s": 100,
+        "milestone_ms_per_step": 40.0,
+        "required_expert_GB_s_at_milestone": 73.13182848,
+        "transfer_only": {
+          "pcie_line_rate": {
+            "copy_ms": 46.42157081249999,
+            "tok_s": 86.16683860518815,
+            "minimum_GB_to_remove_for_milestone": 0.40465775458461506
+          },
+          "registered_host_copy_replay": {
+            "copy_ms": 52.15658341154485,
+            "tok_s": 76.69214005905533,
+            "minimum_GB_to_remove_for_milestone": 0.6818185661748113
+          },
+          "historical_eight_user_copy_active": {
+            "copy_ms": 93.27754199499665,
+            "tok_s": 42.882776651796384,
+            "minimum_GB_to_remove_for_milestone": 1.670834792461871
+          }
+        },
+        "arm": "default",
+        "median_ttft_s": 3.930674897999779,
+        "generated_ids_match": true,
+        "late_cpu": {
+          "full_width_grants": 30,
+          "intervening_grants": 0,
+          "complete": true,
+          "wall_ns": 12366325325,
+          "ticks_per_second": 100,
+          "observation_ns": 4160820,
+          "process_cores": 1.2477433347808193,
+          "gather_worker_cores": 0.34286660657619406,
+          "task_deltas": {
+            "process": {
+              "user_ticks": 1498,
+              "system_ticks": 45,
+              "minor_faults": 0,
+              "major_faults": 0,
+              "voluntary_ctxt_switches": 0,
+              "nonvoluntary_ctxt_switches": 0
+            },
+            "19042": {
+              "user_ticks": 107,
+              "system_ticks": 10,
+              "minor_faults": 0,
+              "major_faults": 0,
+              "voluntary_ctxt_switches": 31173,
+              "nonvoluntary_ctxt_switches": 0
+            },
+            "19043": {
+              "user_ticks": 113,
+              "system_ticks": 8,
+              "minor_faults": 0,
+              "major_faults": 0,
+              "voluntary_ctxt_switches": 31211,
+              "nonvoluntary_ctxt_switches": 0
+            },
+            "19044": {
+              "user_ticks": 77,
+              "system_ticks": 14,
+              "minor_faults": 0,
+              "major_faults": 0,
+              "voluntary_ctxt_switches": 31520,
+              "nonvoluntary_ctxt_switches": 0
+            },
+            "19045": {
+              "user_ticks": 84,
+              "system_ticks": 11,
+              "minor_faults": 0,
+              "major_faults": 0,
+              "voluntary_ctxt_switches": 31680,
+              "nonvoluntary_ctxt_switches": 0
+            }
+          },
+          "guest_ticks": [
+            2250,
+            0,
+            448,
+            51730,
+            0,
+            0,
+            0,
+            0
+          ],
+          "guest_steal_fraction": 0.0
+        }
+      }
+    ],
+    "same_load_solo": [
+      {
+        "case": "disambiguation_qa-003",
+        "ttft_s": 2.2023266440010048,
+        "generated_ids_match": true,
+        "late_tok_s": 13.7427047292857,
+        "tokens_per_step": 1,
+        "mean_expert_GB_per_step": 0.8905268736,
+        "observed_tok_s": 13.7427047292857,
+        "observed_ms_per_step": 72.76587976666633,
+        "observed_expert_GB_per_wall_second": 12.238247877378729,
+        "milestone_tok_s": 40,
+        "milestone_ms_per_step": 25.0,
+        "required_expert_GB_s_at_milestone": 35.621074944,
+        "transfer_only": {
+          "pcie_line_rate": {
+            "copy_ms": 14.1318961875,
+            "tok_s": 70.76191239534606,
+            "minimum_GB_to_remove_for_milestone": 0.0
+          },
+          "registered_host_copy_replay": {
+            "copy_ms": 15.877778570736437,
+            "tok_s": 62.98110252293426,
+            "minimum_GB_to_remove_for_milestone": 0.0
+          },
+          "historical_eight_user_copy_active": {
+            "copy_ms": 28.396034796468246,
+            "tok_s": 35.216184483770775,
+            "minimum_GB_to_remove_for_milestone": 0.10650290688866959
+          }
+        }
+      },
+      {
+        "case": "disambiguation_qa-028",
+        "ttft_s": 2.1355373189981037,
+        "generated_ids_match": true,
+        "late_tok_s": 15.490056693054298,
+        "tokens_per_step": 1,
+        "mean_expert_GB_per_step": 0.6813421056,
+        "observed_tok_s": 15.490056693054298,
+        "observed_ms_per_step": 64.55754293322875,
+        "observed_expert_GB_per_wall_second": 10.554027843108987,
+        "milestone_tok_s": 40,
+        "milestone_ms_per_step": 25.0,
+        "required_expert_GB_s_at_milestone": 27.253684223999997,
+        "transfer_only": {
+          "pcie_line_rate": {
+            "copy_ms": 10.8123136875,
+            "tok_s": 92.48714279868604,
+            "minimum_GB_to_remove_for_milestone": 0.0
+          },
+          "registered_host_copy_replay": {
+            "copy_ms": 12.148088288344407,
+            "tok_s": 82.31747878877856,
+            "minimum_GB_to_remove_for_milestone": 0.0
+          },
+          "historical_eight_user_copy_active": {
+            "copy_ms": 21.72580605086474,
+            "tok_s": 46.02821168792481,
+            "minimum_GB_to_remove_for_milestone": 0.0
+          }
+        }
+      },
+      {
+        "case": "disambiguation_qa-074",
+        "ttft_s": 1.6730248419989948,
+        "generated_ids_match": true,
+        "late_tok_s": 15.765231670002793,
+        "tokens_per_step": 1,
+        "mean_expert_GB_per_step": 0.6777672192,
+        "observed_tok_s": 15.765231670002793,
+        "observed_ms_per_step": 63.43072026672113,
+        "observed_expert_GB_per_wall_second": 10.685157229021565,
+        "milestone_tok_s": 40,
+        "milestone_ms_per_step": 25.0,
+        "required_expert_GB_s_at_milestone": 27.110688768,
+        "transfer_only": {
+          "pcie_line_rate": {
+            "copy_ms": 10.755583312499999,
+            "tok_s": 92.974966670363,
+            "minimum_GB_to_remove_for_milestone": 0.0
+          },
+          "registered_host_copy_replay": {
+            "copy_ms": 12.084349330703212,
+            "tok_s": 82.75166271958541,
+            "minimum_GB_to_remove_for_milestone": 0.0
+          },
+          "historical_eight_user_copy_active": {
+            "copy_ms": 21.611814433523143,
+            "tok_s": 46.27098770794788,
+            "minimum_GB_to_remove_for_milestone": 0.0
+          }
+        }
+      },
+      {
+        "case": "disambiguation_qa-076",
+        "ttft_s": 1.7870950760006963,
+        "generated_ids_match": true,
+        "late_tok_s": 15.78115701445856,
+        "tokens_per_step": 1,
+        "mean_expert_GB_per_step": 0.67243392,
+        "observed_tok_s": 15.78115701445856,
+        "observed_ms_per_step": 63.36671000002146,
+        "observed_expert_GB_per_wall_second": 10.611785273367866,
+        "milestone_tok_s": 40,
+        "milestone_ms_per_step": 25.0,
+        "required_expert_GB_s_at_milestone": 26.8973568,
+        "transfer_only": {
+          "pcie_line_rate": {
+            "copy_ms": 10.6709484375,
+            "tok_s": 93.71238234886279,
+            "minimum_GB_to_remove_for_milestone": 0.0
+          },
+          "registered_host_copy_replay": {
+            "copy_ms": 11.989258495985606,
+            "tok_s": 83.40799394181322,
+            "minimum_GB_to_remove_for_milestone": 0.0
+          },
+          "historical_eight_user_copy_active": {
+            "copy_ms": 21.44175269349844,
+            "tok_s": 46.63797844768631,
+            "minimum_GB_to_remove_for_milestone": 0.0
+          }
+        }
+      },
+      {
+        "case": "disambiguation_qa-076",
+        "ttft_s": 1.7480245689985168,
+        "generated_ids_match": true,
+        "late_tok_s": 15.867310324046485,
+        "tokens_per_step": 1,
+        "mean_expert_GB_per_step": 0.67243392,
+        "observed_tok_s": 15.867310324046485,
+        "observed_ms_per_step": 63.02265346663868,
+        "observed_expert_GB_per_wall_second": 10.66971768105505,
+        "milestone_tok_s": 40,
+        "milestone_ms_per_step": 25.0,
+        "required_expert_GB_s_at_milestone": 26.8973568,
+        "transfer_only": {
+          "pcie_line_rate": {
+            "copy_ms": 10.6709484375,
+            "tok_s": 93.71238234886279,
+            "minimum_GB_to_remove_for_milestone": 0.0
+          },
+          "registered_host_copy_replay": {
+            "copy_ms": 11.989258495985606,
+            "tok_s": 83.40799394181322,
+            "minimum_GB_to_remove_for_milestone": 0.0
+          },
+          "historical_eight_user_copy_active": {
+            "copy_ms": 21.44175269349844,
+            "tok_s": 46.63797844768631,
+            "minimum_GB_to_remove_for_milestone": 0.0
+          }
+        }
+      },
+      {
+        "case": "disambiguation_qa-074",
+        "ttft_s": 1.6708691210005782,
+        "generated_ids_match": true,
+        "late_tok_s": 15.645569042195755,
+        "tokens_per_step": 1,
+        "mean_expert_GB_per_step": 0.6777672192,
+        "observed_tok_s": 15.645569042195755,
+        "observed_ms_per_step": 63.91585996667951,
+        "observed_expert_GB_per_wall_second": 10.604053822530625,
+        "milestone_tok_s": 40,
+        "milestone_ms_per_step": 25.0,
+        "required_expert_GB_s_at_milestone": 27.110688768,
+        "transfer_only": {
+          "pcie_line_rate": {
+            "copy_ms": 10.755583312499999,
+            "tok_s": 92.974966670363,
+            "minimum_GB_to_remove_for_milestone": 0.0
+          },
+          "registered_host_copy_replay": {
+            "copy_ms": 12.084349330703212,
+            "tok_s": 82.75166271958541,
+            "minimum_GB_to_remove_for_milestone": 0.0
+          },
+          "historical_eight_user_copy_active": {
+            "copy_ms": 21.611814433523143,
+            "tok_s": 46.27098770794788,
+            "minimum_GB_to_remove_for_milestone": 0.0
+          }
+        }
+      },
+      {
+        "case": "disambiguation_qa-028",
+        "ttft_s": 2.1296925640017434,
+        "generated_ids_match": true,
+        "late_tok_s": 15.39565337329038,
+        "tokens_per_step": 1,
+        "mean_expert_GB_per_step": 0.6813421056,
+        "observed_tok_s": 15.39565337329038,
+        "observed_ms_per_step": 64.95339793339856,
+        "observed_expert_GB_per_wall_second": 10.48970688644541,
+        "milestone_tok_s": 40,
+        "milestone_ms_per_step": 25.0,
+        "required_expert_GB_s_at_milestone": 27.253684223999997,
+        "transfer_only": {
+          "pcie_line_rate": {
+            "copy_ms": 10.8123136875,
+            "tok_s": 92.48714279868604,
+            "minimum_GB_to_remove_for_milestone": 0.0
+          },
+          "registered_host_copy_replay": {
+            "copy_ms": 12.148088288344407,
+            "tok_s": 82.31747878877856,
+            "minimum_GB_to_remove_for_milestone": 0.0
+          },
+          "historical_eight_user_copy_active": {
+            "copy_ms": 21.72580605086474,
+            "tok_s": 46.02821168792481,
+            "minimum_GB_to_remove_for_milestone": 0.0
+          }
+        }
+      },
+      {
+        "case": "disambiguation_qa-003",
+        "ttft_s": 2.191356255003484,
+        "generated_ids_match": true,
+        "late_tok_s": 13.716548496434939,
+        "tokens_per_step": 1,
+        "mean_expert_GB_per_step": 0.8905268736,
+        "observed_tok_s": 13.716548496434939,
+        "observed_ms_per_step": 72.90463780009304,
+        "observed_expert_GB_per_wall_second": 12.214955049112987,
+        "milestone_tok_s": 40,
+        "milestone_ms_per_step": 25.0,
+        "required_expert_GB_s_at_milestone": 35.621074944,
+        "transfer_only": {
+          "pcie_line_rate": {
+            "copy_ms": 14.1318961875,
+            "tok_s": 70.76191239534606,
+            "minimum_GB_to_remove_for_milestone": 0.0
+          },
+          "registered_host_copy_replay": {
+            "copy_ms": 15.877778570736437,
+            "tok_s": 62.98110252293426,
+            "minimum_GB_to_remove_for_milestone": 0.0
+          },
+          "historical_eight_user_copy_active": {
+            "copy_ms": 28.396034796468246,
+            "tok_s": 35.216184483770775,
+            "minimum_GB_to_remove_for_milestone": 0.10650290688866959
+          }
+        }
+      }
+    ],
+    "projection_four": []
   },
   "milestones": {
     "c1": {
@@ -132,6 +589,115 @@
       }
     }
   },
-  "same_load_phase": "loading",
+  "same_load_phase": "complete",
+  "same_load_concurrency": [
+    {
+      "matched_token_paths": true,
+      "measured_tokens_each": 120,
+      "serial_aggregate_tok_s": 15.14458231931145,
+      "joint_aggregate_tok_s": 9.70172397635094,
+      "joint_over_serial_throughput": 0.6406069029701725,
+      "serial_http_ms_per_four_tokens": 264.12085296663764,
+      "joint_http_ms_per_four_tokens": 412.29785652018717,
+      "serial_native_ms_per_four_tokens": 261.952218,
+      "joint_native_ms_per_four_tokens": 410.98667116666667,
+      "joint_native_extra_ms_per_four_tokens": {
+        "min": 127.03198700000002,
+        "median": 149.680089,
+        "mean": 149.03445316666668,
+        "max": 170.01540200000002,
+        "steps_slower": 30
+      },
+      "counters": {
+        "expert_upload_bytes": {
+          "serial_per_four_tokens": 2922070118.4,
+          "joint_per_four_tokens": 2925273139.2,
+          "joint_over_serial": 1.0010961478233635
+        },
+        "expert_upload_calls": {
+          "serial_per_four_tokens": 2108.733333333333,
+          "joint_per_four_tokens": 1208.4,
+          "joint_over_serial": 0.5730454301160254
+        },
+        "expert_cache_misses": {
+          "serial_per_four_tokens": 234.86666666666667,
+          "joint_per_four_tokens": 235.3,
+          "joint_over_serial": 1.0018450184501846
+        },
+        "expert_cache_hits": {
+          "serial_per_four_tokens": 1301.1333333333334,
+          "joint_per_four_tokens": 1300.7,
+          "joint_over_serial": 0.9996669570118358
+        },
+        "kernel_launches": {
+          "serial_per_four_tokens": 5844.0,
+          "joint_per_four_tokens": 3497.3333333333335,
+          "joint_over_serial": 0.5984485512206251
+        },
+        "router_host_round_trips": {
+          "serial_per_four_tokens": 192.0,
+          "joint_per_four_tokens": 48.0,
+          "joint_over_serial": 0.25
+        }
+      },
+      "unavailable_on_single_or_joint": []
+    },
+    {
+      "matched_token_paths": true,
+      "measured_tokens_each": 120,
+      "serial_aggregate_tok_s": 15.10593703953514,
+      "joint_aggregate_tok_s": 9.701170007781824,
+      "joint_over_serial_throughput": 0.6422090852352952,
+      "serial_http_ms_per_four_tokens": 264.7965491668098,
+      "joint_http_ms_per_four_tokens": 412.3214000776594,
+      "serial_native_ms_per_four_tokens": 262.5935315666667,
+      "joint_native_ms_per_four_tokens": 411.1736511666667,
+      "joint_native_extra_ms_per_four_tokens": {
+        "min": 125.62539599999997,
+        "median": 148.4143725,
+        "mean": 148.5801196,
+        "max": 171.995426,
+        "steps_slower": 30
+      },
+      "counters": {
+        "expert_upload_bytes": {
+          "serial_per_four_tokens": 2922070118.4,
+          "joint_per_four_tokens": 2925273139.2,
+          "joint_over_serial": 1.0010961478233635
+        },
+        "expert_upload_calls": {
+          "serial_per_four_tokens": 2108.733333333333,
+          "joint_per_four_tokens": 1208.4,
+          "joint_over_serial": 0.5730454301160254
+        },
+        "expert_cache_misses": {
+          "serial_per_four_tokens": 234.86666666666667,
+          "joint_per_four_tokens": 235.3,
+          "joint_over_serial": 1.0018450184501846
+        },
+        "expert_cache_hits": {
+          "serial_per_four_tokens": 1301.1333333333334,
+          "joint_per_four_tokens": 1300.7,
+          "joint_over_serial": 0.9996669570118358
+        },
+        "kernel_launches": {
+          "serial_per_four_tokens": 5844.0,
+          "joint_per_four_tokens": 3497.3333333333335,
+          "joint_over_serial": 0.5984485512206251
+        },
+        "router_host_round_trips": {
+          "serial_per_four_tokens": 192.0,
+          "joint_per_four_tokens": 48.0,
+          "joint_over_serial": 0.25
+        }
+      },
+      "unavailable_on_single_or_joint": []
+    }
+  ],
+  "projection_phase": "loading",
+  "projection_trace": {
+    "error": null,
+    "steps": []
+  },
   "scope": "Short prompts, one decode grant emits one token per active client. Solo historical traffic covers the first 11 steps. Four-user traffic and same-load solo traffic cover the last 30. Transfer-only rates assume the stated bytes and bandwidth, perfect overlap, and no additional limiting work. Registered replay used already-registered memory and real copy sizes. CUPTI interval accounting is restricted to the captured positions; device idle includes host work."
 }

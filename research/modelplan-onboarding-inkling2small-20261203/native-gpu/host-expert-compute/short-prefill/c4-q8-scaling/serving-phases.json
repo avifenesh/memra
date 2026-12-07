@@ -1,0 +1,552 @@
+{
+  "package_sha256": "f9031f8043234f385f052fd814784d7e7665a739124eae3d17a3383a4e5bec58",
+  "job": "78946d68",
+  "sampler": "c37065d7",
+  "bursts": {
+    "model-1796605217673281470/timed-1": {
+      "http_sha256": "51c0fdd0d5dbfbc62547ab0a981077d4f52771dcccc5a4d2626c4d9ce5a33820",
+      "server_sha256": "ffe1ae33c363def0cef08e3957db38c3443dbe4dda75194fdcb1c56fd4bffce0",
+      "windows": {
+        "until_first_user_token": {
+          "duration_s": 3.92802357673645,
+          "measured_device_s": 3.143022573,
+          "device_intervals": 3,
+          "native_process_cores": 2.208065592534324,
+          "native_coverage_s": 3.1430225729999997,
+          "device": {
+            "power_w": 327.6866238745909,
+            "sm_pct": 94.6705999206325,
+            "memory_activity_pct": 4.33267345770348,
+            "pcie_rx_mb_s": 26847.724016230284,
+            "pcie_tx_mb_s": 2925.084408343191
+          },
+          "clock_offset_range_s": 4.17e-07,
+          "gather_worker_cores": 1.6608216704652985,
+          "worker_coverage_s": 3.1430225729999997,
+          "gather_minor_faults": 0,
+          "gather_major_faults": 0,
+          "process_read_bytes": 0
+        },
+        "late_c4_tokens_34_to_64": {
+          "duration_s": 12.368702173233032,
+          "measured_device_s": 11.52950563,
+          "device_intervals": 11,
+          "native_process_cores": 1.254173462769713,
+          "native_coverage_s": 11.52950563,
+          "device": {
+            "power_w": 154.90860776360972,
+            "sm_pct": 88.00203038193929,
+            "memory_activity_pct": 4.18179676494941,
+            "pcie_rx_mb_s": 8871.711018325597,
+            "pcie_tx_mb_s": 791.2753091443697
+          },
+          "clock_offset_range_s": 5.07e-07,
+          "gather_worker_cores": 0.34953797060594355,
+          "worker_coverage_s": 11.52950563,
+          "gather_minor_faults": 0,
+          "gather_major_faults": 0,
+          "process_read_bytes": 0
+        }
+      },
+      "first_to_second_by_prompt_grant": [
+        {
+          "clients": 4,
+          "median_first_to_second_s": 0.35498802099937166
+        }
+      ]
+    },
+    "model-1796605217673281470/solo-0-disambiguation_qa-003": {
+      "http_sha256": "78a950cecbfbadfe04ecacdc1f7c600b1328e9c77aa6b45695f61532490b1a15",
+      "server_sha256": "2c61ac724d6b9950f8e8d330560331da1e4cfc589f6008d5bc1282306fde36eb",
+      "windows": {
+        "until_first_user_token": {
+          "duration_s": 2.201566696166992,
+          "measured_device_s": 1.044067708,
+          "device_intervals": 1,
+          "native_process_cores": 2.8063314070048797,
+          "native_coverage_s": 1.044067708,
+          "device": {
+            "power_w": 231.0,
+            "sm_pct": 89.0,
+            "memory_activity_pct": 5.0,
+            "pcie_rx_mb_s": 47971.0,
+            "pcie_tx_mb_s": 1219.0
+          },
+          "clock_offset_range_s": 4.11e-07,
+          "gather_worker_cores": 2.4711041058268224,
+          "worker_coverage_s": 1.044067708,
+          "gather_minor_faults": 0,
+          "gather_major_faults": 0,
+          "process_read_bytes": 0
+        },
+        "late_c1_tokens_34_to_64": {
+          "duration_s": 2.1829943656921387,
+          "measured_device_s": 1.045199845,
+          "device_intervals": 1,
+          "native_process_cores": 0.937619733382184,
+          "native_coverage_s": 1.045199845,
+          "device": {
+            "power_w": 170.0,
+            "sm_pct": 68.0,
+            "memory_activity_pct": 12.0,
+            "pcie_rx_mb_s": 10954.0,
+            "pcie_tx_mb_s": 1334.0
+          },
+          "clock_offset_range_s": 7e-09,
+          "gather_worker_cores": 0.0,
+          "worker_coverage_s": 1.045199845,
+          "gather_minor_faults": 0,
+          "gather_major_faults": 0,
+          "process_read_bytes": 0
+        }
+      },
+      "first_to_second_by_prompt_grant": [
+        {
+          "clients": 1,
+          "median_first_to_second_s": 0.06094867999854614
+        }
+      ]
+    },
+    "model-1796605217673281470/solo-1-disambiguation_qa-028": {
+      "http_sha256": "21cd573e6bd7256742a81830eff85edd9cbdf2434875d09b419fc9a474ccdba4",
+      "server_sha256": "380a54672e837a7afc1e0e6e5d785349f833c01c6f92339c93c9352631ba8a54",
+      "windows": {
+        "until_first_user_token": {
+          "duration_s": 2.1290414333343506,
+          "measured_device_s": 1.052813261,
+          "device_intervals": 1,
+          "native_process_cores": 2.821013098922203,
+          "native_coverage_s": 1.052813261,
+          "device": {
+            "power_w": 243.0,
+            "sm_pct": 89.0,
+            "memory_activity_pct": 4.0,
+            "pcie_rx_mb_s": 26005.0,
+            "pcie_tx_mb_s": 4002.0000000000005
+          },
+          "clock_offset_range_s": 4.84e-07,
+          "gather_worker_cores": 2.3650917900054833,
+          "worker_coverage_s": 1.052813261,
+          "gather_minor_faults": 0,
+          "gather_major_faults": 0,
+          "process_read_bytes": 0
+        },
+        "late_c1_tokens_34_to_64": {
+          "duration_s": 1.948678970336914,
+          "measured_device_s": 1.042282847,
+          "device_intervals": 1,
+          "native_process_cores": 0.9690267885603993,
+          "native_coverage_s": 1.042282847,
+          "device": {
+            "power_w": 174.0,
+            "sm_pct": 75.0,
+            "memory_activity_pct": 14.0,
+            "pcie_rx_mb_s": 13691.0,
+            "pcie_tx_mb_s": 916.0
+          },
+          "clock_offset_range_s": 1.09e-07,
+          "gather_worker_cores": 0.0,
+          "worker_coverage_s": 1.042282847,
+          "gather_minor_faults": 0,
+          "gather_major_faults": 0,
+          "process_read_bytes": 0
+        }
+      },
+      "first_to_second_by_prompt_grant": [
+        {
+          "clients": 1,
+          "median_first_to_second_s": 0.06432279999717139
+        }
+      ]
+    },
+    "model-1796605217673281470/solo-0-disambiguation_qa-028": {
+      "http_sha256": "0cc8612149e77e708480e44766f811a30a3584946ed773b092ba75f738373350",
+      "server_sha256": "f606a42dd799637817e8d00362215ecb1ec45bfd06d96e1406ebbe531e49bd1a",
+      "windows": {
+        "until_first_user_token": {
+          "duration_s": 2.134793758392334,
+          "measured_device_s": 1.045148168,
+          "device_intervals": 1,
+          "native_process_cores": 2.7555901528404148,
+          "native_coverage_s": 1.045148168,
+          "device": {
+            "power_w": 233.0,
+            "sm_pct": 93.0,
+            "memory_activity_pct": 5.0,
+            "pcie_rx_mb_s": 35016.0,
+            "pcie_tx_mb_s": 2120.0
+          },
+          "clock_offset_range_s": 3.5e-07,
+          "gather_worker_cores": 2.4302774264634217,
+          "worker_coverage_s": 1.045148168,
+          "gather_minor_faults": 0,
+          "gather_major_faults": 0,
+          "process_read_bytes": 0
+        },
+        "late_c1_tokens_34_to_64": {
+          "duration_s": 1.9367187023162842,
+          "measured_device_s": 1.045188329,
+          "device_intervals": 1,
+          "native_process_cores": 0.9663330253279169,
+          "native_coverage_s": 1.045188329,
+          "device": {
+            "power_w": 172.0,
+            "sm_pct": 74.0,
+            "memory_activity_pct": 13.0,
+            "pcie_rx_mb_s": 9834.0,
+            "pcie_tx_mb_s": 1379.0
+          },
+          "clock_offset_range_s": 1.95e-07,
+          "gather_worker_cores": 0.0,
+          "worker_coverage_s": 1.045188329,
+          "gather_minor_faults": 0,
+          "gather_major_faults": 0,
+          "process_read_bytes": 0
+        }
+      },
+      "first_to_second_by_prompt_grant": [
+        {
+          "clients": 1,
+          "median_first_to_second_s": 0.06452350000108709
+        }
+      ]
+    },
+    "model-1796605217673281470/solo-1-disambiguation_qa-076": {
+      "http_sha256": "295519557794da472daf8a7fecabbcd0948a741fe28c111f8418de013148b658",
+      "server_sha256": "03bbb0b10f3cefb05b5ebe4503b1bd02edc5e74d62dce0da49685add4c507e9a",
+      "windows": {
+        "until_first_user_token": {
+          "duration_s": 1.74711012840271,
+          "measured_device_s": 0,
+          "device_intervals": 0
+        },
+        "late_c1_tokens_34_to_64": {
+          "duration_s": 1.8906619548797607,
+          "measured_device_s": 1.048182407,
+          "device_intervals": 1,
+          "native_process_cores": 0.9540324215725936,
+          "native_coverage_s": 1.048182407,
+          "device": {
+            "power_w": 171.0,
+            "sm_pct": 72.0,
+            "memory_activity_pct": 14.0,
+            "pcie_rx_mb_s": 14126.0,
+            "pcie_tx_mb_s": 1043.0
+          },
+          "clock_offset_range_s": 2.28e-07,
+          "gather_worker_cores": 0.0,
+          "worker_coverage_s": 1.048182407,
+          "gather_minor_faults": 0,
+          "gather_major_faults": 0,
+          "process_read_bytes": 0
+        }
+      },
+      "first_to_second_by_prompt_grant": [
+        {
+          "clients": 1,
+          "median_first_to_second_s": 0.06556331899992074
+        }
+      ]
+    },
+    "model-1796605217673281470/solo-0-disambiguation_qa-074": {
+      "http_sha256": "4fc06a1c7efcb4cf8ecd0741db1c30494eb17cd18dc684cb921328f3aa3047a3",
+      "server_sha256": "7834c40473ca6676ba406bab6a07abb3eecd18fa1682ee72479f02a373c1de19",
+      "windows": {
+        "until_first_user_token": {
+          "duration_s": 1.6722397804260254,
+          "measured_device_s": 0,
+          "device_intervals": 0
+        },
+        "late_c1_tokens_34_to_64": {
+          "duration_s": 1.9029176235198975,
+          "measured_device_s": 1.047949078,
+          "device_intervals": 1,
+          "native_process_cores": 0.9447023913503553,
+          "native_coverage_s": 1.047949078,
+          "device": {
+            "power_w": 172.0,
+            "sm_pct": 79.0,
+            "memory_activity_pct": 17.0,
+            "pcie_rx_mb_s": 16498.0,
+            "pcie_tx_mb_s": 1442.0
+          },
+          "clock_offset_range_s": 0.0,
+          "gather_worker_cores": 0.0,
+          "worker_coverage_s": 1.047949078,
+          "gather_minor_faults": 0,
+          "gather_major_faults": 0,
+          "process_read_bytes": 0
+        }
+      },
+      "first_to_second_by_prompt_grant": [
+        {
+          "clients": 1,
+          "median_first_to_second_s": 0.05915228900266811
+        }
+      ]
+    },
+    "model-1796605217673281470/timed-0": {
+      "http_sha256": "85ddc3ef5b3580232e030439aea9d5b4957804b1555f2bfff90ab165bb66ab8d",
+      "server_sha256": "64271a20e13109df409da3591a415925c891804bce69a9b665503fcdf293deb8",
+      "windows": {
+        "until_first_user_token": {
+          "duration_s": 3.9470725059509277,
+          "measured_device_s": 3.143548519,
+          "device_intervals": 3,
+          "native_process_cores": 2.239507345742991,
+          "native_coverage_s": 3.143548519,
+          "device": {
+            "power_w": 328.3122160727178,
+            "sm_pct": 92.66462604581163,
+            "memory_activity_pct": 4.334495854173899,
+            "pcie_rx_mb_s": 19370.008867132743,
+            "pcie_tx_mb_s": 2940.5467445743593
+          },
+          "clock_offset_range_s": 5.17e-07,
+          "gather_worker_cores": 1.6732682725295642,
+          "worker_coverage_s": 3.143548519,
+          "gather_minor_faults": 0,
+          "gather_major_faults": 0,
+          "process_read_bytes": 0
+        },
+        "late_c4_tokens_34_to_64": {
+          "duration_s": 12.367614269256592,
+          "measured_device_s": 11.551639225,
+          "device_intervals": 11,
+          "native_process_cores": 1.2690839554851143,
+          "native_coverage_s": 11.551639224999999,
+          "device": {
+            "power_w": 153.09074752245823,
+            "sm_pct": 86.90864165003386,
+            "memory_activity_pct": 4.363944065349738,
+            "pcie_rx_mb_s": 8706.499414915375,
+            "pcie_tx_mb_s": 784.8094332333167
+          },
+          "clock_offset_range_s": 4.39e-07,
+          "gather_worker_cores": 0.38436103426697876,
+          "worker_coverage_s": 11.551639224999999,
+          "gather_minor_faults": 0,
+          "gather_major_faults": 0,
+          "process_read_bytes": 0
+        }
+      },
+      "first_to_second_by_prompt_grant": [
+        {
+          "clients": 4,
+          "median_first_to_second_s": 0.3550891060003778
+        }
+      ]
+    },
+    "model-1796605217673281470/solo-1-disambiguation_qa-074": {
+      "http_sha256": "48f1e03eb17bd28f758f09c3628d5a09aa1700a30dd50e6589df0e0c176a10f2",
+      "server_sha256": "e99882d2c33ed8d7ce522408c89ed08388297cbf226b99c7f44f710082ab7d75",
+      "windows": {
+        "until_first_user_token": {
+          "duration_s": 1.6702044010162354,
+          "measured_device_s": 1.043212419,
+          "device_intervals": 1,
+          "native_process_cores": 2.88531841183919,
+          "native_coverage_s": 1.043212419,
+          "device": {
+            "power_w": 205.0,
+            "sm_pct": 93.0,
+            "memory_activity_pct": 5.0,
+            "pcie_rx_mb_s": 41642.0,
+            "pcie_tx_mb_s": 2576.0
+          },
+          "clock_offset_range_s": 1.8e-07,
+          "gather_worker_cores": 2.5210589445638107,
+          "worker_coverage_s": 1.043212419,
+          "gather_minor_faults": 0,
+          "gather_major_faults": 0,
+          "process_read_bytes": 0
+        },
+        "late_c1_tokens_34_to_64": {
+          "duration_s": 1.9175035953521729,
+          "measured_device_s": 1.048274287,
+          "device_intervals": 1,
+          "native_process_cores": 0.9730277777957174,
+          "native_coverage_s": 1.048274287,
+          "device": {
+            "power_w": 172.0,
+            "sm_pct": 71.0,
+            "memory_activity_pct": 12.0,
+            "pcie_rx_mb_s": 5843.0,
+            "pcie_tx_mb_s": 977.9999999999999
+          },
+          "clock_offset_range_s": 3.02e-07,
+          "gather_worker_cores": 0.0,
+          "worker_coverage_s": 1.048274287,
+          "gather_minor_faults": 0,
+          "gather_major_faults": 0,
+          "process_read_bytes": 0
+        }
+      },
+      "first_to_second_by_prompt_grant": [
+        {
+          "clients": 1,
+          "median_first_to_second_s": 0.05953203899844084
+        }
+      ]
+    },
+    "model-1796605217673281470/warm": {
+      "http_sha256": "4a0024b40f9c4c0a096f2398e36d6bdb3f4e939a79f6298918f402f18f8a6a60",
+      "server_sha256": "c4503e3f64d5c83080348ff0f4b429a9cf2e5d1b7c55de0b08c561db0a47d63d",
+      "windows": {
+        "until_first_user_token": {
+          "duration_s": 4.010351181030273,
+          "measured_device_s": 3.1418308059999998,
+          "device_intervals": 3,
+          "native_process_cores": 2.2343660220638886,
+          "native_coverage_s": 3.1418308059999998,
+          "device": {
+            "power_w": 317.98748220371226,
+            "sm_pct": 94.66847899701956,
+            "memory_activity_pct": 4.0,
+            "pcie_rx_mb_s": 13930.875150258807,
+            "pcie_tx_mb_s": 671.0310895662535
+          },
+          "clock_offset_range_s": 2.7e-07,
+          "gather_worker_cores": 1.6996459484075732,
+          "worker_coverage_s": 3.1418308059999998,
+          "gather_minor_faults": 0,
+          "gather_major_faults": 0,
+          "process_read_bytes": 0
+        },
+        "late_c4_tokens_34_to_64": {
+          "duration_s": 12.450475215911865,
+          "measured_device_s": 11.544587946,
+          "device_intervals": 11,
+          "native_process_cores": 1.176308765936097,
+          "native_coverage_s": 11.544587946,
+          "device": {
+            "power_w": 169.91109942071552,
+            "sm_pct": 86.90948254672337,
+            "memory_activity_pct": 4.363475460936993,
+            "pcie_rx_mb_s": 7607.592571910404,
+            "pcie_tx_mb_s": 819.6620510192093
+          },
+          "clock_offset_range_s": 3.35e-07,
+          "gather_worker_cores": 0.2702565058704435,
+          "worker_coverage_s": 11.544587946,
+          "gather_minor_faults": 0,
+          "gather_major_faults": 0,
+          "process_read_bytes": 0
+        }
+      },
+      "first_to_second_by_prompt_grant": [
+        {
+          "clients": 4,
+          "median_first_to_second_s": 0.35881515099936223
+        }
+      ]
+    },
+    "model-1796605217673281470/solo-1-disambiguation_qa-003": {
+      "http_sha256": "6c829357e40fc78da5f8397547e193a6c7e072573c7875d3354dbb540562a94a",
+      "server_sha256": "9be1ee837ed08c73107e3fc9b14886811155b4d1591308b5133776184b53b81e",
+      "windows": {
+        "until_first_user_token": {
+          "duration_s": 2.1905651092529297,
+          "measured_device_s": 1.0500564,
+          "device_intervals": 1,
+          "native_process_cores": 2.7903263100915345,
+          "native_coverage_s": 1.0500564,
+          "device": {
+            "power_w": 234.0,
+            "sm_pct": 93.0,
+            "memory_activity_pct": 5.0,
+            "pcie_rx_mb_s": 40440.0,
+            "pcie_tx_mb_s": 2214.0
+          },
+          "clock_offset_range_s": 1.97e-07,
+          "gather_worker_cores": 2.399871092638453,
+          "worker_coverage_s": 1.0500564,
+          "gather_minor_faults": 0,
+          "gather_major_faults": 0,
+          "process_read_bytes": 0
+        },
+        "late_c1_tokens_34_to_64": {
+          "duration_s": 2.18715763092041,
+          "measured_device_s": 1.046087837,
+          "device_intervals": 1,
+          "native_process_cores": 0.9559426700417701,
+          "native_coverage_s": 1.046087837,
+          "device": {
+            "power_w": 167.0,
+            "sm_pct": 70.0,
+            "memory_activity_pct": 12.0,
+            "pcie_rx_mb_s": 12643.0,
+            "pcie_tx_mb_s": 734.0
+          },
+          "clock_offset_range_s": 2e-08,
+          "gather_worker_cores": 0.0,
+          "worker_coverage_s": 1.046087837,
+          "gather_minor_faults": 0,
+          "gather_major_faults": 0,
+          "process_read_bytes": 0
+        }
+      },
+      "first_to_second_by_prompt_grant": [
+        {
+          "clients": 1,
+          "median_first_to_second_s": 0.060753049998311326
+        }
+      ]
+    },
+    "model-1796605217673281470/solo-0-disambiguation_qa-076": {
+      "http_sha256": "b47ad8d7057520fa0619aa0f2e2227b2aca730befc52003c27dca7c031339ead",
+      "server_sha256": "80bdd34900877c4a82a451e7d83e78fad84b77a0cd8c04dbd3566a5d26b3245e",
+      "windows": {
+        "until_first_user_token": {
+          "duration_s": 1.7862658500671387,
+          "measured_device_s": 1.048633069,
+          "device_intervals": 1,
+          "native_process_cores": 2.9657657115141003,
+          "native_coverage_s": 1.048633069,
+          "device": {
+            "power_w": 217.0,
+            "sm_pct": 89.0,
+            "memory_activity_pct": 5.0,
+            "pcie_rx_mb_s": 39079.0,
+            "pcie_tx_mb_s": 2798.0
+          },
+          "clock_offset_range_s": 1.12e-07,
+          "gather_worker_cores": 2.66060653862519,
+          "worker_coverage_s": 1.048633069,
+          "gather_minor_faults": 0,
+          "gather_major_faults": 0,
+          "process_read_bytes": 0
+        },
+        "late_c1_tokens_34_to_64": {
+          "duration_s": 1.9009065628051758,
+          "measured_device_s": 1.05111645,
+          "device_intervals": 1,
+          "native_process_cores": 0.9703967624139076,
+          "native_coverage_s": 1.05111645,
+          "device": {
+            "power_w": 178.0,
+            "sm_pct": 78.0,
+            "memory_activity_pct": 17.0,
+            "pcie_rx_mb_s": 9079.0,
+            "pcie_tx_mb_s": 1221.0
+          },
+          "clock_offset_range_s": 1.5e-08,
+          "gather_worker_cores": 0.0,
+          "worker_coverage_s": 1.05111645,
+          "gather_minor_faults": 0,
+          "gather_major_faults": 0,
+          "process_read_bytes": 0
+        }
+      },
+      "first_to_second_by_prompt_grant": [
+        {
+          "clients": 1,
+          "median_first_to_second_s": 0.06579394900109037
+        }
+      ]
+    }
+  },
+  "ended": true,
+  "sample_count": 1197,
+  "scope": "Intervals between server token arrivals. Device-wide SM/PCIe, native CPU, four gather workers and native read_bytes."
+}
