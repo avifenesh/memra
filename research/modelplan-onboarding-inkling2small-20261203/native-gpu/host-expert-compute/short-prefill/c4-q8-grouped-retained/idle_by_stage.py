@@ -12,13 +12,13 @@ sys.path.insert(0, str(HERE.parent / "c4-q8-cpu-shards"))
 from expert_windows import common_time, events, layers, merged
 
 
-def classify(step, history, sources):
+def classify(step, history, sources, users=4):
     lo, hi = step["start_ns"], step["end_ns"]
     records = [row for row in history if lo <= row[0] < hi]
     assert all(row[1] <= hi for row in records)
     active = merged([(row[0], row[1]) for row in records])
     gaps = [(a, b) for a, b in zip([lo] + [b for _, b in active], [a for a, _ in active] + [hi]) if a < b]
-    windows = layers(records, 4)
+    windows = layers(records, users)
     weights = [r for r in records if r[3] == 1 and r[4] >= 4096 and r[-1] == "memcpy"]
     assert sum(r[4] for r in weights) == step["counters"]["expert_upload_bytes"]
     assert len(weights) == step["counters"]["expert_upload_calls"]

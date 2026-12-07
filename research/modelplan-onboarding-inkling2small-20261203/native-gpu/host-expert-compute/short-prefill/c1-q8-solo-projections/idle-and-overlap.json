@@ -1,0 +1,511 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "full_activity_sha256": "673b52453310eb2d20f37b0c002d78f2c3ed51559211503ac7b9b8aa6c99b7f7",
+  "report_sha256": "95677934ad6af5d064d692b84553eebefa8ec9af36e816b0c607d302b6e0e357",
+  "registered_host_GB_s": 56.08636432562972,
+  "arms": {
+    "stock": {
+      "windows": [
+        {
+          "case": "disambiguation_qa-003",
+          "position": 34,
+          "expert_copy_bytes": 902803968,
+          "expert_copy_calls": 657,
+          "serialized_gpu_ms": 30.447048,
+          "ideal_layer_overlap_ms": 40.742808813122956,
+          "existing_copy_service_overlap_ms": 53.035996999999995,
+          "min_removed_expert_bytes_for_40_by_kernel_fraction": {
+            "1.0": null,
+            "0.9": null,
+            "0.8": 606494500.4530888
+          },
+          "idle": {
+            "arm": "stock",
+            "position": 34,
+            "layers": 48,
+            "weight_copy_calls": 657,
+            "observed_idle_ms": 18.971729,
+            "idle_by_stage_ms": {
+              "before_route": 4.132035,
+              "route_and_readback": 0.167745,
+              "before_first_expert_copy": 2.669191,
+              "between_first_and_last_expert_copy": 9.773729,
+              "after_last_expert_copy": 1.447142,
+              "resident_experts_only": 0.605793,
+              "after_final_reduction": 0.176094
+            },
+            "idle_by_next_activity_ms": {
+              "before_route": {
+                "metadata_pageable": 1.111155,
+                "kernel": 3.007472,
+                "other_copy": 0.013408
+              },
+              "route_and_readback": {
+                "other_copy": 0.167745
+              },
+              "before_first_expert_copy": {
+                "expert_pageable": 2.669191
+              },
+              "between_first_and_last_expert_copy": {
+                "expert_pageable": 9.773729
+              },
+              "after_last_expert_copy": {
+                "metadata_pageable": 0.277505,
+                "kernel": 1.169637
+              },
+              "resident_experts_only": {
+                "metadata_pageable": 0.321408,
+                "kernel": 0.284385
+              },
+              "after_final_reduction": {
+                "kernel": 0.010624,
+                "other_copy": 0.006528,
+                "end_of_grant": 0.158942
+              }
+            }
+          }
+        },
+        {
+          "case": "disambiguation_qa-003",
+          "position": 60,
+          "expert_copy_bytes": 982720512,
+          "expert_copy_calls": 720,
+          "serialized_gpu_ms": 30.283144,
+          "ideal_layer_overlap_ms": 41.785094471760814,
+          "existing_copy_service_overlap_ms": 55.190330999999986,
+          "min_removed_expert_bytes_for_40_by_kernel_fraction": {
+            "1.0": null,
+            "0.9": null,
+            "0.8": 669244219.7984831
+          },
+          "idle": {
+            "arm": "stock",
+            "position": 60,
+            "layers": 48,
+            "weight_copy_calls": 720,
+            "observed_idle_ms": 17.953444,
+            "idle_by_stage_ms": {
+              "before_route": 1.994104,
+              "route_and_readback": 0.174081,
+              "before_first_expert_copy": 2.78344,
+              "between_first_and_last_expert_copy": 10.622724,
+              "after_last_expert_copy": 1.470279,
+              "resident_experts_only": 0.423105,
+              "after_final_reduction": 0.485711
+            },
+            "idle_by_next_activity_ms": {
+              "before_route": {
+                "metadata_pageable": 0.185713,
+                "kernel": 1.800327,
+                "other_copy": 0.008064
+              },
+              "route_and_readback": {
+                "other_copy": 0.174081
+              },
+              "before_first_expert_copy": {
+                "expert_pageable": 2.78344
+              },
+              "between_first_and_last_expert_copy": {
+                "expert_pageable": 10.622724
+              },
+              "after_last_expert_copy": {
+                "metadata_pageable": 0.270082,
+                "kernel": 1.200197
+              },
+              "resident_experts_only": {
+                "metadata_pageable": 0.214113,
+                "kernel": 0.208992
+              },
+              "after_final_reduction": {
+                "kernel": 0.011264,
+                "other_copy": 0.003808,
+                "end_of_grant": 0.470639
+              }
+            }
+          }
+        },
+        {
+          "case": "disambiguation_qa-074",
+          "position": 34,
+          "expert_copy_bytes": 623199744,
+          "expert_copy_calls": 459,
+          "serialized_gpu_ms": 29.020675,
+          "ideal_layer_overlap_ms": 36.0421095855482,
+          "existing_copy_service_overlap_ms": 44.50143300000002,
+          "min_removed_expert_bytes_for_40_by_kernel_fraction": {
+            "1.0": null,
+            "0.9": null,
+            "0.8": 339657552.0827178
+          },
+          "idle": {
+            "arm": "stock",
+            "position": 34,
+            "layers": 48,
+            "weight_copy_calls": 459,
+            "observed_idle_ms": 13.337147,
+            "idle_by_stage_ms": {
+              "before_route": 2.71849,
+              "route_and_readback": 0.17136,
+              "before_first_expert_copy": 1.889129,
+              "between_first_and_last_expert_copy": 6.341977,
+              "after_last_expert_copy": 0.955235,
+              "resident_experts_only": 1.097412,
+              "after_final_reduction": 0.163544
+            },
+            "idle_by_next_activity_ms": {
+              "before_route": {
+                "metadata_pageable": 0.283218,
+                "kernel": 2.427624,
+                "other_copy": 0.007648
+              },
+              "route_and_readback": {
+                "other_copy": 0.17136
+              },
+              "before_first_expert_copy": {
+                "expert_pageable": 1.889129
+              },
+              "between_first_and_last_expert_copy": {
+                "expert_pageable": 6.341977
+              },
+              "after_last_expert_copy": {
+                "metadata_pageable": 0.171489,
+                "kernel": 0.783746
+              },
+              "resident_experts_only": {
+                "metadata_pageable": 0.527074,
+                "kernel": 0.570338
+              },
+              "after_final_reduction": {
+                "kernel": 0.010592,
+                "other_copy": 0.002208,
+                "end_of_grant": 0.150744
+              }
+            }
+          }
+        },
+        {
+          "case": "disambiguation_qa-074",
+          "position": 60,
+          "expert_copy_bytes": 451422720,
+          "expert_copy_calls": 333,
+          "serialized_gpu_ms": 29.354481,
+          "ideal_layer_overlap_ms": 33.47446212209304,
+          "existing_copy_service_overlap_ms": 39.546226000000004,
+          "min_removed_expert_bytes_for_40_by_kernel_fraction": {
+            "1.0": null,
+            "0.9": null,
+            "0.8": 190094138.40661815
+          },
+          "idle": {
+            "arm": "stock",
+            "position": 60,
+            "layers": 48,
+            "weight_copy_calls": 333,
+            "observed_idle_ms": 12.64378,
+            "idle_by_stage_ms": {
+              "before_route": 2.719367,
+              "route_and_readback": 0.145601,
+              "before_first_expert_copy": 1.922282,
+              "between_first_and_last_expert_copy": 5.229053,
+              "after_last_expert_copy": 1.089897,
+              "resident_experts_only": 1.363972,
+              "after_final_reduction": 0.173608
+            },
+            "idle_by_next_activity_ms": {
+              "before_route": {
+                "metadata_pageable": 0.235158,
+                "kernel": 2.475217,
+                "other_copy": 0.008992
+              },
+              "route_and_readback": {
+                "other_copy": 0.145601
+              },
+              "before_first_expert_copy": {
+                "expert_pageable": 1.922282
+              },
+              "between_first_and_last_expert_copy": {
+                "expert_pageable": 5.229053
+              },
+              "after_last_expert_copy": {
+                "metadata_pageable": 0.270208,
+                "kernel": 0.819689
+              },
+              "resident_experts_only": {
+                "metadata_pageable": 0.713923,
+                "kernel": 0.650049
+              },
+              "after_final_reduction": {
+                "kernel": 0.011712,
+                "other_copy": 0.007744,
+                "end_of_grant": 0.154152
+              }
+            }
+          }
+        }
+      ],
+      "mean_idle_by_stage_ms": {
+        "after_final_reduction": 0.24973925,
+        "after_last_expert_copy": 1.24063825,
+        "before_first_expert_copy": 2.3160105,
+        "before_route": 2.890999,
+        "between_first_and_last_expert_copy": 7.99187075,
+        "resident_experts_only": 0.8725705,
+        "route_and_readback": 0.16469675
+      },
+      "ideal_layer_overlap_tok_s": 26.308091761944343,
+      "existing_copy_service_overlap_tok_s": 20.803646205141625
+    },
+    "tuned": {
+      "windows": [
+        {
+          "case": "disambiguation_qa-003",
+          "position": 34,
+          "expert_copy_bytes": 902803968,
+          "expert_copy_calls": 657,
+          "serialized_gpu_ms": 26.352727,
+          "ideal_layer_overlap_ms": 36.75255481312296,
+          "existing_copy_service_overlap_ms": 49.065605000000005,
+          "min_removed_expert_bytes_for_40_by_kernel_fraction": {
+            "1.0": null,
+            "0.9": 543306749.8910964,
+            "0.8": 427455428.7764477
+          },
+          "idle": {
+            "arm": "tuned",
+            "position": 34,
+            "layers": 48,
+            "weight_copy_calls": 657,
+            "observed_idle_ms": 16.439771,
+            "idle_by_stage_ms": {
+              "before_route": 1.97907,
+              "route_and_readback": 0.176641,
+              "before_first_expert_copy": 2.671559,
+              "between_first_and_last_expert_copy": 9.279552,
+              "after_last_expert_copy": 1.335077,
+              "resident_experts_only": 0.555296,
+              "after_final_reduction": 0.442576
+            },
+            "idle_by_next_activity_ms": {
+              "before_route": {
+                "metadata_pageable": 0.247705,
+                "kernel": 1.723653,
+                "other_copy": 0.007712
+              },
+              "route_and_readback": {
+                "other_copy": 0.176641
+              },
+              "before_first_expert_copy": {
+                "expert_pageable": 2.671559
+              },
+              "between_first_and_last_expert_copy": {
+                "expert_pageable": 9.279552
+              },
+              "after_last_expert_copy": {
+                "metadata_pageable": 0.229216,
+                "kernel": 1.105861
+              },
+              "resident_experts_only": {
+                "metadata_pageable": 0.278176,
+                "kernel": 0.27712
+              },
+              "after_final_reduction": {
+                "kernel": 0.011008,
+                "other_copy": 0.001504,
+                "end_of_grant": 0.430064
+              }
+            }
+          }
+        },
+        {
+          "case": "disambiguation_qa-003",
+          "position": 60,
+          "expert_copy_bytes": 982720512,
+          "expert_copy_calls": 720,
+          "serialized_gpu_ms": 26.549081,
+          "ideal_layer_overlap_ms": 38.04540147176083,
+          "existing_copy_service_overlap_ms": 51.50634799999999,
+          "min_removed_expert_bytes_for_40_by_kernel_fraction": {
+            "1.0": null,
+            "0.9": 616558366.1332797,
+            "0.8": 501447592.54727715
+          },
+          "idle": {
+            "arm": "tuned",
+            "position": 60,
+            "layers": 48,
+            "weight_copy_calls": 720,
+            "observed_idle_ms": 18.035383,
+            "idle_by_stage_ms": {
+              "before_route": 1.934271,
+              "route_and_readback": 0.174657,
+              "before_first_expert_copy": 2.85585,
+              "between_first_and_last_expert_copy": 10.885731,
+              "after_last_expert_copy": 1.551525,
+              "resident_experts_only": 0.489859,
+              "after_final_reduction": 0.14349
+            },
+            "idle_by_next_activity_ms": {
+              "before_route": {
+                "metadata_pageable": 0.185433,
+                "kernel": 1.73783,
+                "other_copy": 0.011008
+              },
+              "route_and_readback": {
+                "other_copy": 0.174657
+              },
+              "before_first_expert_copy": {
+                "expert_pageable": 2.85585
+              },
+              "between_first_and_last_expert_copy": {
+                "expert_pageable": 10.885731
+              },
+              "after_last_expert_copy": {
+                "metadata_pageable": 0.321472,
+                "kernel": 1.230053
+              },
+              "resident_experts_only": {
+                "metadata_pageable": 0.262753,
+                "kernel": 0.227106
+              },
+              "after_final_reduction": {
+                "kernel": 0.010752,
+                "other_copy": 0.004192,
+                "end_of_grant": 0.128546
+              }
+            }
+          }
+        },
+        {
+          "case": "disambiguation_qa-074",
+          "position": 34,
+          "expert_copy_bytes": 623199744,
+          "expert_copy_calls": 459,
+          "serialized_gpu_ms": 25.270252,
+          "ideal_layer_overlap_ms": 32.28689758554818,
+          "existing_copy_service_overlap_ms": 40.733848,
+          "min_removed_expert_bytes_for_40_by_kernel_fraction": {
+            "1.0": null,
+            "0.9": 289930097.09387165,
+            "0.8": 171164601.4011366
+          },
+          "idle": {
+            "arm": "tuned",
+            "position": 34,
+            "layers": 48,
+            "weight_copy_calls": 459,
+            "observed_idle_ms": 12.290496,
+            "idle_by_stage_ms": {
+              "before_route": 1.906822,
+              "route_and_readback": 0.148033,
+              "before_first_expert_copy": 1.752898,
+              "between_first_and_last_expert_copy": 5.639394,
+              "after_last_expert_copy": 0.770466,
+              "resident_experts_only": 1.004032,
+              "after_final_reduction": 1.068851
+            },
+            "idle_by_next_activity_ms": {
+              "before_route": {
+                "metadata_pageable": 0.193637,
+                "kernel": 1.704449,
+                "other_copy": 0.008736
+              },
+              "route_and_readback": {
+                "other_copy": 0.148033
+              },
+              "before_first_expert_copy": {
+                "expert_pageable": 1.752898
+              },
+              "between_first_and_last_expert_copy": {
+                "expert_pageable": 5.639394
+              },
+              "after_last_expert_copy": {
+                "metadata_pageable": 0.066977,
+                "kernel": 0.703489
+              },
+              "resident_experts_only": {
+                "metadata_pageable": 0.49168,
+                "kernel": 0.512352
+              },
+              "after_final_reduction": {
+                "kernel": 0.010944,
+                "other_copy": 0.001696,
+                "end_of_grant": 1.056211
+              }
+            }
+          }
+        },
+        {
+          "case": "disambiguation_qa-074",
+          "position": 60,
+          "expert_copy_bytes": 451422720,
+          "expert_copy_calls": 333,
+          "serialized_gpu_ms": 25.609966,
+          "ideal_layer_overlap_ms": 29.728506122093034,
+          "existing_copy_service_overlap_ms": 35.790632,
+          "min_removed_expert_bytes_for_40_by_kernel_fraction": {
+            "1.0": null,
+            "0.9": 143610606.55763763,
+            "0.8": 22016496.035595413
+          },
+          "idle": {
+            "arm": "tuned",
+            "position": 60,
+            "layers": 48,
+            "weight_copy_calls": 333,
+            "observed_idle_ms": 11.266215,
+            "idle_by_stage_ms": {
+              "before_route": 1.940473,
+              "route_and_readback": 0.149888,
+              "before_first_expert_copy": 1.863979,
+              "between_first_and_last_expert_copy": 4.795705,
+              "after_last_expert_copy": 0.98855,
+              "resident_experts_only": 1.316679,
+              "after_final_reduction": 0.210941
+            },
+            "idle_by_next_activity_ms": {
+              "before_route": {
+                "metadata_pageable": 0.182605,
+                "kernel": 1.749516,
+                "other_copy": 0.008352
+              },
+              "route_and_readback": {
+                "other_copy": 0.149888
+              },
+              "before_first_expert_copy": {
+                "expert_pageable": 1.863979
+              },
+              "between_first_and_last_expert_copy": {
+                "expert_pageable": 4.795705
+              },
+              "after_last_expert_copy": {
+                "metadata_pageable": 0.211236,
+                "kernel": 0.777314
+              },
+              "resident_experts_only": {
+                "metadata_pageable": 0.684995,
+                "kernel": 0.631684
+              },
+              "after_final_reduction": {
+                "kernel": 0.012512,
+                "other_copy": 0.001888,
+                "end_of_grant": 0.196541
+              }
+            }
+          }
+        }
+      ],
+      "mean_idle_by_stage_ms": {
+        "after_final_reduction": 0.4664645,
+        "after_last_expert_copy": 1.1614045,
+        "before_first_expert_copy": 2.2860715000000003,
+        "before_route": 1.940159,
+        "between_first_and_last_expert_copy": 7.6500955,
+        "resident_experts_only": 0.8414665,
+        "route_and_readback": 0.16230475
+      },
+      "ideal_layer_overlap_tok_s": 29.236910782825195,
+      "existing_copy_service_overlap_tok_s": 22.586564462311898
+    }
+  },
+  "scope": "Eight instrumented short-context steps. Idle bins locate empty GPU intervals relative to route readback and expert DMA. The overlap scenario keeps each layer's weights, kernels and ordering, and removes CPU gaps."
+}

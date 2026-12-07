@@ -1,0 +1,38 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "report_sha256": "9003a2bd252e111996d82f5afa4470628f6781b8d5a7ea44a20347128757c263",
+  "trace_sha256": "29f1322af4f8219a758215840517ef97bf4b33e3d3fbf614d64985605af33374",
+  "interval_check": {
+    "banks": 48,
+    "simultaneous_ns_per_bank": 5,
+    "rejected_premature_down": true
+  },
+  "analyzer_sha256": "a8b935f4f2f6972a337de431b25da13203dad63fe5cc4ae054ec49e45a841bf8",
+  "windows": [
+    {
+      "position": 34,
+      "replayed_split_waves": 44,
+      "replayed_down_bytes": 681772032,
+      "multi_expert_copies": 44,
+      "multi_expert_bytes": 2045316096,
+      "terminal_banks": 44,
+      "terminal_down_bytes": 681772032,
+      "zero_handoff_saved_ms": 3.187051999999999,
+      "ten_us_handoff_saved_ms": 2.7470520000000005
+    },
+    {
+      "position": 36,
+      "replayed_split_waves": 52,
+      "replayed_down_bytes": 824214528,
+      "multi_expert_copies": 52,
+      "multi_expert_bytes": 2472643584,
+      "terminal_banks": 52,
+      "terminal_down_bytes": 824214528,
+      "zero_handoff_saved_ms": 3.8525579999999997,
+      "ten_us_handoff_saved_ms": 3.3325579999999992
+    }
+  ],
+  "tested_requests": 4,
+  "driver_sha256": "7d19d3c3d4abac0a6dfe5f6931c5c9a9d5033dd60ffd5f656bae5d0cecc17b5e",
+  "scope": "Control CUDA trace with simulated splitting of the final multi-expert banks. GPU and HTTP savings still require measurement."
+}

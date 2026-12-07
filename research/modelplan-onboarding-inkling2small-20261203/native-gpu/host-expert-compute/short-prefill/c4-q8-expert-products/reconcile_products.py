@@ -41,6 +41,15 @@ def main():
                                              "cache-build.json", "visit-retention.native")}
     assets["pinned-result.json"] = report
     collector.reconcile_lane(HERE, assets, "c4-products", "c4-error")
+    progress = HERE / "c4-products.json"
+    if progress.is_file():
+        current = read(progress)
+        ready = any(current["trials"].get(after, {}).get("phase") == "complete" and
+                    not (HERE / f"{before}-{after}-verified.json").is_file() for before, after in current["timed_pairs"])
+        if ready:
+            sys.path.insert(0, str(SHORT / "c4-q8-grouped-retained"))
+            from collect_pairs import main as collect_http
+            collect_http(HERE, "c4-products.json")
 
 
 if __name__ == "__main__":

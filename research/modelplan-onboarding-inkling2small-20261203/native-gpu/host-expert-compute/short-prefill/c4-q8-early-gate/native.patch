@@ -1,0 +1,510 @@
+diff --git a/crates/memra-engine/src/bin/inkling2_exl3.rs b/crates/memra-engine/src/bin/inkling2_exl3.rs
+index 1cb74e5713..00290ff851 100644
+--- a/crates/memra-engine/src/bin/inkling2_exl3.rs
++++ b/crates/memra-engine/src/bin/inkling2_exl3.rs
+@@ -248,6 +248,8 @@ struct RequestCounters {
+     batched_upload_waves: u64,
+     batched_upload_ranges: u64,
+     gathered_upload_waves: u64,
++    early_gate_waves: u64,
++    early_down_bytes: u64,
+     gathered_upload_bytes: u64,
+     gathered_file_bytes: u64,
+     gathered_file_reads: u64,
+@@ -319,6 +321,8 @@ impl RequestCounters {
+             batched_upload_waves: route.dev.batched_upload_waves.get(),
+             batched_upload_ranges: route.dev.batched_upload_ranges.get(),
+             gathered_upload_waves: route.dev.gathered_upload_waves.get(),
++            early_gate_waves: route.dev.early_gate_waves.get(),
++            early_down_bytes: route.dev.early_down_bytes.get(),
+             gathered_upload_bytes: route.dev.gathered_upload_bytes.get(),
+             gathered_file_bytes: route.dev.gathered_file_bytes.get(),
+             gathered_file_reads: route.dev.gathered_file_reads.get(),
+@@ -399,6 +403,12 @@ impl RequestCounters {
+                 json!(self.copy_stream_waves - earlier.copy_stream_waves);
+         }
+         if self.gathered_upload_waves != earlier.gathered_upload_waves {
++            if self.early_gate_waves != earlier.early_gate_waves {
++                counters["early_gate_waves"] =
++                    json!(self.early_gate_waves - earlier.early_gate_waves);
++                counters["early_down_bytes"] =
++                    json!(self.early_down_bytes - earlier.early_down_bytes);
++            }
+             counters["gathered_upload_waves"] =
+                 json!(self.gathered_upload_waves - earlier.gathered_upload_waves);
+             counters["gathered_upload_bytes"] =
+diff --git a/crates/memra-engine/src/inkling2_gpu.rs b/crates/memra-engine/src/inkling2_gpu.rs
+index c20d1881b5..d442a8621e 100644
+--- a/crates/memra-engine/src/inkling2_gpu.rs
++++ b/crates/memra-engine/src/inkling2_gpu.rs
+@@ -1106,6 +1106,8 @@ pub struct Dev {
+     pub batched_upload_waves: Cell<u64>,
+     pub batched_upload_ranges: Cell<u64>,
+     pub gathered_upload_waves: Cell<u64>,
++    pub early_gate_waves: Cell<u64>,
++    pub early_down_bytes: Cell<u64>,
+     pub gathered_upload_bytes: Cell<u64>,
+     pub gathered_file_bytes: Cell<u64>,
+     pub gathered_file_reads: Cell<u64>,
+@@ -1420,6 +1422,8 @@ impl Dev {
+             batched_upload_waves: Cell::default(),
+             batched_upload_ranges: Cell::default(),
+             gathered_upload_waves: Cell::default(),
++            early_gate_waves: Cell::default(),
++            early_down_bytes: Cell::default(),
+             gathered_upload_bytes: Cell::default(),
+             gathered_file_bytes: Cell::default(),
+             gathered_file_reads: Cell::default(),
+diff --git a/crates/memra-engine/src/inkling2_gpu/early_gate.rs b/crates/memra-engine/src/inkling2_gpu/early_gate.rs
+new file mode 100644
+index 0000000000..75dc19d53c
+--- /dev/null
++++ b/crates/memra-engine/src/inkling2_gpu/early_gate.rs
+@@ -0,0 +1,121 @@
++//! Put the gate and up weights of a cold bank before all its down weights.
++//! Read from the same authenticated host spans as the bulk upload, including remapped backing.
++use std::collections::HashMap;
++
++pub(super) struct Plan<'a> {
++    pub(super) spans: Vec<&'a [u8]>,
++    pub(super) descriptors: HashMap<u32, [u64; 12]>,
++    pub(super) gate_up_bytes: usize,
++}
++
++impl<'a> Plan<'a> {
++    pub(super) fn new(
++        spans: &[&'a [u8]],
++        base: u64,
++        payload: usize,
++        uploads: &[(u32, usize)],
++        descriptors: &HashMap<u32, [u64; 12]>,
++        sizes: impl Fn(u32, usize) -> [usize; 3],
++    ) -> Option<Self> {
++        if uploads.len() < 2 || uploads.len() != descriptors.len() || !base.is_multiple_of(16) {
++            return None;
++        }
++        let mut ends = Vec::with_capacity(spans.len());
++        let mut position = 0usize;
++        for span in spans {
++            position = position.checked_add(span.len())?;
++            ends.push(position);
++        }
++        if position != payload {
++            return None;
++        }
++        let mut ordered = Vec::with_capacity(uploads.len() * 9);
++        let mut remapped = descriptors.clone();
++        let mut offset = 0usize;
++        let mut gate_up_bytes = 0;
++        for part in 0..3 {
++            if part == 2 {
++                gate_up_bytes = offset;
++            }
++            for &(id, _) in uploads {
++                let old = descriptors.get(&id)?;
++                let new = remapped.get_mut(&id)?;
++                for (field, size) in sizes(id, part).into_iter().enumerate() {
++                    let index = part * 4 + field;
++                    let begin = usize::try_from(old[index].checked_sub(base)?).ok()?;
++                    let span = ends.partition_point(|&end| end <= begin);
++                    let end = begin.checked_add(size)?;
++                    // Keep the native vector load alignment and use the original bulk path
++                    // when a field straddles two ranges in an unfamiliar backing layout.
++                    if size == 0 || end > *ends.get(span)? || !offset.is_multiple_of(16) {
++                        return None;
++                    }
++                    let start = ends[span] - spans[span].len();
++                    ordered.push(spans[span].get(begin - start..end - start)?);
++                    new[index] = base.checked_add(offset as u64)?;
++                    offset = offset.checked_add(size)?;
++                }
++            }
++        }
++        (offset == payload && gate_up_bytes > 0 && gate_up_bytes < payload).then_some(Self {
++            spans: ordered,
++            descriptors: remapped,
++            gate_up_bytes,
++        })
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn scattered_host_spans_preserve_all_expert_fields_and_bits() {
++        let source: Vec<u8> = (0..288).map(|i| (i * 113) as u8).collect();
++        let ranges = [&source[..64], &source[64..192], &source[192..]];
++        let base = 0x1230;
++        let ids = [(17, 0), (2, 144)];
++        let mut old = HashMap::new();
++        for &(id, start) in &ids {
++            let mut table = [0u64; 12];
++            for (role, physically_stored) in [1, 2, 0].into_iter().enumerate() {
++                for (field, stored_field) in [2, 0, 1].into_iter().enumerate() {
++                    table[role * 4 + field] =
++                        base + (start + (physically_stored * 3 + stored_field) * 16) as u64;
++                }
++                table[role * 4 + 3] = if id == 17 { 3 } else { 4 };
++            }
++            old.insert(id, table);
++        }
++        let sizes = |_, _| [16; 3];
++        let p = Plan::new(&ranges, base, source.len(), &ids, &old, sizes).unwrap();
++        assert_eq!(p.gate_up_bytes, 192);
++        let packed = p.spans.concat();
++        for &(id, _) in &ids {
++            for role in 0..3 {
++                let original = &old[&id][role * 4..][..4];
++                let mapped = &p.descriptors[&id][role * 4..][..4];
++                assert_eq!(original[3], mapped[3]);
++                for field in 0..3 {
++                    let src = (original[field] - base) as usize;
++                    let dst = (mapped[field] - base) as usize;
++                    assert_eq!(&packed[dst..dst + 16], &source[src..src + 16]);
++                    assert_eq!(dst >= p.gate_up_bytes, role == 2);
++                }
++            }
++        }
++        assert!(
++            Plan::new(
++                &[&source[..7], &source[7..]],
++                base,
++                source.len(),
++                &ids,
++                &old,
++                sizes
++            )
++            .is_none()
++        );
++        assert!(Plan::new(&ranges, base, source.len(), &ids[..1], &old, sizes).is_none());
++        assert!(Plan::new(&ranges, base, source.len() - 1, &ids, &old, sizes).is_none());
++    }
++}
+diff --git a/crates/memra-engine/src/inkling2_gpu/exl3.rs b/crates/memra-engine/src/inkling2_gpu/exl3.rs
+index 52925d3692..261d119e2c 100644
+--- a/crates/memra-engine/src/inkling2_gpu/exl3.rs
++++ b/crates/memra-engine/src/inkling2_gpu/exl3.rs
+@@ -5,6 +5,16 @@ use memra_gguf::model_packs::inkling2::exl3::{Exl3Expert, Exl3TextWeights};
+ use memra_gguf::safetensors::exl3::{Codebook, Exl3Projection};
+ use std::collections::{HashMap, HashSet};
+ 
++#[cfg(feature = "inkling-host-experts")]
++#[path = "early_gate.rs"]
++mod early_gate;
++
++enum BankUpload {
++    Bulk,
++    DescriptorPacket(wave_packet::Packet),
++    EarlyGate,
++}
++
+ unsafe extern "C" {
+     fn memra_exl3_apply_rows(
+         multiplier: u32,
+@@ -1607,7 +1617,7 @@ impl<'a> Cache<'a> {
+         grouped_tile: Option<usize>,
+         bank: &mut CudaViewMut<'_, u8>,
+         descriptors: &mut HashMap<u32, [u64; 12]>,
+-    ) -> Result<Option<wave_packet::Packet>, String> {
++    ) -> Result<BankUpload, String> {
+         let uploads = &wave.uploads;
+         #[cfg(not(feature = "inkling-host-experts"))]
+         let _ = (routed, grouped_tile);
+@@ -1619,6 +1629,7 @@ impl<'a> Cache<'a> {
+                 | wave_transfer::Mode::GatherPinnedRetained
+                 | wave_transfer::Mode::GatherResidentFirst
+                 | wave_transfer::Mode::GatherGroupedRetained
++                | wave_transfer::Mode::GatherEarlyGate
+                 | wave_transfer::Mode::GatherGroupedResidentFirst
+                 | wave_transfer::Mode::GatherCachedRetained
+                 | wave_transfer::Mode::GatherCachedResidentFirst
+@@ -1699,13 +1710,33 @@ impl<'a> Cache<'a> {
+                 } else {
+                     None
+                 };
++                let early = if dev.wave_transfer_mode == wave_transfer::Mode::GatherEarlyGate {
++                    early_gate::Plan::new(
++                        &spans,
++                        base,
++                        payload,
++                        uploads,
++                        descriptors,
++                        |id, part| {
++                            let p = planes(&self.host[id as usize])[part];
++                            [p.trellis.len(), p.input_scales.len(), p.output_scales.len()]
++                        },
++                    )
++                } else {
++                    None
++                };
+                 let stats = gather.as_mut().unwrap().submit(
+-                    &spans,
++                    early
++                        .as_ref()
++                        .map_or(spans.as_slice(), |p| p.spans.as_slice()),
+                     dma_bytes,
+                     bank,
+                     dev.wave_transfer_mode == wave_transfer::Mode::GatherBlock256,
+                     &files,
+                     registration,
++                    early
++                        .as_ref()
++                        .map(|p| (p.gate_up_bytes, &streams.gate_up_ready)),
+                 )?;
+                 if registration.is_some() {
+                     dev.registered_direct_bytes
+@@ -1742,7 +1773,14 @@ impl<'a> Cache<'a> {
+                     .set(dev.gathered_wait_ns.get() + stats.wait_ns);
+                 dev.gathered_prepare_ns
+                     .set(dev.gathered_prepare_ns.get() + stats.prepare_ns);
+-                return Ok(packet);
++                if let Some(early) = early {
++                    *descriptors = early.descriptors;
++                    dev.early_gate_waves.set(dev.early_gate_waves.get() + 1);
++                    dev.early_down_bytes
++                        .set(dev.early_down_bytes.get() + (payload - early.gate_up_bytes) as u64);
++                    return Ok(BankUpload::EarlyGate);
++                }
++                return Ok(packet.map_or(BankUpload::Bulk, BankUpload::DescriptorPacket));
+             }
+             descriptors.clear();
+         }
+@@ -1787,7 +1825,7 @@ impl<'a> Cache<'a> {
+                     .set(dev.batched_upload_waves.get() + 1);
+                 dev.batched_upload_ranges
+                     .set(dev.batched_upload_ranges.get() + ranges as u64);
+-                return Ok(None);
++                return Ok(BankUpload::Bulk);
+             }
+             // A checkpoint with other layouts keeps the ordinary field-by-field transfers.
+             descriptors.clear();
+@@ -1795,7 +1833,7 @@ impl<'a> Cache<'a> {
+         for &(id, offset) in uploads {
+             descriptors.insert(id, self.stage_expert_view(dev, stream, id, bank, offset)?.0);
+         }
+-        Ok(None)
++        Ok(BankUpload::Bulk)
+     }
+ 
+     pub(super) fn decode_slot_bytes(&self) -> usize {
+@@ -2186,6 +2224,7 @@ impl<'a> Cache<'a> {
+                     false,
+                     &[],
+                     None,
++                    None,
+                 )?;
+                 self.record_retained_pack(dev, 1, size as u64, stats.wait_ns, stats.prepare_ns);
+                 return Ok(words);
+@@ -2774,6 +2813,7 @@ impl<'a> Cache<'a> {
+                                         | wave_transfer::Mode::GatherPinnedRetained
+                                         | wave_transfer::Mode::GatherResidentFirst
+                                         | wave_transfer::Mode::GatherGroupedRetained
++                                        | wave_transfer::Mode::GatherEarlyGate
+                                         | wave_transfer::Mode::GatherGroupedResidentFirst
+                                         | wave_transfer::Mode::GatherCachedRetained
+                                         | wave_transfer::Mode::GatherCachedResidentFirst
+@@ -2909,6 +2949,8 @@ impl<'a> Cache<'a> {
+                 scratch.pair_capacity
+             };
+             let banked = bank_bytes > 0 && wave.is_some_and(|w| !w.uploads.is_empty());
++            let mut full_upload = wave_transfer::UploadJoin::new(streams.filter(|_| banked), st);
++            let mut early_gate = false;
+             let group = planned.next();
+             let count = group.map_or_else(
+                 || max_rows.min(rows - start),
+@@ -3014,7 +3056,7 @@ impl<'a> Cache<'a> {
+                         let mut bank = stage
+                             .try_slice_mut(start..start + bank_bytes)
+                             .ok_or("invalid expert upload bank")?;
+-                        packet = self.stage_banked_wave(
++                        match self.stage_banked_wave(
+                             dev,
+                             stream,
+                             wave,
+@@ -3022,7 +3064,11 @@ impl<'a> Cache<'a> {
+                             grouped_tile,
+                             &mut bank,
+                             &mut desc_by_id,
+-                        )?;
++                        )? {
++                            BankUpload::Bulk => {}
++                            BankUpload::EarlyGate => early_gate = true,
++                            BankUpload::DescriptorPacket(p) => packet = Some(p),
++                        }
+                         dev.banked_upload_waves
+                             .set(dev.banked_upload_waves.get() + 1);
+                     } else {
+@@ -3104,8 +3150,12 @@ impl<'a> Cache<'a> {
+             // Descriptor and pair-map uploads on the compute stream are independent of the cold weights.
+             // Join the copy stream immediately before the first kernel that reads the bank.
+             if banked && let Some(s) = streams {
+-                s.before_compute(st)
+-                    .map_err(|e| format!("wait for expert uploads: {e:?}"))?;
++                if early_gate {
++                    st.wait(&s.gate_up_ready)
++                } else {
++                    full_upload.finish()
++                }
++                .map_err(|e| format!("wait for expert uploads: {e:?}"))?;
+                 dev.copy_stream_waves.set(dev.copy_stream_waves.get() + 1);
+             }
+             let x = dptr(&w.normalized, st) + (start * h * 4) as u64;
+@@ -3242,6 +3292,11 @@ impl<'a> Cache<'a> {
+                         )
+                     }
+                 })?;
++                if early_gate && offset == 0 {
++                    full_upload
++                        .finish()
++                        .map_err(|e| format!("wait for down projection weights: {e:?}"))?;
++                }
+                 apply(2, 1, f, h, 1, act, dn)?;
+                 if let Some(c) = compact.as_mut() {
+                     c.finish_tile(
+diff --git a/crates/memra-engine/src/inkling2_gpu/wave_gather.rs b/crates/memra-engine/src/inkling2_gpu/wave_gather.rs
+index f9bf8d7a25..699dfa0146 100644
+--- a/crates/memra-engine/src/inkling2_gpu/wave_gather.rs
++++ b/crates/memra-engine/src/inkling2_gpu/wave_gather.rs
+@@ -135,6 +135,7 @@ impl Gather {
+         block_copy: bool,
+         files: &[FileSpan<'_>],
+         registration: Option<(&registered_wave::Pages, bool)>,
++        gate_up: Option<(usize, &CudaEvent)>,
+     ) -> Result<Stats, String> {
+         let capacity = bank.len().min(MAX_SLOT_BYTES);
+         let mut target = bank
+@@ -143,6 +144,11 @@ impl Gather {
+         if payload == 0 || payload > capacity {
+             return Err("invalid pinned expert wave length".into());
+         }
++        if let Some((split, _)) = gate_up
++            && (split == 0 || split >= payload || registration.is_some() || !files.is_empty())
++        {
++            return Err("invalid early gate expert upload".into());
++        }
+         let slot = &mut self.slots[self.next];
+         let start = Instant::now();
+         slot.wait()?;
+@@ -200,6 +206,23 @@ impl Gather {
+                 }
+                 (count, count)
+             }
++        } else if let Some((split, event)) = gate_up {
++            let mut prefix = target
++                .try_slice_mut(..split)
++                .ok_or("invalid gate/up destination")?;
++            slot.stream
++                .memcpy_htod(&bytes[..split], &mut prefix)
++                .map_err(|e| format!("upload gate/up weights: {e:?}"))?;
++            event
++                .record(&slot.stream)
++                .map_err(|e| format!("record gate/up upload: {e:?}"))?;
++            let mut suffix = target
++                .try_slice_mut(split..)
++                .ok_or("invalid down destination")?;
++            slot.stream
++                .memcpy_htod(&bytes[split..], &mut suffix)
++                .map_err(|e| format!("upload down weights: {e:?}"))?;
++            (2, 2)
+         } else {
+             slot.stream
+                 .memcpy_htod(&*bytes, &mut target)
+diff --git a/crates/memra-engine/src/inkling2_gpu/wave_transfer.rs b/crates/memra-engine/src/inkling2_gpu/wave_transfer.rs
+index fd85bac3c6..5698363e8c 100644
+--- a/crates/memra-engine/src/inkling2_gpu/wave_transfer.rs
++++ b/crates/memra-engine/src/inkling2_gpu/wave_transfer.rs
+@@ -17,6 +17,7 @@ pub(super) enum Mode {
+     GatherPinnedRetained,
+     GatherResidentFirst,
+     GatherGroupedRetained,
++    GatherEarlyGate,
+     GatherGroupedResidentFirst,
+     GatherCachedRetained,
+     GatherCachedResidentFirst,
+@@ -50,6 +51,9 @@ impl Mode {
+             "overlap_gather_grouped_retained" if cfg!(feature = "inkling-host-experts") => {
+                 Ok(Self::GatherGroupedRetained)
+             }
++            "overlap_gather_early_gate" if cfg!(feature = "inkling-host-experts") => {
++                Ok(Self::GatherEarlyGate)
++            }
+             "overlap_gather_grouped_resident_first" if cfg!(feature = "inkling-host-experts") => {
+                 Ok(Self::GatherGroupedResidentFirst)
+             }
+@@ -96,6 +100,7 @@ impl Mode {
+                 | Self::GatherPinnedRetained
+                 | Self::GatherResidentFirst
+                 | Self::GatherGroupedRetained
++                | Self::GatherEarlyGate
+                 | Self::GatherGroupedResidentFirst
+                 | Self::GatherCachedRetained
+                 | Self::GatherCachedResidentFirst
+@@ -127,6 +132,7 @@ impl Mode {
+             && matches!(
+                 self,
+                 Self::GatherGroupedRetained
++                    | Self::GatherEarlyGate
+                     | Self::GatherGroupedResidentFirst
+                     | Self::GatherCachedRetained
+                     | Self::GatherCachedResidentFirst
+@@ -156,6 +162,7 @@ mod mode_tests {
+         for (name, grouped, resident) in [
+             ("overlap_gather_pinned_retained", false, false),
+             ("overlap_gather_grouped_retained", true, false),
++            ("overlap_gather_early_gate", true, false),
+             ("overlap_gather_resident_first", false, true),
+             ("overlap_gather_grouped_resident_first", true, true),
+         ] {
+@@ -174,6 +181,7 @@ pub(super) struct Streams {
+     #[cfg(feature = "inkling-host-experts")]
+     pub(super) gather: std::cell::RefCell<Option<super::wave_gather::Gather>>,
+     ready: CudaEvent,
++    pub(super) gate_up_ready: CudaEvent,
+     consumed: [CudaEvent; 2],
+ }
+ 
+@@ -186,6 +194,7 @@ impl Streams {
+             #[cfg(feature = "inkling-host-experts")]
+             gather: std::cell::RefCell::new(None),
+             ready: context.new_event(None)?,
++            gate_up_ready: context.new_event(None)?,
+             consumed: [context.new_event(None)?, context.new_event(None)?],
+         })
+     }
+@@ -231,3 +240,34 @@ impl Streams {
+         self.consumed[wave % 2].record(compute)
+     }
+ }
++
++/// Join the full upload once. A failed descriptor or gate launch must also order
++/// the outstanding down-weight copy before the compute stream can reuse the bank.
++pub(super) struct UploadJoin<'a> {
++    streams: Option<&'a Streams>,
++    compute: &'a CudaStream,
++}
++
++impl<'a> UploadJoin<'a> {
++    pub(super) fn new(streams: Option<&'a Streams>, compute: &'a CudaStream) -> Self {
++        Self { streams, compute }
++    }
++
++    pub(super) fn finish(&mut self) -> Result<(), DriverError> {
++        if let Some(s) = self.streams {
++            s.before_compute(self.compute)?;
++            self.streams = None;
++        }
++        Ok(())
++    }
++}
++
++impl Drop for UploadJoin<'_> {
++    fn drop(&mut self) {
++        if let Some(s) = self.streams
++            && s.before_compute(self.compute).is_err()
++        {
++            let _ = s.upload.synchronize();
++        }
++    }
++}
