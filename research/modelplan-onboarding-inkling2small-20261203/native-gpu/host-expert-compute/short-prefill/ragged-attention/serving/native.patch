@@ -1,0 +1,440 @@
+diff --git a/crates/memra-engine/build.rs b/crates/memra-engine/build.rs
+index b5d93bd4ee..faaa73481f 100644
+--- a/crates/memra-engine/build.rs
++++ b/crates/memra-engine/build.rs
+@@ -638,6 +638,7 @@ fn main() {
+         println!("cargo:rerun-if-changed=cu/inkling2_bf16_shared_rows.cuh");
+         println!("cargo:rerun-if-changed=cu/inkling2_bf16_sgemm_tile.inc");
+         println!("cargo:rerun-if-changed=cu/inkling2_score_passes.cuh");
++        println!("cargo:rerun-if-changed=cu/inkling2_ragged_q8.cuh");
+         for mmq_src in [
+             "cu/mmq_fp4.cu",
+             "cu/mmq_q45k.cu",
+diff --git a/crates/memra-engine/cu/inkling2_gpu.cu b/crates/memra-engine/cu/inkling2_gpu.cu
+index fe3ec44180..5ec224f812 100644
+--- a/crates/memra-engine/cu/inkling2_gpu.cu
++++ b/crates/memra-engine/cu/inkling2_gpu.cu
+@@ -1421,6 +1421,8 @@ int ink2g_attn_quant_launch(const float* q, const float* rel, const float* table
+   return 0;
+ }
+ 
++#include "inkling2_ragged_q8.cuh"
++
+ extern "C" {
+ 
+ int memra_ink2g_f16_matrix(const float* x, const uint16_t* weight, float* y, int rows, int n, int k,
+diff --git a/crates/memra-engine/cu/inkling2_ragged_q8.cuh b/crates/memra-engine/cu/inkling2_ragged_q8.cuh
+new file mode 100644
+index 0000000000..29fa140761
+--- /dev/null
++++ b/crates/memra-engine/cu/inkling2_ragged_q8.cuh
+@@ -0,0 +1,85 @@
++// Ordered Q8 attention for up to eight independent Inkling 2 Small sessions.
++namespace {
++constexpr int RaggedHeads = 48, RaggedKvHeads = 8, RaggedDim = 128, RaggedRank = 16;
++constexpr int RaggedExtent = 1024, MaxSessions = 8;
++
++struct SessionView {
++  const Ink2gQ8Group* keys;
++  const Ink2gQ8Group* values;
++  int64_t capacity;
++  int64_t position;
++  int64_t score_offset;
++  int window;
++  int live;
++};
++
++struct SessionViews {
++  SessionView slots[MaxSessions];
++};
++
++__global__ void ragged_q8_scores(SessionViews views, const float* q, const float* rel,
++                                 const float* table, int masked, double* scores) {
++  const int row = blockIdx.z, head = blockIdx.y, lane = threadIdx.x;
++  const SessionView s = views.slots[row];
++  const int start = blockIdx.x * INK2G_SC_KEYS;
++  if (start >= s.live) return;
++  const int d = start + lane;
++  const int query = row * RaggedHeads + head;
++  __shared__ float qs[RaggedDim];
++  __shared__ double bias[INK2G_SC_KEYS];
++  if (lane < RaggedDim) qs[lane] = q[query * RaggedDim + lane];
++  if (d < RaggedExtent && d < s.live) {
++    double b = 0;
++    for (int i = 0; i < RaggedRank; ++i)
++      b += (double)rel[query * RaggedRank + i] * (double)table[i * RaggedExtent + d];
++    bias[lane] = b;
++  }
++  __syncthreads();
++  if (d >= s.live) return;
++  scores[s.score_offset + (int64_t)head * s.live + d] = ink2g_attn_score(
++      qs, s.keys, s.capacity, s.position, d, RaggedKvHeads * RaggedDim,
++      head / (RaggedHeads / RaggedKvHeads), RaggedDim, RaggedExtent, masked, bias - start,
++      1.0 / sqrt((double)RaggedDim));
++}
++
++__global__ void ragged_q8_fold(SessionViews views, const float* sink, double* scores, float* out) {
++  const int row = blockIdx.z, head = blockIdx.y, channel = threadIdx.x;
++  const SessionView s = views.slots[row];
++  const int query = row * RaggedHeads + head;
++  double* sc = scores + s.score_offset + (int64_t)head * s.live;
++  __shared__ double sh[8];
++  const double den = ink2g_attn_normalize(sc, s.live, sink[query], sh);
++  if (channel < RaggedDim) {
++    const int kvhead = head / (RaggedHeads / RaggedKvHeads);
++    const double sum = ink2g_ordered_value_sum(sc, s.values, s.capacity, s.position, s.live,
++                                               RaggedKvHeads * RaggedDim, kvhead * RaggedDim + channel);
++    out[query * RaggedDim + channel] = (float)(sum / den);
++  }
++}
++}
++
++extern "C" int memra_ink2g_joint_q8(const SessionView* slots, int rows, const float* q,
++    const float* rel, const float* table, const float* sink, int masked, double* scores,
++    size_t words, float* out, void* raw_stream) {
++  static_assert(sizeof(SessionView) == 48 && offsetof(SessionView, score_offset) == 32);
++  if (!slots || rows < 2 || rows > MaxSessions || !q || !rel || !table || !sink || !scores || !out) return 45029;
++  SessionViews views{};
++  int largest = 0;
++  size_t used = 0;
++  for (int i = 0; i < rows; ++i) {
++    const SessionView s = slots[i];
++    if (!s.keys || !s.values || s.capacity < 1 || s.position < 0 || s.position == INT64_MAX || s.window < 0 ||
++        (s.window ? s.window > s.capacity : s.position >= s.capacity) || s.live < 1 ||
++        s.live != (s.window ? min(s.position + 1, (int64_t)s.window) : s.position + 1) || s.score_offset != (int64_t)used) return 45029;
++    used += (size_t)s.live * RaggedHeads;
++    if (used > words) return 45029;
++    largest = max(largest, s.live);
++    views.slots[i] = s;
++  }
++  auto stream = (cudaStream_t)raw_stream;
++  ragged_q8_scores<<<dim3((largest - 1) / INK2G_SC_KEYS + 1, RaggedHeads, rows), INK2G_SC_KEYS, 0, stream>>>(
++      views, q, rel, table, masked, scores);
++  if (int rc = ink2g_rc()) return rc;
++  ragged_q8_fold<<<dim3(1, RaggedHeads, rows), 256, 0, stream>>>(views, sink, scores, out);
++  return ink2g_rc();
++}
+diff --git a/crates/memra-engine/src/bin/inkling2_exl3.rs b/crates/memra-engine/src/bin/inkling2_exl3.rs
+index 565c4fd02b..4e8813afed 100644
+--- a/crates/memra-engine/src/bin/inkling2_exl3.rs
++++ b/crates/memra-engine/src/bin/inkling2_exl3.rs
+@@ -172,6 +172,7 @@ struct RequestCounters {
+     kernel_launches: u64,
+     small_bf16_projections: u64,
+     grouped_bf16_launches: u64,
++    joint_q8_layers: u64,
+     window_backup_bytes: u64,
+     miss_allocations: u64,
+     miss_reuses: u64,
+@@ -220,6 +221,7 @@ impl RequestCounters {
+             kernel_launches: route.dev.launches.get(),
+             small_bf16_projections: route.dev.small_bf16_projections.get(),
+             grouped_bf16_launches: route.dev.grouped_bf16_launches.get(),
++            joint_q8_layers: route.dev.joint_q8_layers.get(),
+             miss_allocations,
+             miss_reuses,
+         }
+@@ -267,6 +269,9 @@ impl RequestCounters {
+             counters["small_bf16_projections"] =
+                 json!(self.small_bf16_projections - earlier.small_bf16_projections);
+         }
++        if self.joint_q8_layers != earlier.joint_q8_layers {
++            counters["joint_q8_layers"] = json!(self.joint_q8_layers - earlier.joint_q8_layers);
++        }
+         if self.grouped_bf16_launches != earlier.grouped_bf16_launches {
+             counters["grouped_bf16_launches"] =
+                 json!(self.grouped_bf16_launches - earlier.grouped_bf16_launches);
+@@ -1124,6 +1129,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
+                             let all_logits = req.get("logits").and_then(Value::as_bool).unwrap_or(false);
+                             let segmented = segmented_uploads(&req)?;
+                             let schedule = joint_expert_schedule(&req)?;
++                            let joint_q8 = req.get("joint_q8_attention").map(|v| v.as_bool()
++                                .ok_or("joint_q8_attention must be a boolean")).transpose()?.unwrap_or(false);
+                             let plan = match req.get("small_bf16_projections") {
+                                 None => SmallBf16Plan::default(),
+                                 Some(rules) => {
+@@ -1136,11 +1143,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
+                             route.dev.set_staged_prefill_reuse_for_request(None)?;
+                             route.dev.set_segmented_uploads_for_request(segmented);
+                             let decoded = route.with_small_bf16_plan(plan, |route| {
+-                                route.with_single_decode_host_limit(limit, |route| match schedule {
++                                route.with_joint_q8_attention(joint_q8, |route| route.with_single_decode_host_limit(limit, |route| match schedule {
+                                     JointExpertSchedule::Default => route.decode_sessions(&batch, all_logits),
+                                     JointExpertSchedule::Wave { retain, transfer } =>
+                                         route.decode_sessions_with_expert_transfer(&batch, all_logits, retain, transfer),
+-                                })
++                                }))
+                             });
+                             route.dev.set_segmented_uploads_for_request(None);
+                             let (positions, output) = decoded?;
+diff --git a/crates/memra-engine/src/inkling2_gpu.rs b/crates/memra-engine/src/inkling2_gpu.rs
+index 984e267069..732770b48b 100644
+--- a/crates/memra-engine/src/inkling2_gpu.rs
++++ b/crates/memra-engine/src/inkling2_gpu.rs
+@@ -71,6 +71,7 @@ mod packed_kv;
+ mod projection_workspace;
+ mod window_ring;
+ use projection_workspace::ProjectionLayout;
++mod ragged_attention;
+ mod small_bf16;
+ mod wave_copy;
+ #[cfg(feature = "inkling-host-experts")]
+@@ -323,6 +324,19 @@ mod ffi {
+             bits: i32,
+             stream: *mut c_void,
+         ) -> i32;
++        pub(super) fn memra_ink2g_joint_q8(
++            slots: *const super::ragged_attention::SessionView,
++            rows: i32,
++            q: *const f32,
++            rel: *const f32,
++            table: *const f32,
++            sink: *const f32,
++            masked: i32,
++            scores: *mut f64,
++            words: usize,
++            out: *mut f32,
++            stream: *mut c_void,
++        ) -> i32;
+         pub fn memra_ink2g_attn_quant_kv_scheduled(
+             q: *const f32,
+             rel: *const f32,
+@@ -925,6 +939,8 @@ pub struct Dev {
+     /// Kernel launches since the last reset.
+     pub launches: Cell<u64>,
+     small_bf16_plan: SmallBf16Plan,
++    joint_q8_attention: bool,
++    pub joint_q8_layers: Cell<u64>,
+     pub small_bf16_projections: Cell<u64>,
+     pub grouped_bf16_launches: Cell<u64>,
+     pub window_backup_bytes: Cell<u64>,
+@@ -1180,6 +1196,8 @@ impl Dev {
+             st,
+             launches: Cell::new(0),
+             small_bf16_plan: SmallBf16Plan::default(),
++            joint_q8_attention: false,
++            joint_q8_layers: Cell::new(0),
+             small_bf16_projections: Cell::new(0),
+             grouped_bf16_launches: Cell::new(0),
+             window_backup_bytes: Cell::new(0),
+@@ -1311,6 +1329,7 @@ impl Dev {
+         self.launches.set(0);
+         self.small_bf16_projections.set(0);
+         self.grouped_bf16_launches.set(0);
++        self.joint_q8_layers.set(0);
+         self.window_backup_bytes.set(0);
+         self.copies.set(0);
+         self.round_trips.set(0);
+@@ -4162,6 +4181,18 @@ impl<'a> Route<'a> {
+         result
+     }
+ 
++    /// Use the shared Q8 score and value launches only during this request.
++    pub fn with_joint_q8_attention<T>(
++        &mut self,
++        enable: bool,
++        run: impl FnOnce(&mut Self) -> Result<T, String>,
++    ) -> Result<T, String> {
++        let previous = std::mem::replace(&mut self.dev.joint_q8_attention, enable);
++        let result = run(self);
++        self.dev.joint_q8_attention = previous;
++        result
++    }
++
+     /// Advance each listed session by one token in a shared forward. Rows retain their own
+     /// positions and histories, including when sessions have unequal context limits.
+     pub fn decode_sessions(
+@@ -4865,6 +4896,36 @@ impl<'a> Route<'a> {
+                     )
+                 })
+             };
++            // Packing each distinct session precedes both joint launches on the route stream.
++            // Use the serial schedule when the score workspace cannot hold every live history.
++            let opts = &dev.exl3_options;
++            let mut joint_q8 = if dev.joint_q8_attention
++                && posd == 0
++                && obs.is_none()
++                && (heads, kvh, dim, rank, extent) == (48, 8, 128, 16, 1024)
++                && opts.attention_value_chunk == 0
++                && !opts.online_q8_attention
++                && !opts.integer_q8_scores
++                && !opts.split_value_signs
++                && !opts.compact_score_heads
++            {
++                ragged_attention::Plan::new(
++                    spans.iter().map(|&span| {
++                        let state = span.state(slot as usize, slots, sessions);
++                        (
++                            span.first,
++                            span.rows,
++                            span.position,
++                            state.cap,
++                            state.kv_format.packed_bits() == Some(8),
++                        )
++                    }),
++                    a.window.map(|w| w as usize),
++                    w.packed_score_words,
++                )
++            } else {
++                None
++            };
+             for &span in spans {
+                 let rows = span.rows;
+                 let pos0 = span.position;
+@@ -5027,6 +5088,11 @@ impl<'a> Route<'a> {
+                                 dev.sp(),
+                             )
+                         })?;
++                        if let Some(joint) = &mut joint_q8 {
++                            joint.views[span.first].keys = kc;
++                            joint.views[span.first].values = vc;
++                            break;
++                        }
+                         dev.launched("memra_ink2g_attn_quant_kv_scheduled", unsafe {
+                             ffi::memra_ink2g_attn_quant_kv_scheduled(
+                                 tile.row_ptr(plane(layout.query), qw) as *const f32,
+@@ -5135,6 +5201,24 @@ impl<'a> Route<'a> {
+                     );
+                 }
+             }
++            if let Some(joint) = joint_q8 {
++                dev.launched("memra_ink2g_joint_q8", unsafe {
++                    ffi::memra_ink2g_joint_q8(
++                        joint.views.as_ptr(),
++                        joint.count as i32,
++                        plane(layout.query) as *const f32,
++                        plane(layout.relative) as *const f32,
++                        dptr(&lw.table, &st) as *const f32,
++                        plane(layout.sink) as *const f32,
++                        i32::from(a.relative.beyond_extent == BeyondExtent::Masked),
++                        plane(layout.scores) as *mut f64,
++                        w.packed_score_words,
++                        plane(layout.output) as *mut f32,
++                        dev.sp(),
++                    )
++                })?;
++                dev.joint_q8_layers.set(dev.joint_q8_layers.get() + 1);
++            }
+             dev.launched("memra_ink2g_gate", unsafe {
+                 ffi::memra_ink2g_gate(
+                     plane(layout.output) as *mut f32,
+diff --git a/crates/memra-engine/src/inkling2_gpu/ragged_attention.rs b/crates/memra-engine/src/inkling2_gpu/ragged_attention.rs
+new file mode 100644
+index 0000000000..4a721a6818
+--- /dev/null
++++ b/crates/memra-engine/src/inkling2_gpu/ragged_attention.rs
+@@ -0,0 +1,114 @@
++//! Disjoint score ranges for a joint step on the existing ordered Q8 attention workspace.
++const MAX_ROWS: usize = 8;
++const HEADS: usize = 48;
++
++#[repr(C)]
++#[derive(Clone, Copy, Default)]
++pub(super) struct SessionView {
++    pub keys: u64,
++    pub values: u64,
++    capacity: i64,
++    position: i64,
++    score_offset: i64,
++    window: i32,
++    live: i32,
++}
++
++pub(super) struct Plan {
++    pub views: [SessionView; MAX_ROWS],
++    pub count: usize,
++}
++
++impl Plan {
++    pub fn new(
++        spans: impl ExactSizeIterator<Item = (usize, usize, u64, usize, bool)>,
++        window: Option<usize>,
++        scratch_words: usize,
++    ) -> Option<Self> {
++        let count = spans.len();
++        if !(2..=MAX_ROWS).contains(&count) {
++            return None;
++        }
++        let mut views = [SessionView::default(); MAX_ROWS];
++        let mut used = 0usize;
++        for (row, (first, rows, pos, cap, q8)) in spans.enumerate() {
++            if !q8 || first != row || rows != 1 || cap == 0 {
++                return None;
++            }
++            let end = usize::try_from(pos).ok()?.checked_add(1)?;
++            let window = window.map(|w| w.min(cap));
++            let live = window.map_or(end, |w| end.min(w));
++            if live == 0 || live > cap {
++                return None;
++            }
++            views[row] = SessionView {
++                capacity: i64::try_from(cap).ok()?,
++                position: i64::try_from(pos).ok()?,
++                score_offset: i64::try_from(used).ok()?,
++                window: i32::try_from(window.unwrap_or(0)).ok()?,
++                live: i32::try_from(live).ok()?,
++                ..SessionView::default()
++            };
++            used = used.checked_add(live.checked_mul(HEADS)?)?;
++            if used > scratch_words {
++                return None;
++            }
++        }
++        Some(Self { views, count })
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn positions_and_ring_capacities_select_exact_disjoint_subslices() {
++        let rows = [(0, 1, 1044, 262144, true), (1, 1, 2000, 157, true)];
++        let words = (1024 + 157) * HEADS;
++        let plan = Plan::new(rows.into_iter(), Some(1024), words).unwrap();
++        assert_eq!(
++            (
++                plan.count,
++                plan.views[0].score_offset,
++                plan.views[1].score_offset
++            ),
++            (2, 0, 1024 * 48)
++        );
++        assert_eq!(
++            (
++                plan.views[1].position,
++                plan.views[1].live,
++                plan.views[1].window
++            ),
++            (2000, 157, 157)
++        );
++        assert!(Plan::new(rows.into_iter(), Some(1024), words - 1).is_none());
++        assert!(Plan::new(rows.into_iter(), None, words).is_none());
++        assert_eq!(std::mem::size_of::<SessionView>(), 48);
++    }
++
++    #[test]
++    fn accepts_real_c8_full_context_and_rejects_ineligible_requests() {
++        let pos = [1044, 241, 244, 145, 165, 820, 170, 194];
++        let rows: Vec<_> = pos
++            .iter()
++            .enumerate()
++            .map(|(r, &p)| (r, 1, p, 262144, true))
++            .collect();
++        let words = pos.iter().sum::<u64>() as usize * HEADS + 8 * HEADS;
++        assert!(Plan::new(rows.iter().copied(), None, words).is_some());
++        assert!(Plan::new(rows.iter().copied(), None, words - 1).is_none());
++        assert!(Plan::new(rows[..1].iter().copied(), None, words).is_none());
++        let full = [(0, 1, 262143, 262144, true), (1, 1, 165, 177, true)];
++        assert!(Plan::new(full.into_iter(), None, 262144 * HEADS).is_none());
++        for late in [
++            (1, 1, u64::MAX, 157, true),
++            (2, 1, 150, 157, true),
++            (1, 2, 150, 157, true),
++            (1, 1, 150, 157, false),
++        ] {
++            assert!(Plan::new([rows[0], late].into_iter(), Some(1024), words).is_none());
++        }
++    }
++}

@@ -1,0 +1,40 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "job": "99759d0d",
+  "package_sha256": "9e20667cf7a8f2ac77b0deda2a6d6e8412c7296695e6c22c0a199efee93d72dd",
+  "arm": "control",
+  "model_directory": "model-1796634460473048754",
+  "control_policy": "joint_shortlist_decay",
+  "archive_sha256": "c6faeaec48c360d6305b2ed3d96b84dbec753ef19f452954083a0c88f54aaea7",
+  "rounds": [
+    {
+      "path": "model-1796634460473048754/http-1/http-result.json",
+      "sha256": "6499e15780c5995f8f56a02f2aa4e20f499d21884eb0019cc606bb0be66d8212",
+      "arm": "control",
+      "matched_tokens": true,
+      "peak_clients": 4,
+      "continuation_aggregate_tok_s": 27.7540436819213,
+      "continuation_median_tok_s_user": 6.939555514656885,
+      "ttft_p50_s": 3.9524298799988173
+    },
+    {
+      "path": "model-1796634460473048754/http-2/http-result.json",
+      "sha256": "b5212b41cfdbc75ef58debf86dac80dea56c0d92c50cf229cd3b7a28518c054e",
+      "arm": "control",
+      "matched_tokens": true,
+      "peak_clients": 4,
+      "continuation_aggregate_tok_s": 26.795516465277036,
+      "continuation_median_tok_s_user": 6.699615548744294,
+      "ttft_p50_s": 3.92684055099744
+    }
+  ],
+  "quality": {
+    "exact_heads": 28,
+    "uncertain_heads": 10,
+    "exact_uncertain_heads": 10,
+    "matched_natural_paths": true,
+    "matched_64_token_paths": true,
+    "preserved": true
+  },
+  "scope": "First qualified eight-rule joint-shortlist control of a three-load bracket. The expanded placement and repeat control must finish before calculating a placement effect."
+}

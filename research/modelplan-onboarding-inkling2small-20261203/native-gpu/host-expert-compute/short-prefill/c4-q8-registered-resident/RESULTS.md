@@ -24,3 +24,24 @@ Native commit `2dfc4caf2884e762cecc466be01a63a0ec860119` adds the opt-in `overla
 Four disjoint prompt histories supplied the training routes. Four independent held-out decode histories supplied the offset replay. On a 32 GiB budget the map selects 2,704 RAM-backed experts in 4,406 regions. These experts covered 48.33–52.73% of held-out temporary bytes, including 1.037 GB per synchronous step. The historical fixture's 63 per-grant records differ from the live winner's routes. The direct path still uploads the same weights over PCIe. [Geometry and selection](registration-map.json) · [Calibration and held-out coverage](calibration.json)
 
 Sponsored job `ce137b1c` compares both paths in one model load with alternating crossover order, original Layby client timestamps, late worker CPU counters, two marked CUDA steps per arm, natural answers and 28 FP32 logit vectors. First-registration time and locked bytes are recorded before the timed rounds. The package uses 32 GiB and the corrected worker observer. Serving throughput, TTFT and quality for this change are pending. [GPU submission](job.json) · [Sponsor package verification](guest-verification.json)
+
+## Four-client DMA submissions
+
+The native temporary-bank replay used the qualified 32 GiB page map, the original checkpoint extents, 443 file-overlay experts and the actual order of each bank's uploads. It reproduced the frozen decayed cache classification and all 63 synchronous gathered byte counts. During the last 30 synchronous steps, a mean of 52 whole-bank copies became 217 direct or staged copies. Direct copies bypassed 1.037 GB of host packing per step while preserving every transfer byte and destination offset. [Native bank replay](bank_uploads.rs) · [Calculation](price_bank_transfers.py) · [All offsets and input hashes](bank-transfers.json)
+
+At the two packing rates measured on the qualified engine, that volume represents 18.66–20.00 ms of CPU preparation. The sponsor’s 8-to-16-copy microbenchmark prices the additional submissions at 0.245 ms. Applying the much slower average host API duration from the two live serving traces gives 2.96–3.68 ms. Those API durations also include pageable metadata and waits. Rearranging destinations to minimize the command count would save at most 0.017 ms in the microbenchmark sensitivity. The running 32 GiB crossover measures how much preparation actually affects client time.
+
+## Occupied context and expert capacity
+
+The primary session lends unused full-attention KV pages to expert slots. As its Q8 history grows, the native tier planner reclaims those pages. Four Layby sessions share weights, while each session owns its KV history. The calculation uses the same checkpoint with one primary slot admitted for 262,144 positions and three peers admitted for 820 each. At 256 positions each, it reproduces all 99 earlier C4 weight-only route and layout scenarios before adding KV traffic. At deeper positions each peer occupies its full 820. [Geometry and tier calculation](occupied_context.py) · [All depths, inputs and route ranges](occupied-context.json)
+
+| Primary occupied positions | Qualified reusable slots | 680-donor reusable slots | Qualified C4 bandwidth estimate | 680-donor C4 bandwidth estimate |
+| ---: | ---: | ---: | ---: | ---: |
+| 256 | 426 | 1,106 | 93.6 tok/s | 128.9 tok/s |
+| 65,536 | 349 | 1,029 | 83.6 tok/s | 119.6 tok/s |
+| 131,072 | 256 | 936 | 73.6 tok/s | 110.9 tok/s |
+| 262,144 | 77 | 757 | 54.0 tok/s | 96.7 tok/s |
+
+These medians hold the archived generated routes fixed, assume an ideally warm cache with future routing knowledge, allow perfect within-layer overlap and read each distinct packed weight and KV word once. At full primary capacity the 680-donor replay crosses 100 aggregate on some offsets and falls to 90.6 on others. For one user at full primary capacity the median is 38.3 tok/s on the qualified placement and 58.8 on the 680-donor placement across four individual trajectories. Actual deep routes, attention arithmetic and kernel times can materially change serving performance.
+
+At full occupancy, four clients require 4.909 GB of unique Q8 reads per step across eight global and forty sliding-window layers. A single pass at the measured device read rate costs 3.20 ms. The qualified joint attention scratch can hold 262,144 summed global positions. With all three peers at 820 positions it fits through primary occupancy 259,684. At full capacity the global joint path would need an extra 944,640 bytes, and the existing engine selects serial attention for those eight layers. [Qualified operator image verification](../occupied-q8-operator/image-proof.json) · [Sponsored occupied-attention trial](../occupied-q8-operator/job.json)

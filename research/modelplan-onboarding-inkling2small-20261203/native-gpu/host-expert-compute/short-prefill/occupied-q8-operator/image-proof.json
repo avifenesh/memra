@@ -1,0 +1,29 @@
+{
+  "hashes": {
+    "qualified_native": "1c50928ad8f4f2d71d98226a32bbdd14c8a8412c529bfd80704e4dfd20382769",
+    "operator": "01d0d51309f5dee99d541a80fa29d0b0e93403ed7cc49e2df91af663f879bcd8",
+    "compiler": "8a089efd9757aeb63a442500feac7e58418a44a24c4525b70c9237d527ad1be7"
+  },
+  "roles": {
+    "score": {
+      "sass_sha256": "5c758a1544191b4134a5ab8d7912f851dc8e916e1c0172272eff54e69b1baddb",
+      "instructions": 1120,
+      "resources": "REG:40 STACK:0 SHARED:4096 LOCAL:0 CONSTANT[0]:1004 TEXTURE:0 SURFACE:0 SAMPLER:0"
+    },
+    "fold": {
+      "sass_sha256": "3c2d549f99d1c1ed8726695ac17362e09335c0e477172989aa11f0fbaaeadf70",
+      "instructions": 2056,
+      "resources": "REG:52 STACK:0 SHARED:1088 LOCAL:0 CONSTANT[0]:984 TEXTURE:0 SURFACE:0 SAMPLER:0"
+    },
+    "joint_score": {
+      "sass_sha256": "3a402869fef08c9e834843492471b34c37194a86aefcb90dc661ce655ebcc1ae",
+      "instructions": 584,
+      "resources": "REG:40 STACK:0 SHARED:3584 LOCAL:0 CONSTANT[0]:1320 TEXTURE:0 SURFACE:0 SAMPLER:0"
+    },
+    "joint_fold": {
+      "sass_sha256": "ca6dd5300cb1481a88b098ee75432c1b44778841c9aad0c2a3d7437f7d5c3eea",
+      "instructions": 1960,
+      "resources": "REG:52 STACK:0 SHARED:1088 LOCAL:0 CONSTANT[0]:1304 TEXTURE:0 SURFACE:0 SAMPLER:0"
+    }
+  }
+}

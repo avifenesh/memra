@@ -1,0 +1,830 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "sustained_device_GB_s": 1534.0338306859733,
+  "sustained_registered_link_GB_s": 56.08636432562972,
+  "KV_group_bytes": 34,
+  "KV_key_and_value_bytes_per_layer_position": 2176,
+  "full_attention_layers": 8,
+  "window_attention_layers": 40,
+  "slot_caps": [
+    262144,
+    820,
+    820,
+    820
+  ],
+  "score_workspace_bytes": 100663296,
+  "largest_primary_occupancy_with_all_peers_full": 259684,
+  "extra_score_bytes_for_all_admitted_positions": 944640,
+  "short_C4_weight_scenarios_reproduced": 99,
+  "sources": {
+    "short-prefill/c4-q8-registered-resident/bandwidth-target.json": "64becadd96c3231c29c38497b31919dbb03a2423ff7fccaab8208d6d0556e152",
+    "short-prefill/kv-c4-k8v5/kv-serving.json": "ad794343ecff49a492b05e067b01aa487873f07cb8845b656742e254d70e98f2",
+    "short-prefill/kv-c4-k8v5/slot-placement/restored/budget.json": "099c9b9aa2b6013da9daa062e7f00a555f110f33e034d19f636e79be58a3c719",
+    "short-prefill/kv-c4-k8v5/slot-placement/rtx-vmm.json": "b533a34ba60f62688bb89a77a4d00e2f8fd39598d1c6a1ffa31c90fd963ccc2c",
+    "short-prefill/ragged-attention/serving/native.patch": "7a7839bfdaee2c7ab0d4f54fa45a5880010556c148d12b4968fea7e623907f3a",
+    "short-prefill/c4-q8-joint-resident/c4-joint-resident.json": "88499ecb27dafac4fdb589e951953a5abc36c5b3662a991cbbf729b09d3041a6",
+    "short-prefill/kv-c4-k8v5/slot-placement/kv_budget.py": "972869e04f44efcb35e13ef5ce59c7ba2ddbd8208d5eff40be7c0b5285b9cf92",
+    "short-prefill/retained-transfer/divergence/native-visits/host-budget-layout-90/policy.json": "ab541a4cdeb0ccc6e5ce83128c5875d166c484fdb5ca823dc20433693f81e32c",
+    "short-prefill/c4-q8-adaptive-residency/static/mean_4GiB-policy.json": "d49c6fc3826a835dc815349127c8bc00adc67f2ae2680e1ac7d2efc0bf7e68b9",
+    "short-prefill/c4-q8-residency-frontier/disk/expert-policy.json": "738f8d6beb3114c46a371438f90b76a923ffd9a26932cf9dd0a0cf07bb802143"
+  },
+  "contexts": {
+    "c1_256": {
+      "occupied_positions": [
+        256
+      ],
+      "full_layer_score_bytes": 98304,
+      "window_layer_score_bytes": 98304,
+      "full_layer_joint_scratch_fits": true,
+      "local_layer_joint_scratch_fits": true,
+      "kv_read_bytes": 26738688,
+      "one_pass_kv_read_ms": 0.017430311812643186,
+      "qk_and_value_flops": 301989888,
+      "lendable_bytes": 4462739456,
+      "layouts": {
+        "qualified_426_slots": {
+          "mutable_slots": 426,
+          "borrowed_physical_bytes": 4324327424,
+          "offsets": {
+            "host_GB": {
+              "min": 0.4126450176,
+              "median": 0.4418025984,
+              "max": 0.5607028224
+            },
+            "layer_local_tok_s": {
+              "min": 58.14485604133014,
+              "median": 65.12999858060147,
+              "max": 66.81422121498278
+            },
+            "cross_layer_tok_s": {
+              "min": 89.84745619814551,
+              "median": 101.76216008967978,
+              "max": 103.34558729316359
+            }
+          }
+        },
+        "expanded_765_slots": {
+          "mutable_slots": 765,
+          "borrowed_physical_bytes": 4324327424,
+          "offsets": {
+            "host_GB": {
+              "min": 0.288686592,
+              "median": 0.302600448,
+              "max": 0.38508549119999996
+            },
+            "layer_local_tok_s": {
+              "min": 68.75578961260932,
+              "median": 75.10785908243302,
+              "max": 76.04311361803965
+            },
+            "cross_layer_tok_s": {
+              "min": 104.60349438985449,
+              "median": 108.58005576224699,
+              "max": 110.36767601871713
+            }
+          }
+        },
+        "trial_680_donors_1106_slots": {
+          "mutable_slots": 1106,
+          "borrowed_physical_bytes": 4324327424,
+          "offsets": {
+            "host_GB": {
+              "min": 0.19775093759999998,
+              "median": 0.21133992960000003,
+              "max": 0.2665972224
+            },
+            "layer_local_tok_s": {
+              "min": 77.88240802783497,
+              "median": 83.05668642864663,
+              "max": 84.72681856436476
+            },
+            "cross_layer_tok_s": {
+              "min": 111.00052822390518,
+              "median": 111.86021178955438,
+              "max": 112.10922712347848
+            }
+          }
+        }
+      }
+    },
+    "c4_256": {
+      "occupied_positions": [
+        256,
+        256,
+        256,
+        256
+      ],
+      "full_layer_score_bytes": 393216,
+      "window_layer_score_bytes": 393216,
+      "full_layer_joint_scratch_fits": true,
+      "local_layer_joint_scratch_fits": true,
+      "kv_read_bytes": 106954752,
+      "one_pass_kv_read_ms": 0.06972124725057274,
+      "qk_and_value_flops": 1207959552,
+      "lendable_bytes": 4462739456,
+      "layouts": {
+        "qualified_426_slots": {
+          "mutable_slots": 426,
+          "borrowed_physical_bytes": 4324327424,
+          "offsets": {
+            "host_GB": {
+              "min": 1.6826973695999998,
+              "median": 2.0188694016,
+              "max": 2.1879922175999997
+            },
+            "layer_local_tok_s": {
+              "min": 87.70863232919045,
+              "median": 93.5727702758515,
+              "max": 106.95767095125076
+            },
+            "cross_layer_tok_s": {
+              "min": 102.53485158580796,
+              "median": 110.89834619024813,
+              "max": 131.13328115797245
+            }
+          }
+        },
+        "expanded_765_slots": {
+          "mutable_slots": 765,
+          "borrowed_physical_bytes": 4324327424,
+          "offsets": {
+            "host_GB": {
+              "min": 1.2220028928,
+              "median": 1.5074463744000002,
+              "max": 1.6488907776
+            },
+            "layer_local_tok_s": {
+              "min": 108.36611372307682,
+              "median": 115.86161091223262,
+              "max": 131.29709208497454
+            },
+            "cross_layer_tok_s": {
+              "min": 133.74630624724892,
+              "median": 146.06971424693228,
+              "max": 173.54440139922113
+            }
+          }
+        },
+        "trial_680_donors_1106_slots": {
+          "mutable_slots": 1106,
+          "borrowed_physical_bytes": 4324327424,
+          "offsets": {
+            "host_GB": {
+              "min": 1.0397334528,
+              "median": 1.2459833856,
+              "max": 1.3835432448
+            },
+            "layer_local_tok_s": {
+              "min": 120.08201947450591,
+              "median": 128.92696957427577,
+              "max": 141.8190921044123
+            },
+            "cross_layer_tok_s": {
+              "min": 159.6019874183733,
+              "median": 174.73678594772863,
+              "max": 199.46400239548356
+            }
+          }
+        }
+      }
+    },
+    "c1_32768": {
+      "occupied_positions": [
+        32768
+      ],
+      "full_layer_score_bytes": 12582912,
+      "window_layer_score_bytes": 393216,
+      "full_layer_joint_scratch_fits": true,
+      "local_layer_joint_scratch_fits": true,
+      "kv_read_bytes": 659554304,
+      "one_pass_kv_read_ms": 0.429947691378532,
+      "qk_and_value_flops": 7449083904,
+      "lendable_bytes": 3925868544,
+      "layouts": {
+        "qualified_426_slots": {
+          "mutable_slots": 394,
+          "borrowed_physical_bytes": 3923771392,
+          "offsets": {
+            "host_GB": {
+              "min": 0.43341557760000005,
+              "median": 0.46323878399999996,
+              "max": 0.5901285888
+            },
+            "layer_local_tok_s": {
+              "min": 55.32234035136635,
+              "median": 62.15791756849549,
+              "max": 63.740451165546844
+            },
+            "cross_layer_tok_s": {
+              "min": 86.13400773042581,
+              "median": 97.67425756428904,
+              "max": 99.04776449802715
+            }
+          }
+        },
+        "expanded_765_slots": {
+          "mutable_slots": 733,
+          "borrowed_physical_bytes": 3923771392,
+          "offsets": {
+            "host_GB": {
+              "min": 0.3020018688,
+              "median": 0.3161154816,
+              "max": 0.40279541760000004
+            },
+            "layer_local_tok_s": {
+              "min": 65.6712142918374,
+              "median": 71.82952916021185,
+              "max": 72.69231090262693
+            },
+            "cross_layer_tok_s": {
+              "min": 100.60915242195257,
+              "median": 103.97048857636588,
+              "max": 105.62444416174245
+            }
+          }
+        },
+        "trial_680_donors_1106_slots": {
+          "mutable_slots": 1074,
+          "borrowed_physical_bytes": 3923771392,
+          "offsets": {
+            "host_GB": {
+              "min": 0.208935936,
+              "median": 0.2220597504,
+              "max": 0.2809783296
+            },
+            "layer_local_tok_s": {
+              "min": 74.23572646105238,
+              "median": 79.30238771845848,
+              "max": 80.80355102243725
+            },
+            "cross_layer_tok_s": {
+              "min": 106.34257617796952,
+              "median": 107.00454510918811,
+              "max": 107.15368993246473
+            }
+          }
+        }
+      }
+    },
+    "c4_32768": {
+      "occupied_positions": [
+        32768,
+        820,
+        820,
+        820
+      ],
+      "full_layer_score_bytes": 13527552,
+      "window_layer_score_bytes": 1337856,
+      "full_layer_joint_scratch_fits": true,
+      "local_layer_joint_scratch_fits": true,
+      "kv_read_bytes": 916496384,
+      "one_pass_kv_read_ms": 0.5974420939531501,
+      "qk_and_value_flops": 10351017984,
+      "lendable_bytes": 3925868544,
+      "layouts": {
+        "qualified_426_slots": {
+          "mutable_slots": 394,
+          "borrowed_physical_bytes": 3923771392,
+          "offsets": {
+            "host_GB": {
+              "min": 1.7661791232000001,
+              "median": 2.1167198207999998,
+              "max": 2.2931776511999997
+            },
+            "layer_local_tok_s": {
+              "min": 83.41069811334886,
+              "median": 88.98168097734678,
+              "max": 101.78113130978855
+            },
+            "cross_layer_tok_s": {
+              "min": 97.83169532684079,
+              "median": 105.96527547247507,
+              "max": 125.13596692518728
+            }
+          }
+        },
+        "expanded_765_slots": {
+          "mutable_slots": 733,
+          "borrowed_physical_bytes": 3923771392,
+          "offsets": {
+            "host_GB": {
+              "min": 1.265144832,
+              "median": 1.5567109632,
+              "max": 1.7006879232
+            },
+            "layer_local_tok_s": {
+              "min": 104.54675152622553,
+              "median": 111.57447943965151,
+              "max": 126.30238557452323
+            },
+            "cross_layer_tok_s": {
+              "min": 129.89590329217975,
+              "median": 141.5797238713656,
+              "max": 167.94590443914225
+            }
+          }
+        },
+        "trial_680_donors_1106_slots": {
+          "mutable_slots": 1074,
+          "borrowed_physical_bytes": 3923771392,
+          "offsets": {
+            "host_GB": {
+              "min": 1.0740888575999998,
+              "median": 1.2812719104,
+              "max": 1.4256221184000002
+            },
+            "layer_local_tok_s": {
+              "min": 115.84518078919949,
+              "median": 124.29975275003468,
+              "max": 136.7542054599806
+            },
+            "cross_layer_tok_s": {
+              "min": 155.07139246564972,
+              "median": 169.5586465330005,
+              "max": 193.7968983306947
+            }
+          }
+        }
+      }
+    },
+    "c1_65536": {
+      "occupied_positions": [
+        65536
+      ],
+      "full_layer_score_bytes": 25165824,
+      "window_layer_score_bytes": 393216,
+      "full_layer_joint_scratch_fits": true,
+      "local_layer_joint_scratch_fits": true,
+      "kv_read_bytes": 1229979648,
+      "one_pass_kv_read_ms": 0.8017943433815866,
+      "qk_and_value_flops": 13891534848,
+      "lendable_bytes": 3355443200,
+      "layouts": {
+        "qualified_426_slots": {
+          "mutable_slots": 349,
+          "borrowed_physical_bytes": 3351248896,
+          "offsets": {
+            "host_GB": {
+              "min": 0.465502464,
+              "median": 0.5043119616,
+              "max": 0.6373928447999999
+            },
+            "layer_local_tok_s": {
+              "min": 52.067792652850784,
+              "median": 58.52600993702087,
+              "max": 60.413007350620944
+            },
+            "cross_layer_tok_s": {
+              "min": 81.20285736505473,
+              "median": 93.18885215667925,
+              "max": 94.65500233566264
+            }
+          }
+        },
+        "expanded_765_slots": {
+          "mutable_slots": 688,
+          "borrowed_physical_bytes": 3351248896,
+          "offsets": {
+            "host_GB": {
+              "min": 0.3218406912,
+              "median": 0.3363538176,
+              "max": 0.4243650048
+            },
+            "layer_local_tok_s": {
+              "min": 62.8225965030179,
+              "median": 68.53830978583917,
+              "max": 69.29291003975916
+            },
+            "cross_layer_tok_s": {
+              "min": 96.82473981517721,
+              "median": 100.0644597409908,
+              "max": 101.6489145458619
+            }
+          }
+        },
+        "trial_680_donors_1106_slots": {
+          "mutable_slots": 1029,
+          "borrowed_physical_bytes": 3351248896,
+          "offsets": {
+            "host_GB": {
+              "min": 0.22664448,
+              "median": 0.2378377728,
+              "max": 0.30015221760000005
+            },
+            "layer_local_tok_s": {
+              "min": 70.77065529600452,
+              "median": 75.68348139478395,
+              "max": 76.98419978372013
+            },
+            "cross_layer_tok_s": {
+              "min": 102.16058702446882,
+              "median": 102.8875653052208,
+              "max": 103.04777792572625
+            }
+          }
+        }
+      }
+    },
+    "c4_65536": {
+      "occupied_positions": [
+        65536,
+        820,
+        820,
+        820
+      ],
+      "full_layer_score_bytes": 26110464,
+      "window_layer_score_bytes": 1337856,
+      "full_layer_joint_scratch_fits": true,
+      "local_layer_joint_scratch_fits": true,
+      "kv_read_bytes": 1486921728,
+      "one_pass_kv_read_ms": 0.9692887459562048,
+      "qk_and_value_flops": 16793468928,
+      "lendable_bytes": 3355443200,
+      "layouts": {
+        "qualified_426_slots": {
+          "mutable_slots": 349,
+          "borrowed_physical_bytes": 3351248896,
+          "offsets": {
+            "host_GB": {
+              "min": 1.8957238272,
+              "median": 2.2626542591999996,
+              "max": 2.4693202944
+            },
+            "layer_local_tok_s": {
+              "min": 77.8825299896869,
+              "median": 83.59935006836412,
+              "max": 95.75545286680402
+            },
+            "cross_layer_tok_s": {
+              "min": 90.85312173203945,
+              "median": 99.151452940866,
+              "max": 116.96696440635648
+            }
+          }
+        },
+        "expanded_765_slots": {
+          "mutable_slots": 688,
+          "borrowed_physical_bytes": 3351248896,
+          "offsets": {
+            "host_GB": {
+              "min": 1.3285251072,
+              "median": 1.626089472,
+              "max": 1.7771139072
+            },
+            "layer_local_tok_s": {
+              "min": 100.45035353066079,
+              "median": 106.892800922487,
+              "max": 121.2909569872692
+            },
+            "cross_layer_tok_s": {
+              "min": 124.60105454479286,
+              "median": 135.5083373192056,
+              "max": 161.0297216839181
+            }
+          }
+        },
+        "trial_680_donors_1106_slots": {
+          "mutable_slots": 1029,
+          "borrowed_physical_bytes": 3351248896,
+          "offsets": {
+            "host_GB": {
+              "min": 1.1257532928,
+              "median": 1.3373227008,
+              "max": 1.4826129408
+            },
+            "layer_local_tok_s": {
+              "min": 111.69907450991165,
+              "median": 119.62611284124728,
+              "max": 131.6378466519863
+            },
+            "cross_layer_tok_s": {
+              "min": 149.28381629763788,
+              "median": 163.46212272486665,
+              "max": 187.09383420153452
+            }
+          }
+        }
+      }
+    },
+    "c1_131072": {
+      "occupied_positions": [
+        131072
+      ],
+      "full_layer_score_bytes": 50331648,
+      "window_layer_score_bytes": 393216,
+      "full_layer_joint_scratch_fits": true,
+      "local_layer_joint_scratch_fits": true,
+      "kv_read_bytes": 2370830336,
+      "one_pass_kv_read_ms": 1.545487647387696,
+      "qk_and_value_flops": 26776436736,
+      "lendable_bytes": 2214592512,
+      "layouts": {
+        "qualified_426_slots": {
+          "mutable_slots": 256,
+          "borrowed_physical_bytes": 2206203904,
+          "offsets": {
+            "host_GB": {
+              "min": 0.544333824,
+              "median": 0.598451328,
+              "max": 0.750843648
+            },
+            "layer_local_tok_s": {
+              "min": 45.924218473021895,
+              "median": 51.780855775073505,
+              "max": 53.99765178170421
+            },
+            "cross_layer_tok_s": {
+              "min": 71.70374911912101,
+              "median": 84.04187033147362,
+              "max": 86.09434420170862
+            }
+          }
+        },
+        "expanded_765_slots": {
+          "mutable_slots": 595,
+          "borrowed_physical_bytes": 2206203904,
+          "offsets": {
+            "host_GB": {
+              "min": 0.3603239424,
+              "median": 0.37743390720000003,
+              "max": 0.4760322048
+            },
+            "layer_local_tok_s": {
+              "min": 57.308517813718694,
+              "median": 62.71430045438038,
+              "max": 63.541615873700664
+            },
+            "cross_layer_tok_s": {
+              "min": 89.15999909891869,
+              "median": 92.88382138098703,
+              "max": 93.93608267470209
+            }
+          }
+        },
+        "trial_680_donors_1106_slots": {
+          "mutable_slots": 936,
+          "borrowed_physical_bytes": 2206203904,
+          "offsets": {
+            "host_GB": {
+              "min": 0.265794048,
+              "median": 0.2736585216,
+              "max": 0.3432969216
+            },
+            "layer_local_tok_s": {
+              "min": 64.39475836279156,
+              "median": 68.94294027550566,
+              "max": 69.78024552164767
+            },
+            "cross_layer_tok_s": {
+              "min": 94.99353744373191,
+              "median": 95.62994757052337,
+              "max": 95.71274175796435
+            }
+          }
+        }
+      }
+    },
+    "c4_131072": {
+      "occupied_positions": [
+        131072,
+        820,
+        820,
+        820
+      ],
+      "full_layer_score_bytes": 51276288,
+      "window_layer_score_bytes": 1337856,
+      "full_layer_joint_scratch_fits": true,
+      "local_layer_joint_scratch_fits": true,
+      "kv_read_bytes": 2627772416,
+      "one_pass_kv_read_ms": 1.712982049962314,
+      "qk_and_value_flops": 29678370816,
+      "lendable_bytes": 2214592512,
+      "layouts": {
+        "qualified_426_slots": {
+          "mutable_slots": 256,
+          "borrowed_physical_bytes": 2206203904,
+          "offsets": {
+            "host_GB": {
+              "min": 2.216236032,
+              "median": 2.6026071552,
+              "max": 2.866399488
+            },
+            "layer_local_tok_s": {
+              "min": 67.88537135939433,
+              "median": 73.5584047414963,
+              "max": 83.62586899697307
+            },
+            "cross_layer_tok_s": {
+              "min": 78.26733790657124,
+              "median": 86.2002768471136,
+              "max": 100.86663156182998
+            }
+          }
+        },
+        "expanded_765_slots": {
+          "mutable_slots": 595,
+          "borrowed_physical_bytes": 2206203904,
+          "offsets": {
+            "host_GB": {
+              "min": 1.4634210816,
+              "median": 1.7766964224000001,
+              "max": 1.9342457856
+            },
+            "layer_local_tok_s": {
+              "min": 92.55940494761391,
+              "median": 98.47523682440897,
+              "max": 111.80322060747798
+            },
+            "cross_layer_tok_s": {
+              "min": 114.77597996989215,
+              "median": 124.30592636609457,
+              "max": 148.21247196802508
+            }
+          }
+        },
+        "trial_680_donors_1106_slots": {
+          "mutable_slots": 936,
+          "borrowed_physical_bytes": 2206203904,
+          "offsets": {
+            "host_GB": {
+              "min": 1.2338846208,
+              "median": 1.4563805184,
+              "max": 1.6112521728
+            },
+            "layer_local_tok_s": {
+              "min": 103.57264262945782,
+              "median": 110.93523611096006,
+              "max": 122.13452922790256
+            },
+            "cross_layer_tok_s": {
+              "min": 137.83417359164125,
+              "median": 151.1311664840977,
+              "max": 173.08378128905903
+            }
+          }
+        }
+      }
+    },
+    "c1_262144": {
+      "occupied_positions": [
+        262144
+      ],
+      "full_layer_score_bytes": 100663296,
+      "window_layer_score_bytes": 393216,
+      "full_layer_joint_scratch_fits": true,
+      "local_layer_joint_scratch_fits": true,
+      "kv_read_bytes": 4652531712,
+      "one_pass_kv_read_ms": 3.032874255399915,
+      "qk_and_value_flops": 52546240512,
+      "lendable_bytes": 0,
+      "layouts": {
+        "qualified_426_slots": {
+          "mutable_slots": 77,
+          "borrowed_physical_bytes": 0,
+          "offsets": {
+            "host_GB": {
+              "min": 0.845275392,
+              "median": 0.9236236032,
+              "max": 1.1641688064000002
+            },
+            "layer_local_tok_s": {
+              "min": 33.21730995563419,
+              "median": 38.31860094780475,
+              "max": 40.25238401786005
+            },
+            "cross_layer_tok_s": {
+              "min": 48.17717500872363,
+              "median": 59.05727418494011,
+              "max": 63.10212604458876
+            }
+          }
+        },
+        "expanded_765_slots": {
+          "mutable_slots": 416,
+          "borrowed_physical_bytes": 0,
+          "offsets": {
+            "host_GB": {
+              "min": 0.44528071680000003,
+              "median": 0.47151244800000003,
+              "max": 0.5942785536
+            },
+            "layer_local_tok_s": {
+              "min": 48.15900113477752,
+              "median": 53.08992203810113,
+              "max": 54.0897959702404
+            },
+            "cross_layer_tok_s": {
+              "min": 77.35199927881887,
+              "median": 81.52783490123915,
+              "max": 81.98194901920498
+            }
+          }
+        },
+        "trial_680_donors_1106_slots": {
+          "mutable_slots": 757,
+          "borrowed_physical_bytes": 0,
+          "offsets": {
+            "host_GB": {
+              "min": 0.33158108160000005,
+              "median": 0.3438312192,
+              "max": 0.4259907072
+            },
+            "layer_local_tok_s": {
+              "min": 54.76941011813456,
+              "median": 58.80451432523712,
+              "max": 59.43918521528901
+            },
+            "cross_layer_tok_s": {
+              "min": 83.06015616919001,
+              "median": 83.3596518446114,
+              "max": 83.78495984634675
+            }
+          }
+        }
+      }
+    },
+    "c4_262144": {
+      "occupied_positions": [
+        262144,
+        820,
+        820,
+        820
+      ],
+      "full_layer_score_bytes": 101607936,
+      "window_layer_score_bytes": 1337856,
+      "full_layer_joint_scratch_fits": false,
+      "local_layer_joint_scratch_fits": true,
+      "kv_read_bytes": 4909473792,
+      "one_pass_kv_read_ms": 3.2003686579745327,
+      "qk_and_value_flops": 55448174592,
+      "lendable_bytes": 0,
+      "layouts": {
+        "qualified_426_slots": {
+          "mutable_slots": 77,
+          "borrowed_physical_bytes": 0,
+          "offsets": {
+            "host_GB": {
+              "min": 3.2064118271999997,
+              "median": 3.6518086656,
+              "max": 4.0310189568000006
+            },
+            "layer_local_tok_s": {
+              "min": 49.46850963192443,
+              "median": 53.95598099940778,
+              "max": 60.22694210076378
+            },
+            "cross_layer_tok_s": {
+              "min": 55.65477605211117,
+              "median": 61.434066745021624,
+              "max": 69.96776128362414
+            }
+          }
+        },
+        "expanded_765_slots": {
+          "mutable_slots": 416,
+          "borrowed_physical_bytes": 0,
+          "offsets": {
+            "host_GB": {
+              "min": 1.788873984,
+              "median": 2.1495476736,
+              "max": 2.3289403392
+            },
+            "layer_local_tok_s": {
+              "min": 78.12365321311029,
+              "median": 83.00608513310678,
+              "max": 94.30428968653852
+            },
+            "cross_layer_tok_s": {
+              "min": 96.2514547989571,
+              "median": 103.82833416738592,
+              "max": 122.68012686523237
+            }
+          }
+        },
+        "trial_680_donors_1106_slots": {
+          "mutable_slots": 757,
+          "borrowed_physical_bytes": 0,
+          "offsets": {
+            "host_GB": {
+              "min": 1.4541410304000002,
+              "median": 1.6987373568,
+              "max": 1.8687946752
+            },
+            "layer_local_tok_s": {
+              "min": 90.5608856853902,
+              "median": 96.69485199808956,
+              "max": 106.71236414161311
+            },
+            "cross_layer_tok_s": {
+              "min": 119.30857144893322,
+              "median": 130.20567030197398,
+              "max": 149.73439725896762
+            }
+          }
+        }
+      }
+    }
+  },
+  "scope": "Counterfactual using late four-user routes at 33 correlated offsets, or each of the four synchronized trajectories alone. At each occupied length the native fresh monotonically growing Q8 primary slot determines the maximum lendable expert tier. Cache starts ideally warm with future knowledge. The device reads one copy of each distinct weight and packed KV word per decode step at measured streaming speed, and the host link runs at registered-copy speed. Layer-local results require attention before expert routing. Rates omit computational time, score rereads, cache misses within a kernel, launch costs, host packing and SSD stalls. Deep production routes, end-to-end speed and quality require separate measurement. The 262144-position scenario is the last admissible forward in the primary slot."
+}
