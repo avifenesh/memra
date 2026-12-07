@@ -1,0 +1,128 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "inputs": {
+    "expert-ranges.npz": "3d9467871c2ede31ccceaf3136d7b3799df36a4f69da27242a1414e83847ce8a",
+    "placement.json": "0938ddf8ca1e30ade7e83640930cef42307bf9525bc46eb2822e12c59c7c5b65",
+    "prompt-routes.txt": "78cac4f48f978efd291b69da301ac62e759c1da995f6a4ba5a3ad1c375a9aa39",
+    "schedules.json.gz": "4fc9f20f7da530f37929b882dee1d63621ab18a5d0b8b7def1af8c661f5f2880",
+    "c4-retention-routes.npz": "b4d129af455f5ae9fc32e585b7540b92899eaad42d44e3dc4b4acee191dd71ec"
+  },
+  "map_sha256": "b358c301307e8747762376213d7c1357539a74885bc41fba3ee8f08ee3903cc0",
+  "training_cases": [
+    "boolean_expressions-063",
+    "boardgame_qa-161",
+    "disambiguation_qa-069",
+    "disambiguation_qa-095"
+  ],
+  "evaluation_cases": [
+    "disambiguation_qa-003",
+    "disambiguation_qa-028",
+    "disambiguation_qa-074",
+    "disambiguation_qa-076"
+  ],
+  "training_window_starts": [
+    [
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      327,
+      252,
+      35,
+      43
+    ],
+    [
+      654,
+      504,
+      71,
+      87
+    ],
+    [
+      981,
+      757,
+      107,
+      131
+    ]
+  ],
+  "late_grants": 30,
+  "scenario_names": [
+    "synchronous",
+    "staggered",
+    "span4-0",
+    "span4-1",
+    "span4-2",
+    "span4-3",
+    "span4-4",
+    "span4-5",
+    "span12-0",
+    "span12-1",
+    "span12-2",
+    "span12-3",
+    "span12-4",
+    "span12-5",
+    "span32-0",
+    "span32-1",
+    "span32-2",
+    "span32-3",
+    "span32-4",
+    "span32-5",
+    "span64-0",
+    "span64-1",
+    "span64-2",
+    "span64-3",
+    "span64-4",
+    "span64-5",
+    "span128-0",
+    "span128-1",
+    "span128-2",
+    "span128-3",
+    "span128-4",
+    "span128-5",
+    "late-history"
+  ],
+  "synchronous_verified_counters": 189,
+  "tiers": {
+    "8": {
+      "experts": 674,
+      "locked_bytes": 8588906496,
+      "registration_calls": 1268,
+      "training_fraction": 0.3085171685864491,
+      "synchronous_fraction": 0.1769830472463341,
+      "staggered_fraction": 0.16433998968580885,
+      "heldout_median_fraction": 0.16924042646183227,
+      "heldout_min_fraction": 0.15019058176565267,
+      "heldout_max_fraction": 0.17933875016754028,
+      "synchronous_direct_GB_per_step": 0.35697438719999997,
+      "synchronous_temporary_GB_per_step": 2.016997632
+    },
+    "16": {
+      "experts": 1341,
+      "locked_bytes": 17169141760,
+      "registration_calls": 2406,
+      "training_fraction": 0.499675459558651,
+      "synchronous_fraction": 0.29138380664197033,
+      "staggered_fraction": 0.28632243597694323,
+      "heldout_median_fraction": 0.2867809202028904,
+      "heldout_min_fraction": 0.264622894112741,
+      "heldout_max_fraction": 0.2993812210785199,
+      "synchronous_direct_GB_per_step": 0.587720448,
+      "synchronous_temporary_GB_per_step": 2.016997632
+    },
+    "32": {
+      "experts": 2704,
+      "locked_bytes": 34349453312,
+      "registration_calls": 4406,
+      "training_fraction": 0.7440762885916129,
+      "synchronous_fraction": 0.5142527183690814,
+      "staggered_fraction": 0.5114255778884631,
+      "heldout_median_fraction": 0.511619667364216,
+      "heldout_min_fraction": 0.4832652459099525,
+      "heldout_max_fraction": 0.5273183020512893,
+      "synchronous_direct_GB_per_step": 1.0372465152,
+      "synchronous_temporary_GB_per_step": 2.016997632
+    }
+  },
+  "scope": "Ranking uses only temporary waves on four independent prompt histories replayed in 63-step four-user windows. The 33 held-out schedules share four decode trajectories. Fractions count only entire selected RAM-backed experts. The fixture matches the historical replay byte counts, while the live winner has different routes. Direct copies still consume PCIe bandwidth."
+}

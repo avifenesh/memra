@@ -1,0 +1,680 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "device_stream_read_GB_s": 1534.0338306859733,
+  "registered_host_copy_GB_s": 56.08636432562972,
+  "solo_trace_steps": [
+    {
+      "case": "disambiguation_qa-003",
+      "position": 34,
+      "host_bytes": 902803968,
+      "layer_local_ms": 22.520151674512395,
+      "perfect_overlap_ms": 16.096674813122924
+    },
+    {
+      "case": "disambiguation_qa-003",
+      "position": 60,
+      "host_bytes": 982720512,
+      "layer_local_ms": 23.840789892925205,
+      "perfect_overlap_ms": 17.521558471760798
+    },
+    {
+      "case": "disambiguation_qa-074",
+      "position": 34,
+      "host_bytes": 623199744,
+      "layer_local_ms": 18.284739275278504,
+      "perfect_overlap_ms": 11.111430585548174
+    },
+    {
+      "case": "disambiguation_qa-074",
+      "position": 60,
+      "host_bytes": 451422720,
+      "layer_local_ms": 15.284519820589006,
+      "perfect_overlap_ms": 8.90244208101536
+    }
+  ],
+  "solo_weight_only_tok_s": {
+    "layer_local": 50.043662680761244,
+    "perfect_overlap": 74.5821915630382
+  },
+  "four_weight_only_median_tok_s": {
+    "qualified_426_slots": {
+      "host_GB_per_step": 2.0188694016,
+      "layer_local_tok_s": 93.72563703007397,
+      "perfect_overlap_tok_s": 110.90549217400508
+    },
+    "expanded_765_slots": {
+      "host_GB_per_step": 1.5074463744000002,
+      "layer_local_tok_s": 116.09606738531866,
+      "perfect_overlap_tok_s": 146.0945117514627
+    },
+    "trial_680_donors_1106_slots": {
+      "host_GB_per_step": 1.2459833856000002,
+      "layer_local_tok_s": 129.217351624164,
+      "perfect_overlap_tok_s": 174.7789202101087
+    }
+  },
+  "four_scenarios": {
+    "qualified_426_slots": [
+      {
+        "scenario": "synchronous",
+        "host_GB_per_step": 2.0884995072,
+        "layer_local_tok_s": 91.15256559603324,
+        "perfect_overlap_tok_s": 107.15316694492967
+      },
+      {
+        "scenario": "staggered",
+        "host_GB_per_step": 1.8954514944,
+        "layer_local_tok_s": 98.15521772799327,
+        "perfect_overlap_tok_s": 117.25583830840061
+      },
+      {
+        "scenario": "span4-0",
+        "host_GB_per_step": 2.0440249344,
+        "layer_local_tok_s": 92.8952980212037,
+        "perfect_overlap_tok_s": 109.75671261484534
+      },
+      {
+        "scenario": "span4-1",
+        "host_GB_per_step": 2.0197928448,
+        "layer_local_tok_s": 93.6373727159719,
+        "perfect_overlap_tok_s": 110.76014621345435
+      },
+      {
+        "scenario": "span4-2",
+        "host_GB_per_step": 2.0755795968000004,
+        "layer_local_tok_s": 91.6928784450931,
+        "perfect_overlap_tok_s": 107.90898371208017
+      },
+      {
+        "scenario": "span4-3",
+        "host_GB_per_step": 2.09049984,
+        "layer_local_tok_s": 91.02735952505131,
+        "perfect_overlap_tok_s": 107.31665844208764
+      },
+      {
+        "scenario": "span4-4",
+        "host_GB_per_step": 2.1123293184,
+        "layer_local_tok_s": 90.29338803589113,
+        "perfect_overlap_tok_s": 106.20761419552282
+      },
+      {
+        "scenario": "span4-5",
+        "host_GB_per_step": 2.0413651968,
+        "layer_local_tok_s": 92.621480141757,
+        "perfect_overlap_tok_s": 109.42652394256571
+      },
+      {
+        "scenario": "span12-0",
+        "host_GB_per_step": 2.047362048,
+        "layer_local_tok_s": 92.26514631583849,
+        "perfect_overlap_tok_s": 109.05606855940182
+      },
+      {
+        "scenario": "span12-1",
+        "host_GB_per_step": 2.0309723136,
+        "layer_local_tok_s": 92.84262147442212,
+        "perfect_overlap_tok_s": 109.5314132236855
+      },
+      {
+        "scenario": "span12-2",
+        "host_GB_per_step": 2.04322176,
+        "layer_local_tok_s": 92.5862714089621,
+        "perfect_overlap_tok_s": 109.3006348434252
+      },
+      {
+        "scenario": "span12-3",
+        "host_GB_per_step": 2.00541312,
+        "layer_local_tok_s": 93.72563703007397,
+        "perfect_overlap_tok_s": 111.00685770895757
+      },
+      {
+        "scenario": "span12-4",
+        "host_GB_per_step": 1.9906311167999997,
+        "layer_local_tok_s": 94.41031423637267,
+        "perfect_overlap_tok_s": 112.06176258993851
+      },
+      {
+        "scenario": "span12-5",
+        "host_GB_per_step": 2.0202034176,
+        "layer_local_tok_s": 93.33603598731395,
+        "perfect_overlap_tok_s": 110.90549217400508
+      },
+      {
+        "scenario": "span32-0",
+        "host_GB_per_step": 2.0340605952,
+        "layer_local_tok_s": 92.93175779479091,
+        "perfect_overlap_tok_s": 110.23481178398654
+      },
+      {
+        "scenario": "span32-1",
+        "host_GB_per_step": 2.013140736,
+        "layer_local_tok_s": 93.93383861740654,
+        "perfect_overlap_tok_s": 110.985990316587
+      },
+      {
+        "scenario": "span32-2",
+        "host_GB_per_step": 1.9440566784000002,
+        "layer_local_tok_s": 96.35774167933307,
+        "perfect_overlap_tok_s": 114.48180067015358
+      },
+      {
+        "scenario": "span32-3",
+        "host_GB_per_step": 1.8487291392,
+        "layer_local_tok_s": 100.04610322029554,
+        "perfect_overlap_tok_s": 119.97991445005401
+      },
+      {
+        "scenario": "span32-4",
+        "host_GB_per_step": 2.0609316864000005,
+        "layer_local_tok_s": 92.11538124576333,
+        "perfect_overlap_tok_s": 108.85632880651258
+      },
+      {
+        "scenario": "span32-5",
+        "host_GB_per_step": 1.8673486848000003,
+        "layer_local_tok_s": 99.22590886757143,
+        "perfect_overlap_tok_s": 119.4051798075224
+      },
+      {
+        "scenario": "span64-0",
+        "host_GB_per_step": 1.9182154752,
+        "layer_local_tok_s": 97.092367083372,
+        "perfect_overlap_tok_s": 115.94901532396129
+      },
+      {
+        "scenario": "span64-1",
+        "host_GB_per_step": 1.9084958208000002,
+        "layer_local_tok_s": 98.08154032278019,
+        "perfect_overlap_tok_s": 117.01431428478688
+      },
+      {
+        "scenario": "span64-2",
+        "host_GB_per_step": 2.029280256,
+        "layer_local_tok_s": 93.29580334695459,
+        "perfect_overlap_tok_s": 109.9366429865033
+      },
+      {
+        "scenario": "span64-3",
+        "host_GB_per_step": 1.7869330944,
+        "layer_local_tok_s": 102.41564017479769,
+        "perfect_overlap_tok_s": 123.7274939581415
+      },
+      {
+        "scenario": "span64-4",
+        "host_GB_per_step": 2.0188694016,
+        "layer_local_tok_s": 93.77859150731483,
+        "perfect_overlap_tok_s": 111.12430409055682
+      },
+      {
+        "scenario": "span64-5",
+        "host_GB_per_step": 1.6826973696,
+        "layer_local_tok_s": 107.15744517159035,
+        "perfect_overlap_tok_s": 131.15326624004243
+      },
+      {
+        "scenario": "span128-0",
+        "host_GB_per_step": 1.9410015743999998,
+        "layer_local_tok_s": 96.63954100726211,
+        "perfect_overlap_tok_s": 114.89371783729753
+      },
+      {
+        "scenario": "span128-1",
+        "host_GB_per_step": 2.1879922175999997,
+        "layer_local_tok_s": 87.85351472453506,
+        "perfect_overlap_tok_s": 102.534851585808
+      },
+      {
+        "scenario": "span128-2",
+        "host_GB_per_step": 2.0090668032,
+        "layer_local_tok_s": 93.91363743036837,
+        "perfect_overlap_tok_s": 110.80556230740183
+      },
+      {
+        "scenario": "span128-3",
+        "host_GB_per_step": 1.775354112,
+        "layer_local_tok_s": 103.25732874087382,
+        "perfect_overlap_tok_s": 125.15935853557534
+      },
+      {
+        "scenario": "span128-4",
+        "host_GB_per_step": 1.9953326592000002,
+        "layer_local_tok_s": 94.32353210707696,
+        "perfect_overlap_tok_s": 112.18991551108562
+      },
+      {
+        "scenario": "span128-5",
+        "host_GB_per_step": 1.8994576896,
+        "layer_local_tok_s": 98.30520130104999,
+        "perfect_overlap_tok_s": 117.73222435116332
+      },
+      {
+        "scenario": "late-history",
+        "host_GB_per_step": 2.1853421567999995,
+        "layer_local_tok_s": 87.84292561091598,
+        "perfect_overlap_tok_s": 102.65919073790637
+      }
+    ],
+    "expanded_765_slots": [
+      {
+        "scenario": "synchronous",
+        "host_GB_per_step": 1.5591149568,
+        "layer_local_tok_s": 113.68065359722077,
+        "perfect_overlap_tok_s": 141.429317973311
+      },
+      {
+        "scenario": "staggered",
+        "host_GB_per_step": 1.4344985088,
+        "layer_local_tok_s": 119.22494457807201,
+        "perfect_overlap_tok_s": 151.8936868016609
+      },
+      {
+        "scenario": "span4-0",
+        "host_GB_per_step": 1.529155584,
+        "layer_local_tok_s": 114.96774113195316,
+        "perfect_overlap_tok_s": 144.2602760413219
+      },
+      {
+        "scenario": "span4-1",
+        "host_GB_per_step": 1.5106480128000002,
+        "layer_local_tok_s": 116.16395197301244,
+        "perfect_overlap_tok_s": 145.39374092249375
+      },
+      {
+        "scenario": "span4-2",
+        "host_GB_per_step": 1.549926144,
+        "layer_local_tok_s": 113.90881412925475,
+        "perfect_overlap_tok_s": 142.1345044253899
+      },
+      {
+        "scenario": "span4-3",
+        "host_GB_per_step": 1.555386624,
+        "layer_local_tok_s": 113.42097828999955,
+        "perfect_overlap_tok_s": 141.70287876975803
+      },
+      {
+        "scenario": "span4-4",
+        "host_GB_per_step": 1.572956928,
+        "layer_local_tok_s": 112.5835993845152,
+        "perfect_overlap_tok_s": 140.35220932842768
+      },
+      {
+        "scenario": "span4-5",
+        "host_GB_per_step": 1.5239619072000001,
+        "layer_local_tok_s": 114.91907046890532,
+        "perfect_overlap_tok_s": 144.34542991893616
+      },
+      {
+        "scenario": "span12-0",
+        "host_GB_per_step": 1.52330112,
+        "layer_local_tok_s": 114.57894755673205,
+        "perfect_overlap_tok_s": 143.79268267775112
+      },
+      {
+        "scenario": "span12-1",
+        "host_GB_per_step": 1.5074463744000002,
+        "layer_local_tok_s": 115.61577266621075,
+        "perfect_overlap_tok_s": 144.48956049421176
+      },
+      {
+        "scenario": "span12-2",
+        "host_GB_per_step": 1.5210298368,
+        "layer_local_tok_s": 114.86683324615221,
+        "perfect_overlap_tok_s": 144.95680221545922
+      },
+      {
+        "scenario": "span12-3",
+        "host_GB_per_step": 1.49427072,
+        "layer_local_tok_s": 116.09606738531866,
+        "perfect_overlap_tok_s": 146.0945117514627
+      },
+      {
+        "scenario": "span12-4",
+        "host_GB_per_step": 1.4826820608,
+        "layer_local_tok_s": 116.69176676968756,
+        "perfect_overlap_tok_s": 147.54971613423885
+      },
+      {
+        "scenario": "span12-5",
+        "host_GB_per_step": 1.508253696,
+        "layer_local_tok_s": 115.39335073041397,
+        "perfect_overlap_tok_s": 146.29817787284244
+      },
+      {
+        "scenario": "span32-0",
+        "host_GB_per_step": 1.524379392,
+        "layer_local_tok_s": 114.73198537736285,
+        "perfect_overlap_tok_s": 143.39357644986015
+      },
+      {
+        "scenario": "span32-1",
+        "host_GB_per_step": 1.5001293312000004,
+        "layer_local_tok_s": 116.64906548451373,
+        "perfect_overlap_tok_s": 146.25978125175567
+      },
+      {
+        "scenario": "span32-2",
+        "host_GB_per_step": 1.4628612096,
+        "layer_local_tok_s": 117.6841058327432,
+        "perfect_overlap_tok_s": 148.4982672275178
+      },
+      {
+        "scenario": "span32-3",
+        "host_GB_per_step": 1.4116032,
+        "layer_local_tok_s": 120.44393945800854,
+        "perfect_overlap_tok_s": 152.62739073898055
+      },
+      {
+        "scenario": "span32-4",
+        "host_GB_per_step": 1.5374043648,
+        "layer_local_tok_s": 114.68530016256976,
+        "perfect_overlap_tok_s": 143.5810570070292
+      },
+      {
+        "scenario": "span32-5",
+        "host_GB_per_step": 1.4001403392,
+        "layer_local_tok_s": 121.28358036163846,
+        "perfect_overlap_tok_s": 155.35609388329812
+      },
+      {
+        "scenario": "span64-0",
+        "host_GB_per_step": 1.3974792191999998,
+        "layer_local_tok_s": 121.25892459733485,
+        "perfect_overlap_tok_s": 155.74935160157384
+      },
+      {
+        "scenario": "span64-1",
+        "host_GB_per_step": 1.4198478336,
+        "layer_local_tok_s": 120.88858572768471,
+        "perfect_overlap_tok_s": 153.24576387611685
+      },
+      {
+        "scenario": "span64-2",
+        "host_GB_per_step": 1.5384950784,
+        "layer_local_tok_s": 113.7814322313048,
+        "perfect_overlap_tok_s": 142.83915236231775
+      },
+      {
+        "scenario": "span64-3",
+        "host_GB_per_step": 1.3274454528,
+        "layer_local_tok_s": 124.88138154780275,
+        "perfect_overlap_tok_s": 160.50895855253805
+      },
+      {
+        "scenario": "span64-4",
+        "host_GB_per_step": 1.4684447232,
+        "layer_local_tok_s": 118.2057080661899,
+        "perfect_overlap_tok_s": 150.14946599145458
+      },
+      {
+        "scenario": "span64-5",
+        "host_GB_per_step": 1.2220028928,
+        "layer_local_tok_s": 131.59826118759239,
+        "perfect_overlap_tok_s": 173.61442433343493
+      },
+      {
+        "scenario": "span128-0",
+        "host_GB_per_step": 1.419054336,
+        "layer_local_tok_s": 120.72219745739825,
+        "perfect_overlap_tok_s": 153.02810984509244
+      },
+      {
+        "scenario": "span128-1",
+        "host_GB_per_step": 1.580442624,
+        "layer_local_tok_s": 112.2324468479485,
+        "perfect_overlap_tok_s": 139.58444761605924
+      },
+      {
+        "scenario": "span128-2",
+        "host_GB_per_step": 1.4568933888000002,
+        "layer_local_tok_s": 118.28709713919721,
+        "perfect_overlap_tok_s": 150.07188801036997
+      },
+      {
+        "scenario": "span128-3",
+        "host_GB_per_step": 1.3406280191999997,
+        "layer_local_tok_s": 124.49061901200214,
+        "perfect_overlap_tok_s": 162.59338309832847
+      },
+      {
+        "scenario": "span128-4",
+        "host_GB_per_step": 1.5110654976,
+        "layer_local_tok_s": 114.95385476069542,
+        "perfect_overlap_tok_s": 144.74065740407346
+      },
+      {
+        "scenario": "span128-5",
+        "host_GB_per_step": 1.4486141952000002,
+        "layer_local_tok_s": 119.2522367787158,
+        "perfect_overlap_tok_s": 151.5626373133212
+      },
+      {
+        "scenario": "late-history",
+        "host_GB_per_step": 1.6488907776,
+        "layer_local_tok_s": 108.57118897273952,
+        "perfect_overlap_tok_s": 133.756700212114
+      }
+    ],
+    "trial_680_donors_1106_slots": [
+      {
+        "scenario": "synchronous",
+        "host_GB_per_step": 1.2736797696,
+        "layer_local_tok_s": 127.80093611645432,
+        "perfect_overlap_tok_s": 171.32726779962607
+      },
+      {
+        "scenario": "staggered",
+        "host_GB_per_step": 1.2305336832,
+        "layer_local_tok_s": 129.58062830379637,
+        "perfect_overlap_tok_s": 176.0646086335619
+      },
+      {
+        "scenario": "span4-0",
+        "host_GB_per_step": 1.2474459648,
+        "layer_local_tok_s": 129.21861723342,
+        "perfect_overlap_tok_s": 176.24551244947494
+      },
+      {
+        "scenario": "span4-1",
+        "host_GB_per_step": 1.23026688,
+        "layer_local_tok_s": 130.3851622723756,
+        "perfect_overlap_tok_s": 176.5181225526167
+      },
+      {
+        "scenario": "span4-2",
+        "host_GB_per_step": 1.2614247935999998,
+        "layer_local_tok_s": 128.74648540935843,
+        "perfect_overlap_tok_s": 172.79122085225615
+      },
+      {
+        "scenario": "span4-3",
+        "host_GB_per_step": 1.2740779008000003,
+        "layer_local_tok_s": 127.31817261761617,
+        "perfect_overlap_tok_s": 171.25761887350376
+      },
+      {
+        "scenario": "span4-4",
+        "host_GB_per_step": 1.2646209024000001,
+        "layer_local_tok_s": 128.46666125392753,
+        "perfect_overlap_tok_s": 173.0948807385746
+      },
+      {
+        "scenario": "span4-5",
+        "host_GB_per_step": 1.2475772927999997,
+        "layer_local_tok_s": 128.87770427107802,
+        "perfect_overlap_tok_s": 174.79002203601394
+      },
+      {
+        "scenario": "span12-0",
+        "host_GB_per_step": 1.2459833856000002,
+        "layer_local_tok_s": 128.71185376231585,
+        "perfect_overlap_tok_s": 173.7060613789712
+      },
+      {
+        "scenario": "span12-1",
+        "host_GB_per_step": 1.243579392,
+        "layer_local_tok_s": 128.85786431698475,
+        "perfect_overlap_tok_s": 171.74884347681322
+      },
+      {
+        "scenario": "span12-2",
+        "host_GB_per_step": 1.2575609856,
+        "layer_local_tok_s": 128.13420774318945,
+        "perfect_overlap_tok_s": 173.57396420485549
+      },
+      {
+        "scenario": "span12-3",
+        "host_GB_per_step": 1.2374595071999999,
+        "layer_local_tok_s": 129.2227066928247,
+        "perfect_overlap_tok_s": 173.92857688627117
+      },
+      {
+        "scenario": "span12-4",
+        "host_GB_per_step": 1.2260049408,
+        "layer_local_tok_s": 130.15787094600643,
+        "perfect_overlap_tok_s": 176.00743867744634
+      },
+      {
+        "scenario": "span12-5",
+        "host_GB_per_step": 1.2570329087999998,
+        "layer_local_tok_s": 127.85972144535673,
+        "perfect_overlap_tok_s": 171.92816451723505
+      },
+      {
+        "scenario": "span32-0",
+        "host_GB_per_step": 1.2812677632,
+        "layer_local_tok_s": 126.74836281897736,
+        "perfect_overlap_tok_s": 169.2657793369949
+      },
+      {
+        "scenario": "span32-1",
+        "host_GB_per_step": 1.2572955648,
+        "layer_local_tok_s": 128.41321321488934,
+        "perfect_overlap_tok_s": 171.4542371066688
+      },
+      {
+        "scenario": "span32-2",
+        "host_GB_per_step": 1.2315981311999997,
+        "layer_local_tok_s": 129.6293024584668,
+        "perfect_overlap_tok_s": 175.59351231076883
+      },
+      {
+        "scenario": "span32-3",
+        "host_GB_per_step": 1.2108317184000001,
+        "layer_local_tok_s": 130.66171887275172,
+        "perfect_overlap_tok_s": 176.7381491887866
+      },
+      {
+        "scenario": "span32-4",
+        "host_GB_per_step": 1.2571642368000002,
+        "layer_local_tok_s": 129.14999524031003,
+        "perfect_overlap_tok_s": 174.7789202101087
+      },
+      {
+        "scenario": "span32-5",
+        "host_GB_per_step": 1.1923227647999999,
+        "layer_local_tok_s": 132.33776669961645,
+        "perfect_overlap_tok_s": 181.4003747503845
+      },
+      {
+        "scenario": "span64-0",
+        "host_GB_per_step": 1.1599635456,
+        "layer_local_tok_s": 134.2194483649803,
+        "perfect_overlap_tok_s": 186.40744098551477
+      },
+      {
+        "scenario": "span64-1",
+        "host_GB_per_step": 1.1911145471999998,
+        "layer_local_tok_s": 133.00037794427593,
+        "perfect_overlap_tok_s": 180.26249805277635
+      },
+      {
+        "scenario": "span64-2",
+        "host_GB_per_step": 1.2871291392,
+        "layer_local_tok_s": 125.90221553076206,
+        "perfect_overlap_tok_s": 169.86528702629653
+      },
+      {
+        "scenario": "span64-3",
+        "host_GB_per_step": 1.137729024,
+        "layer_local_tok_s": 134.5992174240778,
+        "perfect_overlap_tok_s": 185.12740301426612
+      },
+      {
+        "scenario": "span64-4",
+        "host_GB_per_step": 1.1880594432,
+        "layer_local_tok_s": 132.7703016386225,
+        "perfect_overlap_tok_s": 181.52403909290558
+      },
+      {
+        "scenario": "span64-5",
+        "host_GB_per_step": 1.0397334528000002,
+        "layer_local_tok_s": 142.17053068940388,
+        "perfect_overlap_tok_s": 199.67226374678063
+      },
+      {
+        "scenario": "span128-0",
+        "host_GB_per_step": 1.1810009088000002,
+        "layer_local_tok_s": 133.06299911273842,
+        "perfect_overlap_tok_s": 182.50715293880793
+      },
+      {
+        "scenario": "span128-1",
+        "host_GB_per_step": 1.2883290624000001,
+        "layer_local_tok_s": 126.72862026242596,
+        "perfect_overlap_tok_s": 168.19019524543856
+      },
+      {
+        "scenario": "span128-2",
+        "host_GB_per_step": 1.2234889728,
+        "layer_local_tok_s": 129.80405322848972,
+        "perfect_overlap_tok_s": 176.75276236520392
+      },
+      {
+        "scenario": "span128-3",
+        "host_GB_per_step": 1.1655581184000001,
+        "layer_local_tok_s": 132.92354028233947,
+        "perfect_overlap_tok_s": 184.3771318670014
+      },
+      {
+        "scenario": "span128-4",
+        "host_GB_per_step": 1.2888612864000002,
+        "layer_local_tok_s": 125.47481382312243,
+        "perfect_overlap_tok_s": 168.98013149843058
+      },
+      {
+        "scenario": "span128-5",
+        "host_GB_per_step": 1.2461174783999998,
+        "layer_local_tok_s": 129.217351624164,
+        "perfect_overlap_tok_s": 173.35248263767107
+      },
+      {
+        "scenario": "late-history",
+        "host_GB_per_step": 1.3835432448000002,
+        "layer_local_tok_s": 120.33388636615884,
+        "perfect_overlap_tok_s": 159.61678874920423
+      }
+    ]
+  },
+  "current_four_kernel_ms": 54.0357125,
+  "current_four_mean_host_GB": 2.8268739072,
+  "current_four_copy_only_ms": 50.40215997577519,
+  "required_change_for_100": {
+    "min_kernel_ms_removed": 14.035712500000002,
+    "min_host_MB_removed": 583.4193341748114
+  },
+  "inputs": {
+    "short-prefill/c4-shard-backing/control/range-ledger.json": "446e0c33abd107f41c6bfc20efac964588328c888c954c2ea3934449f4315f10",
+    "mel-native-dense-blocks/all.json": "3cb6b488a5bee60d9420f4698b022996bedf2f834c89b12378f285f6e622b533",
+    "pure-mel-q8/pure-mel-q8-package/header-bundle/config.json": "720b65ce5d05a73ffeee82a9c00a89a1fe35160a35c5d5bf901867ad789c0995",
+    "short-prefill/kv-c4-k8v5/cache-retention/c4-retention-routes.npz": "b4d129af455f5ae9fc32e585b7540b92899eaad42d44e3dc4b4acee191dd71ec",
+    "short-prefill/device-read-bandwidth/device-bandwidth.json": "9393307273dbc9d8e8ccbcd0d67892c64a9d8f942d79b62cd97ae481c0225687",
+    "short-prefill/c4-q8-residency-frontier/disk/expert-policy.json": "738f8d6beb3114c46a371438f90b76a923ffd9a26932cf9dd0a0cf07bb802143",
+    "short-prefill/c4-q8-residency-frontier/disk/disk-check.json": "c9ba9853beed43633f3e34641e692e9175bd6268e145fac7e7161915c1e2e4e7",
+    "short-prefill/c4-q8-adaptive-residency/static/mean_4GiB-policy.json": "d49c6fc3826a835dc815349127c8bc00adc67f2ae2680e1ac7d2efc0bf7e68b9",
+    "short-prefill/c1-q8-segmented-projections/qualified-profile.json": "4b5eedc5237d4792afed48edccb46e0fff5ec8f05901f87f4c5d53b49556aac9",
+    "short-prefill/c4-q8-joint-resident/paired-budget.json": "dcad3036ac5a7074baa1dfc573afa2f31cb5b3ab51f6e63b309f16e68a3655e6",
+    "short-prefill/c4-q8-adaptive-residency/weight-ceiling.json": "e03785f399f3b16c17811dc6235b7d7334d47bf43b3bc3c46a0d03420a1d0abc"
+  },
+  "scope": "Weights-only timing uses measured sustained transfers, an ideal one-pass read of each distinct weight, full in-layer overlap and no KV reads, arithmetic, host packing, SSD wait, or launch cost. For C1 the transfers are taken from four live winner markers. C4 uses four historical held-out decoded conversations at 33 correlated offsets and a warm cache with perfect future routing knowledge; fixed experts and mutable capacities are those of the named real layouts. Cross-layer figures also remove route dependencies. These are short-context bandwidth scenarios, not attainable speed guarantees or universal physical maxima."
+}

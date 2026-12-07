@@ -1,0 +1,34 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, GPU-cd2a0fff-afa1-46fa-e79a-3051683784d1, 580.178.04",
+  "native_commit": "77cad59f7cc8f6d07eb4ccd37b1fa461d9ac584d",
+  "report_sha256": "88499ecb27dafac4fdb589e951953a5abc36c5b3662a991cbbf729b09d3041a6",
+  "proof_sha256": "6e28d7ca483e4a1718e2569ae0b619855609bc8b9efe3cd9607eca5f61cccd39",
+  "measured_quality_preserved": true,
+  "control_policy": {
+    "arm": "joint_shortlist_decay",
+    "shortlist": true,
+    "decay": true,
+    "minimum_paired_gain_percent": 8.346083488263778,
+    "source_sha256": "9003a2bd252e111996d82f5afa4470628f6781b8d5a7ea44a20347128757c263"
+  },
+  "registration_gib": 32,
+  "opening": [
+    [
+      1,
+      241
+    ],
+    [
+      2,
+      244
+    ],
+    [
+      3,
+      145
+    ],
+    [
+      0,
+      165
+    ]
+  ]
+}

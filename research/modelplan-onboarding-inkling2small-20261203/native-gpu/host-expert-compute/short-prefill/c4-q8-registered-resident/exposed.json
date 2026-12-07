@@ -1,0 +1,238 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "report_sha256": "88499ecb27dafac4fdb589e951953a5abc36c5b3662a991cbbf729b09d3041a6",
+  "trace_sha256": "77ce5691f5e878c343b22b678c9a7f7b22f17b11c8a0eeae7692580b9e19e9ea",
+  "steps": [
+    {
+      "arm": "grouped",
+      "position": 34,
+      "layers": 48,
+      "weight_copy_calls": 220,
+      "observed_idle_ms": 47.094616,
+      "idle_by_stage_ms": {
+        "before_route": 5.514399,
+        "route_and_readback": 0.166337,
+        "before_first_expert_copy": 13.068142,
+        "between_first_and_last_expert_copy": 26.555673,
+        "after_last_expert_copy": 1.361986,
+        "resident_experts_only": 0.155904,
+        "after_final_reduction": 0.272175
+      },
+      "idle_by_next_activity_ms": {
+        "before_route": {
+          "metadata_pageable": 0.341587,
+          "kernel": 5.159564,
+          "other_copy": 0.013248
+        },
+        "route_and_readback": {
+          "other_copy": 0.166337
+        },
+        "before_first_expert_copy": {
+          "metadata_pageable": 4.128463,
+          "kernel": 1.186247,
+          "expert_pinned": 7.118229,
+          "expert_pageable": 0.635203
+        },
+        "between_first_and_last_expert_copy": {
+          "expert_pinned": 24.564145,
+          "kernel": 0.105857,
+          "expert_pageable": 1.885671
+        },
+        "after_last_expert_copy": {
+          "kernel": 1.177153,
+          "metadata_pageable": 0.184833
+        },
+        "resident_experts_only": {
+          "metadata_pageable": 0.102464,
+          "kernel": 0.05344
+        },
+        "after_final_reduction": {
+          "kernel": 0.017536,
+          "other_copy": 0.097441,
+          "end_of_grant": 0.157198
+        }
+      },
+      "idle_immediately_followed_by_weight_dma_ms": {
+        "expert_pinned": 31.682374,
+        "expert_pageable": 2.520874
+      },
+      "host_gather_ms": 44.609319,
+      "host_retained_prepare_ms": 13.29837,
+      "temporary_GB": 2.11320576
+    },
+    {
+      "arm": "grouped",
+      "position": 36,
+      "layers": 48,
+      "weight_copy_calls": 209,
+      "observed_idle_ms": 46.760669,
+      "idle_by_stage_ms": {
+        "before_route": 4.70523,
+        "route_and_readback": 0.139361,
+        "before_first_expert_copy": 14.477874,
+        "between_first_and_last_expert_copy": 25.925237,
+        "after_last_expert_copy": 1.237959,
+        "after_final_reduction": 0.275008
+      },
+      "idle_by_next_activity_ms": {
+        "before_route": {
+          "metadata_pageable": 0.248452,
+          "kernel": 4.44369,
+          "other_copy": 0.013088
+        },
+        "route_and_readback": {
+          "other_copy": 0.139361
+        },
+        "before_first_expert_copy": {
+          "metadata_pageable": 3.371854,
+          "kernel": 1.223842,
+          "expert_pinned": 9.613313,
+          "expert_pageable": 0.268865
+        },
+        "between_first_and_last_expert_copy": {
+          "expert_pinned": 24.622704,
+          "kernel": 0.044033,
+          "expert_pageable": 1.2585
+        },
+        "after_last_expert_copy": {
+          "kernel": 1.206183,
+          "metadata_pageable": 0.031776
+        },
+        "after_final_reduction": {
+          "kernel": 0.016,
+          "other_copy": 0.094976,
+          "end_of_grant": 0.164032
+        }
+      },
+      "idle_immediately_followed_by_weight_dma_ms": {
+        "expert_pinned": 34.236017,
+        "expert_pageable": 1.527365
+      },
+      "host_gather_ms": 52.01699,
+      "host_retained_prepare_ms": 14.34919,
+      "temporary_GB": 2.584452096
+    },
+    {
+      "arm": "resident_first",
+      "position": 34,
+      "layers": 48,
+      "weight_copy_calls": 220,
+      "observed_idle_ms": 44.129905,
+      "idle_by_stage_ms": {
+        "before_route": 4.477025,
+        "route_and_readback": 0.16048,
+        "before_first_expert_copy": 11.720649,
+        "between_first_and_last_expert_copy": 25.984514,
+        "after_last_expert_copy": 1.317188,
+        "resident_experts_only": 0.15821,
+        "after_final_reduction": 0.311839
+      },
+      "idle_by_next_activity_ms": {
+        "before_route": {
+          "metadata_pageable": 0.186414,
+          "kernel": 4.278323,
+          "other_copy": 0.012288
+        },
+        "route_and_readback": {
+          "other_copy": 0.16048
+        },
+        "before_first_expert_copy": {
+          "metadata_pageable": 3.367789,
+          "kernel": 1.126786,
+          "expert_pinned": 7.226074
+        },
+        "between_first_and_last_expert_copy": {
+          "expert_pinned": 24.792893,
+          "kernel": 0.120128,
+          "expert_pageable": 1.071493
+        },
+        "after_last_expert_copy": {
+          "kernel": 1.136068,
+          "metadata_pageable": 0.18112
+        },
+        "resident_experts_only": {
+          "metadata_pageable": 0.105601,
+          "kernel": 0.052609
+        },
+        "after_final_reduction": {
+          "kernel": 0.015296,
+          "other_copy": 0.085889,
+          "end_of_grant": 0.210654
+        }
+      },
+      "idle_immediately_followed_by_weight_dma_ms": {
+        "expert_pinned": 32.018966999999996,
+        "expert_pageable": 1.071493
+      },
+      "host_gather_ms": 46.29259,
+      "host_retained_prepare_ms": 13.47438,
+      "temporary_GB": 2.11320576
+    },
+    {
+      "arm": "resident_first",
+      "position": 36,
+      "layers": 48,
+      "weight_copy_calls": 209,
+      "observed_idle_ms": 61.112541,
+      "idle_by_stage_ms": {
+        "before_route": 4.467834,
+        "route_and_readback": 0.175776,
+        "before_first_expert_copy": 18.584671,
+        "between_first_and_last_expert_copy": 36.411555,
+        "after_last_expert_copy": 1.20525,
+        "after_final_reduction": 0.267455
+      },
+      "idle_by_next_activity_ms": {
+        "before_route": {
+          "metadata_pageable": 0.2067,
+          "kernel": 4.24491,
+          "other_copy": 0.016224
+        },
+        "route_and_readback": {
+          "other_copy": 0.175776
+        },
+        "before_first_expert_copy": {
+          "metadata_pageable": 2.740426,
+          "kernel": 1.120578,
+          "expert_pinned": 14.723667
+        },
+        "between_first_and_last_expert_copy": {
+          "expert_pinned": 35.392096,
+          "kernel": 0.112864,
+          "expert_pageable": 0.906595
+        },
+        "after_last_expert_copy": {
+          "kernel": 1.19037,
+          "metadata_pageable": 0.01488
+        },
+        "after_final_reduction": {
+          "kernel": 0.015616,
+          "other_copy": 0.101888,
+          "end_of_grant": 0.149951
+        }
+      },
+      "idle_immediately_followed_by_weight_dma_ms": {
+        "expert_pinned": 50.115763,
+        "expert_pageable": 0.906595
+      },
+      "host_gather_ms": 66.259358,
+      "host_retained_prepare_ms": 18.16237,
+      "temporary_GB": 2.584452096
+    }
+  ],
+  "late_orders": [
+    {
+      "temporary_GB": 2.0090336256,
+      "prepare_ms": 38.73069593333333,
+      "retained_GB": 0.6984078336,
+      "retained_prepare_ms": 14.731721033333333
+    },
+    {
+      "temporary_GB": 2.0090336256,
+      "prepare_ms": 36.148580700000004,
+      "retained_GB": 0.6984078336,
+      "retained_prepare_ms": 14.201322066666666
+    }
+  ],
+  "scope": "Each idle interval contains no observed kernel or copy on either stream. Its next activity locates a gap, while the CPU gather timer measures total preparation, including overlap. These times must not be added as independent savings."
+}

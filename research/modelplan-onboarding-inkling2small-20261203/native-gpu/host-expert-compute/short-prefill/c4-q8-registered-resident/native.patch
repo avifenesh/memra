@@ -1,0 +1,103 @@
+diff --git a/crates/memra-engine/src/inkling2_gpu/exl3.rs b/crates/memra-engine/src/inkling2_gpu/exl3.rs
+index a044a4f5d5..ca6c14c0e5 100644
+--- a/crates/memra-engine/src/inkling2_gpu/exl3.rs
++++ b/crates/memra-engine/src/inkling2_gpu/exl3.rs
+@@ -1599,6 +1599,7 @@ impl<'a> Cache<'a> {
+                 | wave_transfer::Mode::GatherResidentFirst
+                 | wave_transfer::Mode::GatherGroupedRetained
+                 | wave_transfer::Mode::GatherGroupedResidentFirst
++                | wave_transfer::Mode::GatherRegisteredResidentFirst
+                 | wave_transfer::Mode::GatherFile
+                 | wave_transfer::Mode::GatherSpread
+                 | wave_transfer::Mode::GatherBlock256
+@@ -2734,6 +2735,7 @@ impl<'a> Cache<'a> {
+                                         | wave_transfer::Mode::GatherResidentFirst
+                                         | wave_transfer::Mode::GatherGroupedRetained
+                                         | wave_transfer::Mode::GatherGroupedResidentFirst
++                                        | wave_transfer::Mode::GatherRegisteredResidentFirst
+                                 ) && dev.decode_visit_sessions.is_some()
+                                     && early.is_none())
+                                 .then_some(&mut deferred),
+diff --git a/crates/memra-engine/src/inkling2_gpu/wave_transfer.rs b/crates/memra-engine/src/inkling2_gpu/wave_transfer.rs
+index b2bda8c17a..71d242d0a8 100644
+--- a/crates/memra-engine/src/inkling2_gpu/wave_transfer.rs
++++ b/crates/memra-engine/src/inkling2_gpu/wave_transfer.rs
+@@ -24,6 +24,7 @@ pub(super) enum Mode {
+     GatherPacket,
+     GatherRegistered,
+     GatherRegisteredBatch,
++    GatherRegisteredResidentFirst,
+ }
+ 
+ impl Mode {
+@@ -63,6 +64,11 @@ impl Mode {
+             "overlap_gather_packet" if cfg!(feature = "inkling-host-experts") => {
+                 Ok(Self::GatherPacket)
+             }
++            "overlap_gather_registered_resident_first"
++                if cfg!(all(target_os = "linux", feature = "inkling-host-experts")) =>
++            {
++                Ok(Self::GatherRegisteredResidentFirst)
++            }
+             "overlap_gather_registered"
+                 if cfg!(all(target_os = "linux", feature = "inkling-host-experts")) =>
+             {
+@@ -95,6 +101,7 @@ impl Mode {
+                 | Self::GatherPacket
+                 | Self::GatherRegistered
+                 | Self::GatherRegisteredBatch
++                | Self::GatherRegisteredResidentFirst
+         )
+     }
+ 
+@@ -105,7 +112,9 @@ impl Mode {
+     pub(super) fn resident_first(self) -> bool {
+         matches!(
+             self,
+-            Self::GatherResidentFirst | Self::GatherGroupedResidentFirst
++            Self::GatherResidentFirst
++                | Self::GatherGroupedResidentFirst
++                | Self::GatherRegisteredResidentFirst
+         )
+     }
+ 
+@@ -114,13 +123,20 @@ impl Mode {
+         !pageable
+             && matches!(
+                 self,
+-                Self::GatherGroupedRetained | Self::GatherGroupedResidentFirst
++                Self::GatherGroupedRetained
++                    | Self::GatherGroupedResidentFirst
++                    | Self::GatherRegisteredResidentFirst
+             )
+     }
+ 
+     #[cfg(feature = "inkling-host-experts")]
+     pub(super) fn registered(self) -> bool {
+-        matches!(self, Self::GatherRegistered | Self::GatherRegisteredBatch)
++        matches!(
++            self,
++            Self::GatherRegistered
++                | Self::GatherRegisteredBatch
++                | Self::GatherRegisteredResidentFirst
++        )
+     }
+ }
+ 
+@@ -128,6 +144,16 @@ impl Mode {
+ mod mode_tests {
+     use super::Mode;
+ 
++    #[cfg(target_os = "linux")]
++    #[test]
++    fn registered_temporary_waves_keep_resident_first_and_grouped_fills() {
++        let mode = Mode::parse(Some("overlap_gather_registered_resident_first")).unwrap();
++        assert!(mode.overlaps() && mode.registered() && mode.resident_first());
++        assert!(mode.group_retained(false));
++        assert!(!mode.group_retained(true) && !mode.batches());
++        assert!(!Mode::GatherGroupedResidentFirst.registered());
++    }
++
+     #[test]
+     fn grouped_resident_first_preserves_pageable_split_and_grouped_banked_fills() {
+         for (name, grouped, resident) in [

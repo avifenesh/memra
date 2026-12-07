@@ -45,6 +45,7 @@ def poll_ready_lanes(root):
     serving = root / "wide-decode/serving/reconcile.py"
     operator = root / "wide-decode/reconcile.py"
     lanes = (
+        ("c4-q8-registered-resident/protocol-check.json", root / "c4-q8-registered-resident/reconcile_trial.py", 265, []),
         ("retained-host-packs/baseline-driver.sha256", root / "retained-host-packs/collect.py", 100, []),
         ("retained-pack-dma/cpu-build.json", root / "retained-pack-dma/reconcile_dma.py", 170, []),
         ("c4-q8-joint-shortlist/c4-joint-shortlist.json", root / "c4-q8-joint-shortlist/collect_completed_pair.py", 175, []),
