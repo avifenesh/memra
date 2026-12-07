@@ -1,0 +1,14 @@
+{
+  "archive_sha256": "9daa86aaeab3183718a0cb3c7703338425610ba83775609f95992020d5709576",
+  "verifier_sha256": "f5e9662b35e35c01f77d1214f7918d46bb7d75e5a1c4ffd67013e3a5c234f95b",
+  "historical_bursts": 2,
+  "reconstructed_loads": 3,
+  "checked_late_grants": 180,
+  "negative_cases": [
+    "counter",
+    "worker_count",
+    "ttft",
+    "uncertain_head"
+  ],
+  "scope": "Reuses two original four-client bursts per simulated load. Positive worker counters are taken from a separate CPU control. No candidate performance is implied."
+}

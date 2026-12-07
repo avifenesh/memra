@@ -15,13 +15,13 @@ def read(path):
     return json.loads(path.read_bytes())
 
 
-def check():
+def check(disk=HERE.parent / "disk"):
     parent = SHORT / "c4-q8-joint-shortlist"
     source = parent / "verified-client-records.tar.gz"
     original = read(parent / "http-verification.json")
     assert sha256(source.read_bytes()).hexdigest() == original["archive_sha256"]
-    proof = read(HERE.parent / "disk/disk-check.json")
-    candidate = read(HERE.parent / "disk/disk-qualified.json")
+    proof = read(disk / "disk-check.json")
+    candidate = read(disk / "disk-qualified.json")
     stock = read(SHORT / "kv-c4-k8v5/kv-serving.json")["arms"]["q8"]
     base_overlay = read(SHORT / "kv-c4-k8v5/extent-backing/full-verification.json")
     package = "fixture"
@@ -95,7 +95,10 @@ def check():
                     quality=quality,
                     heads=heads,
                     grades=q["answer_grades"],
-                    ready=dict(stock["ready"], fixed_experts=5934 if treated else 6614),
+                    ready=dict(
+                        stock["ready"],
+                        fixed_experts=6614 - proof["extra_slots"] if treated else 6614,
+                    ),
                     activity=dict(steps=marks),
                     overlay=candidate if treated else base_overlay,
                     policy_sha256=proof["native_policy_sha256"] if treated else "stock",
