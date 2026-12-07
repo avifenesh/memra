@@ -1,0 +1,12 @@
+{
+  "native_commit": "67b85764091543a481de475c5f1ad1ec45dda186",
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "previous_source_sha256": "d14568795c6f1e266f305abf77d4e06895f6a31ba1892d331924fad24003a1d0",
+  "native_cpu_source_sha256": "6f403abb392305b4f418764f6f63b554ef8f603e0d59675329964b9c87c84f73",
+  "native_cpu_object_sha256": "4c527e0a3e47e0a25dffbe0e909eb53ab8c4903041829c3901f9d6f816513a07",
+  "previous_avx512_sha256": "5f550f22328ddd91f3008e757889be37e6d441766e070e7138a1c09e9253f3c2",
+  "native_avx512_sha256": "79725a43a75bf3527f0fcc27953578b33a14d2500efa1207e79235d3fd19bcf4",
+  "previous_avx2_sha256": "13923efc68b41138c98a2f696845a57859e60989e608a03d40407d102bed5ea5",
+  "native_avx2_sha256": "bf10b03ea9fb98f77db6b57110ba2a3465f4dad94ebe27f818e48b5733005474",
+  "build_method": "Standalone CPU object compiled with the exact Cargo compiler flags, linked with libgomp. Only the candidate imports the dynamic OpenMP loop entry."
+}

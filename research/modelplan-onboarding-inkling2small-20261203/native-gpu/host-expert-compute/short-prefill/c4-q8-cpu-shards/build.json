@@ -1,0 +1,22 @@
+{
+  "commit": "a41f82c608da5d4fcb8e0b5d9ffb9b12effc413e",
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "kernel_source_sha256": "116a1ad0210dd7aa157f57a9fcb1e87b72372328c56c2ea402db19b4e895dbc2",
+  "flags": [
+    "-O3",
+    "-std=c++17",
+    "-fPIC",
+    "-fopenmp",
+    "-mavx512f",
+    "-mavx512bw",
+    "-mavx512dq",
+    "-mavx512vl",
+    "-mavx512vnni",
+    "-mf16c",
+    "-mfma"
+  ],
+  "native_sha256": "d5c574093f27a872ea959163d337484e1e38db9f7b4e4fad186fa36f34529c9f",
+  "probe_sha256": "7ccb8f5aa0fbedd7ff6f681577bab5f22a17e9fdca1f5ddf2f72267a9fa9be83",
+  "probe_source_sha256": "a932a88e7775b2192657794cf7778ae60cb03c0b6330874f1ac051a33ab7faee",
+  "compiler": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0"
+}

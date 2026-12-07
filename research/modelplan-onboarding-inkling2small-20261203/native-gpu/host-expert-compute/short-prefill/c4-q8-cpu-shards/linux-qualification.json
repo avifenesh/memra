@@ -1,0 +1,3749 @@
+{
+  "host": "Linux development CPU",
+  "hardware": {
+    "cpu_model": "Intel(R) Core(TM) Ultra 9 275HX",
+    "vendor": "GenuineIntel",
+    "flags": [
+      "fpu",
+      "vme",
+      "de",
+      "pse",
+      "tsc",
+      "msr",
+      "pae",
+      "mce",
+      "cx8",
+      "apic",
+      "sep",
+      "mtrr",
+      "pge",
+      "mca",
+      "cmov",
+      "pat",
+      "pse36",
+      "clflush",
+      "dts",
+      "acpi",
+      "mmx",
+      "fxsr",
+      "sse",
+      "sse2",
+      "ss",
+      "ht",
+      "tm",
+      "pbe",
+      "syscall",
+      "nx",
+      "pdpe1gb",
+      "rdtscp",
+      "lm",
+      "constant_tsc",
+      "art",
+      "arch_perfmon",
+      "pebs",
+      "bts",
+      "rep_good",
+      "nopl",
+      "xtopology",
+      "nonstop_tsc",
+      "cpuid",
+      "aperfmperf",
+      "tsc_known_freq",
+      "pni",
+      "pclmulqdq",
+      "dtes64",
+      "monitor",
+      "ds_cpl",
+      "vmx",
+      "smx",
+      "est",
+      "tm2",
+      "ssse3",
+      "sdbg",
+      "fma",
+      "cx16",
+      "xtpr",
+      "pdcm",
+      "pcid",
+      "sse4_1",
+      "sse4_2",
+      "x2apic",
+      "movbe",
+      "popcnt",
+      "tsc_deadline_timer",
+      "aes",
+      "xsave",
+      "avx",
+      "f16c",
+      "rdrand",
+      "lahf_lm",
+      "abm",
+      "3dnowprefetch",
+      "cpuid_fault",
+      "ssbd",
+      "ibrs",
+      "ibpb",
+      "stibp",
+      "ibrs_enhanced",
+      "tpr_shadow",
+      "flexpriority",
+      "ept",
+      "vpid",
+      "ept_ad",
+      "fsgsbase",
+      "tsc_adjust",
+      "bmi1",
+      "avx2",
+      "smep",
+      "bmi2",
+      "erms",
+      "invpcid",
+      "rdt_a",
+      "rdseed",
+      "adx",
+      "smap",
+      "clflushopt",
+      "clwb",
+      "intel_pt",
+      "sha_ni",
+      "xsaveopt",
+      "xsavec",
+      "xgetbv1",
+      "xsaves",
+      "split_lock_detect",
+      "user_shstk",
+      "avx_vnni",
+      "lam",
+      "wbnoinvd",
+      "dtherm",
+      "ida",
+      "arat",
+      "pln",
+      "pts",
+      "hwp",
+      "hwp_notify",
+      "hwp_act_window",
+      "hwp_epp",
+      "hwp_pkg_req",
+      "hfi",
+      "vnmi",
+      "umip",
+      "pku",
+      "ospke",
+      "waitpkg",
+      "gfni",
+      "vaes",
+      "vpclmulqdq",
+      "rdpid",
+      "bus_lock_detect",
+      "movdiri",
+      "movdir64b",
+      "fsrm",
+      "md_clear",
+      "serialize",
+      "arch_lbr",
+      "ibt",
+      "flush_l1d",
+      "arch_capabilities"
+    ],
+    "allowed": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23
+    ],
+    "team": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "affinity_source": "process affinity and processor/core/package identifiers exposed by /proc/cpuinfo"
+  },
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "capture_sha256": "e5c3c4fd82788ace43311b3e0111840fd03cc2491682ea9f112bca9edaee0f13",
+  "assignments_sha256": "23e9c5e136a382a5040404395d5cec121a82ddda148ad85d924f50f2069456d0",
+  "field_manifest_sha256": "fd1e1b023391089b47cc2223ce353d4adab287b121f7d4ad55675d29bd83383d",
+  "native_sha256": "1c6c3c4e931b9ca67bb84a1a691187b5e5cd1a4f6d8572d4283aa87f0c4db342",
+  "reference_sha256": "14acc30e10e92df02f438bc2897435d8fca4da97b55f1bbddf90018a177d0ab8",
+  "cpu_probe_sha256": "7ccb8f5aa0fbedd7ff6f681577bab5f22a17e9fdca1f5ddf2f72267a9fa9be83",
+  "cases": {
+    "median": {
+      "position": 54,
+      "rank_products": 36,
+      "layers": 12,
+      "layer_ids": [
+        0,
+        1,
+        2,
+        3,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47
+      ],
+      "H2D_saved_bytes": 494512128,
+      "input_D2H_bytes": 423936,
+      "oracle_output_sha256": "dd69b9e3d03203c1e205ee37d85929b9ea15c3096b00e0a4bfd1653a872375af",
+      "matching_words_each_arm": 165888,
+      "operands": [
+        {
+          "layer": 0,
+          "capture_layer": 5,
+          "positions": [
+            "disambiguation_qa-076:60",
+            "disambiguation_qa-076:81",
+            "disambiguation_qa-076:102",
+            "disambiguation_qa-076:122"
+          ],
+          "input_sha256": "b46e4c1ae55801c4692ff18e192c1a4a787935279ac1bd4bdde354d5025978e3"
+        },
+        {
+          "layer": 1,
+          "capture_layer": 5,
+          "positions": [
+            "disambiguation_qa-076:60",
+            "disambiguation_qa-076:81",
+            "disambiguation_qa-076:102",
+            "disambiguation_qa-076:122"
+          ],
+          "input_sha256": "b46e4c1ae55801c4692ff18e192c1a4a787935279ac1bd4bdde354d5025978e3"
+        },
+        {
+          "layer": 2,
+          "capture_layer": 5,
+          "positions": [
+            "disambiguation_qa-076:60",
+            "disambiguation_qa-076:81",
+            "disambiguation_qa-076:102",
+            "disambiguation_qa-076:122"
+          ],
+          "input_sha256": "b46e4c1ae55801c4692ff18e192c1a4a787935279ac1bd4bdde354d5025978e3"
+        },
+        {
+          "layer": 3,
+          "capture_layer": 5,
+          "positions": [
+            "disambiguation_qa-076:60",
+            "disambiguation_qa-076:81",
+            "disambiguation_qa-076:102",
+            "disambiguation_qa-076:122"
+          ],
+          "input_sha256": "b46e4c1ae55801c4692ff18e192c1a4a787935279ac1bd4bdde354d5025978e3"
+        },
+        {
+          "layer": 40,
+          "capture_layer": 41,
+          "positions": [
+            "disambiguation_qa-076:60",
+            "disambiguation_qa-076:81",
+            "disambiguation_qa-076:102",
+            "disambiguation_qa-076:122"
+          ],
+          "input_sha256": "bbcc9af23420dbe1aa6cd2e0d7ddc7d3afd644d188fb16f89eef5a7cb322770c"
+        },
+        {
+          "layer": 41,
+          "capture_layer": 41,
+          "positions": [
+            "disambiguation_qa-076:60",
+            "disambiguation_qa-076:81",
+            "disambiguation_qa-076:102",
+            "disambiguation_qa-076:122"
+          ],
+          "input_sha256": "bbcc9af23420dbe1aa6cd2e0d7ddc7d3afd644d188fb16f89eef5a7cb322770c"
+        },
+        {
+          "layer": 42,
+          "capture_layer": 41,
+          "positions": [
+            "disambiguation_qa-076:60",
+            "disambiguation_qa-076:81",
+            "disambiguation_qa-076:102",
+            "disambiguation_qa-076:122"
+          ],
+          "input_sha256": "bbcc9af23420dbe1aa6cd2e0d7ddc7d3afd644d188fb16f89eef5a7cb322770c"
+        },
+        {
+          "layer": 43,
+          "capture_layer": 41,
+          "positions": [
+            "disambiguation_qa-076:60",
+            "disambiguation_qa-076:81",
+            "disambiguation_qa-076:102",
+            "disambiguation_qa-076:122"
+          ],
+          "input_sha256": "bbcc9af23420dbe1aa6cd2e0d7ddc7d3afd644d188fb16f89eef5a7cb322770c"
+        },
+        {
+          "layer": 44,
+          "capture_layer": 46,
+          "positions": [
+            "disambiguation_qa-076:60",
+            "disambiguation_qa-076:81",
+            "disambiguation_qa-076:102",
+            "disambiguation_qa-076:122"
+          ],
+          "input_sha256": "69252ea4ec02da318d3c6f739abf997377d088723238261c059bbaecc0a9bcb0"
+        },
+        {
+          "layer": 45,
+          "capture_layer": 46,
+          "positions": [
+            "disambiguation_qa-076:60",
+            "disambiguation_qa-076:81",
+            "disambiguation_qa-076:102",
+            "disambiguation_qa-076:122"
+          ],
+          "input_sha256": "69252ea4ec02da318d3c6f739abf997377d088723238261c059bbaecc0a9bcb0"
+        },
+        {
+          "layer": 46,
+          "capture_layer": 46,
+          "positions": [
+            "disambiguation_qa-076:60",
+            "disambiguation_qa-076:81",
+            "disambiguation_qa-076:102",
+            "disambiguation_qa-076:122"
+          ],
+          "input_sha256": "69252ea4ec02da318d3c6f739abf997377d088723238261c059bbaecc0a9bcb0"
+        },
+        {
+          "layer": 47,
+          "capture_layer": 46,
+          "positions": [
+            "disambiguation_qa-076:60",
+            "disambiguation_qa-076:81",
+            "disambiguation_qa-076:102",
+            "disambiguation_qa-076:122"
+          ],
+          "input_sha256": "69252ea4ec02da318d3c6f739abf997377d088723238261c059bbaecc0a9bcb0"
+        }
+      ],
+      "raw": [
+        {
+          "trial": 0,
+          "threads": 8,
+          "panels": 1,
+          "topology": {
+            "tids": [
+              284611,
+              284616,
+              284617,
+              284618,
+              284619,
+              284620,
+              284621,
+              284622
+            ],
+            "executing_cpus": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "affinity_masks": [
+              [
+                0
+              ],
+              [
+                1
+              ],
+              [
+                2
+              ],
+              [
+                3
+              ],
+              [
+                4
+              ],
+              [
+                5
+              ],
+              [
+                6
+              ],
+              [
+                7
+              ]
+            ]
+          },
+          "cold": {
+            "wall_ns": 53987228,
+            "layer_ns": [
+              15028730,
+              5346139,
+              3641413,
+              8397269,
+              5995555,
+              5322731,
+              2480079,
+              3362529,
+              1248619,
+              1031552,
+              1071932,
+              1040709
+            ],
+            "cpu_seconds": 0.29883200000000004,
+            "voluntary_switches": 969,
+            "involuntary_switches": 8,
+            "major_faults": 0,
+            "minor_faults": 0
+          },
+          "warm": {
+            "wall_ns": 38283513,
+            "layer_ns": [
+              9407977,
+              3907851,
+              2158274,
+              6285830,
+              4143993,
+              4097287,
+              1025824,
+              3062014,
+              1023467,
+              1045835,
+              1076789,
+              1042746
+            ],
+            "cpu_seconds": 0.2869890000000003,
+            "voluntary_switches": 990,
+            "involuntary_switches": 12,
+            "major_faults": 0,
+            "minor_faults": 0
+          }
+        },
+        {
+          "trial": 0,
+          "threads": 4,
+          "panels": 2,
+          "topology": {
+            "tids": [
+              284611,
+              284616,
+              284617,
+              284618
+            ],
+            "executing_cpus": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "affinity_masks": [
+              [
+                0
+              ],
+              [
+                1
+              ],
+              [
+                2
+              ],
+              [
+                3
+              ]
+            ]
+          },
+          "cold": {
+            "wall_ns": 40968207,
+            "layer_ns": [
+              8748553,
+              4255854,
+              2163849,
+              6423644,
+              4456194,
+              4605545,
+              1284122,
+              3416354,
+              1741548,
+              1277603,
+              1311256,
+              1273858
+            ],
+            "cpu_seconds": 0.14864800000000003,
+            "voluntary_switches": 423,
+            "involuntary_switches": 7,
+            "major_faults": 0,
+            "minor_faults": 0
+          },
+          "warm": {
+            "wall_ns": 42093309,
+            "layer_ns": [
+              8745388,
+              4316152,
+              2229676,
+              6683808,
+              4439849,
+              5311516,
+              1622871,
+              3549681,
+              1311371,
+              1289090,
+              1293442,
+              1290801
+            ],
+            "cpu_seconds": 0.14911199999999997,
+            "voluntary_switches": 424,
+            "involuntary_switches": 5,
+            "major_faults": 0,
+            "minor_faults": 0
+          }
+        },
+        {
+          "trial": 0,
+          "threads": 8,
+          "panels": 2,
+          "topology": {
+            "tids": [
+              284611,
+              284616,
+              284617,
+              284618,
+              284670,
+              284671,
+              284672,
+              284673
+            ],
+            "executing_cpus": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "affinity_masks": [
+              [
+                0
+              ],
+              [
+                1
+              ],
+              [
+                2
+              ],
+              [
+                3
+              ],
+              [
+                4
+              ],
+              [
+                5
+              ],
+              [
+                6
+              ],
+              [
+                7
+              ]
+            ]
+          },
+          "cold": {
+            "wall_ns": 36763744,
+            "layer_ns": [
+              6297837,
+              3923960,
+              2988219,
+              4936579,
+              4164517,
+              6215190,
+              1785771,
+              2140483,
+              1151510,
+              834845,
+              882997,
+              1418710
+            ],
+            "cpu_seconds": 0.15871099999999994,
+            "voluntary_switches": 975,
+            "involuntary_switches": 2,
+            "major_faults": 0,
+            "minor_faults": 0
+          },
+          "warm": {
+            "wall_ns": 23338276,
+            "layer_ns": [
+              4287210,
+              2196176,
+              1286316,
+              3407886,
+              2611981,
+              2872841,
+              1269668,
+              2064137,
+              831676,
+              820385,
+              846888,
+              821731
+            ],
+            "cpu_seconds": 0.15185899999999963,
+            "voluntary_switches": 986,
+            "involuntary_switches": 1,
+            "major_faults": 0,
+            "minor_faults": 1
+          }
+        },
+        {
+          "trial": 0,
+          "threads": 4,
+          "panels": 1,
+          "topology": {
+            "tids": [
+              284611,
+              284616,
+              284617,
+              284618
+            ],
+            "executing_cpus": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "affinity_masks": [
+              [
+                0
+              ],
+              [
+                1
+              ],
+              [
+                2
+              ],
+              [
+                3
+              ]
+            ]
+          },
+          "cold": {
+            "wall_ns": 81273045,
+            "layer_ns": [
+              20935107,
+              8245363,
+              5313828,
+              13394414,
+              9072082,
+              8646698,
+              2011083,
+              5782301,
+              1910552,
+              1954611,
+              2023065,
+              1969845
+            ],
+            "cpu_seconds": 0.28430199999999994,
+            "voluntary_switches": 421,
+            "involuntary_switches": 6,
+            "major_faults": 0,
+            "minor_faults": 0
+          },
+          "warm": {
+            "wall_ns": 74248730,
+            "layer_ns": [
+              18402498,
+              7873152,
+              4348311,
+              12264730,
+              7959069,
+              7941003,
+              1866499,
+              5784850,
+              1900360,
+              1912772,
+              2052567,
+              1934854
+            ],
+            "cpu_seconds": 0.28149699999999955,
+            "voluntary_switches": 430,
+            "involuntary_switches": 3,
+            "major_faults": 0,
+            "minor_faults": 0
+          }
+        },
+        {
+          "trial": 1,
+          "threads": 4,
+          "panels": 1,
+          "topology": {
+            "tids": [
+              284611,
+              284616,
+              284617,
+              284618
+            ],
+            "executing_cpus": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "affinity_masks": [
+              [
+                0
+              ],
+              [
+                1
+              ],
+              [
+                2
+              ],
+              [
+                3
+              ]
+            ]
+          },
+          "cold": {
+            "wall_ns": 88224034,
+            "layer_ns": [
+              25265044,
+              8705604,
+              5179266,
+              14238447,
+              8975452,
+              8965239,
+              2722808,
+              6313989,
+              1911728,
+              1939128,
+              2035421,
+              1958172
+            ],
+            "cpu_seconds": 0.3021400000000005,
+            "voluntary_switches": 425,
+            "involuntary_switches": 4,
+            "major_faults": 0,
+            "minor_faults": 0
+          },
+          "warm": {
+            "wall_ns": 83539167,
+            "layer_ns": [
+              18282695,
+              8793453,
+              5446320,
+              14532869,
+              9059350,
+              8714794,
+              3344488,
+              6912829,
+              2518252,
+              1941508,
+              2039968,
+              1938315
+            ],
+            "cpu_seconds": 0.2796940000000001,
+            "voluntary_switches": 427,
+            "involuntary_switches": 1,
+            "major_faults": 0,
+            "minor_faults": 0
+          }
+        },
+        {
+          "trial": 1,
+          "threads": 8,
+          "panels": 2,
+          "topology": {
+            "tids": [
+              284611,
+              284616,
+              284617,
+              284618,
+              284700,
+              284701,
+              284702,
+              284703
+            ],
+            "executing_cpus": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "affinity_masks": [
+              [
+                0
+              ],
+              [
+                1
+              ],
+              [
+                2
+              ],
+              [
+                3
+              ],
+              [
+                4
+              ],
+              [
+                5
+              ],
+              [
+                6
+              ],
+              [
+                7
+              ]
+            ]
+          },
+          "cold": {
+            "wall_ns": 32736720,
+            "layer_ns": [
+              6862595,
+              3916576,
+              3174331,
+              5344240,
+              3930321,
+              2964440,
+              1230168,
+              1958619,
+              831615,
+              832379,
+              828535,
+              842896
+            ],
+            "cpu_seconds": 0.1555590000000003,
+            "voluntary_switches": 984,
+            "involuntary_switches": 5,
+            "major_faults": 0,
+            "minor_faults": 0
+          },
+          "warm": {
+            "wall_ns": 67053293,
+            "layer_ns": [
+              4927629,
+              3881655,
+              2824696,
+              4848135,
+              8126895,
+              9195367,
+              4888503,
+              7285940,
+              5770196,
+              6035049,
+              5925288,
+              3318556
+            ],
+            "cpu_seconds": 0.1618379999999998,
+            "voluntary_switches": 963,
+            "involuntary_switches": 0,
+            "major_faults": 0,
+            "minor_faults": 0
+          }
+        },
+        {
+          "trial": 1,
+          "threads": 4,
+          "panels": 2,
+          "topology": {
+            "tids": [
+              284611,
+              284616,
+              284617,
+              284618
+            ],
+            "executing_cpus": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "affinity_masks": [
+              [
+                0
+              ],
+              [
+                1
+              ],
+              [
+                2
+              ],
+              [
+                3
+              ]
+            ]
+          },
+          "cold": {
+            "wall_ns": 44805761,
+            "layer_ns": [
+              9923915,
+              5335543,
+              3668832,
+              6907806,
+              4475398,
+              4409287,
+              1309396,
+              3569614,
+              1311288,
+              1308547,
+              1308083,
+              1261105
+            ],
+            "cpu_seconds": 0.14996599999999954,
+            "voluntary_switches": 420,
+            "involuntary_switches": 1,
+            "major_faults": 0,
+            "minor_faults": 0
+          },
+          "warm": {
+            "wall_ns": 41377650,
+            "layer_ns": [
+              8579123,
+              4300437,
+              2203963,
+              6468650,
+              4406664,
+              4778915,
+              1355418,
+              3530354,
+              1721643,
+              1449697,
+              1295873,
+              1275817
+            ],
+            "cpu_seconds": 0.14867199999999986,
+            "voluntary_switches": 423,
+            "involuntary_switches": 2,
+            "major_faults": 0,
+            "minor_faults": 0
+          }
+        },
+        {
+          "trial": 1,
+          "threads": 8,
+          "panels": 1,
+          "topology": {
+            "tids": [
+              284611,
+              284616,
+              284617,
+              284618,
+              284759,
+              284760,
+              284761,
+              284762
+            ],
+            "executing_cpus": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "affinity_masks": [
+              [
+                0
+              ],
+              [
+                1
+              ],
+              [
+                2
+              ],
+              [
+                3
+              ],
+              [
+                4
+              ],
+              [
+                5
+              ],
+              [
+                6
+              ],
+              [
+                7
+              ]
+            ]
+          },
+          "cold": {
+            "wall_ns": 56503341,
+            "layer_ns": [
+              11621999,
+              5952223,
+              3716187,
+              8040726,
+              5467876,
+              5892649,
+              2520086,
+              5083763,
+              2308613,
+              1792341,
+              2053503,
+              2031733
+            ],
+            "cpu_seconds": 0.2870700000000001,
+            "voluntary_switches": 956,
+            "involuntary_switches": 8,
+            "major_faults": 0,
+            "minor_faults": 0
+          },
+          "warm": {
+            "wall_ns": 47616221,
+            "layer_ns": [
+              10553110,
+              4742434,
+              3972048,
+              7679242,
+              5884440,
+              5346647,
+              2140964,
+              3056115,
+              1040910,
+              1042005,
+              1094127,
+              1049494
+            ],
+            "cpu_seconds": 0.28475200000000117,
+            "voluntary_switches": 977,
+            "involuntary_switches": 2,
+            "major_faults": 0,
+            "minor_faults": 0
+          }
+        },
+        {
+          "trial": 2,
+          "threads": 8,
+          "panels": 1,
+          "topology": {
+            "tids": [
+              284611,
+              284616,
+              284617,
+              284618,
+              284759,
+              284760,
+              284761,
+              284762
+            ],
+            "executing_cpus": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "affinity_masks": [
+              [
+                0
+              ],
+              [
+                1
+              ],
+              [
+                2
+              ],
+              [
+                3
+              ],
+              [
+                4
+              ],
+              [
+                5
+              ],
+              [
+                6
+              ],
+              [
+                7
+              ]
+            ]
+          },
+          "cold": {
+            "wall_ns": 58998477,
+            "layer_ns": [
+              14264979,
+              5758597,
+              3635050,
+              8073737,
+              5419707,
+              5582385,
+              2554516,
+              4546444,
+              2150381,
+              2293243,
+              2839417,
+              1856496
+            ],
+            "cpu_seconds": 0.306366,
+            "voluntary_switches": 964,
+            "involuntary_switches": 8,
+            "major_faults": 0,
+            "minor_faults": 0
+          },
+          "warm": {
+            "wall_ns": 42042118,
+            "layer_ns": [
+              10389649,
+              4735710,
+              3111252,
+              7090944,
+              4304883,
+              4081316,
+              1028666,
+              3036715,
+              1036778,
+              1064468,
+              1088326,
+              1050945
+            ],
+            "cpu_seconds": 0.2867520000000011,
+            "voluntary_switches": 995,
+            "involuntary_switches": 7,
+            "major_faults": 0,
+            "minor_faults": 1
+          }
+        },
+        {
+          "trial": 2,
+          "threads": 4,
+          "panels": 2,
+          "topology": {
+            "tids": [
+              284611,
+              284616,
+              284617,
+              284618
+            ],
+            "executing_cpus": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "affinity_masks": [
+              [
+                0
+              ],
+              [
+                1
+              ],
+              [
+                2
+              ],
+              [
+                3
+              ]
+            ]
+          },
+          "cold": {
+            "wall_ns": 45999791,
+            "layer_ns": [
+              10220705,
+              4694367,
+              2891416,
+              7755420,
+              4985644,
+              4972623,
+              1945527,
+              3362886,
+              1297473,
+              1277787,
+              1287083,
+              1288036
+            ],
+            "cpu_seconds": 0.15089299999999972,
+            "voluntary_switches": 424,
+            "involuntary_switches": 3,
+            "major_faults": 0,
+            "minor_faults": 0
+          },
+          "warm": {
+            "wall_ns": 41303530,
+            "layer_ns": [
+              8558266,
+              4298156,
+              2285723,
+              6979144,
+              4818299,
+              4403901,
+              1321815,
+              3450000,
+              1302874,
+              1287072,
+              1310863,
+              1273906
+            ],
+            "cpu_seconds": 0.14858399999999938,
+            "voluntary_switches": 422,
+            "involuntary_switches": 1,
+            "major_faults": 0,
+            "minor_faults": 0
+          }
+        },
+        {
+          "trial": 2,
+          "threads": 8,
+          "panels": 2,
+          "topology": {
+            "tids": [
+              284611,
+              284616,
+              284617,
+              284618,
+              284766,
+              284767,
+              284768,
+              284769
+            ],
+            "executing_cpus": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "affinity_masks": [
+              [
+                0
+              ],
+              [
+                1
+              ],
+              [
+                2
+              ],
+              [
+                3
+              ],
+              [
+                4
+              ],
+              [
+                5
+              ],
+              [
+                6
+              ],
+              [
+                7
+              ]
+            ]
+          },
+          "cold": {
+            "wall_ns": 71739105,
+            "layer_ns": [
+              8075500,
+              6383151,
+              8861161,
+              7126171,
+              7347068,
+              5390930,
+              4032114,
+              6964136,
+              5170781,
+              4987541,
+              4490890,
+              2889025
+            ],
+            "cpu_seconds": 0.1836749999999986,
+            "voluntary_switches": 982,
+            "involuntary_switches": 8,
+            "major_faults": 0,
+            "minor_faults": 0
+          },
+          "warm": {
+            "wall_ns": 22922796,
+            "layer_ns": [
+              4615393,
+              2412005,
+              1409007,
+              3591427,
+              2313611,
+              2450234,
+              861465,
+              1904588,
+              855334,
+              839562,
+              834930,
+              825116
+            ],
+            "cpu_seconds": 0.16207500000000113,
+            "voluntary_switches": 984,
+            "involuntary_switches": 8,
+            "major_faults": 0,
+            "minor_faults": 0
+          }
+        },
+        {
+          "trial": 2,
+          "threads": 4,
+          "panels": 1,
+          "topology": {
+            "tids": [
+              284611,
+              284616,
+              284617,
+              284618
+            ],
+            "executing_cpus": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "affinity_masks": [
+              [
+                0
+              ],
+              [
+                1
+              ],
+              [
+                2
+              ],
+              [
+                3
+              ]
+            ]
+          },
+          "cold": {
+            "wall_ns": 74808004,
+            "layer_ns": [
+              19050655,
+              8051929,
+              4166868,
+              12132989,
+              7980955,
+              7846590,
+              1850620,
+              5898340,
+              1902570,
+              1921023,
+              2050088,
+              1946057
+            ],
+            "cpu_seconds": 0.2779109999999998,
+            "voluntary_switches": 426,
+            "involuntary_switches": 5,
+            "major_faults": 0,
+            "minor_faults": 0
+          },
+          "warm": {
+            "wall_ns": 80470547,
+            "layer_ns": [
+              18848456,
+              8496813,
+              4480081,
+              13832782,
+              8656948,
+              9187307,
+              2703544,
+              6406666,
+              1954539,
+              1942139,
+              2009680,
+              1937762
+            ],
+            "cpu_seconds": 0.2813149999999995,
+            "voluntary_switches": 417,
+            "involuntary_switches": 3,
+            "major_faults": 0,
+            "minor_faults": 0
+          }
+        },
+        {
+          "trial": 3,
+          "threads": 4,
+          "panels": 1,
+          "topology": {
+            "tids": [
+              284611,
+              284616,
+              284617,
+              284618
+            ],
+            "executing_cpus": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "affinity_masks": [
+              [
+                0
+              ],
+              [
+                1
+              ],
+              [
+                2
+              ],
+              [
+                3
+              ]
+            ]
+          },
+          "cold": {
+            "wall_ns": 79000753,
+            "layer_ns": [
+              18793521,
+              8491503,
+              5210895,
+              13506829,
+              8679429,
+              8374982,
+              1957378,
+              6066816,
+              1944311,
+              1960056,
+              2044891,
+              1955560
+            ],
+            "cpu_seconds": 0.2803710000000001,
+            "voluntary_switches": 423,
+            "involuntary_switches": 3,
+            "major_faults": 0,
+            "minor_faults": 0
+          },
+          "warm": {
+            "wall_ns": 73646422,
+            "layer_ns": [
+              18007057,
+              7595462,
+              4146087,
+              12512105,
+              7989283,
+              7966595,
+              1876850,
+              5770215,
+              1900284,
+              1913343,
+              2016649,
+              1945030
+            ],
+            "cpu_seconds": 0.2810200000000022,
+            "voluntary_switches": 417,
+            "involuntary_switches": 5,
+            "major_faults": 0,
+            "minor_faults": 0
+          }
+        },
+        {
+          "trial": 3,
+          "threads": 8,
+          "panels": 2,
+          "topology": {
+            "tids": [
+              284611,
+              284616,
+              284617,
+              284618,
+              284996,
+              284997,
+              284998,
+              284999
+            ],
+            "executing_cpus": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "affinity_masks": [
+              [
+                0
+              ],
+              [
+                1
+              ],
+              [
+                2
+              ],
+              [
+                3
+              ],
+              [
+                4
+              ],
+              [
+                5
+              ],
+              [
+                6
+              ],
+              [
+                7
+              ]
+            ]
+          },
+          "cold": {
+            "wall_ns": 39839101,
+            "layer_ns": [
+              6291895,
+              4244921,
+              3269631,
+              4702761,
+              3952879,
+              3885526,
+              1970029,
+              3608574,
+              2024097,
+              2134863,
+              1676825,
+              2052678
+            ],
+            "cpu_seconds": 0.15949200000000008,
+            "voluntary_switches": 962,
+            "involuntary_switches": 2,
+            "major_faults": 0,
+            "minor_faults": 0
+          },
+          "warm": {
+            "wall_ns": 25139204,
+            "layer_ns": [
+              5276953,
+              2926730,
+              1348292,
+              3673595,
+              2326911,
+              2302123,
+              859218,
+              1850515,
+              849645,
+              829914,
+              1154529,
+              1727362
+            ],
+            "cpu_seconds": 0.152178999999996,
+            "voluntary_switches": 993,
+            "involuntary_switches": 1,
+            "major_faults": 0,
+            "minor_faults": 0
+          }
+        },
+        {
+          "trial": 3,
+          "threads": 4,
+          "panels": 2,
+          "topology": {
+            "tids": [
+              284611,
+              284616,
+              284617,
+              284618
+            ],
+            "executing_cpus": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "affinity_masks": [
+              [
+                0
+              ],
+              [
+                1
+              ],
+              [
+                2
+              ],
+              [
+                3
+              ]
+            ]
+          },
+          "cold": {
+            "wall_ns": 47786790,
+            "layer_ns": [
+              8869072,
+              5571336,
+              3192939,
+              6770494,
+              5401435,
+              5452828,
+              2395207,
+              4101617,
+              2012691,
+              1459039,
+              1257170,
+              1280443
+            ],
+            "cpu_seconds": 0.15057300000000068,
+            "voluntary_switches": 419,
+            "involuntary_switches": 1,
+            "major_faults": 0,
+            "minor_faults": 1
+          },
+          "warm": {
+            "wall_ns": 43985907,
+            "layer_ns": [
+              9093069,
+              4682429,
+              3267085,
+              7761852,
+              4841797,
+              4381402,
+              1310507,
+              3451783,
+              1314981,
+              1291273,
+              1294323,
+              1278305
+            ],
+            "cpu_seconds": 0.1499699999999996,
+            "voluntary_switches": 419,
+            "involuntary_switches": 2,
+            "major_faults": 0,
+            "minor_faults": 0
+          }
+        },
+        {
+          "trial": 3,
+          "threads": 8,
+          "panels": 1,
+          "topology": {
+            "tids": [
+              284611,
+              284616,
+              284617,
+              284618,
+              285002,
+              285003,
+              285004,
+              285005
+            ],
+            "executing_cpus": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "affinity_masks": [
+              [
+                0
+              ],
+              [
+                1
+              ],
+              [
+                2
+              ],
+              [
+                3
+              ],
+              [
+                4
+              ],
+              [
+                5
+              ],
+              [
+                6
+              ],
+              [
+                7
+              ]
+            ]
+          },
+          "cold": {
+            "wall_ns": 53177311,
+            "layer_ns": [
+              10217121,
+              5541441,
+              3435329,
+              7063432,
+              5687449,
+              5575465,
+              2826817,
+              4727191,
+              2841411,
+              1959544,
+              1876418,
+              1403938
+            ],
+            "cpu_seconds": 0.2804280000000008,
+            "voluntary_switches": 956,
+            "involuntary_switches": 6,
+            "major_faults": 0,
+            "minor_faults": 0
+          },
+          "warm": {
+            "wall_ns": 45058934,
+            "layer_ns": [
+              9658939,
+              5016301,
+              3370195,
+              7170633,
+              5692540,
+              4675259,
+              2035500,
+              3215163,
+              1039702,
+              1035900,
+              1086203,
+              1047604
+            ],
+            "cpu_seconds": 0.2835499999999961,
+            "voluntary_switches": 994,
+            "involuntary_switches": 5,
+            "major_faults": 0,
+            "minor_faults": 0
+          }
+        }
+      ],
+      "median_ms": {
+        "t4-p1": {
+          "warm": 77.3596385,
+          "cold": 80.136899
+        },
+        "t4-p2": {
+          "warm": 41.7354795,
+          "cold": 45.402776
+        },
+        "t8-p1": {
+          "warm": 43.550526,
+          "cold": 55.2452845
+        },
+        "t8-p2": {
+          "warm": 24.23874,
+          "cold": 38.3014225
+        }
+      },
+      "warm_fastest": {
+        "arm": "t8-p2",
+        "ms": 24.23874,
+        "ranks_per_second": 1485.225717178368,
+        "fits_40ms_operator_budget": true,
+        "saved_weight_copy_ms": 8.81697599667774
+      },
+      "cold_fastest": {
+        "arm": "t8-p2",
+        "ms": 38.3014225,
+        "ranks_per_second": 939.9128713822574,
+        "fits_40ms_operator_budget": true,
+        "saved_weight_copy_ms": 8.81697599667774
+      },
+      "worker_profiles": {
+        "t4-p1": {
+          "repeats": 3,
+          "ticks_per_second": 100,
+          "workers": {
+            "284611": {
+              "user_ticks": 20,
+              "system_ticks": 0,
+              "voluntary_ctxt_switches": 241,
+              "nonvoluntary_ctxt_switches": 5,
+              "running_ns": 207633765,
+              "runnable_ns": 66221,
+              "timeslices": 246
+            },
+            "284616": {
+              "user_ticks": 22,
+              "system_ticks": 0,
+              "voluntary_ctxt_switches": 305,
+              "nonvoluntary_ctxt_switches": 3,
+              "running_ns": 213949193,
+              "runnable_ns": 72779,
+              "timeslices": 308
+            },
+            "284617": {
+              "user_ticks": 21,
+              "system_ticks": 0,
+              "voluntary_ctxt_switches": 358,
+              "nonvoluntary_ctxt_switches": 2,
+              "running_ns": 213832929,
+              "runnable_ns": 47616,
+              "timeslices": 360
+            },
+            "284618": {
+              "user_ticks": 21,
+              "system_ticks": 0,
+              "voluntary_ctxt_switches": 367,
+              "nonvoluntary_ctxt_switches": 5,
+              "running_ns": 208273210,
+              "runnable_ns": 72106,
+              "timeslices": 372
+            }
+          },
+          "pmu_error": "Permission denied",
+          "wall_ns": 221946366
+        },
+        "t8-p2": {
+          "repeats": 3,
+          "ticks_per_second": 100,
+          "workers": {
+            "284611": {
+              "user_ticks": 7,
+              "system_ticks": 0,
+              "voluntary_ctxt_switches": 239,
+              "nonvoluntary_ctxt_switches": 1,
+              "running_ns": 66853716,
+              "runnable_ns": 42899,
+              "timeslices": 240
+            },
+            "284616": {
+              "user_ticks": 6,
+              "system_ticks": 0,
+              "voluntary_ctxt_switches": 310,
+              "nonvoluntary_ctxt_switches": 0,
+              "running_ns": 61652879,
+              "runnable_ns": 0,
+              "timeslices": 310
+            },
+            "284617": {
+              "user_ticks": 6,
+              "system_ticks": 0,
+              "voluntary_ctxt_switches": 356,
+              "nonvoluntary_ctxt_switches": 0,
+              "running_ns": 57874210,
+              "runnable_ns": 0,
+              "timeslices": 356
+            },
+            "284618": {
+              "user_ticks": 6,
+              "system_ticks": 0,
+              "voluntary_ctxt_switches": 405,
+              "nonvoluntary_ctxt_switches": 0,
+              "running_ns": 57499930,
+              "runnable_ns": 0,
+              "timeslices": 405
+            },
+            "285008": {
+              "user_ticks": 5,
+              "system_ticks": 0,
+              "voluntary_ctxt_switches": 421,
+              "nonvoluntary_ctxt_switches": 0,
+              "running_ns": 55393757,
+              "runnable_ns": 0,
+              "timeslices": 421
+            },
+            "285009": {
+              "user_ticks": 5,
+              "system_ticks": 0,
+              "voluntary_ctxt_switches": 420,
+              "nonvoluntary_ctxt_switches": 6,
+              "running_ns": 56007268,
+              "runnable_ns": 11326,
+              "timeslices": 426
+            },
+            "285010": {
+              "user_ticks": 5,
+              "system_ticks": 0,
+              "voluntary_ctxt_switches": 405,
+              "nonvoluntary_ctxt_switches": 0,
+              "running_ns": 55162828,
+              "runnable_ns": 0,
+              "timeslices": 405
+            },
+            "285011": {
+              "user_ticks": 5,
+              "system_ticks": 0,
+              "voluntary_ctxt_switches": 406,
+              "nonvoluntary_ctxt_switches": 0,
+              "running_ns": 55247512,
+              "runnable_ns": 0,
+              "timeslices": 406
+            }
+          },
+          "pmu_error": "Permission denied",
+          "wall_ns": 87885327
+        }
+      }
+    },
+    "upper_quartile": {
+      "position": 37,
+      "rank_products": 59,
+      "layers": 15,
+      "layer_ids": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        40,
+        41,
+        42,
+        43,
+        44
+      ],
+      "H2D_saved_bytes": 741883392,
+      "input_D2H_bytes": 663552,
+      "oracle_output_sha256": "f2abb68765dca9b3388e849a8c537b64772345ce43f6aca9ffe8808f3ab13e4f",
+      "matching_words_each_arm": 271872,
+      "operands": [
+        {
+          "layer": 0,
+          "capture_layer": 5,
+          "positions": [
+            "disambiguation_qa-028:121",
+            "disambiguation_qa-028:151",
+            "disambiguation_qa-028:182",
+            "disambiguation_qa-028:212"
+          ],
+          "input_sha256": "fd8eb297e0de52e0a08000636d5e9791fb27aac98dd05bcb4c1a4f1fadcf18c5"
+        },
+        {
+          "layer": 1,
+          "capture_layer": 5,
+          "positions": [
+            "disambiguation_qa-028:121",
+            "disambiguation_qa-028:151",
+            "disambiguation_qa-028:182",
+            "disambiguation_qa-028:212"
+          ],
+          "input_sha256": "fd8eb297e0de52e0a08000636d5e9791fb27aac98dd05bcb4c1a4f1fadcf18c5"
+        },
+        {
+          "layer": 2,
+          "capture_layer": 5,
+          "positions": [
+            "disambiguation_qa-028:121",
+            "disambiguation_qa-028:151",
+            "disambiguation_qa-028:182",
+            "disambiguation_qa-028:212"
+          ],
+          "input_sha256": "fd8eb297e0de52e0a08000636d5e9791fb27aac98dd05bcb4c1a4f1fadcf18c5"
+        },
+        {
+          "layer": 3,
+          "capture_layer": 5,
+          "positions": [
+            "disambiguation_qa-028:121",
+            "disambiguation_qa-028:151",
+            "disambiguation_qa-028:182",
+            "disambiguation_qa-028:212"
+          ],
+          "input_sha256": "fd8eb297e0de52e0a08000636d5e9791fb27aac98dd05bcb4c1a4f1fadcf18c5"
+        },
+        {
+          "layer": 4,
+          "capture_layer": 5,
+          "positions": [
+            "disambiguation_qa-028:121",
+            "disambiguation_qa-028:151",
+            "disambiguation_qa-028:182",
+            "disambiguation_qa-028:212"
+          ],
+          "input_sha256": "fd8eb297e0de52e0a08000636d5e9791fb27aac98dd05bcb4c1a4f1fadcf18c5"
+        },
+        {
+          "layer": 5,
+          "capture_layer": 5,
+          "positions": [
+            "disambiguation_qa-028:121",
+            "disambiguation_qa-028:151",
+            "disambiguation_qa-028:182",
+            "disambiguation_qa-028:212"
+          ],
+          "input_sha256": "fd8eb297e0de52e0a08000636d5e9791fb27aac98dd05bcb4c1a4f1fadcf18c5"
+        },
+        {
+          "layer": 6,
+          "capture_layer": 5,
+          "positions": [
+            "disambiguation_qa-028:121",
+            "disambiguation_qa-028:151",
+            "disambiguation_qa-028:182",
+            "disambiguation_qa-028:212"
+          ],
+          "input_sha256": "fd8eb297e0de52e0a08000636d5e9791fb27aac98dd05bcb4c1a4f1fadcf18c5"
+        },
+        {
+          "layer": 8,
+          "capture_layer": 5,
+          "positions": [
+            "disambiguation_qa-028:121",
+            "disambiguation_qa-028:151",
+            "disambiguation_qa-028:182",
+            "disambiguation_qa-028:212"
+          ],
+          "input_sha256": "fd8eb297e0de52e0a08000636d5e9791fb27aac98dd05bcb4c1a4f1fadcf18c5"
+        },
+        {
+          "layer": 9,
+          "capture_layer": 5,
+          "positions": [
+            "disambiguation_qa-028:121",
+            "disambiguation_qa-028:151",
+            "disambiguation_qa-028:182",
+            "disambiguation_qa-028:212"
+          ],
+          "input_sha256": "fd8eb297e0de52e0a08000636d5e9791fb27aac98dd05bcb4c1a4f1fadcf18c5"
+        },
+        {
+          "layer": 10,
+          "capture_layer": 5,
+          "positions": [
+            "disambiguation_qa-028:121",
+            "disambiguation_qa-028:151",
+            "disambiguation_qa-028:182",
+            "disambiguation_qa-028:212"
+          ],
+          "input_sha256": "fd8eb297e0de52e0a08000636d5e9791fb27aac98dd05bcb4c1a4f1fadcf18c5"
+        },
+        {
+          "layer": 40,
+          "capture_layer": 41,
+          "positions": [
+            "disambiguation_qa-028:121",
+            "disambiguation_qa-028:151",
+            "disambiguation_qa-028:182",
+            "disambiguation_qa-028:212"
+          ],
+          "input_sha256": "7ab824bf2d4099dba6604b6b134ac6db4bf7c1aed24e0747ea792a2b16cdcdc8"
+        },
+        {
+          "layer": 41,
+          "capture_layer": 41,
+          "positions": [
+            "disambiguation_qa-028:121",
+            "disambiguation_qa-028:151",
+            "disambiguation_qa-028:182",
+            "disambiguation_qa-028:212"
+          ],
+          "input_sha256": "7ab824bf2d4099dba6604b6b134ac6db4bf7c1aed24e0747ea792a2b16cdcdc8"
+        },
+        {
+          "layer": 42,
+          "capture_layer": 41,
+          "positions": [
+            "disambiguation_qa-028:121",
+            "disambiguation_qa-028:151",
+            "disambiguation_qa-028:182",
+            "disambiguation_qa-028:212"
+          ],
+          "input_sha256": "7ab824bf2d4099dba6604b6b134ac6db4bf7c1aed24e0747ea792a2b16cdcdc8"
+        },
+        {
+          "layer": 43,
+          "capture_layer": 41,
+          "positions": [
+            "disambiguation_qa-028:121",
+            "disambiguation_qa-028:151",
+            "disambiguation_qa-028:182",
+            "disambiguation_qa-028:212"
+          ],
+          "input_sha256": "7ab824bf2d4099dba6604b6b134ac6db4bf7c1aed24e0747ea792a2b16cdcdc8"
+        },
+        {
+          "layer": 44,
+          "capture_layer": 46,
+          "positions": [
+            "disambiguation_qa-028:121",
+            "disambiguation_qa-028:151",
+            "disambiguation_qa-028:182",
+            "disambiguation_qa-028:212"
+          ],
+          "input_sha256": "29a8fbe137ab46ba1290ec1f2b5dadcedc78ac2d3d2277a66599b10280c0ebc5"
+        }
+      ],
+      "raw": [
+        {
+          "trial": 0,
+          "threads": 4,
+          "panels": 2,
+          "topology": {
+            "tids": [
+              284611,
+              284616,
+              284617,
+              284618
+            ],
+            "executing_cpus": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "affinity_masks": [
+              [
+                0
+              ],
+              [
+                1
+              ],
+              [
+                2
+              ],
+              [
+                3
+              ]
+            ]
+          },
+          "cold": {
+            "wall_ns": 77486851,
+            "layer_ns": [
+              7492363,
+              6485647,
+              6888487,
+              11035519,
+              8833766,
+              10970400,
+              2715619,
+              6947461,
+              2766006,
+              2577150,
+              3601830,
+              1315400,
+              2253358,
+              2258930,
+              1314630
+            ],
+            "cpu_seconds": 0.2436650000000038,
+            "voluntary_switches": 531,
+            "involuntary_switches": 4,
+            "major_faults": 0,
+            "minor_faults": 0
+          },
+          "warm": {
+            "wall_ns": 70370822,
+            "layer_ns": [
+              6484512,
+              5675360,
+              6170801,
+              10469650,
+              8597095,
+              10694566,
+              1373515,
+              6030909,
+              2887587,
+              1269482,
+              3507259,
+              1322922,
+              2287909,
+              2267544,
+              1308712
+            ],
+            "cpu_seconds": 0.2427290000000017,
+            "voluntary_switches": 521,
+            "involuntary_switches": 1,
+            "major_faults": 0,
+            "minor_faults": 0
+          }
+        },
+        {
+          "trial": 0,
+          "threads": 4,
+          "panels": 1,
+          "topology": {
+            "tids": [
+              284611,
+              284616,
+              284617,
+              284618
+            ],
+            "executing_cpus": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "affinity_masks": [
+              [
+                0
+              ],
+              [
+                1
+              ],
+              [
+                2
+              ],
+              [
+                3
+              ]
+            ]
+          },
+          "cold": {
+            "wall_ns": 131660280,
+            "layer_ns": [
+              14520656,
+              10566313,
+              10532858,
+              20351142,
+              16092234,
+              19411119,
+              2897315,
+              10690873,
+              5641169,
+              3201851,
+              6135933,
+              2032016,
+              3815033,
+              3882799,
+              1870041
+            ],
+            "cpu_seconds": 0.46326200000000045,
+            "voluntary_switches": 533,
+            "involuntary_switches": 7,
+            "major_faults": 0,
+            "minor_faults": 0
+          },
+          "warm": {
+            "wall_ns": 121124764,
+            "layer_ns": [
+              13755699,
+              9571282,
+              9999960,
+              18196826,
+              14873973,
+              18640927,
+              1943734,
+              10240486,
+              4123857,
+              2093304,
+              6002881,
+              2018985,
+              3815968,
+              3938928,
+              1898408
+            ],
+            "cpu_seconds": 0.467498000000003,
+            "voluntary_switches": 530,
+            "involuntary_switches": 5,
+            "major_faults": 0,
+            "minor_faults": 0
+          }
+        },
+        {
+          "trial": 0,
+          "threads": 8,
+          "panels": 2,
+          "topology": {
+            "tids": [
+              284611,
+              284616,
+              284617,
+              284618,
+              285036,
+              285037,
+              285038,
+              285039
+            ],
+            "executing_cpus": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "affinity_masks": [
+              [
+                0
+              ],
+              [
+                1
+              ],
+              [
+                2
+              ],
+              [
+                3
+              ],
+              [
+                4
+              ],
+              [
+                5
+              ],
+              [
+                6
+              ],
+              [
+                7
+              ]
+            ]
+          },
+          "cold": {
+            "wall_ns": 49705893,
+            "layer_ns": [
+              5367671,
+              4506634,
+              4233781,
+              6543042,
+              4934781,
+              7024175,
+              2598365,
+              3180319,
+              1317620,
+              813978,
+              2653653,
+              1731705,
+              2438832,
+              1496606,
+              835909
+            ],
+            "cpu_seconds": 0.2518570000000011,
+            "voluntary_switches": 1214,
+            "involuntary_switches": 1,
+            "major_faults": 0,
+            "minor_faults": 0
+          },
+          "warm": {
+            "wall_ns": 48101805,
+            "layer_ns": [
+              3450048,
+              2928323,
+              3238030,
+              5232422,
+              4713220,
+              5903517,
+              2550819,
+              4518356,
+              3033471,
+              1658292,
+              3004500,
+              2094608,
+              2071471,
+              1859087,
+              1822182
+            ],
+            "cpu_seconds": 0.24862200000000156,
+            "voluntary_switches": 1227,
+            "involuntary_switches": 6,
+            "major_faults": 0,
+            "minor_faults": 0
+          }
+        },
+        {
+          "trial": 0,
+          "threads": 8,
+          "panels": 1,
+          "topology": {
+            "tids": [
+              284611,
+              284616,
+              284617,
+              284618,
+              285036,
+              285037,
+              285038,
+              285039
+            ],
+            "executing_cpus": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "affinity_masks": [
+              [
+                0
+              ],
+              [
+                1
+              ],
+              [
+                2
+              ],
+              [
+                3
+              ],
+              [
+                4
+              ],
+              [
+                5
+              ],
+              [
+                6
+              ],
+              [
+                7
+              ]
+            ]
+          },
+          "cold": {
+            "wall_ns": 79748664,
+            "layer_ns": [
+              10806169,
+              6666674,
+              7239779,
+              11399247,
+              8586676,
+              11204148,
+              2875520,
+              6935522,
+              2866183,
+              1651341,
+              3312996,
+              1087047,
+              2009885,
+              2062847,
+              1018857
+            ],
+            "cpu_seconds": 0.48452599999999857,
+            "voluntary_switches": 1223,
+            "involuntary_switches": 7,
+            "major_faults": 0,
+            "minor_faults": 0
+          },
+          "warm": {
+            "wall_ns": 62944760,
+            "layer_ns": [
+              7031824,
+              4842138,
+              5330061,
+              9436470,
+              7668355,
+              9731659,
+              1009900,
+              5356800,
+              2137186,
+              1075732,
+              3137858,
+              1081340,
+              2005340,
+              2071440,
+              1020905
+            ],
+            "cpu_seconds": 0.47386000000000095,
+            "voluntary_switches": 1246,
+            "involuntary_switches": 12,
+            "major_faults": 0,
+            "minor_faults": 0
+          }
+        },
+        {
+          "trial": 1,
+          "threads": 8,
+          "panels": 1,
+          "topology": {
+            "tids": [
+              284611,
+              284616,
+              284617,
+              284618,
+              285036,
+              285037,
+              285038,
+              285039
+            ],
+            "executing_cpus": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "affinity_masks": [
+              [
+                0
+              ],
+              [
+                1
+              ],
+              [
+                2
+              ],
+              [
+                3
+              ],
+              [
+                4
+              ],
+              [
+                5
+              ],
+              [
+                6
+              ],
+              [
+                7
+              ]
+            ]
+          },
+          "cold": {
+            "wall_ns": 88187912,
+            "layer_ns": [
+              9016222,
+              6406225,
+              6972126,
+              11306086,
+              9123445,
+              11238121,
+              2727343,
+              7186575,
+              3964528,
+              2751731,
+              5012959,
+              2741615,
+              3391134,
+              3577062,
+              2745498
+            ],
+            "cpu_seconds": 0.4728500000000017,
+            "voluntary_switches": 1206,
+            "involuntary_switches": 8,
+            "major_faults": 0,
+            "minor_faults": 0
+          },
+          "warm": {
+            "wall_ns": 66174132,
+            "layer_ns": [
+              8554709,
+              5597675,
+              5574789,
+              9948814,
+              7871388,
+              9657801,
+              1044741,
+              5313587,
+              2128076,
+              1076650,
+              3160074,
+              1082163,
+              2032694,
+              2097010,
+              1021412
+            ],
+            "cpu_seconds": 0.4737450000000016,
+            "voluntary_switches": 1247,
+            "involuntary_switches": 7,
+            "major_faults": 0,
+            "minor_faults": 0
+          }
+        },
+        {
+          "trial": 1,
+          "threads": 8,
+          "panels": 2,
+          "topology": {
+            "tids": [
+              284611,
+              284616,
+              284617,
+              284618,
+              285036,
+              285037,
+              285038,
+              285039
+            ],
+            "executing_cpus": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "affinity_masks": [
+              [
+                0
+              ],
+              [
+                1
+              ],
+              [
+                2
+              ],
+              [
+                3
+              ],
+              [
+                4
+              ],
+              [
+                5
+              ],
+              [
+                6
+              ],
+              [
+                7
+              ]
+            ]
+          },
+          "cold": {
+            "wall_ns": 45700012,
+            "layer_ns": [
+              4966624,
+              4475618,
+              4390933,
+              6310424,
+              4609675,
+              6579858,
+              2544505,
+              3316657,
+              1309038,
+              833799,
+              1817094,
+              884290,
+              1417046,
+              1367564,
+              851991
+            ],
+            "cpu_seconds": 0.24931600000000076,
+            "voluntary_switches": 1211,
+            "involuntary_switches": 1,
+            "major_faults": 0,
+            "minor_faults": 0
+          },
+          "warm": {
+            "wall_ns": 41190721,
+            "layer_ns": [
+              3413737,
+              2946264,
+              2996722,
+              5273592,
+              5194077,
+              6621363,
+              2454528,
+              3563623,
+              1328767,
+              815736,
+              2167084,
+              843075,
+              1329501,
+              1358250,
+              864566
+            ],
+            "cpu_seconds": 0.24680399999999963,
+            "voluntary_switches": 1237,
+            "involuntary_switches": 6,
+            "major_faults": 0,
+            "minor_faults": 0
+          }
+        },
+        {
+          "trial": 1,
+          "threads": 4,
+          "panels": 1,
+          "topology": {
+            "tids": [
+              284611,
+              284616,
+              284617,
+              284618
+            ],
+            "executing_cpus": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "affinity_masks": [
+              [
+                0
+              ],
+              [
+                1
+              ],
+              [
+                2
+              ],
+              [
+                3
+              ]
+            ]
+          },
+          "cold": {
+            "wall_ns": 132829630,
+            "layer_ns": [
+              14219498,
+              10448379,
+              11486936,
+              20435503,
+              15931987,
+              19596345,
+              2947326,
+              11780312,
+              4897475,
+              3205145,
+              6225089,
+              2011848,
+              3831715,
+              3915289,
+              1877581
+            ],
+            "cpu_seconds": 0.46291100000000174,
+            "voluntary_switches": 514,
+            "involuntary_switches": 3,
+            "major_faults": 0,
+            "minor_faults": 0
+          },
+          "warm": {
+            "wall_ns": 127318592,
+            "layer_ns": [
+              13270745,
+              9569129,
+              11125127,
+              20346732,
+              15269895,
+              19822323,
+              2722589,
+              11141415,
+              4291124,
+              2097433,
+              6004594,
+              2008980,
+              3828360,
+              3943734,
+              1858918
+            ],
+            "cpu_seconds": 0.4649879999999986,
+            "voluntary_switches": 525,
+            "involuntary_switches": 11,
+            "major_faults": 0,
+            "minor_faults": 0
+          }
+        },
+        {
+          "trial": 1,
+          "threads": 4,
+          "panels": 2,
+          "topology": {
+            "tids": [
+              284611,
+              284616,
+              284617,
+              284618
+            ],
+            "executing_cpus": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "affinity_masks": [
+              [
+                0
+              ],
+              [
+                1
+              ],
+              [
+                2
+              ],
+              [
+                3
+              ]
+            ]
+          },
+          "cold": {
+            "wall_ns": 75593984,
+            "layer_ns": [
+              7949856,
+              6490650,
+              7087525,
+              11128817,
+              9136229,
+              10995256,
+              2006031,
+              5728387,
+              2495644,
+              1265880,
+              3537686,
+              1804970,
+              2344254,
+              2271429,
+              1325797
+            ],
+            "cpu_seconds": 0.24666599999999989,
+            "voluntary_switches": 523,
+            "involuntary_switches": 8,
+            "major_faults": 0,
+            "minor_faults": 0
+          },
+          "warm": {
+            "wall_ns": 71588897,
+            "layer_ns": [
+              6501314,
+              5910852,
+              5974784,
+              10798556,
+              8455942,
+              10847222,
+              1830235,
+              6222375,
+              2944060,
+              1389717,
+              3506009,
+              1310864,
+              2275399,
+              2271158,
+              1324655
+            ],
+            "cpu_seconds": 0.2427750000000002,
+            "voluntary_switches": 528,
+            "involuntary_switches": 5,
+            "major_faults": 0,
+            "minor_faults": 0
+          }
+        },
+        {
+          "trial": 2,
+          "threads": 4,
+          "panels": 2,
+          "topology": {
+            "tids": [
+              284611,
+              284616,
+              284617,
+              284618
+            ],
+            "executing_cpus": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "affinity_masks": [
+              [
+                0
+              ],
+              [
+                1
+              ],
+              [
+                2
+              ],
+              [
+                3
+              ]
+            ]
+          },
+          "cold": {
+            "wall_ns": 76362243,
+            "layer_ns": [
+              8005428,
+              6058771,
+              6512656,
+              10528023,
+              8909248,
+              11022147,
+              2739507,
+              6500136,
+              3453907,
+              2097818,
+              3374300,
+              1309838,
+              2263952,
+              2247672,
+              1309963
+            ],
+            "cpu_seconds": 0.24424199999999657,
+            "voluntary_switches": 528,
+            "involuntary_switches": 11,
+            "major_faults": 0,
+            "minor_faults": 0
+          },
+          "warm": {
+            "wall_ns": 68379767,
+            "layer_ns": [
+              6516154,
+              5830918,
+              5732667,
+              10183931,
+              8102812,
+              10507296,
+              1430845,
+              5750810,
+              2223475,
+              1281439,
+              3561484,
+              1314667,
+              2293142,
+              2279078,
+              1359518
+            ],
+            "cpu_seconds": 0.24277499999999846,
+            "voluntary_switches": 535,
+            "involuntary_switches": 7,
+            "major_faults": 0,
+            "minor_faults": 0
+          }
+        },
+        {
+          "trial": 2,
+          "threads": 4,
+          "panels": 1,
+          "topology": {
+            "tids": [
+              284611,
+              284616,
+              284617,
+              284618
+            ],
+            "executing_cpus": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "affinity_masks": [
+              [
+                0
+              ],
+              [
+                1
+              ],
+              [
+                2
+              ],
+              [
+                3
+              ]
+            ]
+          },
+          "cold": {
+            "wall_ns": 130024740,
+            "layer_ns": [
+              14734459,
+              10373173,
+              11557942,
+              20234748,
+              15674455,
+              20008942,
+              2780245,
+              10539674,
+              4313236,
+              2098364,
+              6040147,
+              2014680,
+              3806042,
+              3961305,
+              1871139
+            ],
+            "cpu_seconds": 0.46427899999999483,
+            "voluntary_switches": 521,
+            "involuntary_switches": 20,
+            "major_faults": 0,
+            "minor_faults": 0
+          },
+          "warm": {
+            "wall_ns": 128930840,
+            "layer_ns": [
+              13720023,
+              10084292,
+              11522824,
+              20189260,
+              15750586,
+              20435354,
+              2707497,
+              10369937,
+              4145541,
+              2092058,
+              6051538,
+              2132248,
+              3859432,
+              3943873,
+              1910678
+            ],
+            "cpu_seconds": 0.47182099999999555,
+            "voluntary_switches": 524,
+            "involuntary_switches": 5,
+            "major_faults": 0,
+            "minor_faults": 0
+          }
+        },
+        {
+          "trial": 2,
+          "threads": 8,
+          "panels": 2,
+          "topology": {
+            "tids": [
+              284611,
+              284616,
+              284617,
+              284618,
+              285292,
+              285293,
+              285294,
+              285295
+            ],
+            "executing_cpus": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "affinity_masks": [
+              [
+                0
+              ],
+              [
+                1
+              ],
+              [
+                2
+              ],
+              [
+                3
+              ],
+              [
+                4
+              ],
+              [
+                5
+              ],
+              [
+                6
+              ],
+              [
+                7
+              ]
+            ]
+          },
+          "cold": {
+            "wall_ns": 54461680,
+            "layer_ns": [
+              4861499,
+              4397863,
+              3776566,
+              6522467,
+              5640021,
+              6896452,
+              2418073,
+              4287600,
+              2568021,
+              1940900,
+              3697400,
+              2101817,
+              3128165,
+              1376171,
+              815517
+            ],
+            "cpu_seconds": 0.24994200000000505,
+            "voluntary_switches": 1205,
+            "involuntary_switches": 2,
+            "major_faults": 0,
+            "minor_faults": 0
+          },
+          "warm": {
+            "wall_ns": 48245280,
+            "layer_ns": [
+              3791594,
+              2948709,
+              2961449,
+              6027716,
+              5254245,
+              6636337,
+              2325491,
+              4337502,
+              2246116,
+              1699672,
+              2194442,
+              1697883,
+              2250227,
+              1925718,
+              1922147
+            ],
+            "cpu_seconds": 0.24870800000000245,
+            "voluntary_switches": 1233,
+            "involuntary_switches": 4,
+            "major_faults": 0,
+            "minor_faults": 0
+          }
+        },
+        {
+          "trial": 2,
+          "threads": 8,
+          "panels": 1,
+          "topology": {
+            "tids": [
+              284611,
+              284616,
+              284617,
+              284618,
+              285292,
+              285293,
+              285294,
+              285295
+            ],
+            "executing_cpus": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "affinity_masks": [
+              [
+                0
+              ],
+              [
+                1
+              ],
+              [
+                2
+              ],
+              [
+                3
+              ],
+              [
+                4
+              ],
+              [
+                5
+              ],
+              [
+                6
+              ],
+              [
+                7
+              ]
+            ]
+          },
+          "cold": {
+            "wall_ns": 77889013,
+            "layer_ns": [
+              8515248,
+              6022652,
+              7041798,
+              11206436,
+              9307605,
+              11358250,
+              2153174,
+              7185854,
+              2942643,
+              2639646,
+              3336474,
+              1073195,
+              2028199,
+              2046541,
+              1006525
+            ],
+            "cpu_seconds": 0.46430500000000136,
+            "voluntary_switches": 1220,
+            "involuntary_switches": 18,
+            "major_faults": 0,
+            "minor_faults": 0
+          },
+          "warm": {
+            "wall_ns": 70897288,
+            "layer_ns": [
+              7279720,
+              5298638,
+              6136966,
+              9779556,
+              8089857,
+              10184031,
+              2553925,
+              6811973,
+              3539613,
+              1617445,
+              3396751,
+              1100529,
+              2031326,
+              2046180,
+              1016189
+            ],
+            "cpu_seconds": 0.47366300000000416,
+            "voluntary_switches": 1240,
+            "involuntary_switches": 7,
+            "major_faults": 0,
+            "minor_faults": 0
+          }
+        },
+        {
+          "trial": 3,
+          "threads": 8,
+          "panels": 1,
+          "topology": {
+            "tids": [
+              284611,
+              284616,
+              284617,
+              284618,
+              285292,
+              285293,
+              285294,
+              285295
+            ],
+            "executing_cpus": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "affinity_masks": [
+              [
+                0
+              ],
+              [
+                1
+              ],
+              [
+                2
+              ],
+              [
+                3
+              ],
+              [
+                4
+              ],
+              [
+                5
+              ],
+              [
+                6
+              ],
+              [
+                7
+              ]
+            ]
+          },
+          "cold": {
+            "wall_ns": 77899966,
+            "layer_ns": [
+              9284683,
+              7216489,
+              6863614,
+              10852160,
+              9068300,
+              11398180,
+              2176416,
+              6711914,
+              3599368,
+              1379580,
+              3134603,
+              1071529,
+              2055037,
+              2057553,
+              1007693
+            ],
+            "cpu_seconds": 0.4712820000000022,
+            "voluntary_switches": 1231,
+            "involuntary_switches": 10,
+            "major_faults": 0,
+            "minor_faults": 0
+          },
+          "warm": {
+            "wall_ns": 83947592,
+            "layer_ns": [
+              7471907,
+              6603284,
+              6812197,
+              11436402,
+              8948152,
+              10671296,
+              2906282,
+              6895099,
+              4108289,
+              3024582,
+              4623212,
+              2632766,
+              3084724,
+              3043816,
+              1662806
+            ],
+            "cpu_seconds": 0.47268200000000193,
+            "voluntary_switches": 1222,
+            "involuntary_switches": 7,
+            "major_faults": 0,
+            "minor_faults": 0
+          }
+        },
+        {
+          "trial": 3,
+          "threads": 8,
+          "panels": 2,
+          "topology": {
+            "tids": [
+              284611,
+              284616,
+              284617,
+              284618,
+              285292,
+              285293,
+              285294,
+              285295
+            ],
+            "executing_cpus": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "affinity_masks": [
+              [
+                0
+              ],
+              [
+                1
+              ],
+              [
+                2
+              ],
+              [
+                3
+              ],
+              [
+                4
+              ],
+              [
+                5
+              ],
+              [
+                6
+              ],
+              [
+                7
+              ]
+            ]
+          },
+          "cold": {
+            "wall_ns": 56212266,
+            "layer_ns": [
+              5340442,
+              4697831,
+              4562688,
+              6516085,
+              5525903,
+              6180075,
+              2230846,
+              4543271,
+              3037283,
+              1809900,
+              2894196,
+              2016544,
+              2109206,
+              2669794,
+              2040650
+            ],
+            "cpu_seconds": 0.252057999999999,
+            "voluntary_switches": 1190,
+            "involuntary_switches": 5,
+            "major_faults": 0,
+            "minor_faults": 0
+          },
+          "warm": {
+            "wall_ns": 46173085,
+            "layer_ns": [
+              4661959,
+              4472745,
+              4458987,
+              5926521,
+              5637702,
+              6859367,
+              2366715,
+              3267228,
+              1346163,
+              851027,
+              1852669,
+              844658,
+              1354102,
+              1356870,
+              893430
+            ],
+            "cpu_seconds": 0.24870699999999693,
+            "voluntary_switches": 1228,
+            "involuntary_switches": 4,
+            "major_faults": 0,
+            "minor_faults": 0
+          }
+        },
+        {
+          "trial": 3,
+          "threads": 4,
+          "panels": 1,
+          "topology": {
+            "tids": [
+              284611,
+              284616,
+              284617,
+              284618
+            ],
+            "executing_cpus": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "affinity_masks": [
+              [
+                0
+              ],
+              [
+                1
+              ],
+              [
+                2
+              ],
+              [
+                3
+              ]
+            ]
+          },
+          "cold": {
+            "wall_ns": 134408871,
+            "layer_ns": [
+              19399684,
+              10412423,
+              10839837,
+              18809695,
+              15360216,
+              19026186,
+              2673179,
+              11399396,
+              5740084,
+              3088118,
+              5998265,
+              2015337,
+              3804853,
+              3939855,
+              1881775
+            ],
+            "cpu_seconds": 0.4841349999999922,
+            "voluntary_switches": 526,
+            "involuntary_switches": 9,
+            "major_faults": 0,
+            "minor_faults": 0
+          },
+          "warm": {
+            "wall_ns": 126115631,
+            "layer_ns": [
+              13787155,
+              9985624,
+              10594685,
+              20090109,
+              15338208,
+              19137202,
+              2977398,
+              10364521,
+              4132217,
+              2071950,
+              5993275,
+              2008810,
+              3813096,
+              3926846,
+              1878159
+            ],
+            "cpu_seconds": 0.46601999999999766,
+            "voluntary_switches": 530,
+            "involuntary_switches": 27,
+            "major_faults": 0,
+            "minor_faults": 0
+          }
+        },
+        {
+          "trial": 3,
+          "threads": 4,
+          "panels": 2,
+          "topology": {
+            "tids": [
+              284611,
+              284616,
+              284617,
+              284618
+            ],
+            "executing_cpus": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "affinity_masks": [
+              [
+                0
+              ],
+              [
+                1
+              ],
+              [
+                2
+              ],
+              [
+                3
+              ]
+            ]
+          },
+          "cold": {
+            "wall_ns": 78926831,
+            "layer_ns": [
+              7617394,
+              5715083,
+              6801522,
+              11119283,
+              8748991,
+              11459008,
+              2890586,
+              6816993,
+              3908910,
+              1803558,
+              3435014,
+              1432731,
+              3104323,
+              2755963,
+              1287518
+            ],
+            "cpu_seconds": 0.24439599999999634,
+            "voluntary_switches": 533,
+            "involuntary_switches": 0,
+            "major_faults": 0,
+            "minor_faults": 0
+          },
+          "warm": {
+            "wall_ns": 71497756,
+            "layer_ns": [
+              6661663,
+              6256107,
+              5743947,
+              10834417,
+              8512673,
+              10471681,
+              2172259,
+              6342700,
+              2406327,
+              1274879,
+              3528778,
+              1309484,
+              2314581,
+              2305847,
+              1339937
+            ],
+            "cpu_seconds": 0.24399499999999696,
+            "voluntary_switches": 527,
+            "involuntary_switches": 1,
+            "major_faults": 0,
+            "minor_faults": 0
+          }
+        }
+      ],
+      "median_ms": {
+        "t4-p1": {
+          "warm": 126.7171115,
+          "cold": 132.244955
+        },
+        "t4-p2": {
+          "warm": 70.934289,
+          "cold": 76.924547
+        },
+        "t8-p1": {
+          "warm": 68.53571,
+          "cold": 78.824315
+        },
+        "t8-p2": {
+          "warm": 47.137445,
+          "cold": 52.0837865
+        }
+      },
+      "warm_fastest": {
+        "arm": "t8-p2",
+        "ms": 47.137445,
+        "ranks_per_second": 1251.6588457435485,
+        "fits_40ms_operator_budget": false,
+        "saved_weight_copy_ms": 13.227517970191954
+      },
+      "cold_fastest": {
+        "arm": "t8-p2",
+        "ms": 52.0837865,
+        "ranks_per_second": 1132.7901438195165,
+        "fits_40ms_operator_budget": false,
+        "saved_weight_copy_ms": 13.227517970191954
+      },
+      "worker_profiles": {
+        "t4-p1": {
+          "repeats": 3,
+          "ticks_per_second": 100,
+          "workers": {
+            "284611": {
+              "user_ticks": 35,
+              "system_ticks": 0,
+              "voluntary_ctxt_switches": 282,
+              "nonvoluntary_ctxt_switches": 7,
+              "running_ns": 352147837,
+              "runnable_ns": 74319,
+              "timeslices": 289
+            },
+            "284616": {
+              "user_ticks": 35,
+              "system_ticks": 0,
+              "voluntary_ctxt_switches": 384,
+              "nonvoluntary_ctxt_switches": 3,
+              "running_ns": 348426045,
+              "runnable_ns": 28386,
+              "timeslices": 387
+            },
+            "284617": {
+              "user_ticks": 35,
+              "system_ticks": 0,
+              "voluntary_ctxt_switches": 463,
+              "nonvoluntary_ctxt_switches": 11,
+              "running_ns": 349020858,
+              "runnable_ns": 138183,
+              "timeslices": 474
+            },
+            "284618": {
+              "user_ticks": 35,
+              "system_ticks": 0,
+              "voluntary_ctxt_switches": 447,
+              "nonvoluntary_ctxt_switches": 29,
+              "running_ns": 353709051,
+              "runnable_ns": 230971,
+              "timeslices": 476
+            }
+          },
+          "pmu_error": "Permission denied",
+          "wall_ns": 375589236
+        },
+        "t8-p2": {
+          "repeats": 3,
+          "ticks_per_second": 100,
+          "workers": {
+            "284611": {
+              "user_ticks": 11,
+              "system_ticks": 0,
+              "voluntary_ctxt_switches": 283,
+              "nonvoluntary_ctxt_switches": 1,
+              "running_ns": 109830566,
+              "runnable_ns": 6813,
+              "timeslices": 284
+            },
+            "284616": {
+              "user_ticks": 10,
+              "system_ticks": 0,
+              "voluntary_ctxt_switches": 410,
+              "nonvoluntary_ctxt_switches": 1,
+              "running_ns": 98875638,
+              "runnable_ns": 19699,
+              "timeslices": 411
+            },
+            "284617": {
+              "user_ticks": 9,
+              "system_ticks": 0,
+              "voluntary_ctxt_switches": 500,
+              "nonvoluntary_ctxt_switches": 0,
+              "running_ns": 92117467,
+              "runnable_ns": 705,
+              "timeslices": 500
+            },
+            "284618": {
+              "user_ticks": 9,
+              "system_ticks": 1,
+              "voluntary_ctxt_switches": 491,
+              "nonvoluntary_ctxt_switches": 7,
+              "running_ns": 93891723,
+              "runnable_ns": 109435,
+              "timeslices": 498
+            },
+            "285523": {
+              "user_ticks": 8,
+              "system_ticks": 0,
+              "voluntary_ctxt_switches": 505,
+              "nonvoluntary_ctxt_switches": 0,
+              "running_ns": 88807234,
+              "runnable_ns": 0,
+              "timeslices": 505
+            },
+            "285524": {
+              "user_ticks": 8,
+              "system_ticks": 0,
+              "voluntary_ctxt_switches": 519,
+              "nonvoluntary_ctxt_switches": 3,
+              "running_ns": 89227671,
+              "runnable_ns": 51281,
+              "timeslices": 522
+            },
+            "285525": {
+              "user_ticks": 8,
+              "system_ticks": 0,
+              "voluntary_ctxt_switches": 501,
+              "nonvoluntary_ctxt_switches": 1,
+              "running_ns": 87942556,
+              "runnable_ns": 6518,
+              "timeslices": 502
+            },
+            "285526": {
+              "user_ticks": 8,
+              "system_ticks": 0,
+              "voluntary_ctxt_switches": 494,
+              "nonvoluntary_ctxt_switches": 1,
+              "running_ns": 88636807,
+              "runnable_ns": 53994,
+              "timeslices": 495
+            }
+          },
+          "pmu_error": "Permission denied",
+          "wall_ns": 136412603
+        }
+      }
+    }
+  },
+  "phase": "complete",
+  "scope": "CPU-only operator measurements of two complete offload assignments. All gate/up/down planes, routed experts and rank slots are physical. Hidden rows and routing weights are authentic substitute operands from nearby layers. Excludes routing, DMA, GPU math and serving. Warm immediately follows the cold execution of the same operator. Eviction flushes each source weight cache line with CLFLUSH outside timing. Process/thread counters cover native work.",
+  "driver_sha256": "98d127f7c66e3e6777aa07a17c332ec7835bf9de17c110f92c39c9ca68cf9486"
+}

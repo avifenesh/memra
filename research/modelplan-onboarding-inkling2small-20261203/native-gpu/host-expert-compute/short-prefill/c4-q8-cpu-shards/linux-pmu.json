@@ -1,0 +1,855 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "qualification_sha256": "7bffa87e9ea3d44e703e366afd8811cc5c741c0df329e51ed7ad44ba35cddc1a",
+  "cases": {
+    "median": {
+      "p1": {
+        "raw": {
+          "repeats": 12,
+          "elapsed_ns": 526659946,
+          "teams": {
+            "P": {
+              "289036": {
+                "cycles": {
+                  "count": 2166635102,
+                  "running_pct": 100.0
+                },
+                "instructions": {
+                  "count": 2600078899,
+                  "running_pct": 100.0
+                },
+                "cache-references": {
+                  "count": 14869177,
+                  "running_pct": 100.0
+                },
+                "cache-misses": {
+                  "count": 12677897,
+                  "running_pct": 100.0
+                },
+                "cpu": [
+                  0
+                ],
+                "running_ns": 425225381,
+                "runnable_ns": 65227,
+                "timeslices": 1168
+              },
+              "289039": {
+                "cycles": {
+                  "count": 2124590542,
+                  "running_pct": 100.0
+                },
+                "instructions": {
+                  "count": 2542204876,
+                  "running_pct": 100.0
+                },
+                "cache-references": {
+                  "count": 13011906,
+                  "running_pct": 100.0
+                },
+                "cache-misses": {
+                  "count": 11852774,
+                  "running_pct": 100.0
+                },
+                "cpu": [
+                  1
+                ],
+                "running_ns": 417878587,
+                "runnable_ns": 394732,
+                "timeslices": 1368
+              },
+              "289040": {
+                "cycles": {
+                  "count": 2210051692,
+                  "running_pct": 100.0
+                },
+                "instructions": {
+                  "count": 2517352045,
+                  "running_pct": 100.0
+                },
+                "cache-references": {
+                  "count": 12924628,
+                  "running_pct": 100.0
+                },
+                "cache-misses": {
+                  "count": 11819839,
+                  "running_pct": 100.0
+                },
+                "cpu": [
+                  2
+                ],
+                "running_ns": 433157111,
+                "runnable_ns": 204126,
+                "timeslices": 1554
+              },
+              "289041": {
+                "cycles": {
+                  "count": 2216263480,
+                  "running_pct": 100.0
+                },
+                "instructions": {
+                  "count": 2509020172,
+                  "running_pct": 100.0
+                },
+                "cache-references": {
+                  "count": 12800313,
+                  "running_pct": 100.0
+                },
+                "cache-misses": {
+                  "count": 11836231,
+                  "running_pct": 100.0
+                },
+                "cpu": [
+                  3
+                ],
+                "running_ns": 433774123,
+                "runnable_ns": 875548,
+                "timeslices": 1583
+              },
+              "289042": {
+                "cycles": {
+                  "count": 2200295115,
+                  "running_pct": 100.0
+                },
+                "instructions": {
+                  "count": 2477423810,
+                  "running_pct": 100.0
+                },
+                "cache-references": {
+                  "count": 12666901,
+                  "running_pct": 100.0
+                },
+                "cache-misses": {
+                  "count": 11816253,
+                  "running_pct": 100.0
+                },
+                "cpu": [
+                  4
+                ],
+                "running_ns": 431825121,
+                "runnable_ns": 179571,
+                "timeslices": 1581
+              },
+              "289043": {
+                "cycles": {
+                  "count": 2215585793,
+                  "running_pct": 100.0
+                },
+                "instructions": {
+                  "count": 2477428128,
+                  "running_pct": 100.0
+                },
+                "cache-references": {
+                  "count": 12677011,
+                  "running_pct": 100.0
+                },
+                "cache-misses": {
+                  "count": 11873839,
+                  "running_pct": 100.0
+                },
+                "cpu": [
+                  5
+                ],
+                "running_ns": 434326789,
+                "runnable_ns": 112471,
+                "timeslices": 1641
+              },
+              "289044": {
+                "cycles": {
+                  "count": 2196123405,
+                  "running_pct": 100.0
+                },
+                "instructions": {
+                  "count": 2465790914,
+                  "running_pct": 100.0
+                },
+                "cache-references": {
+                  "count": 12743876,
+                  "running_pct": 100.0
+                },
+                "cache-misses": {
+                  "count": 11811364,
+                  "running_pct": 100.0
+                },
+                "cpu": [
+                  6
+                ],
+                "running_ns": 431632025,
+                "runnable_ns": 82693,
+                "timeslices": 1519
+              },
+              "289045": {
+                "cycles": {
+                  "count": 2123609978,
+                  "running_pct": 100.0
+                },
+                "instructions": {
+                  "count": 2465789205,
+                  "running_pct": 100.0
+                },
+                "cache-references": {
+                  "count": 12685225,
+                  "running_pct": 100.0
+                },
+                "cache-misses": {
+                  "count": 11837061,
+                  "running_pct": 100.0
+                },
+                "cpu": [
+                  7
+                ],
+                "running_ns": 417581803,
+                "runnable_ns": 132836,
+                "timeslices": 1500
+              }
+            }
+          }
+        },
+        "minimum_counter_running_pct": 100.0,
+        "per_rank": {
+          "cycles": 40400822.00694445,
+          "instructions": 46423814.92824074,
+          "cache-references": 241618.1412037037,
+          "cache-misses": 221123.28240740742
+        },
+        "ipc": 1.1490809498940644,
+        "runnable_ns": 2047204
+      },
+      "p2": {
+        "raw": {
+          "repeats": 12,
+          "elapsed_ns": 326286145,
+          "teams": {
+            "P": {
+              "289036": {
+                "cycles": {
+                  "count": 1261332709,
+                  "running_pct": 100.0
+                },
+                "instructions": {
+                  "count": 2608258888,
+                  "running_pct": 100.0
+                },
+                "cache-references": {
+                  "count": 19196601,
+                  "running_pct": 100.0
+                },
+                "cache-misses": {
+                  "count": 13762576,
+                  "running_pct": 100.0
+                },
+                "cpu": [
+                  0
+                ],
+                "running_ns": 264508353,
+                "runnable_ns": 63726,
+                "timeslices": 1016
+              },
+              "289039": {
+                "cycles": {
+                  "count": 1230824891,
+                  "running_pct": 100.0
+                },
+                "instructions": {
+                  "count": 2550396499,
+                  "running_pct": 100.0
+                },
+                "cache-references": {
+                  "count": 17155146,
+                  "running_pct": 100.0
+                },
+                "cache-misses": {
+                  "count": 12697704,
+                  "running_pct": 100.0
+                },
+                "cpu": [
+                  1
+                ],
+                "running_ns": 245256883,
+                "runnable_ns": 62680,
+                "timeslices": 1303
+              },
+              "289040": {
+                "cycles": {
+                  "count": 1153903050,
+                  "running_pct": 100.0
+                },
+                "instructions": {
+                  "count": 2382494008,
+                  "running_pct": 100.0
+                },
+                "cache-references": {
+                  "count": 16031533,
+                  "running_pct": 100.0
+                },
+                "cache-misses": {
+                  "count": 11825419,
+                  "running_pct": 100.0
+                },
+                "cpu": [
+                  2
+                ],
+                "running_ns": 229885230,
+                "runnable_ns": 10999,
+                "timeslices": 1528
+              },
+              "289041": {
+                "cycles": {
+                  "count": 1157479066,
+                  "running_pct": 100.0
+                },
+                "instructions": {
+                  "count": 2374163301,
+                  "running_pct": 100.0
+                },
+                "cache-references": {
+                  "count": 16600035,
+                  "running_pct": 100.0
+                },
+                "cache-misses": {
+                  "count": 11593337,
+                  "running_pct": 100.0
+                },
+                "cpu": [
+                  3
+                ],
+                "running_ns": 231244161,
+                "runnable_ns": 133720,
+                "timeslices": 1593
+              },
+              "289042": {
+                "cycles": {
+                  "count": 1113606414,
+                  "running_pct": 100.0
+                },
+                "instructions": {
+                  "count": 2285989098,
+                  "running_pct": 100.0
+                },
+                "cache-references": {
+                  "count": 15517273,
+                  "running_pct": 100.0
+                },
+                "cache-misses": {
+                  "count": 11646289,
+                  "running_pct": 100.0
+                },
+                "cpu": [
+                  4
+                ],
+                "running_ns": 220855117,
+                "runnable_ns": 0,
+                "timeslices": 1642
+              },
+              "289043": {
+                "cycles": {
+                  "count": 1127295125,
+                  "running_pct": 100.0
+                },
+                "instructions": {
+                  "count": 2285993538,
+                  "running_pct": 100.0
+                },
+                "cache-references": {
+                  "count": 15933562,
+                  "running_pct": 100.0
+                },
+                "cache-misses": {
+                  "count": 11795623,
+                  "running_pct": 100.0
+                },
+                "cpu": [
+                  5
+                ],
+                "running_ns": 223467487,
+                "runnable_ns": 95197,
+                "timeslices": 1670
+              },
+              "289044": {
+                "cycles": {
+                  "count": 1108513033,
+                  "running_pct": 100.0
+                },
+                "instructions": {
+                  "count": 2245746789,
+                  "running_pct": 100.0
+                },
+                "cache-references": {
+                  "count": 15459093,
+                  "running_pct": 100.0
+                },
+                "cache-misses": {
+                  "count": 11493363,
+                  "running_pct": 100.0
+                },
+                "cpu": [
+                  6
+                ],
+                "running_ns": 219855486,
+                "runnable_ns": 0,
+                "timeslices": 1630
+              },
+              "289045": {
+                "cycles": {
+                  "count": 1106798804,
+                  "running_pct": 100.0
+                },
+                "instructions": {
+                  "count": 2245743962,
+                  "running_pct": 100.0
+                },
+                "cache-references": {
+                  "count": 15092197,
+                  "running_pct": 100.0
+                },
+                "cache-misses": {
+                  "count": 11893439,
+                  "running_pct": 100.0
+                },
+                "cpu": [
+                  7
+                ],
+                "running_ns": 221447107,
+                "runnable_ns": 62188,
+                "timeslices": 1492
+              }
+            }
+          }
+        },
+        "minimum_counter_running_pct": 100.0,
+        "per_rank": {
+          "cycles": 21434613.638888888,
+          "instructions": 43932375.19212963,
+          "cache-references": 303207.037037037,
+          "cache-misses": 223860.53240740742
+        },
+        "ipc": 2.0495995837509744,
+        "runnable_ns": 428510
+      }
+    },
+    "upper_quartile": {
+      "p1": {
+        "raw": {
+          "repeats": 12,
+          "elapsed_ns": 815652355,
+          "teams": {
+            "P": {
+              "289036": {
+                "cycles": {
+                  "count": 3682855661,
+                  "running_pct": 100.0
+                },
+                "instructions": {
+                  "count": 4227701408,
+                  "running_pct": 100.0
+                },
+                "cache-references": {
+                  "count": 21929996,
+                  "running_pct": 100.0
+                },
+                "cache-misses": {
+                  "count": 18849112,
+                  "running_pct": 100.0
+                },
+                "cpu": [
+                  0
+                ],
+                "running_ns": 723261315,
+                "runnable_ns": 89986,
+                "timeslices": 1408
+              },
+              "289039": {
+                "cycles": {
+                  "count": 3607351439,
+                  "running_pct": 100.0
+                },
+                "instructions": {
+                  "count": 4154615031,
+                  "running_pct": 100.0
+                },
+                "cache-references": {
+                  "count": 19227606,
+                  "running_pct": 100.0
+                },
+                "cache-misses": {
+                  "count": 17778433,
+                  "running_pct": 100.0
+                },
+                "cpu": [
+                  1
+                ],
+                "running_ns": 704753557,
+                "runnable_ns": 261326,
+                "timeslices": 1707
+              },
+              "289040": {
+                "cycles": {
+                  "count": 3590778450,
+                  "running_pct": 100.0
+                },
+                "instructions": {
+                  "count": 4099912030,
+                  "running_pct": 100.0
+                },
+                "cache-references": {
+                  "count": 19004822,
+                  "running_pct": 100.0
+                },
+                "cache-misses": {
+                  "count": 17737470,
+                  "running_pct": 100.0
+                },
+                "cpu": [
+                  2
+                ],
+                "running_ns": 701213087,
+                "runnable_ns": 181594,
+                "timeslices": 1924
+              },
+              "289041": {
+                "cycles": {
+                  "count": 3653884565,
+                  "running_pct": 100.0
+                },
+                "instructions": {
+                  "count": 4091570413,
+                  "running_pct": 100.0
+                },
+                "cache-references": {
+                  "count": 18922870,
+                  "running_pct": 100.0
+                },
+                "cache-misses": {
+                  "count": 17838810,
+                  "running_pct": 100.0
+                },
+                "cpu": [
+                  3
+                ],
+                "running_ns": 712528795,
+                "runnable_ns": 382136,
+                "timeslices": 1974
+              },
+              "289042": {
+                "cycles": {
+                  "count": 3643527792,
+                  "running_pct": 100.0
+                },
+                "instructions": {
+                  "count": 4078361115,
+                  "running_pct": 100.0
+                },
+                "cache-references": {
+                  "count": 18849962,
+                  "running_pct": 100.0
+                },
+                "cache-misses": {
+                  "count": 17702559,
+                  "running_pct": 100.0
+                },
+                "cpu": [
+                  4
+                ],
+                "running_ns": 710754978,
+                "runnable_ns": 267216,
+                "timeslices": 2017
+              },
+              "289043": {
+                "cycles": {
+                  "count": 3656804086,
+                  "running_pct": 100.0
+                },
+                "instructions": {
+                  "count": 4053378181,
+                  "running_pct": 100.0
+                },
+                "cache-references": {
+                  "count": 18834379,
+                  "running_pct": 100.0
+                },
+                "cache-misses": {
+                  "count": 17792761,
+                  "running_pct": 100.0
+                },
+                "cpu": [
+                  5
+                ],
+                "running_ns": 714403988,
+                "runnable_ns": 167235,
+                "timeslices": 2085
+              },
+              "289044": {
+                "cycles": {
+                  "count": 3678433780,
+                  "running_pct": 100.0
+                },
+                "instructions": {
+                  "count": 4038430496,
+                  "running_pct": 100.0
+                },
+                "cache-references": {
+                  "count": 18812911,
+                  "running_pct": 100.0
+                },
+                "cache-misses": {
+                  "count": 17789466,
+                  "running_pct": 100.0
+                },
+                "cpu": [
+                  6
+                ],
+                "running_ns": 717576525,
+                "runnable_ns": 2754,
+                "timeslices": 1950
+              },
+              "289045": {
+                "cycles": {
+                  "count": 3710529625,
+                  "running_pct": 100.0
+                },
+                "instructions": {
+                  "count": 4030103192,
+                  "running_pct": 100.0
+                },
+                "cache-references": {
+                  "count": 18645716,
+                  "running_pct": 100.0
+                },
+                "cache-misses": {
+                  "count": 17807897,
+                  "running_pct": 100.0
+                },
+                "cpu": [
+                  7
+                ],
+                "running_ns": 723817593,
+                "runnable_ns": 143577,
+                "timeslices": 1942
+              }
+            }
+          }
+        },
+        "minimum_counter_running_pct": 100.0,
+        "per_rank": {
+          "cycles": 41277069.77118644,
+          "instructions": 46291061.95762712,
+          "cache-references": 217836.52824858757,
+          "cache-misses": 202396.19774011298
+        },
+        "ipc": 1.1214716115808372,
+        "runnable_ns": 1495824
+      },
+      "p2": {
+        "raw": {
+          "repeats": 12,
+          "elapsed_ns": 558601270,
+          "teams": {
+            "P": {
+              "289036": {
+                "cycles": {
+                  "count": 2047397133,
+                  "running_pct": 100.0
+                },
+                "instructions": {
+                  "count": 4268560134,
+                  "running_pct": 100.0
+                },
+                "cache-references": {
+                  "count": 29456217,
+                  "running_pct": 100.0
+                },
+                "cache-misses": {
+                  "count": 20958813,
+                  "running_pct": 100.0
+                },
+                "cpu": [
+                  0
+                ],
+                "running_ns": 438650261,
+                "runnable_ns": 91385,
+                "timeslices": 1198
+              },
+              "289039": {
+                "cycles": {
+                  "count": 1997219474,
+                  "running_pct": 100.0
+                },
+                "instructions": {
+                  "count": 4195472488,
+                  "running_pct": 100.0
+                },
+                "cache-references": {
+                  "count": 26564321,
+                  "running_pct": 100.0
+                },
+                "cache-misses": {
+                  "count": 19058067,
+                  "running_pct": 100.0
+                },
+                "cpu": [
+                  1
+                ],
+                "running_ns": 396747704,
+                "runnable_ns": 322668,
+                "timeslices": 1709
+              },
+              "289040": {
+                "cycles": {
+                  "count": 1863294467,
+                  "running_pct": 100.0
+                },
+                "instructions": {
+                  "count": 3885529907,
+                  "running_pct": 100.0
+                },
+                "cache-references": {
+                  "count": 24634221,
+                  "running_pct": 100.0
+                },
+                "cache-misses": {
+                  "count": 18166443,
+                  "running_pct": 100.0
+                },
+                "cpu": [
+                  2
+                ],
+                "running_ns": 370474319,
+                "runnable_ns": 119287,
+                "timeslices": 1991
+              },
+              "289041": {
+                "cycles": {
+                  "count": 1882140623,
+                  "running_pct": 100.0
+                },
+                "instructions": {
+                  "count": 3877188867,
+                  "running_pct": 100.0
+                },
+                "cache-references": {
+                  "count": 25113706,
+                  "running_pct": 100.0
+                },
+                "cache-misses": {
+                  "count": 18007491,
+                  "running_pct": 100.0
+                },
+                "cpu": [
+                  3
+                ],
+                "running_ns": 379662886,
+                "runnable_ns": 244161,
+                "timeslices": 1954
+              },
+              "289042": {
+                "cycles": {
+                  "count": 1796585385,
+                  "running_pct": 100.0
+                },
+                "instructions": {
+                  "count": 3750181481,
+                  "running_pct": 100.0
+                },
+                "cache-references": {
+                  "count": 23701643,
+                  "running_pct": 100.0
+                },
+                "cache-misses": {
+                  "count": 17322748,
+                  "running_pct": 100.0
+                },
+                "cpu": [
+                  4
+                ],
+                "running_ns": 356581638,
+                "runnable_ns": 76432,
+                "timeslices": 2040
+              },
+              "289043": {
+                "cycles": {
+                  "count": 1806171226,
+                  "running_pct": 100.0
+                },
+                "instructions": {
+                  "count": 3725198582,
+                  "running_pct": 100.0
+                },
+                "cache-references": {
+                  "count": 24163211,
+                  "running_pct": 100.0
+                },
+                "cache-misses": {
+                  "count": 17655628,
+                  "running_pct": 100.0
+                },
+                "cpu": [
+                  5
+                ],
+                "running_ns": 359238110,
+                "runnable_ns": 201459,
+                "timeslices": 2087
+              },
+              "289044": {
+                "cycles": {
+                  "count": 1775598685,
+                  "running_pct": 100.0
+                },
+                "instructions": {
+                  "count": 3653352077,
+                  "running_pct": 100.0
+                },
+                "cache-references": {
+                  "count": 23208889,
+                  "running_pct": 100.0
+                },
+                "cache-misses": {
+                  "count": 17312545,
+                  "running_pct": 100.0
+                },
+                "cpu": [
+                  6
+                ],
+                "running_ns": 355622256,
+                "runnable_ns": 144453,
+                "timeslices": 1961
+              },
+              "289045": {
+                "cycles": {
+                  "count": 1786295564,
+                  "running_pct": 100.0
+                },
+                "instructions": {
+                  "count": 3645024509,
+                  "running_pct": 100.0
+                },
+                "cache-references": {
+                  "count": 22709942,
+                  "running_pct": 100.0
+                },
+                "cache-misses": {
+                  "count": 17976444,
+                  "running_pct": 100.0
+                },
+                "cpu": [
+                  7
+                ],
+                "running_ns": 357151705,
+                "runnable_ns": 64254,
+                "timeslices": 1924
+              }
+            }
+          }
+        },
+        "minimum_counter_running_pct": 100.0,
+        "per_rank": {
+          "cycles": 21122461.238700565,
+          "instructions": 43786028.312146895,
+          "cache-references": 281853.31920903956,
+          "cache-misses": 206861.83474576272
+        },
+        "ipc": 2.0729605237443707,
+        "runnable_ns": 1264099
+      }
+    }
+  },
+  "scope": "Eight pinned Linux development P cores at the same CPU clock policy. Twelve complete assignments per arm with genuine checkpoint weights. Events include worker arithmetic and scheduling. Use the separate mirrored timing trials for speed."
+}

@@ -1,0 +1,18 @@
+{
+  "baseline_library": "expert-reuse/fold.so",
+  "baseline_elf_sha256": "14acc30e10e92df02f438bc2897435d8fca4da97b55f1bbddf90018a177d0ab8",
+  "parent_source_sha256": "dc750bcadaf2ffd234f0f2d4302d9c1565af3c55a7aedd9cd76e18de2a60f8d0",
+  "variants": {
+    "single8_multi4": {
+      "filename": "../span4.so",
+      "source_sha256": "dc750bcadaf2ffd234f0f2d4302d9c1565af3c55a7aedd9cd76e18de2a60f8d0",
+      "elf_sha256": "efebebda4e588d457235768b40602152ca069ee613659a1728bfa1dc3dcf1657"
+    },
+    "single24_multi4": {
+      "filename": "single24_multi4.so",
+      "elf_sha256": "b5e43388ef308e04d9405a0ebb919d5943f97c40b2971de95a6eaa32cf444ada",
+      "source_sha256": "9fd0f343ea7c243c11f3c7d15f7baf57dce6a51436089f5c2141e3fdea354377"
+    }
+  },
+  "scope": "Paired old two-panel host baseline and two compound candidates on identical actual host assignments, CPU workers, checkpoint, and activation samples."
+}

@@ -1,0 +1,304 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "traffic_sha256": "431c1c4d4beaa2b643af25033de50a834de69c377663e526656e39c1b75f26d5",
+  "rates_GB_s": {
+    "registered_copy": 56.08636432562972,
+    "historical_C8": 31.360958668453218
+  },
+  "hosts": {
+    "Linux development CPU": {
+      "receipt_sha256": "7bffa87e9ea3d44e703e366afd8811cc5c741c0df329e51ed7ad44ba35cddc1a",
+      "cases": {
+        "median": {
+          "registered_copy": {
+            "copy_control_ms": 48.7166761627907,
+            "copy_after_assignment_ms": 39.89970016611296,
+            "copy_control_aggregate_tok_s": 82.10740787474248,
+            "arms": {
+              "t4-p1": {
+                "cold": {
+                  "all_assigned_layers_ms": 116.24894345099665,
+                  "paper_aggregate_tok_s": 34.40891487918041,
+                  "cpu_dependency_ms_above_remaining_copy": 76.3492432848837,
+                  "per_layer_hindsight_choice_ms": 48.716676162790726,
+                  "per_layer_hindsight_aggregate_tok_s": 82.10740787474242
+                },
+                "warm": {
+                  "all_assigned_layers_ms": 113.47507445099666,
+                  "paper_aggregate_tok_s": 35.25003195064983,
+                  "cpu_dependency_ms_above_remaining_copy": 73.5753742848837,
+                  "per_layer_hindsight_choice_ms": 48.716676162790726,
+                  "per_layer_hindsight_aggregate_tok_s": 82.10740787474242
+                }
+              },
+              "t4-p2": {
+                "cold": {
+                  "all_assigned_layers_ms": 81.5102739509967,
+                  "paper_aggregate_tok_s": 49.073568350472804,
+                  "cpu_dependency_ms_above_remaining_copy": 41.61057378488375,
+                  "per_layer_hindsight_choice_ms": 48.716676162790726,
+                  "per_layer_hindsight_aggregate_tok_s": 82.10740787474242
+                },
+                "warm": {
+                  "all_assigned_layers_ms": 77.85148295099671,
+                  "paper_aggregate_tok_s": 51.379881903056145,
+                  "cpu_dependency_ms_above_remaining_copy": 37.95178278488376,
+                  "per_layer_hindsight_choice_ms": 48.716676162790726,
+                  "per_layer_hindsight_aggregate_tok_s": 82.10740787474242
+                }
+              },
+              "t8-p1": {
+                "cold": {
+                  "all_assigned_layers_ms": 91.35086145099672,
+                  "paper_aggregate_tok_s": 43.787217071244775,
+                  "cpu_dependency_ms_above_remaining_copy": 51.45116128488375,
+                  "per_layer_hindsight_choice_ms": 48.716676162790726,
+                  "per_layer_hindsight_aggregate_tok_s": 82.10740787474242
+                },
+                "warm": {
+                  "all_assigned_layers_ms": 79.65817895099671,
+                  "paper_aggregate_tok_s": 50.21455489788033,
+                  "cpu_dependency_ms_above_remaining_copy": 39.758478784883756,
+                  "per_layer_hindsight_choice_ms": 48.716676162790726,
+                  "per_layer_hindsight_aggregate_tok_s": 82.10740787474242
+                }
+              },
+              "t8-p2": {
+                "cold": {
+                  "all_assigned_layers_ms": 74.40403195099672,
+                  "paper_aggregate_tok_s": 53.76052742188006,
+                  "cpu_dependency_ms_above_remaining_copy": 34.50433178488377,
+                  "per_layer_hindsight_choice_ms": 48.70724154185126,
+                  "per_layer_hindsight_aggregate_tok_s": 82.12331212727446
+                },
+                "warm": {
+                  "all_assigned_layers_ms": 60.34772445099672,
+                  "paper_aggregate_tok_s": 66.28253238028985,
+                  "cpu_dependency_ms_above_remaining_copy": 20.44802428488376,
+                  "per_layer_hindsight_choice_ms": 48.68340079997234,
+                  "per_layer_hindsight_aggregate_tok_s": 82.16352872378367
+                }
+              }
+            }
+          },
+          "historical_C8": {
+            "copy_control_ms": 87.12556516164575,
+            "copy_after_assignment_ms": 71.35716556557594,
+            "copy_control_aggregate_tok_s": 45.910749532341306,
+            "arms": {
+              "t4-p1": {
+                "cold": {
+                  "all_assigned_layers_ms": 144.73147471529546,
+                  "paper_aggregate_tok_s": 27.637388535344435,
+                  "cpu_dependency_ms_above_remaining_copy": 73.37430914971952,
+                  "per_layer_hindsight_choice_ms": 87.12556516164575,
+                  "per_layer_hindsight_aggregate_tok_s": 45.910749532341306
+                },
+                "warm": {
+                  "all_assigned_layers_ms": 141.95760571529547,
+                  "paper_aggregate_tok_s": 28.177426491837576,
+                  "cpu_dependency_ms_above_remaining_copy": 70.60044014971952,
+                  "per_layer_hindsight_choice_ms": 87.12556516164575,
+                  "per_layer_hindsight_aggregate_tok_s": 45.910749532341306
+                }
+              },
+              "t4-p2": {
+                "cold": {
+                  "all_assigned_layers_ms": 109.99280521529546,
+                  "paper_aggregate_tok_s": 36.3660149604382,
+                  "cpu_dependency_ms_above_remaining_copy": 38.63563964971952,
+                  "per_layer_hindsight_choice_ms": 86.63971437652961,
+                  "per_layer_hindsight_aggregate_tok_s": 46.168203909540885
+                },
+                "warm": {
+                  "all_assigned_layers_ms": 106.33401421529547,
+                  "paper_aggregate_tok_s": 37.61731398479101,
+                  "cpu_dependency_ms_above_remaining_copy": 34.97684864971952,
+                  "per_layer_hindsight_choice_ms": 86.64671137652961,
+                  "per_layer_hindsight_aggregate_tok_s": 46.16447567891767
+                }
+              },
+              "t8-p1": {
+                "cold": {
+                  "all_assigned_layers_ms": 119.83339271529545,
+                  "paper_aggregate_tok_s": 33.37967747857516,
+                  "cpu_dependency_ms_above_remaining_copy": 48.476227149719506,
+                  "per_layer_hindsight_choice_ms": 87.06413709036673,
+                  "per_layer_hindsight_aggregate_tok_s": 45.943141845514056
+                },
+                "warm": {
+                  "all_assigned_layers_ms": 108.14071021529546,
+                  "paper_aggregate_tok_s": 36.98884529273453,
+                  "cpu_dependency_ms_above_remaining_copy": 36.78354464971952,
+                  "per_layer_hindsight_choice_ms": 86.16201687652962,
+                  "per_layer_hindsight_aggregate_tok_s": 46.42416861866186
+                }
+              },
+              "t8-p2": {
+                "cold": {
+                  "all_assigned_layers_ms": 102.97826800852648,
+                  "paper_aggregate_tok_s": 38.84314697999004,
+                  "cpu_dependency_ms_above_remaining_copy": 31.621102442950544,
+                  "per_layer_hindsight_choice_ms": 86.54822326028017,
+                  "per_layer_hindsight_aggregate_tok_s": 46.21700884570015
+                },
+                "warm": {
+                  "all_assigned_layers_ms": 89.1216225949886,
+                  "paper_aggregate_tok_s": 44.882486242176256,
+                  "cpu_dependency_ms_above_remaining_copy": 17.764457029412647,
+                  "per_layer_hindsight_choice_ms": 85.00510772451335,
+                  "per_layer_hindsight_aggregate_tok_s": 47.05599589336794
+                }
+              }
+            }
+          }
+        },
+        "upper_quartile": {
+          "registered_copy": {
+            "copy_control_ms": 53.20576214700997,
+            "copy_after_assignment_ms": 39.978244176818016,
+            "copy_control_aggregate_tok_s": 75.17982711999906,
+            "arms": {
+              "t4-p1": {
+                "cold": {
+                  "all_assigned_layers_ms": 167.7889912989109,
+                  "paper_aggregate_tok_s": 23.839466278655454,
+                  "cpu_dependency_ms_above_remaining_copy": 127.81074712209289,
+                  "per_layer_hindsight_choice_ms": 53.205762147010006,
+                  "per_layer_hindsight_aggregate_tok_s": 75.17982711999902
+                },
+                "warm": {
+                  "all_assigned_layers_ms": 162.2632777989109,
+                  "paper_aggregate_tok_s": 24.65129543948389,
+                  "cpu_dependency_ms_above_remaining_copy": 122.28503362209291,
+                  "per_layer_hindsight_choice_ms": 53.205762147010006,
+                  "per_layer_hindsight_aggregate_tok_s": 75.17982711999902
+                }
+              },
+              "t4-p2": {
+                "cold": {
+                  "all_assigned_layers_ms": 112.458067298911,
+                  "paper_aggregate_tok_s": 35.568813301477874,
+                  "cpu_dependency_ms_above_remaining_copy": 72.479823122093,
+                  "per_layer_hindsight_choice_ms": 53.205762147010006,
+                  "per_layer_hindsight_aggregate_tok_s": 75.17982711999902
+                },
+                "warm": {
+                  "all_assigned_layers_ms": 106.474652798911,
+                  "paper_aggregate_tok_s": 37.567626612076744,
+                  "cpu_dependency_ms_above_remaining_copy": 66.49640862209297,
+                  "per_layer_hindsight_choice_ms": 53.20207631958291,
+                  "per_layer_hindsight_aggregate_tok_s": 75.18503556087074
+                }
+              },
+              "t8-p1": {
+                "cold": {
+                  "all_assigned_layers_ms": 114.363106298911,
+                  "paper_aggregate_tok_s": 34.97631473514889,
+                  "cpu_dependency_ms_above_remaining_copy": 74.38486212209298,
+                  "per_layer_hindsight_choice_ms": 53.205762147010006,
+                  "per_layer_hindsight_aggregate_tok_s": 75.17982711999902
+                },
+                "warm": {
+                  "all_assigned_layers_ms": 104.085242298911,
+                  "paper_aggregate_tok_s": 38.4300397602269,
+                  "cpu_dependency_ms_above_remaining_copy": 64.10699812209299,
+                  "per_layer_hindsight_choice_ms": 53.10316473329645,
+                  "per_layer_hindsight_aggregate_tok_s": 75.32507751825085
+                }
+              },
+              "t8-p2": {
+                "cold": {
+                  "all_assigned_layers_ms": 87.74315274201734,
+                  "paper_aggregate_tok_s": 45.587602849886316,
+                  "cpu_dependency_ms_above_remaining_copy": 47.764908565199335,
+                  "per_layer_hindsight_choice_ms": 53.09907867640277,
+                  "per_layer_hindsight_aggregate_tok_s": 75.33087390040913
+                },
+                "warm": {
+                  "all_assigned_layers_ms": 82.78607124201736,
+                  "paper_aggregate_tok_s": 48.317306764158104,
+                  "cpu_dependency_ms_above_remaining_copy": 42.80782706519934,
+                  "per_layer_hindsight_choice_ms": 53.09907867640277,
+                  "per_layer_hindsight_aggregate_tok_s": 75.33087390040913
+                }
+              }
+            }
+          },
+          "historical_C8": {
+            "copy_control_ms": 95.15390749204997,
+            "copy_after_assignment_ms": 71.49763474085123,
+            "copy_control_aggregate_tok_s": 42.03715964406608,
+            "arms": {
+              "t4-p1": {
+                "cold": {
+                  "all_assigned_layers_ms": 195.82742326583184,
+                  "paper_aggregate_tok_s": 20.426148357015755,
+                  "cpu_dependency_ms_above_remaining_copy": 124.32978852498061,
+                  "per_layer_hindsight_choice_ms": 95.15390749204997,
+                  "per_layer_hindsight_aggregate_tok_s": 42.03715964406608
+                },
+                "warm": {
+                  "all_assigned_layers_ms": 190.3017097658318,
+                  "paper_aggregate_tok_s": 21.019254135562107,
+                  "cpu_dependency_ms_above_remaining_copy": 118.80407502498058,
+                  "per_layer_hindsight_choice_ms": 94.95411979681458,
+                  "per_layer_hindsight_aggregate_tok_s": 42.12560769937428
+                }
+              },
+              "t4-p2": {
+                "cold": {
+                  "all_assigned_layers_ms": 140.4964992658317,
+                  "paper_aggregate_tok_s": 28.470460266996756,
+                  "cpu_dependency_ms_above_remaining_copy": 68.99886452498046,
+                  "per_layer_hindsight_choice_ms": 94.86578797696892,
+                  "per_layer_hindsight_aggregate_tok_s": 42.16483186721752
+                },
+                "warm": {
+                  "all_assigned_layers_ms": 135.1382966261404,
+                  "paper_aggregate_tok_s": 29.599307523210722,
+                  "cpu_dependency_ms_above_remaining_copy": 63.64066188528916,
+                  "per_layer_hindsight_choice_ms": 94.77231915712326,
+                  "per_layer_hindsight_aggregate_tok_s": 42.20641676361628
+                }
+              },
+              "t8-p1": {
+                "cold": {
+                  "all_assigned_layers_ms": 142.7969581261404,
+                  "paper_aggregate_tok_s": 28.01180117903198,
+                  "cpu_dependency_ms_above_remaining_copy": 71.29932338528917,
+                  "per_layer_hindsight_choice_ms": 94.9575423999231,
+                  "per_layer_hindsight_aggregate_tok_s": 42.12408934462103
+                },
+                "warm": {
+                  "all_assigned_layers_ms": 132.6875071261404,
+                  "paper_aggregate_tok_s": 30.146018164297633,
+                  "cpu_dependency_ms_above_remaining_copy": 61.18987238528916,
+                  "per_layer_hindsight_choice_ms": 94.72098049293467,
+                  "per_layer_hindsight_aggregate_tok_s": 42.22929259371807
+                }
+              },
+              "t8-p2": {
+                "cold": {
+                  "all_assigned_layers_ms": 116.20278594598602,
+                  "paper_aggregate_tok_s": 34.42258262086161,
+                  "cpu_dependency_ms_above_remaining_copy": 44.7051512051348,
+                  "per_layer_hindsight_choice_ms": 93.99642992898782,
+                  "per_layer_hindsight_aggregate_tok_s": 42.55480769878079
+                },
+                "warm": {
+                  "all_assigned_layers_ms": 111.37199862614037,
+                  "paper_aggregate_tok_s": 35.91567044987151,
+                  "cpu_dependency_ms_above_remaining_copy": 39.87436388528914,
+                  "per_layer_hindsight_choice_ms": 94.13973871832349,
+                  "per_layer_hindsight_aggregate_tok_s": 42.49002657600785
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "scope": "Conditional per-step model with fully overlapped CPU arithmetic and weight transfers within each MoE layer, then an FP32 rank return. No GPU kernels, input download time or other host overhead charged. Layers wait for their rank results; cross-layer expert prefetch or speculative routing would require a different bound. Per-layer choices use hindsight. Wall-clock CPU samples are measurements. Predicted tok/s are not end-to-end service results."
+}
