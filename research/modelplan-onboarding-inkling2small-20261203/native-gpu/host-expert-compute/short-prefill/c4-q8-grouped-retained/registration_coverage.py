@@ -13,6 +13,20 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 
 
+def ideal_coverage(visits, prices, budget):
+    """Upper bound on static registered bytes when routes are fully known and pages cost nothing extra."""
+    left = budget
+    credit = 0
+    for expert in np.argsort(-visits, kind="stable"):
+        count = int(visits[expert])
+        if not count or not left:
+            break
+        portion = min(int(prices[expert]), left)
+        credit += count * portion
+        left -= portion
+    return credit
+
+
 def analyze(repo, short, output):
     sys.path.insert(0, str(short / "c4-q8-sharding"))
     from frontier import native, sha
@@ -47,9 +61,12 @@ def analyze(repo, short, output):
         assert len(set(selected)) == len(selected) and all(0 <= k < prices.size for k in selected)
         maps[budget] = set(selected)
     cases = {}
+    pooled_visits = np.zeros(prices.size, dtype=np.int64)
+    capacity_upper = {}
     for i, name in enumerate(names):
         counts = dict.fromkeys(maps, 0)
         residual = []
+        visits = np.zeros_like(pooled_visits)
         for j in range(33,63):
             payload, fallback = 0, 0
             for layer, (ids, classes) in enumerate(zip(routes[i,j], states[i,j], strict=True)):
@@ -63,11 +80,19 @@ def analyze(repo, short, output):
                     if (cls == 2 and mask & 2) or (cls == 3 and mask & 1):
                         continue
                     fallback += amount
+                    visits[384 * layer + expert] += 1
                     for budget, selected in maps.items():
                         if 384 * layer + expert in selected:
                             counts[budget] += amount
             assert payload == stock["cases"][name]["late_steps"][j-33]["gpu_weight_bytes"]
             residual.append(fallback)
+        assert int(visits @ prices.ravel().astype(np.int64)) == sum(residual)
+        pooled_visits += visits
+        capacity_upper[name] = {}
+        for budget in maps:
+            credit = ideal_coverage(visits, prices.ravel(), int(budget) << 30)
+            assert counts[budget] <= credit <= sum(residual)
+            capacity_upper[name][budget] = credit / sum(residual)
         cases[name] = dict(pageable_GB_per_step=sum(residual)/30e9,
                            eligible_GB_per_step={k:v/30e9 for k,v in counts.items()},
                            fraction_of_pageable={k:v/sum(residual) for k,v in counts.items()}, per_grant_bytes=residual)
@@ -76,6 +101,13 @@ def analyze(repo, short, output):
         map_locked_bytes={k:v["locked_bytes"] for k,v in plan["maps"].items()}, cases=cases,
         median_pageable_GB_per_step=median(c["pageable_GB_per_step"] for c in cases.values()),
         median_eligible_fraction={k:median(c["fraction_of_pageable"][k] for c in cases.values()) for k in maps},
+        ideal_static_fraction=dict(
+            per_case_median={k:median(c[k] for c in capacity_upper.values()) for k in maps},
+            synchronous=capacity_upper["synchronous"],
+            one_shared_ranking_for_all_offsets={
+                k:ideal_coverage(pooled_visits, prices.ravel(), int(k) << 30) / int(pooled_visits @ prices.ravel().astype(np.int64))
+                for k in maps},
+            method="Rank payload bytes by their actual number of distinct fallback transfers at steps 34–63. Allow splitting the final expert and ignore page rounding and registration cost. Per-case upper bounds can use different ranks for every complete route history. The shared rank uses all 33 offset histories. Both use knowledge of the future and are ceilings on address coverage only."),
         scope="Existing hot expert ids were selected on eight prior calibration prompts. Native slot and wave planning replay uses 33 correlated offsets from four independently archived Q8 routes. Byte-weighted id coverage does not certify current host virtual addresses, charge or serving speed."),
         indent=2)+"\n")
 
