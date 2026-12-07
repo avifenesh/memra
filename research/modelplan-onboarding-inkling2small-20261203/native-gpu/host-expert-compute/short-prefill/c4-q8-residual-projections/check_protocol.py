@@ -159,6 +159,16 @@ def check(short, bench, base, shard, output):
                     raise
                 assert not missed
                 report = helpers.read(out / "c4-cold-router.json")
+                launcher = fixture.load("verify_outer_projection", here_source.parent / "c4-decayed-retention/run.py")
+                launcher.verify_projection_result(report)
+                malformed = copy.deepcopy(report)
+                malformed["trials"]["eight"]["rounds"].pop()
+                try:
+                    launcher.verify_projection_result(malformed)
+                except AssertionError:
+                    pass
+                else:
+                    raise AssertionError("launcher accepted a missing timed burst")
                 assert report["phase"] == "complete" and set(report["trials"]) == {"seven", "eight"}
                 for arm in ("six", "seven"):
                     assert report["quality"][arm]["measured_quality_preserved"]
@@ -209,6 +219,7 @@ def check(short, bench, base, shard, output):
             output,
             dict(
                 driver_sha256=helpers.sha(driver),
+                launcher_sha256=helpers.sha(here_source.parent / "c4-decayed-retention/run.py"),
                 physical_q8_format_checked=True,
                 plan_sha256=helpers.sha(evidence),
                 full_width_late_grants=sum(r["full_width_continuation_steps"] for r in rows),

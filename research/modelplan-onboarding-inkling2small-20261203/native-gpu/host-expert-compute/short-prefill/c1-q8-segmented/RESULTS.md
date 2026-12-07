@@ -1,0 +1,5 @@
+# Coalescing solo expert uploads
+
+The sponsored GPU trace counted 471 expert misses across eight solo decode steps. Each miss submitted nine host-to-device copies. The publisher stores the nine fields in two adjacent runs. At the same misses and bytes, two submissions per miss would bring the total from 382–769 to 123–209 per step. The GPU trial measures how many copies Memra actually submits, their duration and the effect on serving. [Original GPU trace](../c1-q8-trace/RESULTS.md)
+
+The experiment uses one model load, four fixed histories and the normal Layby singleton append path. Each history runs with each setting twice, in opposite orders. The 480 timed late tokens are collected before profiling. Eight subsequent GPU markers check copy calls, bytes, source memory, idle time and the decoded token. Quality checks use 28 full-vocabulary outputs and four natural answers graded against the archived OpenRouter answers. The CPU protocol exercised both native request settings end to end using synthetic native replies. [CPU qualification](protocol-check.json) · [Sponsored GPU run](job.json)

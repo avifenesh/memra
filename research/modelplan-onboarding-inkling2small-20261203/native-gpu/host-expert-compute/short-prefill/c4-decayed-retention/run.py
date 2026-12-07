@@ -15,6 +15,22 @@ ROOT = HERE.parent.parent
 BASE = "cae63cec5614950da17b306e90f37a51167339de78ba30abd162ba98e654254a"
 
 
+def verify_projection_result(result):
+    assert result["phase"] == "complete"
+    if "timed_pairs" in result:
+        pairs = result["timed_pairs"]
+        assert pairs == [["six", "seven"], ["seven", "eight"]]
+        assert set(result["trials"]) == {after for _, after in pairs}
+        assert set(result["quality"]) == {"six", "seven", "eight"}
+        for before, after in pairs:
+            trial = result["trials"][after]
+            assert trial["phase"] == "complete"
+            assert [r["arm"] for r in trial["rounds"]] == [before, after, after, before]
+            assert all(r["full_width_continuation_steps"] == 30 for r in trial["rounds"])
+    else:
+        assert len(result["trial"]["rounds"]) == 4
+
+
 def main(package, out):
     parent = ROOT / "engine" / ("memra-mel-kv-c4-k8v5-" + BASE[:16])
     driver = parent / "run.py"
@@ -70,6 +86,8 @@ def main(package, out):
                      "host_trace.cpp", "trace_now.inc", "check_deferred.cpp", "c4_trace_timing.py",
                      "c4_device_activity.py", "c4_driver_profile.py", "kernel_costs.py"):
             replacements[name] = HERE / name
+        if "trajectories.json" in files:
+            replacements["trajectories.json"] = HERE / "trajectories.json"
     if q8_retention:
         assert cold_backing and not router and not solo_trace
         for name in ("q8-projection-result.json", "retention_trial.py", "cache-build.json", "visit-retention.native",
@@ -128,7 +146,7 @@ def main(package, out):
             assert result["phase"] == "complete" and len(result["trial"]["rounds"]) == 4
         elif router:
             result = json.loads((out / "c4-cold-router.json").read_bytes())
-            assert result["phase"] == "complete" and len(result["trial"]["rounds"]) == 4
+            verify_projection_result(result)
         elif solo_trace:
             result = json.loads((out / "c1-trace.json").read_bytes())
             assert result["phase"] == "complete" and len(result["activity"]["steps"]) == 8

@@ -26,5 +26,6 @@ if __name__ == "__main__":
         assert previous["package_sha256"] == plan["prior_package_sha256"]
         proof = json.loads((HERE / "protocol-check.json").read_bytes())
         assert proof["plan_sha256"] == sha256(evidence.read_bytes()).hexdigest()
+        assert proof["launcher_sha256"] == sha256((HERE.parent/"c4-decayed-retention/run.py").read_bytes()).hexdigest()
         assert proof["full_width_late_grants"] == 240 and proof["quality_cases_exercised"] and proof["fallback_census_exercised"]
         main(HERE, BASE, evidence)

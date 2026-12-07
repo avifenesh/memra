@@ -1,0 +1,14 @@
+{
+  "previous": {
+    "job": "b18f0faa",
+    "package_sha256": "c4b6f30220d671fc743cf9972cd901b176e519828f952d256c44f5b20a056850",
+    "output": "/data/workspace/inkling-small/results/memra-mel-c4-q8-residual-projections-c4b6f30220d671fc"
+  },
+  "exit_receipt": {
+    "jobId": "b18f0faa",
+    "status": "exited",
+    "exitCode": 143
+  },
+  "active_gpu_phase": "loading",
+  "reason": "Launcher required a single four-burst trial. Two completed crossovers have eight bursts. Verified replacement before cancelling the waiting launcher."
+}

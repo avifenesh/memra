@@ -8,3 +8,5 @@ On the qualified six-shape Memra configuration, 17 matrix operations per full-wi
 | One vocabulary projection | 5.76 ms | 5.80 ms |
 
 The dynamic projections together hold 3.66 MB of packed weights. The four-user experiment groups them with the existing attention projections. A second crossover on the same loaded model changes only the vocabulary projection to the shared-weight kernel. Each crossover has two warmups and four timed bursts in reverse order. Six CUDA markers check whether generic launches fall from 17 to one to zero. The experiment checks 28 full-vocabulary outputs against the archived Q8 control, four natural answers, generated tokens, TTFT and throughput. [Serving experiment](focused_serving.py) · [CPU protocol checks](protocol-check.json) · [Sponsored GPU job](job.json)
+
+The first queued launcher expected four timed bursts. The paired crossovers produce eight. The replacement validates both burst orders and rejects a missing burst in the CPU protocol. The first job exited while waiting for the GPU lease. [Replacement receipt](previous-waiting-package/replacement.json)
