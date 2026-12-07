@@ -1,0 +1,78 @@
+{
+  "parent": {
+    "binary_sha256": "8dfc9303c7724ba2997c3634f3c7232ec6a1d0f65f9be286e7502339f7ab7a9d",
+    "cubins": 40,
+    "text_sections": 1026,
+    "selected_sections": 4155,
+    "selected_sections_sha256": "47ef110c6357c9418fe28c22d73f575b7a79d15a4de3d35eb91368af0a4adf59",
+    "classes": {
+      ".text.": {
+        "count": 1026,
+        "canonical_symbol_payload_sha256": "6af36fc0ef86490a1f85aeb3317432caa3f7d6404df70878d6347e87e09b265d",
+        "payload_multiset_sha256": "d19752c1c7d69f73e5dc0504aa387c1edbe1d778ce1ef796f5f6fb8fbbf905c6",
+        "bytes_sha256": "5d40e661a066f0bc6fd9dc25de6409da6bc5ea0bdcd63255c23a9c466553b2f3",
+        "section_attributes_sha256": "0abd716d34bf9f6dee22ee0f813b0a5e42bf1b3b7f621d9baeb2a1d81bddf366"
+      },
+      ".nv.info": {
+        "count": 1066,
+        "canonical_symbol_payload_sha256": "5d3b31bb5fe669ba52b6fd7ca60a4326b4ab0b5bee9f1fc045a99ed97cf71ffc",
+        "payload_multiset_sha256": "593b1a78ca319fc57f0a16fe37e7b75305ce95d33fe1fbddd4ff8a17837e6500",
+        "bytes_sha256": "ce8e4747977b817a63338ea241f1d50b7c57f51472ac5973a0d29d7b42381082",
+        "section_attributes_sha256": "05922f9d2aaceb18dbf4c5962800b7a6cc4d8ed083da27506c046fce0d7f0ece"
+      },
+      ".nv.constant": {
+        "count": 1051,
+        "canonical_symbol_payload_sha256": "d30764952d31e62bfeb660cf93fd61a0df132685c2443027d8ffcac165ee5dde",
+        "payload_multiset_sha256": "158368eb0921c65179230f75610908483fe2e8cb9c65c001d839b74768ca3413",
+        "bytes_sha256": "1b9f03110908afe902ca888a31c8a5028c69696cc8598a100717485a0d99763a",
+        "section_attributes_sha256": "248809147370cfcd35013e7ba296dd61155c4db8fc27bd95391760b5e593b6d5"
+      },
+      ".nv.shared.": {
+        "count": 1012,
+        "canonical_symbol_payload_sha256": "cf720b73634dbb3c261f12ae233b9a76be3fe865e0e3abf44e4dbad0be80cbc6",
+        "payload_multiset_sha256": "3ea716bca1e3419090b355179903ea22eaa00da76ccc463a38b7c37a0be6ec47",
+        "bytes_sha256": "0ee1fa632f88a1e4e4249b60193d473c451f1049a820ed137d8510304a899ec9",
+        "section_attributes_sha256": "af115c3212b4e7a36cba941f0d98d92c96f0e6e44c95eecbaeb6b857ede84bd8"
+      }
+    }
+  },
+  "child": {
+    "binary_sha256": "d37c4c6359f202e0eacd3f47a80b2bbd7296bfd90cd110e188c222d8e45394fa",
+    "cubins": 40,
+    "text_sections": 1026,
+    "selected_sections": 4155,
+    "selected_sections_sha256": "5a46d2912b052247113114675679cd6b82c4f1accd5f24e0d445b7838edeee55",
+    "classes": {
+      ".text.": {
+        "count": 1026,
+        "canonical_symbol_payload_sha256": "6af36fc0ef86490a1f85aeb3317432caa3f7d6404df70878d6347e87e09b265d",
+        "payload_multiset_sha256": "d19752c1c7d69f73e5dc0504aa387c1edbe1d778ce1ef796f5f6fb8fbbf905c6",
+        "bytes_sha256": "4f2c4c9fe738a9e21fc027508bb718d6716fdc7372f13862184feaaabf43d7ea",
+        "section_attributes_sha256": "be102654c4e6eb9a6563c87d671f38453dbf58e3c3de5500ed1c5b0cd19d120f"
+      },
+      ".nv.info": {
+        "count": 1066,
+        "canonical_symbol_payload_sha256": "5d3b31bb5fe669ba52b6fd7ca60a4326b4ab0b5bee9f1fc045a99ed97cf71ffc",
+        "payload_multiset_sha256": "593b1a78ca319fc57f0a16fe37e7b75305ce95d33fe1fbddd4ff8a17837e6500",
+        "bytes_sha256": "41d703debae8c1c47b35cdf7437bfc7077c8080c08367a5199dc861533585ae8",
+        "section_attributes_sha256": "274d1588c500b7c5733b3639ddb4705c814802e40c1a552746ddf0d8f60e5834"
+      },
+      ".nv.constant": {
+        "count": 1051,
+        "canonical_symbol_payload_sha256": "d30764952d31e62bfeb660cf93fd61a0df132685c2443027d8ffcac165ee5dde",
+        "payload_multiset_sha256": "158368eb0921c65179230f75610908483fe2e8cb9c65c001d839b74768ca3413",
+        "bytes_sha256": "efbd67a6c594ca82b6533a345e17816fd78682829a7b78661ee6a26953cc431c",
+        "section_attributes_sha256": "56edec67349cd4842ef7d8e2a89e7fd11ecad151a762b45794192a68304cd2ca"
+      },
+      ".nv.shared.": {
+        "count": 1012,
+        "canonical_symbol_payload_sha256": "cf720b73634dbb3c261f12ae233b9a76be3fe865e0e3abf44e4dbad0be80cbc6",
+        "payload_multiset_sha256": "3ea716bca1e3419090b355179903ea22eaa00da76ccc463a38b7c37a0be6ec47",
+        "bytes_sha256": "9b180e40e090088335a52a15d4e016388854056d0dff85526b5c9c8fa9c1ff90",
+        "section_attributes_sha256": "ae63fece3abd0fa89b52de8b1fcb3f4493c1bda4628262f8ad09dab1aff6b017"
+      }
+    }
+  },
+  "raw_selected_sections_identical": false,
+  "canonical_symbol_payloads_identical": true
+}

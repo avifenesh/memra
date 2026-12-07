@@ -1,0 +1,40 @@
+{
+  "job": "99759d0d",
+  "package_sha256": "9e20667cf7a8f2ac77b0deda2a6d6e8412c7296695e6c22c0a199efee93d72dd",
+  "directory": "model-1796634460473048754",
+  "source_sha256": "fb592f019fcc352b9679f38963364b1cbfe302e9df1ed4204fc89aba5f42589e",
+  "overlay": {
+    "count": 443,
+    "planes": 5316,
+    "payload_bytes": 7073256960,
+    "backing_file_bytes": 7073880772,
+    "shard_sha256": "aab33377c07ff43c228998acc674ba82bd7442dbbc9a1afdbf7038c88546763a"
+  },
+  "before_handoff": {
+    "MemTotal": 154618822656,
+    "MemFree": 41905704960,
+    "MemAvailable": 41905704960,
+    "SwapTotal": 0,
+    "Shmem": 104372318208,
+    "gpu_total_used_free_mib": "97887, 92207, 5044",
+    "native_rss_bytes": 112453844992
+  },
+  "after_release": {
+    "MemTotal": 154618822656,
+    "MemFree": 145470242816,
+    "MemAvailable": 145470242816,
+    "SwapTotal": 0,
+    "Shmem": 136323072,
+    "gpu_total_used_free_mib": "97887, 92207, 5044",
+    "native_rss_bytes": 8192872448
+  },
+  "after_verified_host_load": {
+    "MemTotal": 154618822656,
+    "MemFree": 3859324928,
+    "MemAvailable": 3859324928,
+    "SwapTotal": 0,
+    "Shmem": 142425141248,
+    "gpu_total_used_free_mib": "97887, 92207, 5044",
+    "native_rss_bytes": 8192872448
+  }
+}

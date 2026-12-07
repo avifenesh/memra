@@ -1,0 +1,42 @@
+   Compiling serde v1.0.228
+   Compiling serde_json v1.0.150
+   Compiling memra-quant v0.141.1 (/home/avifenesh/projects/inference/memra-inkling2-overlay-handoff/crates/memra-quant)
+   Compiling memra-gguf v0.141.1 (/home/avifenesh/projects/inference/memra-inkling2-overlay-handoff/crates/memra-gguf)
+    Finished `release` profile [optimized] target(s) in 43.68s
+     Running unittests src/lib.rs (/home/avifenesh/bench-runs/memra-inkling2-small/q8-joint-products-target/release/deps/memra_gguf-0801952a6d7646ba)
+
+running 31 tests
+test model_packs::gemma4_e4b::tests::safetensors_schema_refuses_per_layer_input ... ok
+test checkpoint_binding::tests::safetensors_census_trunk_reserve_is_what_the_device_still_uploads ... ok
+test safetensors::exl3::tests::upload_runs_reconstruct_each_plane_and_exclude_gaps ... ok
+test safetensors::tests::unsupported_generic_dtypes_are_fallible ... ok
+test safetensors::tests::real_qwen3_17b_config ... ok
+test safetensors::tests::real_qwen3_17b_header ... ok
+test source::resident_bytes_tests::safetensors_trunk_rows_are_charged_at_their_device_format ... ok
+test source::tests::safetensors_census_is_header_only_and_counts_quant_auxiliaries ... ok
+test safetensors::tests::checked_parsers_enforce_required_unique_and_metadata_contracts ... ok
+test safetensors::exl3::tests::upload_span_preserves_plane_offsets_and_rejects_unrelated_ranges ... ok
+test safetensors::tests::multi_shard_index_routing ... ok
+test safetensors::tests::verified_mapping_refaults_original_inode_across_handoff ... ok
+test safetensors::tests::model_index_rejects_absolute_parent_and_symlink_shard_paths ... ok
+test safetensors::tests::synthetic_header_roundtrip ... ok
+test safetensors::tests::malformed_safetensors_headers_return_errors_without_panicking ... ok
+test source::tests::safetensors_source_find_maps_names ... ok
+test safetensors::exl3::tests::combines_only_adjacent_bytes_inside_this_model ... ok
+test safetensors::tests::multi_shard_index_refuses_missing_and_duplicate_tensor_ownership ... ok
+test safetensors::tests::accepts_current_spec_subbyte_fnuz_and_complex_dtypes ... ok
+test source::tests::mimo_source_mxfp4_expert_dequantizes_from_safetensors ... ok
+test safetensors::tests::single_file_model_open ... ok
+test source::f8_block128::mimo_native_shard_source_reads_a_real_safetensors_header ... ok
+test safetensors::tests::synthetic_dequant_through_path ... ok
+test safetensors::tests::rejects_overlaps_gaps_and_unclaimed_payload_tail ... ok
+test safetensors::tests::multi_shard_header_sidecar_survives_an_incomplete_index ... ok
+test safetensors::tests::rejects_tensor_extents_that_disagree_with_shape_or_payload ... ok
+test safetensors::tests::huggingface_snapshot_symlinks_are_confined_to_same_repository_blobs ... ok
+test source::resident_bytes_tests::v1_overlay_charges_fallback_rows_by_the_safetensors_law ... ok
+test safetensors::exl3::tests::mul1_binding_requires_its_own_marker_and_preserves_padded_extents ... ok
+test safetensors::exl3::tests::padded_projection_preserves_logical_extents_and_checks_its_codebook ... ok
+test source::resident_bytes_tests::safetensors_resident_bytes_match_what_find_hands_the_engine ... ok
+
+test result: ok. 31 passed; 0 failed; 0 ignored; 0 measured; 411 filtered out; finished in 0.03s
+
