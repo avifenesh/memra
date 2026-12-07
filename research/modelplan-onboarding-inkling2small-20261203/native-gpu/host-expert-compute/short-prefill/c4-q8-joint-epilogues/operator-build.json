@@ -1,0 +1,40 @@
+{
+  "scalar": {
+    "commit": "06dd0ccda2eb5ce0d1f2d33fa68603ba825e5f58",
+    "source_sha256": "a6d4e1d3273e082c42d52d3861a4d5639269fdb21b7ae7483ff32ad840eec796",
+    "extracted_sha256": "4b21c43f0dc69b61416a217adb92be23412accb3df79564a19440b20d188ca6c",
+    "binary_sha256": "91b70ea7b6abfd8a3952e0f3a8e43f3fa0c4ff3ebce50ee9ee2fcd5a6594efab",
+    "flags": [
+      "-ccbin",
+      "/usr/bin/g++-14",
+      "-O3",
+      "-std=c++17",
+      "-arch=sm_120a",
+      "-Xcompiler=-fPIC",
+      "-Xptxas=-v",
+      "--shared",
+      "--cudart=shared",
+      "-Xlinker=-rpath",
+      "-Xlinker=/usr/local/cuda/lib64"
+    ]
+  },
+  "joint": {
+    "commit": "e5e9e0fa4e4e5ee4ecf8d903e78cd123e10de09d",
+    "source_sha256": "0ec8965723c55ce5e1551320c905e43b6b859116f96bd482467ef8daf9e08b38",
+    "extracted_sha256": "ece8ef25d0b01b79080ce5767dfbc9d8580c55ddea382d3d884931e4fb78f655",
+    "binary_sha256": "19f2213c913ab9a1d1de4f16500bc322bd4a39f5abc5c5c73767748b3ab2bb7f",
+    "flags": [
+      "-ccbin",
+      "/usr/bin/g++-14",
+      "-O3",
+      "-std=c++17",
+      "-arch=sm_120a",
+      "-Xcompiler=-fPIC",
+      "-Xptxas=-v",
+      "--shared",
+      "--cudart=shared",
+      "-Xlinker=-rpath",
+      "-Xlinker=/usr/local/cuda/lib64"
+    ]
+  }
+}

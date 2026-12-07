@@ -1,0 +1,629 @@
+diff --git a/crates/memra-engine/cu/inkling2_gpu.cu b/crates/memra-engine/cu/inkling2_gpu.cu
+index b2ab29daba..6f7d266ed3 100644
+--- a/crates/memra-engine/cu/inkling2_gpu.cu
++++ b/crates/memra-engine/cu/inkling2_gpu.cu
+@@ -743,12 +743,10 @@ __global__ void ink2g_mix_out_kernel(Ink2gStates st, int ns, int nq, const doubl
+ // mode 1: v = x * rsqrt(mean(x^2) + eps). tau = 1 + alpha * ln(max(1, (pos + 1) / floor)) when
+ // log_floor > 0. The row lands at dst row (pos0 + r) % cap when cap > 0 (a cache ring), else r.
+ // dst may be x (a block reads its head before it writes it).
+-__global__ void ink2g_heads_kernel(int mode, const float* x, const float* __restrict__ scale, double thr,
+-                                   double eps, const int64_t* __restrict__ posd, int64_t pos0, int log_floor,
+-                                   double alpha, float* dst, int64_t cap, int heads, int width) {
+-  __shared__ double sh[8];
++__device__ __forceinline__ void ink2g_heads_row(int mode, const float* x, const float* __restrict__ scale,
++                                                double thr, double eps, int64_t pos, int log_floor, double alpha,
++                                                float* dst, int64_t cap, int heads, int width, double* sh) {
+   const int r = blockIdx.x, h = blockIdx.y, t = threadIdx.x;
+-  const int64_t pos = (posd ? *posd : pos0) + r;
+   const int64_t drow = cap > 0 ? pos % cap : (int64_t)r;
+   double v = 0.0;
+   if (t < width) {
+@@ -766,6 +764,26 @@ __global__ void ink2g_heads_kernel(int mode, const float* x, const float* __rest
+   if (t < width) dst[(drow * heads + h) * width + t] = (float)(v * f);
+ }
+ 
++__global__ void ink2g_heads_kernel(int mode, const float* x, const float* __restrict__ scale, double thr,
++                                   double eps, const int64_t* __restrict__ posd, int64_t pos0, int log_floor,
++                                   double alpha, float* dst, int64_t cap, int heads, int width) {
++  __shared__ double sh[8];
++  ink2g_heads_row(mode, x, scale, thr, eps, (posd ? *posd : pos0) + blockIdx.x, log_floor, alpha, dst, cap, heads,
++                  width, sh);
++}
++
++struct Ink2gDecodePositions {
++  int64_t row[8];
++};
++
++__global__ void ink2g_session_heads_kernel(int mode, float* values, const float* scale, double thr, double eps,
++                                           Ink2gDecodePositions positions, int log_floor, double alpha, int heads,
++                                           int width) {
++  __shared__ double sh[8];
++  ink2g_heads_row(mode, values, scale, thr, eps, positions.row[blockIdx.x], log_floor, alpha, values, 0, heads,
++                  width, sh);
++}
++
+ // ---- short convolution with carried state --------------------------------------------------------
+ // One thread owns one channel and walks the rows in order, so the state it reads is the state it
+ // wrote. state [K - 1, C], oldest first; inputs before position 0 are zero.
+@@ -774,10 +792,11 @@ __global__ void ink2g_heads_kernel(int mode, const float* x, const float* __rest
+ //   out = (x + sum_lag (taps[lag, c] + dyn[r, group(c), lag]) * x[t - lag]) / sqrt(2K + 1).
+ // add (nullable): out = add + conv. carry == 0 leaves the state untouched (the gate's red arm).
+ template <bool save_prefix, bool tiled>
+-__global__ void ink2g_conv_kernel(int mode, const float* __restrict__ x, const float* __restrict__ state_in,
+-                                  float* __restrict__ state_out, const float* __restrict__ taps,
+-                                  const float* __restrict__ dyn, int groups, const float* add, float* out, int R,
+-                                  int C, int K, float* __restrict__ prefix, int row_tile) {
++__device__ __forceinline__ void ink2g_conv_channel(int mode, const float* __restrict__ x,
++                                                   const float* __restrict__ state_in, float* __restrict__ state_out,
++                                                   const float* __restrict__ taps, const float* __restrict__ dyn,
++                                                   int groups, const float* add, float* out, int R, int C, int K,
++                                                   float* __restrict__ prefix, int row_tile) {
+   const int c = blockIdx.x * blockDim.x + threadIdx.x;
+   if (c >= C) return;
+   const int start = tiled ? (int)blockIdx.y * row_tile : 0;
+@@ -817,6 +836,30 @@ __global__ void ink2g_conv_kernel(int mode, const float* __restrict__ x, const f
+     for (int l = 1; l < K; l++) state_out[(int64_t)(K - 1 - l) * C + c] = (float)hist[l];
+ }
+ 
++template <bool save_prefix, bool tiled>
++__global__ void ink2g_conv_kernel(int mode, const float* __restrict__ x, const float* __restrict__ state_in,
++                                  float* __restrict__ state_out, const float* __restrict__ taps,
++                                  const float* __restrict__ dyn, int groups, const float* add, float* out, int R,
++                                  int C, int K, float* __restrict__ prefix, int row_tile) {
++  ink2g_conv_channel<save_prefix, tiled>(mode, x, state_in, state_out, taps, dyn, groups, add, out, R, C, K,
++                                        prefix, row_tile);
++}
++
++struct Ink2gDecodeHistories {
++  const float* before[8];
++  float* after[8];
++};
++
++__global__ void ink2g_session_conv_kernel(int mode, const float* x, Ink2gDecodeHistories histories,
++                                          const float* taps, const float* dyn, int groups, const float* add,
++                                          float* out, int C, int K) {
++  const int row = blockIdx.y;
++  const int64_t offset = (int64_t)row * C;
++  ink2g_conv_channel<false, false>(mode, x + offset, histories.before[row], histories.after[row], taps,
++                                   dyn ? dyn + (int64_t)row * groups * K : nullptr, groups,
++                                   add ? add + offset : nullptr, out + offset, 1, C, K, nullptr, 0);
++}
++
+ // ---- relative-bias attention with the per-query sink ---------------------------------------------
+ // One block per (row, head). The query at position pos = pos0 + row attends the keys at distance
+ // d = 0 .. nkeys - 1 back (nkeys = pos + 1, or min(pos + 1, window)); the key at position p is cache
+@@ -1793,6 +1836,35 @@ int memra_ink2g_heads(int mode, const float* x, const float* scale, double thr,
+ // state_in: the history before the call; state_out (nullable): the history after it, a different
+ // buffer, so a call that fails later leaves the caller's committed history untouched. A null
+ // state_out drops the history (the gate's red arm).
++int memra_ink2g_session_heads(int mode, float* values, const float* scale, double thr, double eps,
++                             const int64_t* positions, int log_floor, double alpha, int rows, int heads, int width,
++                             void* stream) {
++  if ((mode != 0 && mode != 1) || !values || !positions || rows < 2 || rows > 8 || heads <= 0 || heads > 65535 ||
++      width <= 0 || width > 256) return 45015;
++  Ink2gDecodePositions pos{};
++  for (int i = 0; i < rows; ++i) pos.row[i] = positions[i];
++  ink2g_session_heads_kernel<<<dim3(rows, heads), ((width + 31) / 32) * 32, 0, (cudaStream_t)stream>>>(
++      mode, values, scale, thr, eps, pos, log_floor, alpha, heads, width);
++  return ink2g_rc();
++}
++
++int memra_ink2g_session_conv(int mode, const float* x, const uint64_t* before, const uint64_t* after,
++                            const float* taps, const float* dyn, int groups, const float* add, float* out, int rows,
++                            int C, int K, void* stream) {
++  if ((mode != 0 && mode != 1) || !x || !before || !after || !taps || !out || rows < 2 || rows > 8 || C <= 0 ||
++      K < 2 || K > INK2G_MAX_KERNEL || x == out) return 45017;
++  if (mode == 1 && (!dyn || groups <= 0 || C % groups != 0)) return 45019;
++  Ink2gDecodeHistories history{};
++  for (int i = 0; i < rows; ++i) {
++    if (!before[i] || before[i] == after[i]) return 45041;
++    history.before[i] = (const float*)before[i];
++    history.after[i] = (float*)after[i];
++  }
++  ink2g_session_conv_kernel<<<dim3(1 + (C - 1) / 256, rows), 256, 0, (cudaStream_t)stream>>>(
++      mode, x, history, taps, dyn, groups, add, out, C, K);
++  return ink2g_rc();
++}
++
+ int memra_ink2g_conv_tiled(int mode, const float* x, const float* state_in, float* state_out, const float* taps,
+                           const float* dyn, int groups, const float* add, float* out, int R, int C, int K,
+                           float* prefix, int row_tile, void* stream) {
+diff --git a/crates/memra-engine/src/bin/inkling2_exl3.rs b/crates/memra-engine/src/bin/inkling2_exl3.rs
+index de2fde2f32..1cb74e5713 100644
+--- a/crates/memra-engine/src/bin/inkling2_exl3.rs
++++ b/crates/memra-engine/src/bin/inkling2_exl3.rs
+@@ -1470,6 +1470,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
+                             let quartet = matches!(&schedule, JointExpertSchedule::Wave{transfer:Some("first_four"),..} | JointExpertSchedule::VisitRetained{transfer:Some("first_four"),..});
+                             let joint_q8 = req.get("joint_q8_attention").map(|v| v.as_bool()
+                                 .ok_or("joint_q8_attention must be a boolean")).transpose()?.unwrap_or(false);
++                            let epilogues = optional_bool(&req, "joint_decode_epilogues")?.unwrap_or(false);
+                             let plan = match req.get("small_bf16_projections") {
+                                 None => SmallBf16Plan::default(),
+                                 Some(rules) => {
+@@ -1482,7 +1483,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
+                             route.dev.set_staged_prefill_reuse_for_request(None)?;
+                             route.dev.set_segmented_uploads_for_request(segmented);
+                             let decoded = route.with_decoded_expert_routes(route_ids, |route| route.with_host_router(router_threads,batch.len(),quartet,|route| route.with_small_bf16_plan(plan, |route| {
+-                                route.with_joint_q8_attention(joint_q8, |route| route.with_single_decode_host_limit(limit, |route| match schedule {
++                                route.with_joint_q8_options(joint_q8, epilogues, |route| route.with_single_decode_host_limit(limit, |route| match schedule {
+                                     JointExpertSchedule::Default => route.decode_sessions(&batch, all_logits),
+                                     JointExpertSchedule::VisitRetained {scoring,transfer} =>
+                                         route.decode_sessions_with_visit_policy(&batch, all_logits, transfer, scoring, products),
+diff --git a/crates/memra-engine/src/inkling2_gpu.rs b/crates/memra-engine/src/inkling2_gpu.rs
+index 086bdb6283..c20d1881b5 100644
+--- a/crates/memra-engine/src/inkling2_gpu.rs
++++ b/crates/memra-engine/src/inkling2_gpu.rs
+@@ -300,6 +300,35 @@ mod ffi {
+             width: i32,
+             stream: *mut c_void,
+         ) -> i32;
++        pub fn memra_ink2g_session_heads(
++            mode: i32,
++            values: *mut f32,
++            scale: *const f32,
++            thr: f64,
++            eps: f64,
++            positions: *const i64,
++            log_floor: i32,
++            alpha: f64,
++            rows: i32,
++            heads: i32,
++            width: i32,
++            stream: *mut c_void,
++        ) -> i32;
++        pub fn memra_ink2g_session_conv(
++            mode: i32,
++            x: *const f32,
++            before: *const u64,
++            after: *const u64,
++            taps: *const f32,
++            dynamic: *const f32,
++            groups: i32,
++            add: *const f32,
++            out: *mut f32,
++            rows: i32,
++            channels: i32,
++            kernel: i32,
++            stream: *mut c_void,
++        ) -> i32;
+         pub fn memra_ink2g_conv(
+             mode: i32,
+             x: *const f32,
+@@ -1018,6 +1047,7 @@ pub struct Dev {
+     host_router: host_router::Runtime,
+     pub host_router_counters: Cell<HostRouterCounters>,
+     joint_q8_attention: bool,
++    joint_decode_epilogues: bool,
+     pub joint_q8_layers: Cell<u64>,
+     pub small_bf16_projections: Cell<u64>,
+     pub grouped_bf16_launches: Cell<u64>,
+@@ -1333,6 +1363,7 @@ impl Dev {
+             host_router: host_router::Runtime::default(),
+             host_router_counters: Cell::default(),
+             joint_q8_attention: false,
++            joint_decode_epilogues: false,
+             joint_q8_layers: Cell::new(0),
+             small_bf16_projections: Cell::new(0),
+             grouped_bf16_launches: Cell::new(0),
+@@ -4531,9 +4562,21 @@ impl<'a> Route<'a> {
+         &mut self,
+         enable: bool,
+         run: impl FnOnce(&mut Self) -> Result<T, String>,
++    ) -> Result<T, String> {
++        self.with_joint_q8_options(enable, false, run)
++    }
++
++    /// Request-scoped grouping of attention and independent one-row session epilogues.
++    pub fn with_joint_q8_options<T>(
++        &mut self,
++        enable: bool,
++        epilogues: bool,
++        run: impl FnOnce(&mut Self) -> Result<T, String>,
+     ) -> Result<T, String> {
+         let previous = std::mem::replace(&mut self.dev.joint_q8_attention, enable);
++        let previous_epilogues = std::mem::replace(&mut self.dev.joint_decode_epilogues, epilogues);
+         let result = run(self);
++        self.dev.joint_decode_epilogues = previous_epilogues;
+         self.dev.joint_q8_attention = previous;
+         result
+     }
+@@ -5391,6 +5434,160 @@ impl<'a> Route<'a> {
+             } else {
+                 None
+             };
++            // The ragged plan proves that rows are consecutive, each has its own
++            // Q8 session history, and the batch fits in the eight-row CUDA argument.
++            let grouped = dev.joint_decode_epilogues
++                && joint_q8.is_some()
++                && prefix_buffer.is_none()
++                && spans.len() >= 2;
++            let conv_spans = |index: usize,
++                              cw: &ConvW,
++                              x: u64,
++                              dynamic: u64,
++                              add: u64,
++                              out: u64,
++                              slots: &mut [SlotState],
++                              sessions: &mut [Option<SavedRequest>]| {
++                if !grouped {
++                    for &span in spans {
++                        let state = span.state(slot as usize, slots, sessions);
++                        conv(
++                            span,
++                            index,
++                            dev,
++                            cw,
++                            x,
++                            &mut state.conv[index],
++                            dynamic,
++                            add,
++                            out,
++                        )?;
++                    }
++                    return Ok(());
++                }
++                let mut before = [0u64; 8];
++                let mut after = [0u64; 8];
++                for (row, &span) in spans.iter().enumerate() {
++                    let history = &mut span.state(slot as usize, slots, sessions).conv[index];
++                    before[row] = dptr(&history[span.parity], &st);
++                    if !red.conv_state_dropped {
++                        after[row] = dptr_mut(&mut history[1 - span.parity], &st);
++                    }
++                }
++                let groups = cw.dynamic.as_ref().map_or(0, |d| d.1 as i32);
++                dev.launched("memra_ink2g_session_conv", unsafe {
++                    ffi::memra_ink2g_session_conv(
++                        i32::from(cw.dynamic.is_some()),
++                        x as *const f32,
++                        before.as_ptr(),
++                        after.as_ptr(),
++                        dptr(&cw.taps, &st) as *const f32,
++                        if groups == 0 {
++                            std::ptr::null()
++                        } else {
++                            dynamic as *const f32
++                        },
++                        groups,
++                        add as *const f32,
++                        out as *mut f32,
++                        spans.len() as i32,
++                        cw.channels as i32,
++                        cw.kernel as i32,
++                        dev.sp(),
++                    )
++                })
++            };
++            if grouped {
++                let mut positions = [0i64; 8];
++                for (row, span) in spans.iter().enumerate() {
++                    positions[row] = span.position as i64;
++                }
++                let heads_group = |mode: i32,
++                                   values: u64,
++                                   scale: Option<&CudaSlice<f32>>,
++                                   threshold,
++                                   eps,
++                                   floor,
++                                   nheads: usize,
++                                   width: usize| {
++                    dev.launched("memra_ink2g_session_heads", unsafe {
++                        ffi::memra_ink2g_session_heads(
++                            mode,
++                            values as *mut f32,
++                            scale.map_or(std::ptr::null(), |s| dptr(s, &st) as *const f32),
++                            threshold,
++                            eps,
++                            positions.as_ptr(),
++                            floor,
++                            alpha,
++                            spans.len() as i32,
++                            nheads as i32,
++                            width as i32,
++                            dev.sp(),
++                        )
++                    })
++                };
++                heads_group(
++                    0,
++                    plane(layout.query),
++                    lw.q_scale.as_ref(),
++                    decimal(a.query_clip.threshold),
++                    decimal(a.query_clip.epsilon),
++                    log_floor,
++                    heads,
++                    dim,
++                )?;
++                heads_group(
++                    0,
++                    plane(layout.relative),
++                    lw.r_scale.as_ref(),
++                    decimal(a.relative.clip.threshold),
++                    decimal(a.relative.clip.epsilon),
++                    log_floor,
++                    heads,
++                    rank,
++                )?;
++                conv_spans(
++                    0,
++                    &lw.kconv,
++                    plane(layout.key),
++                    plane(layout.dynamic_key),
++                    0,
++                    plane(layout.convolved_key),
++                    slots,
++                    sessions,
++                )?;
++                conv_spans(
++                    1,
++                    &lw.vconv,
++                    plane(layout.value),
++                    plane(layout.dynamic_value),
++                    0,
++                    plane(layout.convolved_value),
++                    slots,
++                    sessions,
++                )?;
++                heads_group(
++                    0,
++                    plane(layout.convolved_key),
++                    None,
++                    decimal(a.key_clip.threshold),
++                    decimal(a.key_clip.epsilon),
++                    0,
++                    kvh,
++                    dim,
++                )?;
++                heads_group(
++                    1,
++                    plane(layout.convolved_value),
++                    None,
++                    0.0,
++                    decimal(a.value_norm_epsilon),
++                    0,
++                    kvh,
++                    dim,
++                )?;
++            }
+             for &span in spans {
+                 let rows = span.rows;
+                 let pos0 = span.position;
+@@ -5428,60 +5625,62 @@ impl<'a> Route<'a> {
+                         )
+                     })
+                 };
+-                let qb = span.row_ptr(plane(layout.query), qw);
+-                heads_k(
+-                    dev,
+-                    0,
+-                    qb,
+-                    lw.q_scale.as_ref(),
+-                    decimal(a.query_clip.threshold),
+-                    decimal(a.query_clip.epsilon),
+-                    true,
+-                    qb,
+-                    0,
+-                    heads,
+-                    dim,
+-                )?;
+-                let rb = span.row_ptr(plane(layout.relative), heads * rank);
+-                heads_k(
+-                    dev,
+-                    0,
+-                    rb,
+-                    lw.r_scale.as_ref(),
+-                    decimal(a.relative.clip.threshold),
+-                    decimal(a.relative.clip.epsilon),
+-                    true,
+-                    rb,
+-                    0,
+-                    heads,
+-                    rank,
+-                )?;
+-
+-                // ---- K and V: short convolution with the slot's history, clip / norm into the cache
+                 let kcv = plane(layout.convolved_key);
+                 let vcv = plane(layout.convolved_value);
+-                conv(
+-                    span,
+-                    0,
+-                    dev,
+-                    &lw.kconv,
+-                    plane(layout.key),
+-                    &mut ss.conv[0],
+-                    plane(layout.dynamic_key),
+-                    0,
+-                    kcv,
+-                )?;
+-                conv(
+-                    span,
+-                    1,
+-                    dev,
+-                    &lw.vconv,
+-                    plane(layout.value),
+-                    &mut ss.conv[1],
+-                    plane(layout.dynamic_value),
+-                    0,
+-                    vcv,
+-                )?;
++                let qb = span.row_ptr(plane(layout.query), qw);
++                let rb = span.row_ptr(plane(layout.relative), heads * rank);
++                if !grouped {
++                    heads_k(
++                        dev,
++                        0,
++                        qb,
++                        lw.q_scale.as_ref(),
++                        decimal(a.query_clip.threshold),
++                        decimal(a.query_clip.epsilon),
++                        true,
++                        qb,
++                        0,
++                        heads,
++                        dim,
++                    )?;
++                    heads_k(
++                        dev,
++                        0,
++                        rb,
++                        lw.r_scale.as_ref(),
++                        decimal(a.relative.clip.threshold),
++                        decimal(a.relative.clip.epsilon),
++                        true,
++                        rb,
++                        0,
++                        heads,
++                        rank,
++                    )?;
++
++                    // ---- K and V: short convolution with the slot's history, clip / norm into the cache
++                    conv(
++                        span,
++                        0,
++                        dev,
++                        &lw.kconv,
++                        plane(layout.key),
++                        &mut ss.conv[0],
++                        plane(layout.dynamic_key),
++                        0,
++                        kcv,
++                    )?;
++                    conv(
++                        span,
++                        1,
++                        dev,
++                        &lw.vconv,
++                        plane(layout.value),
++                        &mut ss.conv[1],
++                        plane(layout.dynamic_value),
++                        0,
++                        vcv,
++                    )?;
++                }
+                 let kcv = span.row_ptr(kcv, kvw);
+                 let vcv = span.row_ptr(vcv, kvw);
+                 let kc = kv_write_ptr(&mut ss.kc, &st);
+@@ -5493,33 +5692,34 @@ impl<'a> Route<'a> {
+                 } else {
+                     (kc, vc, ss.cap)
+                 };
+-                heads_k(
+-                    dev,
+-                    0,
+-                    kcv,
+-                    None,
+-                    decimal(a.key_clip.threshold),
+-                    decimal(a.key_clip.epsilon),
+-                    false,
+-                    key_destination,
+-                    destination_capacity,
+-                    kvh,
+-                    dim,
+-                )?;
+-                heads_k(
+-                    dev,
+-                    1,
+-                    vcv,
+-                    None,
+-                    0.0,
+-                    decimal(a.value_norm_epsilon),
+-                    false,
+-                    value_destination,
+-                    destination_capacity,
+-                    kvh,
+-                    dim,
+-                )?;
+-
++                if !grouped {
++                    heads_k(
++                        dev,
++                        0,
++                        kcv,
++                        None,
++                        decimal(a.key_clip.threshold),
++                        decimal(a.key_clip.epsilon),
++                        false,
++                        key_destination,
++                        destination_capacity,
++                        kvh,
++                        dim,
++                    )?;
++                    heads_k(
++                        dev,
++                        1,
++                        vcv,
++                        None,
++                        0.0,
++                        decimal(a.value_norm_epsilon),
++                        false,
++                        value_destination,
++                        destination_capacity,
++                        kvh,
++                        dim,
++                    )?;
++                }
+                 // ---- attention, output gate, output projection, short convolution, residual
+                 if let Some((key_bits, value_bits)) = packed {
+                     let mut consumed = 0;
+@@ -5718,20 +5918,16 @@ impl<'a> Route<'a> {
+                 dev.copy(buffer, h, rows * hidden)?;
+                 blocks.push(slot);
+             }
+-            for &span in spans {
+-                let ss = span.state(slot as usize, slots, sessions);
+-                conv(
+-                    span,
+-                    2,
+-                    dev,
+-                    &lw.oconv,
+-                    dptr(&w.mixed, &st),
+-                    &mut ss.conv[2],
+-                    0,
+-                    if r.starts_block { 0 } else { h_mut },
+-                    h_mut,
+-                )?;
+-            }
++            conv_spans(
++                2,
++                &lw.oconv,
++                dptr(&w.mixed, &st),
++                0,
++                if r.starts_block { 0 } else { h_mut },
++                h_mut,
++                slots,
++                sessions,
++            )?;
+             if let Some(o) = obs.as_deref_mut()
+                 && o.wants(Tap::ResidAttn)
+             {
+@@ -5812,20 +6008,16 @@ impl<'a> Route<'a> {
+             {
+                 o.floats(slot, Tap::MoeOut, &dev.down(&w.mixed, 0, rows * hidden)?);
+             }
+-            for &span in spans {
+-                let ss = span.state(slot as usize, slots, sessions);
+-                conv(
+-                    span,
+-                    3,
+-                    dev,
+-                    &lw.mconv,
+-                    dptr(&w.mixed, &st),
+-                    &mut ss.conv[3],
+-                    0,
+-                    h_mut,
+-                    h_mut,
+-                )?;
+-            }
++            conv_spans(
++                3,
++                &lw.mconv,
++                dptr(&w.mixed, &st),
++                0,
++                h_mut,
++                h_mut,
++                slots,
++                sessions,
++            )?;
+             if let Some(o) = obs.as_deref_mut()
+                 && o.wants(Tap::ResidFfn)
+             {

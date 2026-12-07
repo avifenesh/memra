@@ -1,0 +1,134 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "report_sha256": "9003a2bd252e111996d82f5afa4470628f6781b8d5a7ea44a20347128757c263",
+  "trace_sha256": "29f1322af4f8219a758215840517ef97bf4b33e3d3fbf614d64985605af33374",
+  "windows": [
+    {
+      "position": 34,
+      "groups": {
+        "conv": {
+          "key": {
+            "original_calls": 192,
+            "grouped_calls": 48,
+            "measured_ms": 0.786181,
+            "ideal_group_ms": 0.215841
+          },
+          "value": {
+            "original_calls": 192,
+            "grouped_calls": 48,
+            "measured_ms": 0.773217,
+            "ideal_group_ms": 0.202944
+          },
+          "attention_output": {
+            "original_calls": 192,
+            "grouped_calls": 48,
+            "measured_ms": 0.795299,
+            "ideal_group_ms": 0.217825
+          },
+          "expert_output": {
+            "original_calls": 192,
+            "grouped_calls": 48,
+            "measured_ms": 0.849856,
+            "ideal_group_ms": 0.231136
+          }
+        },
+        "heads": {
+          "query": {
+            "original_calls": 192,
+            "grouped_calls": 48,
+            "measured_ms": 0.489825,
+            "ideal_group_ms": 0.140576
+          },
+          "relative": {
+            "original_calls": 192,
+            "grouped_calls": 48,
+            "measured_ms": 0.454787,
+            "ideal_group_ms": 0.123264
+          },
+          "key": {
+            "original_calls": 192,
+            "grouped_calls": 48,
+            "measured_ms": 0.416289,
+            "ideal_group_ms": 0.104512
+          },
+          "value": {
+            "original_calls": 192,
+            "grouped_calls": 48,
+            "measured_ms": 0.443681,
+            "ideal_group_ms": 0.111937
+          }
+        }
+      },
+      "measured_ms": 5.009135,
+      "ideal_four_user_ms": 1.348035,
+      "modeled_saved_ms": 3.6610999999999994,
+      "actual_gpu_kernel_ms": 53.457178
+    },
+    {
+      "position": 36,
+      "groups": {
+        "conv": {
+          "key": {
+            "original_calls": 192,
+            "grouped_calls": 48,
+            "measured_ms": 0.787202,
+            "ideal_group_ms": 0.216513
+          },
+          "value": {
+            "original_calls": 192,
+            "grouped_calls": 48,
+            "measured_ms": 0.774114,
+            "ideal_group_ms": 0.202561
+          },
+          "attention_output": {
+            "original_calls": 192,
+            "grouped_calls": 48,
+            "measured_ms": 0.795713,
+            "ideal_group_ms": 0.217984
+          },
+          "expert_output": {
+            "original_calls": 192,
+            "grouped_calls": 48,
+            "measured_ms": 0.850659,
+            "ideal_group_ms": 0.231361
+          }
+        },
+        "heads": {
+          "query": {
+            "original_calls": 192,
+            "grouped_calls": 48,
+            "measured_ms": 0.490337,
+            "ideal_group_ms": 0.141248
+          },
+          "relative": {
+            "original_calls": 192,
+            "grouped_calls": 48,
+            "measured_ms": 0.453921,
+            "ideal_group_ms": 0.122657
+          },
+          "key": {
+            "original_calls": 192,
+            "grouped_calls": 48,
+            "measured_ms": 0.416354,
+            "ideal_group_ms": 0.104514
+          },
+          "value": {
+            "original_calls": 192,
+            "grouped_calls": 48,
+            "measured_ms": 0.443715,
+            "ideal_group_ms": 0.112034
+          }
+        }
+      },
+      "measured_ms": 5.012015,
+      "ideal_four_user_ms": 1.348872,
+      "modeled_saved_ms": 3.663143,
+      "actual_gpu_kernel_ms": 54.187776
+    }
+  ],
+  "expected_calls_per_step": {
+    "control": 1536,
+    "grouped": 384
+  },
+  "scope": "Two matched short C4 decode steps of the qualified winner. The modeled group takes as long as its longest independent user. Real grouped duration, launch submission cost and overlap remain to be timed."
+}

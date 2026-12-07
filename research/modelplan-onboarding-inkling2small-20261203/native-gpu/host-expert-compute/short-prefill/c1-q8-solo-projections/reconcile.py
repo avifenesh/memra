@@ -2,7 +2,9 @@
 import fcntl
 import json
 from pathlib import Path
+import subprocess
 import sys
+import tempfile
 
 HERE = Path(__file__).resolve().parent
 SHORT = HERE.parent
@@ -42,7 +44,13 @@ def main():
     if 'http-verification' in rows:
         verified = rows['http-verification']
         assert verified['package_sha256'] == job['package_sha256'] and len(verified['raw_http']) == 16
-        # The remote report and the locally pretty-printed copy can use different JSON layouts.
+        if collector.sha(path) != verified['report_sha256']:
+            with tempfile.TemporaryDirectory(dir=HERE) as temp:
+                original = Path(temp)/path.name
+                subprocess.run(['instabox','pull','rtx6000',job['output']+'/'+path.name,str(original)],
+                               timeout=90,check=True)
+                assert collector.sha(original) == verified['report_sha256'] and read(original) == read(path)
+                original.replace(path)
         verified['local_report_sha256'] = collector.sha(path)
         collector.save(HERE, 'http-verification', verified)
 

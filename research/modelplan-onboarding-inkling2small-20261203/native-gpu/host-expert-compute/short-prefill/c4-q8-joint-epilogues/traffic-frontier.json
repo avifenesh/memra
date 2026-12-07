@@ -1,0 +1,753 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "source_sha256": "67a7e5a45c8d7a31402e9a3cdd2b4b2dc20b9b64ae506c25c1548527475cb1d2",
+  "trace_sha256": "97a66d2dfaf5d92ac54f473e89c35a00c64f4939fa5f1954fccaa802c17fbdb1",
+  "pinned_rate_GB_s": 56.08636432562972,
+  "windows": [
+    {
+      "position": 34,
+      "recorded_expert_bytes": 2944097280,
+      "cases": [
+        {
+          "kernel_cost_fraction": 1.0,
+          "gpu_only_ms": 53.45717800000001,
+          "ideal_layer_overlap_ms": 84.76942682973426,
+          "min_traffic_for_targets": {
+            "40": {
+              "budget_ms": 100.0,
+              "min_removed_expert_bytes": 0.0
+            },
+            "60": {
+              "budget_ms": 66.66666666666667,
+              "min_removed_expert_bytes": 1015318001.8053046
+            },
+            "80": {
+              "budget_ms": 50.0,
+              "min_removed_expert_bytes": null
+            },
+            "100": {
+              "budget_ms": 40.0,
+              "min_removed_expert_bytes": null
+            },
+            "120": {
+              "budget_ms": 33.333333333333336,
+              "min_removed_expert_bytes": null
+            }
+          },
+          "top_exposed_layers": [
+            {
+              "layer": 12,
+              "exposed_bytes": 125105431.24538372
+            },
+            {
+              "layer": 14,
+              "exposed_bytes": 113114470.6953155
+            },
+            {
+              "layer": 38,
+              "exposed_bytes": 102803633.27498582
+            },
+            {
+              "layer": 3,
+              "exposed_bytes": 102412486.97017889
+            },
+            {
+              "layer": 33,
+              "exposed_bytes": 90662193.00943193
+            },
+            {
+              "layer": 40,
+              "exposed_bytes": 87623823.18056782
+            },
+            {
+              "layer": 28,
+              "exposed_bytes": 76973554.2975912
+            },
+            {
+              "layer": 42,
+              "exposed_bytes": 71764732.91370867
+            }
+          ]
+        },
+        {
+          "kernel_cost_fraction": 0.8,
+          "gpu_only_ms": 42.765742399999986,
+          "ideal_layer_overlap_ms": 78.03946593870437,
+          "min_traffic_for_targets": {
+            "40": {
+              "budget_ms": 100.0,
+              "min_removed_expert_bytes": 0.0
+            },
+            "60": {
+              "budget_ms": 66.66666666666667,
+              "min_removed_expert_bytes": 637858963.3737626
+            },
+            "80": {
+              "budget_ms": 50.0,
+              "min_removed_expert_bytes": 1572631702.134258
+            },
+            "100": {
+              "budget_ms": 40.0,
+              "min_removed_expert_bytes": null
+            },
+            "120": {
+              "budget_ms": 33.333333333333336,
+              "min_removed_expert_bytes": null
+            }
+          },
+          "top_exposed_layers": [
+            {
+              "layer": 12,
+              "exposed_bytes": 131246405.79630698
+            },
+            {
+              "layer": 14,
+              "exposed_bytes": 119256555.75625238
+            },
+            {
+              "layer": 38,
+              "exposed_bytes": 108610804.21998864
+            },
+            {
+              "layer": 3,
+              "exposed_bytes": 108297887.17614311
+            },
+            {
+              "layer": 33,
+              "exposed_bytes": 96500570.40754555
+            },
+            {
+              "layer": 40,
+              "exposed_bytes": 92452466.54445423
+            },
+            {
+              "layer": 28,
+              "exposed_bytes": 83152577.83807294
+            },
+            {
+              "layer": 42,
+              "exposed_bytes": 76571850.33096695
+            }
+          ]
+        },
+        {
+          "kernel_cost_fraction": 0.75,
+          "gpu_only_ms": 40.0928835,
+          "ideal_layer_overlap_ms": 76.38945676661135,
+          "min_traffic_for_targets": {
+            "40": {
+              "budget_ms": 100.0,
+              "min_removed_expert_bytes": 0.0
+            },
+            "60": {
+              "budget_ms": 66.66666666666667,
+              "min_removed_expert_bytes": 545315947.8071228
+            },
+            "80": {
+              "budget_ms": 50.0,
+              "min_removed_expert_bytes": 1480088686.5676184
+            },
+            "100": {
+              "budget_ms": 40.0,
+              "min_removed_expert_bytes": null
+            },
+            "120": {
+              "budget_ms": 33.333333333333336,
+              "min_removed_expert_bytes": null
+            }
+          },
+          "top_exposed_layers": [
+            {
+              "layer": 12,
+              "exposed_bytes": 132781649.4340378
+            },
+            {
+              "layer": 14,
+              "exposed_bytes": 120792077.02148663
+            },
+            {
+              "layer": 38,
+              "exposed_bytes": 110062596.95623936
+            },
+            {
+              "layer": 3,
+              "exposed_bytes": 109769237.22763416
+            },
+            {
+              "layer": 33,
+              "exposed_bytes": 97960164.75707395
+            },
+            {
+              "layer": 40,
+              "exposed_bytes": 93659627.38542585
+            },
+            {
+              "layer": 28,
+              "exposed_bytes": 84697333.72319339
+            },
+            {
+              "layer": 42,
+              "exposed_bytes": 77773629.68528152
+            }
+          ]
+        },
+        {
+          "kernel_cost_fraction": 0.7,
+          "gpu_only_ms": 37.420024600000005,
+          "ideal_layer_overlap_ms": 74.76781431661132,
+          "min_traffic_for_targets": {
+            "40": {
+              "budget_ms": 100.0,
+              "min_removed_expert_bytes": 0.0
+            },
+            "60": {
+              "budget_ms": 66.66666666666667,
+              "min_removed_expert_bytes": 454363918.55051464
+            },
+            "80": {
+              "budget_ms": 50.0,
+              "min_removed_expert_bytes": 1389136657.3110101
+            },
+            "100": {
+              "budget_ms": 40.0,
+              "min_removed_expert_bytes": 1950000300.5673072
+            },
+            "120": {
+              "budget_ms": 33.333333333333336,
+              "min_removed_expert_bytes": null
+            }
+          },
+          "top_exposed_layers": [
+            {
+              "layer": 12,
+              "exposed_bytes": 134316893.0717686
+            },
+            {
+              "layer": 14,
+              "exposed_bytes": 122327598.28672084
+            },
+            {
+              "layer": 38,
+              "exposed_bytes": 111514389.69249007
+            },
+            {
+              "layer": 3,
+              "exposed_bytes": 111240587.27912523
+            },
+            {
+              "layer": 33,
+              "exposed_bytes": 99419759.10660236
+            },
+            {
+              "layer": 40,
+              "exposed_bytes": 94866788.22639745
+            },
+            {
+              "layer": 28,
+              "exposed_bytes": 86242089.60831383
+            },
+            {
+              "layer": 42,
+              "exposed_bytes": 78975409.03959608
+            }
+          ]
+        },
+        {
+          "kernel_cost_fraction": 0.6,
+          "gpu_only_ms": 32.074306799999995,
+          "ideal_layer_overlap_ms": 71.52452941661133,
+          "min_traffic_for_targets": {
+            "40": {
+              "budget_ms": 100.0,
+              "min_removed_expert_bytes": 0.0
+            },
+            "60": {
+              "budget_ms": 66.66666666666667,
+              "min_removed_expert_bytes": 272459860.03730154
+            },
+            "80": {
+              "budget_ms": 50.0,
+              "min_removed_expert_bytes": 1207232598.7977972
+            },
+            "100": {
+              "budget_ms": 40.0,
+              "min_removed_expert_bytes": 1768096242.0540943
+            },
+            "120": {
+              "budget_ms": 33.333333333333336,
+              "min_removed_expert_bytes": 2142005337.5582924
+            }
+          },
+          "top_exposed_layers": [
+            {
+              "layer": 12,
+              "exposed_bytes": 137387380.34723023
+            },
+            {
+              "layer": 14,
+              "exposed_bytes": 125398640.81718929
+            },
+            {
+              "layer": 38,
+              "exposed_bytes": 114417975.1649915
+            },
+            {
+              "layer": 3,
+              "exposed_bytes": 114183287.38210733
+            },
+            {
+              "layer": 33,
+              "exposed_bytes": 102338947.80565916
+            },
+            {
+              "layer": 40,
+              "exposed_bytes": 97281109.90834068
+            },
+            {
+              "layer": 28,
+              "exposed_bytes": 89331601.37855472
+            },
+            {
+              "layer": 42,
+              "exposed_bytes": 81378967.74822521
+            }
+          ]
+        },
+        {
+          "kernel_cost_fraction": 0.5,
+          "gpu_only_ms": 26.728589000000007,
+          "ideal_layer_overlap_ms": 68.28124451661134,
+          "min_traffic_for_targets": {
+            "40": {
+              "budget_ms": 100.0,
+              "min_removed_expert_bytes": 0.0
+            },
+            "60": {
+              "budget_ms": 66.66666666666667,
+              "min_removed_expert_bytes": 90555801.52408847
+            },
+            "80": {
+              "budget_ms": 50.0,
+              "min_removed_expert_bytes": 1025328540.284584
+            },
+            "100": {
+              "budget_ms": 40.0,
+              "min_removed_expert_bytes": 1586192183.5408812
+            },
+            "120": {
+              "budget_ms": 33.333333333333336,
+              "min_removed_expert_bytes": 1960101279.045079
+            }
+          },
+          "top_exposed_layers": [
+            {
+              "layer": 12,
+              "exposed_bytes": 140457867.62269187
+            },
+            {
+              "layer": 14,
+              "exposed_bytes": 128469683.34765774
+            },
+            {
+              "layer": 38,
+              "exposed_bytes": 117321560.63749291
+            },
+            {
+              "layer": 3,
+              "exposed_bytes": 117125987.48508944
+            },
+            {
+              "layer": 33,
+              "exposed_bytes": 105258136.50471596
+            },
+            {
+              "layer": 40,
+              "exposed_bytes": 99695431.5902839
+            },
+            {
+              "layer": 28,
+              "exposed_bytes": 92421113.1487956
+            },
+            {
+              "layer": 42,
+              "exposed_bytes": 83782526.45685434
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "position": 36,
+      "recorded_expert_bytes": 3427370496,
+      "cases": [
+        {
+          "kernel_cost_fraction": 1.0,
+          "gpu_only_ms": 54.187775999999985,
+          "ideal_layer_overlap_ms": 91.98986123588041,
+          "min_traffic_for_targets": {
+            "40": {
+              "budget_ms": 100.0,
+              "min_removed_expert_bytes": 0.0
+            },
+            "60": {
+              "budget_ms": 66.66666666666667,
+              "min_removed_expert_bytes": 1420285916.4977295
+            },
+            "80": {
+              "budget_ms": 50.0,
+              "min_removed_expert_bytes": null
+            },
+            "100": {
+              "budget_ms": 40.0,
+              "min_removed_expert_bytes": null
+            },
+            "120": {
+              "budget_ms": 33.333333333333336,
+              "min_removed_expert_bytes": null
+            }
+          },
+          "top_exposed_layers": [
+            {
+              "layer": 1,
+              "exposed_bytes": 100547671.44271602
+            },
+            {
+              "layer": 5,
+              "exposed_bytes": 100300050.14421837
+            },
+            {
+              "layer": 38,
+              "exposed_bytes": 90244013.07702003
+            },
+            {
+              "layer": 4,
+              "exposed_bytes": 89901101.04553312
+            },
+            {
+              "layer": 9,
+              "exposed_bytes": 78348287.17357671
+            },
+            {
+              "layer": 10,
+              "exposed_bytes": 76522956.44659908
+            },
+            {
+              "layer": 43,
+              "exposed_bytes": 71800572.10051276
+            },
+            {
+              "layer": 45,
+              "exposed_bytes": 71201233.21132909
+            }
+          ]
+        },
+        {
+          "kernel_cost_fraction": 0.8,
+          "gpu_only_ms": 43.3502208,
+          "ideal_layer_overlap_ms": 85.7417347903655,
+          "min_traffic_for_targets": {
+            "40": {
+              "budget_ms": 100.0,
+              "min_removed_expert_bytes": 0.0
+            },
+            "60": {
+              "budget_ms": 66.66666666666667,
+              "min_removed_expert_bytes": 1069851220.3219784
+            },
+            "80": {
+              "budget_ms": 50.0,
+              "min_removed_expert_bytes": 2004623959.082474
+            },
+            "100": {
+              "budget_ms": 40.0,
+              "min_removed_expert_bytes": null
+            },
+            "120": {
+              "budget_ms": 33.333333333333336,
+              "min_removed_expert_bytes": null
+            }
+          },
+          "top_exposed_layers": [
+            {
+              "layer": 1,
+              "exposed_bytes": 106806034.75417282
+            },
+            {
+              "layer": 5,
+              "exposed_bytes": 106607937.7153747
+            },
+            {
+              "layer": 38,
+              "exposed_bytes": 96166026.46161602
+            },
+            {
+              "layer": 4,
+              "exposed_bytes": 95891696.83642651
+            },
+            {
+              "layer": 9,
+              "exposed_bytes": 84252364.13886137
+            },
+            {
+              "layer": 10,
+              "exposed_bytes": 82792099.55727927
+            },
+            {
+              "layer": 43,
+              "exposed_bytes": 76600521.6804102
+            },
+            {
+              "layer": 45,
+              "exposed_bytes": 76121050.56906326
+            }
+          ]
+        },
+        {
+          "kernel_cost_fraction": 0.75,
+          "gpu_only_ms": 40.640831999999975,
+          "ideal_layer_overlap_ms": 84.18438389036551,
+          "min_traffic_for_targets": {
+            "40": {
+              "budget_ms": 100.0,
+              "min_removed_expert_bytes": 0.0
+            },
+            "60": {
+              "budget_ms": 66.66666666666667,
+              "min_removed_expert_bytes": 982505070.3617318
+            },
+            "80": {
+              "budget_ms": 50.0,
+              "min_removed_expert_bytes": 1917277809.1222274
+            },
+            "100": {
+              "budget_ms": 40.0,
+              "min_removed_expert_bytes": null
+            },
+            "120": {
+              "budget_ms": 33.333333333333336,
+              "min_removed_expert_bytes": null
+            }
+          },
+          "top_exposed_layers": [
+            {
+              "layer": 1,
+              "exposed_bytes": 108370625.582037
+            },
+            {
+              "layer": 5,
+              "exposed_bytes": 108184909.60816377
+            },
+            {
+              "layer": 38,
+              "exposed_bytes": 97646529.80776504
+            },
+            {
+              "layer": 4,
+              "exposed_bytes": 97389345.78414984
+            },
+            {
+              "layer": 9,
+              "exposed_bytes": 85728383.38018253
+            },
+            {
+              "layer": 10,
+              "exposed_bytes": 84359385.33494931
+            },
+            {
+              "layer": 43,
+              "exposed_bytes": 77800509.07538457
+            },
+            {
+              "layer": 45,
+              "exposed_bytes": 77351004.90849681
+            }
+          ]
+        },
+        {
+          "kernel_cost_fraction": 0.7,
+          "gpu_only_ms": 37.931443200000004,
+          "ideal_layer_overlap_ms": 82.63050294966783,
+          "min_traffic_for_targets": {
+            "40": {
+              "budget_ms": 100.0,
+              "min_removed_expert_bytes": 0.0
+            },
+            "60": {
+              "budget_ms": 66.66666666666667,
+              "min_removed_expert_bytes": 895353537.8031094
+            },
+            "80": {
+              "budget_ms": 50.0,
+              "min_removed_expert_bytes": 1830126276.563605
+            },
+            "100": {
+              "budget_ms": 40.0,
+              "min_removed_expert_bytes": 2390989919.8199024
+            },
+            "120": {
+              "budget_ms": 33.333333333333336,
+              "min_removed_expert_bytes": null
+            }
+          },
+          "top_exposed_layers": [
+            {
+              "layer": 1,
+              "exposed_bytes": 109935216.40990122
+            },
+            {
+              "layer": 5,
+              "exposed_bytes": 109761881.50095285
+            },
+            {
+              "layer": 38,
+              "exposed_bytes": 99127033.15391403
+            },
+            {
+              "layer": 4,
+              "exposed_bytes": 98886994.7318732
+            },
+            {
+              "layer": 9,
+              "exposed_bytes": 87204402.62150371
+            },
+            {
+              "layer": 10,
+              "exposed_bytes": 85926671.11261936
+            },
+            {
+              "layer": 43,
+              "exposed_bytes": 79000496.47035892
+            },
+            {
+              "layer": 45,
+              "exposed_bytes": 78580959.24793036
+            }
+          ]
+        },
+        {
+          "kernel_cost_fraction": 0.6,
+          "gpu_only_ms": 32.512665600000005,
+          "ideal_layer_overlap_ms": 79.55597414966783,
+          "min_traffic_for_targets": {
+            "40": {
+              "budget_ms": 100.0,
+              "min_removed_expert_bytes": 0.0
+            },
+            "60": {
+              "budget_ms": 66.66666666666667,
+              "min_removed_expert_bytes": 722914395.3966686
+            },
+            "80": {
+              "budget_ms": 50.0,
+              "min_removed_expert_bytes": 1657687134.157164
+            },
+            "100": {
+              "budget_ms": 40.0,
+              "min_removed_expert_bytes": 2218550777.413461
+            },
+            "120": {
+              "budget_ms": 33.333333333333336,
+              "min_removed_expert_bytes": 2592459872.9176593
+            }
+          },
+          "top_exposed_layers": [
+            {
+              "layer": 1,
+              "exposed_bytes": 113064398.0656296
+            },
+            {
+              "layer": 5,
+              "exposed_bytes": 112915825.28653102
+            },
+            {
+              "layer": 38,
+              "exposed_bytes": 102088039.84621203
+            },
+            {
+              "layer": 4,
+              "exposed_bytes": 101882292.62731989
+            },
+            {
+              "layer": 9,
+              "exposed_bytes": 90156441.10414603
+            },
+            {
+              "layer": 10,
+              "exposed_bytes": 89061242.66795945
+            },
+            {
+              "layer": 43,
+              "exposed_bytes": 81400471.26030765
+            },
+            {
+              "layer": 45,
+              "exposed_bytes": 81040867.92679745
+            }
+          ]
+        },
+        {
+          "kernel_cost_fraction": 0.5,
+          "gpu_only_ms": 27.093887999999993,
+          "ideal_layer_overlap_ms": 76.48144534966784,
+          "min_traffic_for_targets": {
+            "40": {
+              "budget_ms": 100.0,
+              "min_removed_expert_bytes": 0.0
+            },
+            "60": {
+              "budget_ms": 66.66666666666667,
+              "min_removed_expert_bytes": 550475252.9902276
+            },
+            "80": {
+              "budget_ms": 50.0,
+              "min_removed_expert_bytes": 1485247991.7507231
+            },
+            "100": {
+              "budget_ms": 40.0,
+              "min_removed_expert_bytes": 2046111635.0070205
+            },
+            "120": {
+              "budget_ms": 33.333333333333336,
+              "min_removed_expert_bytes": 2420020730.511218
+            }
+          },
+          "top_exposed_layers": [
+            {
+              "layer": 1,
+              "exposed_bytes": 116193579.72135799
+            },
+            {
+              "layer": 5,
+              "exposed_bytes": 116069769.07210918
+            },
+            {
+              "layer": 38,
+              "exposed_bytes": 105049046.53851001
+            },
+            {
+              "layer": 4,
+              "exposed_bytes": 104877590.52276656
+            },
+            {
+              "layer": 9,
+              "exposed_bytes": 93108479.58678834
+            },
+            {
+              "layer": 10,
+              "exposed_bytes": 92195814.22329953
+            },
+            {
+              "layer": 43,
+              "exposed_bytes": 83800446.05025639
+            },
+            {
+              "layer": 45,
+              "exposed_bytes": 83500776.60566454
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "scope": "Two profiled short decode steps at C4. Current layer ordering, full local overlap, zero CPU submission cost, uniform hypothetical kernel acceleration, and divisibly removable traffic. An infeasible target has null bytes. Changing cross-layer dependencies or physical data placement changes the bounds."
+}
