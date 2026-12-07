@@ -40,6 +40,10 @@ def measure_projections(
     candidate_heads,
     candidate_grades,
     publish,
+    *,
+    arms=("default", "selected"),
+    expected_dispatch=None,
+    late_observer=None,
 ):
     result = dict(phase="quality", plan_sha256=sha(here / "projection-plan.json"), rounds=[])
     publish(result)
@@ -50,16 +54,18 @@ def measure_projections(
     result["heads"] = deltas
     result["exact_heads"] = sum(v["fp32_exact"] for v in deltas.values())
     result["argmax_matches"] = sum(v["argmax_equal"] for v in deltas.values())
-    for index, arm in enumerate(("default", "selected", "default", "selected", "selected", "default")):
+    a, b = arms
+    for index, arm in enumerate((a, b, a, b, b, a)):
         cold_cache(sched, proc, token)
         result.update(phase="warming" if index < 2 else "timing", arm=arm)
         publish(result)
         directory = dest / f"projection-{index}-{arm}"
+        late = late_observer() if index >= 2 and late_observer is not None else None
         row = http_burst(
             here,
             directory,
             dict(arm=arm, profile_gather=True),
-            sched,
+            late.scheduler(sched) if late is not None else sched,
             clients[arm],
             step,
             members,
@@ -90,15 +96,22 @@ def measure_projections(
             for d in late_steps(sample).values()
         ]
         sample["late_dispatch_counts"] = sorted(set(dispatch))
-        if arm == "selected":
+        if expected_dispatch is not None:
+            assert set(dispatch) == {expected_dispatch[arm]}, (arm, set(dispatch), expected_dispatch[arm])
+        elif arm == b:
             assert all(projections > 144 and groups > 0 for projections, groups in dispatch), dispatch
         else:
             assert set(dispatch) == {(0, 0)}, dispatch
+        if late is not None:
+            sample["late_cpu"] = late.result(30)
+            sample["prompt_profile"] = [
+                dict(counters=g["native_counters"], cpu=g["native_process_profile"]) for g in row["grants"]
+            ]
         result["rounds"].append(sample)
         publish(result)
     result["pairs"] = []
-    for a, b in ((0, 1), (3, 2)):
-        control, changed = result["rounds"][a], result["rounds"][b]
+    for first, second in ((0, 1), (3, 2)):
+        control, changed = result["rounds"][first], result["rounds"][second]
         assert control["workload_sha256"] == changed["workload_sha256"]
         comparison = paired(control, changed, EXPERT_WORK)
         comparison.update(

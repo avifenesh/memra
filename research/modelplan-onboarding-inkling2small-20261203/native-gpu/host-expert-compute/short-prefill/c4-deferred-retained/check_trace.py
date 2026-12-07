@@ -124,8 +124,44 @@ def verify(short, bench, base, shard, archive, output):
             assert os.environ.get(env_key) == previous
         with trace.loaded(load(), {env_key: "capture"}) as native:
             assert native is pipe and os.environ.get(env_key) == previous
+        # The router crossover replays the same physical slot order using the
+        # Q8/Q5 admission wrapper. Only the sixth projection rule changes.
+        ProjectionAdmission = fixture.load("projection_wire", assets.parent / "kv-c4-k8v5/visit_serving.py").Admission
+        shapes = assets.parent / "c4-q5-fold-projections"
+        rules = read(shapes / "projection-plan.json")["rules"]
+        router = read(shapes / "shape-coverage.json")["next_router_rule"]
+        shape_arms = ("five_shapes", "six_shapes")
+        candidates = {a: ProjectionAdmission(options, "visit_retained_wave", segmented_uploads=False,
+                                             projection_rules=r) for a,r in zip(shape_arms,(rules,rules+[router]),strict=True)}
+        shape_counts, shape_markers, shape_starts = [], [], []
+        def projection_wire(raw):
+            req = json.loads(raw)
+            if req.get("memory_state"):
+                assert len(shape_counts) in (36, 72)
+                pipe.reply = dict(event="memory_state", borrowed_decode_bytes=3072, decode_cache_bytes=4096)
+                return
+            write(raw)
+            if "decode_sessions" in req:
+                count = len(req["small_bf16_projections"])
+                assert req["expert_schedule"] == "visit_retained_wave" and not req["segmented_uploads"]
+                assert ([4,4608,384,"shared_weights"] in req["small_bf16_projections"]) == (count == 6)
+                shape_counts.append(count)
+                pipe.reply["counters"].update(router_host_round_trips=48,small_bf16_projections=48*(count+2),
+                                              grouped_bf16_launches=48)
+        def shape_mark(proc, path, number, call):
+            shape_markers.append(number)
+            return call(), dict(start_ns=number*1000,end_ns=number*1000+850)
+        pipe.clears = 0
+        with patch.object(pipe, "write", projection_wire):
+            projected = trace.capture(pipe, dest, sched, candidates, members, ids, recorded,
+                                      lambda *args: shape_starts.append(len(shape_counts)), shape_mark, arms=shape_arms)
+        assert shape_counts == [5]*36+[6]*36 and shape_starts == [33] and pipe.clears == 2
+        assert shape_markers == list(range(1,7))
+        assert [(w["arm"],w["position"]) for w in projected] == [(a,p) for a in shape_arms for p in trace.POSITIONS]
+        assert all(projected[i][k] == projected[i+3][k] for i in range(3) for k in ("input","output","starting_positions"))
         save(result_path, dict(scope="Linux CPU wire replay, synthetic intersecting streams and archived sponsored C8 trace",
              four_user_decode_grants=len(modes), cold_resets=pipe.clears, trace_activation_after_grants=starts[0],
+             projection_replay_grants=len(shape_counts), projection_markers=shape_markers, exact_router_rule_on_second_arm=True,
              markers=markers, matched_positions=trace.POSITIONS, recorded_slot_order_verified=True, mismatched_outputs_rejected=True,
              dropped_activity_rejected=True, partial_grant_activity_rejected=True,
              stream_and_memory_kind_overlap_verified=True, isolated_launch_environment=True,

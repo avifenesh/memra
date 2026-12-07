@@ -28,6 +28,7 @@ def main():
     jobs = {row["jobId"]: row for row in (inventory if isinstance(inventory, list) else inventory["jobs"])}
     for directory, report in (
         (SHORT / "c4-q5-fold-projections", "kv-serving"),
+        (SHORT / "c4-cold-router", "c4-cold-router"),
         (SHORT / "c4-cold-expert-backing", "c4-cold-experts"),
         (SHORT / "kv-c4-k8v5", "kv-serving"),
         (HERE, "c4-retained"),

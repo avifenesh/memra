@@ -44,6 +44,7 @@ def main(package, out):
         replacements[name] = parent / name
     fixed = "resident-study.json" in files
     cold_backing = "overlay-qualified.json" in files
+    router = "router-plan.json" in files
     restored = "restored-budget.json" in files
     assert sum((fixed, cold_backing, restored)) <= 1
     if cold_backing or restored:
@@ -56,6 +57,14 @@ def main(package, out):
         for name in ("extent_layout.py", "extent-launcher", "file_backing.py", "whole_publisher.py", "expert-ranges.npz",
                      "trained-weights.json", "staged-placement.json", "extent-stages.json",
                      "overlay-qualified.json", "expert-policy.json", "late_cpu.py"):
+            replacements[name] = HERE / name
+    if router:
+        assert cold_backing
+        for name in ("visit-retention.native", "cache-build.json", "visit_serving.py", "cache_control.py",
+                     "cold-result.json", "router-plan.json", "projection-plan.json", "projection_trial.py",
+                     "grant_profiles.py", "trajectories.json", "transfer_trace.py", "copy_loop.py",
+                     "activity.cpp", "host_trace.cpp", "trace_now.inc", "check_deferred.cpp", "c4_trace_timing.py",
+                     "c4_device_activity.py", "c4_driver_profile.py", "kernel_costs.py"):
             replacements[name] = HERE / name
     if fixed:
         for name in (
@@ -95,6 +104,9 @@ def main(package, out):
         if fixed:
             result = json.loads((out / "c4-fixed.json").read_bytes())
             assert result["phase"] == "complete" and len(result["loads"]) == 3
+        elif router:
+            result = json.loads((out / "c4-cold-router.json").read_bytes())
+            assert result["phase"] == "complete" and len(result["trial"]["rounds"]) == 4
         elif cold_backing:
             result = json.loads((out / "c4-cold-experts.json").read_bytes())
             assert result["phase"] == "complete" and len(result["rounds"]) == 2

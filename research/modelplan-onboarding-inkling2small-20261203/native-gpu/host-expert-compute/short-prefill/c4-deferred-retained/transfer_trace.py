@@ -49,14 +49,15 @@ def loaded(load, environment):
         yield proc
 
 
-def capture(proc, dest, sched, clients, members, ids, recorded, activate=timing.activate, marker=mark):
+def capture(proc, dest, sched, clients, members, ids, recorded, activate=timing.activate, marker=mark,
+            *, arms=("immediate", "deferred")):
     by_length = {len(m["tokens"]): m for m in members}
     assert len(by_length) == len(members) == 4 and len(recorded) >= POSITIONS[-1]
     opening = recorded[0]["positions"]
     users = {slot: by_length[length] for slot, length in opening}
     assert set(users) == set(range(4)) and {m["case"] for m in users.values()} == set(ids)
     windows = []
-    for arm in ("immediate", "deferred"):
+    for arm in arms:
         client = clients[arm]
         for slot in range(4):
             sched.reset(client, slot)
@@ -93,7 +94,7 @@ def capture(proc, dest, sched, clients, members, ids, recorded, activate=timing.
     return windows
 
 
-def report(dest, windows):
+def activity_report(dest, windows):
     result = analyze(dest, windows)
     driver = {w["marker"]: [] for w in windows}
     with (dest / "host.tsv").open() as handle:
@@ -113,6 +114,11 @@ def report(dest, windows):
         assert any(row["thread"] == "main" for row in apis)
         step["driver_apis"] = sorted(apis, key=lambda row: -row["wall_ns"])
         step["h2d_outside_kernels_ms"] = step["h2d_ms"] - step["overlap_ms"]
+    return result
+
+
+def report(dest, windows):
+    result = activity_report(dest, windows)
     left, right = result["steps"][:len(POSITIONS)], result["steps"][len(POSITIONS):]
     assert len(left) == len(right) == len(POSITIONS)
     result["pairs"] = []

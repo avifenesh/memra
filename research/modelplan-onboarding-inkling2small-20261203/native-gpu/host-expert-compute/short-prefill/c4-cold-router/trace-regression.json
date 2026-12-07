@@ -1,0 +1,45 @@
+{
+  "scope": "Linux CPU wire replay, synthetic intersecting streams and archived sponsored C8 trace",
+  "four_user_decode_grants": 72,
+  "cold_resets": 2,
+  "trace_activation_after_grants": 33,
+  "projection_replay_grants": 72,
+  "projection_markers": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "exact_router_rule_on_second_arm": true,
+  "markers": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "matched_positions": [
+    34,
+    35,
+    36
+  ],
+  "recorded_slot_order_verified": true,
+  "mismatched_outputs_rejected": true,
+  "dropped_activity_rejected": true,
+  "partial_grant_activity_rejected": true,
+  "stream_and_memory_kind_overlap_verified": true,
+  "isolated_launch_environment": true,
+  "archived_activity_sha256": "409207eed3ded7ef9212238ae439acafde63f0d97c82cb8a0667fdfd6deaf229",
+  "archived_h2d_bytes": 2804507168,
+  "archived_ms": {
+    "wall_ms": 506.011511,
+    "kernel_ms": 350.645978,
+    "h2d_ms": 89.426704,
+    "overlap_ms": 0.0,
+    "idle_ms": 65.896173
+  },
+  "method_sha256": "edfc6a1ea4966e2d4de846c5385c3014d715bb6701917c130ace791b2ba5af04"
+}

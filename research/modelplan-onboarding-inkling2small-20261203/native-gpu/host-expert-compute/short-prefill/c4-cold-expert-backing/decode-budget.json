@@ -1,0 +1,50 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, GPU-cd2a0fff-afa1-46fa-e79a-3051683784d1, 580.178.04",
+  "concurrency": 4,
+  "model_format": "Mel EXL3 3.17 bpw",
+  "kv": "Q8 keys, Q5 values",
+  "rounds": [
+    {
+      "http_result_sha256": "67a25e9f020faf121aacec555b1a476e0e4191a9877497690e019daa66c9c236",
+      "late_width_four_grants": 30,
+      "measured_native_mean_ms": 425.4205966,
+      "measured_gather_prepare_mean_ms": 39.37546373333333,
+      "gather_prepare_fraction_of_wall": 0.09255655238139764,
+      "idealized_speedup_from_removing_only_gather_preparation": 1.1019970474460896,
+      "measured_upload_GB_per_step": 3.0980938752,
+      "measured_gathered_GB_per_step": 1.7730607104,
+      "measured_other_upload_GB_per_step": 1.3250331647999998,
+      "mean_expert_cache_misses": 248.86666666666667,
+      "mean_upload_calls": 1002.5,
+      "link_GB_s_required_at_sixfold_with_current_bytes": 38.99231083224279,
+      "transfer_ms_at_historical_rate": 98.78823884030213,
+      "minimum_bytes_reduction_fraction_at_historical_rate": 0.19571428317295825
+    },
+    {
+      "http_result_sha256": "9eb393fe9dabf8b83ae2dae5e20cc348e9f3f857a56d5e652f0e010a9251ebbd",
+      "late_width_four_grants": 30,
+      "measured_native_mean_ms": 422.02989963333334,
+      "measured_gather_prepare_mean_ms": 39.9147745,
+      "gather_prepare_fraction_of_wall": 0.09457807263105913,
+      "idealized_speedup_from_removing_only_gather_preparation": 1.1044574576472794,
+      "measured_upload_GB_per_step": 3.0980938752,
+      "measured_gathered_GB_per_step": 1.7730607104,
+      "measured_other_upload_GB_per_step": 1.3250331647999998,
+      "mean_expert_cache_misses": 248.86666666666667,
+      "mean_upload_calls": 1002.5,
+      "link_GB_s_required_at_sixfold_with_current_bytes": 38.99231083224279,
+      "transfer_ms_at_historical_rate": 98.78823884030213,
+      "minimum_bytes_reduction_fraction_at_historical_rate": 0.19571428317295825
+    }
+  ],
+  "stock_decode_tok_s": [
+    8.31572006852707,
+    8.46548472081053
+  ],
+  "sixfold_target_aggregate_tok_s": 50.3436143680128,
+  "sixfold_four_token_budget_ms": 79.4539694897534,
+  "historical_single_stream_h2d_GB_s": 31.360958668453218,
+  "historical_activity_sha256": "409207eed3ded7ef9212238ae439acafde63f0d97c82cb8a0667fdfd6deaf229",
+  "limitations": "The target is six times the mean of Memra's two original four-user Q8/Q5 bursts. The bandwidth scenario uses one measured eight-user Q8/Q8 grant with a single copy stream. The actual cold four-user link bandwidth and its overlap with compute require the new CUPTI trace. The CPU scenario assumes every nanosecond of gather preparation sits on the critical path and could be eliminated."
+}

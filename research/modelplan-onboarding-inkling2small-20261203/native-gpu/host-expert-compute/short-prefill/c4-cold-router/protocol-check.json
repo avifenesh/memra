@@ -1,0 +1,16 @@
+{
+  "driver_sha256": "4030efe1a694a1dbcf70ca03b612f7249f7059347bccc7264cbd42fcfc2bfbcf",
+  "timed_bursts_completed": 8,
+  "full_width_steps_each": 30,
+  "users": 4,
+  "observed_wire_calls": {
+    "5": 504,
+    "6": 504
+  },
+  "missing_router_dispatch_rejected": true,
+  "changed_low_confidence_head_detected": true,
+  "changed_full_answer_trajectory_detected": true,
+  "trace_expert_work_mismatch_detected": true,
+  "complete_only_after_quality": true,
+  "scope": "Real loopback HTTP/SSE, native fixture and Linux CPU counters"
+}

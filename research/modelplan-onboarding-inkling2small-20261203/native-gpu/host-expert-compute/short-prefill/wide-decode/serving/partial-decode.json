@@ -1,0 +1,530 @@
+{
+  "activity_sha256": "409207eed3ded7ef9212238ae439acafde63f0d97c82cb8a0667fdfd6deaf229",
+  "host_sha256": "2608bb15cfed148c855238848eddda5db5ecb00a1cc91e8045fde14d4a895c3b",
+  "package_sha256": "12d4d65fb48138f863a696c17d203c5800ab7b6782ccec0ca87274a74c4b424d",
+  "scope": "First input ID HtoD to final eight output ID DtoH on one stream. Host marker 1 only.",
+  "samples": 1,
+  "users": 8,
+  "device_interval_ms": 506.011511,
+  "gpu_idle_ms": 65.896173,
+  "h2d_bytes": 2804507168,
+  "h2d_ms": 89.426704,
+  "launches": 5568,
+  "kernel_ms": 350.645978,
+  "sgemm_ms": 251.631153,
+  "sgemm_by_projection": {
+    "query": {
+      "calls": 48,
+      "ms": 29.670368
+    },
+    "relative": {
+      "calls": 48,
+      "ms": 29.151967
+    },
+    "sink": {
+      "calls": 48,
+      "ms": 23.230663
+    },
+    "gate": {
+      "calls": 48,
+      "ms": 29.630496
+    },
+    "key": {
+      "calls": 48,
+      "ms": 29.12378
+    },
+    "value": {
+      "calls": 48,
+      "ms": 29.115165
+    },
+    "attention_output": {
+      "calls": 48,
+      "ms": 39.355246
+    },
+    "expert_router": {
+      "calls": 48,
+      "ms": 29.03968
+    },
+    "dynamic_key": {
+      "calls": 8,
+      "ms": 3.860466
+    },
+    "dynamic_value": {
+      "calls": 8,
+      "ms": 3.885457
+    },
+    "vocabulary": {
+      "calls": 1,
+      "ms": 5.567865
+    }
+  },
+  "device_ms_by_operation": {
+    "ink2g_sgemm_bf16_kernel": 251.631153,
+    "HtoD": 89.426704,
+    "_ZN44_GLOBAL__N__b30709d7_11_exl3_mcg_cu_8bcf09b416selected_productILb0ELb1EEEvPK9Exl3PlanePKjiPKfPfiib": 38.134464,
+    "ink2g_attn_fold_kernel": 27.227349,
+    "ink2g_attn_scores_kernel": 12.551384,
+    "ink2g_conv_kernel": 6.415739,
+    "ink2g_route_kernel": 4.252467,
+    "ink2g_heads_kernel": 3.598028,
+    "ink2g_norm_kernel": 1.709413,
+    "ink2g_mix_dot_kernel": 1.643369,
+    "ink2g_swiglu_kernel": 0.973924,
+    "ink2g_mix_out_kernel": 0.828872,
+    "ink2g_pack_full_kv": 0.462018,
+    "_ZN44_GLOBAL__N__b30709d7_11_exl3_mcg_cu_8bcf09b46rotateILb1ELb1ELb0ELb0EEEvPKfPK6__halfPfiiiiPK9Exl3PlaneiiPKjSB_": 0.396481,
+    "_ZN44_GLOBAL__N__b30709d7_11_exl3_mcg_cu_8bcf09b46rotateILb0ELb1ELb0ELb0EEEvPKfPK6__halfPfiiiiPK9Exl3PlaneiiPKjSB_": 0.361122,
+    "ink2g_gate_kernel": 0.194977,
+    "ink2g_sum_kernel": 0.108481,
+    "ink2g_softcap_kernel": 0.091264,
+    "ink2g_argmax_kernel": 0.040929,
+    "DtoH": 0.035136,
+    "ink2g_embed_kernel": 0.024544,
+    "DtoD": 0.00752
+  },
+  "route_uploads": {
+    "scope": "Consecutive HtoD copies after each eight-user router readback and before the first expert rotation.",
+    "totals": {
+      "calls": 2064,
+      "bytes": 2792519424,
+      "readback_to_first_copy_ms": 7.28419,
+      "copy_active_ms": 89.054446,
+      "between_copies_ms": 46.905458,
+      "last_copy_to_kernel_ms": 0.59773
+    },
+    "layers": [
+      {
+        "layer": 0,
+        "calls": 46,
+        "bytes": 59933184,
+        "readback_to_first_copy_ms": 0.139552,
+        "copy_active_ms": 1.885093,
+        "between_copies_ms": 1.171145,
+        "last_copy_to_kernel_ms": 0.008992
+      },
+      {
+        "layer": 1,
+        "calls": 55,
+        "bytes": 71918592,
+        "readback_to_first_copy_ms": 0.138241,
+        "copy_active_ms": 2.280904,
+        "between_copies_ms": 1.055078,
+        "last_copy_to_kernel_ms": 0.014304
+      },
+      {
+        "layer": 2,
+        "calls": 73,
+        "bytes": 95889408,
+        "readback_to_first_copy_ms": 0.168672,
+        "copy_active_ms": 3.064268,
+        "between_copies_ms": 1.590985,
+        "last_copy_to_kernel_ms": 0.008608
+      },
+      {
+        "layer": 3,
+        "calls": 91,
+        "bytes": 119857920,
+        "readback_to_first_copy_ms": 0.139201,
+        "copy_active_ms": 3.846708,
+        "between_copies_ms": 1.754533,
+        "last_copy_to_kernel_ms": 0.018336
+      },
+      {
+        "layer": 4,
+        "calls": 55,
+        "bytes": 71918592,
+        "readback_to_first_copy_ms": 0.157825,
+        "copy_active_ms": 2.275789,
+        "between_copies_ms": 1.332515,
+        "last_copy_to_kernel_ms": 0.011168
+      },
+      {
+        "layer": 5,
+        "calls": 82,
+        "bytes": 107874816,
+        "readback_to_first_copy_ms": 0.150912,
+        "copy_active_ms": 3.452304,
+        "between_copies_ms": 1.52759,
+        "last_copy_to_kernel_ms": 0.015584
+      },
+      {
+        "layer": 6,
+        "calls": 73,
+        "bytes": 95889408,
+        "readback_to_first_copy_ms": 0.161409,
+        "copy_active_ms": 3.011438,
+        "between_copies_ms": 1.735143,
+        "last_copy_to_kernel_ms": 0.026048
+      },
+      {
+        "layer": 7,
+        "calls": 64,
+        "bytes": 83904000,
+        "readback_to_first_copy_ms": 0.147265,
+        "copy_active_ms": 2.666281,
+        "between_copies_ms": 1.423689,
+        "last_copy_to_kernel_ms": 0.017472
+      },
+      {
+        "layer": 8,
+        "calls": 64,
+        "bytes": 83904000,
+        "readback_to_first_copy_ms": 0.168641,
+        "copy_active_ms": 2.656557,
+        "between_copies_ms": 1.420261,
+        "last_copy_to_kernel_ms": 0.00912
+      },
+      {
+        "layer": 9,
+        "calls": 55,
+        "bytes": 71918592,
+        "readback_to_first_copy_ms": 0.163552,
+        "copy_active_ms": 2.246568,
+        "between_copies_ms": 1.215688,
+        "last_copy_to_kernel_ms": 0.009728
+      },
+      {
+        "layer": 10,
+        "calls": 46,
+        "bytes": 59933184,
+        "readback_to_first_copy_ms": 0.180288,
+        "copy_active_ms": 1.932325,
+        "between_copies_ms": 0.960904,
+        "last_copy_to_kernel_ms": 0.006784
+      },
+      {
+        "layer": 11,
+        "calls": 55,
+        "bytes": 71918592,
+        "readback_to_first_copy_ms": 0.171425,
+        "copy_active_ms": 2.262471,
+        "between_copies_ms": 1.223528,
+        "last_copy_to_kernel_ms": 0.008512
+      },
+      {
+        "layer": 12,
+        "calls": 1,
+        "bytes": 6144,
+        "readback_to_first_copy_ms": 0.173569,
+        "copy_active_ms": 0.000544,
+        "between_copies_ms": 0.0,
+        "last_copy_to_kernel_ms": 0.033344
+      },
+      {
+        "layer": 13,
+        "calls": 82,
+        "bytes": 107874816,
+        "readback_to_first_copy_ms": 0.155872,
+        "copy_active_ms": 3.396977,
+        "between_copies_ms": 2.065223,
+        "last_copy_to_kernel_ms": 0.025665
+      },
+      {
+        "layer": 14,
+        "calls": 64,
+        "bytes": 83904000,
+        "readback_to_first_copy_ms": 0.157632,
+        "copy_active_ms": 2.696233,
+        "between_copies_ms": 1.349193,
+        "last_copy_to_kernel_ms": 0.00832
+      },
+      {
+        "layer": 15,
+        "calls": 55,
+        "bytes": 71918592,
+        "readback_to_first_copy_ms": 0.179073,
+        "copy_active_ms": 2.249452,
+        "between_copies_ms": 1.292644,
+        "last_copy_to_kernel_ms": 0.007392
+      },
+      {
+        "layer": 16,
+        "calls": 64,
+        "bytes": 83904000,
+        "readback_to_first_copy_ms": 0.144608,
+        "copy_active_ms": 2.652047,
+        "between_copies_ms": 1.738981,
+        "last_copy_to_kernel_ms": 0.008
+      },
+      {
+        "layer": 17,
+        "calls": 28,
+        "bytes": 35962368,
+        "readback_to_first_copy_ms": 0.122145,
+        "copy_active_ms": 1.123975,
+        "between_copies_ms": 0.647265,
+        "last_copy_to_kernel_ms": 0.007968
+      },
+      {
+        "layer": 18,
+        "calls": 19,
+        "bytes": 23976960,
+        "readback_to_first_copy_ms": 0.158881,
+        "copy_active_ms": 0.763746,
+        "between_copies_ms": 0.784869,
+        "last_copy_to_kernel_ms": 0.015296
+      },
+      {
+        "layer": 19,
+        "calls": 82,
+        "bytes": 107874816,
+        "readback_to_first_copy_ms": 0.178273,
+        "copy_active_ms": 3.411153,
+        "between_copies_ms": 1.802246,
+        "last_copy_to_kernel_ms": 0.014784
+      },
+      {
+        "layer": 20,
+        "calls": 46,
+        "bytes": 59933184,
+        "readback_to_first_copy_ms": 0.140289,
+        "copy_active_ms": 1.870472,
+        "between_copies_ms": 0.837348,
+        "last_copy_to_kernel_ms": 0.005472
+      },
+      {
+        "layer": 21,
+        "calls": 28,
+        "bytes": 35962368,
+        "readback_to_first_copy_ms": 0.129344,
+        "copy_active_ms": 1.140998,
+        "between_copies_ms": 0.779843,
+        "last_copy_to_kernel_ms": 0.00608
+      },
+      {
+        "layer": 22,
+        "calls": 55,
+        "bytes": 71918592,
+        "readback_to_first_copy_ms": 0.143169,
+        "copy_active_ms": 2.25764,
+        "between_copies_ms": 1.149671,
+        "last_copy_to_kernel_ms": 0.014912
+      },
+      {
+        "layer": 23,
+        "calls": 37,
+        "bytes": 47947776,
+        "readback_to_first_copy_ms": 0.180161,
+        "copy_active_ms": 1.515209,
+        "between_copies_ms": 0.896418,
+        "last_copy_to_kernel_ms": 0.008192
+      },
+      {
+        "layer": 24,
+        "calls": 37,
+        "bytes": 47947776,
+        "readback_to_first_copy_ms": 0.166241,
+        "copy_active_ms": 1.517862,
+        "between_copies_ms": 0.957253,
+        "last_copy_to_kernel_ms": 0.013952
+      },
+      {
+        "layer": 25,
+        "calls": 10,
+        "bytes": 11991552,
+        "readback_to_first_copy_ms": 0.169377,
+        "copy_active_ms": 0.369024,
+        "between_copies_ms": 0.346051,
+        "last_copy_to_kernel_ms": 0.009088
+      },
+      {
+        "layer": 26,
+        "calls": 46,
+        "bytes": 59933184,
+        "readback_to_first_copy_ms": 0.173281,
+        "copy_active_ms": 1.876492,
+        "between_copies_ms": 1.386595,
+        "last_copy_to_kernel_ms": 0.008224
+      },
+      {
+        "layer": 27,
+        "calls": 55,
+        "bytes": 71918592,
+        "readback_to_first_copy_ms": 0.163233,
+        "copy_active_ms": 2.272718,
+        "between_copies_ms": 1.257986,
+        "last_copy_to_kernel_ms": 0.00752
+      },
+      {
+        "layer": 28,
+        "calls": 1,
+        "bytes": 6144,
+        "readback_to_first_copy_ms": 0.153793,
+        "copy_active_ms": 0.00048,
+        "between_copies_ms": 0.0,
+        "last_copy_to_kernel_ms": 0.033344
+      },
+      {
+        "layer": 29,
+        "calls": 10,
+        "bytes": 11991552,
+        "readback_to_first_copy_ms": 0.150496,
+        "copy_active_ms": 0.370433,
+        "between_copies_ms": 0.390787,
+        "last_copy_to_kernel_ms": 0.0168
+      },
+      {
+        "layer": 30,
+        "calls": 19,
+        "bytes": 23976960,
+        "readback_to_first_copy_ms": 0.139552,
+        "copy_active_ms": 0.754532,
+        "between_copies_ms": 0.552194,
+        "last_copy_to_kernel_ms": 0.007968
+      },
+      {
+        "layer": 31,
+        "calls": 37,
+        "bytes": 47947776,
+        "readback_to_first_copy_ms": 0.164128,
+        "copy_active_ms": 1.496325,
+        "between_copies_ms": 0.86359,
+        "last_copy_to_kernel_ms": 0.007712
+      },
+      {
+        "layer": 32,
+        "calls": 28,
+        "bytes": 35962368,
+        "readback_to_first_copy_ms": 0.169536,
+        "copy_active_ms": 1.11978,
+        "between_copies_ms": 0.750629,
+        "last_copy_to_kernel_ms": 0.007072
+      },
+      {
+        "layer": 33,
+        "calls": 55,
+        "bytes": 71918592,
+        "readback_to_first_copy_ms": 0.161281,
+        "copy_active_ms": 2.249356,
+        "between_copies_ms": 1.266851,
+        "last_copy_to_kernel_ms": 0.012609
+      },
+      {
+        "layer": 34,
+        "calls": 46,
+        "bytes": 59933184,
+        "readback_to_first_copy_ms": 0.117153,
+        "copy_active_ms": 1.936937,
+        "between_copies_ms": 0.949348,
+        "last_copy_to_kernel_ms": 0.008832
+      },
+      {
+        "layer": 35,
+        "calls": 64,
+        "bytes": 83904000,
+        "readback_to_first_copy_ms": 0.116129,
+        "copy_active_ms": 2.619882,
+        "between_copies_ms": 1.137734,
+        "last_copy_to_kernel_ms": 0.01312
+      },
+      {
+        "layer": 36,
+        "calls": 19,
+        "bytes": 23976960,
+        "readback_to_first_copy_ms": 0.171809,
+        "copy_active_ms": 0.755813,
+        "between_copies_ms": 0.564033,
+        "last_copy_to_kernel_ms": 0.009536
+      },
+      {
+        "layer": 37,
+        "calls": 19,
+        "bytes": 23976960,
+        "readback_to_first_copy_ms": 0.161377,
+        "copy_active_ms": 0.739586,
+        "between_copies_ms": 0.781669,
+        "last_copy_to_kernel_ms": 0.020128
+      },
+      {
+        "layer": 38,
+        "calls": 10,
+        "bytes": 11991552,
+        "readback_to_first_copy_ms": 0.156544,
+        "copy_active_ms": 0.376385,
+        "between_copies_ms": 0.352835,
+        "last_copy_to_kernel_ms": 0.014528
+      },
+      {
+        "layer": 39,
+        "calls": 37,
+        "bytes": 47947776,
+        "readback_to_first_copy_ms": 0.157217,
+        "copy_active_ms": 1.528935,
+        "between_copies_ms": 0.782019,
+        "last_copy_to_kernel_ms": 0.007776
+      },
+      {
+        "layer": 40,
+        "calls": 19,
+        "bytes": 31939584,
+        "readback_to_first_copy_ms": 0.133664,
+        "copy_active_ms": 1.060036,
+        "between_copies_ms": 0.58506,
+        "last_copy_to_kernel_ms": 0.020832
+      },
+      {
+        "layer": 41,
+        "calls": 37,
+        "bytes": 63873024,
+        "readback_to_first_copy_ms": 0.16336,
+        "copy_active_ms": 2.128619,
+        "between_copies_ms": 0.804386,
+        "last_copy_to_kernel_ms": 0.01072
+      },
+      {
+        "layer": 42,
+        "calls": 1,
+        "bytes": 6144,
+        "readback_to_first_copy_ms": 0.121281,
+        "copy_active_ms": 0.000512,
+        "between_copies_ms": 0.0,
+        "last_copy_to_kernel_ms": 0.026656
+      },
+      {
+        "layer": 43,
+        "calls": 37,
+        "bytes": 63873024,
+        "readback_to_first_copy_ms": 0.115233,
+        "copy_active_ms": 2.124588,
+        "between_copies_ms": 0.642208,
+        "last_copy_to_kernel_ms": 0.007456
+      },
+      {
+        "layer": 44,
+        "calls": 55,
+        "bytes": 95806464,
+        "readback_to_first_copy_ms": 0.129697,
+        "copy_active_ms": 3.250315,
+        "between_copies_ms": 1.03108,
+        "last_copy_to_kernel_ms": 0.0008
+      },
+      {
+        "layer": 45,
+        "calls": 19,
+        "bytes": 31939584,
+        "readback_to_first_copy_ms": 0.122848,
+        "copy_active_ms": 1.076454,
+        "between_copies_ms": 0.220864,
+        "last_copy_to_kernel_ms": 0.006816
+      },
+      {
+        "layer": 46,
+        "calls": 55,
+        "bytes": 95806464,
+        "readback_to_first_copy_ms": 0.187937,
+        "copy_active_ms": 3.185645,
+        "between_copies_ms": 1.20007,
+        "last_copy_to_kernel_ms": 0.008448
+      },
+      {
+        "layer": 47,
+        "calls": 28,
+        "bytes": 47906304,
+        "readback_to_first_copy_ms": 0.069024,
+        "copy_active_ms": 1.584585,
+        "between_copies_ms": 0.327456,
+        "last_copy_to_kernel_ms": 0.007712
+      }
+    ]
+  }
+}
