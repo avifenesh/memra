@@ -1,0 +1,5 @@
+# Resident-first execution with grouped expert packs and joint Q8 attention
+
+Native commit `77cad59f7c` carries the qualified resident-first wave planner onto the joint-attention and shortlist checkout. The explicit `overlap_gather_grouped_resident_first` option retains grouped pinned fills on layers with a temporary expert bank. In a layer with only deferred retained fills it starts the already-resident products, issues the original pageable copies on the upload stream, and joins before consuming them. The precision dispatch rules, shortlist selector and visit scoring remain request-selectable. [Native patch](native.patch) · [Offline build](build_native.sh)
+
+The six-rule precursor saved 2.84–4.88 ms of exposed H2D in two physical GPU grants and gained 1.81–3.69% in four-user HTTP throughput. The cumulative mode needs a separate matched serving measurement on the eight-rule joint path. [Precursor serving evidence](../c4-q8-resident-first/pinned-resident_first-verified.json) · [Precursor CUDA activity](../c4-q8-resident-first/cuda-verification.json)

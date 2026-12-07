@@ -1,0 +1,170 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "source_sha256": {
+    "synchronous.json": "e623018a279e95f2e55be8bb677a25e078258c69fef3d7e04abf6c62b0b8c5bf",
+    "staggered.json": "6ba56ada63968e1118fac74365d4d6986fda737724008a7c9d4e88f650269279",
+    "bench_packs.py": "cc2af515b264ed8e70a85b022794e9e5e45530fe7992523528a8f729998684e3",
+    "bench_scatter.py": "7453f67be7da6ece699d60d3abb6dcb8e7e4d04bbaf5ee0379b576d77420f8f1",
+    "arena.py": "78ad01113631859a5b976665c65c69d2df66ed8ab4cd0f618195c586ba77fc2c",
+    "run_scatter.sh": "cae5f71d9fa9cb264a8a12d90c0318194e1029cfbf4df9e912a92bfd20b4e32c"
+  },
+  "paired": {
+    "synchronous": {
+      "grouped": {
+        "mean_ms_per_grant": [
+          31.912851633333332,
+          34.8681052,
+          31.378753433333333,
+          31.7071816
+        ],
+        "paired_ms_saved": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "median_saved_ms": 0.0,
+        "median_worker_calls_per_grant": 27.833333333333332,
+        "median_minor_faults_per_grant": 0.0,
+        "median_process_cpu_ms": 102.44883333333334,
+        "median_major_faults_per_grant": 0.0
+      },
+      "dynamic": {
+        "mean_ms_per_grant": [
+          41.3371125,
+          41.6066113,
+          40.15161166666667,
+          40.07716056666667
+        ],
+        "paired_ms_saved": [
+          -9.424260866666671,
+          -6.738506099999995,
+          -8.772858233333334,
+          -8.369978966666672
+        ],
+        "median_saved_ms": -8.571418600000003,
+        "median_worker_calls_per_grant": 39.9,
+        "median_minor_faults_per_grant": 54920.58333333333,
+        "median_process_cpu_ms": 130.00773333333333,
+        "median_major_faults_per_grant": 0.0
+      },
+      "arena_individual": {
+        "mean_ms_per_grant": [
+          24.873463066666666,
+          24.654383766666665,
+          24.630547533333335,
+          24.4908282
+        ],
+        "paired_ms_saved": [
+          7.039388566666666,
+          10.213721433333337,
+          6.7482058999999985,
+          7.216353399999999
+        ],
+        "median_saved_ms": 7.127870983333333,
+        "median_worker_calls_per_grant": 40.166666666666664,
+        "median_minor_faults_per_grant": 0.0,
+        "median_process_cpu_ms": 75.95631666666667,
+        "median_major_faults_per_grant": 0.0
+      },
+      "arena_scatter": {
+        "mean_ms_per_grant": [
+          24.412413733333334,
+          23.95745,
+          25.454353,
+          24.0035254
+        ],
+        "paired_ms_saved": [
+          7.500437899999998,
+          10.9106552,
+          5.924400433333332,
+          7.7036561999999975
+        ],
+        "median_saved_ms": 7.602047049999998,
+        "median_worker_calls_per_grant": 25.0,
+        "median_minor_faults_per_grant": 0.0,
+        "median_process_cpu_ms": 75.86161666666666,
+        "median_major_faults_per_grant": 0.0
+      }
+    },
+    "staggered": {
+      "grouped": {
+        "mean_ms_per_grant": [
+          26.6733129,
+          26.781628266666665,
+          26.601052733333333,
+          26.384806833333332
+        ],
+        "paired_ms_saved": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "median_saved_ms": 0.0,
+        "median_worker_calls_per_grant": 22.533333333333335,
+        "median_minor_faults_per_grant": 0.0,
+        "median_process_cpu_ms": 86.42193333333333,
+        "median_major_faults_per_grant": 0.0
+      },
+      "dynamic": {
+        "mean_ms_per_grant": [
+          24.851304366666668,
+          24.332003866666668,
+          24.225153833333334,
+          24.6449573
+        ],
+        "paired_ms_saved": [
+          1.8220085333333316,
+          2.4496243999999976,
+          2.3758988999999993,
+          1.7398495333333308
+        ],
+        "median_saved_ms": 2.0989537166666654,
+        "median_worker_calls_per_grant": 28.666666666666668,
+        "median_minor_faults_per_grant": 22663.166666666668,
+        "median_process_cpu_ms": 77.61133333333333,
+        "median_major_faults_per_grant": 0.0
+      },
+      "arena_individual": {
+        "mean_ms_per_grant": [
+          18.333045433333332,
+          17.226529433333333,
+          17.716397833333332,
+          17.747683266666666
+        ],
+        "paired_ms_saved": [
+          8.340267466666667,
+          9.555098833333332,
+          8.884654900000001,
+          8.637123566666666
+        ],
+        "median_saved_ms": 8.760889233333334,
+        "median_worker_calls_per_grant": 29.833333333333332,
+        "median_minor_faults_per_grant": 0.0,
+        "median_process_cpu_ms": 54.23513333333334,
+        "median_major_faults_per_grant": 0.0
+      },
+      "arena_scatter": {
+        "mean_ms_per_grant": [
+          17.230459833333335,
+          17.717596333333333,
+          17.525787233333332,
+          17.6950575
+        ],
+        "paired_ms_saved": [
+          9.442853066666665,
+          9.064031933333332,
+          9.0752655,
+          8.689749333333332
+        ],
+        "median_saved_ms": 9.069648716666666,
+        "median_worker_calls_per_grant": 18.966666666666665,
+        "median_minor_faults_per_grant": 0.0,
+        "median_process_cpu_ms": 53.831149999999994,
+        "median_major_faults_per_grant": 0.0
+      }
+    }
+  },
+  "scope": "Late CPU preparation time across grants 34\u201363. Four paired orderings per cohort. Each source has the actual checkpoint tensor geometry and private physical memory. The development host uses ordinary RAM. Serving needs a sponsored measurement."
+}

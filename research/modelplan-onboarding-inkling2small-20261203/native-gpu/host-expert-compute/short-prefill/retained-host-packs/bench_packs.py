@@ -113,7 +113,7 @@ class Workers:
         self.lib.drop_team(self.pool)
 
 
-def run(case, policy, bank, sizes, workers, verify=False):
+def run(case, policy, bank, sizes, workers, verify=False, scatter=None, arena=None):
     limit, admission = POLICIES[policy]
     owners, visits = OrderedDict(), Counter()
     used = 0
@@ -125,27 +125,38 @@ def run(case, policy, bank, sizes, workers, verify=False):
         before = resource.getrusage(resource.RUSAGE_SELF)
         start = perf_counter_ns()
         for group in groups:
-            pending, outgoing = [], {}
+            pending, outgoing, writes = [], {}, []
             for key in group:
                 visits[key] += 1
                 size = sizes[key]
                 charge = (size + 4095) & ~4095
                 if key in owners:
                     owners.move_to_end(key)
+                    if arena is not None:
+                        arena.touch(key, size)
                     outgoing[key] = owners[key]
                     counters["reused"] += size
                 elif limit and visits[key] >= admission:
-                    reuse = None
-                    while used + charge > limit:
-                        _, old = owners.popitem(last=False)
-                        used -= (len(old) + 4095) & ~4095
-                        if reuse is None and len(old) == size:
-                            reuse = old
-                        del old
-                    dest = reuse if reuse is not None else paged(size)
-                    counters["recycled" if reuse is not None else "allocated"] += 1
-                    workers.copy(bank[key], dest)
-                    counters["worker_calls"] += 1
+                    if arena is not None:
+                        dropped, dest = arena.acquire(key, size)
+                        if dropped is not None:
+                            used -= (len(owners.pop(dropped)) + 4095) & ~4095
+                        counters["arena_fills"] += 1
+                    else:
+                        reuse = None
+                        while used + charge > limit:
+                            _, old = owners.popitem(last=False)
+                            used -= (len(old) + 4095) & ~4095
+                            if reuse is None and len(old) == size:
+                                reuse = old
+                            del old
+                        dest = reuse if reuse is not None else paged(size)
+                        counters["recycled" if reuse is not None else "allocated"] += 1
+                    if scatter is None:
+                        workers.copy(bank[key], dest)
+                        counters["worker_calls"] += 1
+                    else:
+                        writes.append((bank[key], dest))
                     counters["copied"] += size
                     owners[key] = outgoing[key] = dest
                     used += charge
@@ -155,13 +166,19 @@ def run(case, policy, bank, sizes, workers, verify=False):
             if pending:
                 count = sum(sizes[k] for k in pending)
                 ranges = [r for k in pending for r in bank[k]]
-                workers.copy(ranges, scratch[:count])
-                counters["worker_calls"] += 1
+                if scatter is None:
+                    workers.copy(ranges, scratch[:count])
+                    counters["worker_calls"] += 1
+                else:
+                    writes.append((ranges, scratch[:count]))
                 counters["copied"] += count
                 pos = 0
                 for key in pending:
                     outgoing[key] = scratch[pos:pos + sizes[key]]
                     pos += sizes[key]
+            if writes:
+                scatter.copy_many(writes)
+                counters["worker_calls"] += 1
             if verify:
                 assert set(outgoing) == set(group)
                 for key in group:
@@ -179,7 +196,8 @@ def run(case, policy, bank, sizes, workers, verify=False):
         grants.append(counters)
     late = sum(grants[33:], Counter())
     assert late["copied"] + late["reused"] == case["late_bytes"]
-    assert late["reused"] == case["late_expected_reuse_bytes"].get(policy, 0)
+    expected = arena.expected_late if arena is not None else case["late_expected_reuse_bytes"].get(policy, 0)
+    assert late["reused"] == expected
     return dict(policy=policy, full_grants=len(grants), late_grants=30,
                 late_mean_ms=late["wall_ns"] / 30e6, late_median_ms=median(v["wall_ns"] for v in grants[33:]) / 1e6,
                 late=dict(late), full=dict(sum(grants, Counter())), byte_exact_verification=verify)

@@ -1,0 +1,463 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "routes_sha256": "5eadcf3d58e12acd877255e4c23ef20f404e839d75fd26f3c8e86dcf3e37e443",
+  "case": "synchronous",
+  "physical": {
+    "manifest_sha256": "fd1e1b023391089b47cc2223ce353d4adab287b121f7d4ad55675d29bd83383d",
+    "verified_source_experts": 95,
+    "exact_source_ids_in_workload": 58,
+    "distinct_ids": 1793,
+    "distinct_source_bytes": 22349799936
+  },
+  "worker_library_sha256": "c5239e6c88d0cdaa58a52fa5f3cb066d800f47196c455dfad10a952a94b51ba3",
+  "workers": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "main_cpu": 4,
+  "validation": [
+    {
+      "policy": "grouped",
+      "full_grants": 63,
+      "late_grants": 30,
+      "late_mean_ms": 163.33203196666668,
+      "late_median_ms": 159.672889,
+      "late": {
+        "worker_calls": 835,
+        "copied": 27059277312,
+        "wall_ns": 4899960959,
+        "voluntary_switches": 4175,
+        "process_cpu_ns": 7280507000
+      },
+      "full": {
+        "wall_ns": 7980437934,
+        "major_faults": 3,
+        "voluntary_switches": 6344,
+        "process_cpu_ns": 11828241000,
+        "worker_calls": 1268,
+        "copied": 40281878016,
+        "minor_faults": 2784
+      },
+      "byte_exact_verification": true
+    },
+    {
+      "policy": "8GiB_second_visit_lru",
+      "full_grants": 63,
+      "late_grants": 30,
+      "late_mean_ms": 265.506435,
+      "late_median_ms": 265.085918,
+      "late": {
+        "worker_calls": 1197,
+        "copied": 19812916224,
+        "reused": 7246361088,
+        "allocated": 537,
+        "wall_ns": 7965193050,
+        "minor_faults": 1778034,
+        "major_faults": 27532,
+        "voluntary_switches": 50959,
+        "process_cpu_ns": 11669656000,
+        "recycled": 100
+      },
+      "full": {
+        "wall_ns": 10608748157,
+        "process_cpu_ns": 15903875000,
+        "worker_calls": 1774,
+        "copied": 32496215040,
+        "voluntary_switches": 53914,
+        "allocated": 717,
+        "minor_faults": 2314006,
+        "reused": 7785662976,
+        "major_faults": 27598,
+        "recycled": 100
+      },
+      "byte_exact_verification": true
+    },
+    {
+      "policy": "16GiB_first_visit_lru",
+      "full_grants": 63,
+      "late_grants": 30,
+      "late_mean_ms": 2062.435758466667,
+      "late_median_ms": 1881.736661,
+      "late": {
+        "allocated": 641,
+        "worker_calls": 1024,
+        "copied": 12818497536,
+        "reused": 14240779776,
+        "wall_ns": 61873072754,
+        "minor_faults": 4888132,
+        "major_faults": 598018,
+        "voluntary_switches": 906524,
+        "process_cpu_ns": 19087985000,
+        "recycled": 383
+      },
+      "full": {
+        "wall_ns": 67759998985,
+        "process_cpu_ns": 28791556000,
+        "allocated": 1489,
+        "worker_calls": 1872,
+        "copied": 23308591104,
+        "minor_faults": 7655135,
+        "major_faults": 647523,
+        "voluntary_switches": 985476,
+        "reused": 16973286912,
+        "recycled": 383
+      },
+      "byte_exact_verification": true
+    }
+  ],
+  "rounds": [
+    {
+      "policy": "grouped",
+      "full_grants": 63,
+      "late_grants": 30,
+      "late_mean_ms": 109.58684866666667,
+      "late_median_ms": 38.5057065,
+      "late": {
+        "worker_calls": 835,
+        "copied": 27059277312,
+        "wall_ns": 3287605460,
+        "minor_faults": 235732,
+        "major_faults": 42835,
+        "voluntary_switches": 93504,
+        "process_cpu_ns": 3873683000
+      },
+      "full": {
+        "wall_ns": 9742706121,
+        "process_cpu_ns": 7593927000,
+        "worker_calls": 1268,
+        "copied": 40281878016,
+        "minor_faults": 972001,
+        "major_faults": 166667,
+        "voluntary_switches": 335875
+      },
+      "byte_exact_verification": false
+    },
+    {
+      "policy": "8GiB_second_visit_lru",
+      "full_grants": 63,
+      "late_grants": 30,
+      "late_mean_ms": 41.7133466,
+      "late_median_ms": 43.980106,
+      "late": {
+        "worker_calls": 1197,
+        "copied": 19812916224,
+        "reused": 7246361088,
+        "allocated": 537,
+        "wall_ns": 1251400398,
+        "minor_faults": 1647619,
+        "voluntary_switches": 5976,
+        "process_cpu_ns": 3933980000,
+        "recycled": 100
+      },
+      "full": {
+        "wall_ns": 1877460104,
+        "process_cpu_ns": 5920195000,
+        "worker_calls": 1774,
+        "copied": 32496215040,
+        "voluntary_switches": 8864,
+        "allocated": 717,
+        "minor_faults": 2183227,
+        "reused": 7785662976,
+        "major_faults": 1,
+        "recycled": 100
+      },
+      "byte_exact_verification": false
+    },
+    {
+      "policy": "16GiB_first_visit_lru",
+      "full_grants": 63,
+      "late_grants": 30,
+      "late_mean_ms": 329.4680654,
+      "late_median_ms": 46.1948755,
+      "late": {
+        "allocated": 641,
+        "worker_calls": 1024,
+        "copied": 12818497536,
+        "reused": 14240779776,
+        "wall_ns": 9884041962,
+        "minor_faults": 2095693,
+        "major_faults": 22547,
+        "voluntary_switches": 39922,
+        "process_cpu_ns": 6627774000,
+        "recycled": 383
+      },
+      "full": {
+        "wall_ns": 11087704179,
+        "process_cpu_ns": 10541066000,
+        "allocated": 1489,
+        "worker_calls": 1872,
+        "copied": 23308591104,
+        "minor_faults": 4657494,
+        "voluntary_switches": 44176,
+        "reused": 16973286912,
+        "major_faults": 22547,
+        "recycled": 383
+      },
+      "byte_exact_verification": false
+    },
+    {
+      "policy": "16GiB_first_visit_lru",
+      "full_grants": 63,
+      "late_grants": 30,
+      "late_mean_ms": 39.29596946666667,
+      "late_median_ms": 31.2742075,
+      "late": {
+        "allocated": 641,
+        "worker_calls": 1024,
+        "copied": 12818497536,
+        "reused": 14240779776,
+        "wall_ns": 1178879084,
+        "minor_faults": 2006346,
+        "major_faults": 228,
+        "voluntary_switches": 5443,
+        "process_cpu_ns": 3704437000,
+        "recycled": 383
+      },
+      "full": {
+        "wall_ns": 2697416447,
+        "process_cpu_ns": 8318472000,
+        "allocated": 1489,
+        "worker_calls": 1872,
+        "copied": 23308591104,
+        "minor_faults": 4581731,
+        "voluntary_switches": 13340,
+        "reused": 16973286912,
+        "major_faults": 2918,
+        "recycled": 383
+      },
+      "byte_exact_verification": false
+    },
+    {
+      "policy": "8GiB_second_visit_lru",
+      "full_grants": 63,
+      "late_grants": 30,
+      "late_mean_ms": 42.6255072,
+      "late_median_ms": 46.881493,
+      "late": {
+        "worker_calls": 1197,
+        "copied": 19812916224,
+        "reused": 7246361088,
+        "allocated": 537,
+        "wall_ns": 1278765216,
+        "minor_faults": 1647615,
+        "voluntary_switches": 6019,
+        "process_cpu_ns": 4043809000,
+        "major_faults": 1,
+        "recycled": 100
+      },
+      "full": {
+        "wall_ns": 1957765950,
+        "process_cpu_ns": 6142264000,
+        "worker_calls": 1774,
+        "copied": 32496215040,
+        "minor_faults": 2183225,
+        "voluntary_switches": 8910,
+        "allocated": 717,
+        "reused": 7785662976,
+        "major_faults": 1,
+        "recycled": 100
+      },
+      "byte_exact_verification": false
+    },
+    {
+      "policy": "grouped",
+      "full_grants": 63,
+      "late_grants": 30,
+      "late_mean_ms": 31.294675033333334,
+      "late_median_ms": 29.76158,
+      "late": {
+        "worker_calls": 835,
+        "copied": 27059277312,
+        "wall_ns": 938840251,
+        "voluntary_switches": 4187,
+        "process_cpu_ns": 3011895000,
+        "major_faults": 6,
+        "minor_faults": 1
+      },
+      "full": {
+        "wall_ns": 1406312653,
+        "process_cpu_ns": 4485349000,
+        "worker_calls": 1268,
+        "copied": 40281878016,
+        "voluntary_switches": 6351,
+        "major_faults": 6,
+        "minor_faults": 1
+      },
+      "byte_exact_verification": false
+    },
+    {
+      "policy": "16GiB_first_visit_lru",
+      "full_grants": 63,
+      "late_grants": 30,
+      "late_mean_ms": 37.6701837,
+      "late_median_ms": 32.044144,
+      "late": {
+        "allocated": 641,
+        "worker_calls": 1024,
+        "copied": 12818497536,
+        "reused": 14240779776,
+        "wall_ns": 1130105511,
+        "minor_faults": 2004511,
+        "voluntary_switches": 5169,
+        "process_cpu_ns": 3624034000,
+        "recycled": 383
+      },
+      "full": {
+        "wall_ns": 2343833805,
+        "process_cpu_ns": 7561378000,
+        "allocated": 1489,
+        "worker_calls": 1872,
+        "copied": 23308591104,
+        "minor_faults": 4566311,
+        "voluntary_switches": 9413,
+        "reused": 16973286912,
+        "recycled": 383
+      },
+      "byte_exact_verification": false
+    },
+    {
+      "policy": "8GiB_second_visit_lru",
+      "full_grants": 63,
+      "late_grants": 30,
+      "late_mean_ms": 44.261319066666665,
+      "late_median_ms": 47.0127655,
+      "late": {
+        "worker_calls": 1197,
+        "copied": 19812916224,
+        "reused": 7246361088,
+        "allocated": 537,
+        "wall_ns": 1327839572,
+        "minor_faults": 1647615,
+        "voluntary_switches": 6015,
+        "process_cpu_ns": 4066710000,
+        "major_faults": 1,
+        "recycled": 100
+      },
+      "full": {
+        "wall_ns": 2002245816,
+        "process_cpu_ns": 6167349000,
+        "worker_calls": 1774,
+        "copied": 32496215040,
+        "voluntary_switches": 8914,
+        "allocated": 717,
+        "minor_faults": 2183223,
+        "reused": 7785662976,
+        "major_faults": 1,
+        "recycled": 100
+      },
+      "byte_exact_verification": false
+    },
+    {
+      "policy": "grouped",
+      "full_grants": 63,
+      "late_grants": 30,
+      "late_mean_ms": 33.1593557,
+      "late_median_ms": 32.40822,
+      "late": {
+        "worker_calls": 835,
+        "copied": 27059277312,
+        "wall_ns": 994780671,
+        "voluntary_switches": 4189,
+        "process_cpu_ns": 3024822000,
+        "major_faults": 10
+      },
+      "full": {
+        "wall_ns": 1463757418,
+        "process_cpu_ns": 4497123000,
+        "worker_calls": 1268,
+        "copied": 40281878016,
+        "voluntary_switches": 6354,
+        "major_faults": 10
+      },
+      "byte_exact_verification": false
+    },
+    {
+      "policy": "grouped",
+      "full_grants": 63,
+      "late_grants": 30,
+      "late_mean_ms": 31.1822618,
+      "late_median_ms": 30.4035145,
+      "late": {
+        "worker_calls": 835,
+        "copied": 27059277312,
+        "wall_ns": 935467854,
+        "voluntary_switches": 4187,
+        "process_cpu_ns": 3016235000,
+        "major_faults": 4
+      },
+      "full": {
+        "wall_ns": 1391724762,
+        "process_cpu_ns": 4485814000,
+        "worker_calls": 1268,
+        "copied": 40281878016,
+        "voluntary_switches": 6361,
+        "major_faults": 4
+      },
+      "byte_exact_verification": false
+    },
+    {
+      "policy": "8GiB_second_visit_lru",
+      "full_grants": 63,
+      "late_grants": 30,
+      "late_mean_ms": 42.096218066666665,
+      "late_median_ms": 45.7609935,
+      "late": {
+        "worker_calls": 1197,
+        "copied": 19812916224,
+        "reused": 7246361088,
+        "allocated": 537,
+        "wall_ns": 1262886542,
+        "minor_faults": 1647615,
+        "voluntary_switches": 6014,
+        "process_cpu_ns": 4004321000,
+        "recycled": 100
+      },
+      "full": {
+        "wall_ns": 1906498046,
+        "process_cpu_ns": 6026587000,
+        "worker_calls": 1774,
+        "copied": 32496215040,
+        "voluntary_switches": 8901,
+        "allocated": 717,
+        "minor_faults": 2183223,
+        "major_faults": 1,
+        "reused": 7785662976,
+        "recycled": 100
+      },
+      "byte_exact_verification": false
+    },
+    {
+      "policy": "16GiB_first_visit_lru",
+      "full_grants": 63,
+      "late_grants": 30,
+      "late_mean_ms": 37.93788386666667,
+      "late_median_ms": 31.6166925,
+      "late": {
+        "allocated": 641,
+        "worker_calls": 1024,
+        "copied": 12818497536,
+        "reused": 14240779776,
+        "wall_ns": 1138136516,
+        "minor_faults": 2004511,
+        "voluntary_switches": 5154,
+        "process_cpu_ns": 3612672000,
+        "recycled": 383
+      },
+      "full": {
+        "wall_ns": 2356937173,
+        "process_cpu_ns": 7542981000,
+        "allocated": 1489,
+        "worker_calls": 1872,
+        "copied": 23308591104,
+        "minor_faults": 4566311,
+        "voluntary_switches": 9399,
+        "reused": 16973286912,
+        "recycled": 383
+      },
+      "byte_exact_verification": false
+    }
+  ],
+  "scope": "Ordinary host memory on the development CPU. Every logical expert has private physical source memory and its exact safetensors run lengths. The 95 verified physical experts supply content for other same-size experts. Each cache admission packs an individual destination. A GPU serving run must include DMA, page locking and stream-safe retirement."
+}

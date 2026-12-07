@@ -43,19 +43,20 @@ print(json.dumps(dict(path=target.name,full=full.hexdigest(),extracted=part.hexd
 """
 
 
-def collect(lane, name, users):
+def collect(lane, name, users, expected_windows=None):
     receipt = lane/(name+".json")
     if not receipt.is_file():
         return
     r = json.loads(receipt.read_bytes())
     if r["phase"] != "complete":
         return
-    activity = r.get("activity") if users==1 else r.get("trace",{}).get("activity")
+    activity = r.get("activity") or r.get("trace",{}).get("activity")
     if not activity:
         return
     job = json.loads((lane/"job.json").read_bytes())
     assert r["package_sha256"] == job["package_sha256"] and r["cache"]=="q8"
-    assert len(activity["steps"]) == (8 if users==1 else 6)
+    expected_windows = expected_windows or (8 if users==1 else 6)
+    assert len(activity["steps"]) == expected_windows
     digest = activity["activity_sha256"]
     output = lane/"expert-windows.json"
     if output.is_file():

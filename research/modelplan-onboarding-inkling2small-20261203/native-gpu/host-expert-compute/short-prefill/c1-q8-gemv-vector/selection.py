@@ -4,6 +4,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 from statistics import median
+import argparse
 
 HERE = Path(__file__).resolve().parent
 BASE = HERE.parent / "c1-q8-gemv"
@@ -18,7 +19,7 @@ def paired(rows, index):
 
 
 def select(reports, reference, scope):
-    assert len(reports) == 2
+    assert reports and len({r["package_sha256"] for r in reports}) == len(reports)
     assert all(
         report["phase"] == "complete" and report["checkpoint"] == scope["checkpoint"]
         for report in reports
@@ -77,8 +78,8 @@ def select(reports, reference, scope):
     return results
 
 
-def main():
-    paths = [p / "solo-gemv.json" for p in (BASE, HERE)]
+def main(scalar_only=False):
+    paths = [p / "solo-gemv.json" for p in ((BASE,) if scalar_only else (BASE, HERE))]
     if any(not p.exists() for p in paths):
         return
     reports = list(map(read, paths))
@@ -88,6 +89,8 @@ def main():
         assert (
             report["package_sha256"] == read(path.parent / "job.json")["package_sha256"]
         )
+    assert reports[0]["cpu_proof_sha256"] == sha256((BASE / "cpu-proof.json").read_bytes()).hexdigest()
+    assert reports[0]["build_sha256"] == sha256((BASE / "build.json").read_bytes()).hexdigest()
     reference = read(BASE / "cpu-proof.json")
     scope = read(HERE / "applicability.json")
     result = select(reports, reference, scope)
@@ -97,10 +100,13 @@ def main():
         selection=result,
         scope="Candidates are selected by their training median relative to their own stock control, with cold layers as the serving hypothesis. Held-back forward and reverse orders and warm performance are reported separately. Timing projections apply only to complete matching groups; quality and end-to-end gains require a cumulative shortlist serving run.",
     )
-    tmp = HERE / "selection.pending"
+    target = (BASE / "scalar-selection.json") if scalar_only else (HERE / "selection.json")
+    tmp = target.with_suffix(".pending")
     tmp.write_text(json.dumps(data, indent=2, allow_nan=False) + "\n")
-    tmp.replace(HERE / "selection.json")
+    tmp.replace(target)
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--scalar-only", action="store_true")
+    main(parser.parse_args().scalar_only)

@@ -11,7 +11,7 @@ sys.path.insert(0,str(HERE.parent/"c4-q8-residual-projections"))
 from verify_serving import verify_burst, sha
 
 
-def inspect(archive, before, after):
+def inspect(archive, before, after, directory=HERE):
     with tempfile.TemporaryDirectory() as temp, tarfile.open(archive) as t:
         root=Path(temp)
         t.extractall(root,filter="data")
@@ -20,7 +20,7 @@ def inspect(archive, before, after):
         ref_path=HERE.parent/"c4-q8-pinned-retained/c4-transfer.json"
         ref=json.loads(ref_path.read_bytes())
         q8=json.loads((HERE.parent/"kv-c4-k8v5/kv-serving.json").read_bytes())["arms"]["q8"]
-        assert report["package_sha256"]==json.loads((HERE/"job.json").read_bytes())["package_sha256"]
+        assert report["package_sha256"]==json.loads((directory/"job.json").read_bytes())["package_sha256"]
         assert report["previous_sha256"]==sha(ref_path) and [before,after] in report["timed_pairs"]
         assert pair["phase"]=="complete"
         control=ref["trial"]["rounds"][0]["generated_ids"]
