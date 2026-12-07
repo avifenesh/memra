@@ -1,0 +1,307 @@
+{
+  "solo": {
+    "report_sha256": "d0f9951e59847b9ddfc6bc456322707fc058330da02253ed20d01b6c35587516",
+    "source_activity_sha256": "6d4efbeb24a208196e375710afff06b0b2a9ad1066ea1985e07017e80cac3218",
+    "steps": [
+      {
+        "marker": 5,
+        "kernel_ms": 26.354956,
+        "expert_product_ms": 6.379847,
+        "bf16_projection_ms": 8.484079
+      },
+      {
+        "marker": 6,
+        "kernel_ms": 26.544329,
+        "expert_product_ms": 6.373779,
+        "bf16_projection_ms": 8.474802
+      },
+      {
+        "marker": 7,
+        "kernel_ms": 25.251316,
+        "expert_product_ms": 6.369582,
+        "bf16_projection_ms": 8.480496
+      },
+      {
+        "marker": 8,
+        "kernel_ms": 25.572203,
+        "expert_product_ms": 6.348742,
+        "bf16_projection_ms": 8.477845
+      }
+    ],
+    "measured_mean_kernel_ms": 25.930701,
+    "target_tok_s": 40,
+    "target_ms": 25.0,
+    "serial_kernel_only_tok_s": 38.564325738822106,
+    "hypotheticals": {
+      "expert_products": {
+        "mean_kernel_ms_at_2x": 22.74670725,
+        "available_exposed_host_ms_at_2x": 2.253292749999999,
+        "minimum_speedup_at_zero_exposed_host_time": 1.1711701231855267
+      },
+      "bf16_projections": {
+        "mean_kernel_ms_at_2x": 21.691048249999998,
+        "available_exposed_host_ms_at_2x": 3.308951750000003,
+        "minimum_speedup_at_zero_exposed_host_time": 1.1232944446884185
+      },
+      "both": {
+        "mean_kernel_ms_at_2x": 18.5070545,
+        "available_exposed_host_ms_at_2x": 6.492945500000001,
+        "minimum_speedup_at_zero_exposed_host_time": 1.0668770773764151
+      }
+    },
+    "kernel_names": [
+      {
+        "name": "void (anonymous namespace)::selected_product<false, true>(Exl3Plane const*, unsigned int const*, int, float const*, float*, int, int, bool)",
+        "mean_calls": 144.0,
+        "mean_ms": 6.3679875
+      },
+      {
+        "name": "void (anonymous namespace)::ink2g_solo_bf16_kernel<4, 2>((anonymous namespace)::Ink2gBlockJobs, int)",
+        "mean_calls": 40.0,
+        "mean_ms": 3.31018625
+      },
+      {
+        "name": "void (anonymous namespace)::ink2g_gemv_bf16_kernel<9, true>(std::conditional<true, (anonymous namespace)::Ink2gBlockJobs, (anonymous namespace)::Ink2gJobs>::type, int)",
+        "mean_calls": 9.0,
+        "mean_ms": 2.53963225
+      },
+      {
+        "name": "void (anonymous namespace)::ink2g_attn_fold_kernel<true, (anonymous namespace)::Ink2gQ8Group, false>(float const*, (anonymous namespace)::Ink2gQ8Group const*, long, long const*, long, int, double*, long, float*, int, int, int, int)",
+        "mean_calls": 48.0,
+        "mean_ms": 2.2221504999999997
+      },
+      {
+        "name": "void (anonymous namespace)::ink2g_gemv_bf16_kernel<12, true>(std::conditional<true, (anonymous namespace)::Ink2gBlockJobs, (anonymous namespace)::Ink2gJobs>::type, int)",
+        "mean_calls": 48.0,
+        "mean_ms": 2.20830225
+      },
+      {
+        "name": "(anonymous namespace)::ink2g_norm_kernel(float const*, float const*, double, float*, int)",
+        "mean_calls": 113.0,
+        "mean_ms": 1.69729875
+      },
+      {
+        "name": "(anonymous namespace)::ink2g_mix_dot_kernel((anonymous namespace)::Ink2gStates, int, float const*, int, double, double*, int)",
+        "mean_calls": 96.0,
+        "mean_ms": 1.5636632499999998
+      },
+      {
+        "name": "void (anonymous namespace)::ink2g_attn_scores_kernel<true, (anonymous namespace)::Ink2gQ8Group, false>(float const*, float const*, float const*, (anonymous namespace)::Ink2gQ8Group const*, long, long const*, long, int, int, int, double*, long, int, int, int, int, int)",
+        "mean_calls": 48.0,
+        "mean_ms": 1.40553225
+      },
+      {
+        "name": "void (anonymous namespace)::ink2g_shortlist::inkling_router_topk<128>(float const*, float const*, double, int, int, unsigned int*, float*, float*, int)",
+        "mean_calls": 48.0,
+        "mean_ms": 1.049234
+      },
+      {
+        "name": "void (anonymous namespace)::ink2g_conv_kernel<false, false>(int, float const*, float const*, float*, float const*, float const*, int, float const*, float*, int, int, int, float*, int)",
+        "mean_calls": 192.0,
+        "mean_ms": 0.86635425
+      },
+      {
+        "name": "(anonymous namespace)::ink2g_mix_out_kernel((anonymous namespace)::Ink2gStates, int, int, double const*, float*, long, int)",
+        "mean_calls": 96.0,
+        "mean_ms": 0.6599459999999999
+      },
+      {
+        "name": "(anonymous namespace)::ink2g_heads_kernel(int, float const*, float const*, double, double, long const*, long, int, double, float*, long, int, int)",
+        "mean_calls": 192.0,
+        "mean_ms": 0.47588975
+      },
+      {
+        "name": "void (anonymous namespace)::ink2g_solo_bf16_kernel<2, 4>((anonymous namespace)::Ink2gBlockJobs, int)",
+        "mean_calls": 48.0,
+        "mean_ms": 0.42118475
+      },
+      {
+        "name": "void (anonymous namespace)::ink2g_swiglu_kernel<false>(float const*, float const*, double, double, float*, long, int, unsigned int const*)",
+        "mean_calls": 48.0,
+        "mean_ms": 0.295993
+      },
+      {
+        "name": "void (anonymous namespace)::rotate<true, true, false, false>(float const*, __half const*, float*, int, int, int, int, Exl3Plane const*, int, int, unsigned int const*, unsigned int const*)",
+        "mean_calls": 144.0,
+        "mean_ms": 0.24380825
+      },
+      {
+        "name": "void (anonymous namespace)::rotate<false, true, false, false>(float const*, __half const*, float*, int, int, int, int, Exl3Plane const*, int, int, unsigned int const*, unsigned int const*)",
+        "mean_calls": 144.0,
+        "mean_ms": 0.24135325000000002
+      },
+      {
+        "name": "(anonymous namespace)::ink2g_gate_kernel(float*, float const*, long)",
+        "mean_calls": 48.0,
+        "mean_ms": 0.12006449999999999
+      },
+      {
+        "name": "(anonymous namespace)::ink2g_sum_kernel(float const*, float const*, float*, long, int, int)",
+        "mean_calls": 48.0,
+        "mean_ms": 0.109656
+      },
+      {
+        "name": "void (anonymous namespace)::ink2g_pack_full_kv<(anonymous namespace)::Ink2gQ8Group, (anonymous namespace)::Ink2gQ8Group>(float const*, float const*, (anonymous namespace)::Ink2gQ8Group*, (anonymous namespace)::Ink2gQ8Group*, long, long, long const*, int)",
+        "mean_calls": 48.0,
+        "mean_ms": 0.059424
+      },
+      {
+        "name": "(anonymous namespace)::ink2g_argmax_kernel(float const*, unsigned int*, int)",
+        "mean_calls": 1.0,
+        "mean_ms": 0.03814425
+      },
+      {
+        "name": "void (anonymous namespace)::ink2g_embed_kernel<true>(unsigned short const*, unsigned int const*, float const*, double, float*, int, (anonymous namespace)::Ink2gBf16Block const*)",
+        "mean_calls": 1.0,
+        "mean_ms": 0.024768
+      },
+      {
+        "name": "(anonymous namespace)::ink2g_softcap_kernel(float*, double, long)",
+        "mean_calls": 1.0,
+        "mean_ms": 0.010128000000000002
+      }
+    ]
+  },
+  "joint": {
+    "report_sha256": "9003a2bd252e111996d82f5afa4470628f6781b8d5a7ea44a20347128757c263",
+    "source_activity_sha256": "97a66d2dfaf5d92ac54f473e89c35a00c64f4939fa5f1954fccaa802c17fbdb1",
+    "steps": [
+      {
+        "marker": 5,
+        "kernel_ms": 53.457178,
+        "expert_product_ms": 20.881065,
+        "bf16_projection_ms": 14.020274
+      },
+      {
+        "marker": 6,
+        "kernel_ms": 54.187776,
+        "expert_product_ms": 21.402482,
+        "bf16_projection_ms": 14.022166
+      }
+    ],
+    "measured_mean_kernel_ms": 53.822477,
+    "target_tok_s": 100,
+    "target_ms": 40.0,
+    "serial_kernel_only_tok_s": 74.31839303865559,
+    "hypotheticals": {
+      "expert_products": {
+        "mean_kernel_ms_at_2x": 43.25159025,
+        "available_exposed_host_ms_at_2x": -3.2515902499999996,
+        "minimum_speedup_at_zero_exposed_host_time": 2.8884980270986427
+      },
+      "bf16_projections": {
+        "mean_kernel_ms_at_2x": 46.811867,
+        "available_exposed_host_ms_at_2x": -6.8118669999999995,
+        "minimum_speedup_at_zero_exposed_host_time": 70.54950363031642
+      },
+      "both": {
+        "mean_kernel_ms_at_2x": 36.24098025,
+        "available_exposed_host_ms_at_2x": 3.75901975,
+        "minimum_speedup_at_zero_exposed_host_time": 1.647710518159202
+      }
+    },
+    "kernel_names": [
+      {
+        "name": "void (anonymous namespace)::selected_product<false, true>(Exl3Plane const*, unsigned int const*, int, float const*, float*, int, int, bool)",
+        "mean_calls": 307.5,
+        "mean_ms": 21.1417735
+      },
+      {
+        "name": "void (anonymous namespace)::ink2g_bf16_shared_rows_kernel<4, 0, false>(float const*, unsigned char const*, (anonymous namespace)::Ink2gBf16Block const*, float*, int, int, int)",
+        "mean_calls": 193.0,
+        "mean_ms": 12.501454500000001
+      },
+      {
+        "name": "(anonymous namespace)::ragged_q8_scores((anonymous namespace)::SessionViews, float const*, float const*, float const*, int, double*)",
+        "mean_calls": 48.0,
+        "mean_ms": 3.58875
+      },
+      {
+        "name": "void (anonymous namespace)::ink2g_conv_kernel<false, false>(int, float const*, float const*, float*, float const*, float const*, int, float const*, float*, int, int, int, float*, int)",
+        "mean_calls": 768.0,
+        "mean_ms": 3.2061205
+      },
+      {
+        "name": "(anonymous namespace)::ragged_q8_fold((anonymous namespace)::SessionViews, float const*, double*, float*)",
+        "mean_calls": 48.0,
+        "mean_ms": 2.4930149999999998
+      },
+      {
+        "name": "(anonymous namespace)::ink2g_heads_kernel(int, float const*, float const*, double, double, long const*, long, int, double, float*, long, int, int)",
+        "mean_calls": 768.0,
+        "mean_ms": 1.8044544999999999
+      },
+      {
+        "name": "(anonymous namespace)::ink2g_norm_kernel(float const*, float const*, double, float*, int)",
+        "mean_calls": 113.0,
+        "mean_ms": 1.695958
+      },
+      {
+        "name": "(anonymous namespace)::ink2g_mix_dot_kernel((anonymous namespace)::Ink2gStates, int, float const*, int, double, double*, int)",
+        "mean_calls": 96.0,
+        "mean_ms": 1.614468
+      },
+      {
+        "name": "void (anonymous namespace)::ink2g_grouped_shared_rows_kernel<4>((anonymous namespace)::Ink2gBlockJobs, int, int)",
+        "mean_calls": 48.0,
+        "mean_ms": 1.5197655
+      },
+      {
+        "name": "void (anonymous namespace)::ink2g_shortlist::inkling_router_topk<128>(float const*, float const*, double, int, int, unsigned int*, float*, float*, int)",
+        "mean_calls": 48.0,
+        "mean_ms": 1.0483699999999998
+      },
+      {
+        "name": "void (anonymous namespace)::ink2g_swiglu_kernel<true>(float const*, float const*, double, double, float*, long, int, unsigned int const*)",
+        "mean_calls": 102.5,
+        "mean_ms": 0.844468
+      },
+      {
+        "name": "(anonymous namespace)::ink2g_mix_out_kernel((anonymous namespace)::Ink2gStates, int, int, double const*, float*, long, int)",
+        "mean_calls": 96.0,
+        "mean_ms": 0.6989620000000001
+      },
+      {
+        "name": "void (anonymous namespace)::rotate<true, true, false, true>(float const*, __half const*, float*, int, int, int, int, Exl3Plane const*, int, int, unsigned int const*, unsigned int const*)",
+        "mean_calls": 307.5,
+        "mean_ms": 0.5648660000000001
+      },
+      {
+        "name": "void (anonymous namespace)::rotate<false, true, false, true>(float const*, __half const*, float*, int, int, int, int, Exl3Plane const*, int, int, unsigned int const*, unsigned int const*)",
+        "mean_calls": 307.5,
+        "mean_ms": 0.5360484999999999
+      },
+      {
+        "name": "void (anonymous namespace)::ink2g_pack_full_kv<(anonymous namespace)::Ink2gQ8Group, (anonymous namespace)::Ink2gQ8Group>(float const*, float const*, (anonymous namespace)::Ink2gQ8Group*, (anonymous namespace)::Ink2gQ8Group*, long, long, long const*, int)",
+        "mean_calls": 192.0,
+        "mean_ms": 0.235953
+      },
+      {
+        "name": "(anonymous namespace)::ink2g_gate_kernel(float*, float const*, long)",
+        "mean_calls": 48.0,
+        "mean_ms": 0.120193
+      },
+      {
+        "name": "(anonymous namespace)::ink2g_sum_kernel(float const*, float const*, float*, long, int, int)",
+        "mean_calls": 48.0,
+        "mean_ms": 0.10662450000000001
+      },
+      {
+        "name": "(anonymous namespace)::ink2g_argmax_kernel(float const*, unsigned int*, int)",
+        "mean_calls": 1.0,
+        "mean_ms": 0.040384
+      },
+      {
+        "name": "(anonymous namespace)::ink2g_softcap_kernel(float*, double, long)",
+        "mean_calls": 1.0,
+        "mean_ms": 0.0361765
+      },
+      {
+        "name": "void (anonymous namespace)::ink2g_embed_kernel<true>(unsigned short const*, unsigned int const*, float const*, double, float*, int, (anonymous namespace)::Ink2gBf16Block const*)",
+        "mean_calls": 1.0,
+        "mean_ms": 0.024672
+      }
+    ]
+  },
+  "scope": "All reported kernel intervals for the current qualified paths on four singleton and two joint marked steps. The arithmetic holds all other kernel durations fixed and explicitly leaves a budget for exposed CPU, transfers and submission. A negative budget misses the milestone even with zero exposed host time."
+}

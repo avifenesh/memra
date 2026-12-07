@@ -1,0 +1,145 @@
+{
+  "probe_bytes": 8388608,
+  "page_size": 4096,
+  "trials": [
+    {
+      "attempt": 0,
+      "arm": "after_drop",
+      "pre": {
+        "bytes": 8388608,
+        "pages": 2048,
+        "resident_pages": 0,
+        "elapsed_ms": 0.143592
+      },
+      "post": {
+        "bytes": 8388608,
+        "pages": 2048,
+        "resident_pages": 2048,
+        "elapsed_ms": 0.114952
+      },
+      "scan_ms": 2.883061,
+      "delta": {
+        "minor": 46,
+        "major": 1,
+        "storage_read_bytes": 8388608
+      }
+    },
+    {
+      "attempt": 0,
+      "arm": "after_read",
+      "pre": {
+        "bytes": 8388608,
+        "pages": 2048,
+        "resident_pages": 2048,
+        "elapsed_ms": 0.18442
+      },
+      "post": {
+        "bytes": 8388608,
+        "pages": 2048,
+        "resident_pages": 2048,
+        "elapsed_ms": 0.08609
+      },
+      "scan_ms": 1.299792,
+      "delta": {
+        "minor": 45,
+        "major": 0,
+        "storage_read_bytes": 0
+      }
+    },
+    {
+      "attempt": 1,
+      "arm": "after_drop",
+      "pre": {
+        "bytes": 8388608,
+        "pages": 2048,
+        "resident_pages": 0,
+        "elapsed_ms": 0.044317
+      },
+      "post": {
+        "bytes": 8388608,
+        "pages": 2048,
+        "resident_pages": 2048,
+        "elapsed_ms": 0.076285
+      },
+      "scan_ms": 2.728905,
+      "delta": {
+        "minor": 44,
+        "major": 1,
+        "storage_read_bytes": 8388608
+      }
+    },
+    {
+      "attempt": 1,
+      "arm": "after_read",
+      "pre": {
+        "bytes": 8388608,
+        "pages": 2048,
+        "resident_pages": 2048,
+        "elapsed_ms": 0.053606
+      },
+      "post": {
+        "bytes": 8388608,
+        "pages": 2048,
+        "resident_pages": 2048,
+        "elapsed_ms": 0.066596
+      },
+      "scan_ms": 1.301822,
+      "delta": {
+        "minor": 45,
+        "major": 0,
+        "storage_read_bytes": 0
+      }
+    },
+    {
+      "attempt": 2,
+      "arm": "after_drop",
+      "pre": {
+        "bytes": 8388608,
+        "pages": 2048,
+        "resident_pages": 0,
+        "elapsed_ms": 0.041448
+      },
+      "post": {
+        "bytes": 8388608,
+        "pages": 2048,
+        "resident_pages": 2048,
+        "elapsed_ms": 0.067084
+      },
+      "scan_ms": 2.697824,
+      "delta": {
+        "minor": 46,
+        "major": 1,
+        "storage_read_bytes": 8388608
+      }
+    },
+    {
+      "attempt": 2,
+      "arm": "after_read",
+      "pre": {
+        "bytes": 8388608,
+        "pages": 2048,
+        "resident_pages": 2048,
+        "elapsed_ms": 0.051069
+      },
+      "post": {
+        "bytes": 8388608,
+        "pages": 2048,
+        "resident_pages": 2048,
+        "elapsed_ms": 0.061754
+      },
+      "scan_ms": 1.302219,
+      "delta": {
+        "minor": 47,
+        "major": 0,
+        "storage_read_bytes": 0
+      }
+    }
+  ],
+  "detected_eviction": true,
+  "detected_warm_residency": true,
+  "observed_positive_storage_reads": true,
+  "observed_positive_major_faults": true,
+  "active_serving_overlays": [],
+  "free_disk_bytes": 576793358336,
+  "scope": "Short advisory-eviction calibration on the serving filesystem plus residency-only observations of existing expert overlays. A reported lack of evictions does not measure storage service. GPU leases, model backing files and their cache state are untouched."
+}

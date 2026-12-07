@@ -85,20 +85,23 @@ def check(folder, package, engine):
                 for expanded in (False, True)
             ]
             original, candidate = signatures
+            donor_count = len(setting["donated_file_experts"])
+            original_files = len(setting["original_file_experts"])
             assert original["fixed_experts"] - candidate[
                 "fixed_experts"
-            ] == 339 and all(
-                b - a == 339
+            ] == donor_count and all(
+                b - a == donor_count
                 for a, b in zip(original["tiers"], candidate["tiers"], strict=True)
             )
             assert (
-                candidate["tiers"][-1] == 765
+                donor_count > 0
+                and original["tiers"][-1] == 426
                 and len(setting["borrowed_tier_bytes"]) == len(candidate["tiers"]) == 9
             )
             assert original["sparse_wave_bytes"] == candidate["sparse_wave_bytes"] and (
                 original["file_experts"],
                 candidate["file_experts"],
-            ) == (443, 782)
+            ) == (original_files, original_files + donor_count)
         shapes = (
             {"tokens": [2], "append": True, "max_tokens": 1, "session": 1},
             {"tokens": [2], "append": False, "max_tokens": 1, "session": 1},

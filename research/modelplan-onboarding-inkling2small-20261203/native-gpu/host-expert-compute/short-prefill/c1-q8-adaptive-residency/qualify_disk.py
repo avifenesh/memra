@@ -1,4 +1,4 @@
-"""Materialize the 339 new disk-backed experts from authenticated publisher byte ranges on Linux."""
+"""Materialize additional disk-backed experts from authenticated publisher byte ranges on Linux."""
 
 from concurrent.futures import ThreadPoolExecutor
 import fcntl
@@ -33,8 +33,8 @@ def save(p, v):
     temp.replace(p)
 
 
-def main():
-    disk = HERE / "disk"
+def main(root=HERE):
+    disk = root / "disk"
     proof = read(disk / "disk-check.json")
     selection = read(disk / "disk-selection.json")
     signed = read(disk / "donor-inputs.json")
@@ -58,7 +58,7 @@ def main():
     geom = ORIGINAL / "expert-ranges.npz"
     assert sha(geom) == selection["geometry_sha256"]
     originals = ORIGINAL / "full-materialization"
-    working = HERE / "materialized"
+    working = root / "materialized"
     working.mkdir(exist_ok=True)
     logs = working / "shards"
     logs.mkdir(exist_ok=True)
@@ -136,6 +136,11 @@ def main():
             and sum(r["wire_bytes"] for r in rows) == proof["signed_source_bytes"]
         )
         chosen = selection["disk_backed_experts"]
+        assert (
+            len(chosen)
+            == proof["file_overlay_experts"]
+            == old["native_bound_experts"] + proof["extra_slots"]
+        )
         entries = {}
         payload = selection["overlay_expert_payload_bytes"]
         with np.load(geom, allow_pickle=False) as g:
@@ -215,8 +220,10 @@ def main():
             native_bound_experts=len(chosen),
             all_twelve_planes_disk_backed=True,
             checked_weights_bytes=payload,
-            control_experts_validated_against_original_receipt=443,
-            new_donors=339,
+            control_experts_validated_against_original_receipt=old[
+                "native_bound_experts"
+            ],
+            new_donors=proof["extra_slots"],
             donor_bytes=proof["donor_bytes"],
             signed_bytes=proof["signed_source_bytes"],
             rejected_resealed_donor_corruption=list(donor),
@@ -229,4 +236,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    main(Path(sys.argv[1]).resolve() if len(sys.argv) == 2 else HERE)

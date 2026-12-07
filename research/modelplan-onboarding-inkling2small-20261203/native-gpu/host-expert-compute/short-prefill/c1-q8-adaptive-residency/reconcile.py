@@ -34,7 +34,7 @@ def save(path, value):
     temp.replace(path)
 
 
-def backing_weights():
+def backing_weights(layout=HERE):
     stock = set(
         map(
             tuple,
@@ -42,15 +42,13 @@ def backing_weights():
         )
     )
     all_backed = set(
-        map(tuple, read(HERE / "disk/disk-selection.json")["disk_backed_experts"])
+        map(tuple, read(layout / "disk/disk-selection.json")["disk_backed_experts"])
     )
     donors = sorted(all_backed - stock)
     sizes = read(SHORT / "c4-q8-host-packs/weight-layout.json")["expert_bytes_by_layer"]
-    assert (
-        len(donors) == 339
-        and sum(sizes[layer] for layer, _ in donors)
-        == read(HERE / "disk/disk-check.json")["donor_bytes"]
-    )
+    proof = read(layout / "disk/disk-check.json")
+    assert stock.issubset(all_backed) and len(donors) == proof["extra_slots"] > 0
+    assert sum(sizes[layer] for layer, _ in donors) == proof["donor_bytes"]
     return dict(
         original_file_experts=sorted(stock),
         donated_file_experts=donors,
@@ -58,7 +56,7 @@ def backing_weights():
     )
 
 
-def select(folder):
+def select(folder, layout=HERE):
     base = SHORT / "c1-q8-solo-projections"
     p = base / "c1-trace.json"
     proof = read(base / "original-client-check.json")
@@ -135,7 +133,7 @@ def select(folder):
             decay=decayed,
             control_report_sha256=digest,
             borrowed_tier_bytes=tier,
-            **backing_weights(),
+            **backing_weights(layout),
         ),
     )
 
@@ -276,12 +274,16 @@ def run():
     folder = ENGINE + "/" + Path(job["output"]).name
     if not (HERE / "composition.json").exists():
         save(HERE / "composition.json", check_guest(folder, job["package_sha256"]))
-    receipt = HERE / "placement-result.json"
-    checked = HERE / "original-client-check.json"
+    collect_originals(HERE, job)
+
+
+def collect_originals(directory, job):
+    receipt = directory / "placement-result.json"
+    checked = directory / "original-client-check.json"
     if not receipt.exists() or read(receipt)["phase"] != "complete" or checked.exists():
         return
-    archive = HERE / "original-records.tar.gz"
-    with tempfile.TemporaryDirectory(dir=HERE) as tmp:
+    archive = directory / "original-records.tar.gz"
+    with tempfile.TemporaryDirectory(dir=directory) as tmp:
         root = Path(tmp)
         if not archive.exists():
             staged = root / "original-records.tar.gz"
@@ -307,7 +309,7 @@ def run():
             read(receipt) == dict(phase="complete", **verification)
             and verification["package_sha256"] == job["package_sha256"]
         )
-        (root / "placement-run.json").replace(HERE / "placement-run.json")
+        (root / "placement-run.json").replace(directory / "placement-run.json")
         save(checked, dict(archive_sha256=sha(archive), **verification))
 
 

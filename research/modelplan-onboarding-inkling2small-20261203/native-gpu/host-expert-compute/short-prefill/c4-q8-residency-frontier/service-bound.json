@@ -1,0 +1,361 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "source_sha256": {
+    "prefill-first.json": "27458170ed4eb7c41ebcf1ba5a2143ec06b7d3e1d1dc1590e64caa524411e603",
+    "weight-layout.json": "d1e33016f2713befda39e9db995da6e238bb718e1fd08ee78a6347d0fdc60583",
+    "device-bandwidth.json": "9393307273dbc9d8e8ccbcd0d67892c64a9d8f942d79b62cd97ae481c0225687",
+    "target-budget.json": "8132e2c4864d49b4d20c6d021b5fbb0705451181113495efca3acc78347024a5"
+  },
+  "measured_peak_read_GB_s": 1534.0338306859733,
+  "measured_registered_copy_GB_s": 56.08636432562972,
+  "shared_weights_bytes": 8797221024,
+  "arms": {
+    "solo": {
+      "0": {
+        "causal_mean_host_GB": {
+          "minimum": 0.64699776,
+          "median": 0.7061098751999999,
+          "mean": 0.7391661695999999,
+          "maximum": 0.897447168
+        },
+        "warm_future_aware_min_host_GB": {
+          "minimum": 0.4126450176,
+          "median": 0.4418025984,
+          "mean": 0.4642382592,
+          "maximum": 0.5607028224
+        },
+        "additional_avoidable_GB_under_perfect_information": {
+          "minimum": 0.23435274239999998,
+          "median": 0.2643072768,
+          "mean": 0.27492791040000003,
+          "maximum": 0.33674434560000005
+        },
+        "mean_weight_reads_GB": {
+          "minimum": 13.654421664,
+          "median": 13.654421664,
+          "mean": 13.654421664,
+          "maximum": 13.654421664
+        },
+        "weight_read_only_ms": {
+          "minimum": 8.900991223833804,
+          "median": 8.900991223833804,
+          "mean": 8.900991223833804,
+          "maximum": 8.900991223833804
+        },
+        "causal_ideal_overlap_ms": {
+          "minimum": 11.900914444240732,
+          "median": 12.849325714887248,
+          "mean": 13.420946066776898,
+          "maximum": 16.08421839309236
+        },
+        "causal_ideal_overlap_tok_s": {
+          "minimum": 62.17274446046237,
+          "median": 77.8581715644163,
+          "mean": 75.47906101183449,
+          "maximum": 84.02715645804301
+        },
+        "future_aware_ideal_overlap_lower_ms": {
+          "minimum": 8.900991223833804,
+          "median": 8.900991223833804,
+          "mean": 9.175026573156362,
+          "maximum": 9.997132621124031
+        },
+        "future_aware_ideal_overlap_ceiling_tok_s": {
+          "minimum": 100.0286820129795,
+          "median": 112.34703808294324,
+          "mean": 109.26744906545231,
+          "maximum": 112.34703808294324
+        },
+        "warm_minimum_host_bytes_at_sync": null
+      },
+      "680": {
+        "causal_mean_host_GB": {
+          "minimum": 0.498134016,
+          "median": 0.5398873343999999,
+          "mean": 0.5497383168,
+          "maximum": 0.6210445823999999
+        },
+        "warm_future_aware_min_host_GB": {
+          "minimum": 0.19775093759999998,
+          "median": 0.21133992960000003,
+          "mean": 0.22175700480000002,
+          "maximum": 0.2665972224
+        },
+        "additional_avoidable_GB_under_perfect_information": {
+          "minimum": 0.3003830784,
+          "median": 0.3285474048,
+          "mean": 0.327981312,
+          "maximum": 0.35444736
+        },
+        "mean_weight_reads_GB": {
+          "minimum": 13.654421664,
+          "median": 13.654421664,
+          "mean": 13.654421664,
+          "maximum": 13.654421664
+        },
+        "weight_read_only_ms": {
+          "minimum": 8.900991223833804,
+          "median": 8.900991223833804,
+          "mean": 8.900991223833804,
+          "maximum": 8.900991223833804
+        },
+        "causal_ideal_overlap_ms": {
+          "minimum": 10.074830107348793,
+          "median": 10.275459409093093,
+          "mean": 10.560468622299245,
+          "maximum": 11.616125563661997
+        },
+        "causal_ideal_overlap_tok_s": {
+          "minimum": 86.08722370634815,
+          "median": 97.34293154266993,
+          "mean": 95.00758591823275,
+          "maximum": 99.25725688124298
+        },
+        "future_aware_ideal_overlap_lower_ms": {
+          "minimum": 8.900991223833804,
+          "median": 8.900991223833804,
+          "mean": 8.900991223833804,
+          "maximum": 8.900991223833804
+        },
+        "future_aware_ideal_overlap_ceiling_tok_s": {
+          "minimum": 112.34703808294324,
+          "median": 112.34703808294324,
+          "mean": 112.34703808294324,
+          "maximum": 112.34703808294324
+        },
+        "warm_minimum_host_bytes_at_sync": null
+      },
+      "6614": {
+        "causal_mean_host_GB": {
+          "minimum": 0.641793024,
+          "median": 0.6967206144,
+          "mean": 0.6958510848,
+          "maximum": 0.7481700863999999
+        },
+        "warm_future_aware_min_host_GB": {
+          "minimum": 0.0,
+          "median": 0.0,
+          "mean": 0.0,
+          "maximum": 0.0
+        },
+        "additional_avoidable_GB_under_perfect_information": {
+          "minimum": 0.641793024,
+          "median": 0.6967206144,
+          "mean": 0.6958510848,
+          "maximum": 0.7481700863999999
+        },
+        "mean_weight_reads_GB": {
+          "minimum": 13.654421664,
+          "median": 13.654421664,
+          "mean": 13.654421664,
+          "maximum": 13.654421664
+        },
+        "weight_read_only_ms": {
+          "minimum": 8.900991223833804,
+          "median": 8.900991223833804,
+          "mean": 8.900991223833804,
+          "maximum": 8.900991223833804
+        },
+        "causal_ideal_overlap_ms": {
+          "minimum": 12.121310852753684,
+          "median": 12.906095359599092,
+          "mean": 12.91496703566504,
+          "maximum": 13.726366570708295
+        },
+        "causal_ideal_overlap_tok_s": {
+          "minimum": 72.85249121453406,
+          "median": 77.5153606019612,
+          "mean": 77.59563510809382,
+          "maximum": 82.4993280139188
+        },
+        "future_aware_ideal_overlap_lower_ms": {
+          "minimum": 8.900991223833804,
+          "median": 8.900991223833804,
+          "mean": 8.900991223833804,
+          "maximum": 8.900991223833804
+        },
+        "future_aware_ideal_overlap_ceiling_tok_s": {
+          "minimum": 112.34703808294324,
+          "median": 112.34703808294324,
+          "mean": 112.34703808294324,
+          "maximum": 112.34703808294324
+        },
+        "warm_minimum_host_bytes_at_sync": null
+      }
+    },
+    "joint": {
+      "0": {
+        "causal_mean_host_GB": {
+          "minimum": 2.3141362175999998,
+          "median": 2.7144612864,
+          "mean": 2.685573943854545,
+          "maximum": 2.9472712704
+        },
+        "warm_future_aware_min_host_GB": {
+          "minimum": 1.6826973695999998,
+          "median": 2.0188694016,
+          "mean": 1.9882318987636365,
+          "maximum": 2.1879922175999997
+        },
+        "additional_avoidable_GB_under_perfect_information": {
+          "minimum": 0.631438848,
+          "median": 0.7003957248000002,
+          "mean": 0.6973420450909091,
+          "maximum": 0.7619291135999999
+        },
+        "mean_weight_reads_GB": {
+          "minimum": 23.793631699200002,
+          "median": 24.159284793599998,
+          "mean": 24.174250781672725,
+          "maximum": 24.7360746048
+        },
+        "weight_read_only_ms": {
+          "minimum": 15.510499979365,
+          "median": 15.748860494684598,
+          "mean": 15.758616464711695,
+          "maximum": 16.124855990782667
+        },
+        "causal_ideal_overlap_ms": {
+          "minimum": 41.260228674557034,
+          "median": 48.3978827837763,
+          "mean": 47.882831703308,
+          "maximum": 52.54880229512735
+        },
+        "causal_ideal_overlap_tok_s": {
+          "minimum": 76.11971777272846,
+          "median": 82.64824347524682,
+          "mean": 83.73810899448995,
+          "maximum": 96.94565756167476
+        },
+        "future_aware_ideal_overlap_lower_ms": {
+          "minimum": 30.001897784468436,
+          "median": 35.99572598214286,
+          "mean": 35.4494701639107,
+          "maximum": 39.01112585755814
+        },
+        "future_aware_ideal_overlap_ceiling_tok_s": {
+          "minimum": 102.53485158580797,
+          "median": 111.12430409055682,
+          "mean": 113.1963469174909,
+          "maximum": 133.32489926923037
+        },
+        "warm_minimum_host_bytes_at_sync": 2088499507.2
+      },
+      "680": {
+        "causal_mean_host_GB": {
+          "minimum": 1.6989958656,
+          "median": 1.9985619456,
+          "mean": 1.9799377919999999,
+          "maximum": 2.1780928511999997
+        },
+        "warm_future_aware_min_host_GB": {
+          "minimum": 1.0397334528,
+          "median": 1.2459833856,
+          "mean": 1.2335865669818182,
+          "maximum": 1.3835432448
+        },
+        "additional_avoidable_GB_under_perfect_information": {
+          "minimum": 0.6592624128,
+          "median": 0.7464655872,
+          "mean": 0.7463512250181817,
+          "maximum": 0.8043936768
+        },
+        "mean_weight_reads_GB": {
+          "minimum": 23.793631699200002,
+          "median": 24.159284793599998,
+          "mean": 24.174250781672725,
+          "maximum": 24.7360746048
+        },
+        "weight_read_only_ms": {
+          "minimum": 15.510499979365,
+          "median": 15.748860494684598,
+          "mean": 15.758616464711695,
+          "maximum": 16.124855990782667
+        },
+        "causal_ideal_overlap_ms": {
+          "minimum": 30.292494192275747,
+          "median": 35.63365123823367,
+          "mean": 35.301589179586564,
+          "maximum": 38.834623662790705
+        },
+        "causal_ideal_overlap_tok_s": {
+          "minimum": 103.00086939770166,
+          "median": 112.25344192930022,
+          "mean": 113.50314021366317,
+          "maximum": 132.04591126140932
+        },
+        "future_aware_ideal_overlap_lower_ms": {
+          "minimum": 18.538079001937984,
+          "median": 22.215442212763012,
+          "mean": 21.9944113299943,
+          "maximum": 24.668085753737543
+        },
+        "future_aware_ideal_overlap_ceiling_tok_s": {
+          "minimum": 162.15283341934818,
+          "median": 180.05493483726184,
+          "mean": 182.27441422343654,
+          "maximum": 215.77208725789964
+        },
+        "warm_minimum_host_bytes_at_sync": 1273679769.6
+      },
+      "6614": {
+        "causal_mean_host_GB": {
+          "minimum": 1.1952423935999998,
+          "median": 1.4931039744,
+          "mean": 1.444898722909091,
+          "maximum": 1.628937216
+        },
+        "warm_future_aware_min_host_GB": {
+          "minimum": 0.2285217792,
+          "median": 0.333593856,
+          "mean": 0.3253492224000001,
+          "maximum": 0.4048399872
+        },
+        "additional_avoidable_GB_under_perfect_information": {
+          "minimum": 0.960470784,
+          "median": 1.1603063808,
+          "mean": 1.1195495005090907,
+          "maximum": 1.255392
+        },
+        "mean_weight_reads_GB": {
+          "minimum": 23.793631699200002,
+          "median": 24.159284793599998,
+          "mean": 24.174250781672725,
+          "maximum": 24.7360746048
+        },
+        "weight_read_only_ms": {
+          "minimum": 15.510499979365,
+          "median": 15.748860494684598,
+          "mean": 15.758616464711695,
+          "maximum": 16.124855990782667
+        },
+        "causal_ideal_overlap_ms": {
+          "minimum": 21.480784051251007,
+          "median": 26.621514736295683,
+          "mean": 25.84389200876689,
+          "maximum": 29.043373297342193
+        },
+        "causal_ideal_overlap_tok_s": {
+          "minimum": 137.72504863841166,
+          "median": 150.25441037532,
+          "mean": 155.71994292375646,
+          "maximum": 186.2129422490538
+        },
+        "future_aware_ideal_overlap_lower_ms": {
+          "minimum": 15.510499979365,
+          "median": 15.748860494684598,
+          "mean": 15.758616464711695,
+          "maximum": 16.124855990782667
+        },
+        "future_aware_ideal_overlap_ceiling_tok_s": {
+          "minimum": 248.0642309169453,
+          "median": 253.9866297850591,
+          "mean": 253.85507326031086,
+          "maximum": 257.8898169189618
+        },
+        "warm_minimum_host_bytes_at_sync": 343581696.0
+      }
+    }
+  },
+  "scope": "Short-context archive. Exactly one device-memory read per distinct selected expert and shared matrix per step, including the emitted logit head. The warm future-aware scheduling relaxation gets arbitrary initial cache contents, exact future routes, bypass, and per-layer capacity. The optimistic two-resource scenario assumes the measured streaming rates and perfect overlap across all layers. KV, activation traffic, compute, host work, submissions, and time spent populating the initial cache are excluded. Results apply to these workloads and model assumptions."
+}

@@ -92,18 +92,23 @@ def verify(out):
         base == repeat
         and base["checkpoint"] == expanded["checkpoint"] == report["checkpoint"]
     )
-    assert base["fixed_experts"] - expanded["fixed_experts"] == 339 and all(
-        b - a == 339 for a, b in zip(base["tiers"], expanded["tiers"], strict=True)
+    donors = report["setting"]["donated_file_experts"]
+    originals = report["setting"]["original_file_experts"]
+    assert len(set(map(tuple, donors))) == len(donors) > 0
+    assert set(map(tuple, originals)).isdisjoint(map(tuple, donors))
+    assert base["fixed_experts"] - expanded["fixed_experts"] == len(donors) and all(
+        b - a == len(donors)
+        for a, b in zip(base["tiers"], expanded["tiers"], strict=True)
     )
     assert (
         len(base["tiers"]) == 9
         and base["tiers"][-1] == 426
-        and expanded["tiers"][-1] == 765
+        and expanded["tiers"][-1] == 426 + len(donors)
     )
     assert base["sparse_wave_bytes"] == expanded["sparse_wave_bytes"] and (
         base["file_experts"],
         expanded["file_experts"],
-    ) == (443, 782)
+    ) == (len(originals), len(originals) + len(donors))
     summaries = []
     sources = []
     expected_ids = {}

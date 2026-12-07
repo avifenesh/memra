@@ -26,6 +26,21 @@ def write(p, v):
     p.write_text(json.dumps(v, separators=(",", ":")) + "\n")
 
 
+def signed_ranges(obj, wanted):
+    selected = []
+    remaining = wanted
+    for side in ("device", "host"):
+        for a, b, h in obj[side]["ranges"]:
+            parts = [
+                (max(lo, a), min(hi, b)) for lo, hi in remaining if a < hi and lo < b
+            ]
+            if parts:
+                selected.append(dict(lo=a, hi=b, sha256=h, parts=parts))
+                remaining = difference(remaining, [(a, b)])
+    assert not remaining
+    return selected
+
+
 def make(out):
     out.mkdir(exist_ok=True)
     stock_path = SHORT / "c4-cold-expert-backing/staged-placement.json"
@@ -92,22 +107,8 @@ def make(out):
             == regular["device_tmpfs_page_bytes"]
         )
         total += sum(b - a for a, b in wanted)
-        obj = ledger["objects"][name]
-        selected = []
-        remaining = wanted
-        # Ranges from either sealed ledger stream can serve raw bytes they cover.
-        for side in ("device", "host"):
-            for a, b, h in obj[side]["ranges"]:
-                parts = [
-                    (max(lo, a), min(hi, b))
-                    for lo, hi in remaining
-                    if a < hi and lo < b
-                ]
-                if parts:
-                    selected.append(dict(lo=a, hi=b, sha256=h, parts=parts))
-                    wire += b - a
-                    remaining = difference(remaining, [(a, b)])
-        assert not remaining, name
+        selected = signed_ranges(ledger["objects"][name], wanted)
+        wire += sum(r["hi"] - r["lo"] for r in selected)
         if selected:
             coverage[name] = selected
         rows.append(

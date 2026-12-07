@@ -192,7 +192,7 @@ def identity(here, selected, expanded):
             == proof["expected_native_checker_sha256"]
             and qualification["native_bound_experts"]
             == proof["file_overlay_experts"]
-            == 782
+            == proof["previously_verified_experts"] + proof["extra_slots"]
         )
         assert (
             qualification["checked_weights_bytes"]

@@ -1,0 +1,22 @@
+{
+  "tests": {
+    "solo": {
+      "stock_tier": 8,
+      "matched_grants": 63,
+      "deliberate_mismatch_rejected": true,
+      "mismatched_layer_or_token_excluded": true,
+      "example_candidate_late_GB": 0.6210445823999999
+    },
+    "joint": {
+      "stock_tier": 8,
+      "matched_grants": 63,
+      "deliberate_mismatch_rejected": true,
+      "mismatched_layer_or_token_excluded": true,
+      "example_candidate_late_GB": 2.0105570304000002
+    }
+  },
+  "historical_joint_late_grants_compared": 30,
+  "historical_c4_sha256": "462624cb685b91bfd631fda72031df208149d6ca885c98701c4a5c8668bd2c4b",
+  "live_code_sha256": "83a5373ca1dc1c48d0f7d551650501a1cdc18246ed63346558b1c4c3165d9d8d",
+  "scope": "Functional fixture covering tier identification and one-bit and token mismatches. CUDA marker values in the matching-rule test are synthetic."
+}
