@@ -302,3 +302,24 @@ On 33 overlapping four-user windows of frozen Q8/Q8 routes, restoring the short-
 ## Faster Q5 attention on the sponsored RTX
 
 The Q5 value-fold candidate completed four order-balanced timing pairs per capture. For the full global attention call at 251 keys, median operator time fell from 82.17 µs to 65.79 µs, a 1.249× paired speedup. For window attention at 1,024 keys with ring offset seven, it fell from 244.20 µs to 177.07 µs, a 1.379× speedup. Both complete FP32 outputs matched the original byte for byte. The Q8/Q8 control ratio stayed within 0.1% of 1.0 in every pair. The hardware operator receipts are under `kv8v5-fold-profile/` and `kv8v5-fold-candidate/`. The serving executable built from this patch needs its own four-user timings.
+
+## Host backing for cold experts on four Q8/Q5 requests
+
+Memra kept the same checkpoint, executable, GPU expert policy, 795 prompt tokens and 64 generated tokens per user. The candidate placed the complete tensors for 443 infrequently selected experts in a 7.07 GB file-backed overlay. All 5,316 tensors were authenticated before use. The same Layby workload digest covered both placements and both bursts.
+
+| Host backing | Timed burst | Median TTFT | Median decode per user | Aggregate late decode | End-to-end aggregate |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Existing shard placement | 1 | 13.27 s | 2.08 tok/s | 8.32 tok/s | 6.15 tok/s |
+| Cold expert tensors | 1 | 3.93 s | 2.34 tok/s | 9.38 tok/s | 8.75 tok/s |
+| Existing shard placement | 2 | 10.54 s | 2.12 tok/s | 8.47 tok/s | 6.63 tok/s |
+| Cold expert tensors | 2 | 3.89 s | 2.36 tok/s | 9.45 tok/s | 8.81 tok/s |
+
+Both cold-expert bursts reproduced all 256 greedy output tokens and all 28 sampled full-vocabulary FP32 logit vectors from Q8/Q5. The full natural-answer scores for this checkpoint and KV format are in the preceding quality comparison. The host-backing test used separate model loads and explicitly cleared expert retention before each burst.
+
+Each prompt burst gathered 80.19 GB in 1,344 waves. Host preparation fell from 11.13/8.39 s to 1.82/1.76 s. Whole-process prompt CPU time fell from 40.25/27.95 CPU-seconds to 8.72/8.82. Over late decode, 17 positions in the first pair and 15 in the second had the same physical slot order, token paths and nine native work counters. Native round trips at those positions fell by means of 48.54/43.88 ms, including 45.56/37.62 ms less host preparation. The cold-expert process reported zero kernel disk-read bytes and zero major faults during the measured bursts. Its initial worker snapshot yielded zero thread IDs, so the process measurements support whole-process CPU attribution only. `../c4-cold-expert-backing/comparison.json` and the two archived HTTP responses record the paired measurements.
+
+## Four-row BF16 projection dispatch
+
+The archived four-user HTTP responses report zero specialist BF16 projections and zero grouped BF16 launches on both Q8/Q8 and Q8/Q5 runs. For the four-row shape, previous RTX operator measurements put shared-weight layer-zero query and output projection speedups at 8.86× and 11.08×. In a separate narrow-projection group, grouping the shared-row kernels was 2.82× faster than the independent shared-row kernels with warm weights. These operator measurements used the fixed Mel checkpoint.
+
+The Q5 fold is present in the release executable with SHA-256 `e8956543b952e96bbbd700a678cd457269e503635d77b8d66989dfb1087576f1`. Its filtered engine suite passed 80 tests and ignored five. The sponsored serving run measures the fold's four-user performance against the archived Q8/Q5 model, then enables five measured four-row projection shapes on the same loaded executable. The projection timing order is default, selected, selected, default after one warm burst per arm. It reads actual native dispatch counts, checks 28 FP32 heads, compares the four full natural-answer trajectories and aligns per-step expert work for both timing pairs. Process and device sampling cover the new timed bursts. `../c4-q5-fold-projections/` contains the operator selections, archived baseline counter hashes, loopback checks and sponsored job receipt.

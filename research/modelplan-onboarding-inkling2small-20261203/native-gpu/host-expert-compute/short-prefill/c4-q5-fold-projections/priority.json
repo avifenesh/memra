@@ -1,0 +1,90 @@
+{
+  "primary": {
+    "job": "7d0a0ac4",
+    "package_sha256": "19b96cf9d398c8b7a7c6bd9a6f6abeeff1e8a6b9a0f886773a72e71267e55be0",
+    "output": "/data/workspace/inkling-small/results/memra-mel-c4-q5-fold-projections-19b96cf9d398c8b7"
+  },
+  "previous": {
+    "c4-q5-fold-projections": {
+      "job": "7d0a0ac4",
+      "package_sha256": "19b96cf9d398c8b7a7c6bd9a6f6abeeff1e8a6b9a0f886773a72e71267e55be0",
+      "output": "/data/workspace/inkling-small/results/memra-mel-c4-q5-fold-projections-19b96cf9d398c8b7"
+    },
+    "c4-deferred-retained": {
+      "job": "f6ce6d11",
+      "package_sha256": "08af7341c7359b56deff281d0061d51354081c63ebb3495214602cb27b162771",
+      "output": "/data/workspace/inkling-small/results/memra-mel-c4-deferred-retained-08af7341c7359b56"
+    },
+    "c4-restored-slots": {
+      "job": "9314d08b",
+      "package_sha256": "947b25c04b571632990c542d3eb63e7c7837a5d18470ad8b8012f89546c5d232",
+      "output": "/data/workspace/inkling-small/results/memra-mel-c4-restored-slots-947b25c04b571632"
+    },
+    "c4-shard-backing": {
+      "job": "234f2b94",
+      "package_sha256": "6c550b95424ea9302868d56dd7f7c41047d5bd6b45baac8db091ee6e9b10f98f",
+      "output": "/data/workspace/inkling-small/results/memra-mel-c4-shard-backing-6c550b95424ea930"
+    },
+    "c4-decayed-retention": {
+      "job": "1130d165",
+      "package_sha256": "a99bc701a62424166cacd8ae9dd90f8a33bde66e5008d42432ad0133b21a08c3",
+      "output": "/data/workspace/inkling-small/results/memra-mel-c4-decayed-retention-a99bc701a6242416"
+    },
+    "c4-fixed-residency": {
+      "job": "92c0e2d6",
+      "package_sha256": "ba400825b4e211cf2396f5d0aebcd0792a9ddb45d45385782901220c2d3e8e7e",
+      "output": "/data/workspace/inkling-small/results/memra-mel-c4-fixed-residency-ba400825b4e211cf"
+    },
+    "c4-q5-fold": {
+      "job": "4396998e",
+      "package_sha256": "74fb6d20adde48695b6f651f6680bbb5d4e69a061c340ad512cc4f266dfb0045",
+      "output": "/data/workspace/inkling-small/results/memra-mel-c4-q5-fold-74fb6d20adde4869"
+    }
+  },
+  "observed": {
+    "c4-deferred-retained": {
+      "action": "withdrawn_waiter",
+      "waiter_pid": 42525,
+      "group": 42518,
+      "no_driver_child": true
+    },
+    "c4-restored-slots": {
+      "action": "withdrawn_waiter",
+      "waiter_pid": 49680,
+      "group": 49673,
+      "no_driver_child": true
+    },
+    "c4-shard-backing": {
+      "action": "withdrawn_waiter",
+      "waiter_pid": 42495,
+      "group": 42488,
+      "no_driver_child": true
+    },
+    "c4-decayed-retention": {
+      "action": "withdrawn_waiter",
+      "waiter_pid": 832,
+      "group": 825,
+      "no_driver_child": true
+    },
+    "c4-fixed-residency": {
+      "action": "withdrawn_waiter",
+      "waiter_pid": 3335,
+      "group": 3328,
+      "no_driver_child": true
+    },
+    "c4-q5-fold": {
+      "action": "withdrawn_waiter",
+      "waiter_pid": 35371,
+      "group": 35364,
+      "no_driver_child": true
+    }
+  },
+  "replacements": {
+    "c4-deferred-retained": "ca053659",
+    "c4-restored-slots": "72519215",
+    "c4-shard-backing": "a5e0e321",
+    "c4-decayed-retention": "a5a64164",
+    "c4-fixed-residency": "861fa074"
+  },
+  "checked_utc": "2026-12-07T00:32:21.902188+00:00"
+}

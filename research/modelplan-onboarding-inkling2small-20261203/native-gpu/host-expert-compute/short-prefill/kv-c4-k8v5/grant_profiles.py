@@ -36,7 +36,7 @@ def late_steps(burst):
     return result
 
 
-def paired(first, second):
+def paired(first, second, work=WORK):
     a, b = late_steps(first), late_steps(second)
     paths = first["generated_ids"], second["generated_ids"]
     assert len(paths[0]) == 4 and paths[0].keys() == paths[1].keys()
@@ -49,7 +49,7 @@ def paired(first, second):
     for pos in a:
         before, after = a[pos], b[pos]
         one, two = before["counters"], after["counters"]
-        fields = [k for k in WORK if k not in one or k not in two or one[k] != two[k]]
+        fields = [k for k in work if k not in one or k not in two or one[k] != two[k]]
         rows.append(
             dict(
                 output_token=pos + 2,

@@ -1,4 +1,4 @@
-"""Attach process and device sampling to the two C4 jobs across seven-minute wakes."""
+"""Attach process and device sampling to the four-user serving experiments."""
 
 import fcntl
 import hashlib
@@ -25,7 +25,12 @@ def main():
     sampler = (profiles / "sample_serving.py").read_text()
     phases = (profiles / "burst_phases.py").read_text()
     jobs = None
-    for directory, report in ((SHORT / "kv-c4-k8v5", "kv-serving"), (HERE, "c4-retained")):
+    for directory, report in (
+        (SHORT / "c4-q5-fold-projections", "kv-serving"),
+        (SHORT / "c4-cold-expert-backing", "c4-cold-experts"),
+        (SHORT / "kv-c4-k8v5", "kv-serving"),
+        (HERE, "c4-retained"),
+    ):
         if not (directory / "job.json").exists():
             continue
         job = json.loads((directory / "job.json").read_bytes())

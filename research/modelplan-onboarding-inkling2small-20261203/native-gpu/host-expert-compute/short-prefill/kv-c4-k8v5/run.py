@@ -53,6 +53,12 @@ def run(identity, out):
         runtime.mkdir()
         replacements = ["focused_serving.py", "visit-retention.native", "cache-build.json", "host-budget-launcher",
                         "trajectories.json", "heldout_http.py", "visit_serving.py", "armed.json"]
+        fold = "fold-reference.json" in files
+        if fold:
+            replacements.extend(("fold-reference.json", "fold_comparison.py", "grant_profiles.py"))
+        if "projection-plan.json" in files:
+            assert fold
+            replacements.extend(("projection-plan.json", "projection_trial.py"))
         for name in replacements:
             composition["overrides"][name] = name
         for name in set(composition["overrides"].values()):
@@ -64,7 +70,12 @@ def run(identity, out):
         trial = module("verified_visit_trial", runtime / "run.py")
         trial.main(composed, out, backed_package=identity)
         result = json.loads((out / "kv-serving.json").read_bytes())
-        assert result["phase"] == "complete" and set(result["arms"]) == {"q8", "k8v5"}
+        expected = {"k8v5"} if fold else {"q8", "k8v5"}
+        assert result["phase"] == "complete" and set(result["arms"]) == expected
+        if fold:
+            assert result["fold_comparison"]["parent_package_sha256"] == build["parent_package_sha256"]
+        if "projection-plan.json" in files:
+            assert result["projection_trial"]["phase"] == "complete"
         assert result["concurrency"] == 4
         status = dict(package_sha256=identity, phase="complete", native_commit=build["native_commit"],
                       cache_arms=list(result["arms"]), result="kv-serving.json")

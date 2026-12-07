@@ -1,0 +1,110 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "parent_package_sha256": "cae63cec5614950da17b306e90f37a51167339de78ba30abd162ba98e654254a",
+  "measured_baseline": [
+    {
+      "format": "q8",
+      "index": 0,
+      "http_sha256": "6a8142058f8d6ce953396fab0e08a9f5d1765a7d04a227244eddc6bf9ac0c0e8",
+      "specialized_projections": 0,
+      "grouped_launches": 0
+    },
+    {
+      "format": "q8",
+      "index": 1,
+      "http_sha256": "796aeddf8bde670b5fbdb24e6cd8ae7e2575f67825dd3118b0bb84e49b8314b8",
+      "specialized_projections": 0,
+      "grouped_launches": 0
+    },
+    {
+      "format": "k8v5",
+      "index": 0,
+      "http_sha256": "6b4cee457a3855f919189aef356b1aaedb897186b003efe24565ee10ec42ac66",
+      "specialized_projections": 0,
+      "grouped_launches": 0
+    },
+    {
+      "format": "k8v5",
+      "index": 1,
+      "http_sha256": "4196e1563684a7312239f3c04b04a101b5cab441ab9e6633aa815cabedfeb8d2",
+      "specialized_projections": 0,
+      "grouped_launches": 0
+    }
+  ],
+  "rules": [
+    {
+      "rows": 4,
+      "outputs": 6144,
+      "inputs": 4608,
+      "method": "shared_weights"
+    },
+    {
+      "rows": 4,
+      "outputs": 4608,
+      "inputs": 6144,
+      "method": "shared_weights"
+    },
+    {
+      "rows": 4,
+      "inputs": 4608,
+      "outputs": 48,
+      "method": "grouped_shared_rows"
+    },
+    {
+      "rows": 4,
+      "inputs": 4608,
+      "outputs": 768,
+      "method": "grouped_shared_rows"
+    },
+    {
+      "rows": 4,
+      "inputs": 4608,
+      "outputs": 1024,
+      "method": "grouped_shared_rows"
+    }
+  ],
+  "wide_paired_speedups": [
+    {
+      "inputs": 6144,
+      "outputs": 4608,
+      "speedup": 11.081080810026426
+    },
+    {
+      "inputs": 4608,
+      "outputs": 6144,
+      "speedup": 8.855166094081348
+    }
+  ],
+  "narrow_paired_speedups_by_half": {
+    "warm": [
+      [
+        19.617647171020508,
+        2.822610378265381
+      ],
+      [
+        19.676929473876953,
+        2.822610378265381
+      ]
+    ],
+    "evicted": [
+      [
+        18.69487762451172,
+        3.1935763359069824
+      ],
+      [
+        19.782888412475586,
+        3.3551058769226074
+      ]
+    ]
+  },
+  "narrow_operator_arms": [
+    "grouped_packed_tiles",
+    "independent_shared_rows",
+    "grouped_shared_rows"
+  ],
+  "source_sha256": {
+    "selection.json": "67afa469a076dcbb0bcc61d1a1b1815b45c6476aadf8693b2a3597cb33d62f05",
+    "group-shared-report.json": "0339e2dc33aa66e55b7ec8866fc8b1035ac3a53c1a9b0ddf64211fc67e0bbd9f"
+  },
+  "grouped_selection_sha256": "01a570e74d91f7c4a27c5a42a07c21934313e85f75d21117af770678198797bb"
+}

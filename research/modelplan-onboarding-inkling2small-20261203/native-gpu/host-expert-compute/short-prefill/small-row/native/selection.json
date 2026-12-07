@@ -1,0 +1,466 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "sources": {
+    "small-row": {
+      "job": "55bef7c4",
+      "package_sha256": "93ad103ac1b150890e1631e6c9e2f7e04eff08ad6ab04dc949e7dfba0a1ad5cf",
+      "output": "/data/workspace/inkling-small/results/memra-mel-small-row-93ad103ac1b15089",
+      "report_sha256": "ce2bb26ef07a57def127db26ba5759f19ee4290b951dfc46d1943b892671647b"
+    }
+  },
+  "prefill": {
+    "modes": {
+      "2": "overlap_gather",
+      "8": "overlap_gather"
+    },
+    "receipts": {
+      "/data/workspace/inkling-small/results/memra-mel-gather-serving-bda3e6208f4e077d/quality.json": "4c68e89cbb5b34f4d7bc266e36d23d65d2ba9610d515729f33f8871cfa1322fd",
+      "/data/workspace/inkling-small/results/memra-mel-gather-serving-bda3e6208f4e077d/burst-2.json": "33b14bc319ac177229590d1c6c574bb4ebc86b60cd9218e13d34cea5dd820032",
+      "/data/workspace/inkling-small/results/memra-mel-gather-serving-bda3e6208f4e077d/burst-8.json": "8658f18e3d09e9d41233a2f8fa010557a4081f6c7000ed193e453aa64e4b4047"
+    }
+  },
+  "pending_operator_reports": [
+    "projection-shapes"
+  ],
+  "rules": [
+    {
+      "rows": 2,
+      "inputs": 4608,
+      "outputs": 32,
+      "method": "grouped_tiles"
+    },
+    {
+      "rows": 2,
+      "inputs": 4608,
+      "outputs": 48,
+      "method": "grouped_tiles"
+    },
+    {
+      "rows": 2,
+      "inputs": 4608,
+      "outputs": 768,
+      "method": "grouped_tiles"
+    },
+    {
+      "rows": 2,
+      "inputs": 4608,
+      "outputs": 1024,
+      "method": "grouped_tiles"
+    },
+    {
+      "rows": 2,
+      "outputs": 6144,
+      "inputs": 4608,
+      "method": "shared_weights"
+    },
+    {
+      "rows": 2,
+      "outputs": 4608,
+      "inputs": 6144,
+      "method": "shared_weights"
+    },
+    {
+      "rows": 4,
+      "inputs": 4608,
+      "outputs": 32,
+      "method": "grouped_tiles"
+    },
+    {
+      "rows": 4,
+      "inputs": 4608,
+      "outputs": 48,
+      "method": "grouped_tiles"
+    },
+    {
+      "rows": 4,
+      "inputs": 4608,
+      "outputs": 768,
+      "method": "grouped_tiles"
+    },
+    {
+      "rows": 4,
+      "inputs": 4608,
+      "outputs": 1024,
+      "method": "grouped_tiles"
+    },
+    {
+      "rows": 4,
+      "outputs": 6144,
+      "inputs": 4608,
+      "method": "shared_weights"
+    },
+    {
+      "rows": 4,
+      "outputs": 4608,
+      "inputs": 6144,
+      "method": "shared_weights"
+    },
+    {
+      "rows": 6,
+      "inputs": 4608,
+      "outputs": 32,
+      "method": "grouped_tiles"
+    },
+    {
+      "rows": 6,
+      "inputs": 4608,
+      "outputs": 48,
+      "method": "grouped_tiles"
+    },
+    {
+      "rows": 6,
+      "inputs": 4608,
+      "outputs": 768,
+      "method": "grouped_tiles"
+    },
+    {
+      "rows": 6,
+      "inputs": 4608,
+      "outputs": 1024,
+      "method": "grouped_tiles"
+    },
+    {
+      "rows": 6,
+      "outputs": 6144,
+      "inputs": 4608,
+      "method": "shared_weights"
+    },
+    {
+      "rows": 6,
+      "outputs": 4608,
+      "inputs": 6144,
+      "method": "shared_weights"
+    },
+    {
+      "rows": 8,
+      "inputs": 4608,
+      "outputs": 32,
+      "method": "grouped_tiles"
+    },
+    {
+      "rows": 8,
+      "inputs": 4608,
+      "outputs": 48,
+      "method": "grouped_tiles"
+    },
+    {
+      "rows": 8,
+      "inputs": 4608,
+      "outputs": 768,
+      "method": "grouped_tiles"
+    },
+    {
+      "rows": 8,
+      "inputs": 4608,
+      "outputs": 1024,
+      "method": "grouped_tiles"
+    },
+    {
+      "rows": 8,
+      "outputs": 6144,
+      "inputs": 4608,
+      "method": "shared_weights"
+    },
+    {
+      "rows": 8,
+      "outputs": 4608,
+      "inputs": 6144,
+      "method": "shared_weights"
+    }
+  ],
+  "decisions": [
+    {
+      "rows": 2,
+      "outputs": 4608,
+      "inputs": 6144,
+      "source": "model.llm.layers.0.attn.wo_ud.weight",
+      "method": "shared_weights",
+      "median_paired_time_ratio": {
+        "packed_gemm": 1.0,
+        "single_row_loop": 0.11491442869002948,
+        "shared_weights": 0.06112469279981909
+      },
+      "control_median_ms": 0.8376320004463196
+    },
+    {
+      "rows": 4,
+      "outputs": 4608,
+      "inputs": 6144,
+      "source": "model.llm.layers.0.attn.wo_ud.weight",
+      "method": "shared_weights",
+      "median_paired_time_ratio": {
+        "packed_gemm": 1.0,
+        "single_row_loop": 0.2265576220513456,
+        "shared_weights": 0.09024390464648323
+      },
+      "control_median_ms": 0.840688019990921
+    },
+    {
+      "rows": 6,
+      "outputs": 4608,
+      "inputs": 6144,
+      "source": "model.llm.layers.0.attn.wo_ud.weight",
+      "method": "shared_weights",
+      "median_paired_time_ratio": {
+        "packed_gemm": 1.0,
+        "single_row_loop": 0.3365617326771606,
+        "shared_weights": 0.15254237108976298
+      },
+      "control_median_ms": 0.8447999954223633
+    },
+    {
+      "rows": 8,
+      "outputs": 4608,
+      "inputs": 6144,
+      "source": "model.llm.layers.0.attn.wo_ud.weight",
+      "method": "shared_weights",
+      "median_paired_time_ratio": {
+        "packed_gemm": 1.0,
+        "single_row_loop": 0.4491314890075269,
+        "shared_weights": 0.15594059619918374
+      },
+      "control_median_ms": 0.8253440260887146
+    },
+    {
+      "rows": 2,
+      "outputs": 6144,
+      "inputs": 4608,
+      "source": "model.llm.layers.0.attn.wq_du.weight",
+      "method": "shared_weights",
+      "median_paired_time_ratio": {
+        "packed_gemm": 1.0,
+        "single_row_loop": 0.27831715621853265,
+        "shared_weights": 0.07443365970124399
+      },
+      "control_median_ms": 0.6328319907188416
+    },
+    {
+      "rows": 4,
+      "outputs": 6144,
+      "inputs": 4608,
+      "source": "model.llm.layers.0.attn.wq_du.weight",
+      "method": "shared_weights",
+      "median_paired_time_ratio": {
+        "packed_gemm": 1.0,
+        "single_row_loop": 0.541935474179786,
+        "shared_weights": 0.11292842950381068
+      },
+      "control_median_ms": 0.634880006313324
+    },
+    {
+      "rows": 6,
+      "outputs": 6144,
+      "inputs": 4608,
+      "source": "model.llm.layers.0.attn.wq_du.weight",
+      "method": "shared_weights",
+      "median_paired_time_ratio": {
+        "packed_gemm": 1.0,
+        "single_row_loop": 0.8038585314319955,
+        "shared_weights": 0.18006430495797304
+      },
+      "control_median_ms": 0.6369280219078064
+    },
+    {
+      "rows": 8,
+      "outputs": 6144,
+      "inputs": 4608,
+      "source": "model.llm.layers.0.attn.wq_du.weight",
+      "method": "shared_weights",
+      "median_paired_time_ratio": {
+        "packed_gemm": 1.0,
+        "single_row_loop": 1.0641025880209003,
+        "shared_weights": 0.18269231755862136
+      },
+      "control_median_ms": 0.638975977897644
+    }
+  ],
+  "control_rules": [
+    {
+      "rows": 2,
+      "outputs": 6144,
+      "inputs": 4608,
+      "method": "shared_weights"
+    },
+    {
+      "rows": 2,
+      "outputs": 4608,
+      "inputs": 6144,
+      "method": "shared_weights"
+    },
+    {
+      "rows": 4,
+      "outputs": 6144,
+      "inputs": 4608,
+      "method": "shared_weights"
+    },
+    {
+      "rows": 4,
+      "outputs": 4608,
+      "inputs": 6144,
+      "method": "shared_weights"
+    },
+    {
+      "rows": 6,
+      "outputs": 6144,
+      "inputs": 4608,
+      "method": "shared_weights"
+    },
+    {
+      "rows": 6,
+      "outputs": 4608,
+      "inputs": 6144,
+      "method": "shared_weights"
+    },
+    {
+      "rows": 8,
+      "outputs": 6144,
+      "inputs": 4608,
+      "method": "shared_weights"
+    },
+    {
+      "rows": 8,
+      "outputs": 4608,
+      "inputs": 6144,
+      "method": "shared_weights"
+    }
+  ],
+  "measure_default_dispatch": true,
+  "serving_concurrency": [
+    2,
+    4,
+    6,
+    8
+  ],
+  "prompt_width": 3023,
+  "expected_projection_counts_per_decode": {
+    "2": {
+      "default": [
+        0,
+        0
+      ],
+      "control": [
+        144,
+        0
+      ],
+      "selected": [
+        352,
+        48
+      ]
+    },
+    "4": {
+      "default": [
+        0,
+        0
+      ],
+      "control": [
+        144,
+        0
+      ],
+      "selected": [
+        352,
+        48
+      ]
+    },
+    "6": {
+      "default": [
+        0,
+        0
+      ],
+      "control": [
+        144,
+        0
+      ],
+      "selected": [
+        352,
+        48
+      ]
+    },
+    "8": {
+      "default": [
+        0,
+        0
+      ],
+      "control": [
+        144,
+        0
+      ],
+      "selected": [
+        352,
+        48
+      ]
+    }
+  },
+  "c8_trace": {
+    "activity_sha256": "409207eed3ded7ef9212238ae439acafde63f0d97c82cb8a0667fdfd6deaf229",
+    "samples": 1,
+    "device_ms": 506.011511,
+    "projection_buckets": {
+      "individual": [
+        {
+          "projection": "query",
+          "calls": 48,
+          "ms": 29.670368
+        },
+        {
+          "projection": "gate",
+          "calls": 48,
+          "ms": 29.630496
+        },
+        {
+          "projection": "attention_output",
+          "calls": 48,
+          "ms": 39.355246
+        }
+      ],
+      "grouped": [
+        {
+          "projection": "relative",
+          "calls": 48,
+          "ms": 29.151967
+        },
+        {
+          "projection": "sink",
+          "calls": 48,
+          "ms": 23.230663
+        },
+        {
+          "projection": "key",
+          "calls": 48,
+          "ms": 29.12378
+        },
+        {
+          "projection": "value",
+          "calls": 48,
+          "ms": 29.115165
+        },
+        {
+          "projection": "dynamic_key",
+          "calls": 8,
+          "ms": 3.860466
+        },
+        {
+          "projection": "dynamic_value",
+          "calls": 8,
+          "ms": 3.885457
+        }
+      ],
+      "remaining": [
+        {
+          "projection": "expert_router",
+          "calls": 48,
+          "ms": 29.03968
+        },
+        {
+          "projection": "vocabulary",
+          "calls": 1,
+          "ms": 5.567865
+        }
+      ]
+    },
+    "existing_serial_ms": {
+      "individual": 98.65611000000001,
+      "grouped": 118.36749800000001,
+      "remaining": 34.607545
+    }
+  }
+}

@@ -76,6 +76,25 @@ def grade_answers(client, sched, members, contexts, reference, panel, decode_ans
                 capped=sum(r["stop"] == "length" for r in grades.values()))
 
 
+def natural_grades(here, dest, model, protocol, client, sched, members, contexts):
+    from tokenizers import Tokenizer
+    from serving_helpers import ROOT
+    reference = read(here / "trajectories.json")
+    assert sha(here / "trajectories.json") == "34ec81bfb2e3bb55a4ecdd0febaae6062654783e4edd64cca63c18f9122ca18b"
+    with redirect_stdout(io.StringIO()):
+        grade = verified_module("bbeh_evaluate", ROOT / "bbeh/evaluate.py",
+                                protocol["grader_sha256"]).evaluate_correctness
+    visible = verified_module("inkling_visible", ROOT / "engine/native_campaign.py",
+                              protocol["visible_module_sha256"]).visible
+    tokenizer_file = model.FIXTURE / "tokenizer.json"
+    assert sha(tokenizer_file) == reference["tokenizer_sha256"]
+    tokenizer = Tokenizer.from_file(str(tokenizer_file))
+    panel = read(ROOT / "results/native-inputs/bbeh36.json")
+    return grade_answers(client, sched, members, contexts, reference, panel,
+                         lambda ids: visible(ids, tokenizer), grade,
+                         lambda rows: save(dest / "answer-grades.json", rows))
+
+
 def rotation_workspace(width):
     """Mirror ExpertMixTail for the pinned Mel checkpoint and 1024-pair tile."""
     if width < 2:
@@ -199,9 +218,18 @@ def run(here, out, common, engine, cfg, loader, model, prices, sched, step, old,
         workspace_rows=width, prompt_tokens=prompt_tokens, arms={},
     )
     assert result["package_sha256"] == common["package_sha256"] and result["build"] == build
-    for mode in ("q8", "k8v5"):
+    parent = None
+    modes = ("q8", "k8v5")
+    if (here / "fold-reference.json").is_file():
+        from serving_helpers import ROOT
+        from fold_comparison import archived_reference, compare
+        parent, golden = archived_reference(ROOT, read(here / "fold-reference.json"), result)
+        result["archived_reference_package_sha256"] = parent["package_sha256"]
+        result["c4_q8_greedy_ids"] = parent["c4_q8_greedy_ids"]
+        modes = ("k8v5",)
+    for mode in modes:
         if mode in result["arms"]:
-            assert golden.exists() and sha(golden) == result["arms"]["q8"]["golden_sha256"]
+            assert golden.exists() and sha(golden) == result["arms"][mode]["golden_sha256"]
             continue
         dest = out / f"{mode}-{time.time_ns()}"
         dest.mkdir()
@@ -266,27 +294,41 @@ def run(here, out, common, engine, cfg, loader, model, prices, sched, step, old,
                         for batch, step_row in zip(row["decode_grants"], row["decode_steps"], strict=True)
                     ]
                     summary["generated_ids"] = {case: user["ids"] for case, user in row["users"].items()}
+                    if parent is not None:
+                        summary["http_result_sha256"] = sha(dest / f"timed-{number}/http-result.json")
+                        summary["workload_sha256"] = sha(dest / f"timed-{number}/http-workload.json")
                     rounds.append(summary)
+                    if parent is not None:
+                        result["timed_rounds"] = rounds
+                        save(path, result)
                 retire()
                 result["phase"] = "grading"
                 save(path, result)
-                reference = read(here / "trajectories.json")
-                assert sha(here / "trajectories.json") == "34ec81bfb2e3bb55a4ecdd0febaae6062654783e4edd64cca63c18f9122ca18b"
-                from tokenizers import Tokenizer
-                from serving_helpers import ROOT
-                with redirect_stdout(io.StringIO()):
-                    grade = verified_module("bbeh_evaluate", ROOT / "bbeh/evaluate.py",
-                                            protocol["grader_sha256"]).evaluate_correctness
-                visible = verified_module("inkling_visible", ROOT / "engine/native_campaign.py",
-                                          protocol["visible_module_sha256"]).visible
-                tokenizer_file = model.FIXTURE / "tokenizer.json"
-                assert sha(tokenizer_file) == reference["tokenizer_sha256"]
-                tokenizer = Tokenizer.from_file(str(tokenizer_file))
-                panel = read(ROOT / "results/native-inputs/bbeh36.json")
-                grades = grade_answers(client, sched, members, contexts, reference, panel,
-                                       lambda ids: visible(ids, tokenizer), grade,
-                                       lambda rows: save(dest / "answer-grades.json", rows))
+                grades = natural_grades(here, dest, model, protocol, client, sched, members, contexts)
                 retire()
+                if (here / "projection-plan.json").is_file():
+                    from projection_trial import measure_projections
+                    plan = read(here / "projection-plan.json")
+                    assert mode == "k8v5" and plan["parent_package_sha256"] == parent["package_sha256"]
+                    assert plan["checkpoint"] == ref["checkpoint"]
+                    selected = Admission(old.Options(proc, 64, "overlap_gather", True, 0),
+                                         "visit_retained_wave", segmented_uploads=False, projection_rules=plan["rules"])
+
+                    def publish_projection(trial):
+                        result.update(phase="projections", projection_trial=trial)
+                        save(path, result)
+
+                    def candidate_heads():
+                        return quality(selected, sched, members, grants, ids, positions=POSITIONS)[0]
+
+                    def candidate_grades():
+                        return natural_grades(here, dest / "projection-grading", model, protocol,
+                                              selected, sched, members, contexts)
+
+                    (dest / "projection-grading").mkdir()
+                    measure_projections(here, dest, proc, sched, step, members, rounds[0]["generated_ids"], width,
+                                        {"default": client, "selected": selected}, heads, grades, observer,
+                                        candidate_heads, candidate_grades, publish_projection)
                 uncertain = [d for d in deltas.values() if d["control_top_probability"] <= 0.90]
                 result["arms"][mode] = dict(
                     ready=ready, rounds=rounds, heads=deltas, golden_sha256=sha(golden),
@@ -298,5 +340,8 @@ def run(here, out, common, engine, cfg, loader, model, prices, sched, step, old,
                 )
                 save(path, result)
     result.pop("active_quality", None)
+    if parent is not None:
+        result["fold_comparison"] = compare(parent, result)
+        result.pop("timed_rounds", None)
     result.update(phase="complete")
     save(path, result)

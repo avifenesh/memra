@@ -1,0 +1,24 @@
+{
+  "scope": "Linux CPU loopback HTTP/SSE and replay of the archived RTX baseline",
+  "loads": [
+    "q8",
+    "k8v5",
+    "k8v5",
+    "k8v5"
+  ],
+  "timed_bursts": 16,
+  "selected_decode_grants": 378,
+  "validated_default_and_selected_projection_counts": true,
+  "expert_cache_resets": 16,
+  "users": 4,
+  "output_tokens_per_user": 64,
+  "full_width_late_steps": 30,
+  "archived_rtx_matching_grants": 60,
+  "detected_wrong_full_logit": true,
+  "detected_changed_native_work": true,
+  "detected_changed_http_token": true,
+  "detected_changed_natural_answer_path": true,
+  "rejected_wrong_archive_hashes": true,
+  "driver_sha256": "4ba47a2784c56f35dda30f2aa41fbfadfba57526dfd544f9aa5f36d1af9af102",
+  "comparison_sha256": "6dfe61af1d7d4ee106c296af93973372a53dbf4c838eb4c09dbc8658229b9015"
+}

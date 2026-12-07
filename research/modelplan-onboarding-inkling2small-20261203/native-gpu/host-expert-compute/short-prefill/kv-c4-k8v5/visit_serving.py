@@ -11,10 +11,14 @@ from serving_helpers import read, save, sha
 
 
 class Admission:
-    def __init__(self, client, mode, *, segmented_uploads=None):
+    def __init__(self, client, mode, *, segmented_uploads=None, projection_rules=()):
         self.client = client
         self.mode = mode
         self.segmented_uploads = segmented_uploads
+        self.projections = {}
+        for rule in projection_rules:
+            width = rule["rows"]
+            self.projections.setdefault(width, []).append([width, rule["inputs"], rule["outputs"], rule["method"]])
         self.proc = client.proc
         self.pid = self.proc.pid
         self.stdout = self.proc.stdout
@@ -24,6 +28,9 @@ class Admission:
         req = json.loads(line)
         if req.get("decode_sessions"):
             req.update(expert_schedule=self.mode, expert_wave_transfer="overlap_gather")
+            rules = self.projections.get(len(req["decode_sessions"]))
+            if rules:
+                req["small_bf16_projections"] = rules
         single_decode = req.get("append") and req.get("max_tokens") == 1 and len(req.get("tokens", ())) == 1
         if self.segmented_uploads is not None and (req.get("decode_sessions") or single_decode):
             req["segmented_uploads"] = self.segmented_uploads
