@@ -1,0 +1,49 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "cache": "q8_group32_f16_scale",
+  "gpu": {
+    "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "uuid": "GPU-cd2a0fff-afa1-46fa-e79a-3051683784d1",
+    "pcie.link.gen.current": "5",
+    "pcie.link.gen.max": "5",
+    "pcie.link.width.current": "16",
+    "pcie.link.width.max": "16",
+    "memory.total_MiB": "97887"
+  },
+  "source_sha256": {
+    "historical": "a711988da106c3c1f366ec2fc08b9f6b61c0dba00199d24996d02ca7cccf1539",
+    "link": "cc1d2bc91c429062556b3810d21048ccad391e7b392297809119717a6c097726",
+    "transfer": "9c751753d60f0bfbb67c81baff6a1e965fb371e00efffd7c1f5289bfc556812c",
+    "oracle": "21b9925077e00cc7fc352b2e75ec76bd22c55788c342fe2b0cf5a7898671bf2a"
+  },
+  "line_rate_GB_s": 63.01538461538462,
+  "historical_copy_active_GB_s": 31.360958668453218,
+  "encoding_source": "Linux v6.12 drivers/pci/pci.h PCIE_SPEED2MBS_ENC(PCIE_SPEED_32_0GT), 128/130",
+  "single": {
+    "target_tok_s": 40,
+    "budget_ms": 25,
+    "early_11_GB_per_step": 0.5944935796363636,
+    "early_11_measured_tok_s": 16.960190291802956,
+    "early_11_required_speedup": 2.3584641039866416,
+    "early_11_min_copy_ms_at_line_rate": 9.43410221590909,
+    "early_11_copy_ms_at_historical_rate": 18.95648618147569
+  },
+  "four": {
+    "target_aggregate_tok_s": 100,
+    "budget_ms": 40,
+    "measured_tok_s": [
+      8.526785570820508,
+      9.053392878183251
+    ],
+    "required_speedup": 11.376448798864933,
+    "measured_late_GB_per_step": 2.9292682751999997,
+    "required_link_GB_s": 73.23170687999999,
+    "min_copy_ms_at_line_rate": 46.48497018749999,
+    "copy_only_max_tok_s_at_line_rate": 86.04931838970217,
+    "maximum_GB_per_step_at_historical_rate": 1.2544383467381288,
+    "required_traffic_reduction_at_historical_rate": 0.5717570980580533,
+    "ideal_warm_cache_replay_GB_per_step": 2.0884995072,
+    "ideal_warm_cache_replay_required_link_GB_s": 52.212487679999995
+  },
+  "scope": "Short prompts. C1 uses the first 11 decode intervals on one prompt. C4 uses the final 30 intervals on four prompts. The historical copy-active rate was traced at eight users. The line-rate calculation excludes packet overhead. The cache oracle assumes the same placement and a warm cache on frozen synchronous Q8 routes. No target throughput is an observed serving result."
+}
