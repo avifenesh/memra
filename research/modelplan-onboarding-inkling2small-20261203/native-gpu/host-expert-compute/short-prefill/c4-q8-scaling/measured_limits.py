@@ -33,7 +33,8 @@ def profile(step):
     assert wall > 0 and h2d > 0 and 0 <= overlap <= min(kernel, h2d)
     other = wall - kernel - h2d + overlap - idle
     assert other >= -1e-6
-    return dict(arm=step["arm"], position=step["position"], wall_ms=wall,
+    return dict(arm=step["arm"], position=step["position"], case=step.get("case"),
+                differing_reference_counters=step.get("differing_reference_counters"), wall_ms=wall,
                 h2d_bytes=step["h2d_bytes"], copy_active_GB_s=step["h2d_bytes"] / (h2d*1e6),
                 kernel_only_ms=kernel-overlap, copy_only_ms=h2d-overlap, concurrent_ms=overlap,
                 other_copy_only_ms=max(0., other), device_idle_ms=idle,
@@ -95,6 +96,12 @@ def report():
             trace = run.get("trace", {})
             result["projection_trace"] = dict(error=trace.get("error"), steps=[
                 profile(s) for s in trace.get("activity", {}).get("steps", [])])
+    single_trace = SHORT / "c1-q8-trace/c1-trace.json"
+    if single_trace.exists():
+        run = read(single_trace)
+        assert run["cache"] == "q8" and run["gpu"] == control["gpu"] and run["checkpoint"] == budget["checkpoint"]
+        assert run["package_sha256"] == read(single_trace.parent/"job.json")["package_sha256"]
+        result["single_trace"] = dict(phase=run["phase"], steps=[profile(s) for s in run.get("activity", {}).get("steps", [])])
     result["scope"] = ("Short prompts, one decode grant emits one token per active client. Solo historical traffic "
                        "covers the first 11 steps. Four-user traffic and same-load solo traffic cover the last 30. "
                        "Transfer-only rates assume the stated bytes and bandwidth, perfect overlap, and no additional "
