@@ -9,6 +9,30 @@ from tempfile import NamedTemporaryFile
 HERE = Path(__file__).resolve().parent
 
 
+def required_cpu_speedup(observations, target_ms):
+    """Scale only the measured CPU time. All H2D bytes and layer boundaries stay fixed."""
+    copy_only = sum(weight+output for weight,output,_ in observations[0])
+    if copy_only > target_ms:
+        return None
+    def elapsed(factor):
+        return median(sum(max(weight,cpu/factor)+output for weight,output,cpu in trial)
+                      for trial in observations)
+    if elapsed(1) <= target_ms:
+        return 1.
+    low,high = 1.,2.
+    while elapsed(high)>target_ms:
+        high *= 2
+        if high>2**50:
+            return None
+    for _ in range(48):
+        mid = (low+high)/2
+        if elapsed(mid)>target_ms:
+            low = mid
+        else:
+            high = mid
+    return high
+
+
 def price(receipt, traffic, rate, case):
     outputs = {}
     layers = traffic["cases"][case]
@@ -20,11 +44,12 @@ def price(receipt, traffic, rate, case):
                 not r["cold"]["major_faults"] and not r["warm"]["major_faults"]]
         modes = {}
         for mode in ("cold","warm"):
-            totals, selective, exposed = [], [], []
+            totals, selective, exposed, observations = [], [], [], []
             for row in rows:
                 cpu = dict(zip(sample["layer_ids"],[t/1e6 for t in row[mode]["layer_ns"]]))
                 assert len(cpu) == len(row[mode]["layer_ns"]) == sample["layers"]
                 independent, chosen = 0., 0.
+                charges = []
                 for l in layers:
                     ms_per_byte = 1/(rate*1e6)
                     cpu_result = l["cpu_result_bytes"]*ms_per_byte
@@ -32,13 +57,17 @@ def price(receipt, traffic, rate, case):
                     on_gpu = l["gpu_control_bytes"]*ms_per_byte
                     # The result must return after the kernel has finished its CPU batch.
                     per_layer = max(remaining,cpu.get(l["layer"],0.)) + cpu_result
+                    charges.append((remaining,cpu_result,cpu.get(l["layer"],0.)))
                     independent += per_layer
                     chosen += min(per_layer,on_gpu)
                 totals.append(independent)
                 selective.append(chosen)
                 exposed.append(independent-copy_after)
+                observations.append(charges)
             modes[mode] = dict(all_assigned_layers_ms=median(totals),
                 paper_aggregate_tok_s=4000/median(totals),cpu_dependency_ms_above_remaining_copy=median(exposed),
+                uniform_cpu_speedup_to_match_copy_control=required_cpu_speedup(observations,control),
+                uniform_cpu_speedup_for_40ms=required_cpu_speedup(observations,40.),
                 per_layer_hindsight_choice_ms=median(selective),per_layer_hindsight_aggregate_tok_s=4000/median(selective))
         outputs[arm] = modes
     return dict(copy_control_ms=control, copy_after_assignment_ms=copy_after,
