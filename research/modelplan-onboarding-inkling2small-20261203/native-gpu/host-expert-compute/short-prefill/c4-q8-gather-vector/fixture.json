@@ -1,0 +1,373 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "sources": {
+    "fixture.json": "8dfc6f11fcf1036f61376d29d86599269e670b8d5903ac4e23fe627706b17514",
+    "control": "dea4882a0f591b1d56b013023963b0413ea36da653ebc8808c11e1cf4ef3b9c3",
+    "candidate": "d00898a3b5e4ee6c011071c5045d4a84033b606b5dd8b622210850099222d84a"
+  },
+  "samples": [
+    {
+      "file": "model-00002.safetensors",
+      "pack": "e5129053074748de7a4fb973ed59fd17b46bc0c6bbec88030b0c04c176f4863a",
+      "pack_bytes": 1857738240,
+      "layer": 0,
+      "experts": [
+        321
+      ],
+      "bytes": 11985408,
+      "sha256": "cd06560eb3bcf7894416b9241b060d88930fea64b43e014e1c50c8f5d1597660",
+      "pieces": [
+        {
+          "logical_offset": 5355597636,
+          "pack_offset": 5847552,
+          "bytes": 41472
+        },
+        {
+          "logical_offset": 8318647620,
+          "pack_offset": 1690523136,
+          "bytes": 11943936
+        }
+      ]
+    },
+    {
+      "file": "model-00002.safetensors",
+      "pack": "e5129053074748de7a4fb973ed59fd17b46bc0c6bbec88030b0c04c176f4863a",
+      "pack_bytes": 1857738240,
+      "layer": 0,
+      "experts": [
+        0,
+        181,
+        184,
+        200,
+        326
+      ],
+      "bytes": 59927040,
+      "sha256": "2226bb026b1cbb1eaf6f278cef53cd492f3bcdcaafb042f2e542fcbdc21d2973",
+      "pieces": [
+        {
+          "logical_offset": 5345312580,
+          "pack_offset": 0,
+          "bytes": 41472
+        },
+        {
+          "logical_offset": 5356551492,
+          "pack_offset": 6428160,
+          "bytes": 11943936
+        },
+        {
+          "logical_offset": 5349128004,
+          "pack_offset": 2156544,
+          "bytes": 41472
+        },
+        {
+          "logical_offset": 6455393604,
+          "pack_offset": 627512832,
+          "bytes": 11943936
+        },
+        {
+          "logical_offset": 5349252420,
+          "pack_offset": 2198016,
+          "bytes": 41472
+        },
+        {
+          "logical_offset": 6491225412,
+          "pack_offset": 639456768,
+          "bytes": 11943936
+        },
+        {
+          "logical_offset": 5350040388,
+          "pack_offset": 2778624,
+          "bytes": 41472
+        },
+        {
+          "logical_offset": 6718160196,
+          "pack_offset": 806671872,
+          "bytes": 11943936
+        },
+        {
+          "logical_offset": 5355804996,
+          "pack_offset": 6013440,
+          "bytes": 41472
+        },
+        {
+          "logical_offset": 8378367300,
+          "pack_offset": 1738298880,
+          "bytes": 11943936
+        }
+      ]
+    },
+    {
+      "file": "model-00002.safetensors",
+      "pack": "e5129053074748de7a4fb973ed59fd17b46bc0c6bbec88030b0c04c176f4863a",
+      "pack_bytes": 1857738240,
+      "layer": 0,
+      "experts": [
+        124,
+        134,
+        138,
+        241,
+        270
+      ],
+      "bytes": 59927040,
+      "sha256": "a9976b7f8f574ea8f944169ea3f009869cc7736f00260d9e66da51ff4df8a311",
+      "pieces": [
+        {
+          "logical_offset": 5346515268,
+          "pack_offset": 870912,
+          "bytes": 41472
+        },
+        {
+          "logical_offset": 5702925636,
+          "pack_offset": 257250816,
+          "bytes": 11943936
+        },
+        {
+          "logical_offset": 5346971460,
+          "pack_offset": 1036800,
+          "bytes": 41472
+        },
+        {
+          "logical_offset": 5834308932,
+          "pack_offset": 305026560,
+          "bytes": 11943936
+        },
+        {
+          "logical_offset": 5347137348,
+          "pack_offset": 1119744,
+          "bytes": 41472
+        },
+        {
+          "logical_offset": 5882084676,
+          "pack_offset": 328914432,
+          "bytes": 11943936
+        },
+        {
+          "logical_offset": 5351906628,
+          "pack_offset": 3815424,
+          "bytes": 41472
+        },
+        {
+          "logical_offset": 7255637316,
+          "pack_offset": 1105270272,
+          "bytes": 11943936
+        },
+        {
+          "logical_offset": 5353233732,
+          "pack_offset": 4437504,
+          "bytes": 41472
+        },
+        {
+          "logical_offset": 7637843268,
+          "pack_offset": 1284429312,
+          "bytes": 11943936
+        }
+      ]
+    },
+    {
+      "file": "model-00003.safetensors",
+      "pack": "9f19da5536ff09f59dd2da70464629074425b472cbdc0643773a441007943033",
+      "pack_bytes": 4614382080,
+      "layer": 0,
+      "experts": [
+        344,
+        355
+      ],
+      "bytes": 23970816,
+      "sha256": "0fde9c2bf48c60a12cfc5ae0f00b19899f1393bb7aaf6051af28a0659839ee79",
+      "pieces": [
+        {
+          "logical_offset": 1037652,
+          "pack_offset": 0,
+          "bytes": 41472
+        },
+        {
+          "logical_offset": 54578004,
+          "pack_offset": 15966720,
+          "bytes": 11943936
+        },
+        {
+          "logical_offset": 1535316,
+          "pack_offset": 290304,
+          "bytes": 41472
+        },
+        {
+          "logical_offset": 197905236,
+          "pack_offset": 99574272,
+          "bytes": 11943936
+        }
+      ]
+    },
+    {
+      "file": "model-00003.safetensors",
+      "pack": "9f19da5536ff09f59dd2da70464629074425b472cbdc0643773a441007943033",
+      "pack_bytes": 4614382080,
+      "layer": 1,
+      "experts": [
+        60,
+        106,
+        282
+      ],
+      "bytes": 35956224,
+      "sha256": "6b98a87db9038f456124e82b83b7b76717e9e7591eed02d05a5df60ed7f8093d",
+      "pieces": [
+        {
+          "logical_offset": 19782996,
+          "pack_offset": 10368000,
+          "bytes": 41472
+        },
+        {
+          "logical_offset": 5453237076,
+          "pack_offset": 3001950720,
+          "bytes": 11943936
+        },
+        {
+          "logical_offset": 6014292,
+          "pack_offset": 2695680,
+          "bytes": 41472
+        },
+        {
+          "logical_offset": 1487850324,
+          "pack_offset": 792322560,
+          "bytes": 11943936
+        },
+        {
+          "logical_offset": 14101332,
+          "pack_offset": 7755264,
+          "bytes": 41472
+        },
+        {
+          "logical_offset": 3816917844,
+          "pack_offset": 2249482752,
+          "bytes": 11943936
+        }
+      ]
+    },
+    {
+      "file": "model-00003.safetensors",
+      "pack": "9f19da5536ff09f59dd2da70464629074425b472cbdc0643773a441007943033",
+      "pack_bytes": 4614382080,
+      "layer": 1,
+      "experts": [
+        262,
+        355,
+        378
+      ],
+      "bytes": 35956224,
+      "sha256": "0999dd1f5cff33ab45b54d9684a8618b86ba313a61b602e913f26c84d343d563",
+      "pieces": [
+        {
+          "logical_offset": 13188948,
+          "pack_offset": 7299072,
+          "bytes": 41472
+        },
+        {
+          "logical_offset": 3554151252,
+          "pack_offset": 2118099456,
+          "bytes": 11943936
+        },
+        {
+          "logical_offset": 17460564,
+          "pack_offset": 9372672,
+          "bytes": 41472
+        },
+        {
+          "logical_offset": 4784376660,
+          "pack_offset": 2715296256,
+          "bytes": 11943936
+        },
+        {
+          "logical_offset": 18497364,
+          "pack_offset": 9828864,
+          "bytes": 41472
+        },
+        {
+          "logical_offset": 5082975060,
+          "pack_offset": 2846679552,
+          "bytes": 11943936
+        }
+      ]
+    },
+    {
+      "file": "model-00026.safetensors",
+      "pack": "cd02ad753ba4a6816a53a7ef4d8c276a489102d5c56a1574c3e89cfa3a3f0d37",
+      "pack_bytes": 5380784640,
+      "layer": 43,
+      "experts": [
+        43,
+        93
+      ],
+      "bytes": 31933440,
+      "sha256": "2426528334c48f7c88ef0052897134b17814a08b77a97f3923aae3cbb49802d3",
+      "pieces": [
+        {
+          "logical_offset": 18222648,
+          "pack_offset": 11238912,
+          "bytes": 41472
+        },
+        {
+          "logical_offset": 6743488056,
+          "pack_offset": 4329718272,
+          "bytes": 15925248
+        },
+        {
+          "logical_offset": 20503608,
+          "pack_offset": 12648960,
+          "bytes": 41472
+        },
+        {
+          "logical_offset": 7619376696,
+          "pack_offset": 4871176704,
+          "bytes": 15925248
+        }
+      ]
+    },
+    {
+      "file": "model-00026.safetensors",
+      "pack": "cd02ad753ba4a6816a53a7ef4d8c276a489102d5c56a1574c3e89cfa3a3f0d37",
+      "pack_bytes": 5380784640,
+      "layer": 43,
+      "experts": [
+        323
+      ],
+      "bytes": 15966720,
+      "sha256": "d26468bd6502c2f929c2b6ac4ff2804eb653e1d63a0982b967dcf4a5cf64219f",
+      "pieces": [
+        {
+          "logical_offset": 15236664,
+          "pack_offset": 9289728,
+          "bytes": 41472
+        },
+        {
+          "logical_offset": 5596870200,
+          "pack_offset": 3581231616,
+          "bytes": 15925248
+        }
+      ]
+    },
+    {
+      "file": "model-00026.safetensors",
+      "pack": "cd02ad753ba4a6816a53a7ef4d8c276a489102d5c56a1574c3e89cfa3a3f0d37",
+      "pack_bytes": 5380784640,
+      "layer": 43,
+      "experts": [
+        363
+      ],
+      "bytes": 15966720,
+      "sha256": "50f41c5b368ac956d410a64a60781f0912239e88cf551345a18f3174cadf4eb3",
+      "pieces": [
+        {
+          "logical_offset": 17061432,
+          "pack_offset": 10575360,
+          "bytes": 41472
+        },
+        {
+          "logical_offset": 6297581112,
+          "pack_offset": 4074914304,
+          "bytes": 15925248
+        }
+      ]
+    }
+  ],
+  "source_bytes": 291589632,
+  "scope": "Authenticated late four-user waves spanning 3- and 4-bit expert weights. Transfer bytes come from the original sampled route and do not estimate the live cache hit rate."
+}

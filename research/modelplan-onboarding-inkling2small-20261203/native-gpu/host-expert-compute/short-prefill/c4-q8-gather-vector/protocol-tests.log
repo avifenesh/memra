@@ -1,0 +1,21 @@
+warning: memra-engine@0.141.1: nvcc from $CUDA_HOME: /usr/local/cuda-13.1/bin/nvcc
+   Compiling memra-engine v0.141.1 (/home/avifenesh/projects/inference/memra-inkling2-gather-vector/crates/memra-engine)
+    Finished `release` profile [optimized] target(s) in 8.09s
+     Running unittests src/bin/inkling2_exl3.rs (/home/avifenesh/bench-runs/memra-inkling2-small/q8-joint-products-target/release/deps/inkling2_exl3-39f7ad251eb68079)
+
+running 12 tests
+test expert_wave_pair_tile_accepts_only_positive_driver_grid_sizes ... ok
+test host_prefill_byte_settings_decode_positive_limits_without_clipping ... ok
+test host_prefill_max_uses_keeps_absent_and_zero_distinct ... ok
+test host_visit_profile_validates_calibration_geometry ... ok
+test joint_expert_transfers_require_an_explicit_schedule ... ok
+test joint_product_modes_match_explicit_wave_settings ... ok
+test prompt_lookup::tests::uses_longest_suffix_then_recent_consensus ... ok
+test prompt_lookup::tests::votes_use_only_the_latest_eight_matches_and_observed_followers ... ok
+test request_decode_rank_limit_accepts_explicit_zero_and_rejects_invalid_values ... ok
+test router_shortlist_defaults_and_overrides ... ok
+test segmented_uploads_distinguishes_launch_default_and_request_overrides ... ok
+test session_contexts_validate_primary_and_all_secondary_limits ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

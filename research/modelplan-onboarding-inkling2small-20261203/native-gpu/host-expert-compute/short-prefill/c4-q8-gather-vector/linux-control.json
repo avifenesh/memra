@@ -1,0 +1,123 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "wave_sha256": [
+    "cd06560eb3bcf7894416b9241b060d88930fea64b43e014e1c50c8f5d1597660",
+    "2226bb026b1cbb1eaf6f278cef53cd492f3bcdcaafb042f2e542fcbdc21d2973",
+    "a9976b7f8f574ea8f944169ea3f009869cc7736f00260d9e66da51ff4df8a311",
+    "0fde9c2bf48c60a12cfc5ae0f00b19899f1393bb7aaf6051af28a0659839ee79",
+    "6b98a87db9038f456124e82b83b7b76717e9e7591eed02d05a5df60ed7f8093d",
+    "0999dd1f5cff33ab45b54d9684a8618b86ba313a61b602e913f26c84d343d563",
+    "2426528334c48f7c88ef0052897134b17814a08b77a97f3923aae3cbb49802d3",
+    "d26468bd6502c2f929c2b6ac4ff2804eb653e1d63a0982b967dcf4a5cf64219f",
+    "50f41c5b368ac956d410a64a60781f0912239e88cf551345a18f3174cadf4eb3"
+  ],
+  "bytes_per_sweep": 291589632,
+  "preflight": {
+    "avx512f": false,
+    "exact_guard_cases": 14,
+    "short_buffer_rejections": 14,
+    "worker_affinity": "0,1,2,3"
+  },
+  "measurements": {
+    "host_only": {
+      "records": [
+        {
+          "block": 0,
+          "mode": "avx2",
+          "wall_ns": 10427078,
+          "prepare_ns": 10397688,
+          "host_wait_ns": 2015,
+          "cpu_ns": 33384261,
+          "minor_faults": 0,
+          "major_faults": 0,
+          "voluntary_switches": 45,
+          "involuntary_switches": 0
+        },
+        {
+          "block": 1,
+          "mode": "avx2",
+          "wall_ns": 10047587,
+          "prepare_ns": 10019425,
+          "host_wait_ns": 2399,
+          "cpu_ns": 32310807,
+          "minor_faults": 0,
+          "major_faults": 0,
+          "voluntary_switches": 45,
+          "involuntary_switches": 0
+        },
+        {
+          "block": 2,
+          "mode": "avx2",
+          "wall_ns": 10060023,
+          "prepare_ns": 10035472,
+          "host_wait_ns": 2107,
+          "cpu_ns": 32370112,
+          "minor_faults": 0,
+          "major_faults": 0,
+          "voluntary_switches": 45,
+          "involuntary_switches": 3
+        },
+        {
+          "block": 3,
+          "mode": "avx2",
+          "wall_ns": 10032336,
+          "prepare_ns": 10003679,
+          "host_wait_ns": 2460,
+          "cpu_ns": 31371789,
+          "minor_faults": 0,
+          "major_faults": 0,
+          "voluntary_switches": 46,
+          "involuntary_switches": 2
+        },
+        {
+          "block": 4,
+          "mode": "avx2",
+          "wall_ns": 10048860,
+          "prepare_ns": 10021001,
+          "host_wait_ns": 2148,
+          "cpu_ns": 31804141,
+          "minor_faults": 0,
+          "major_faults": 0,
+          "voluntary_switches": 45,
+          "involuntary_switches": 0
+        },
+        {
+          "block": 5,
+          "mode": "avx2",
+          "wall_ns": 10182655,
+          "prepare_ns": 10154136,
+          "host_wait_ns": 2310,
+          "cpu_ns": 32418892,
+          "minor_faults": 0,
+          "major_faults": 0,
+          "voluntary_switches": 45,
+          "involuntary_switches": 0
+        }
+      ],
+      "paired_wall_speedups": [],
+      "median_paired_speedup": null,
+      "worker_ticks": {
+        "1143162": 5,
+        "1143163": 5,
+        "1143164": 5,
+        "1143165": 5
+      },
+      "masks": {
+        "1143162": [
+          0
+        ],
+        "1143163": [
+          1
+        ],
+        "1143164": [
+          2
+        ],
+        "1143165": [
+          3
+        ]
+      },
+      "tick_hz": 100
+    }
+  },
+  "scope": "Repeated real 3- and 4-bit temporary-wave bytes at original virtual offsets, two reusable destination banks and four native workers. GPU phase includes final H2D completion. Serving throughput requires a separate C4 crossover."
+}

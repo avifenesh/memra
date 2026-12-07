@@ -1,0 +1,3 @@
+# Solo projections on the qualified grouped-upload path
+
+The best measured solo upload policy reaches 16.02–16.18 late tok/s on the fixed Mel 3.17 bpw checkpoint with Q8 keys and values. The standalone projection trial uses field-by-field uploads. When its quality and throughput verification records gains in both orders, the wake queues a same-load stock/tuned crossover with grouped uploads for both arms. All 1,008 per-token upload/caching records in the new comparison must match the verified grouped-upload reference. The native binary and projection driver come from the authenticated predecessor package. [Qualified control](../c1-q8-combined/http-verification.json) · [Protocol qualification](protocol-check.json)

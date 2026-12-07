@@ -1,0 +1,158 @@
+diff --git a/crates/memra-engine/src/inkling2_gpu/wave_gather.rs b/crates/memra-engine/src/inkling2_gpu/wave_gather.rs
+index 29271f6f54..f9bf8d7a25 100644
+--- a/crates/memra-engine/src/inkling2_gpu/wave_gather.rs
++++ b/crates/memra-engine/src/inkling2_gpu/wave_gather.rs
+@@ -86,6 +86,7 @@ impl Drop for Slot {
+ 
+ pub(super) struct Gather {
+     pool: ThreadPool,
++    wide_stores: bool,
+     slots: [Slot; 2],
+     host_packs: Option<retained_host_packs::Arena>,
+     next: usize,
+@@ -107,8 +108,19 @@ impl Gather {
+             Err(e) => return Err(format!("read expert gather CPU list: {e}")),
+         };
+         let pool = workers::new_pool(cpu_setting.as_deref())?;
++        let wide_stores = match std::env::var("MEMRA_INKLING_EXL3_GATHER_VECTOR") {
++            Err(std::env::VarError::NotPresent) => false,
++            Ok(value) if value == "default" => false,
++            Ok(value) if value == "avx512" && copy::has_wide_stores() => true,
++            Ok(value) if value == "avx512" => {
++                return Err("wide expert gathers require AVX-512F".into());
++            }
++            Ok(value) => return Err(format!("unsupported gather vector setting {value}")),
++            Err(e) => return Err(format!("read expert gather vector setting: {e}")),
++        };
+         Ok(Self {
+             pool,
++            wide_stores,
+             slots: [Slot::new(stream)?, Slot::new(stream)?],
+             host_packs: None,
+             next: 0,
+@@ -152,6 +164,8 @@ impl Gather {
+             return Err("file-backed expert gather requires positioned reads".into());
+         } else if block_copy {
+             gather_bytes::<true>(&self.pool, bytes, staged)?;
++        } else if self.wide_stores && staged_len > 0 {
++            copy::gather_wide_bytes(&self.pool, bytes, staged)?;
+         } else if staged_len > 0 {
+             gather_bytes::<false>(&self.pool, bytes, staged)?;
+         }
+@@ -396,8 +410,19 @@ mod tests {
+             &input[20001..81008],
+         ];
+         let expected = spans.concat();
++        let mut copies = vec![
++            gather_bytes::<false> as fn(&ThreadPool, &mut [u8], &[&[u8]]) -> Result<(), String>,
++            gather_bytes::<true>,
++        ];
++        if copy::has_wide_stores() {
++            copies.push(copy::gather_wide_bytes);
++        } else {
++            let mut out = vec![0; expected.len()];
++            assert!(copy::gather_wide_bytes(&pool, &mut out, &spans).is_err());
++            assert!(out.iter().all(|&byte| byte == 0));
++        }
+         for offset in [0, 1, 15, 31, 63] {
+-            for run in [gather_bytes::<false>, gather_bytes::<true>] {
++            for run in &copies {
+                 let mut out = vec![0xa5; expected.len() + offset + 3];
+                 run(&pool, &mut out[offset..offset + expected.len()], &spans).unwrap();
+                 assert_eq!(&out[offset..offset + expected.len()], expected);
+diff --git a/crates/memra-engine/src/inkling2_gpu/wave_gather_copy.rs b/crates/memra-engine/src/inkling2_gpu/wave_gather_copy.rs
+index 48924422bf..0539938d46 100644
+--- a/crates/memra-engine/src/inkling2_gpu/wave_gather_copy.rs
++++ b/crates/memra-engine/src/inkling2_gpu/wave_gather_copy.rs
+@@ -194,6 +194,49 @@ pub(super) fn gather_bytes<const UNROLL: bool>(
+     dst: &mut [u8],
+     spans: &[&[u8]],
+ ) -> Result<(), String> {
++    gather_using(pool, dst, spans, copy_bytes::<UNROLL>)
++}
++
++pub(super) fn has_wide_stores() -> bool {
++    #[cfg(target_arch = "x86_64")]
++    {
++        std::is_x86_feature_detected!("avx512f")
++    }
++    #[cfg(not(target_arch = "x86_64"))]
++    {
++        false
++    }
++}
++
++pub(super) fn gather_wide_bytes(
++    pool: &ThreadPool,
++    dst: &mut [u8],
++    spans: &[&[u8]],
++) -> Result<(), String> {
++    if !has_wide_stores() {
++        return Err("wide expert gathers require AVX-512F".into());
++    }
++    gather_using(pool, dst, spans, |out, input| {
++        #[cfg(target_arch = "x86_64")]
++        if input.len() >= 4096 {
++            // The feature check covers every worker. gather_using fences the stores
++            // on their issuing worker before allowing the caller to submit DMA.
++            unsafe { stream_copy_wide(out, input) };
++            return;
++        }
++        out.copy_from_slice(input);
++    })
++}
++
++fn gather_using<F>(
++    pool: &ThreadPool,
++    dst: &mut [u8],
++    spans: &[&[u8]],
++    copy: F,
++) -> Result<(), String>
++where
++    F: Fn(&mut [u8], &[u8]) + Sync,
++{
+     let total = spans.iter().try_fold(0usize, |n, s| n.checked_add(s.len()));
+     if total != Some(dst.len()) || dst.is_empty() {
+         return Err("expert spans differ from the pinned payload".into());
+@@ -202,6 +245,7 @@ pub(super) fn gather_bytes<const UNROLL: bool>(
+         .len()
+         .div_ceil(pool.current_num_threads())
+         .next_multiple_of(64);
++    let copy = &copy;
+     pool.in_place_scope(|scope| {
+         for (index, dest) in dst.chunks_mut(chunk_bytes).enumerate() {
+             scope.spawn(move |_| {
+@@ -213,7 +257,7 @@ pub(super) fn gather_bytes<const UNROLL: bool>(
+                     let lo = start.max(pos);
+                     let hi = end.min(next);
+                     if lo < hi {
+-                        copy_bytes::<UNROLL>(
++                        copy(
+                             &mut dest[lo - start..hi - start],
+                             &source[lo - pos..hi - pos],
+                         );
+@@ -241,6 +285,24 @@ fn copy_bytes<const UNROLL: bool>(dst: &mut [u8], src: &[u8]) {
+     dst.copy_from_slice(src);
+ }
+ 
++#[cfg(target_arch = "x86_64")]
++#[target_feature(enable = "avx512f")]
++unsafe fn stream_copy_wide(dst: &mut [u8], src: &[u8]) {
++    use std::arch::x86_64::{_mm512_loadu_si512, _mm512_stream_si512};
++    let head = dst.as_ptr().align_offset(64).min(dst.len());
++    dst[..head].copy_from_slice(&src[..head]);
++    let end = head + (dst.len() - head) / 64 * 64;
++    for offset in (head..end).step_by(64) {
++        // Source offsets follow checkpoint metadata and may be misaligned.
++        // The aligned destination and entire 64-byte block are within the slice.
++        unsafe {
++            let data = _mm512_loadu_si512(src.as_ptr().add(offset).cast());
++            _mm512_stream_si512(dst.as_mut_ptr().add(offset).cast(), data);
++        }
++    }
++    dst[end..].copy_from_slice(&src[end..]);
++}
++
+ #[cfg(target_arch = "x86_64")]
+ #[target_feature(enable = "avx2")]
+ unsafe fn stream_copy<const UNROLL: bool>(dst: &mut [u8], src: &[u8]) {

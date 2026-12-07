@@ -1,0 +1,26 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "reference_sha256": "5de9b36b0ce87ca5d95711affe6b52ce97548b6b8c63d7dc8c191bb9acd0b065",
+  "registered_rate_GB_s": 56.08636432562972,
+  "arms": {
+    "fields": {
+      "kernel_ms": 29.688113,
+      "current_serial_kernel_tok_s": 33.68351501491523,
+      "kernel_ms_above_40_tok_s": 4.688113000000001,
+      "marked_mean_total_h2d_bytes": 740073604,
+      "copy_ms_at_measured_registered_rate": 13.195250091505923,
+      "mean_idle_ms": 17.19069025,
+      "mean_device_h2d_calls": 591.25
+    },
+    "segments": {
+      "kernel_ms": 29.695474750000002,
+      "current_serial_kernel_tok_s": 33.67516459725905,
+      "kernel_ms_above_40_tok_s": 4.6954747500000025,
+      "marked_mean_total_h2d_bytes": 740073604,
+      "copy_ms_at_measured_registered_rate": 13.195250091505923,
+      "mean_idle_ms": 8.82806825,
+      "mean_device_h2d_calls": 169.5
+    }
+  },
+  "scope": "Four case-position pairs on short solo decode. H2D bytes include nonexpert traffic. The hypothetical copy price uses the measured pinned link rate. Kernel time excludes host submission."
+}

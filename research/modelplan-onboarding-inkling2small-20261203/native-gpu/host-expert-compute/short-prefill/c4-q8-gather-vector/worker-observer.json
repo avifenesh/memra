@@ -1,0 +1,119 @@
+{
+  "observer_sha256": "b795dcfe89f5ab33e5023f1fbdd798d9754ecffdc92c52c2f5bc54a2478ea164",
+  "cases": {
+    "missing_team": {
+      "full_width_grants": 2,
+      "intervening_grants": 0,
+      "complete": true,
+      "wall_ns": 117242,
+      "ticks_per_second": 100,
+      "observation_ns": 222532,
+      "process_cores": 0.0,
+      "gather_worker_count": 0,
+      "gather_worker_cores": null,
+      "task_deltas": {
+        "process": {
+          "user_ticks": 0,
+          "system_ticks": 0,
+          "minor_faults": 3,
+          "major_faults": 0,
+          "voluntary_ctxt_switches": 0,
+          "nonvoluntary_ctxt_switches": 0,
+          "run_ns": 142699,
+          "runnable_wait_ns": 0,
+          "timeslices": 0
+        }
+      },
+      "guest_ticks": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "guest_steal_fraction": 0.0
+    },
+    "created_after_load": {
+      "full_width_grants": 2,
+      "intervening_grants": 0,
+      "complete": true,
+      "wall_ns": 19237278,
+      "ticks_per_second": 100,
+      "observation_ns": 605161,
+      "process_cores": 2.599120312135636,
+      "gather_worker_count": 4,
+      "gather_worker_cores": 2.079296249708509,
+      "task_deltas": {
+        "process": {
+          "user_ticks": 5,
+          "system_ticks": 0,
+          "minor_faults": 2,
+          "major_faults": 0,
+          "voluntary_ctxt_switches": 263,
+          "nonvoluntary_ctxt_switches": 0,
+          "run_ns": 1623469,
+          "runnable_wait_ns": 449199,
+          "timeslices": 263
+        },
+        "1146780": {
+          "user_ticks": 1,
+          "system_ticks": 0,
+          "minor_faults": 0,
+          "major_faults": 0,
+          "voluntary_ctxt_switches": 134,
+          "nonvoluntary_ctxt_switches": 0,
+          "run_ns": 13477996,
+          "runnable_wait_ns": 1361185,
+          "timeslices": 134
+        },
+        "1146781": {
+          "user_ticks": 1,
+          "system_ticks": 0,
+          "minor_faults": 0,
+          "major_faults": 0,
+          "voluntary_ctxt_switches": 116,
+          "nonvoluntary_ctxt_switches": 0,
+          "run_ns": 13820063,
+          "runnable_wait_ns": 0,
+          "timeslices": 116
+        },
+        "1146782": {
+          "user_ticks": 1,
+          "system_ticks": 0,
+          "minor_faults": 0,
+          "major_faults": 0,
+          "voluntary_ctxt_switches": 147,
+          "nonvoluntary_ctxt_switches": 0,
+          "run_ns": 13526162,
+          "runnable_wait_ns": 0,
+          "timeslices": 147
+        },
+        "1146783": {
+          "user_ticks": 1,
+          "system_ticks": 0,
+          "minor_faults": 0,
+          "major_faults": 0,
+          "voluntary_ctxt_switches": 154,
+          "nonvoluntary_ctxt_switches": 1,
+          "run_ns": 13381213,
+          "runnable_wait_ns": 32065,
+          "timeslices": 155
+        }
+      },
+      "guest_ticks": [
+        8,
+        0,
+        1,
+        37,
+        0,
+        0,
+        0,
+        0
+      ],
+      "guest_steal_fraction": 0.0
+    }
+  }
+}

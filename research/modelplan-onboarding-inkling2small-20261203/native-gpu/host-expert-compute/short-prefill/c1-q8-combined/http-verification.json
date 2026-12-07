@@ -1,0 +1,276 @@
+{
+  "verified_original_turn_files": 16,
+  "archive_sha256": "658c5beaf5c98be8aaf8dec8c28a50c7e4ee7a278b0aebe10127cad499c7405a",
+  "package_sha256": "f6b60cdad695ae78079c90a5ba67ec75ff1e3fa2889cf12d143c55ae1a4b3281",
+  "report_sha256": "c7038da51835206044feab8f6e6f6408f8e85a56edc52dd5eb6c50553a401718",
+  "rounds": [
+    {
+      "arm": "fields",
+      "late_tok_s": 15.274879370467655,
+      "median_ttft_s": 1.852231943001243,
+      "late_upload_calls": 63262
+    },
+    {
+      "arm": "segments",
+      "late_tok_s": 16.020936152946003,
+      "median_ttft_s": 1.7727950630032865,
+      "late_upload_calls": 14073
+    },
+    {
+      "arm": "segments",
+      "late_tok_s": 16.184746341708045,
+      "median_ttft_s": 1.8048152750016015,
+      "late_upload_calls": 14073
+    },
+    {
+      "arm": "fields",
+      "late_tok_s": 15.908143275469184,
+      "median_ttft_s": 1.774170132001018,
+      "late_upload_calls": 63262
+    }
+  ],
+  "raw_http": [
+    {
+      "round": 0,
+      "case": "disambiguation_qa-003",
+      "sha256": "42fab36ba7a85fe5b2c763f81f5b07328e590d317e29a03e5e9b5b339d41f92b"
+    },
+    {
+      "round": 0,
+      "case": "disambiguation_qa-028",
+      "sha256": "dd0f70f0a3b574d30e657358fc3a89328a89aa8bc71d1b32cc4695785accabaf"
+    },
+    {
+      "round": 0,
+      "case": "disambiguation_qa-074",
+      "sha256": "1dabf74f574dd0a38c6103217a1d4c8eeff25d994e5065a84341260c0fa2fa10"
+    },
+    {
+      "round": 0,
+      "case": "disambiguation_qa-076",
+      "sha256": "6d0742e909885e54879f433510caabe063cebc4c2593d8ecca5bbcfa03dc53b5"
+    },
+    {
+      "round": 1,
+      "case": "disambiguation_qa-003",
+      "sha256": "f4381b592e513a04be0432324c57fcfc399dcb79bb6cc1ce35502d96632d7a27"
+    },
+    {
+      "round": 1,
+      "case": "disambiguation_qa-028",
+      "sha256": "84907531d21e1297ad9ebc32b03f914e6f7170a7f655b3cad65664b9da2d245d"
+    },
+    {
+      "round": 1,
+      "case": "disambiguation_qa-074",
+      "sha256": "da86cad0da6a1954ee3b6f7fb9b554d4524d70f799f24e804cac8f2d405ba4e7"
+    },
+    {
+      "round": 1,
+      "case": "disambiguation_qa-076",
+      "sha256": "f32ce34d005a9804c9df09ba944bde89f2362092a181a6648df711f5da99a561"
+    },
+    {
+      "round": 2,
+      "case": "disambiguation_qa-076",
+      "sha256": "e6668d1acc58737c6d9464bef9e5484992d7217be4936bee20b57fc2d5cd8b95"
+    },
+    {
+      "round": 2,
+      "case": "disambiguation_qa-074",
+      "sha256": "954b98c3477299731c3fb1dd253766f05086ad2280bc74338ec1ed5bf11e1689"
+    },
+    {
+      "round": 2,
+      "case": "disambiguation_qa-028",
+      "sha256": "8f667a124aabc2163441096763684268a30bd3463e126fe3e740c86795604bbe"
+    },
+    {
+      "round": 2,
+      "case": "disambiguation_qa-003",
+      "sha256": "968ce38279590419ac51a2f91401eeb8a05555d8dd023c4aa5f31dfd3be70c40"
+    },
+    {
+      "round": 3,
+      "case": "disambiguation_qa-076",
+      "sha256": "559a6fdf1710a81583ba4ebc0a5bd763d421a7731ae93cfbf92d267ecb3ded45"
+    },
+    {
+      "round": 3,
+      "case": "disambiguation_qa-074",
+      "sha256": "9a9403999611a71fc4da34e55c8be1aa330ef7f7124f53c3791ce2c921f30142"
+    },
+    {
+      "round": 3,
+      "case": "disambiguation_qa-028",
+      "sha256": "fe1df8ac090a87f919e923aab5a3975c77e72047ede29d04e625ece0eb538e0c"
+    },
+    {
+      "round": 3,
+      "case": "disambiguation_qa-003",
+      "sha256": "f5e657f439467cb4a842525ffab344ba3072be70ab5c9ce011abd18863b8722c"
+    }
+  ],
+  "paired_speedups": [
+    1.0488420736022812,
+    1.017387514146003
+  ],
+  "pooled_tok_s": {
+    "fields": 15.585081170607452,
+    "segments": 16.10242464727598
+  },
+  "shortlist_reference_sha256": "81d85f8a520627941f991bfd2a02acd7d0bc041bad3cba53920ca2330e444ed6",
+  "quality": {
+    "exact_heads": 28,
+    "exact_uncertain_heads": 10,
+    "natural_correct": 3,
+    "hosted_correct": 3,
+    "capped": 1
+  },
+  "markers": [
+    {
+      "case": "disambiguation_qa-003",
+      "position": 34,
+      "native_calls": [
+        657,
+        146
+      ],
+      "device_calls": [
+        706,
+        195
+      ],
+      "device_bytes": [
+        902840836,
+        902840836
+      ],
+      "h2d_ms": [
+        28.282177,
+        31.184301
+      ],
+      "wall_ms": [
+        76.634809,
+        71.077649
+      ],
+      "idle_ms": [
+        18.20137,
+        9.727385
+      ],
+      "kernel_ms": [
+        30.117438,
+        30.131979
+      ],
+      "exposed_h2d_ms": [
+        28.282177,
+        31.184301
+      ]
+    },
+    {
+      "case": "disambiguation_qa-003",
+      "position": 60,
+      "native_calls": [
+        720,
+        160
+      ],
+      "device_calls": [
+        769,
+        209
+      ],
+      "device_bytes": [
+        982757380,
+        982757380
+      ],
+      "h2d_ms": [
+        31.549532,
+        33.928735
+      ],
+      "wall_ms": [
+        86.356019,
+        74.09494
+      ],
+      "idle_ms": [
+        24.486829,
+        9.843505
+      ],
+      "kernel_ms": [
+        30.285898,
+        30.28862
+      ],
+      "exposed_h2d_ms": [
+        31.549532,
+        33.928735
+      ]
+    },
+    {
+      "case": "disambiguation_qa-074",
+      "position": 34,
+      "native_calls": [
+        459,
+        102
+      ],
+      "device_calls": [
+        508,
+        151
+      ],
+      "device_bytes": [
+        623236612,
+        623236612
+      ],
+      "h2d_ms": [
+        19.560712,
+        21.562811
+      ],
+      "wall_ms": [
+        62.143329,
+        58.832969
+      ],
+      "idle_ms": [
+        13.533714,
+        8.216387
+      ],
+      "kernel_ms": [
+        29.016391,
+        29.021291
+      ],
+      "exposed_h2d_ms": [
+        19.560712,
+        21.562811
+      ]
+    },
+    {
+      "case": "disambiguation_qa-074",
+      "position": 60,
+      "native_calls": [
+        333,
+        74
+      ],
+      "device_calls": [
+        382,
+        123
+      ],
+      "device_bytes": [
+        451459588,
+        451459588
+      ],
+      "h2d_ms": [
+        14.280179,
+        15.60833
+      ],
+      "wall_ms": [
+        56.18668,
+        52.506809
+      ],
+      "idle_ms": [
+        12.540848,
+        7.524996
+      ],
+      "kernel_ms": [
+        29.332725,
+        29.340009
+      ],
+      "exposed_h2d_ms": [
+        14.280179,
+        15.60833
+      ]
+    }
+  ]
+}
