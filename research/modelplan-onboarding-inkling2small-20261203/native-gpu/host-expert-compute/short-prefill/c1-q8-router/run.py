@@ -15,14 +15,15 @@ BASE = "cae63cec5614950da17b306e90f37a51167339de78ba30abd162ba98e654254a"
 SOLO = "018d17036f61de0361507974beffa144d589612547318b5258e447ad1f6c0c1f"
 
 
-def overrides(base, solo, files, candidate):
+def overrides(base, solo, files, candidate, native):
     replace = {name: solo / name for name in files if name not in {"run.py", "focused_serving.py"}}
     replace["solo_upload_trial.py"] = solo / "focused_serving.py"
     for name in ("armed.json", "host-budget-launcher", "visit_serving.py", "heldout_http.py"):
         replace[name] = base / name
-    replace["cache_control.py"] = base / "focused_serving.py"
-    for name in ("cache-build.json", "visit-retention.native", "focused_serving.py"):
-        replace[name] = candidate / name
+    replace["cache_control.py"] = candidate / "cache_control.py"
+    replace["focused_serving.py"] = candidate / "focused_serving.py"
+    for name in ("cache-build.json", "visit-retention.native"):
+        replace[name] = (candidate if native else base) / name
     return replace
 
 
@@ -35,13 +36,14 @@ def main(package, out):
     spec = importlib.util.spec_from_file_location("baseline_driver", path)
     baseline = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(baseline)
-    baseline.verify(HERE, package)
+    own = baseline.verify(HERE, package)
     baseline.verify(base, BASE)
     files = baseline.verify(solo, SOLO)
     control = engine / f"memra-mel-serving-77-{baseline.CONTROL[:16]}"
     baseline.verify(control, baseline.CONTROL)
     composition = json.loads((control / "comparison.json").read_bytes())
-    sources = overrides(base, solo, files, HERE)
+    native = "visit-retention.native" in own
+    sources = overrides(base, solo, files, HERE, native)
     composition["overrides"].update({name: name for name in sources})
     with tempfile.TemporaryDirectory(prefix="c1-router-", dir=engine) as temp:
         overlay, runtime = Path(temp) / "overlay", Path(temp) / "runtime"
@@ -56,8 +58,10 @@ def main(package, out):
         baseline.module("visit_trial", runtime / "run.py").main(identity, out, backed_package=package)
     report = json.loads((out / "c1-trace.json").read_bytes())
     assert report["phase"] == "complete" and len(report["activity"]["steps"]) == 8
-    assert [r["arm"] for r in report["rounds"]] == ["exhaustive", "shortlist", "shortlist", "exhaustive"]
-    assert len(report["router_comparison"]) == 4 and len(report["quality"]["heads"]) == 28
+    arms = ["exhaustive", "shortlist"] if native else ["fields", "segments"]
+    assert [r["arm"] for r in report["rounds"]] == arms + arms[::-1]
+    assert len(report["router_comparison" if native else "transfer_comparison"]) == 4
+    assert len(report["quality"]["heads"]) == 28
 
 
 if __name__ == "__main__":

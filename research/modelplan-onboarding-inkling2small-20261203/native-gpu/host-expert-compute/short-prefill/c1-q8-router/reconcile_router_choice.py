@@ -26,8 +26,9 @@ def main():
     build = read(HERE / "cache-build.json")
     proof = read(HERE / "protocol-check.json")
     solo = SHORT / "c1-q8-segmented"
-    assert sha(solo / "files.json") == launcher.SOLO == read(solo / "job.json")["package_sha256"]
-    assert read(solo / "files.json")["solo-reference.json"] == sha(SHORT / "c4-q8-scaling/c4-cold-experts.json")
+    archived = solo / "first-package"
+    assert sha(archived / "files.json") == launcher.SOLO == read(archived / "job.json")["package_sha256"]
+    assert read(archived / "files.json")["solo-reference.json"] == sha(SHORT / "c4-q8-scaling/c4-cold-experts.json")
     original = ref["build"]
     assert (build["parent_commit"], build["baseline_binary_sha256"]) == (original["native_commit"], original["binary_sha256"])
     assert build["binary_sha256"] == sha(HERE / "visit-retention.native")
@@ -41,12 +42,10 @@ def main():
     assert (proof["matched_gpu_markers"], proof["replayed_sessions"], proof["timed_late_tokens"],
             proof["forced_heads"], proof["full_vocabulary"]) == (8, 16, 480, 28, 200058)
     assert min(proof["native_append_calls"].values()) == 949
-    for filename, source in launcher.overrides(BASE, solo, read(solo / "files.json"), HERE).items():
-        if filename in {"run.py", "focused_serving.py", "cache-build.json", "visit-retention.native",
-                        "solo_upload_trial.py"}:
-            assert filename != "run.py" and source.exists()
     collector = module("router_collector", BASE / "reconcile.py")
     assets = {name: HERE / name for name in ("run.py", "focused_serving.py", "cache-build.json", "visit-retention.native")}
+    assets["cache_control.py"] = BASE / "focused_serving.py"
+    assert sha(assets["cache_control.py"]) == read(SHORT / "c4-q8-pinned-retained/files.json")["cache_control.py"]
     collector.reconcile_lane(HERE, assets, "c1-trace", "c4-error")
 
 

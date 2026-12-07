@@ -1,8 +1,8 @@
 {
-    "package_sha256": "e7f95f6b46016e86396c7a7bc3abd1f3011d6e009deecf0276742a35446df7f8",
-    "composed_manifest_sha256": "4e60eb56a73aaa683841bfebfb86ea687363cfe46dce50f4b15a934c71cc4702",
-    "native_sha256": "948e87a34e565b197c4c0f9e520fb12f1d5369559771d96e30061db385ee8988",
-    "focused_driver_sha256": "0ec84513b4833e1b54b0546ad33534b272bb48545ea8049c38416d5903ba8e63",
-    "shared_driver_sha256": "cd0b75c586cc6561c79b785b3684cf53150c76aad98e0616e6b339495db7367c",
-    "scope": "Used the deployed launcher through full composition, stopped at the native serving entry point."
+  "package_sha256": "f195d9c2a8c54549c513453a64101b163ca7d7f06e1744928af28cf316f3b83a",
+  "composed_manifest_sha256": "a831f03d0c117648122ad2ce08b629cee3f1503e839a11de993b48ce3bf2d34f",
+  "native_sha256": "948e87a34e565b197c4c0f9e520fb12f1d5369559771d96e30061db385ee8988",
+  "focused_driver_sha256": "0ec84513b4833e1b54b0546ad33534b272bb48545ea8049c38416d5903ba8e63",
+  "cache_control_sha256": "4ba47a2784c56f35dda30f2aa41fbfadfba57526dfd544f9aa5f36d1af9af102",
+  "scope": "Authenticated deployed runtime, imported the real scoring and serving modules before loading the model."
 }
