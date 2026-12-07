@@ -32,7 +32,14 @@ def check(directory, expected):
         if frame.f_globals.get("__name__") == "cache_control":
             return
         assert callable(frame.f_globals["run"])
-        assert frame.f_globals["natural_grades"] is sys.modules["cache_control"].natural_grades
+        cache = sys.modules["cache_control"]
+        if "retention_trial" in frame.f_globals:
+            # The retained-slot driver imports the scorer inside its cold-Q8 branch.
+            from cache_control import natural_grades
+            assert frame.f_globals["retention_trial"].load_mixed is cache.load_mixed
+            assert callable(natural_grades) and natural_grades is cache.natural_grades
+        else:
+            assert frame.f_globals["natural_grades"] is cache.natural_grades
         runtime = source.parent
         assert sha(runtime / "cache_control.py") == "4ba47a2784c56f35dda30f2aa41fbfadfba57526dfd544f9aa5f36d1af9af102"
         assert sha(source) == sha(directory / "focused_serving.py")

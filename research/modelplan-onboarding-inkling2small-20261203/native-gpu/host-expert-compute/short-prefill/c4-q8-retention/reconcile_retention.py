@@ -8,7 +8,7 @@ import sys
 HERE = Path(__file__).resolve().parent
 SHORT = HERE.parent
 sys.path.insert(0,str(SHORT/"c4-cold-router"))
-from reconcile_router import BASE, COLD, module
+from reconcile_router import BASE, module
 
 
 def main():
@@ -23,18 +23,22 @@ def main():
     assert result["cache"] == "q8" and any(q["measured_quality_preserved"] for q in result["quality"].values())
     decayed = SHORT/"c4-decayed-retention"
     collector = module("kv_collector",BASE/"reconcile.py")
-    cold = module("cold_assets", COLD/"reconcile_cold.py")
-    assets = cold.assets(json.loads((BASE/"kv-serving.json").read_bytes()))
+    launcher = module("retention_composer", HERE/"run.py")
+    first_manifest = HERE/"first-package/files.json"
+    assert collector.sha(first_manifest) == launcher.PRIOR
+    prior = json.loads(first_manifest.read_bytes())
     proof = json.loads((HERE/"protocol-check.json").read_bytes())
     assert proof["driver_sha256"] == collector.sha(HERE/"focused_serving.py") and proof["checked_late_steps"] == 240
     assert proof["core_sha256"] == collector.sha(decayed/"focused_serving.py")
     build = json.loads((decayed/"cache-build.json").read_bytes())
     original_files = json.loads((decayed/"files.json").read_bytes())
     assert collector.sha(decayed/"visit-retention.native") == build["binary_sha256"] == original_files["visit-retention.native"]
-    assets.update({"focused_serving.py":HERE/"focused_serving.py","retention_trial.py":decayed/"focused_serving.py",
-        "q8-projection-result.json":source,"visit-retention.native":decayed/"visit-retention.native",
-        "cache-build.json":decayed/"cache-build.json","visit_serving.py":BASE/"visit_serving.py",
-        "heldout_http.py":decayed/"heldout_http.py","trajectories.json":SHORT.parent/"answer-path-quality/trajectories.json"})
+    assert prior["visit-retention.native"] == build["binary_sha256"]
+    assert prior["q8-projection-result.json"] == collector.sha(source)
+    assert prior["retention_trial.py"] == proof["core_sha256"] and prior["focused_serving.py"] == proof["driver_sha256"]
+    assets = {"run.py": HERE/"run.py", "focused_serving.py": HERE/"focused_serving.py",
+              "cache_control.py": BASE/"focused_serving.py"}
+    assert collector.sha(assets["cache_control.py"]) == json.loads((SHORT/"c4-q8-pinned-retained/files.json").read_bytes())["cache_control.py"]
     collector.reconcile_lane(HERE, assets,"c4-retention","c4-error")
 
 
