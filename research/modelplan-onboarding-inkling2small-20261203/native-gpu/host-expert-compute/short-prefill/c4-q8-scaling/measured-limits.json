@@ -22,8 +22,10 @@
     "kv-c4-k8v5/kv-serving.json": "ad794343ecff49a492b05e067b01aa487873f07cb8845b656742e254d70e98f2",
     "c4-q8-scaling/c4-cold-experts.json": "466e5c9c2bd50b8451ee235b4e034fa7f910cf97199681a9581f8a4140a21318",
     "c4-q8-scaling/job.json": "8c3114f9bd4a6ba38ff5127fd159523acb253778adb3bc4e583d26d1ec3961cf",
-    "c4-q8-projections/c4-cold-router.json": "aa4f8d6cb654840758d2f41885657bf5c306dd212767a92247b9f5bf945f6fb6",
-    "c4-q8-projections/job.json": "fd3d9c4ee3c15a5154acddd267bc991c4b7adecedf42e3cb42f6b34b304b017b"
+    "c4-q8-projections/c4-cold-router.json": "dcdfcacd9d33fc7ec85e5d0ec2cc74df20de8f560429f02b37d988450fdbb6fa",
+    "c4-q8-projections/job.json": "fd3d9c4ee3c15a5154acddd267bc991c4b7adecedf42e3cb42f6b34b304b017b",
+    "c1-q8-trace/c1-trace.json": "9f311b546e8551a000fcccc2ad39cd357eefb23c2bb7e222fde9ceea23a542a7",
+    "c1-q8-trace/job.json": "aef61ae7bdc1f78da5d6cbe0fd51d8e14ba6963f6c51bdc966c8fb4ac0373bd5"
   },
   "cases": {
     "historical_early_solo": {
@@ -555,7 +557,380 @@
         }
       }
     ],
-    "projection_four": []
+    "projection_four": [
+      {
+        "tokens_per_step": 4,
+        "mean_expert_GB_per_step": 2.9252731391999998,
+        "observed_tok_s": 9.608225421939402,
+        "observed_ms_per_step": 416.3099661323941,
+        "observed_expert_GB_per_wall_second": 7.0266709355444785,
+        "milestone_tok_s": 100,
+        "milestone_ms_per_step": 40.0,
+        "required_expert_GB_s_at_milestone": 73.13182848,
+        "transfer_only": {
+          "pcie_line_rate": {
+            "copy_ms": 46.42157081249999,
+            "tok_s": 86.16683860518815,
+            "minimum_GB_to_remove_for_milestone": 0.40465775458461506
+          },
+          "registered_host_copy_replay": {
+            "copy_ms": 52.15658341154485,
+            "tok_s": 76.69214005905533,
+            "minimum_GB_to_remove_for_milestone": 0.6818185661748113
+          },
+          "historical_eight_user_copy_active": {
+            "copy_ms": 93.27754199499665,
+            "tok_s": 42.882776651796384,
+            "minimum_GB_to_remove_for_milestone": 1.670834792461871
+          }
+        },
+        "arm": "default",
+        "median_ttft_s": 3.6490694480016828,
+        "generated_ids_match": true,
+        "late_cpu": {
+          "full_width_grants": 30,
+          "intervening_grants": 0,
+          "complete": true,
+          "wall_ns": 12485262814,
+          "ticks_per_second": 100,
+          "observation_ns": 4739020,
+          "process_cores": 1.2406627101698429,
+          "gather_worker_cores": 0.3484107675428545,
+          "task_deltas": {
+            "process": {
+              "user_ticks": 1490,
+              "system_ticks": 59,
+              "minor_faults": 0,
+              "major_faults": 0,
+              "voluntary_ctxt_switches": 0,
+              "nonvoluntary_ctxt_switches": 0
+            },
+            "26474": {
+              "user_ticks": 114,
+              "system_ticks": 15,
+              "minor_faults": 0,
+              "major_faults": 0,
+              "voluntary_ctxt_switches": 31176,
+              "nonvoluntary_ctxt_switches": 0
+            },
+            "26475": {
+              "user_ticks": 101,
+              "system_ticks": 19,
+              "minor_faults": 0,
+              "major_faults": 0,
+              "voluntary_ctxt_switches": 31245,
+              "nonvoluntary_ctxt_switches": 0
+            },
+            "26476": {
+              "user_ticks": 84,
+              "system_ticks": 14,
+              "minor_faults": 0,
+              "major_faults": 0,
+              "voluntary_ctxt_switches": 31205,
+              "nonvoluntary_ctxt_switches": 0
+            },
+            "26477": {
+              "user_ticks": 78,
+              "system_ticks": 10,
+              "minor_faults": 0,
+              "major_faults": 0,
+              "voluntary_ctxt_switches": 31836,
+              "nonvoluntary_ctxt_switches": 0
+            }
+          },
+          "guest_ticks": [
+            2089,
+            0,
+            78,
+            52789,
+            0,
+            0,
+            0,
+            0
+          ],
+          "guest_steal_fraction": 0.0
+        }
+      },
+      {
+        "tokens_per_step": 4,
+        "mean_expert_GB_per_step": 2.9252731391999998,
+        "observed_tok_s": 21.565378977761412,
+        "observed_ms_per_step": 185.4824811622772,
+        "observed_expert_GB_per_wall_second": 15.771155965078451,
+        "milestone_tok_s": 100,
+        "milestone_ms_per_step": 40.0,
+        "required_expert_GB_s_at_milestone": 73.13182848,
+        "transfer_only": {
+          "pcie_line_rate": {
+            "copy_ms": 46.42157081249999,
+            "tok_s": 86.16683860518815,
+            "minimum_GB_to_remove_for_milestone": 0.40465775458461506
+          },
+          "registered_host_copy_replay": {
+            "copy_ms": 52.15658341154485,
+            "tok_s": 76.69214005905533,
+            "minimum_GB_to_remove_for_milestone": 0.6818185661748113
+          },
+          "historical_eight_user_copy_active": {
+            "copy_ms": 93.27754199499665,
+            "tok_s": 42.882776651796384,
+            "minimum_GB_to_remove_for_milestone": 1.670834792461871
+          }
+        },
+        "arm": "six_shapes",
+        "median_ttft_s": 3.7208558729998913,
+        "generated_ids_match": true,
+        "late_cpu": {
+          "full_width_grants": 30,
+          "intervening_grants": 0,
+          "complete": true,
+          "wall_ns": 5560729262,
+          "ticks_per_second": 100,
+          "observation_ns": 4136330,
+          "process_cores": 1.5105932341289376,
+          "gather_worker_cores": 0.6671786784069474,
+          "task_deltas": {
+            "process": {
+              "user_ticks": 787,
+              "system_ticks": 53,
+              "minor_faults": 0,
+              "major_faults": 0,
+              "voluntary_ctxt_switches": 0,
+              "nonvoluntary_ctxt_switches": 0
+            },
+            "26474": {
+              "user_ticks": 96,
+              "system_ticks": 11,
+              "minor_faults": 0,
+              "major_faults": 0,
+              "voluntary_ctxt_switches": 31128,
+              "nonvoluntary_ctxt_switches": 0
+            },
+            "26475": {
+              "user_ticks": 92,
+              "system_ticks": 8,
+              "minor_faults": 0,
+              "major_faults": 0,
+              "voluntary_ctxt_switches": 31279,
+              "nonvoluntary_ctxt_switches": 0
+            },
+            "26476": {
+              "user_ticks": 68,
+              "system_ticks": 17,
+              "minor_faults": 0,
+              "major_faults": 0,
+              "voluntary_ctxt_switches": 31143,
+              "nonvoluntary_ctxt_switches": 0
+            },
+            "26477": {
+              "user_ticks": 65,
+              "system_ticks": 14,
+              "minor_faults": 0,
+              "major_faults": 0,
+              "voluntary_ctxt_switches": 31673,
+              "nonvoluntary_ctxt_switches": 0
+            }
+          },
+          "guest_ticks": [
+            898,
+            0,
+            54,
+            23512,
+            0,
+            0,
+            0,
+            0
+          ],
+          "guest_steal_fraction": 0.0
+        }
+      },
+      {
+        "tokens_per_step": 4,
+        "mean_expert_GB_per_step": 2.9252731391999998,
+        "observed_tok_s": 21.117070357575106,
+        "observed_ms_per_step": 189.42021465421323,
+        "observed_expert_GB_per_wall_second": 15.443299673902748,
+        "milestone_tok_s": 100,
+        "milestone_ms_per_step": 40.0,
+        "required_expert_GB_s_at_milestone": 73.13182848,
+        "transfer_only": {
+          "pcie_line_rate": {
+            "copy_ms": 46.42157081249999,
+            "tok_s": 86.16683860518815,
+            "minimum_GB_to_remove_for_milestone": 0.40465775458461506
+          },
+          "registered_host_copy_replay": {
+            "copy_ms": 52.15658341154485,
+            "tok_s": 76.69214005905533,
+            "minimum_GB_to_remove_for_milestone": 0.6818185661748113
+          },
+          "historical_eight_user_copy_active": {
+            "copy_ms": 93.27754199499665,
+            "tok_s": 42.882776651796384,
+            "minimum_GB_to_remove_for_milestone": 1.670834792461871
+          }
+        },
+        "arm": "six_shapes",
+        "median_ttft_s": 3.604744322999977,
+        "generated_ids_match": true,
+        "late_cpu": {
+          "full_width_grants": 30,
+          "intervening_grants": 0,
+          "complete": true,
+          "wall_ns": 5678682158,
+          "ticks_per_second": 100,
+          "observation_ns": 4776750,
+          "process_cores": 1.5566992048580155,
+          "gather_worker_cores": 0.7413691914538739,
+          "task_deltas": {
+            "process": {
+              "user_ticks": 850,
+              "system_ticks": 34,
+              "minor_faults": 0,
+              "major_faults": 0,
+              "voluntary_ctxt_switches": 0,
+              "nonvoluntary_ctxt_switches": 0
+            },
+            "26474": {
+              "user_ticks": 111,
+              "system_ticks": 10,
+              "minor_faults": 0,
+              "major_faults": 0,
+              "voluntary_ctxt_switches": 30315,
+              "nonvoluntary_ctxt_switches": 0
+            },
+            "26475": {
+              "user_ticks": 107,
+              "system_ticks": 6,
+              "minor_faults": 0,
+              "major_faults": 0,
+              "voluntary_ctxt_switches": 30104,
+              "nonvoluntary_ctxt_switches": 0
+            },
+            "26476": {
+              "user_ticks": 83,
+              "system_ticks": 8,
+              "minor_faults": 0,
+              "major_faults": 0,
+              "voluntary_ctxt_switches": 30323,
+              "nonvoluntary_ctxt_switches": 0
+            },
+            "26477": {
+              "user_ticks": 87,
+              "system_ticks": 9,
+              "minor_faults": 0,
+              "major_faults": 0,
+              "voluntary_ctxt_switches": 30560,
+              "nonvoluntary_ctxt_switches": 0
+            }
+          },
+          "guest_ticks": [
+            1194,
+            0,
+            218,
+            23580,
+            0,
+            0,
+            0,
+            0
+          ],
+          "guest_steal_fraction": 0.0
+        }
+      },
+      {
+        "tokens_per_step": 4,
+        "mean_expert_GB_per_step": 2.9252731391999998,
+        "observed_tok_s": 9.6166819861165,
+        "observed_ms_per_step": 415.94387812498707,
+        "observed_expert_GB_per_wall_second": 7.032855375553775,
+        "milestone_tok_s": 100,
+        "milestone_ms_per_step": 40.0,
+        "required_expert_GB_s_at_milestone": 73.13182848,
+        "transfer_only": {
+          "pcie_line_rate": {
+            "copy_ms": 46.42157081249999,
+            "tok_s": 86.16683860518815,
+            "minimum_GB_to_remove_for_milestone": 0.40465775458461506
+          },
+          "registered_host_copy_replay": {
+            "copy_ms": 52.15658341154485,
+            "tok_s": 76.69214005905533,
+            "minimum_GB_to_remove_for_milestone": 0.6818185661748113
+          },
+          "historical_eight_user_copy_active": {
+            "copy_ms": 93.27754199499665,
+            "tok_s": 42.882776651796384,
+            "minimum_GB_to_remove_for_milestone": 1.670834792461871
+          }
+        },
+        "arm": "default",
+        "median_ttft_s": 3.5785841169999912,
+        "generated_ids_match": true,
+        "late_cpu": {
+          "full_width_grants": 30,
+          "intervening_grants": 0,
+          "complete": true,
+          "wall_ns": 12475263085,
+          "ticks_per_second": 100,
+          "observation_ns": 2928340,
+          "process_cores": 1.2111969019850133,
+          "gather_worker_cores": 0.32464245221967597,
+          "task_deltas": {
+            "process": {
+              "user_ticks": 1444,
+              "system_ticks": 67,
+              "minor_faults": 0,
+              "major_faults": 0,
+              "voluntary_ctxt_switches": 0,
+              "nonvoluntary_ctxt_switches": 0
+            },
+            "26474": {
+              "user_ticks": 96,
+              "system_ticks": 18,
+              "minor_faults": 0,
+              "major_faults": 0,
+              "voluntary_ctxt_switches": 31148,
+              "nonvoluntary_ctxt_switches": 0
+            },
+            "26475": {
+              "user_ticks": 95,
+              "system_ticks": 15,
+              "minor_faults": 0,
+              "major_faults": 0,
+              "voluntary_ctxt_switches": 31376,
+              "nonvoluntary_ctxt_switches": 0
+            },
+            "26476": {
+              "user_ticks": 79,
+              "system_ticks": 15,
+              "minor_faults": 0,
+              "major_faults": 0,
+              "voluntary_ctxt_switches": 31498,
+              "nonvoluntary_ctxt_switches": 0
+            },
+            "26477": {
+              "user_ticks": 69,
+              "system_ticks": 18,
+              "minor_faults": 0,
+              "major_faults": 0,
+              "voluntary_ctxt_switches": 32056,
+              "nonvoluntary_ctxt_switches": 0
+            }
+          },
+          "guest_ticks": [
+            1798,
+            0,
+            73,
+            53041,
+            0,
+            0,
+            0,
+            0
+          ],
+          "guest_steal_fraction": 0.0
+        }
+      }
+    ]
   },
   "milestones": {
     "c1": {
@@ -694,9 +1069,488 @@
       "unavailable_on_single_or_joint": []
     }
   ],
-  "projection_phase": "loading",
+  "projection_phase": "complete",
   "projection_trace": {
     "error": null,
+    "steps": [
+      {
+        "arm": "default",
+        "position": 34,
+        "case": null,
+        "differing_reference_counters": null,
+        "wall_ms": 451.886703,
+        "h2d_bytes": 2996090896,
+        "copy_active_GB_s": 38.71940732672767,
+        "kernel_only_ms": 308.161369,
+        "copy_only_ms": 75.81639,
+        "concurrent_ms": 1.563175,
+        "other_copy_only_ms": 0.046785000000028276,
+        "device_idle_ms": 66.298984,
+        "perfect_kernel_copy_overlap_floor_ms": 309.724544,
+        "busiest_kernels": [
+          {
+            "kernel": "void (anonymous namespace)::ink2g_sgemm_bf16_kernel<true>(float const*, long, unsigned short const*, float*, long, int, int, int, (anonymous namespace)::Ink2gBf16Block const*)",
+            "calls": 401,
+            "milliseconds": 257.895307
+          },
+          {
+            "kernel": "void (anonymous namespace)::selected_product<false, true>(Exl3Plane const*, unsigned int const*, int, float const*, float*, int, int, bool)",
+            "calls": 243,
+            "milliseconds": 21.466765
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_attn_fold_kernel<true, (anonymous namespace)::Ink2gQ8Group, false>(float const*, (anonymous namespace)::Ink2gQ8Group const*, long, long const*, long, int, double*, long, float*, int, int, int, int)",
+            "calls": 192,
+            "milliseconds": 8.913042
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_attn_scores_kernel<true, (anonymous namespace)::Ink2gQ8Group, false>(float const*, float const*, float const*, (anonymous namespace)::Ink2gQ8Group const*, long, long const*, long, int, int, int, double*, long, int, int, int, int, int)",
+            "calls": 192,
+            "milliseconds": 5.424366
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_route_kernel(float const*, float const*, double, int, int, unsigned int*, float*, float*, int)",
+            "calls": 48,
+            "milliseconds": 4.389035
+          }
+        ],
+        "host_driver_calls": [
+          {
+            "thread": "main",
+            "api": "cuMemcpyDtoHAsync_v2",
+            "calls": 49,
+            "wall_ns": 298235336,
+            "cpu_ns": 240000000
+          },
+          {
+            "thread": "main",
+            "api": "cuMemcpyHtoDAsync_v2",
+            "calls": 1474,
+            "wall_ns": 84976289,
+            "cpu_ns": 0
+          },
+          {
+            "thread": "main",
+            "api": "cuLaunchKernel",
+            "calls": 3775,
+            "wall_ns": 22491140,
+            "cpu_ns": 20000000
+          },
+          {
+            "thread": "main",
+            "api": "cuCtxGetCurrent",
+            "calls": 1790,
+            "wall_ns": 15551649,
+            "cpu_ns": 20000000
+          },
+          {
+            "thread": "main",
+            "api": "cuStreamSynchronize",
+            "calls": 49,
+            "wall_ns": 1474260,
+            "cpu_ns": 0
+          }
+        ]
+      },
+      {
+        "arm": "default",
+        "position": 36,
+        "case": null,
+        "differing_reference_counters": null,
+        "wall_ms": 462.996986,
+        "h2d_bytes": 3355611664,
+        "copy_active_GB_s": 40.292786474370025,
+        "kernel_only_ms": 308.858941,
+        "copy_only_ms": 81.801822,
+        "concurrent_ms": 1.478883,
+        "other_copy_only_ms": 0.04655999999998528,
+        "device_idle_ms": 70.81078,
+        "perfect_kernel_copy_overlap_floor_ms": 310.337824,
+        "busiest_kernels": [
+          {
+            "kernel": "void (anonymous namespace)::ink2g_sgemm_bf16_kernel<true>(float const*, long, unsigned short const*, float*, long, int, int, int, (anonymous namespace)::Ink2gBf16Block const*)",
+            "calls": 401,
+            "milliseconds": 257.91645
+          },
+          {
+            "kernel": "void (anonymous namespace)::selected_product<false, true>(Exl3Plane const*, unsigned int const*, int, float const*, float*, int, int, bool)",
+            "calls": 273,
+            "milliseconds": 21.863795
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_attn_fold_kernel<true, (anonymous namespace)::Ink2gQ8Group, false>(float const*, (anonymous namespace)::Ink2gQ8Group const*, long, long const*, long, int, double*, long, float*, int, int, int, int)",
+            "calls": 192,
+            "milliseconds": 8.943644
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_attn_scores_kernel<true, (anonymous namespace)::Ink2gQ8Group, false>(float const*, float const*, float const*, (anonymous namespace)::Ink2gQ8Group const*, long, long const*, long, int, int, int, double*, long, int, int, int, int, int)",
+            "calls": 192,
+            "milliseconds": 5.422857
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_route_kernel(float const*, float const*, double, int, int, unsigned int*, float*, float*, int)",
+            "calls": 48,
+            "milliseconds": 4.387212
+          }
+        ],
+        "host_driver_calls": [
+          {
+            "thread": "main",
+            "api": "cuMemcpyDtoHAsync_v2",
+            "calls": 49,
+            "wall_ns": 301114608,
+            "cpu_ns": 250000000
+          },
+          {
+            "thread": "main",
+            "api": "cuMemcpyHtoDAsync_v2",
+            "calls": 1469,
+            "wall_ns": 83756229,
+            "cpu_ns": 10000000
+          },
+          {
+            "thread": "main",
+            "api": "cuLaunchKernel",
+            "calls": 3875,
+            "wall_ns": 24288720,
+            "cpu_ns": 30000000
+          },
+          {
+            "thread": "main",
+            "api": "cuCtxGetCurrent",
+            "calls": 1851,
+            "wall_ns": 16005669,
+            "cpu_ns": 100000000
+          },
+          {
+            "thread": "main",
+            "api": "cuStreamSynchronize",
+            "calls": 49,
+            "wall_ns": 1393680,
+            "cpu_ns": 0
+          }
+        ]
+      },
+      {
+        "arm": "five_shapes",
+        "position": 34,
+        "case": null,
+        "differing_reference_counters": null,
+        "wall_ms": 239.228125,
+        "h2d_bytes": 2996090896,
+        "copy_active_GB_s": 38.55086218909499,
+        "kernel_only_ms": 105.991868,
+        "copy_only_ms": 76.365865,
+        "concurrent_ms": 1.352005,
+        "other_copy_only_ms": 0.04655999999999949,
+        "device_idle_ms": 55.471827,
+        "perfect_kernel_copy_overlap_floor_ms": 107.343873,
+        "busiest_kernels": [
+          {
+            "kernel": "void (anonymous namespace)::ink2g_sgemm_bf16_kernel<true>(float const*, long, unsigned short const*, float*, long, int, int, int, (anonymous namespace)::Ink2gBf16Block const*)",
+            "calls": 65,
+            "milliseconds": 43.585435
+          },
+          {
+            "kernel": "void (anonymous namespace)::selected_product<false, true>(Exl3Plane const*, unsigned int const*, int, float const*, float*, int, int, bool)",
+            "calls": 243,
+            "milliseconds": 21.460667
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_bf16_shared_rows_kernel<4, 0, false>(float const*, unsigned char const*, (anonymous namespace)::Ink2gBf16Block const*, float*, int, int, int)",
+            "calls": 144,
+            "milliseconds": 10.308139
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_attn_fold_kernel<true, (anonymous namespace)::Ink2gQ8Group, false>(float const*, (anonymous namespace)::Ink2gQ8Group const*, long, long const*, long, int, double*, long, float*, int, int, int, int)",
+            "calls": 192,
+            "milliseconds": 8.913918
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_attn_scores_kernel<true, (anonymous namespace)::Ink2gQ8Group, false>(float const*, float const*, float const*, (anonymous namespace)::Ink2gQ8Group const*, long, long const*, long, int, int, int, double*, long, int, int, int, int, int)",
+            "calls": 192,
+            "milliseconds": 5.440983
+          }
+        ],
+        "host_driver_calls": [
+          {
+            "thread": "main",
+            "api": "cuMemcpyDtoHAsync_v2",
+            "calls": 49,
+            "wall_ns": 94608340,
+            "cpu_ns": 60000000
+          },
+          {
+            "thread": "main",
+            "api": "cuMemcpyHtoDAsync_v2",
+            "calls": 1474,
+            "wall_ns": 80161356,
+            "cpu_ns": 70000000
+          },
+          {
+            "thread": "main",
+            "api": "cuLaunchKernel",
+            "calls": 3631,
+            "wall_ns": 22775290,
+            "cpu_ns": 10000000
+          },
+          {
+            "thread": "main",
+            "api": "cuCtxGetCurrent",
+            "calls": 1790,
+            "wall_ns": 10259880,
+            "cpu_ns": 0
+          },
+          {
+            "thread": "main",
+            "api": "cuStreamSynchronize",
+            "calls": 49,
+            "wall_ns": 795180,
+            "cpu_ns": 0
+          }
+        ]
+      },
+      {
+        "arm": "five_shapes",
+        "position": 36,
+        "case": null,
+        "differing_reference_counters": null,
+        "wall_ms": 253.410007,
+        "h2d_bytes": 3355611664,
+        "copy_active_GB_s": 40.22567325023125,
+        "kernel_only_ms": 106.548576,
+        "copy_only_ms": 82.05725,
+        "concurrent_ms": 1.362402,
+        "other_copy_only_ms": 0.04659200000001107,
+        "device_idle_ms": 63.395187,
+        "perfect_kernel_copy_overlap_floor_ms": 107.910978,
+        "busiest_kernels": [
+          {
+            "kernel": "void (anonymous namespace)::ink2g_sgemm_bf16_kernel<true>(float const*, long, unsigned short const*, float*, long, int, int, int, (anonymous namespace)::Ink2gBf16Block const*)",
+            "calls": 65,
+            "milliseconds": 43.532495
+          },
+          {
+            "kernel": "void (anonymous namespace)::selected_product<false, true>(Exl3Plane const*, unsigned int const*, int, float const*, float*, int, int, bool)",
+            "calls": 273,
+            "milliseconds": 21.87601
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_bf16_shared_rows_kernel<4, 0, false>(float const*, unsigned char const*, (anonymous namespace)::Ink2gBf16Block const*, float*, int, int, int)",
+            "calls": 144,
+            "milliseconds": 10.297763
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_attn_fold_kernel<true, (anonymous namespace)::Ink2gQ8Group, false>(float const*, (anonymous namespace)::Ink2gQ8Group const*, long, long const*, long, int, double*, long, float*, int, int, int, int)",
+            "calls": 192,
+            "milliseconds": 8.951234
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_attn_scores_kernel<true, (anonymous namespace)::Ink2gQ8Group, false>(float const*, float const*, float const*, (anonymous namespace)::Ink2gQ8Group const*, long, long const*, long, int, int, int, double*, long, int, int, int, int, int)",
+            "calls": 192,
+            "milliseconds": 5.445728
+          }
+        ],
+        "host_driver_calls": [
+          {
+            "thread": "main",
+            "api": "cuMemcpyDtoHAsync_v2",
+            "calls": 49,
+            "wall_ns": 98620948,
+            "cpu_ns": 30000000
+          },
+          {
+            "thread": "main",
+            "api": "cuMemcpyHtoDAsync_v2",
+            "calls": 1469,
+            "wall_ns": 80153499,
+            "cpu_ns": 80000000
+          },
+          {
+            "thread": "main",
+            "api": "cuLaunchKernel",
+            "calls": 3731,
+            "wall_ns": 23386520,
+            "cpu_ns": 10000000
+          },
+          {
+            "thread": "main",
+            "api": "cuCtxGetCurrent",
+            "calls": 1851,
+            "wall_ns": 12086500,
+            "cpu_ns": 20000000
+          },
+          {
+            "thread": "main",
+            "api": "cuStreamSynchronize",
+            "calls": 49,
+            "wall_ns": 982300,
+            "cpu_ns": 0
+          }
+        ]
+      },
+      {
+        "arm": "six_shapes",
+        "position": 34,
+        "case": null,
+        "differing_reference_counters": null,
+        "wall_ms": 201.962139,
+        "h2d_bytes": 2996090896,
+        "copy_active_GB_s": 38.64554687110521,
+        "kernel_only_ms": 76.691101,
+        "copy_only_ms": 75.98566100000001,
+        "concurrent_ms": 1.541794,
+        "other_copy_only_ms": 0.04688000000000869,
+        "device_idle_ms": 47.696703,
+        "perfect_kernel_copy_overlap_floor_ms": 78.232895,
+        "busiest_kernels": [
+          {
+            "kernel": "void (anonymous namespace)::selected_product<false, true>(Exl3Plane const*, unsigned int const*, int, float const*, float*, int, int, bool)",
+            "calls": 243,
+            "milliseconds": 21.318046
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_sgemm_bf16_kernel<true>(float const*, long, unsigned short const*, float*, long, int, int, int, (anonymous namespace)::Ink2gBf16Block const*)",
+            "calls": 17,
+            "milliseconds": 13.665557
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_bf16_shared_rows_kernel<4, 0, false>(float const*, unsigned char const*, (anonymous namespace)::Ink2gBf16Block const*, float*, int, int, int)",
+            "calls": 192,
+            "milliseconds": 11.367953
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_attn_fold_kernel<true, (anonymous namespace)::Ink2gQ8Group, false>(float const*, (anonymous namespace)::Ink2gQ8Group const*, long, long const*, long, int, double*, long, float*, int, int, int, int)",
+            "calls": 192,
+            "milliseconds": 8.901232
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_attn_scores_kernel<true, (anonymous namespace)::Ink2gQ8Group, false>(float const*, float const*, float const*, (anonymous namespace)::Ink2gQ8Group const*, long, long const*, long, int, int, int, double*, long, int, int, int, int, int)",
+            "calls": 192,
+            "milliseconds": 5.420617
+          }
+        ],
+        "host_driver_calls": [
+          {
+            "thread": "main",
+            "api": "cuMemcpyHtoDAsync_v2",
+            "calls": 1474,
+            "wall_ns": 77892890,
+            "cpu_ns": 60000000
+          },
+          {
+            "thread": "main",
+            "api": "cuMemcpyDtoHAsync_v2",
+            "calls": 49,
+            "wall_ns": 66985829,
+            "cpu_ns": 60000000
+          },
+          {
+            "thread": "main",
+            "api": "cuLaunchKernel",
+            "calls": 3631,
+            "wall_ns": 21501570,
+            "cpu_ns": 20000000
+          },
+          {
+            "thread": "main",
+            "api": "cuCtxGetCurrent",
+            "calls": 1790,
+            "wall_ns": 7819280,
+            "cpu_ns": 0
+          },
+          {
+            "thread": "main",
+            "api": "cuEventRecord",
+            "calls": 125,
+            "wall_ns": 574100,
+            "cpu_ns": 0
+          }
+        ]
+      },
+      {
+        "arm": "six_shapes",
+        "position": 36,
+        "case": null,
+        "differing_reference_counters": null,
+        "wall_ms": 213.348337,
+        "h2d_bytes": 3355611664,
+        "copy_active_GB_s": 40.224586381423606,
+        "kernel_only_ms": 77.815516,
+        "copy_only_ms": 81.86123300000001,
+        "concurrent_ms": 1.560673,
+        "other_copy_only_ms": 0.04655999999999949,
+        "device_idle_ms": 52.064355,
+        "perfect_kernel_copy_overlap_floor_ms": 83.421906,
+        "busiest_kernels": [
+          {
+            "kernel": "void (anonymous namespace)::selected_product<false, true>(Exl3Plane const*, unsigned int const*, int, float const*, float*, int, int, bool)",
+            "calls": 273,
+            "milliseconds": 21.902689
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_sgemm_bf16_kernel<true>(float const*, long, unsigned short const*, float*, long, int, int, int, (anonymous namespace)::Ink2gBf16Block const*)",
+            "calls": 17,
+            "milliseconds": 13.784471
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_bf16_shared_rows_kernel<4, 0, false>(float const*, unsigned char const*, (anonymous namespace)::Ink2gBf16Block const*, float*, int, int, int)",
+            "calls": 192,
+            "milliseconds": 11.448435
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_attn_fold_kernel<true, (anonymous namespace)::Ink2gQ8Group, false>(float const*, (anonymous namespace)::Ink2gQ8Group const*, long, long const*, long, int, double*, long, float*, int, int, int, int)",
+            "calls": 192,
+            "milliseconds": 8.959022
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_attn_scores_kernel<true, (anonymous namespace)::Ink2gQ8Group, false>(float const*, float const*, float const*, (anonymous namespace)::Ink2gQ8Group const*, long, long const*, long, int, int, int, double*, long, int, int, int, int, int)",
+            "calls": 192,
+            "milliseconds": 5.450507
+          }
+        ],
+        "host_driver_calls": [
+          {
+            "thread": "main",
+            "api": "cuMemcpyHtoDAsync_v2",
+            "calls": 1469,
+            "wall_ns": 76764208,
+            "cpu_ns": 30000000
+          },
+          {
+            "thread": "main",
+            "api": "cuMemcpyDtoHAsync_v2",
+            "calls": 49,
+            "wall_ns": 72562349,
+            "cpu_ns": 50000000
+          },
+          {
+            "thread": "main",
+            "api": "cuLaunchKernel",
+            "calls": 3731,
+            "wall_ns": 20326480,
+            "cpu_ns": 0
+          },
+          {
+            "thread": "main",
+            "api": "cuCtxGetCurrent",
+            "calls": 1851,
+            "wall_ns": 8434430,
+            "cpu_ns": 10000000
+          },
+          {
+            "thread": "main",
+            "api": "cuStreamSynchronize",
+            "calls": 49,
+            "wall_ns": 659700,
+            "cpu_ns": 0
+          }
+        ]
+      }
+    ]
+  },
+  "single_trace": {
+    "phase": "loading",
     "steps": []
   },
   "scope": "Short prompts, one decode grant emits one token per active client. Solo historical traffic covers the first 11 steps. Four-user traffic and same-load solo traffic cover the last 30. Transfer-only rates assume the stated bytes and bandwidth, perfect overlap, and no additional limiting work. Registered replay used already-registered memory and real copy sizes. CUPTI interval accounting is restricted to the captured positions; device idle includes host work."

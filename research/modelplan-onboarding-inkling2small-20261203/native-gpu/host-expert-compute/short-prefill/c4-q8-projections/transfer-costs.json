@@ -1,0 +1,650 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "source_sha256": {
+    "c4-cold-router.json": "dcdfcacd9d33fc7ec85e5d0ec2cc74df20de8f560429f02b37d988450fdbb6fa",
+    "expert-windows.json": "5556b475c3152ab3bffc99f2ffb5709bf87bef5563c08a393b9946cd3bb98c64"
+  },
+  "positions": [
+    {
+      "position": 34,
+      "wall_ms": 201.962139,
+      "sources": {
+        "pageable": {
+          "stream": 13,
+          "source": "pageable",
+          "calls": 1441,
+          "bytes": 1773745168,
+          "active_ms": 56.185149,
+          "with_kernels_ms": 0.0,
+          "outside_kernels_ms": 56.185149,
+          "active_GB_s": 31.56964428447097
+        },
+        "pinned": {
+          "stream": 14,
+          "source": "pinned",
+          "calls": 33,
+          "bytes": 1222345728,
+          "active_ms": 21.553828,
+          "with_kernels_ms": 1.541794,
+          "outside_kernels_ms": 20.012034,
+          "active_GB_s": 56.711305666909844
+        }
+      },
+      "expert_intervals_ms": 141.26652900000002,
+      "maximum_added_overlap_inside_same_expert_layers_ms": 21.289021000000005,
+      "idle_inside_expert_layers_ms": 42.299364999999995,
+      "pageable_saved_ms_at_observed_pinned_rate": 24.90840184806567,
+      "layers_by_overlap_room": [
+        {
+          "layer": 5,
+          "overlap_room_ms": 0.517376,
+          "idle_ms": 0.537217,
+          "expert_interval_ms": 2.2297
+        },
+        {
+          "layer": 16,
+          "overlap_room_ms": 0.512737,
+          "idle_ms": 1.133665,
+          "expert_interval_ms": 3.615014
+        },
+        {
+          "layer": 39,
+          "overlap_room_ms": 0.512352,
+          "idle_ms": 0.754594,
+          "expert_interval_ms": 2.638116
+        },
+        {
+          "layer": 34,
+          "overlap_room_ms": 0.511936,
+          "idle_ms": 0.926306,
+          "expert_interval_ms": 3.200293
+        },
+        {
+          "layer": 15,
+          "overlap_room_ms": 0.510114,
+          "idle_ms": 0.762561,
+          "expert_interval_ms": 3.029253
+        },
+        {
+          "layer": 0,
+          "overlap_room_ms": 0.50976,
+          "idle_ms": 0.810241,
+          "expert_interval_ms": 2.714372
+        },
+        {
+          "layer": 11,
+          "overlap_room_ms": 0.508129,
+          "idle_ms": 0.76733,
+          "expert_interval_ms": 3.57319
+        },
+        {
+          "layer": 36,
+          "overlap_room_ms": 0.506177,
+          "idle_ms": 1.015521,
+          "expert_interval_ms": 2.949381
+        },
+        {
+          "layer": 13,
+          "overlap_room_ms": 0.498369,
+          "idle_ms": 0.947361,
+          "expert_interval_ms": 3.199237
+        },
+        {
+          "layer": 9,
+          "overlap_room_ms": 0.494177,
+          "idle_ms": 0.529857,
+          "expert_interval_ms": 2.024579
+        },
+        {
+          "layer": 10,
+          "overlap_room_ms": 0.486529,
+          "idle_ms": 0.729568,
+          "expert_interval_ms": 2.433284
+        },
+        {
+          "layer": 17,
+          "overlap_room_ms": 0.479712,
+          "idle_ms": 1.182433,
+          "expert_interval_ms": 3.154117
+        },
+        {
+          "layer": 32,
+          "overlap_room_ms": 0.471648,
+          "idle_ms": 0.749537,
+          "expert_interval_ms": 2.708772
+        },
+        {
+          "layer": 2,
+          "overlap_room_ms": 0.468289,
+          "idle_ms": 0.698753,
+          "expert_interval_ms": 3.080325
+        },
+        {
+          "layer": 19,
+          "overlap_room_ms": 0.466304,
+          "idle_ms": 1.09581,
+          "expert_interval_ms": 3.817766
+        },
+        {
+          "layer": 25,
+          "overlap_room_ms": 0.466273,
+          "idle_ms": 0.581729,
+          "expert_interval_ms": 2.168932
+        },
+        {
+          "layer": 29,
+          "overlap_room_ms": 0.465473,
+          "idle_ms": 1.476803,
+          "expert_interval_ms": 3.432742
+        },
+        {
+          "layer": 37,
+          "overlap_room_ms": 0.465056,
+          "idle_ms": 1.313219,
+          "expert_interval_ms": 2.901317
+        },
+        {
+          "layer": 31,
+          "overlap_room_ms": 0.46288,
+          "idle_ms": 0.419648,
+          "expert_interval_ms": 1.626306
+        },
+        {
+          "layer": 20,
+          "overlap_room_ms": 0.4624,
+          "idle_ms": 0.933282,
+          "expert_interval_ms": 3.262725
+        },
+        {
+          "layer": 7,
+          "overlap_room_ms": 0.455361,
+          "idle_ms": 0.779233,
+          "expert_interval_ms": 2.742532
+        },
+        {
+          "layer": 38,
+          "overlap_room_ms": 0.45488,
+          "idle_ms": 1.527524,
+          "expert_interval_ms": 4.954408
+        },
+        {
+          "layer": 33,
+          "overlap_room_ms": 0.453601,
+          "idle_ms": 1.204833,
+          "expert_interval_ms": 3.892486
+        },
+        {
+          "layer": 3,
+          "overlap_room_ms": 0.451712,
+          "idle_ms": 1.127298,
+          "expert_interval_ms": 4.252967
+        },
+        {
+          "layer": 21,
+          "overlap_room_ms": 0.451392,
+          "idle_ms": 0.584225,
+          "expert_interval_ms": 2.161955
+        },
+        {
+          "layer": 27,
+          "overlap_room_ms": 0.449825,
+          "idle_ms": 0.586721,
+          "expert_interval_ms": 2.157859
+        },
+        {
+          "layer": 26,
+          "overlap_room_ms": 0.446945,
+          "idle_ms": 0.587009,
+          "expert_interval_ms": 2.149667
+        },
+        {
+          "layer": 14,
+          "overlap_room_ms": 0.44614499999999996,
+          "idle_ms": 2.541859,
+          "expert_interval_ms": 6.118666
+        },
+        {
+          "layer": 30,
+          "overlap_room_ms": 0.443489,
+          "idle_ms": 0.582561,
+          "expert_interval_ms": 2.147619
+        },
+        {
+          "layer": 6,
+          "overlap_room_ms": 0.441921,
+          "idle_ms": 0.424449,
+          "expert_interval_ms": 1.62125
+        },
+        {
+          "layer": 28,
+          "overlap_room_ms": 0.44054400000000005,
+          "idle_ms": 1.233186,
+          "expert_interval_ms": 3.896582
+        },
+        {
+          "layer": 12,
+          "overlap_room_ms": 0.42934500000000003,
+          "idle_ms": 1.452195,
+          "expert_interval_ms": 4.90116
+        },
+        {
+          "layer": 43,
+          "overlap_room_ms": 0.420192,
+          "idle_ms": 1.338946,
+          "expert_interval_ms": 4.699432
+        },
+        {
+          "layer": 42,
+          "overlap_room_ms": 0.418337,
+          "idle_ms": 1.023329,
+          "expert_interval_ms": 3.865894
+        },
+        {
+          "layer": 8,
+          "overlap_room_ms": 0.394017,
+          "idle_ms": 0.622145,
+          "expert_interval_ms": 2.366724
+        },
+        {
+          "layer": 44,
+          "overlap_room_ms": 0.39344,
+          "idle_ms": 0.579841,
+          "expert_interval_ms": 2.54794
+        },
+        {
+          "layer": 4,
+          "overlap_room_ms": 0.382945,
+          "idle_ms": 0.637057,
+          "expert_interval_ms": 2.373892
+        },
+        {
+          "layer": 22,
+          "overlap_room_ms": 0.382497,
+          "idle_ms": 1.297186,
+          "expert_interval_ms": 4.513031
+        },
+        {
+          "layer": 41,
+          "overlap_room_ms": 0.382241,
+          "idle_ms": 1.106914,
+          "expert_interval_ms": 2.538789
+        },
+        {
+          "layer": 35,
+          "overlap_room_ms": 0.38140799999999997,
+          "idle_ms": 1.387011,
+          "expert_interval_ms": 3.849415
+        },
+        {
+          "layer": 47,
+          "overlap_room_ms": 0.381056,
+          "idle_ms": 0.74957,
+          "expert_interval_ms": 1.657058
+        },
+        {
+          "layer": 1,
+          "overlap_room_ms": 0.37942499999999996,
+          "idle_ms": 0.625665,
+          "expert_interval_ms": 2.371876
+        },
+        {
+          "layer": 45,
+          "overlap_room_ms": 0.379297,
+          "idle_ms": 0.242433,
+          "expert_interval_ms": 1.151266
+        },
+        {
+          "layer": 46,
+          "overlap_room_ms": 0.377184,
+          "idle_ms": 0.243456,
+          "expert_interval_ms": 1.153345
+        },
+        {
+          "layer": 24,
+          "overlap_room_ms": 0.375168,
+          "idle_ms": 0.247169,
+          "expert_interval_ms": 1.071394
+        },
+        {
+          "layer": 23,
+          "overlap_room_ms": 0.370945,
+          "idle_ms": 0.26384,
+          "expert_interval_ms": 1.082849
+        },
+        {
+          "layer": 40,
+          "overlap_room_ms": 0.365761,
+          "idle_ms": 1.478402,
+          "expert_interval_ms": 5.115368
+        },
+        {
+          "layer": 18,
+          "overlap_room_ms": 0.36425699999999994,
+          "idle_ms": 0.459873,
+          "expert_interval_ms": 2.151684
+        }
+      ]
+    },
+    {
+      "position": 36,
+      "wall_ms": 213.348337,
+      "sources": {
+        "pageable": {
+          "stream": 13,
+          "source": "pageable",
+          "calls": 1426,
+          "bytes": 1733807632,
+          "active_ms": 55.078627,
+          "with_kernels_ms": 0.0,
+          "outside_kernels_ms": 55.078627,
+          "active_GB_s": 31.478773644811444
+        },
+        "pinned": {
+          "stream": 14,
+          "source": "pinned",
+          "calls": 43,
+          "bytes": 1621804032,
+          "active_ms": 28.616911,
+          "with_kernels_ms": 1.560673,
+          "outside_kernels_ms": 27.056238,
+          "active_GB_s": 56.6729243418341
+        }
+      },
+      "expert_intervals_ms": 152.45359599999998,
+      "maximum_added_overlap_inside_same_expert_layers_ms": 22.107073999999997,
+      "idle_inside_expert_layers_ms": 46.844904,
+      "pageable_saved_ms_at_observed_pinned_rate": 24.485400126048834,
+      "layers_by_overlap_room": [
+        {
+          "layer": 13,
+          "overlap_room_ms": 0.527009,
+          "idle_ms": 0.925984,
+          "expert_interval_ms": 3.008773
+        },
+        {
+          "layer": 32,
+          "overlap_room_ms": 0.523201,
+          "idle_ms": 0.860416,
+          "expert_interval_ms": 3.298565
+        },
+        {
+          "layer": 16,
+          "overlap_room_ms": 0.521793,
+          "idle_ms": 0.928962,
+          "expert_interval_ms": 3.043621
+        },
+        {
+          "layer": 11,
+          "overlap_room_ms": 0.51904,
+          "idle_ms": 1.066819,
+          "expert_interval_ms": 2.598244
+        },
+        {
+          "layer": 14,
+          "overlap_room_ms": 0.517824,
+          "idle_ms": 0.510208,
+          "expert_interval_ms": 2.196803
+        },
+        {
+          "layer": 27,
+          "overlap_room_ms": 0.514273,
+          "idle_ms": 0.69725,
+          "expert_interval_ms": 2.751941
+        },
+        {
+          "layer": 1,
+          "overlap_room_ms": 0.512993,
+          "idle_ms": 2.21837,
+          "expert_interval_ms": 6.091082
+        },
+        {
+          "layer": 39,
+          "overlap_room_ms": 0.512289,
+          "idle_ms": 1.258531,
+          "expert_interval_ms": 3.54023
+        },
+        {
+          "layer": 15,
+          "overlap_room_ms": 0.512129,
+          "idle_ms": 1.241954,
+          "expert_interval_ms": 4.284615
+        },
+        {
+          "layer": 33,
+          "overlap_room_ms": 0.510944,
+          "idle_ms": 0.908482,
+          "expert_interval_ms": 2.853156
+        },
+        {
+          "layer": 28,
+          "overlap_room_ms": 0.509056,
+          "idle_ms": 0.376994,
+          "expert_interval_ms": 1.682691
+        },
+        {
+          "layer": 6,
+          "overlap_room_ms": 0.508641,
+          "idle_ms": 0.854146,
+          "expert_interval_ms": 3.514662
+        },
+        {
+          "layer": 12,
+          "overlap_room_ms": 0.508065,
+          "idle_ms": 0.701666,
+          "expert_interval_ms": 2.425124
+        },
+        {
+          "layer": 37,
+          "overlap_room_ms": 0.502017,
+          "idle_ms": 0.753505,
+          "expert_interval_ms": 2.636068
+        },
+        {
+          "layer": 8,
+          "overlap_room_ms": 0.499872,
+          "idle_ms": 1.004417,
+          "expert_interval_ms": 4.010247
+        },
+        {
+          "layer": 17,
+          "overlap_room_ms": 0.475265,
+          "idle_ms": 1.472578,
+          "expert_interval_ms": 4.196647
+        },
+        {
+          "layer": 35,
+          "overlap_room_ms": 0.475201,
+          "idle_ms": 1.375905,
+          "expert_interval_ms": 3.351846
+        },
+        {
+          "layer": 24,
+          "overlap_room_ms": 0.467936,
+          "idle_ms": 0.940162,
+          "expert_interval_ms": 3.286309
+        },
+        {
+          "layer": 34,
+          "overlap_room_ms": 0.46761600000000003,
+          "idle_ms": 1.190531,
+          "expert_interval_ms": 3.681542
+        },
+        {
+          "layer": 18,
+          "overlap_room_ms": 0.466081,
+          "idle_ms": 1.531393,
+          "expert_interval_ms": 3.856679
+        },
+        {
+          "layer": 21,
+          "overlap_room_ms": 0.464864,
+          "idle_ms": 0.549441,
+          "expert_interval_ms": 2.512196
+        },
+        {
+          "layer": 19,
+          "overlap_room_ms": 0.464673,
+          "idle_ms": 0.815073,
+          "expert_interval_ms": 3.528998
+        },
+        {
+          "layer": 30,
+          "overlap_room_ms": 0.464417,
+          "idle_ms": 0.591873,
+          "expert_interval_ms": 2.174244
+        },
+        {
+          "layer": 26,
+          "overlap_room_ms": 0.464353,
+          "idle_ms": 0.576481,
+          "expert_interval_ms": 2.155812
+        },
+        {
+          "layer": 23,
+          "overlap_room_ms": 0.463648,
+          "idle_ms": 0.760257,
+          "expert_interval_ms": 2.712868
+        },
+        {
+          "layer": 0,
+          "overlap_room_ms": 0.461122,
+          "idle_ms": 1.084737,
+          "expert_interval_ms": 3.402502
+        },
+        {
+          "layer": 7,
+          "overlap_room_ms": 0.460641,
+          "idle_ms": 0.561569,
+          "expert_interval_ms": 2.513188
+        },
+        {
+          "layer": 20,
+          "overlap_room_ms": 0.459744,
+          "idle_ms": 0.439074,
+          "expert_interval_ms": 2.02474
+        },
+        {
+          "layer": 3,
+          "overlap_room_ms": 0.45792099999999997,
+          "idle_ms": 1.025985,
+          "expert_interval_ms": 3.132677
+        },
+        {
+          "layer": 4,
+          "overlap_room_ms": 0.455136,
+          "idle_ms": 1.05773,
+          "expert_interval_ms": 3.795398
+        },
+        {
+          "layer": 10,
+          "overlap_room_ms": 0.45430600000000004,
+          "idle_ms": 2.085476,
+          "expert_interval_ms": 4.935945
+        },
+        {
+          "layer": 5,
+          "overlap_room_ms": 0.453697,
+          "idle_ms": 2.278498,
+          "expert_interval_ms": 5.918986
+        },
+        {
+          "layer": 9,
+          "overlap_room_ms": 0.45280099999999995,
+          "idle_ms": 1.207778,
+          "expert_interval_ms": 3.891462
+        },
+        {
+          "layer": 36,
+          "overlap_room_ms": 0.44953699999999996,
+          "idle_ms": 0.783009,
+          "expert_interval_ms": 2.50106
+        },
+        {
+          "layer": 38,
+          "overlap_room_ms": 0.445376,
+          "idle_ms": 0.962306,
+          "expert_interval_ms": 3.67831
+        },
+        {
+          "layer": 41,
+          "overlap_room_ms": 0.431937,
+          "idle_ms": 1.494083,
+          "expert_interval_ms": 4.097479
+        },
+        {
+          "layer": 40,
+          "overlap_room_ms": 0.423905,
+          "idle_ms": 1.111745,
+          "expert_interval_ms": 3.188165
+        },
+        {
+          "layer": 47,
+          "overlap_room_ms": 0.421728,
+          "idle_ms": 1.029922,
+          "expert_interval_ms": 3.073253
+        },
+        {
+          "layer": 45,
+          "overlap_room_ms": 0.418658,
+          "idle_ms": 1.11821,
+          "expert_interval_ms": 4.767016
+        },
+        {
+          "layer": 43,
+          "overlap_room_ms": 0.414336,
+          "idle_ms": 0.855841,
+          "expert_interval_ms": 3.164421
+        },
+        {
+          "layer": 42,
+          "overlap_room_ms": 0.398656,
+          "idle_ms": 0.216352,
+          "expert_interval_ms": 1.418498
+        },
+        {
+          "layer": 25,
+          "overlap_room_ms": 0.388225,
+          "idle_ms": 0.241536,
+          "expert_interval_ms": 1.098018
+        },
+        {
+          "layer": 44,
+          "overlap_room_ms": 0.384288,
+          "idle_ms": 0.253185,
+          "expert_interval_ms": 1.161506
+        },
+        {
+          "layer": 46,
+          "overlap_room_ms": 0.383264,
+          "idle_ms": 1.160035,
+          "expert_interval_ms": 3.132869
+        },
+        {
+          "layer": 31,
+          "overlap_room_ms": 0.382593,
+          "idle_ms": 0.77296,
+          "expert_interval_ms": 2.878725
+        },
+        {
+          "layer": 29,
+          "overlap_room_ms": 0.38214499999999996,
+          "idle_ms": 1.57181,
+          "expert_interval_ms": 3.666182
+        },
+        {
+          "layer": 2,
+          "overlap_room_ms": 0.38156899999999994,
+          "idle_ms": 0.956832,
+          "expert_interval_ms": 3.456261
+        },
+        {
+          "layer": 22,
+          "overlap_room_ms": 0.37228900000000004,
+          "idle_ms": 0.464833,
+          "expert_interval_ms": 2.163972
+        }
+      ]
+    }
+  ],
+  "scope": "CUPTI observed source classes, durations and bytes. Overlap room assumes ideal rescheduling of existing kernel and copy intervals between each layer's routing readback and last reduction. The bandwidth scenario assumes current pageable traffic could run at the measured pinned bandwidth. Neither scenario includes new staging work or establishes a serving speedup. The two potential savings need not add."
+}

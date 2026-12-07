@@ -1,0 +1,14 @@
+{
+  "source_sha256": "213fe2d234dc5a23a02662ac48bd851a11d13da3c866d53a40d06c34bc8c01c6",
+  "compiler": "nvcc: NVIDIA (R) Cuda compiler driver\nCopyright (c) 2005-2026 NVIDIA Corporation\nBuilt on Mon_Oct_12_19:25:48_PDT_2026\nCuda compilation tools, release 13.5, V13.5.37\nBuild cuda_13.5.r13.5/compiler.39125733_0",
+  "sass_sha256": "0479646b09c18c37cd2fc8b313f71e1a7ec8e17d9e0808325824918e3d28f8bf",
+  "vector_load_instructions": [
+    "/*0210*/              @!P0 LDG.E.128.CONSTANT R4, desc[UR6][R4.64]",
+    "/*0230*/              @!P1 LDG.E.128.CONSTANT R8, desc[UR6][R8.64]",
+    "/*0240*/              @!P2 LDG.E.128.CONSTANT R12, desc[UR6][R12.64]",
+    "/*0260*/              @!P3 LDG.E.128.CONSTANT R16, desc[UR6][R16.64]"
+  ],
+  "fixture_trials": 40,
+  "missing_repeat_and_bad_checksum_rejected": true,
+  "scope": "Offline SM120 compilation on Linux, no GPU process."
+}

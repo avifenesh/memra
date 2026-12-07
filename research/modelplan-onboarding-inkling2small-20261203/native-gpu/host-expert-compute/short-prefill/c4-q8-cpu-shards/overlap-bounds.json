@@ -362,6 +362,683 @@
           }
         }
       }
+    },
+    "sponsored RTX host": {
+      "receipt_sha256": "5742b51f177680d2f9f8869b516e66f0dfa261e4d9b86294b9d61eb4a0abc29a",
+      "cases": {
+        "median": {
+          "registered_copy": {
+            "copy_control_ms": 48.7166761627907,
+            "copy_after_assignment_ms": 39.89970016611296,
+            "copy_control_aggregate_tok_s": 82.10740787474248,
+            "arms": {
+              "t4-p1": {
+                "cold": {
+                  "all_assigned_layers_ms": 61.594477950996705,
+                  "paper_aggregate_tok_s": 64.94088647333479,
+                  "cpu_dependency_ms_above_remaining_copy": 21.69477778488375,
+                  "uniform_cpu_speedup_to_match_copy_control": 2.0592911554972737,
+                  "uniform_cpu_speedup_for_40ms": 118.53563998313157,
+                  "per_layer_hindsight_choice_ms": 48.6736219209118,
+                  "per_layer_hindsight_aggregate_tok_s": 82.18003596484911
+                },
+                "warm": {
+                  "all_assigned_layers_ms": 63.36990295099672,
+                  "paper_aggregate_tok_s": 63.121447465260566,
+                  "cpu_dependency_ms_above_remaining_copy": 23.470202784883764,
+                  "uniform_cpu_speedup_to_match_copy_control": 2.2197639813727648,
+                  "uniform_cpu_speedup_for_40ms": 137.57615008158922,
+                  "per_layer_hindsight_choice_ms": 48.700386920911804,
+                  "per_layer_hindsight_aggregate_tok_s": 82.13487105340454
+                }
+              },
+              "t4-p2": {
+                "cold": {
+                  "all_assigned_layers_ms": 65.57797795099673,
+                  "paper_aggregate_tok_s": 60.9960862622054,
+                  "cpu_dependency_ms_above_remaining_copy": 25.678277784883765,
+                  "uniform_cpu_speedup_to_match_copy_control": 2.423130083731575,
+                  "uniform_cpu_speedup_for_40ms": 133.52629292571868,
+                  "per_layer_hindsight_choice_ms": 48.68468404185127,
+                  "per_layer_hindsight_aggregate_tok_s": 82.16136303896812
+                },
+                "warm": {
+                  "all_assigned_layers_ms": 63.168073450996715,
+                  "paper_aggregate_tok_s": 63.32312798969627,
+                  "cpu_dependency_ms_above_remaining_copy": 23.268373284883758,
+                  "uniform_cpu_speedup_to_match_copy_control": 2.211248543961485,
+                  "uniform_cpu_speedup_for_40ms": 118.17556959616661,
+                  "per_layer_hindsight_choice_ms": 48.66679692091181,
+                  "per_layer_hindsight_aggregate_tok_s": 82.1915608397319
+                }
+              },
+              "t8-p1": {
+                "cold": {
+                  "all_assigned_layers_ms": 56.94402845099671,
+                  "paper_aggregate_tok_s": 70.24441559209684,
+                  "cpu_dependency_ms_above_remaining_copy": 17.044328284883758,
+                  "uniform_cpu_speedup_to_match_copy_control": 1.6923615874603009,
+                  "uniform_cpu_speedup_for_40ms": 85.95158801270244,
+                  "per_layer_hindsight_choice_ms": 48.30026792774089,
+                  "per_layer_hindsight_aggregate_tok_s": 82.8152756002132
+                },
+                "warm": {
+                  "all_assigned_layers_ms": 56.54206795099671,
+                  "paper_aggregate_tok_s": 70.7437867936963,
+                  "cpu_dependency_ms_above_remaining_copy": 16.642367784883756,
+                  "uniform_cpu_speedup_to_match_copy_control": 1.649983919839567,
+                  "uniform_cpu_speedup_for_40ms": 96.75130181102608,
+                  "per_layer_hindsight_choice_ms": 48.44630267903288,
+                  "per_layer_hindsight_aggregate_tok_s": 82.56564028220802
+                }
+              },
+              "t8-p2": {
+                "cold": {
+                  "all_assigned_layers_ms": 54.09942345099671,
+                  "paper_aggregate_tok_s": 73.93794138348262,
+                  "cpu_dependency_ms_above_remaining_copy": 14.199723284883753,
+                  "uniform_cpu_speedup_to_match_copy_control": 1.4431271541035358,
+                  "uniform_cpu_speedup_for_40ms": 77.84379791490204,
+                  "per_layer_hindsight_choice_ms": 48.363767927740895,
+                  "per_layer_hindsight_aggregate_tok_s": 82.70654192982443
+                },
+                "warm": {
+                  "all_assigned_layers_ms": 54.93097795099671,
+                  "paper_aggregate_tok_s": 72.81865623379859,
+                  "cpu_dependency_ms_above_remaining_copy": 15.031277784883756,
+                  "uniform_cpu_speedup_to_match_copy_control": 1.5276714214090141,
+                  "uniform_cpu_speedup_for_40ms": 83.2272564818245,
+                  "per_layer_hindsight_choice_ms": 48.33787237195462,
+                  "per_layer_hindsight_aggregate_tok_s": 82.75084946272437
+                }
+              },
+              "t16-p1": {
+                "cold": {
+                  "all_assigned_layers_ms": 52.55228345099671,
+                  "paper_aggregate_tok_s": 76.11467546847645,
+                  "cpu_dependency_ms_above_remaining_copy": 12.65258328488375,
+                  "uniform_cpu_speedup_to_match_copy_control": 1.3222162103573893,
+                  "uniform_cpu_speedup_for_40ms": 68.20031235250951,
+                  "per_layer_hindsight_choice_ms": 48.09343879060542,
+                  "per_layer_hindsight_aggregate_tok_s": 83.17142838164779
+                },
+                "warm": {
+                  "all_assigned_layers_ms": 52.78652845099671,
+                  "paper_aggregate_tok_s": 75.77690970364375,
+                  "cpu_dependency_ms_above_remaining_copy": 12.886828284883759,
+                  "uniform_cpu_speedup_to_match_copy_control": 1.3382345395495676,
+                  "uniform_cpu_speedup_for_40ms": 69.63620705361298,
+                  "per_layer_hindsight_choice_ms": 48.14287848352716,
+                  "per_layer_hindsight_aggregate_tok_s": 83.08601658225862
+                }
+              },
+              "t16-p2": {
+                "cold": {
+                  "all_assigned_layers_ms": 51.2384024509967,
+                  "paper_aggregate_tok_s": 78.06644642805782,
+                  "cpu_dependency_ms_above_remaining_copy": 11.338702284883748,
+                  "uniform_cpu_speedup_to_match_copy_control": 1.2038272450748053,
+                  "uniform_cpu_speedup_for_40ms": 64.53250468281371,
+                  "per_layer_hindsight_choice_ms": 48.1522281764489,
+                  "per_layer_hindsight_aggregate_tok_s": 83.06988381394129
+                },
+                "warm": {
+                  "all_assigned_layers_ms": 51.119778450996705,
+                  "paper_aggregate_tok_s": 78.24760046318256,
+                  "cpu_dependency_ms_above_remaining_copy": 11.220078284883748,
+                  "uniform_cpu_speedup_to_match_copy_control": 1.1938852016887722,
+                  "uniform_cpu_speedup_for_40ms": 65.070297198612,
+                  "per_layer_hindsight_choice_ms": 48.1068831764489,
+                  "per_layer_hindsight_aggregate_tok_s": 83.14818454000843
+                }
+              },
+              "t32-p1": {
+                "cold": {
+                  "all_assigned_layers_ms": 50.85846345099671,
+                  "paper_aggregate_tok_s": 78.64964311896861,
+                  "cpu_dependency_ms_above_remaining_copy": 10.958763284883748,
+                  "uniform_cpu_speedup_to_match_copy_control": 1.1701141774249386,
+                  "uniform_cpu_speedup_for_40ms": 57.4378817664758,
+                  "per_layer_hindsight_choice_ms": 48.34049029738837,
+                  "per_layer_hindsight_aggregate_tok_s": 82.74636801141637
+                },
+                "warm": {
+                  "all_assigned_layers_ms": 50.56409345099671,
+                  "paper_aggregate_tok_s": 79.10751932844458,
+                  "cpu_dependency_ms_above_remaining_copy": 10.664393284883754,
+                  "uniform_cpu_speedup_to_match_copy_control": 1.1467334660516215,
+                  "uniform_cpu_speedup_for_40ms": 56.00467899405518,
+                  "per_layer_hindsight_choice_ms": 48.26415691837397,
+                  "per_layer_hindsight_aggregate_tok_s": 82.87723758989388
+                }
+              },
+              "t32-p2": {
+                "cold": {
+                  "all_assigned_layers_ms": 50.155712950996715,
+                  "paper_aggregate_tok_s": 79.75163275832789,
+                  "cpu_dependency_ms_above_remaining_copy": 10.256012784883758,
+                  "uniform_cpu_speedup_to_match_copy_control": 1.1142973258165796,
+                  "uniform_cpu_speedup_for_40ms": 54.37940212486819,
+                  "per_layer_hindsight_choice_ms": 48.0491843463917,
+                  "per_layer_hindsight_aggregate_tok_s": 83.24803124988705
+                },
+                "warm": {
+                  "all_assigned_layers_ms": 50.55562845099671,
+                  "paper_aggregate_tok_s": 79.12076503760957,
+                  "cpu_dependency_ms_above_remaining_copy": 10.65592828488375,
+                  "uniform_cpu_speedup_to_match_copy_control": 1.1460611226682111,
+                  "uniform_cpu_speedup_for_40ms": 55.97681254710521,
+                  "per_layer_hindsight_choice_ms": 48.18986903931343,
+                  "per_layer_hindsight_aggregate_tok_s": 83.00499834803014
+                }
+              }
+            }
+          },
+          "historical_C8": {
+            "copy_control_ms": 87.12556516164575,
+            "copy_after_assignment_ms": 71.35716556557594,
+            "copy_control_aggregate_tok_s": 45.910749532341306,
+            "arms": {
+              "t4-p1": {
+                "cold": {
+                  "all_assigned_layers_ms": 90.28597109498855,
+                  "paper_aggregate_tok_s": 44.30367145070255,
+                  "cpu_dependency_ms_above_remaining_copy": 18.92880552941262,
+                  "uniform_cpu_speedup_to_match_copy_control": 1.1514624916478873,
+                  "uniform_cpu_speedup_for_40ms": null,
+                  "per_layer_hindsight_choice_ms": 85.24458083738605,
+                  "per_layer_hindsight_aggregate_tok_s": 46.923803961573405
+                },
+                "warm": {
+                  "all_assigned_layers_ms": 92.0627933882196,
+                  "paper_aggregate_tok_s": 43.44860559610004,
+                  "cpu_dependency_ms_above_remaining_copy": 20.70562782264367,
+                  "uniform_cpu_speedup_to_match_copy_control": 1.241191639190287,
+                  "uniform_cpu_speedup_for_40ms": null,
+                  "per_layer_hindsight_choice_ms": 84.87705921001103,
+                  "per_layer_hindsight_aggregate_tok_s": 47.12698622254116
+                }
+              },
+              "t4-p2": {
+                "cold": {
+                  "all_assigned_layers_ms": 94.31932609498857,
+                  "paper_aggregate_tok_s": 42.409124042845875,
+                  "cpu_dependency_ms_above_remaining_copy": 22.96216052941263,
+                  "uniform_cpu_speedup_to_match_copy_control": 1.3549047672798658,
+                  "uniform_cpu_speedup_for_40ms": null,
+                  "per_layer_hindsight_choice_ms": 85.35490539348204,
+                  "per_layer_hindsight_aggregate_tok_s": 46.86315310830925
+                },
+                "warm": {
+                  "all_assigned_layers_ms": 91.96768888821961,
+                  "paper_aggregate_tok_s": 43.49353613595449,
+                  "cpu_dependency_ms_above_remaining_copy": 20.610523322643665,
+                  "uniform_cpu_speedup_to_match_copy_control": 1.236430191663608,
+                  "uniform_cpu_speedup_for_40ms": null,
+                  "per_layer_hindsight_choice_ms": 85.22037583738603,
+                  "per_layer_hindsight_aggregate_tok_s": 46.93713165068215
+                }
+              },
+              "t8-p1": {
+                "cold": {
+                  "all_assigned_layers_ms": 86.0564079963122,
+                  "paper_aggregate_tok_s": 46.48114060456036,
+                  "cpu_dependency_ms_above_remaining_copy": 14.699242430736263,
+                  "uniform_cpu_speedup_to_match_copy_control": 1.0,
+                  "uniform_cpu_speedup_for_40ms": null,
+                  "per_layer_hindsight_choice_ms": 83.20052186865497,
+                  "per_layer_hindsight_aggregate_tok_s": 48.07662151824751
+                },
+                "warm": {
+                  "all_assigned_layers_ms": 85.54032838821959,
+                  "paper_aggregate_tok_s": 46.7615693716564,
+                  "cpu_dependency_ms_above_remaining_copy": 14.18316282264366,
+                  "uniform_cpu_speedup_to_match_copy_control": 1.0,
+                  "uniform_cpu_speedup_for_40ms": null,
+                  "per_layer_hindsight_choice_ms": 82.58977216618936,
+                  "per_layer_hindsight_aggregate_tok_s": 48.432147166492875
+                }
+              },
+              "t8-p2": {
+                "cold": {
+                  "all_assigned_layers_ms": 83.19107299631222,
+                  "paper_aggregate_tok_s": 48.082082078413826,
+                  "cpu_dependency_ms_above_remaining_copy": 11.833907430736268,
+                  "uniform_cpu_speedup_to_match_copy_control": 1.0,
+                  "uniform_cpu_speedup_for_40ms": null,
+                  "per_layer_hindsight_choice_ms": 82.30678423182177,
+                  "per_layer_hindsight_aggregate_tok_s": 48.59866701551322
+                },
+                "warm": {
+                  "all_assigned_layers_ms": 84.1396583882196,
+                  "paper_aggregate_tok_s": 47.540007609063935,
+                  "cpu_dependency_ms_above_remaining_copy": 12.782492822643661,
+                  "uniform_cpu_speedup_to_match_copy_control": 1.0,
+                  "uniform_cpu_speedup_for_40ms": null,
+                  "per_layer_hindsight_choice_ms": 82.99194971019124,
+                  "per_layer_hindsight_aggregate_tok_s": 48.197445824179844
+                }
+              },
+              "t16-p1": {
+                "cold": {
+                  "all_assigned_layers_ms": 81.8005779963122,
+                  "paper_aggregate_tok_s": 48.89940997947877,
+                  "cpu_dependency_ms_above_remaining_copy": 10.44341243073626,
+                  "uniform_cpu_speedup_to_match_copy_control": 1.0,
+                  "uniform_cpu_speedup_for_40ms": null,
+                  "per_layer_hindsight_choice_ms": 81.31344423182176,
+                  "per_layer_hindsight_aggregate_tok_s": 49.19235727607529
+                },
+                "warm": {
+                  "all_assigned_layers_ms": 82.0130229963122,
+                  "paper_aggregate_tok_s": 48.77274186295833,
+                  "cpu_dependency_ms_above_remaining_copy": 10.655857430736269,
+                  "uniform_cpu_speedup_to_match_copy_control": 1.0,
+                  "uniform_cpu_speedup_for_40ms": null,
+                  "per_layer_hindsight_choice_ms": 81.34536814359029,
+                  "per_layer_hindsight_aggregate_tok_s": 49.17305178260706
+                }
+              },
+              "t16-p2": {
+                "cold": {
+                  "all_assigned_layers_ms": 80.5742361044048,
+                  "paper_aggregate_tok_s": 49.643660224304995,
+                  "cpu_dependency_ms_above_remaining_copy": 9.217070538828871,
+                  "uniform_cpu_speedup_to_match_copy_control": 1.0,
+                  "uniform_cpu_speedup_for_40ms": null,
+                  "per_layer_hindsight_choice_ms": 80.39180116050079,
+                  "per_layer_hindsight_aggregate_tok_s": 49.7563177122263
+                },
+                "warm": {
+                  "all_assigned_layers_ms": 80.46842710440482,
+                  "paper_aggregate_tok_s": 49.70893733029163,
+                  "cpu_dependency_ms_above_remaining_copy": 9.111261538828884,
+                  "uniform_cpu_speedup_to_match_copy_control": 1.0,
+                  "uniform_cpu_speedup_for_40ms": null,
+                  "per_layer_hindsight_choice_ms": 80.20634166050081,
+                  "per_layer_hindsight_aggregate_tok_s": 49.8713682383282
+                }
+              },
+              "t32-p1": {
+                "cold": {
+                  "all_assigned_layers_ms": 79.84162710440484,
+                  "paper_aggregate_tok_s": 50.09917940135919,
+                  "cpu_dependency_ms_above_remaining_copy": 8.484461538828896,
+                  "uniform_cpu_speedup_to_match_copy_control": 1.0,
+                  "uniform_cpu_speedup_for_40ms": null,
+                  "per_layer_hindsight_choice_ms": 79.48475166050082,
+                  "per_layer_hindsight_aggregate_tok_s": 50.324117726189755
+                },
+                "warm": {
+                  "all_assigned_layers_ms": 79.58555710440481,
+                  "paper_aggregate_tok_s": 50.26037569546161,
+                  "cpu_dependency_ms_above_remaining_copy": 8.22839153882888,
+                  "uniform_cpu_speedup_to_match_copy_control": 1.0,
+                  "uniform_cpu_speedup_for_40ms": null,
+                  "per_layer_hindsight_choice_ms": 79.2975066605008,
+                  "per_layer_hindsight_aggregate_tok_s": 50.442947936879534
+                }
+              },
+              "t32-p2": {
+                "cold": {
+                  "all_assigned_layers_ms": 79.17059160440482,
+                  "paper_aggregate_tok_s": 50.523810911846866,
+                  "cpu_dependency_ms_above_remaining_copy": 7.8134260388288865,
+                  "uniform_cpu_speedup_to_match_copy_control": 1.0,
+                  "uniform_cpu_speedup_for_40ms": null,
+                  "per_layer_hindsight_choice_ms": 78.83683616050081,
+                  "per_layer_hindsight_aggregate_tok_s": 50.737703271812656
+                },
+                "warm": {
+                  "all_assigned_layers_ms": 79.40342481117379,
+                  "paper_aggregate_tok_s": 50.37566086742788,
+                  "cpu_dependency_ms_above_remaining_copy": 8.046259245597852,
+                  "uniform_cpu_speedup_to_match_copy_control": 1.0,
+                  "uniform_cpu_speedup_for_40ms": null,
+                  "per_layer_hindsight_choice_ms": 79.00245936726978,
+                  "per_layer_hindsight_aggregate_tok_s": 50.63133517660052
+                }
+              }
+            }
+          }
+        },
+        "upper_quartile": {
+          "registered_copy": {
+            "copy_control_ms": 53.20576214700997,
+            "copy_after_assignment_ms": 39.978244176818016,
+            "copy_control_aggregate_tok_s": 75.17982711999906,
+            "arms": {
+              "t4-p1": {
+                "cold": {
+                  "all_assigned_layers_ms": 77.06922868512368,
+                  "paper_aggregate_tok_s": 51.901388767526385,
+                  "cpu_dependency_ms_above_remaining_copy": 37.09098450830565,
+                  "uniform_cpu_speedup_to_match_copy_control": 2.44792897384621,
+                  "uniform_cpu_speedup_for_40ms": 791.8721280228172,
+                  "per_layer_hindsight_choice_ms": 52.99239520579553,
+                  "per_layer_hindsight_aggregate_tok_s": 75.4825288509046
+                },
+                "warm": {
+                  "all_assigned_layers_ms": 79.00404818512368,
+                  "paper_aggregate_tok_s": 50.63031695068498,
+                  "cpu_dependency_ms_above_remaining_copy": 39.02580400830566,
+                  "uniform_cpu_speedup_to_match_copy_control": 2.572030503852119,
+                  "uniform_cpu_speedup_for_40ms": 815.346969481461,
+                  "per_layer_hindsight_choice_ms": 52.99239520579553,
+                  "per_layer_hindsight_aggregate_tok_s": 75.4825288509046
+                }
+              },
+              "t4-p2": {
+                "cold": {
+                  "all_assigned_layers_ms": 80.10404868512367,
+                  "paper_aggregate_tok_s": 49.93505404106809,
+                  "cpu_dependency_ms_above_remaining_copy": 40.12580450830565,
+                  "uniform_cpu_speedup_to_match_copy_control": 2.635875597311621,
+                  "uniform_cpu_speedup_for_40ms": 836.4847814665964,
+                  "per_layer_hindsight_choice_ms": 52.99239520579553,
+                  "per_layer_hindsight_aggregate_tok_s": 75.4825288509046
+                },
+                "warm": {
+                  "all_assigned_layers_ms": 81.49656418512365,
+                  "paper_aggregate_tok_s": 49.08182375534009,
+                  "cpu_dependency_ms_above_remaining_copy": 41.518320008305636,
+                  "uniform_cpu_speedup_to_match_copy_control": 2.7154144327595944,
+                  "uniform_cpu_speedup_for_40ms": 831.9924209989235,
+                  "per_layer_hindsight_choice_ms": 52.99239520579553,
+                  "per_layer_hindsight_aggregate_tok_s": 75.4825288509046
+                }
+              },
+              "t8-p1": {
+                "cold": {
+                  "all_assigned_layers_ms": 68.03223418512368,
+                  "paper_aggregate_tok_s": 58.79565838034264,
+                  "cpu_dependency_ms_above_remaining_copy": 28.053990008305675,
+                  "uniform_cpu_speedup_to_match_copy_control": 1.901699932876042,
+                  "uniform_cpu_speedup_for_40ms": 543.2309042569595,
+                  "per_layer_hindsight_choice_ms": 52.933323640642335,
+                  "per_layer_hindsight_aggregate_tok_s": 75.56676446685071
+                },
+                "warm": {
+                  "all_assigned_layers_ms": 70.15062418512369,
+                  "paper_aggregate_tok_s": 57.02016263524922,
+                  "cpu_dependency_ms_above_remaining_copy": 30.172380008305673,
+                  "uniform_cpu_speedup_to_match_copy_control": 2.031302235829891,
+                  "uniform_cpu_speedup_for_40ms": 669.7517201772632,
+                  "per_layer_hindsight_choice_ms": 52.87843623408088,
+                  "per_layer_hindsight_aggregate_tok_s": 75.64520218209374
+                }
+              },
+              "t8-p2": {
+                "cold": {
+                  "all_assigned_layers_ms": 65.22592418512369,
+                  "paper_aggregate_tok_s": 61.32530968280698,
+                  "cpu_dependency_ms_above_remaining_copy": 25.24768000830567,
+                  "uniform_cpu_speedup_to_match_copy_control": 1.7288069930329826,
+                  "uniform_cpu_speedup_for_40ms": 534.6106374699029,
+                  "per_layer_hindsight_choice_ms": 52.97783711009602,
+                  "per_layer_hindsight_aggregate_tok_s": 75.50327114501466
+                },
+                "warm": {
+                  "all_assigned_layers_ms": 65.6871836851237,
+                  "paper_aggregate_tok_s": 60.89467953405175,
+                  "cpu_dependency_ms_above_remaining_copy": 25.708939508305683,
+                  "uniform_cpu_speedup_to_match_copy_control": 1.757860003309741,
+                  "uniform_cpu_speedup_for_40ms": 518.0190106221751,
+                  "per_layer_hindsight_choice_ms": 52.899143640642336,
+                  "per_layer_hindsight_aggregate_tok_s": 75.61559081509981
+                }
+              },
+              "t16-p1": {
+                "cold": {
+                  "all_assigned_layers_ms": 62.443969185123706,
+                  "paper_aggregate_tok_s": 64.05742703737252,
+                  "cpu_dependency_ms_above_remaining_copy": 22.465725008305686,
+                  "uniform_cpu_speedup_to_match_copy_control": 1.5573853661056951,
+                  "uniform_cpu_speedup_for_40ms": 477.2634854194972,
+                  "per_layer_hindsight_choice_ms": 52.80047864064234,
+                  "per_layer_hindsight_aggregate_tok_s": 75.75688900897696
+                },
+                "warm": {
+                  "all_assigned_layers_ms": 63.77850868512371,
+                  "paper_aggregate_tok_s": 62.71705128365595,
+                  "cpu_dependency_ms_above_remaining_copy": 23.800264508305695,
+                  "uniform_cpu_speedup_to_match_copy_control": 1.6383606752230122,
+                  "uniform_cpu_speedup_for_40ms": 523.0974210815389,
+                  "per_layer_hindsight_choice_ms": 52.79004364064234,
+                  "per_layer_hindsight_aggregate_tok_s": 75.77186386185244
+                }
+              },
+              "t16-p2": {
+                "cold": {
+                  "all_assigned_layers_ms": 58.05178418512371,
+                  "paper_aggregate_tok_s": 68.90399763156695,
+                  "cpu_dependency_ms_above_remaining_copy": 18.073540008305688,
+                  "uniform_cpu_speedup_to_match_copy_control": 1.2923837663224553,
+                  "uniform_cpu_speedup_for_40ms": 388.98482163665915,
+                  "per_layer_hindsight_choice_ms": 52.83870864064234,
+                  "per_layer_hindsight_aggregate_tok_s": 75.70207718746727
+                },
+                "warm": {
+                  "all_assigned_layers_ms": 58.069819185123706,
+                  "paper_aggregate_tok_s": 68.88259781295682,
+                  "cpu_dependency_ms_above_remaining_copy": 18.091575008305686,
+                  "uniform_cpu_speedup_to_match_copy_control": 1.2934719044250365,
+                  "uniform_cpu_speedup_for_40ms": 389.1321385169574,
+                  "per_layer_hindsight_choice_ms": 52.802433640642334,
+                  "per_layer_hindsight_aggregate_tok_s": 75.75408412466007
+                }
+              },
+              "t32-p1": {
+                "cold": {
+                  "all_assigned_layers_ms": 57.8545091851237,
+                  "paper_aggregate_tok_s": 69.13894969190287,
+                  "cpu_dependency_ms_above_remaining_copy": 17.876265008305687,
+                  "uniform_cpu_speedup_to_match_copy_control": 1.280481218821098,
+                  "uniform_cpu_speedup_for_40ms": 383.7372610619756,
+                  "per_layer_hindsight_choice_ms": 52.76526323827984,
+                  "per_layer_hindsight_aggregate_tok_s": 75.80744896384981
+                },
+                "warm": {
+                  "all_assigned_layers_ms": 57.77845368512371,
+                  "paper_aggregate_tok_s": 69.22995935126393,
+                  "cpu_dependency_ms_above_remaining_copy": 17.800209508305695,
+                  "uniform_cpu_speedup_to_match_copy_control": 1.2758924255047148,
+                  "uniform_cpu_speedup_for_40ms": 378.9456703633763,
+                  "per_layer_hindsight_choice_ms": 52.75717499261723,
+                  "per_layer_hindsight_aggregate_tok_s": 75.81907106587407
+                }
+              },
+              "t32-p2": {
+                "cold": {
+                  "all_assigned_layers_ms": 55.1204191851237,
+                  "paper_aggregate_tok_s": 72.56838861413357,
+                  "cpu_dependency_ms_above_remaining_copy": 15.142175008305685,
+                  "uniform_cpu_speedup_to_match_copy_control": 1.1155204478263983,
+                  "uniform_cpu_speedup_for_40ms": 328.0025278892657,
+                  "per_layer_hindsight_choice_ms": 52.33241914151904,
+                  "per_layer_hindsight_aggregate_tok_s": 76.43445622460276
+                },
+                "warm": {
+                  "all_assigned_layers_ms": 55.2076341851237,
+                  "paper_aggregate_tok_s": 72.45374772965445,
+                  "cpu_dependency_ms_above_remaining_copy": 15.229390008305685,
+                  "uniform_cpu_speedup_to_match_copy_control": 1.1207825473338389,
+                  "uniform_cpu_speedup_for_40ms": 324.00244941500705,
+                  "per_layer_hindsight_choice_ms": 52.39939412836844,
+                  "per_layer_hindsight_aggregate_tok_s": 76.33676050148155
+                }
+              }
+            }
+          },
+          "historical_C8": {
+            "copy_control_ms": 95.15390749204997,
+            "copy_after_assignment_ms": 71.49763474085123,
+            "copy_control_aggregate_tok_s": 42.03715964406608,
+            "arms": {
+              "t4-p1": {
+                "cold": {
+                  "all_assigned_layers_ms": 105.95006312614038,
+                  "paper_aggregate_tok_s": 37.75363489154076,
+                  "cpu_dependency_ms_above_remaining_copy": 34.45242838528916,
+                  "uniform_cpu_speedup_to_match_copy_control": 1.3687711852097806,
+                  "uniform_cpu_speedup_for_40ms": null,
+                  "per_layer_hindsight_choice_ms": 93.68536128076497,
+                  "per_layer_hindsight_aggregate_tok_s": 42.6961047629675
+                },
+                "warm": {
+                  "all_assigned_layers_ms": 107.88488262614038,
+                  "paper_aggregate_tok_s": 37.076556998828345,
+                  "cpu_dependency_ms_above_remaining_copy": 36.387247885289156,
+                  "uniform_cpu_speedup_to_match_copy_control": 1.4381631488359332,
+                  "uniform_cpu_speedup_for_40ms": null,
+                  "per_layer_hindsight_choice_ms": 93.49980172466897,
+                  "per_layer_hindsight_aggregate_tok_s": 42.78083938379776
+                }
+              },
+              "t4-p2": {
+                "cold": {
+                  "all_assigned_layers_ms": 108.98488312614037,
+                  "paper_aggregate_tok_s": 36.70233784047237,
+                  "cpu_dependency_ms_above_remaining_copy": 37.48724838528915,
+                  "uniform_cpu_speedup_to_match_copy_control": 1.4738624379811895,
+                  "uniform_cpu_speedup_for_40ms": null,
+                  "per_layer_hindsight_choice_ms": 93.76773628076496,
+                  "per_layer_hindsight_aggregate_tok_s": 42.658596215045236
+                },
+                "warm": {
+                  "all_assigned_layers_ms": 110.37739862614038,
+                  "paper_aggregate_tok_s": 36.239303061928574,
+                  "cpu_dependency_ms_above_remaining_copy": 38.879763885289144,
+                  "uniform_cpu_speedup_to_match_copy_control": 1.5183369579650225,
+                  "uniform_cpu_speedup_for_40ms": null,
+                  "per_layer_hindsight_choice_ms": 93.82579470542848,
+                  "per_layer_hindsight_aggregate_tok_s": 42.63219951995325
+                }
+              },
+              "t8-p1": {
+                "cold": {
+                  "all_assigned_layers_ms": 96.97507699143316,
+                  "paper_aggregate_tok_s": 41.24771151615959,
+                  "cpu_dependency_ms_above_remaining_copy": 25.47744225058193,
+                  "uniform_cpu_speedup_to_match_copy_control": 1.0633446063372745,
+                  "uniform_cpu_speedup_for_40ms": null,
+                  "per_layer_hindsight_choice_ms": 90.93758109751609,
+                  "per_layer_hindsight_aggregate_tok_s": 43.986215068890345
+                },
+                "warm": {
+                  "all_assigned_layers_ms": 99.10992469820211,
+                  "paper_aggregate_tok_s": 40.35922751611738,
+                  "cpu_dependency_ms_above_remaining_copy": 27.61228995735088,
+                  "uniform_cpu_speedup_to_match_copy_control": 1.135812353447328,
+                  "uniform_cpu_speedup_for_40ms": null,
+                  "per_layer_hindsight_choice_ms": 91.15190083376642,
+                  "per_layer_hindsight_aggregate_tok_s": 43.88279304558655
+                }
+              },
+              "t8-p2": {
+                "cold": {
+                  "all_assigned_layers_ms": 94.19016077026386,
+                  "paper_aggregate_tok_s": 42.46728073600245,
+                  "cpu_dependency_ms_above_remaining_copy": 22.692526029412633,
+                  "uniform_cpu_speedup_to_match_copy_control": 1.0,
+                  "uniform_cpu_speedup_for_40ms": null,
+                  "per_layer_hindsight_choice_ms": 91.09260656960012,
+                  "per_layer_hindsight_aggregate_tok_s": 43.91135736075094
+                },
+                "warm": {
+                  "all_assigned_layers_ms": 94.66056527026385,
+                  "paper_aggregate_tok_s": 42.25624459963518,
+                  "cpu_dependency_ms_above_remaining_copy": 23.16293052941262,
+                  "uniform_cpu_speedup_to_match_copy_control": 1.0,
+                  "uniform_cpu_speedup_for_40ms": null,
+                  "per_layer_hindsight_choice_ms": 91.25701940603216,
+                  "per_layer_hindsight_aggregate_tok_s": 43.83224464304164
+                }
+              },
+              "t16-p1": {
+                "cold": {
+                  "all_assigned_layers_ms": 91.40817928466419,
+                  "paper_aggregate_tok_s": 43.759760136378645,
+                  "cpu_dependency_ms_above_remaining_copy": 19.910544543812954,
+                  "uniform_cpu_speedup_to_match_copy_control": 1.0,
+                  "uniform_cpu_speedup_for_40ms": null,
+                  "per_layer_hindsight_choice_ms": 90.04926956721008,
+                  "per_layer_hindsight_aggregate_tok_s": 44.4201271062451
+                },
+                "warm": {
+                  "all_assigned_layers_ms": 92.71955649143315,
+                  "paper_aggregate_tok_s": 43.14084483751366,
+                  "cpu_dependency_ms_above_remaining_copy": 21.221921750581927,
+                  "uniform_cpu_speedup_to_match_copy_control": 1.0,
+                  "uniform_cpu_speedup_for_40ms": null,
+                  "per_layer_hindsight_choice_ms": 90.60496706809477,
+                  "per_layer_hindsight_aggregate_tok_s": 44.14769001564532
+                }
+              },
+              "t16-p2": {
+                "cold": {
+                  "all_assigned_layers_ms": 87.04075306349489,
+                  "paper_aggregate_tok_s": 45.95548474956394,
+                  "cpu_dependency_ms_above_remaining_copy": 15.543118322643672,
+                  "uniform_cpu_speedup_to_match_copy_control": 1.0,
+                  "uniform_cpu_speedup_for_40ms": null,
+                  "per_layer_hindsight_choice_ms": 86.79932928944429,
+                  "per_layer_hindsight_aggregate_tok_s": 46.083305398149456
+                },
+                "warm": {
+                  "all_assigned_layers_ms": 87.10205485672593,
+                  "paper_aggregate_tok_s": 45.92314161335913,
+                  "cpu_dependency_ms_above_remaining_copy": 15.604420115874703,
+                  "uniform_cpu_speedup_to_match_copy_control": 1.0,
+                  "uniform_cpu_speedup_for_40ms": null,
+                  "per_layer_hindsight_choice_ms": 86.87999202657932,
+                  "per_layer_hindsight_aggregate_tok_s": 46.04051987914863
+                }
+              },
+              "t32-p1": {
+                "cold": {
+                  "all_assigned_layers_ms": 86.81148321260244,
+                  "paper_aggregate_tok_s": 46.07685356790816,
+                  "cpu_dependency_ms_above_remaining_copy": 15.313848471751221,
+                  "uniform_cpu_speedup_to_match_copy_control": 1.0,
+                  "uniform_cpu_speedup_for_40ms": null,
+                  "per_layer_hindsight_choice_ms": 86.56267943855184,
+                  "per_layer_hindsight_aggregate_tok_s": 46.20929049267099
+                },
+                "warm": {
+                  "all_assigned_layers_ms": 86.67155649143315,
+                  "paper_aggregate_tok_s": 46.151242252068826,
+                  "cpu_dependency_ms_above_remaining_copy": 15.173921750581925,
+                  "uniform_cpu_speedup_to_match_copy_control": 1.0,
+                  "uniform_cpu_speedup_for_40ms": null,
+                  "per_layer_hindsight_choice_ms": 86.44103849860328,
+                  "per_layer_hindsight_aggregate_tok_s": 46.27431679993794
+                }
+              },
+              "t32-p2": {
+                "cold": {
+                  "all_assigned_layers_ms": 84.03040821260245,
+                  "paper_aggregate_tok_s": 47.601815641306146,
+                  "cpu_dependency_ms_above_remaining_copy": 12.532773471751227,
+                  "uniform_cpu_speedup_to_match_copy_control": 1.0,
+                  "uniform_cpu_speedup_for_40ms": null,
+                  "per_layer_hindsight_choice_ms": 83.70863399464784,
+                  "per_layer_hindsight_aggregate_tok_s": 47.784796013464415
+                },
+                "warm": {
+                  "all_assigned_layers_ms": 84.10021199143316,
+                  "paper_aggregate_tok_s": 47.56230579308717,
+                  "cpu_dependency_ms_above_remaining_copy": 12.602577250581923,
+                  "uniform_cpu_speedup_to_match_copy_control": 1.0,
+                  "uniform_cpu_speedup_for_40ms": null,
+                  "per_layer_hindsight_choice_ms": 83.76922277347853,
+                  "per_layer_hindsight_aggregate_tok_s": 47.750234126159356
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "scope": "Conditional per-step model with fully overlapped CPU arithmetic and weight transfers within each MoE layer, then an FP32 rank return. No GPU kernels, input download time or other host overhead charged. Layers wait for their rank results; cross-layer expert prefetch or speculative routing would require a different bound. Per-layer choices use hindsight. Wall-clock CPU samples are measurements. Predicted tok/s are not end-to-end service results."

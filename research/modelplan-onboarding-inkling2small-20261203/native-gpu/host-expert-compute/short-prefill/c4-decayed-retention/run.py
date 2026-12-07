@@ -47,6 +47,10 @@ def main(package, out):
     solo_trace = "solo-reference.json" in files
     q8_retention = "q8-projection-result.json" in files
     router = "router-plan.json" in files
+    transfer = "q8-transfer-reference.json" in files
+    if transfer:
+        assert router
+        replacements["q8-transfer-reference.json"] = HERE / "q8-transfer-reference.json"
     restored = "restored-budget.json" in files
     assert sum((fixed, cold_backing, restored)) <= 1
     if cold_backing or restored:
@@ -79,6 +83,8 @@ def main(package, out):
                      "activity.cpp", "host_trace.cpp", "trace_now.inc", "check_deferred.cpp", "c4_trace_timing.py",
                      "c4_device_activity.py", "c4_driver_profile.py", "kernel_costs.py"):
             replacements[name] = HERE / name
+    if transfer:
+        replacements["heldout_http.py"] = HERE / "heldout_http.py"
     if fixed:
         for name in (
             "resident-study.json",
@@ -117,6 +123,9 @@ def main(package, out):
         if fixed:
             result = json.loads((out / "c4-fixed.json").read_bytes())
             assert result["phase"] == "complete" and len(result["loads"]) == 3
+        elif transfer:
+            result = json.loads((out / "c4-transfer.json").read_bytes())
+            assert result["phase"] == "complete" and len(result["trial"]["rounds"]) == 4
         elif router:
             result = json.loads((out / "c4-cold-router.json").read_bytes())
             assert result["phase"] == "complete" and len(result["trial"]["rounds"]) == 4
