@@ -1,0 +1,107 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "baseline_package": "2010dbb9d6e90a6853d7f703152978309d8a54351daccb5e0ed769b26072d5b7",
+  "activity_sha256": "1452b9415d16d43352704bd25d08f7f9b6c3f456c2f2461769ff2964625da146",
+  "attention_workspace_bytes": 100663296,
+  "current_launches": 384,
+  "joint_launches_if_eligible": 96,
+  "steps": [
+    {
+      "arm": "deferred",
+      "position": 34,
+      "starting_positions": [
+        274,
+        277,
+        178,
+        198
+      ],
+      "score_ms": 5.317196,
+      "fold_ms": 8.787799,
+      "serial_ms": 14.104995,
+      "ideal_parallel_ms": 4.115565,
+      "scheduling_opportunity_ms": 9.98943,
+      "full_attention_scratch_bytes": 357504
+    },
+    {
+      "arm": "deferred",
+      "position": 35,
+      "starting_positions": [
+        275,
+        278,
+        179,
+        199
+      ],
+      "score_ms": 5.347113,
+      "fold_ms": 8.813888,
+      "serial_ms": 14.161001,
+      "ideal_parallel_ms": 4.140014,
+      "scheduling_opportunity_ms": 10.020987,
+      "full_attention_scratch_bytes": 359040
+    },
+    {
+      "arm": "deferred",
+      "position": 36,
+      "starting_positions": [
+        276,
+        279,
+        180,
+        200
+      ],
+      "score_ms": 5.3652,
+      "fold_ms": 8.868689,
+      "serial_ms": 14.233889,
+      "ideal_parallel_ms": 4.153676,
+      "scheduling_opportunity_ms": 10.080213,
+      "full_attention_scratch_bytes": 360576
+    },
+    {
+      "arm": "pinned",
+      "position": 34,
+      "starting_positions": [
+        274,
+        277,
+        178,
+        198
+      ],
+      "score_ms": 5.285115,
+      "fold_ms": 8.743468,
+      "serial_ms": 14.028583,
+      "ideal_parallel_ms": 4.097529,
+      "scheduling_opportunity_ms": 9.931054,
+      "full_attention_scratch_bytes": 357504
+    },
+    {
+      "arm": "pinned",
+      "position": 35,
+      "starting_positions": [
+        275,
+        278,
+        179,
+        199
+      ],
+      "score_ms": 5.291226,
+      "fold_ms": 8.751054,
+      "serial_ms": 14.04228,
+      "ideal_parallel_ms": 4.10831,
+      "scheduling_opportunity_ms": 9.93397,
+      "full_attention_scratch_bytes": 359040
+    },
+    {
+      "arm": "pinned",
+      "position": 36,
+      "starting_positions": [
+        276,
+        279,
+        180,
+        200
+      ],
+      "score_ms": 5.3518,
+      "fold_ms": 8.846192,
+      "serial_ms": 14.197992,
+      "ideal_parallel_ms": 4.146837,
+      "scheduling_opportunity_ms": 10.051155,
+      "full_attention_scratch_bytes": 360576
+    }
+  ],
+  "assumption": "Per layer the four scores run simultaneously at their original durations, then the four folds do the same. Resources shared between users may change durations. Joint kernel times require a serving trial."
+}

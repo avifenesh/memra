@@ -1,0 +1,20 @@
+{
+  "driver_sha256": "5e9aa085398ffbd12fdc929a2a9b9cfe56e16d94856cc7d21350bf818988ab9c",
+  "http_sha256": "5d59833d4d4222bde0accb1716cb1b2d304de6cb23507b4f19973873c2e4d818",
+  "launcher_sha256": "965364f9a3bc17697b3b66c2596787fe0f37b1a2a764953216a4eb0dc82ad93e",
+  "native_decode_requests": {
+    "separate": 378,
+    "fused": 189,
+    "grouped": 378,
+    "both": 189
+  },
+  "full_width_late_grants": 360,
+  "forced_heads_per_arm": 28,
+  "gpu_markers": 8,
+  "rejected_changed_low_confidence_head": true,
+  "rejected_changed_natural_answer": true,
+  "preserved_divergent_serving_evidence": true,
+  "negative_cases": 5,
+  "shape_windows": 8,
+  "scope": "Real four-client loopback HTTP/SSE with synthetic native outputs and GPU activity."
+}

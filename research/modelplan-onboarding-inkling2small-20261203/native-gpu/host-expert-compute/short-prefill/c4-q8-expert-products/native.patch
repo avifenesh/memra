@@ -1,0 +1,209 @@
+diff --git a/crates/memra-engine/src/bin/inkling2_exl3.rs b/crates/memra-engine/src/bin/inkling2_exl3.rs
+index 3409506126..0f8f569df9 100644
+--- a/crates/memra-engine/src/bin/inkling2_exl3.rs
++++ b/crates/memra-engine/src/bin/inkling2_exl3.rs
+@@ -9,7 +9,7 @@ mod prompt_lookup;
+ mod source;
+ use memra_engine::inkling2_gpu::{
+     Dev, Exl3HostPriorities, Exl3ServingOptions, Head, HostPlanCounters, HostVisitProfile,
+-    Observer, Route, SessionChunk, SmallBf16Plan, Tap,
++    JointExpertProducts, Observer, Route, SessionChunk, SmallBf16Plan, Tap,
+ };
+ use memra_gguf::model_packs::inkling2::exl3::Exl3TextWeights;
+ use memra_gguf::safetensors::StModel;
+@@ -109,6 +109,61 @@ fn joint_expert_schedule(request: &Value) -> Result<JointExpertSchedule<'_>, Str
+     }
+ }
+ 
++fn expert_products(req: &Value) -> Result<JointExpertProducts, String> {
++    let flag = |key: &str| {
++        req.get(key)
++            .map(|v| {
++                v.as_bool()
++                    .ok_or_else(|| format!("{key} must be a boolean"))
++            })
++            .transpose()
++            .map(|v| v.unwrap_or(false))
++    };
++    Ok(JointExpertProducts {
++        grouped_expert_products: flag("grouped_expert_products")?,
++        mapped_gate_up: flag("mapped_gate_up")?,
++    })
++}
++
++fn joint_products(
++    req: &Value,
++    schedule: &JointExpertSchedule<'_>,
++) -> Result<JointExpertProducts, String> {
++    let products = expert_products(req)?;
++    if products != JointExpertProducts::default() && *schedule == JointExpertSchedule::Default {
++        return Err("joint expert products require a wave expert_schedule".into());
++    }
++    Ok(products)
++}
++
++#[test]
++fn joint_product_modes_match_explicit_wave_settings() {
++    let wave = JointExpertSchedule::VisitRetained { transfer: None };
++    for grouped in [true, false] {
++        for fused in [true, false] {
++            let req = json!({"grouped_expert_products":grouped,"mapped_gate_up":fused});
++            let expected = JointExpertProducts {
++                grouped_expert_products: grouped,
++                mapped_gate_up: fused,
++            };
++            assert_eq!(joint_products(&req, &wave), Ok(expected));
++            assert_eq!(
++                joint_products(&req, &JointExpertSchedule::Default).is_ok(),
++                !(grouped || fused)
++            );
++        }
++    }
++    assert_eq!(
++        joint_products(&json!({}), &wave),
++        Ok(JointExpertProducts::default())
++    );
++    for key in ["mapped_gate_up", "grouped_expert_products"] {
++        for value in [Value::Null, json!("true"), json!(1)] {
++            assert!(joint_products(&json!({(key):value}), &wave).is_err());
++        }
++    }
++}
++
+ #[test]
+ fn joint_expert_transfers_require_an_explicit_schedule() {
+     assert_eq!(
+@@ -682,21 +737,13 @@ fn configure_prefill(route: &mut Route<'_>, req: &Value) -> Result<(), String> {
+     route
+         .dev
+         .set_expert_wave_transfer(expert_wave_transfer(req)?)?;
+-    let grouped = req
+-        .get("grouped_expert_products")
+-        .map(|v| {
+-            v.as_bool()
+-                .ok_or("grouped_expert_products must be a boolean")
+-        })
+-        .transpose()?
+-        .unwrap_or(false);
+-    route.dev.set_grouped_expert_products_for_request(grouped)?;
+-    let fused = req
+-        .get("mapped_gate_up")
+-        .map(|x| x.as_bool().ok_or("mapped_gate_up must be a boolean"))
+-        .transpose()?
+-        .unwrap_or(false);
+-    route.dev.set_mapped_gate_up_for_request(fused);
++    let products = expert_products(req)?;
++    route
++        .dev
++        .set_grouped_expert_products_for_request(products.grouped_expert_products)?;
++    route
++        .dev
++        .set_mapped_gate_up_for_request(products.mapped_gate_up);
+     route.set_convolution_row_tile(
+         request_grid_size(req, "convolution_row_tile")?.unwrap_or(0) as u16
+     );
+@@ -1328,6 +1375,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
+                             let all_logits = req.get("logits").and_then(Value::as_bool).unwrap_or(false);
+                             let segmented = segmented_uploads(&req)?;
+                             let schedule = joint_expert_schedule(&req)?;
++                            let products = joint_products(&req, &schedule)?;
+                             let router_threads = req.get("host_router_threads").map(|v| v.as_u64()
+                                 .and_then(|n| usize::try_from(n).ok()).ok_or("host_router_threads must be a nonnegative integer")).transpose()?.unwrap_or(0);
+                             let quartet = matches!(&schedule, JointExpertSchedule::Wave{transfer:Some("first_four"),..} | JointExpertSchedule::VisitRetained{transfer:Some("first_four")});
+@@ -1348,9 +1396,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
+                                 route.with_joint_q8_attention(joint_q8, |route| route.with_single_decode_host_limit(limit, |route| match schedule {
+                                     JointExpertSchedule::Default => route.decode_sessions(&batch, all_logits),
+                                     JointExpertSchedule::VisitRetained {transfer} =>
+-                                        route.decode_sessions_with_visit_retention(&batch, all_logits, transfer),
++                                        route.decode_sessions_with_visit_products(&batch, all_logits, transfer, products),
+                                     JointExpertSchedule::Wave { retain, transfer } =>
+-                                        route.decode_sessions_with_expert_transfer(&batch, all_logits, retain, transfer),
++                                        route.decode_sessions_with_wave_products(&batch, all_logits, retain, transfer, products),
+                                 }))
+                             }));
+                             route.dev.set_segmented_uploads_for_request(None);
+diff --git a/crates/memra-engine/src/inkling2_gpu.rs b/crates/memra-engine/src/inkling2_gpu.rs
+index 502caab5b8..bcbd63cb6c 100644
+--- a/crates/memra-engine/src/inkling2_gpu.rs
++++ b/crates/memra-engine/src/inkling2_gpu.rs
+@@ -1880,6 +1880,13 @@ struct VerifyPrefixes {
+     offsets: Vec<[(usize, usize); 4]>,
+ }
+ 
++/// Product dispatch for one joint decode wave. The default uses separate projections.
++#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
++pub struct JointExpertProducts {
++    pub grouped_expert_products: bool,
++    pub mapped_gate_up: bool,
++}
++
+ /// Only request-local storage is banked. Weight tables, routing cache and work buffers
+ /// stay shared by all sessions. Expert-bank transfers join the compute stream before use.
+ struct SavedRequest {
+@@ -4428,6 +4435,21 @@ impl<'a> Route<'a> {
+         batch: &[(usize, u32)],
+         logits: bool,
+         transfer: Option<&str>,
++    ) -> Result<(Vec<u64>, CallOut), String> {
++        self.decode_sessions_with_visit_products(
++            batch,
++            logits,
++            transfer,
++            JointExpertProducts::default(),
++        )
++    }
++
++    pub fn decode_sessions_with_visit_products(
++        &mut self,
++        batch: &[(usize, u32)],
++        logits: bool,
++        transfer: Option<&str>,
++        products: JointExpertProducts,
+     ) -> Result<(Vec<u64>, CallOut), String> {
+         if batch.is_empty()
+             || batch.len() > 8
+@@ -4444,7 +4466,8 @@ impl<'a> Route<'a> {
+             sessions.push((id, state.as_ref().map_or(self.position, |s| s.position)));
+         }
+         let previous = self.dev.decode_visit_sessions.replace(sessions);
+-        let result = self.decode_sessions_with_expert_transfer(batch, logits, true, transfer);
++        let result =
++            self.decode_sessions_with_wave_products(batch, logits, true, transfer, products);
+         self.dev.decode_visit_sessions = previous;
+         result
+     }
+@@ -4456,6 +4479,23 @@ impl<'a> Route<'a> {
+         logits: bool,
+         retain: bool,
+         transfer: Option<&str>,
++    ) -> Result<(Vec<u64>, CallOut), String> {
++        self.decode_sessions_with_wave_products(
++            batch,
++            logits,
++            retain,
++            transfer,
++            JointExpertProducts::default(),
++        )
++    }
++
++    pub fn decode_sessions_with_wave_products(
++        &mut self,
++        batch: &[(usize, u32)],
++        logits: bool,
++        retain: bool,
++        transfer: Option<&str>,
++        products: JointExpertProducts,
+     ) -> Result<(Vec<u64>, CallOut), String> {
+         let previous = (
+             self.dev.exl3_reuse_for_request,
+@@ -4477,6 +4517,10 @@ impl<'a> Route<'a> {
+             .set_expert_prefill_for_request(Some(true), true)
+             .and_then(|()| {
+                 self.dev.exl3_joint_decode_retention = retain;
++                self.dev
++                    .set_grouped_expert_products_for_request(products.grouped_expert_products)?;
++                self.dev
++                    .set_mapped_gate_up_for_request(products.mapped_gate_up);
+                 let mode = wave_transfer::Mode::parse(transfer)?;
+                 if mode == wave_transfer::Mode::FirstFour
+                     && (batch.len() != 8 || self.dev.exl3_options.decode_host_ranks(8) != 0)

@@ -1,0 +1,188 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "package_sha256": "2010dbb9d6e90a6853d7f703152978309d8a54351daccb5e0ed769b26072d5b7",
+  "activity_sha256": "1452b9415d16d43352704bd25d08f7f9b6c3f456c2f2461769ff2964625da146",
+  "scope": "Device-timestamp regions. Exposed H2D is H2D outside any kernel. Idle excludes every recorded kernel and copy. A region identifies when activity happens and does not establish its host-side cause.",
+  "steps": [
+    {
+      "arm": "deferred",
+      "position": 34,
+      "regions_ms": {
+        "outside_routed_products": {
+          "wall": 61.944929,
+          "kernel": 54.340418,
+          "h2d": 0.00032,
+          "idle": 7.594335,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 0.00032
+        },
+        "after_router_before_first_product": {
+          "wall": 43.580815,
+          "kernel": 0.106113,
+          "h2d": 25.214206,
+          "idle": 18.223728,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 25.214206
+        },
+        "first_to_last_product": {
+          "wall": 99.772083,
+          "kernel": 22.478648,
+          "h2d": 52.457949,
+          "idle": 30.876527,
+          "h2d_with_kernel": 6.041041,
+          "h2d_exposed": 46.416908
+        }
+      }
+    },
+    {
+      "arm": "deferred",
+      "position": 35,
+      "regions_ms": {
+        "outside_routed_products": {
+          "wall": 59.866233,
+          "kernel": 54.584867,
+          "h2d": 0.000352,
+          "idle": 5.271158,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 0.000352
+        },
+        "after_router_before_first_product": {
+          "wall": 35.290106,
+          "kernel": 0.104929,
+          "h2d": 20.986098,
+          "idle": 14.163239,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 20.986098
+        },
+        "first_to_last_product": {
+          "wall": 117.799968,
+          "kernel": 23.193142,
+          "h2d": 63.319868,
+          "idle": 38.019451,
+          "h2d_with_kernel": 6.732493,
+          "h2d_exposed": 56.587375
+        }
+      }
+    },
+    {
+      "arm": "deferred",
+      "position": 36,
+      "regions_ms": {
+        "outside_routed_products": {
+          "wall": 60.049361,
+          "kernel": 54.812872,
+          "h2d": 0.00032,
+          "idle": 5.226281,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 0.00032
+        },
+        "after_router_before_first_product": {
+          "wall": 35.921651,
+          "kernel": 0.10544,
+          "h2d": 20.140717,
+          "idle": 15.638918,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 20.140717
+        },
+        "first_to_last_product": {
+          "wall": 118.688356,
+          "kernel": 23.208791,
+          "h2d": 63.32419,
+          "idle": 39.45373,
+          "h2d_with_kernel": 7.298355,
+          "h2d_exposed": 56.025835
+        }
+      }
+    },
+    {
+      "arm": "pinned",
+      "position": 34,
+      "regions_ms": {
+        "outside_routed_products": {
+          "wall": 59.510184,
+          "kernel": 54.02156,
+          "h2d": 0.000352,
+          "idle": 5.478448,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 0.000352
+        },
+        "after_router_before_first_product": {
+          "wall": 46.152331,
+          "kernel": 0.104961,
+          "h2d": 25.972551,
+          "idle": 20.038947,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 25.972551
+        },
+        "first_to_last_product": {
+          "wall": 103.729845,
+          "kernel": 22.24533,
+          "h2d": 38.78672,
+          "idle": 43.456839,
+          "h2d_with_kernel": 0.759044,
+          "h2d_exposed": 38.027676
+        }
+      }
+    },
+    {
+      "arm": "pinned",
+      "position": 35,
+      "regions_ms": {
+        "outside_routed_products": {
+          "wall": 59.844013,
+          "kernel": 54.414848,
+          "h2d": 0.00032,
+          "idle": 5.418989,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 0.00032
+        },
+        "after_router_before_first_product": {
+          "wall": 39.201066,
+          "kernel": 0.104032,
+          "h2d": 21.493449,
+          "idle": 17.566945,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 21.493449
+        },
+        "first_to_last_product": {
+          "wall": 126.758311,
+          "kernel": 22.887855,
+          "h2d": 48.164161,
+          "idle": 56.624605,
+          "h2d_with_kernel": 0.91831,
+          "h2d_exposed": 47.245851
+        }
+      }
+    },
+    {
+      "arm": "pinned",
+      "position": 36,
+      "regions_ms": {
+        "outside_routed_products": {
+          "wall": 60.655816,
+          "kernel": 54.62011,
+          "h2d": 0.000352,
+          "idle": 6.025498,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 0.000352
+        },
+        "after_router_before_first_product": {
+          "wall": 37.040862,
+          "kernel": 0.104896,
+          "h2d": 20.714741,
+          "idle": 16.184361,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 20.714741
+        },
+        "first_to_last_product": {
+          "wall": 122.523352,
+          "kernel": 23.029561,
+          "h2d": 47.965425,
+          "idle": 52.509588,
+          "h2d_with_kernel": 0.981222,
+          "h2d_exposed": 46.984203
+        }
+      }
+    }
+  ]
+}
