@@ -1,0 +1,20 @@
+{
+  "native_commit": "571b9e9b9b0dd42a10b1b8ff35d8c0cef85b3cb2",
+  "parent_commit": "42d092f804ea8bce82c9991f534b95976b72cb81",
+  "baseline_binary_sha256": "23c1e530fdf70844582b8c4071ec5808fb8005d79f4d13e672708e8cfe1c1646",
+  "binary_sha256": "51936554553d992a1c6444068136aac8ecce3b8d94043e2bbe4593adf465b50e",
+  "cuda_arch": "120a",
+  "cargo_target": "memra-engine/inkling2-exl3",
+  "features": [
+    "inkling-host-experts"
+  ],
+  "build_host": "Linux CPU-only offline CUDA 13.1 compilation",
+  "engine_tests": "test result: ok. 81 passed; 0 failed; 6 ignored; 0 measured; 845 filtered out; finished in 0.02s",
+  "native_protocol_tests": "test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+  "source_patch_sha256": "511095414eb4e347e1d6f5d53cdd3b9fa86205ff492ca4d9e10a67f9d1f4984c",
+  "test_log_sha256": "7622ef2f930b31976c53569d456bae4cf3c64881e0772bea030aef0558894f9d",
+  "build_log_sha256": "5ca4dd41990c8ae788b24fe44207528229f8a892ccbeff70846be5aa3337bc23",
+  "native_protocol_test_sha256": "65adc6eefe91f339ea73b7c265df1b60115250f49e83adc0c4c76dd7a6a13844",
+  "protocol_check_sha256": "7ef8d9ce79c36867375745bb515c46fdde1c8a8af4c04aa6a571a558efc18456",
+  "planner_check_sha256": "bd2f4a2fdc276d8f587914d117d6f964c933b2505d56e2cc88e67683de40a9ac"
+}

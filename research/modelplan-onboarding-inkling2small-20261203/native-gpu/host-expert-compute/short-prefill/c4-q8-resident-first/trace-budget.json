@@ -1,0 +1,506 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "package_sha256": "2010dbb9d6e90a6853d7f703152978309d8a54351daccb5e0ed769b26072d5b7",
+  "activity_sha256": "1452b9415d16d43352704bd25d08f7f9b6c3f456c2f2461769ff2964625da146",
+  "steps": [
+    {
+      "position": 34,
+      "bulk_layers": 22,
+      "residual_expert_GB": 0.798916608,
+      "bulk_pageable_ms": 25.953959,
+      "overlap_ms_at_original_kernel_cost": 9.07211,
+      "original_routed_idle_ms": 16.941558,
+      "layers": [
+        {
+          "layer": 2,
+          "tiles": 1,
+          "pageable_bytes": 59930240,
+          "pageable_ms": 2.044812,
+          "prior_tile_ms": 0.456417,
+          "prior_routed_idle_ms": 1.665191,
+          "overlap_ms_at_original_kernel_cost": 0.456417
+        },
+        {
+          "layer": 6,
+          "tiles": 1,
+          "pageable_bytes": 23974016,
+          "pageable_ms": 0.762661,
+          "prior_tile_ms": 0.425538,
+          "prior_routed_idle_ms": 0.455265,
+          "overlap_ms_at_original_kernel_cost": 0.425538
+        },
+        {
+          "layer": 7,
+          "tiles": 1,
+          "pageable_bytes": 47944832,
+          "pageable_ms": 1.536968,
+          "prior_tile_ms": 0.438755,
+          "prior_routed_idle_ms": 0.881604,
+          "overlap_ms_at_original_kernel_cost": 0.438755
+        },
+        {
+          "layer": 17,
+          "tiles": 1,
+          "pageable_bytes": 47944832,
+          "pageable_ms": 1.572139,
+          "prior_tile_ms": 0.45181,
+          "prior_routed_idle_ms": 1.187748,
+          "overlap_ms_at_original_kernel_cost": 0.45181
+        },
+        {
+          "layer": 19,
+          "tiles": 1,
+          "pageable_bytes": 71915648,
+          "pageable_ms": 2.279983,
+          "prior_tile_ms": 0.440482,
+          "prior_routed_idle_ms": 1.562853,
+          "overlap_ms_at_original_kernel_cost": 0.440482
+        },
+        {
+          "layer": 20,
+          "tiles": 1,
+          "pageable_bytes": 59930240,
+          "pageable_ms": 1.918632,
+          "prior_tile_ms": 0.435585,
+          "prior_routed_idle_ms": 1.233192,
+          "overlap_ms_at_original_kernel_cost": 0.435585
+        },
+        {
+          "layer": 21,
+          "tiles": 1,
+          "pageable_bytes": 35959424,
+          "pageable_ms": 1.147976,
+          "prior_tile_ms": 0.421921,
+          "prior_routed_idle_ms": 0.548577,
+          "overlap_ms_at_original_kernel_cost": 0.421921
+        },
+        {
+          "layer": 23,
+          "tiles": 1,
+          "pageable_bytes": 11988608,
+          "pageable_ms": 0.390851,
+          "prior_tile_ms": 0.422082,
+          "prior_routed_idle_ms": 0.305408,
+          "overlap_ms_at_original_kernel_cost": 0.390851
+        },
+        {
+          "layer": 24,
+          "tiles": 1,
+          "pageable_bytes": 11988608,
+          "pageable_ms": 0.383843,
+          "prior_tile_ms": 0.419074,
+          "prior_routed_idle_ms": 0.370177,
+          "overlap_ms_at_original_kernel_cost": 0.383843
+        },
+        {
+          "layer": 25,
+          "tiles": 1,
+          "pageable_bytes": 35959424,
+          "pageable_ms": 1.155905,
+          "prior_tile_ms": 0.437347,
+          "prior_routed_idle_ms": 0.857097,
+          "overlap_ms_at_original_kernel_cost": 0.437347
+        },
+        {
+          "layer": 26,
+          "tiles": 1,
+          "pageable_bytes": 35959424,
+          "pageable_ms": 1.163173,
+          "prior_tile_ms": 0.418722,
+          "prior_routed_idle_ms": 0.589636,
+          "overlap_ms_at_original_kernel_cost": 0.418722
+        },
+        {
+          "layer": 27,
+          "tiles": 1,
+          "pageable_bytes": 35959424,
+          "pageable_ms": 1.172168,
+          "prior_tile_ms": 0.420867,
+          "prior_routed_idle_ms": 0.90301,
+          "overlap_ms_at_original_kernel_cost": 0.420867
+        },
+        {
+          "layer": 29,
+          "tiles": 1,
+          "pageable_bytes": 47944832,
+          "pageable_ms": 1.539911,
+          "prior_tile_ms": 0.438946,
+          "prior_routed_idle_ms": 1.071463,
+          "overlap_ms_at_original_kernel_cost": 0.438946
+        },
+        {
+          "layer": 30,
+          "tiles": 1,
+          "pageable_bytes": 35959424,
+          "pageable_ms": 1.136164,
+          "prior_tile_ms": 0.41469,
+          "prior_routed_idle_ms": 0.808646,
+          "overlap_ms_at_original_kernel_cost": 0.41469
+        },
+        {
+          "layer": 31,
+          "tiles": 1,
+          "pageable_bytes": 23974016,
+          "pageable_ms": 0.768963,
+          "prior_tile_ms": 0.435745,
+          "prior_routed_idle_ms": 0.552965,
+          "overlap_ms_at_original_kernel_cost": 0.435745
+        },
+        {
+          "layer": 32,
+          "tiles": 1,
+          "pageable_bytes": 47944832,
+          "pageable_ms": 1.521573,
+          "prior_tile_ms": 0.444067,
+          "prior_routed_idle_ms": 0.930503,
+          "overlap_ms_at_original_kernel_cost": 0.444067
+        },
+        {
+          "layer": 37,
+          "tiles": 1,
+          "pageable_bytes": 35959424,
+          "pageable_ms": 1.13732,
+          "prior_tile_ms": 0.437314,
+          "prior_routed_idle_ms": 0.79629,
+          "overlap_ms_at_original_kernel_cost": 0.437314
+        },
+        {
+          "layer": 41,
+          "tiles": 1,
+          "pageable_bytes": 31936640,
+          "pageable_ms": 1.077253,
+          "prior_tile_ms": 0.356418,
+          "prior_routed_idle_ms": 0.635204,
+          "overlap_ms_at_original_kernel_cost": 0.356418
+        },
+        {
+          "layer": 44,
+          "tiles": 1,
+          "pageable_bytes": 47903360,
+          "pageable_ms": 1.59796,
+          "prior_tile_ms": 0.366082,
+          "prior_routed_idle_ms": 0.622947,
+          "overlap_ms_at_original_kernel_cost": 0.366082
+        },
+        {
+          "layer": 45,
+          "tiles": 1,
+          "pageable_bytes": 15969920,
+          "pageable_ms": 0.540514,
+          "prior_tile_ms": 0.352738,
+          "prior_routed_idle_ms": 0.361507,
+          "overlap_ms_at_original_kernel_cost": 0.352738
+        },
+        {
+          "layer": 46,
+          "tiles": 1,
+          "pageable_bytes": 15969920,
+          "pageable_ms": 0.552419,
+          "prior_tile_ms": 0.349122,
+          "prior_routed_idle_ms": 0.34173,
+          "overlap_ms_at_original_kernel_cost": 0.349122
+        },
+        {
+          "layer": 47,
+          "tiles": 1,
+          "pageable_bytes": 15969920,
+          "pageable_ms": 0.552771,
+          "prior_tile_ms": 0.35485,
+          "prior_routed_idle_ms": 0.260545,
+          "overlap_ms_at_original_kernel_cost": 0.35485
+        }
+      ]
+    },
+    {
+      "position": 35,
+      "bulk_layers": 16,
+      "residual_expert_GB": 0.663095808,
+      "bulk_pageable_ms": 21.470313,
+      "overlap_ms_at_original_kernel_cost": 6.658435,
+      "original_routed_idle_ms": 12.941191,
+      "layers": [
+        {
+          "layer": 6,
+          "tiles": 1,
+          "pageable_bytes": 23974016,
+          "pageable_ms": 0.781446,
+          "prior_tile_ms": 0.43373,
+          "prior_routed_idle_ms": 0.649249,
+          "overlap_ms_at_original_kernel_cost": 0.43373
+        },
+        {
+          "layer": 7,
+          "tiles": 1,
+          "pageable_bytes": 23974016,
+          "pageable_ms": 0.798432,
+          "prior_tile_ms": 0.430914,
+          "prior_routed_idle_ms": 0.475495,
+          "overlap_ms_at_original_kernel_cost": 0.430914
+        },
+        {
+          "layer": 8,
+          "tiles": 1,
+          "pageable_bytes": 47944832,
+          "pageable_ms": 1.515207,
+          "prior_tile_ms": 0.421539,
+          "prior_routed_idle_ms": 1.150854,
+          "overlap_ms_at_original_kernel_cost": 0.421539
+        },
+        {
+          "layer": 19,
+          "tiles": 1,
+          "pageable_bytes": 47944832,
+          "pageable_ms": 1.529734,
+          "prior_tile_ms": 0.433953,
+          "prior_routed_idle_ms": 1.110696,
+          "overlap_ms_at_original_kernel_cost": 0.433953
+        },
+        {
+          "layer": 21,
+          "tiles": 1,
+          "pageable_bytes": 59930240,
+          "pageable_ms": 1.911049,
+          "prior_tile_ms": 0.422819,
+          "prior_routed_idle_ms": 0.956165,
+          "overlap_ms_at_original_kernel_cost": 0.422819
+        },
+        {
+          "layer": 22,
+          "tiles": 1,
+          "pageable_bytes": 83901056,
+          "pageable_ms": 2.692297,
+          "prior_tile_ms": 0.439554,
+          "prior_routed_idle_ms": 1.713357,
+          "overlap_ms_at_original_kernel_cost": 0.439554
+        },
+        {
+          "layer": 23,
+          "tiles": 1,
+          "pageable_bytes": 35959424,
+          "pageable_ms": 1.170601,
+          "prior_tile_ms": 0.435682,
+          "prior_routed_idle_ms": 0.796034,
+          "overlap_ms_at_original_kernel_cost": 0.435682
+        },
+        {
+          "layer": 24,
+          "tiles": 1,
+          "pageable_bytes": 11988608,
+          "pageable_ms": 0.382115,
+          "prior_tile_ms": 0.438114,
+          "prior_routed_idle_ms": 0.20032,
+          "overlap_ms_at_original_kernel_cost": 0.382115
+        },
+        {
+          "layer": 25,
+          "tiles": 1,
+          "pageable_bytes": 47944832,
+          "pageable_ms": 1.543146,
+          "prior_tile_ms": 0.438017,
+          "prior_routed_idle_ms": 1.012483,
+          "overlap_ms_at_original_kernel_cost": 0.438017
+        },
+        {
+          "layer": 26,
+          "tiles": 1,
+          "pageable_bytes": 59930240,
+          "pageable_ms": 1.916772,
+          "prior_tile_ms": 0.440451,
+          "prior_routed_idle_ms": 1.070027,
+          "overlap_ms_at_original_kernel_cost": 0.440451
+        },
+        {
+          "layer": 29,
+          "tiles": 1,
+          "pageable_bytes": 59930240,
+          "pageable_ms": 1.925995,
+          "prior_tile_ms": 0.443619,
+          "prior_routed_idle_ms": 1.368262,
+          "overlap_ms_at_original_kernel_cost": 0.443619
+        },
+        {
+          "layer": 35,
+          "tiles": 1,
+          "pageable_bytes": 47944832,
+          "pageable_ms": 1.510188,
+          "prior_tile_ms": 0.442818,
+          "prior_routed_idle_ms": 0.8392,
+          "overlap_ms_at_original_kernel_cost": 0.442818
+        },
+        {
+          "layer": 44,
+          "tiles": 1,
+          "pageable_bytes": 15969920,
+          "pageable_ms": 0.537955,
+          "prior_tile_ms": 0.372354,
+          "prior_routed_idle_ms": 0.245089,
+          "overlap_ms_at_original_kernel_cost": 0.372354
+        },
+        {
+          "layer": 45,
+          "tiles": 1,
+          "pageable_bytes": 31936640,
+          "pageable_ms": 1.076101,
+          "prior_tile_ms": 0.36829,
+          "prior_routed_idle_ms": 0.38989,
+          "overlap_ms_at_original_kernel_cost": 0.36829
+        },
+        {
+          "layer": 46,
+          "tiles": 1,
+          "pageable_bytes": 15969920,
+          "pageable_ms": 0.535907,
+          "prior_tile_ms": 0.37613,
+          "prior_routed_idle_ms": 0.270274,
+          "overlap_ms_at_original_kernel_cost": 0.37613
+        },
+        {
+          "layer": 47,
+          "tiles": 1,
+          "pageable_bytes": 47903360,
+          "pageable_ms": 1.643368,
+          "prior_tile_ms": 0.37645,
+          "prior_routed_idle_ms": 0.693796,
+          "overlap_ms_at_original_kernel_cost": 0.37645
+        }
+      ]
+    },
+    {
+      "position": 36,
+      "bulk_layers": 14,
+      "residual_expert_GB": 0.639166464,
+      "bulk_pageable_ms": 20.689781,
+      "overlap_ms_at_original_kernel_cost": 6.036702,
+      "original_routed_idle_ms": 11.830226,
+      "layers": [
+        {
+          "layer": 7,
+          "tiles": 1,
+          "pageable_bytes": 47944832,
+          "pageable_ms": 1.544008,
+          "prior_tile_ms": 0.433666,
+          "prior_routed_idle_ms": 0.834981,
+          "overlap_ms_at_original_kernel_cost": 0.433666
+        },
+        {
+          "layer": 17,
+          "tiles": 1,
+          "pageable_bytes": 71915648,
+          "pageable_ms": 2.281388,
+          "prior_tile_ms": 0.465763,
+          "prior_routed_idle_ms": 1.033925,
+          "overlap_ms_at_original_kernel_cost": 0.465763
+        },
+        {
+          "layer": 18,
+          "tiles": 1,
+          "pageable_bytes": 59930240,
+          "pageable_ms": 1.931019,
+          "prior_tile_ms": 0.453987,
+          "prior_routed_idle_ms": 1.118116,
+          "overlap_ms_at_original_kernel_cost": 0.453987
+        },
+        {
+          "layer": 19,
+          "tiles": 1,
+          "pageable_bytes": 71915648,
+          "pageable_ms": 2.325393,
+          "prior_tile_ms": 0.452865,
+          "prior_routed_idle_ms": 1.410914,
+          "overlap_ms_at_original_kernel_cost": 0.452865
+        },
+        {
+          "layer": 20,
+          "tiles": 1,
+          "pageable_bytes": 35959424,
+          "pageable_ms": 1.141862,
+          "prior_tile_ms": 0.447459,
+          "prior_routed_idle_ms": 0.640675,
+          "overlap_ms_at_original_kernel_cost": 0.447459
+        },
+        {
+          "layer": 21,
+          "tiles": 1,
+          "pageable_bytes": 47944832,
+          "pageable_ms": 1.54084,
+          "prior_tile_ms": 0.453091,
+          "prior_routed_idle_ms": 0.718595,
+          "overlap_ms_at_original_kernel_cost": 0.453091
+        },
+        {
+          "layer": 23,
+          "tiles": 1,
+          "pageable_bytes": 47944832,
+          "pageable_ms": 1.520616,
+          "prior_tile_ms": 0.448771,
+          "prior_routed_idle_ms": 0.717923,
+          "overlap_ms_at_original_kernel_cost": 0.448771
+        },
+        {
+          "layer": 24,
+          "tiles": 1,
+          "pageable_bytes": 59930240,
+          "pageable_ms": 1.954669,
+          "prior_tile_ms": 0.454978,
+          "prior_routed_idle_ms": 1.04605,
+          "overlap_ms_at_original_kernel_cost": 0.454978
+        },
+        {
+          "layer": 25,
+          "tiles": 1,
+          "pageable_bytes": 11988608,
+          "pageable_ms": 0.390592,
+          "prior_tile_ms": 0.452675,
+          "prior_routed_idle_ms": 0.228003,
+          "overlap_ms_at_original_kernel_cost": 0.390592
+        },
+        {
+          "layer": 26,
+          "tiles": 1,
+          "pageable_bytes": 35959424,
+          "pageable_ms": 1.135911,
+          "prior_tile_ms": 0.449507,
+          "prior_routed_idle_ms": 0.869283,
+          "overlap_ms_at_original_kernel_cost": 0.449507
+        },
+        {
+          "layer": 30,
+          "tiles": 1,
+          "pageable_bytes": 35959424,
+          "pageable_ms": 1.141573,
+          "prior_tile_ms": 0.429377,
+          "prior_routed_idle_ms": 0.745158,
+          "overlap_ms_at_original_kernel_cost": 0.429377
+        },
+        {
+          "layer": 35,
+          "tiles": 1,
+          "pageable_bytes": 47944832,
+          "pageable_ms": 1.618475,
+          "prior_tile_ms": 0.442883,
+          "prior_routed_idle_ms": 0.970274,
+          "overlap_ms_at_original_kernel_cost": 0.442883
+        },
+        {
+          "layer": 44,
+          "tiles": 1,
+          "pageable_bytes": 15969920,
+          "pageable_ms": 0.543267,
+          "prior_tile_ms": 0.356577,
+          "prior_routed_idle_ms": 0.480355,
+          "overlap_ms_at_original_kernel_cost": 0.356577
+        },
+        {
+          "layer": 46,
+          "tiles": 1,
+          "pageable_bytes": 47903360,
+          "pageable_ms": 1.620168,
+          "prior_tile_ms": 0.357186,
+          "prior_routed_idle_ms": 1.015974,
+          "overlap_ms_at_original_kernel_cost": 0.357186
+        }
+      ]
+    }
+  ],
+  "scope": "Three physical CUDA grants. Every layer with a pre-product pageable transfer exceeding total metadata in a grant used a single gate/up/activation/down tile. The overlap budget uses the entire original tile duration and excludes new wave launches, descriptors and host scheduling."
+}

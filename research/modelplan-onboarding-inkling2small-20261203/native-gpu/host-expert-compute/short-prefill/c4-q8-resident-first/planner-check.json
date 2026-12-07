@@ -1,0 +1,14 @@
+{
+  "native_commit": "571b9e9b9b0dd42a10b1b8ff35d8c0cef85b3cb2",
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "fixture_sha256": "b4d129af455f5ae9fc32e585b7540b92899eaad42d44e3dc4b4acee191dd71ec",
+  "planner_sha256": "b630254f9c8283c0f6da73bfec18e94edb9303a06ca514d6b43cef6973c427a2",
+  "harness_sha256": "1a7aa7d08989071930ccfef4744dba30d7a9362059cfdf0185de21b17ff66075",
+  "classifications_sha256": "880831b71dfb2fe0a66371994e810e5e8d71f342cef833feec92ee2cb42230fa",
+  "layer_schedules": 99792,
+  "split_layers": 48029,
+  "ready_ranks": 1384276,
+  "waiting_ranks": 152652,
+  "split_bytes": 1796238415872,
+  "scope": "CPU replay verifies coverage of every original rank and unchanged uploads on every unsplit layer. The 33 windows are correlated. Physical stream execution and numerical parity belong to the serving trial."
+}
