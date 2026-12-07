@@ -27,7 +27,7 @@ def ideal_coverage(visits, prices, budget):
     return credit
 
 
-def analyze(repo, short, output):
+def analyze(repo, short, output, causal_output=None):
     sys.path.insert(0, str(short / "c4-q8-sharding"))
     from frontier import native, sha
     fixture = short / "kv-c4-k8v5/cache-retention/c4-retention-routes.npz"
@@ -61,14 +61,17 @@ def analyze(repo, short, output):
         assert len(set(selected)) == len(selected) and all(0 <= k < prices.size for k in selected)
         maps[budget] = set(selected)
     cases = {}
+    fallback_steps = {}
     pooled_visits = np.zeros(prices.size, dtype=np.int64)
     capacity_upper = {}
     for i, name in enumerate(names):
         counts = dict.fromkeys(maps, 0)
         residual = []
         visits = np.zeros_like(pooled_visits)
-        for j in range(33,63):
+        fallback_steps[name] = []
+        for j in range(63):
             payload, fallback = 0, 0
+            step_ids = []
             for layer, (ids, classes) in enumerate(zip(routes[i,j], states[i,j], strict=True)):
                 unique = dict(zip(ids.tolist(), classes.tolist(), strict=True))
                 mask = flags[i,j,layer]
@@ -79,11 +82,18 @@ def analyze(repo, short, output):
                     payload += amount
                     if (cls == 2 and mask & 2) or (cls == 3 and mask & 1):
                         continue
+                    key = 384 * layer + expert
+                    step_ids.append(key)
+                    if j < 33:
+                        continue
                     fallback += amount
-                    visits[384 * layer + expert] += 1
+                    visits[key] += 1
                     for budget, selected in maps.items():
-                        if 384 * layer + expert in selected:
+                        if key in selected:
                             counts[budget] += amount
+            fallback_steps[name].append(step_ids)
+            if j < 33:
+                continue
             assert payload == stock["cases"][name]["late_steps"][j-33]["gpu_weight_bytes"]
             residual.append(fallback)
         assert int(visits @ prices.ravel().astype(np.int64)) == sum(residual)
@@ -110,6 +120,21 @@ def analyze(repo, short, output):
             method="Rank payload bytes by their actual number of distinct fallback transfers at steps 34–63. Allow splitting the final expert and ignore page rounding and registration cost. Per-case upper bounds can use different ranks for every complete route history. The shared rank uses all 33 offset histories. Both use knowledge of the future and are ceilings on address coverage only."),
         scope="Existing hot expert ids were selected on eight prior calibration prompts. Native slot and wave planning replay uses 33 correlated offsets from four independently archived Q8 routes. Byte-weighted id coverage does not certify current host virtual addresses, charge or serving speed."),
         indent=2)+"\n")
+    if causal_output is not None:
+        from causal_fallback import analyze as analyze_causal, retained_only_opportunity
+        measured = HERE / "pageable-fallback.json"
+        pinned = short / "c4-q8-pinned-retained/c4-transfer.json"
+        profile = json.loads(measured.read_bytes())
+        baseline = json.loads(pinned.read_bytes())
+        assert profile["package_sha256"] == baseline["package_sha256"]
+        assert profile["checkpoint"] == baseline["checkpoint"] == plan["checkpoint"]
+        causal = analyze_causal(fallback_steps, prices.ravel(), profile, baseline)
+        opportunity = retained_only_opportunity(routes, states, flags, prices, names)
+        assert opportunity.pop("per_grant_total") == {name:row["per_grant_bytes"] for name,row in cases.items()}
+        causal["retained_only_split"] = opportunity
+        causal.update(checkpoint=plan["checkpoint"], inputs_sha256={p.name:sha(p) for p in (fixture, output, measured, pinned)},
+                      method_sha256={p:sha(HERE/p) for p in ("causal_fallback.py","registration_coverage.py","deferred_masks.rs")})
+        causal_output.write_text(json.dumps(causal, indent=2, allow_nan=False)+"\n")
 
 
 if __name__ == "__main__":

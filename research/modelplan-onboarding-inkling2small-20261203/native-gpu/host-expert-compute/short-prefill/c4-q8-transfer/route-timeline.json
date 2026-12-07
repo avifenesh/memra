@@ -1,0 +1,2504 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "package_sha256": "47015b5e371374420d273ef35d78637932c0b0ca953b608bec439fb66018b577",
+  "activity_sha256": "3d066d7a7a27711144539ff4a2edb0bc8ebeb2117e731c0d48fd00164f4f21ff",
+  "scope": "Device-timestamp regions. Exposed H2D is H2D outside any kernel. Idle excludes every recorded kernel and copy. A region identifies when activity happens and does not establish its host-side cause.",
+  "steps": [
+    {
+      "arm": "immediate",
+      "position": 34,
+      "regions_ms": {
+        "outside_routed_products": {
+          "wall": 63.583901,
+          "kernel": 55.60758,
+          "h2d": 0.000352,
+          "idle": 7.965953,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 0.000352
+        },
+        "after_router_before_first_product": {
+          "wall": 94.587897,
+          "kernel": 0.108803,
+          "h2d": 56.056766,
+          "idle": 38.386295,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 56.056766
+        },
+        "first_to_last_product": {
+          "wall": 58.166597,
+          "kernel": 22.965472,
+          "h2d": 21.548285,
+          "idle": 14.692623,
+          "h2d_with_kernel": 1.039783,
+          "h2d_exposed": 20.508502
+        }
+      },
+      "routed_layers_ms": [
+        {
+          "wall": 3.274008,
+          "kernel": 0.523044,
+          "h2d": 1.392555,
+          "idle": 1.357865,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.392555
+        },
+        {
+          "wall": 2.258416,
+          "kernel": 0.522851,
+          "h2d": 1.350251,
+          "idle": 0.498819,
+          "h2d_with_kernel": 0.114241,
+          "h2d_exposed": 1.23601
+        },
+        {
+          "wall": 3.304344,
+          "kernel": 0.464131,
+          "h2d": 1.880527,
+          "idle": 0.958918,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.880527
+        },
+        {
+          "wall": 5.146054,
+          "kernel": 0.553509,
+          "h2d": 2.655796,
+          "idle": 1.936013,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 2.655796
+        },
+        {
+          "wall": 3.706235,
+          "kernel": 0.529123,
+          "h2d": 1.364682,
+          "idle": 1.857966,
+          "h2d_with_kernel": 0.046304,
+          "h2d_exposed": 1.318378
+        },
+        {
+          "wall": 2.74722,
+          "kernel": 0.529411,
+          "h2d": 1.16868,
+          "idle": 1.048393,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.16868
+        },
+        {
+          "wall": 1.542251,
+          "kernel": 0.455843,
+          "h2d": 0.747878,
+          "idle": 0.337794,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 0.747878
+        },
+        {
+          "wall": 2.537939,
+          "kernel": 0.470276,
+          "h2d": 1.494828,
+          "idle": 0.572067,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.494828
+        },
+        {
+          "wall": 3.203831,
+          "kernel": 0.506563,
+          "h2d": 1.331914,
+          "idle": 1.37857,
+          "h2d_with_kernel": 0.013984,
+          "h2d_exposed": 1.31793
+        },
+        {
+          "wall": 2.391986,
+          "kernel": 0.505988,
+          "h2d": 1.003335,
+          "idle": 0.881927,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.003335
+        },
+        {
+          "wall": 3.007382,
+          "kernel": 0.501828,
+          "h2d": 1.215208,
+          "idle": 1.289578,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.215208
+        },
+        {
+          "wall": 5.142277,
+          "kernel": 0.522564,
+          "h2d": 2.302289,
+          "idle": 2.316688,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 2.302289
+        },
+        {
+          "wall": 5.239143,
+          "kernel": 0.54442,
+          "h2d": 3.050038,
+          "idle": 1.643917,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 3.050038
+        },
+        {
+          "wall": 4.081918,
+          "kernel": 0.513443,
+          "h2d": 1.747533,
+          "idle": 1.820174,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.747533
+        },
+        {
+          "wall": 5.425287,
+          "kernel": 0.560772,
+          "h2d": 3.131541,
+          "idle": 1.837999,
+          "h2d_with_kernel": 0.105761,
+          "h2d_exposed": 3.02578
+        },
+        {
+          "wall": 3.485818,
+          "kernel": 0.511492,
+          "h2d": 1.765484,
+          "idle": 1.208106,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.765484
+        },
+        {
+          "wall": 3.58761,
+          "kernel": 0.505955,
+          "h2d": 1.968878,
+          "idle": 1.112009,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.968878
+        },
+        {
+          "wall": 3.2518,
+          "kernel": 0.474404,
+          "h2d": 1.49377,
+          "idle": 1.282858,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.49377
+        },
+        {
+          "wall": 2.353137,
+          "kernel": 0.523205,
+          "h2d": 1.331978,
+          "idle": 0.624867,
+          "h2d_with_kernel": 0.127649,
+          "h2d_exposed": 1.204329
+        },
+        {
+          "wall": 3.830012,
+          "kernel": 0.467395,
+          "h2d": 2.250097,
+          "idle": 1.111784,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 2.250097
+        },
+        {
+          "wall": 3.040439,
+          "kernel": 0.461731,
+          "h2d": 1.881101,
+          "idle": 0.696839,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.881101
+        },
+        {
+          "wall": 2.02059,
+          "kernel": 0.448195,
+          "h2d": 1.136744,
+          "idle": 0.434787,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.136744
+        },
+        {
+          "wall": 4.545378,
+          "kernel": 0.522468,
+          "h2d": 2.84063,
+          "idle": 1.287496,
+          "h2d_with_kernel": 0.105984,
+          "h2d_exposed": 2.734646
+        },
+        {
+          "wall": 2.009518,
+          "kernel": 0.445763,
+          "h2d": 0.374274,
+          "idle": 1.188745,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 0.374274
+        },
+        {
+          "wall": 1.071752,
+          "kernel": 0.444419,
+          "h2d": 0.372227,
+          "idle": 0.254338,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 0.372227
+        },
+        {
+          "wall": 2.175408,
+          "kernel": 0.462563,
+          "h2d": 1.124232,
+          "idle": 0.587877,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.124232
+        },
+        {
+          "wall": 2.15576,
+          "kernel": 0.444323,
+          "h2d": 1.124713,
+          "idle": 0.585956,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.124713
+        },
+        {
+          "wall": 2.150288,
+          "kernel": 0.44746,
+          "h2d": 1.121705,
+          "idle": 0.580387,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.121705
+        },
+        {
+          "wall": 3.988221,
+          "kernel": 0.543268,
+          "h2d": 2.233007,
+          "idle": 1.315435,
+          "h2d_with_kernel": 0.104257,
+          "h2d_exposed": 2.12875
+        },
+        {
+          "wall": 3.734811,
+          "kernel": 0.464099,
+          "h2d": 1.487435,
+          "idle": 1.782509,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.487435
+        },
+        {
+          "wall": 2.168784,
+          "kernel": 0.442883,
+          "h2d": 1.129385,
+          "idle": 0.59578,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.129385
+        },
+        {
+          "wall": 1.634156,
+          "kernel": 0.461891,
+          "h2d": 0.75415,
+          "idle": 0.417347,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 0.75415
+        },
+        {
+          "wall": 2.72082,
+          "kernel": 0.470915,
+          "h2d": 1.49454,
+          "idle": 0.754596,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.49454
+        },
+        {
+          "wall": 4.346592,
+          "kernel": 0.560195,
+          "h2d": 2.219953,
+          "idle": 1.673388,
+          "h2d_with_kernel": 0.10768,
+          "h2d_exposed": 2.112273
+        },
+        {
+          "wall": 3.228952,
+          "kernel": 0.511748,
+          "h2d": 1.746956,
+          "idle": 0.96948,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.746956
+        },
+        {
+          "wall": 4.17267,
+          "kernel": 0.529572,
+          "h2d": 2.093585,
+          "idle": 1.672682,
+          "h2d_with_kernel": 0.123937,
+          "h2d_exposed": 1.969648
+        },
+        {
+          "wall": 2.890197,
+          "kernel": 0.501571,
+          "h2d": 1.428427,
+          "idle": 0.959431,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.428427
+        },
+        {
+          "wall": 3.277496,
+          "kernel": 0.463108,
+          "h2d": 1.13444,
+          "idle": 1.679212,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.13444
+        },
+        {
+          "wall": 4.950692,
+          "kernel": 0.563589,
+          "h2d": 2.968117,
+          "idle": 1.524555,
+          "h2d_with_kernel": 0.106305,
+          "h2d_exposed": 2.861812
+        },
+        {
+          "wall": 2.712372,
+          "kernel": 0.51162,
+          "h2d": 1.376233,
+          "idle": 0.823783,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.376233
+        },
+        {
+          "wall": 5.610409,
+          "kernel": 0.447939,
+          "h2d": 3.267288,
+          "idle": 1.978095,
+          "h2d_with_kernel": 0.083681,
+          "h2d_exposed": 3.183607
+        },
+        {
+          "wall": 2.841109,
+          "kernel": 0.380771,
+          "h2d": 1.090664,
+          "idle": 1.368906,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.090664
+        },
+        {
+          "wall": 3.913916,
+          "kernel": 0.416706,
+          "h2d": 2.433393,
+          "idle": 1.063081,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 2.433393
+        },
+        {
+          "wall": 5.240519,
+          "kernel": 0.41741,
+          "h2d": 2.952534,
+          "idle": 1.869807,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 2.952534
+        },
+        {
+          "wall": 2.425042,
+          "kernel": 0.388387,
+          "h2d": 1.589196,
+          "idle": 0.446723,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.589196
+        },
+        {
+          "wall": 1.0986,
+          "kernel": 0.377315,
+          "h2d": 0.526308,
+          "idle": 0.194241,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 0.526308
+        },
+        {
+          "wall": 1.089032,
+          "kernel": 0.376771,
+          "h2d": 0.526948,
+          "idle": 0.184545,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 0.526948
+        },
+        {
+          "wall": 2.024303,
+          "kernel": 0.381378,
+          "h2d": 0.529604,
+          "idle": 1.112585,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 0.529604
+        }
+      ]
+    },
+    {
+      "arm": "immediate",
+      "position": 35,
+      "regions_ms": {
+        "outside_routed_products": {
+          "wall": 60.942774,
+          "kernel": 55.663038,
+          "h2d": 0.00032,
+          "idle": 5.269336,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 0.00032
+        },
+        "after_router_before_first_product": {
+          "wall": 92.744358,
+          "kernel": 0.108225,
+          "h2d": 55.529772,
+          "idle": 37.070297,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 55.529772
+        },
+        "first_to_last_product": {
+          "wall": 69.572543,
+          "kernel": 23.567749,
+          "h2d": 28.723829,
+          "idle": 18.629293,
+          "h2d_with_kernel": 1.348328,
+          "h2d_exposed": 27.375501
+        }
+      },
+      "routed_layers_ms": [
+        {
+          "wall": 3.154295,
+          "kernel": 0.51786,
+          "h2d": 1.596427,
+          "idle": 1.039592,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.596427
+        },
+        {
+          "wall": 3.903613,
+          "kernel": 0.526947,
+          "h2d": 2.314577,
+          "idle": 1.061353,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 2.314577
+        },
+        {
+          "wall": 5.286758,
+          "kernel": 0.517252,
+          "h2d": 3.113655,
+          "idle": 1.655115,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 3.113655
+        },
+        {
+          "wall": 7.693209,
+          "kernel": 0.601093,
+          "h2d": 3.284472,
+          "idle": 3.912221,
+          "h2d_with_kernel": 0.105345,
+          "h2d_exposed": 3.179127
+        },
+        {
+          "wall": 2.994326,
+          "kernel": 0.515428,
+          "h2d": 1.588587,
+          "idle": 0.889543,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.588587
+        },
+        {
+          "wall": 4.861923,
+          "kernel": 0.519269,
+          "h2d": 2.121358,
+          "idle": 2.22056,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 2.121358
+        },
+        {
+          "wall": 1.545068,
+          "kernel": 0.459748,
+          "h2d": 0.754342,
+          "idle": 0.33021,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 0.754342
+        },
+        {
+          "wall": 1.527339,
+          "kernel": 0.457603,
+          "h2d": 0.741029,
+          "idle": 0.327971,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 0.741029
+        },
+        {
+          "wall": 2.51125,
+          "kernel": 0.448803,
+          "h2d": 1.510316,
+          "idle": 0.551363,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.510316
+        },
+        {
+          "wall": 1.683213,
+          "kernel": 0.511396,
+          "h2d": 0.967912,
+          "idle": 0.342754,
+          "h2d_with_kernel": 0.139617,
+          "h2d_exposed": 0.828295
+        },
+        {
+          "wall": 1.934958,
+          "kernel": 0.520772,
+          "h2d": 0.963335,
+          "idle": 0.49354,
+          "h2d_with_kernel": 0.043457,
+          "h2d_exposed": 0.919878
+        },
+        {
+          "wall": 4.710083,
+          "kernel": 0.572068,
+          "h2d": 2.011983,
+          "idle": 2.231344,
+          "h2d_with_kernel": 0.106144,
+          "h2d_exposed": 1.905839
+        },
+        {
+          "wall": 5.529384,
+          "kernel": 0.559201,
+          "h2d": 3.350106,
+          "idle": 1.725709,
+          "h2d_with_kernel": 0.106368,
+          "h2d_exposed": 3.243738
+        },
+        {
+          "wall": 4.923396,
+          "kernel": 0.524707,
+          "h2d": 2.358833,
+          "idle": 2.039088,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 2.358833
+        },
+        {
+          "wall": 5.232615,
+          "kernel": 0.553733,
+          "h2d": 3.182999,
+          "idle": 1.567148,
+          "h2d_with_kernel": 0.072001,
+          "h2d_exposed": 3.110998
+        },
+        {
+          "wall": 3.959197,
+          "kernel": 0.513988,
+          "h2d": 2.349073,
+          "idle": 1.095368,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 2.349073
+        },
+        {
+          "wall": 4.049374,
+          "kernel": 0.499428,
+          "h2d": 1.430987,
+          "idle": 2.118191,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.430987
+        },
+        {
+          "wall": 4.02451,
+          "kernel": 0.540965,
+          "h2d": 2.095471,
+          "idle": 1.537579,
+          "h2d_with_kernel": 0.150401,
+          "h2d_exposed": 1.94507
+        },
+        {
+          "wall": 3.519546,
+          "kernel": 0.50458,
+          "h2d": 1.810158,
+          "idle": 1.20404,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.810158
+        },
+        {
+          "wall": 2.736084,
+          "kernel": 0.459747,
+          "h2d": 1.494922,
+          "idle": 0.780679,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.494922
+        },
+        {
+          "wall": 4.557953,
+          "kernel": 0.516964,
+          "h2d": 2.670035,
+          "idle": 1.370186,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 2.670035
+        },
+        {
+          "wall": 3.223032,
+          "kernel": 0.449859,
+          "h2d": 1.869869,
+          "idle": 0.902536,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.869869
+        },
+        {
+          "wall": 4.335552,
+          "kernel": 0.464676,
+          "h2d": 2.60133,
+          "idle": 1.268778,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 2.60133
+        },
+        {
+          "wall": 3.2686,
+          "kernel": 0.460419,
+          "h2d": 1.122953,
+          "idle": 1.684492,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.122953
+        },
+        {
+          "wall": 1.093544,
+          "kernel": 0.462307,
+          "h2d": 0.374594,
+          "idle": 0.255875,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 0.374594
+        },
+        {
+          "wall": 2.723956,
+          "kernel": 0.462787,
+          "h2d": 1.498345,
+          "idle": 0.762088,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.498345
+        },
+        {
+          "wall": 3.264056,
+          "kernel": 0.464067,
+          "h2d": 1.865709,
+          "idle": 0.933512,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.865709
+        },
+        {
+          "wall": 2.43477,
+          "kernel": 0.520355,
+          "h2d": 1.3362,
+          "idle": 0.614695,
+          "h2d_with_kernel": 0.037216,
+          "h2d_exposed": 1.298984
+        },
+        {
+          "wall": 1.996367,
+          "kernel": 0.525315,
+          "h2d": 0.961957,
+          "idle": 0.508359,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 0.961957
+        },
+        {
+          "wall": 4.386976,
+          "kernel": 0.469571,
+          "h2d": 1.871436,
+          "idle": 2.045233,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.871436
+        },
+        {
+          "wall": 0.542148,
+          "kernel": 0.459971,
+          "h2d": 0.000736,
+          "idle": 0.080705,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 0.000736
+        },
+        {
+          "wall": 2.902837,
+          "kernel": 0.520483,
+          "h2d": 1.710542,
+          "idle": 0.782565,
+          "h2d_with_kernel": 0.111169,
+          "h2d_exposed": 1.599373
+        },
+        {
+          "wall": 4.891684,
+          "kernel": 0.5201,
+          "h2d": 3.04047,
+          "idle": 1.330378,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 3.04047
+        },
+        {
+          "wall": 2.991606,
+          "kernel": 0.561891,
+          "h2d": 1.689452,
+          "idle": 0.837479,
+          "h2d_with_kernel": 0.097984,
+          "h2d_exposed": 1.591468
+        },
+        {
+          "wall": 3.657275,
+          "kernel": 0.570309,
+          "h2d": 2.019887,
+          "idle": 1.173128,
+          "h2d_with_kernel": 0.106817,
+          "h2d_exposed": 1.91307
+        },
+        {
+          "wall": 3.544826,
+          "kernel": 0.468292,
+          "h2d": 1.504521,
+          "idle": 1.571245,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.504521
+        },
+        {
+          "wall": 2.881589,
+          "kernel": 0.502244,
+          "h2d": 1.437323,
+          "idle": 0.941254,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.437323
+        },
+        {
+          "wall": 3.712027,
+          "kernel": 0.570659,
+          "h2d": 2.018479,
+          "idle": 1.227945,
+          "h2d_with_kernel": 0.105792,
+          "h2d_exposed": 1.912687
+        },
+        {
+          "wall": 3.410745,
+          "kernel": 0.5209,
+          "h2d": 1.951183,
+          "idle": 0.937894,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.951183
+        },
+        {
+          "wall": 2.791317,
+          "kernel": 0.515716,
+          "h2d": 1.382634,
+          "idle": 0.892199,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.382634
+        },
+        {
+          "wall": 4.521025,
+          "kernel": 0.458468,
+          "h2d": 2.775636,
+          "idle": 1.286153,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 2.775636
+        },
+        {
+          "wall": 4.45936,
+          "kernel": 0.459875,
+          "h2d": 2.471219,
+          "idle": 1.610795,
+          "h2d_with_kernel": 0.083265,
+          "h2d_exposed": 2.387954
+        },
+        {
+          "wall": 2.58741,
+          "kernel": 0.422978,
+          "h2d": 1.41281,
+          "idle": 0.750854,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.41281
+        },
+        {
+          "wall": 3.490553,
+          "kernel": 0.463331,
+          "h2d": 1.935278,
+          "idle": 1.173864,
+          "h2d_with_kernel": 0.082752,
+          "h2d_exposed": 1.852526
+        },
+        {
+          "wall": 2.21032,
+          "kernel": 0.384961,
+          "h2d": 0.529188,
+          "idle": 1.295403,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 0.529188
+        },
+        {
+          "wall": 1.760812,
+          "kernel": 0.37741,
+          "h2d": 1.056808,
+          "idle": 0.325794,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.056808
+        },
+        {
+          "wall": 1.10148,
+          "kernel": 0.389603,
+          "h2d": 0.52714,
+          "idle": 0.183969,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 0.52714
+        },
+        {
+          "wall": 3.79494,
+          "kernel": 0.387875,
+          "h2d": 1.577325,
+          "idle": 1.828844,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.577325
+        }
+      ]
+    },
+    {
+      "arm": "immediate",
+      "position": 36,
+      "regions_ms": {
+        "outside_routed_products": {
+          "wall": 60.676879,
+          "kernel": 54.983886,
+          "h2d": 0.000352,
+          "idle": 5.682529,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 0.000352
+        },
+        "after_router_before_first_product": {
+          "wall": 89.873878,
+          "kernel": 0.106528,
+          "h2d": 54.88725,
+          "idle": 34.844387,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 54.88725
+        },
+        "first_to_last_product": {
+          "wall": 69.129528,
+          "kernel": 23.241836,
+          "h2d": 28.596466,
+          "idle": 18.64538,
+          "h2d_with_kernel": 1.354154,
+          "h2d_exposed": 27.242312
+        }
+      },
+      "routed_layers_ms": [
+        {
+          "wall": 3.369657,
+          "kernel": 0.564613,
+          "h2d": 1.853453,
+          "idle": 1.056648,
+          "h2d_with_kernel": 0.105473,
+          "h2d_exposed": 1.74798
+        },
+        {
+          "wall": 6.415471,
+          "kernel": 0.51082,
+          "h2d": 3.321018,
+          "idle": 2.582865,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 3.321018
+        },
+        {
+          "wall": 3.476058,
+          "kernel": 0.53194,
+          "h2d": 2.097201,
+          "idle": 0.980582,
+          "h2d_with_kernel": 0.134401,
+          "h2d_exposed": 1.9628
+        },
+        {
+          "wall": 3.196183,
+          "kernel": 0.564005,
+          "h2d": 1.651372,
+          "idle": 1.086631,
+          "h2d_with_kernel": 0.106593,
+          "h2d_exposed": 1.544779
+        },
+        {
+          "wall": 3.742555,
+          "kernel": 0.53018,
+          "h2d": 2.2796,
+          "idle": 1.03172,
+          "h2d_with_kernel": 0.099681,
+          "h2d_exposed": 2.179919
+        },
+        {
+          "wall": 6.262638,
+          "kernel": 0.53114,
+          "h2d": 3.187448,
+          "idle": 2.643923,
+          "h2d_with_kernel": 0.100577,
+          "h2d_exposed": 3.086871
+        },
+        {
+          "wall": 3.795836,
+          "kernel": 0.485412,
+          "h2d": 2.135216,
+          "idle": 1.174504,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 2.135216
+        },
+        {
+          "wall": 2.705588,
+          "kernel": 0.437507,
+          "h2d": 1.506347,
+          "idle": 0.76103,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.506347
+        },
+        {
+          "wall": 4.313919,
+          "kernel": 0.474883,
+          "h2d": 2.507508,
+          "idle": 1.330824,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 2.507508
+        },
+        {
+          "wall": 3.910141,
+          "kernel": 0.536739,
+          "h2d": 2.226993,
+          "idle": 1.246953,
+          "h2d_with_kernel": 0.101312,
+          "h2d_exposed": 2.125681
+        },
+        {
+          "wall": 4.233184,
+          "kernel": 0.531237,
+          "h2d": 2.398833,
+          "idle": 1.403371,
+          "h2d_with_kernel": 0.100961,
+          "h2d_exposed": 2.297872
+        },
+        {
+          "wall": 3.199735,
+          "kernel": 0.502916,
+          "h2d": 1.003046,
+          "idle": 1.693037,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.003046
+        },
+        {
+          "wall": 2.470674,
+          "kernel": 0.496932,
+          "h2d": 1.227913,
+          "idle": 0.745061,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.227913
+        },
+        {
+          "wall": 2.925109,
+          "kernel": 0.520804,
+          "h2d": 1.541706,
+          "idle": 0.861863,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.541706
+        },
+        {
+          "wall": 2.099568,
+          "kernel": 0.515204,
+          "h2d": 1.179817,
+          "idle": 0.403811,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.179817
+        },
+        {
+          "wall": 4.034973,
+          "kernel": 0.507621,
+          "h2d": 2.507762,
+          "idle": 1.018854,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 2.507762
+        },
+        {
+          "wall": 3.106359,
+          "kernel": 0.516996,
+          "h2d": 1.60414,
+          "idle": 0.984455,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.60414
+        },
+        {
+          "wall": 5.046053,
+          "kernel": 0.472996,
+          "h2d": 2.238801,
+          "idle": 2.33352,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 2.238801
+        },
+        {
+          "wall": 3.302712,
+          "kernel": 0.463332,
+          "h2d": 1.878189,
+          "idle": 0.960455,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.878189
+        },
+        {
+          "wall": 3.805404,
+          "kernel": 0.463332,
+          "h2d": 2.259504,
+          "idle": 1.0818,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 2.259504
+        },
+        {
+          "wall": 2.127983,
+          "kernel": 0.457059,
+          "h2d": 1.120969,
+          "idle": 0.549187,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.120969
+        },
+        {
+          "wall": 2.714676,
+          "kernel": 0.461347,
+          "h2d": 1.496714,
+          "idle": 0.755879,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.496714
+        },
+        {
+          "wall": 2.371826,
+          "kernel": 0.52458,
+          "h2d": 1.344936,
+          "idle": 0.630246,
+          "h2d_with_kernel": 0.128704,
+          "h2d_exposed": 1.216232
+        },
+        {
+          "wall": 3.639098,
+          "kernel": 0.459779,
+          "h2d": 1.487402,
+          "idle": 1.691149,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.487402
+        },
+        {
+          "wall": 3.276856,
+          "kernel": 0.465219,
+          "h2d": 1.879406,
+          "idle": 0.931495,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.879406
+        },
+        {
+          "wall": 1.03396,
+          "kernel": 0.464227,
+          "h2d": 0.373411,
+          "idle": 0.195585,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 0.373411
+        },
+        {
+          "wall": 2.035055,
+          "kernel": 0.459075,
+          "h2d": 1.128009,
+          "idle": 0.447235,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.128009
+        },
+        {
+          "wall": 2.755156,
+          "kernel": 0.513252,
+          "h2d": 1.54494,
+          "idle": 0.696196,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.54494
+        },
+        {
+          "wall": 1.693517,
+          "kernel": 0.508516,
+          "h2d": 0.791302,
+          "idle": 0.392931,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 0.791302
+        },
+        {
+          "wall": 3.510298,
+          "kernel": 0.527395,
+          "h2d": 1.724268,
+          "idle": 1.399532,
+          "h2d_with_kernel": 0.141665,
+          "h2d_exposed": 1.582603
+        },
+        {
+          "wall": 2.028719,
+          "kernel": 0.462499,
+          "h2d": 1.115304,
+          "idle": 0.450148,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.115304
+        },
+        {
+          "wall": 3.822652,
+          "kernel": 0.513699,
+          "h2d": 1.717806,
+          "idle": 1.712268,
+          "h2d_with_kernel": 0.121889,
+          "h2d_exposed": 1.595917
+        },
+        {
+          "wall": 3.307705,
+          "kernel": 0.521636,
+          "h2d": 1.924398,
+          "idle": 0.860903,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.924398
+        },
+        {
+          "wall": 3.288536,
+          "kernel": 0.51002,
+          "h2d": 1.42673,
+          "idle": 1.35105,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.42673
+        },
+        {
+          "wall": 3.688315,
+          "kernel": 0.574469,
+          "h2d": 2.02379,
+          "idle": 1.196649,
+          "h2d_with_kernel": 0.107457,
+          "h2d_exposed": 1.916333
+        },
+        {
+          "wall": 3.237879,
+          "kernel": 0.469507,
+          "h2d": 1.506762,
+          "idle": 1.260842,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.506762
+        },
+        {
+          "wall": 3.064663,
+          "kernel": 0.554917,
+          "h2d": 1.270185,
+          "idle": 1.344266,
+          "h2d_with_kernel": 0.105441,
+          "h2d_exposed": 1.164744
+        },
+        {
+          "wall": 2.516722,
+          "kernel": 0.500195,
+          "h2d": 1.388362,
+          "idle": 0.627397,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.388362
+        },
+        {
+          "wall": 4.108415,
+          "kernel": 0.548291,
+          "h2d": 2.276944,
+          "idle": 1.282412,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 2.276944
+        },
+        {
+          "wall": 3.221079,
+          "kernel": 0.51226,
+          "h2d": 1.780558,
+          "idle": 0.927493,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.780558
+        },
+        {
+          "wall": 3.317497,
+          "kernel": 0.418788,
+          "h2d": 1.646764,
+          "idle": 1.251209,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.646764
+        },
+        {
+          "wall": 5.020325,
+          "kernel": 0.411364,
+          "h2d": 2.181105,
+          "idle": 2.42712,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 2.181105
+        },
+        {
+          "wall": 1.775725,
+          "kernel": 0.40381,
+          "h2d": 0.803591,
+          "idle": 0.567588,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 0.803591
+        },
+        {
+          "wall": 3.739035,
+          "kernel": 0.398465,
+          "h2d": 1.909838,
+          "idle": 1.429964,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.909838
+        },
+        {
+          "wall": 1.165865,
+          "kernel": 0.368099,
+          "h2d": 0.53658,
+          "idle": 0.260418,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 0.53658
+        },
+        {
+          "wall": 4.835555,
+          "kernel": 0.405698,
+          "h2d": 3.255609,
+          "idle": 1.17348,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 3.255609
+        },
+        {
+          "wall": 2.508978,
+          "kernel": 0.367874,
+          "h2d": 1.578507,
+          "idle": 0.561829,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.578507
+        },
+        {
+          "wall": 3.785499,
+          "kernel": 0.407715,
+          "h2d": 1.643659,
+          "idle": 1.733389,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.643659
+        }
+      ]
+    },
+    {
+      "arm": "deferred",
+      "position": 34,
+      "regions_ms": {
+        "outside_routed_products": {
+          "wall": 59.6548,
+          "kernel": 53.997893,
+          "h2d": 0.00032,
+          "idle": 5.646731,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 0.00032
+        },
+        "after_router_before_first_product": {
+          "wall": 46.476561,
+          "kernel": 0.105569,
+          "h2d": 25.172741,
+          "idle": 21.161867,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 25.172741
+        },
+        "first_to_last_product": {
+          "wall": 103.106297,
+          "kernel": 22.306053,
+          "h2d": 52.455072,
+          "idle": 33.92887,
+          "h2d_with_kernel": 5.583698,
+          "h2d_exposed": 46.871374
+        }
+      },
+      "routed_layers_ms": [
+        {
+          "wall": 2.988137,
+          "kernel": 0.494722,
+          "h2d": 1.388005,
+          "idle": 1.344035,
+          "h2d_with_kernel": 0.239041,
+          "h2d_exposed": 1.148964
+        },
+        {
+          "wall": 2.250214,
+          "kernel": 0.500449,
+          "h2d": 1.371491,
+          "idle": 0.622914,
+          "h2d_with_kernel": 0.245376,
+          "h2d_exposed": 1.126115
+        },
+        {
+          "wall": 3.191114,
+          "kernel": 0.450913,
+          "h2d": 1.888646,
+          "idle": 0.850755,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.888646
+        },
+        {
+          "wall": 4.671086,
+          "kernel": 0.567202,
+          "h2d": 2.657641,
+          "idle": 1.615044,
+          "h2d_with_kernel": 0.169537,
+          "h2d_exposed": 2.488104
+        },
+        {
+          "wall": 2.50644,
+          "kernel": 0.504322,
+          "h2d": 1.35322,
+          "idle": 0.900355,
+          "h2d_with_kernel": 0.252193,
+          "h2d_exposed": 1.101027
+        },
+        {
+          "wall": 3.683691,
+          "kernel": 0.505281,
+          "h2d": 1.175175,
+          "idle": 2.002467,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.175175
+        },
+        {
+          "wall": 1.505668,
+          "kernel": 0.441793,
+          "h2d": 0.742048,
+          "idle": 0.321091,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 0.742048
+        },
+        {
+          "wall": 2.5314,
+          "kernel": 0.45616,
+          "h2d": 1.50157,
+          "idle": 0.572902,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.50157
+        },
+        {
+          "wall": 2.260167,
+          "kernel": 0.487202,
+          "h2d": 1.344293,
+          "idle": 0.667297,
+          "h2d_with_kernel": 0.239361,
+          "h2d_exposed": 1.104932
+        },
+        {
+          "wall": 2.147302,
+          "kernel": 0.498945,
+          "h2d": 1.0041,
+          "idle": 0.87853,
+          "h2d_with_kernel": 0.235041,
+          "h2d_exposed": 0.769059
+        },
+        {
+          "wall": 2.890665,
+          "kernel": 0.479778,
+          "h2d": 1.219044,
+          "idle": 1.426372,
+          "h2d_with_kernel": 0.235265,
+          "h2d_exposed": 0.983779
+        },
+        {
+          "wall": 5.221808,
+          "kernel": 0.518081,
+          "h2d": 2.310726,
+          "idle": 2.392233,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 2.310726
+        },
+        {
+          "wall": 5.649521,
+          "kernel": 0.535682,
+          "h2d": 3.032905,
+          "idle": 2.22407,
+          "h2d_with_kernel": 0.143904,
+          "h2d_exposed": 2.889001
+        },
+        {
+          "wall": 3.235274,
+          "kernel": 0.488802,
+          "h2d": 1.761285,
+          "idle": 1.216068,
+          "h2d_with_kernel": 0.231649,
+          "h2d_exposed": 1.529636
+        },
+        {
+          "wall": 5.213968,
+          "kernel": 0.575586,
+          "h2d": 3.16113,
+          "idle": 1.838628,
+          "h2d_with_kernel": 0.362112,
+          "h2d_exposed": 2.799018
+        },
+        {
+          "wall": 3.040746,
+          "kernel": 0.488098,
+          "h2d": 1.773222,
+          "idle": 1.017123,
+          "h2d_with_kernel": 0.238465,
+          "h2d_exposed": 1.534757
+        },
+        {
+          "wall": 4.053548,
+          "kernel": 0.507298,
+          "h2d": 1.974821,
+          "idle": 1.776838,
+          "h2d_with_kernel": 0.206145,
+          "h2d_exposed": 1.768676
+        },
+        {
+          "wall": 3.975884,
+          "kernel": 0.459457,
+          "h2d": 1.498563,
+          "idle": 2.017096,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.498563
+        },
+        {
+          "wall": 2.398759,
+          "kernel": 0.494594,
+          "h2d": 1.339781,
+          "idle": 0.810721,
+          "h2d_with_kernel": 0.247105,
+          "h2d_exposed": 1.092676
+        },
+        {
+          "wall": 3.80702,
+          "kernel": 0.448962,
+          "h2d": 2.245158,
+          "idle": 1.112132,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 2.245158
+        },
+        {
+          "wall": 3.239914,
+          "kernel": 0.445858,
+          "h2d": 1.863333,
+          "idle": 0.929955,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.863333
+        },
+        {
+          "wall": 2.146471,
+          "kernel": 0.431649,
+          "h2d": 1.122531,
+          "idle": 0.591459,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.122531
+        },
+        {
+          "wall": 4.60971,
+          "kernel": 0.510754,
+          "h2d": 2.833415,
+          "idle": 1.473734,
+          "h2d_with_kernel": 0.208961,
+          "h2d_exposed": 2.624454
+        },
+        {
+          "wall": 2.04247,
+          "kernel": 0.429985,
+          "h2d": 0.368705,
+          "idle": 1.243012,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 0.368705
+        },
+        {
+          "wall": 1.053635,
+          "kernel": 0.431361,
+          "h2d": 0.369602,
+          "idle": 0.251936,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 0.369602
+        },
+        {
+          "wall": 2.163239,
+          "kernel": 0.448098,
+          "h2d": 1.129732,
+          "idle": 0.584641,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.129732
+        },
+        {
+          "wall": 2.113286,
+          "kernel": 0.428865,
+          "h2d": 1.108035,
+          "idle": 0.575682,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.108035
+        },
+        {
+          "wall": 2.115367,
+          "kernel": 0.43037,
+          "h2d": 1.115523,
+          "idle": 0.568706,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.115523
+        },
+        {
+          "wall": 3.8995,
+          "kernel": 0.557697,
+          "h2d": 2.232135,
+          "idle": 1.440965,
+          "h2d_with_kernel": 0.332065,
+          "h2d_exposed": 1.90007
+        },
+        {
+          "wall": 3.66878,
+          "kernel": 0.449954,
+          "h2d": 1.48634,
+          "idle": 1.73175,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.48634
+        },
+        {
+          "wall": 1.995239,
+          "kernel": 0.424834,
+          "h2d": 1.12602,
+          "idle": 0.443649,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.12602
+        },
+        {
+          "wall": 1.592357,
+          "kernel": 0.446369,
+          "h2d": 0.750595,
+          "idle": 0.394625,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 0.750595
+        },
+        {
+          "wall": 2.651048,
+          "kernel": 0.455457,
+          "h2d": 1.495941,
+          "idle": 0.698914,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.495941
+        },
+        {
+          "wall": 3.943436,
+          "kernel": 0.571713,
+          "h2d": 2.224519,
+          "idle": 1.492676,
+          "h2d_with_kernel": 0.346368,
+          "h2d_exposed": 1.878151
+        },
+        {
+          "wall": 3.215818,
+          "kernel": 0.495362,
+          "h2d": 1.77146,
+          "idle": 1.183237,
+          "h2d_with_kernel": 0.235073,
+          "h2d_exposed": 1.536387
+        },
+        {
+          "wall": 4.792815,
+          "kernel": 0.48909,
+          "h2d": 2.089734,
+          "idle": 2.213191,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 2.089734
+        },
+        {
+          "wall": 2.943561,
+          "kernel": 0.487521,
+          "h2d": 1.430115,
+          "idle": 1.256869,
+          "h2d_with_kernel": 0.23168,
+          "h2d_exposed": 1.198435
+        },
+        {
+          "wall": 2.158343,
+          "kernel": 0.446433,
+          "h2d": 1.123972,
+          "idle": 0.58717,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.123972
+        },
+        {
+          "wall": 4.990959,
+          "kernel": 0.557442,
+          "h2d": 2.990859,
+          "idle": 1.769316,
+          "h2d_with_kernel": 0.327394,
+          "h2d_exposed": 2.663465
+        },
+        {
+          "wall": 2.794888,
+          "kernel": 0.489025,
+          "h2d": 1.383557,
+          "idle": 1.155267,
+          "h2d_with_kernel": 0.233729,
+          "h2d_exposed": 1.149828
+        },
+        {
+          "wall": 5.129744,
+          "kernel": 0.446177,
+          "h2d": 3.274217,
+          "idle": 1.701767,
+          "h2d_with_kernel": 0.293185,
+          "h2d_exposed": 2.981032
+        },
+        {
+          "wall": 2.420039,
+          "kernel": 0.366241,
+          "h2d": 1.055395,
+          "idle": 0.997667,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.055395
+        },
+        {
+          "wall": 4.095725,
+          "kernel": 0.393409,
+          "h2d": 2.428711,
+          "idle": 1.436005,
+          "h2d_with_kernel": 0.163264,
+          "h2d_exposed": 2.265447
+        },
+        {
+          "wall": 4.61131,
+          "kernel": 0.40797,
+          "h2d": 2.948455,
+          "idle": 1.420934,
+          "h2d_with_kernel": 0.166785,
+          "h2d_exposed": 2.78167
+        },
+        {
+          "wall": 3.579371,
+          "kernel": 0.37773,
+          "h2d": 1.57306,
+          "idle": 1.627813,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.57306
+        },
+        {
+          "wall": 1.145923,
+          "kernel": 0.362721,
+          "h2d": 0.534337,
+          "idle": 0.248065,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 0.534337
+        },
+        {
+          "wall": 1.133251,
+          "kernel": 0.359873,
+          "h2d": 0.530593,
+          "idle": 0.241985,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 0.530593
+        },
+        {
+          "wall": 2.114247,
+          "kernel": 0.366337,
+          "h2d": 0.524098,
+          "idle": 1.223076,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 0.524098
+        }
+      ]
+    },
+    {
+      "arm": "deferred",
+      "position": 35,
+      "regions_ms": {
+        "outside_routed_products": {
+          "wall": 59.607314,
+          "kernel": 54.001896,
+          "h2d": 0.00032,
+          "idle": 5.595178,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 0.00032
+        },
+        "after_router_before_first_product": {
+          "wall": 39.818008,
+          "kernel": 0.104288,
+          "h2d": 21.015869,
+          "idle": 18.662075,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 21.015869
+        },
+        "first_to_last_product": {
+          "wall": 122.405466,
+          "kernel": 22.914861,
+          "h2d": 63.395742,
+          "idle": 42.198533,
+          "h2d_with_kernel": 6.10367,
+          "h2d_exposed": 57.292072
+        }
+      },
+      "routed_layers_ms": [
+        {
+          "wall": 3.082249,
+          "kernel": 0.502433,
+          "h2d": 1.597314,
+          "idle": 1.212326,
+          "h2d_with_kernel": 0.23024,
+          "h2d_exposed": 1.367074
+        },
+        {
+          "wall": 5.109199,
+          "kernel": 0.522498,
+          "h2d": 2.304933,
+          "idle": 2.281032,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 2.304933
+        },
+        {
+          "wall": 6.108531,
+          "kernel": 0.508802,
+          "h2d": 3.123434,
+          "idle": 2.663656,
+          "h2d_with_kernel": 0.188129,
+          "h2d_exposed": 2.935305
+        },
+        {
+          "wall": 5.13144,
+          "kernel": 0.595587,
+          "h2d": 3.290602,
+          "idle": 1.46554,
+          "h2d_with_kernel": 0.221057,
+          "h2d_exposed": 3.069545
+        },
+        {
+          "wall": 3.393899,
+          "kernel": 0.508546,
+          "h2d": 1.600805,
+          "idle": 1.512997,
+          "h2d_with_kernel": 0.229185,
+          "h2d_exposed": 1.37162
+        },
+        {
+          "wall": 4.892623,
+          "kernel": 0.514018,
+          "h2d": 2.13191,
+          "idle": 2.245927,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 2.13191
+        },
+        {
+          "wall": 1.623685,
+          "kernel": 0.442466,
+          "h2d": 0.752482,
+          "idle": 0.427969,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 0.752482
+        },
+        {
+          "wall": 1.605157,
+          "kernel": 0.441729,
+          "h2d": 0.742307,
+          "idle": 0.420321,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 0.742307
+        },
+        {
+          "wall": 2.677672,
+          "kernel": 0.432961,
+          "h2d": 1.501446,
+          "idle": 0.742497,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.501446
+        },
+        {
+          "wall": 1.841254,
+          "kernel": 0.485474,
+          "h2d": 0.959362,
+          "idle": 0.633027,
+          "h2d_with_kernel": 0.237377,
+          "h2d_exposed": 0.721985
+        },
+        {
+          "wall": 1.706021,
+          "kernel": 0.487617,
+          "h2d": 0.964356,
+          "idle": 0.498561,
+          "h2d_with_kernel": 0.245281,
+          "h2d_exposed": 0.719075
+        },
+        {
+          "wall": 4.191245,
+          "kernel": 0.588066,
+          "h2d": 2.022087,
+          "idle": 1.944133,
+          "h2d_with_kernel": 0.363777,
+          "h2d_exposed": 1.65831
+        },
+        {
+          "wall": 5.290736,
+          "kernel": 0.541314,
+          "h2d": 3.35204,
+          "idle": 1.740104,
+          "h2d_with_kernel": 0.343458,
+          "h2d_exposed": 3.008582
+        },
+        {
+          "wall": 5.528752,
+          "kernel": 0.505409,
+          "h2d": 2.383207,
+          "idle": 2.6394,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 2.383207
+        },
+        {
+          "wall": 6.229235,
+          "kernel": 0.561954,
+          "h2d": 3.207785,
+          "idle": 2.631337,
+          "h2d_with_kernel": 0.172577,
+          "h2d_exposed": 3.035208
+        },
+        {
+          "wall": 4.242253,
+          "kernel": 0.507361,
+          "h2d": 2.352488,
+          "idle": 1.586373,
+          "h2d_with_kernel": 0.204705,
+          "h2d_exposed": 2.147783
+        },
+        {
+          "wall": 2.973001,
+          "kernel": 0.479394,
+          "h2d": 1.43754,
+          "idle": 1.274404,
+          "h2d_with_kernel": 0.219105,
+          "h2d_exposed": 1.218435
+        },
+        {
+          "wall": 4.528014,
+          "kernel": 0.483521,
+          "h2d": 2.089125,
+          "idle": 1.954632,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 2.089125
+        },
+        {
+          "wall": 3.973708,
+          "kernel": 0.512385,
+          "h2d": 1.802087,
+          "idle": 1.873285,
+          "h2d_with_kernel": 0.214785,
+          "h2d_exposed": 1.587302
+        },
+        {
+          "wall": 2.706344,
+          "kernel": 0.443489,
+          "h2d": 1.500709,
+          "idle": 0.76125,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.500709
+        },
+        {
+          "wall": 4.452846,
+          "kernel": 0.50813,
+          "h2d": 2.648488,
+          "idle": 1.504452,
+          "h2d_with_kernel": 0.208992,
+          "h2d_exposed": 2.439496
+        },
+        {
+          "wall": 3.250025,
+          "kernel": 0.432513,
+          "h2d": 1.875622,
+          "idle": 0.941154,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.875622
+        },
+        {
+          "wall": 4.327022,
+          "kernel": 0.449154,
+          "h2d": 2.614439,
+          "idle": 1.262693,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 2.614439
+        },
+        {
+          "wall": 2.025766,
+          "kernel": 0.445634,
+          "h2d": 1.137604,
+          "idle": 0.44176,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.137604
+        },
+        {
+          "wall": 1.013667,
+          "kernel": 0.44781,
+          "h2d": 0.376129,
+          "idle": 0.188992,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 0.376129
+        },
+        {
+          "wall": 2.531111,
+          "kernel": 0.448481,
+          "h2d": 1.498662,
+          "idle": 0.5832,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.498662
+        },
+        {
+          "wall": 3.044906,
+          "kernel": 0.449218,
+          "h2d": 1.877921,
+          "idle": 0.716999,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.877921
+        },
+        {
+          "wall": 2.208455,
+          "kernel": 0.501281,
+          "h2d": 1.341221,
+          "idle": 0.60461,
+          "h2d_with_kernel": 0.239393,
+          "h2d_exposed": 1.101828
+        },
+        {
+          "wall": 1.723429,
+          "kernel": 0.502018,
+          "h2d": 0.964642,
+          "idle": 0.508834,
+          "h2d_with_kernel": 0.252801,
+          "h2d_exposed": 0.711841
+        },
+        {
+          "wall": 3.762636,
+          "kernel": 0.45341,
+          "h2d": 1.882982,
+          "idle": 1.425476,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.882982
+        },
+        {
+          "wall": 0.531105,
+          "kernel": 0.442081,
+          "h2d": 0.000736,
+          "idle": 0.08752,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 0.000736
+        },
+        {
+          "wall": 2.939657,
+          "kernel": 0.490817,
+          "h2d": 1.715237,
+          "idle": 0.96362,
+          "h2d_with_kernel": 0.230433,
+          "h2d_exposed": 1.484804
+        },
+        {
+          "wall": 4.710575,
+          "kernel": 0.509602,
+          "h2d": 3.061448,
+          "idle": 1.366917,
+          "h2d_with_kernel": 0.228128,
+          "h2d_exposed": 2.83332
+        },
+        {
+          "wall": 3.003658,
+          "kernel": 0.547363,
+          "h2d": 1.690117,
+          "idle": 0.871203,
+          "h2d_with_kernel": 0.105793,
+          "h2d_exposed": 1.584324
+        },
+        {
+          "wall": 3.6763,
+          "kernel": 0.575714,
+          "h2d": 2.023909,
+          "idle": 1.431333,
+          "h2d_with_kernel": 0.355424,
+          "h2d_exposed": 1.668485
+        },
+        {
+          "wall": 3.893708,
+          "kernel": 0.453538,
+          "h2d": 1.499269,
+          "idle": 1.940133,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.499269
+        },
+        {
+          "wall": 2.965898,
+          "kernel": 0.485122,
+          "h2d": 1.431204,
+          "idle": 1.26922,
+          "h2d_with_kernel": 0.220384,
+          "h2d_exposed": 1.21082
+        },
+        {
+          "wall": 4.863023,
+          "kernel": 0.590017,
+          "h2d": 2.027879,
+          "idle": 2.42564,
+          "h2d_with_kernel": 0.181249,
+          "h2d_exposed": 1.84663
+        },
+        {
+          "wall": 3.213994,
+          "kernel": 0.49133,
+          "h2d": 1.93844,
+          "idle": 1.015585,
+          "h2d_with_kernel": 0.232097,
+          "h2d_exposed": 1.706343
+        },
+        {
+          "wall": 2.667656,
+          "kernel": 0.496737,
+          "h2d": 1.379333,
+          "idle": 1.026723,
+          "h2d_with_kernel": 0.235873,
+          "h2d_exposed": 1.14346
+        },
+        {
+          "wall": 4.588398,
+          "kernel": 0.432642,
+          "h2d": 2.769993,
+          "idle": 1.547652,
+          "h2d_with_kernel": 0.162657,
+          "h2d_exposed": 2.607336
+        },
+        {
+          "wall": 5.362736,
+          "kernel": 0.440386,
+          "h2d": 2.454536,
+          "idle": 2.564871,
+          "h2d_with_kernel": 0.097825,
+          "h2d_exposed": 2.356711
+        },
+        {
+          "wall": 2.937385,
+          "kernel": 0.415425,
+          "h2d": 1.405765,
+          "idle": 1.350852,
+          "h2d_with_kernel": 0.235425,
+          "h2d_exposed": 1.17034
+        },
+        {
+          "wall": 3.476747,
+          "kernel": 0.450497,
+          "h2d": 1.946951,
+          "idle": 1.325955,
+          "h2d_with_kernel": 0.24752,
+          "h2d_exposed": 1.699431
+        },
+        {
+          "wall": 1.320388,
+          "kernel": 0.372801,
+          "h2d": 0.541057,
+          "idle": 0.405762,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 0.541057
+        },
+        {
+          "wall": 1.983942,
+          "kernel": 0.364418,
+          "h2d": 1.074882,
+          "idle": 0.543874,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.074882
+        },
+        {
+          "wall": 1.231459,
+          "kernel": 0.378113,
+          "h2d": 0.530081,
+          "idle": 0.322497,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 0.530081
+        },
+        {
+          "wall": 3.681964,
+          "kernel": 0.379873,
+          "h2d": 1.587045,
+          "idle": 1.71431,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.587045
+        }
+      ]
+    },
+    {
+      "arm": "deferred",
+      "position": 36,
+      "regions_ms": {
+        "outside_routed_products": {
+          "wall": 59.373337,
+          "kernel": 54.030013,
+          "h2d": 0.00032,
+          "idle": 5.332955,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 0.00032
+        },
+        "after_router_before_first_product": {
+          "wall": 38.984474,
+          "kernel": 0.104353,
+          "h2d": 20.198625,
+          "idle": 18.645656,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 20.198625
+        },
+        "first_to_last_product": {
+          "wall": 122.898998,
+          "kernel": 22.858532,
+          "h2d": 63.444772,
+          "idle": 43.321025,
+          "h2d_with_kernel": 6.725331,
+          "h2d_exposed": 56.719441
+        }
+      },
+      "routed_layers_ms": [
+        {
+          "wall": 3.441611,
+          "kernel": 0.543073,
+          "h2d": 1.875013,
+          "idle": 1.331205,
+          "h2d_with_kernel": 0.308096,
+          "h2d_exposed": 1.566917
+        },
+        {
+          "wall": 5.899666,
+          "kernel": 0.500481,
+          "h2d": 3.364522,
+          "idle": 2.199079,
+          "h2d_with_kernel": 0.165152,
+          "h2d_exposed": 3.19937
+        },
+        {
+          "wall": 3.580619,
+          "kernel": 0.516033,
+          "h2d": 2.092486,
+          "idle": 1.18026,
+          "h2d_with_kernel": 0.208896,
+          "h2d_exposed": 1.88359
+        },
+        {
+          "wall": 3.184554,
+          "kernel": 0.544322,
+          "h2d": 1.652901,
+          "idle": 1.306884,
+          "h2d_with_kernel": 0.320321,
+          "h2d_exposed": 1.33258
+        },
+        {
+          "wall": 3.90206,
+          "kernel": 0.542946,
+          "h2d": 2.274343,
+          "idle": 1.307716,
+          "h2d_with_kernel": 0.223681,
+          "h2d_exposed": 2.050662
+        },
+        {
+          "wall": 6.53106,
+          "kernel": 0.56669,
+          "h2d": 3.198026,
+          "idle": 2.938825,
+          "h2d_with_kernel": 0.173217,
+          "h2d_exposed": 3.024809
+        },
+        {
+          "wall": 3.81166,
+          "kernel": 0.510593,
+          "h2d": 2.136007,
+          "idle": 1.371556,
+          "h2d_with_kernel": 0.207232,
+          "h2d_exposed": 1.928775
+        },
+        {
+          "wall": 2.740008,
+          "kernel": 0.443393,
+          "h2d": 1.519302,
+          "idle": 0.776577,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.519302
+        },
+        {
+          "wall": 4.39259,
+          "kernel": 0.49357,
+          "h2d": 2.513159,
+          "idle": 1.572902,
+          "h2d_with_kernel": 0.187777,
+          "h2d_exposed": 2.325382
+        },
+        {
+          "wall": 3.808363,
+          "kernel": 0.569345,
+          "h2d": 2.22711,
+          "idle": 1.386757,
+          "h2d_with_kernel": 0.375585,
+          "h2d_exposed": 1.851525
+        },
+        {
+          "wall": 4.241421,
+          "kernel": 0.571394,
+          "h2d": 2.394375,
+          "idle": 1.622661,
+          "h2d_with_kernel": 0.347745,
+          "h2d_exposed": 2.04663
+        },
+        {
+          "wall": 3.521099,
+          "kernel": 0.49341,
+          "h2d": 1.014499,
+          "idle": 2.012454,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.014499
+        },
+        {
+          "wall": 2.541255,
+          "kernel": 0.489249,
+          "h2d": 1.217829,
+          "idle": 1.065218,
+          "h2d_with_kernel": 0.231777,
+          "h2d_exposed": 0.986052
+        },
+        {
+          "wall": 2.766025,
+          "kernel": 0.494658,
+          "h2d": 1.566979,
+          "idle": 0.939109,
+          "h2d_with_kernel": 0.235489,
+          "h2d_exposed": 1.33149
+        },
+        {
+          "wall": 2.316167,
+          "kernel": 0.49437,
+          "h2d": 1.168324,
+          "idle": 0.888674,
+          "h2d_with_kernel": 0.235969,
+          "h2d_exposed": 0.932355
+        },
+        {
+          "wall": 4.388237,
+          "kernel": 0.50525,
+          "h2d": 2.528328,
+          "idle": 1.555204,
+          "h2d_with_kernel": 0.201313,
+          "h2d_exposed": 2.327015
+        },
+        {
+          "wall": 3.490571,
+          "kernel": 0.497602,
+          "h2d": 1.618565,
+          "idle": 1.585893,
+          "h2d_with_kernel": 0.212225,
+          "h2d_exposed": 1.40634
+        },
+        {
+          "wall": 4.996208,
+          "kernel": 0.462786,
+          "h2d": 2.287367,
+          "idle": 2.245319,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 2.287367
+        },
+        {
+          "wall": 3.24065,
+          "kernel": 0.446658,
+          "h2d": 1.87306,
+          "idle": 0.920164,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.87306
+        },
+        {
+          "wall": 3.782636,
+          "kernel": 0.44688,
+          "h2d": 2.243974,
+          "idle": 1.091014,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 2.243974
+        },
+        {
+          "wall": 2.148646,
+          "kernel": 0.442241,
+          "h2d": 1.115684,
+          "idle": 0.589953,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.115684
+        },
+        {
+          "wall": 2.511624,
+          "kernel": 0.446592,
+          "h2d": 1.496035,
+          "idle": 0.568229,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.496035
+        },
+        {
+          "wall": 2.277703,
+          "kernel": 0.499522,
+          "h2d": 1.346085,
+          "idle": 0.673121,
+          "h2d_with_kernel": 0.241761,
+          "h2d_exposed": 1.104324
+        },
+        {
+          "wall": 3.059817,
+          "kernel": 0.444193,
+          "h2d": 1.516293,
+          "idle": 1.098499,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.516293
+        },
+        {
+          "wall": 3.042505,
+          "kernel": 0.450913,
+          "h2d": 1.8938,
+          "idle": 0.697056,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.8938
+        },
+        {
+          "wall": 1.021667,
+          "kernel": 0.450017,
+          "h2d": 0.378914,
+          "idle": 0.191968,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 0.378914
+        },
+        {
+          "wall": 1.993702,
+          "kernel": 0.444609,
+          "h2d": 1.113763,
+          "idle": 0.434562,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.113763
+        },
+        {
+          "wall": 2.615464,
+          "kernel": 0.488674,
+          "h2d": 1.536133,
+          "idle": 0.819458,
+          "h2d_with_kernel": 0.229569,
+          "h2d_exposed": 1.306564
+        },
+        {
+          "wall": 1.677509,
+          "kernel": 0.486818,
+          "h2d": 0.796642,
+          "idle": 0.630242,
+          "h2d_with_kernel": 0.237057,
+          "h2d_exposed": 0.559585
+        },
+        {
+          "wall": 2.950985,
+          "kernel": 0.501186,
+          "h2d": 1.74503,
+          "idle": 0.952066,
+          "h2d_with_kernel": 0.248065,
+          "h2d_exposed": 1.496965
+        },
+        {
+          "wall": 2.195143,
+          "kernel": 0.446338,
+          "h2d": 1.121027,
+          "idle": 0.627042,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.121027
+        },
+        {
+          "wall": 3.022985,
+          "kernel": 0.480193,
+          "h2d": 1.711846,
+          "idle": 1.059011,
+          "h2d_with_kernel": 0.228833,
+          "h2d_exposed": 1.483013
+        },
+        {
+          "wall": 3.183658,
+          "kernel": 0.497506,
+          "h2d": 1.925479,
+          "idle": 0.996642,
+          "h2d_with_kernel": 0.236705,
+          "h2d_exposed": 1.688774
+        },
+        {
+          "wall": 3.428971,
+          "kernel": 0.490017,
+          "h2d": 1.425957,
+          "idle": 1.740069,
+          "h2d_with_kernel": 0.22784,
+          "h2d_exposed": 1.198117
+        },
+        {
+          "wall": 5.457937,
+          "kernel": 0.585666,
+          "h2d": 2.018982,
+          "idle": 3.007241,
+          "h2d_with_kernel": 0.15472,
+          "h2d_exposed": 1.864262
+        },
+        {
+          "wall": 3.685483,
+          "kernel": 0.454242,
+          "h2d": 1.495815,
+          "idle": 1.734658,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.495815
+        },
+        {
+          "wall": 2.602088,
+          "kernel": 0.540002,
+          "h2d": 1.270148,
+          "idle": 0.895938,
+          "h2d_with_kernel": 0.104736,
+          "h2d_exposed": 1.165412
+        },
+        {
+          "wall": 2.698216,
+          "kernel": 0.470946,
+          "h2d": 1.405828,
+          "idle": 1.03277,
+          "h2d_with_kernel": 0.212064,
+          "h2d_exposed": 1.193764
+        },
+        {
+          "wall": 4.085708,
+          "kernel": 0.534017,
+          "h2d": 2.27108,
+          "idle": 1.455044,
+          "h2d_with_kernel": 0.175169,
+          "h2d_exposed": 2.095911
+        },
+        {
+          "wall": 3.089449,
+          "kernel": 0.491617,
+          "h2d": 1.769827,
+          "idle": 1.062117,
+          "h2d_with_kernel": 0.234848,
+          "h2d_exposed": 1.534979
+        },
+        {
+          "wall": 3.6755,
+          "kernel": 0.400801,
+          "h2d": 1.651652,
+          "idle": 1.788583,
+          "h2d_with_kernel": 0.166272,
+          "h2d_exposed": 1.48538
+        },
+        {
+          "wall": 5.771537,
+          "kernel": 0.412193,
+          "h2d": 2.183464,
+          "idle": 3.175112,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 2.183464
+        },
+        {
+          "wall": 2.415432,
+          "kernel": 0.405505,
+          "h2d": 0.802723,
+          "idle": 1.252644,
+          "h2d_with_kernel": 0.046176,
+          "h2d_exposed": 0.756547
+        },
+        {
+          "wall": 3.242154,
+          "kernel": 0.396289,
+          "h2d": 1.895333,
+          "idle": 1.13354,
+          "h2d_with_kernel": 0.183776,
+          "h2d_exposed": 1.711557
+        },
+        {
+          "wall": 2.085511,
+          "kernel": 0.36925,
+          "h2d": 0.526242,
+          "idle": 1.189283,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 0.526242
+        },
+        {
+          "wall": 4.881582,
+          "kernel": 0.418241,
+          "h2d": 3.251658,
+          "idle": 1.37418,
+          "h2d_with_kernel": 0.163265,
+          "h2d_exposed": 3.088393
+        },
+        {
+          "wall": 2.563112,
+          "kernel": 0.368001,
+          "h2d": 1.592709,
+          "idle": 0.601666,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.592709
+        },
+        {
+          "wall": 3.922924,
+          "kernel": 0.414593,
+          "h2d": 1.619079,
+          "idle": 1.888516,
+          "h2d_with_kernel": 0.0,
+          "h2d_exposed": 1.619079
+        }
+      ]
+    }
+  ]
+}

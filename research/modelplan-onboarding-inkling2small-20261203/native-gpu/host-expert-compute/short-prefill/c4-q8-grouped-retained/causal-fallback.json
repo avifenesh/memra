@@ -1,0 +1,618 @@
+{
+  "scope": "CPU replay on 33 correlated starts of four held-out Q8 routes, each with an empty model decode cache and host mirror. Prefix-only selection sees the first 33 grants, lazily packs on its next use, and never evicts. LRU modes see only completed or current expert requests and pack on first or second lifetime visit. All methods charge the entire first pack and round each allocation to a 4 KiB page. Estimates substitute observed DMA and packing rates, assume serialized preparation, and omit arena allocation, fragmentation beyond rounding, event waits, dispatch and overlap. They describe potential savings and can be negative.",
+  "DMA_saved_ms_per_GB": [
+    15.107336849543277,
+    15.153557226422203,
+    15.171941383305699
+  ],
+  "host_pack_ms_per_GB": [
+    20.384429161195854,
+    23.114372146650727
+  ],
+  "serving_trace_residual_bytes": [
+    798916608,
+    663095808,
+    639166464
+  ],
+  "synchronous_replay_residual_bytes_at_trace_positions": [
+    830891520,
+    651110400,
+    491401728
+  ],
+  "case_count": 33,
+  "simulated_steps_per_case": 63,
+  "policies": {
+    "fixed_prefix_1GiB": {
+      "medians": {
+        "late": {
+          "pageable_payload_GB": 22.389447168,
+          "newly_packed_GB": 0.798999552,
+          "reused_packed_GB": 0.751016448,
+          "charged_evictions_GiB": 0.0,
+          "fraction_delivered_from_mirror": 0.06783313008013711,
+          "fraction_delivered_from_prior_pack": 0.03325581501462404,
+          "net_serial_savings_ms_per_step": {
+            "conservative": 0.17865643625962047,
+            "favorable": 0.2534959076159718
+          }
+        },
+        "full": {
+          "pageable_payload_GB": 56.739004416,
+          "newly_packed_GB": 0.798999552,
+          "reused_packed_GB": 0.751016448,
+          "charged_evictions_GiB": 0.0,
+          "fraction_delivered_from_mirror": 0.028819170302652537,
+          "fraction_delivered_from_prior_pack": 0.01375440106235685,
+          "net_serial_savings_ms_per_step": {
+            "conservative": 0.08507449345696212,
+            "favorable": 0.12071233695998657
+          }
+        }
+      },
+      "synchronous": {
+        "late": {
+          "pageable_payload_GB": 20.212789248,
+          "newly_packed_GB": 0.727045632,
+          "reused_packed_GB": 0.69113088,
+          "charged_evictions_GiB": 0.0,
+          "fraction_delivered_from_mirror": 0.07016233606355564,
+          "fraction_delivered_from_prior_pack": 0.034192751505999375,
+          "net_serial_savings_ms_per_step": {
+            "conservative": 0.15398889910831598,
+            "favorable": 0.2232026909594687
+          }
+        },
+        "full": {
+          "pageable_payload_GB": 42.698451456,
+          "newly_packed_GB": 0.727045632,
+          "reused_packed_GB": 0.69113088,
+          "charged_evictions_GiB": 0.0,
+          "fraction_delivered_from_mirror": 0.03321376920334935,
+          "fraction_delivered_from_prior_pack": 0.01618632190238089,
+          "net_serial_savings_ms_per_step": {
+            "conservative": 0.07332804719443618,
+            "favorable": 0.10628699569498509
+          }
+        },
+        "peak_charge_GiB": 0.6773109436035156
+      },
+      "counts_positive_conservative": {
+        "late": 33,
+        "full": 33
+      }
+    },
+    "first_visit_lru_1GiB": {
+      "medians": {
+        "late": {
+          "pageable_payload_GB": 22.389447168,
+          "newly_packed_GB": 22.349509632,
+          "reused_packed_GB": 0.01596672,
+          "charged_evictions_GiB": 20.816814422607422,
+          "fraction_delivered_from_mirror": 1.0,
+          "fraction_delivered_from_prior_pack": 0.0008480998158411829,
+          "net_serial_savings_ms_per_step": {
+            "conservative": -5.944998756239138,
+            "favorable": -3.8630205281150873
+          }
+        },
+        "full": {
+          "pageable_payload_GB": 56.739004416,
+          "newly_packed_GB": 56.723037696,
+          "reused_packed_GB": 0.047941632,
+          "charged_evictions_GiB": 51.852745056152344,
+          "fraction_delivered_from_mirror": 1.0,
+          "fraction_delivered_from_prior_pack": 0.0008605711035707745,
+          "net_serial_savings_ms_per_step": {
+            "conservative": -7.205430958311205,
+            "favorable": -4.686831012912178
+          }
+        }
+      },
+      "synchronous": {
+        "late": {
+          "pageable_payload_GB": 20.212789248,
+          "newly_packed_GB": 20.12491008,
+          "reused_packed_GB": 0.087879168,
+          "charged_evictions_GiB": 18.74451446533203,
+          "fraction_delivered_from_mirror": 1.0,
+          "fraction_delivered_from_prior_pack": 0.00434770119659242,
+          "net_serial_savings_ms_per_step": {
+            "conservative": -5.327108172287997,
+            "favorable": -3.4522516745809564
+          }
+        },
+        "full": {
+          "pageable_payload_GB": 42.698451456,
+          "newly_packed_GB": 42.58262016,
+          "reused_packed_GB": 0.115831296,
+          "charged_evictions_GiB": 38.67224884033203,
+          "fraction_delivered_from_mirror": 1.0,
+          "fraction_delivered_from_prior_pack": 0.0027127751019111806,
+          "net_serial_savings_ms_per_step": {
+            "conservative": -5.3842958771118745,
+            "favorable": -3.495301611131342
+          }
+        },
+        "peak_charge_GiB": 0.997406005859375
+      },
+      "counts_positive_conservative": {
+        "late": 0,
+        "full": 0
+      }
+    },
+    "second_visit_lru_1GiB": {
+      "medians": {
+        "late": {
+          "pageable_payload_GB": 22.389447168,
+          "newly_packed_GB": 15.211805184,
+          "reused_packed_GB": 0.183762432,
+          "charged_evictions_GiB": 14.171157836914062,
+          "fraction_delivered_from_mirror": 0.6780488028439046,
+          "fraction_delivered_from_prior_pack": 0.008294212997073868,
+          "net_serial_savings_ms_per_step": {
+            "conservative": -3.971540688498096,
+            "favorable": -2.554158447660891
+          }
+        },
+        "full": {
+          "pageable_payload_GB": 56.739004416,
+          "newly_packed_GB": 27.367248384,
+          "reused_packed_GB": 0.519312384,
+          "charged_evictions_GiB": 24.497802734375,
+          "fraction_delivered_from_mirror": 0.485780570239042,
+          "fraction_delivered_from_prior_pack": 0.00914189689475583,
+          "net_serial_savings_ms_per_step": {
+            "conservative": -3.375595199048765,
+            "favorable": -2.168031076296031
+          }
+        }
+      },
+      "synchronous": {
+        "late": {
+          "pageable_payload_GB": 20.212789248,
+          "newly_packed_GB": 11.96798976,
+          "reused_packed_GB": 0.319583232,
+          "charged_evictions_GiB": 11.149360656738281,
+          "fraction_delivered_from_mirror": 0.6079108054429362,
+          "fraction_delivered_from_prior_pack": 0.01581094168048192,
+          "net_serial_savings_ms_per_step": {
+            "conservative": -3.0333354968816915,
+            "favorable": -1.9178100762307708
+          }
+        },
+        "full": {
+          "pageable_payload_GB": 42.698451456,
+          "newly_packed_GB": 15.083864064,
+          "reused_packed_GB": 0.631120896,
+          "charged_evictions_GiB": 13.0584716796875,
+          "fraction_delivered_from_mirror": 0.3680457820863601,
+          "fraction_delivered_from_prior_pack": 0.014780884891115054,
+          "net_serial_savings_ms_per_step": {
+            "conservative": -1.7657535874374766,
+            "favorable": -1.0960179021756369
+          }
+        },
+        "peak_charge_GiB": 0.997406005859375
+      },
+      "counts_positive_conservative": {
+        "late": 0,
+        "full": 0
+      }
+    },
+    "fixed_prefix_4GiB": {
+      "medians": {
+        "late": {
+          "pageable_payload_GB": 22.389447168,
+          "newly_packed_GB": 2.796208128,
+          "reused_packed_GB": 2.264910336,
+          "charged_evictions_GiB": 0.0,
+          "fraction_delivered_from_mirror": 0.22247987644722106,
+          "fraction_delivered_from_prior_pack": 0.09749227083316861,
+          "net_serial_savings_ms_per_step": {
+            "conservative": 0.3801177917633846,
+            "favorable": 0.6333616399544394
+          }
+        },
+        "full": {
+          "pageable_payload_GB": 56.739004416,
+          "newly_packed_GB": 2.796208128,
+          "reused_packed_GB": 2.264910336,
+          "charged_evictions_GiB": 0.0,
+          "fraction_delivered_from_mirror": 0.08856567943589443,
+          "fraction_delivered_from_prior_pack": 0.040252741593075986,
+          "net_serial_savings_ms_per_step": {
+            "conservative": 0.18100847226827838,
+            "favorable": 0.30160078093068543
+          }
+        }
+      },
+      "synchronous": {
+        "late": {
+          "pageable_payload_GB": 20.212789248,
+          "newly_packed_GB": 2.225014272,
+          "reused_packed_GB": 1.869474816,
+          "charged_evictions_GiB": 0.0,
+          "fraction_delivered_from_mirror": 0.20256922672882163,
+          "fraction_delivered_from_prior_pack": 0.09248970011325772,
+          "net_serial_savings_ms_per_step": {
+            "conservative": 0.34756726548593686,
+            "favorable": 0.5588567542495682
+          }
+        },
+        "full": {
+          "pageable_payload_GB": 42.698451456,
+          "newly_packed_GB": 2.225014272,
+          "reused_packed_GB": 1.869474816,
+          "charged_evictions_GiB": 0.0,
+          "fraction_delivered_from_mirror": 0.09589315182119189,
+          "fraction_delivered_from_prior_pack": 0.043783199442875835,
+          "net_serial_savings_ms_per_step": {
+            "conservative": 0.16550822165996992,
+            "favorable": 0.2661222639283658
+          }
+        },
+        "peak_charge_GiB": 2.072803497314453
+      },
+      "counts_positive_conservative": {
+        "late": 33,
+        "full": 33
+      }
+    },
+    "first_visit_lru_4GiB": {
+      "medians": {
+        "late": {
+          "pageable_payload_GB": 22.389447168,
+          "newly_packed_GB": 19.533809664,
+          "reused_packed_GB": 2.804170752,
+          "charged_evictions_GiB": 18.197525024414062,
+          "fraction_delivered_from_mirror": 1.0,
+          "fraction_delivered_from_prior_pack": 0.12152419468512192,
+          "net_serial_savings_ms_per_step": {
+            "conservative": -3.911130165887632,
+            "favorable": -2.053583765782503
+          }
+        },
+        "full": {
+          "pageable_payload_GB": 56.739004416,
+          "newly_packed_GB": 51.745817088,
+          "reused_packed_GB": 4.837542912,
+          "charged_evictions_GiB": 44.216636657714844,
+          "fraction_delivered_from_mirror": 1.0,
+          "fraction_delivered_from_prior_pack": 0.08960911615491986,
+          "net_serial_savings_ms_per_step": {
+            "conservative": -5.358291535200309,
+            "favorable": -3.013065190390955
+          }
+        }
+      },
+      "synchronous": {
+        "late": {
+          "pageable_payload_GB": 20.212789248,
+          "newly_packed_GB": 17.116821504,
+          "reused_packed_GB": 3.095967744,
+          "charged_evictions_GiB": 15.946029663085938,
+          "fraction_delivered_from_mirror": 1.0,
+          "fraction_delivered_from_prior_pack": 0.15316875400095203,
+          "net_serial_savings_ms_per_step": {
+            "conservative": -3.009438879096242,
+            "favorable": -1.4083127249784733
+          }
+        },
+        "full": {
+          "pageable_payload_GB": 42.698451456,
+          "newly_packed_GB": 38.280273408,
+          "reused_packed_GB": 4.418178048,
+          "charged_evictions_GiB": 31.664871215820312,
+          "fraction_delivered_from_mirror": 1.0,
+          "fraction_delivered_from_prior_pack": 0.10347396444933968,
+          "net_serial_savings_ms_per_step": {
+            "conservative": -3.8057872433077162,
+            "favorable": -2.1032241096544375
+          }
+        },
+        "peak_charge_GiB": 3.9969139099121094
+      },
+      "counts_positive_conservative": {
+        "late": 0,
+        "full": 0
+      }
+    },
+    "second_visit_lru_4GiB": {
+      "medians": {
+        "late": {
+          "pageable_payload_GB": 22.389447168,
+          "newly_packed_GB": 11.528510976,
+          "reused_packed_GB": 4.198293504,
+          "charged_evictions_GiB": 10.743606567382812,
+          "fraction_delivered_from_mirror": 0.6780488028439046,
+          "fraction_delivered_from_prior_pack": 0.19726237614383418,
+          "net_serial_savings_ms_per_step": {
+            "conservative": -0.749049571097899,
+            "favorable": 0.2877375592243946
+          }
+        },
+        "full": {
+          "pageable_payload_GB": 56.739004416,
+          "newly_packed_GB": 20.63232,
+          "reused_packed_GB": 6.939053568,
+          "charged_evictions_GiB": 15.231513977050781,
+          "fraction_delivered_from_mirror": 0.485780570239042,
+          "fraction_delivered_from_prior_pack": 0.12160781188739626,
+          "net_serial_savings_ms_per_step": {
+            "conservative": -0.7868920372949189,
+            "favorable": 0.019240205174471142
+          }
+        }
+      },
+      "synchronous": {
+        "late": {
+          "pageable_payload_GB": 20.212789248,
+          "newly_packed_GB": 7.933344768,
+          "reused_packed_GB": 4.354228224,
+          "charged_evictions_GiB": 6.140293121337891,
+          "fraction_delivered_from_mirror": 0.6079108054429362,
+          "fraction_delivered_from_prior_pack": 0.21541946391346453,
+          "net_serial_savings_ms_per_step": {
+            "conservative": 0.07527403060859589,
+            "favorable": 0.8236544247691493
+          }
+        },
+        "full": {
+          "pageable_payload_GB": 42.698451456,
+          "newly_packed_GB": 10.869437952,
+          "reused_packed_GB": 4.845547008,
+          "charged_evictions_GiB": 6.140293121337891,
+          "fraction_delivered_from_mirror": 0.3680457820863601,
+          "fraction_delivered_from_prior_pack": 0.11348296818195504,
+          "net_serial_savings_ms_per_step": {
+            "conservative": -0.21950257890842426,
+            "favorable": 0.2676117888586178
+          }
+        },
+        "peak_charge_GiB": 3.9967880249023438
+      },
+      "counts_positive_conservative": {
+        "late": 1,
+        "full": 0
+      }
+    },
+    "fixed_prefix_8GiB": {
+      "medians": {
+        "late": {
+          "pageable_payload_GB": 22.389447168,
+          "newly_packed_GB": 4.809549312,
+          "reused_packed_GB": 3.359605248,
+          "charged_evictions_GiB": 0.0,
+          "fraction_delivered_from_mirror": 0.3539767761268573,
+          "fraction_delivered_from_prior_pack": 0.1494099108710996,
+          "net_serial_savings_ms_per_step": {
+            "conservative": 0.4989228509705692,
+            "favorable": 0.9230857330564589
+          }
+        },
+        "full": {
+          "pageable_payload_GB": 56.739004416,
+          "newly_packed_GB": 4.809549312,
+          "reused_packed_GB": 3.359605248,
+          "charged_evictions_GiB": 0.0,
+          "fraction_delivered_from_mirror": 0.15238857299582995,
+          "fraction_delivered_from_prior_pack": 0.06498742561551997,
+          "net_serial_savings_ms_per_step": {
+            "conservative": 0.23758230998598534,
+            "favorable": 0.43956463478879
+          }
+        }
+      },
+      "synchronous": {
+        "late": {
+          "pageable_payload_GB": 20.212789248,
+          "newly_packed_GB": 4.062555648,
+          "reused_packed_GB": 3.01999104,
+          "charged_evictions_GiB": 0.0,
+          "fraction_delivered_from_mirror": 0.35039927449403346,
+          "fraction_delivered_from_prior_pack": 0.1494099108710996,
+          "net_serial_savings_ms_per_step": {
+            "conservative": 0.4364998484627767,
+            "favorable": 0.8214368458263266
+          }
+        },
+        "full": {
+          "pageable_payload_GB": 42.698451456,
+          "newly_packed_GB": 4.062555648,
+          "reused_packed_GB": 3.01999104,
+          "charged_evictions_GiB": 0.0,
+          "fraction_delivered_from_mirror": 0.16587361945194756,
+          "fraction_delivered_from_prior_pack": 0.07072835049093168,
+          "net_serial_savings_ms_per_step": {
+            "conservative": 0.20785707069656031,
+            "favorable": 0.39116040277444125
+          }
+        },
+        "peak_charge_GiB": 3.7846412658691406
+      },
+      "counts_positive_conservative": {
+        "late": 33,
+        "full": 33
+      }
+    },
+    "first_visit_lru_8GiB": {
+      "medians": {
+        "late": {
+          "pageable_payload_GB": 22.389447168,
+          "newly_packed_GB": 14.6323584,
+          "reused_packed_GB": 7.330010112,
+          "charged_evictions_GiB": 13.62387466430664,
+          "fraction_delivered_from_mirror": 1.0,
+          "fraction_delivered_from_prior_pack": 0.333220979076738,
+          "net_serial_savings_ms_per_step": {
+            "conservative": -0.23254664998184657,
+            "favorable": 1.2053180901501113
+          }
+        },
+        "full": {
+          "pageable_payload_GB": 56.739004416,
+          "newly_packed_GB": 43.033503744,
+          "reused_packed_GB": 13.89353472,
+          "charged_evictions_GiB": 32.096160888671875,
+          "fraction_delivered_from_mirror": 1.0,
+          "fraction_delivered_from_prior_pack": 0.2482745906833658,
+          "net_serial_savings_ms_per_step": {
+            "conservative": -1.9236016630362835,
+            "favorable": -0.12739506063015266
+          }
+        }
+      },
+      "synchronous": {
+        "late": {
+          "pageable_payload_GB": 20.212789248,
+          "newly_packed_GB": 12.646803456,
+          "reused_packed_GB": 7.565985792,
+          "charged_evictions_GiB": 11.774131774902344,
+          "fraction_delivered_from_mirror": 1.0,
+          "fraction_delivered_from_prior_pack": 0.37431676050096024,
+          "net_serial_savings_ms_per_step": {
+            "conservative": 0.4346164763609996,
+            "favorable": 1.6289794833122926
+          }
+        },
+        "full": {
+          "pageable_payload_GB": 42.698451456,
+          "newly_packed_GB": 32.523959808,
+          "reused_packed_GB": 10.174491648,
+          "charged_evictions_GiB": 22.301883697509766,
+          "fraction_delivered_from_mirror": 1.0,
+          "fraction_delivered_from_prior_pack": 0.23828713456937972,
+          "net_serial_savings_ms_per_step": {
+            "conservative": -1.6938257394469731,
+            "favorable": -0.24069765237144897
+          }
+        },
+        "peak_charge_GiB": 7.997367858886719
+      },
+      "counts_positive_conservative": {
+        "late": 10,
+        "full": 0
+      }
+    },
+    "second_visit_lru_8GiB": {
+      "medians": {
+        "late": {
+          "pageable_payload_GB": 22.389447168,
+          "newly_packed_GB": 6.874771968,
+          "reused_packed_GB": 8.352585216,
+          "charged_evictions_GiB": 5.727165222167969,
+          "fraction_delivered_from_mirror": 0.6780488028439046,
+          "fraction_delivered_from_prior_pack": 0.3590364565761711,
+          "net_serial_savings_ms_per_step": {
+            "conservative": 2.2477954890292837,
+            "favorable": 3.0130798286114935
+          }
+        },
+        "full": {
+          "pageable_payload_GB": 56.739004416,
+          "newly_packed_GB": 14.907898368,
+          "reused_packed_GB": 12.535409664,
+          "charged_evictions_GiB": 5.898231506347656,
+          "fraction_delivered_from_mirror": 0.485780570239042,
+          "fraction_delivered_from_prior_pack": 0.22019780226184613,
+          "net_serial_savings_ms_per_step": {
+            "conservative": 1.0871407467353584,
+            "favorable": 1.7676295669951374
+          }
+        }
+      },
+      "synchronous": {
+        "late": {
+          "pageable_payload_GB": 20.212789248,
+          "newly_packed_GB": 6.327548928,
+          "reused_packed_GB": 5.960024064,
+          "charged_evictions_GiB": 0.6363983154296875,
+          "fraction_delivered_from_mirror": 0.6079108054429362,
+          "fraction_delivered_from_prior_pack": 0.2948640086666776,
+          "net_serial_savings_ms_per_step": {
+            "conservative": 1.312506118518716,
+            "favorable": 1.9147621430299153
+          }
+        },
+        "full": {
+          "pageable_payload_GB": 42.698451456,
+          "newly_packed_GB": 9.263642112,
+          "reused_packed_GB": 6.451342848,
+          "charged_evictions_GiB": 0.6363983154296875,
+          "fraction_delivered_from_mirror": 0.3680457820863601,
+          "fraction_delivered_from_prior_pack": 0.15109079200794892,
+          "net_serial_savings_ms_per_step": {
+            "conservative": 0.36965555819163337,
+            "favorable": 0.7871868927923159
+          }
+        },
+        "peak_charge_GiB": 7.993618011474609
+      },
+      "counts_positive_conservative": {
+        "late": 33,
+        "full": 33
+      }
+    }
+  },
+  "retained_only_split": {
+    "medians": {
+      "fraction_of_pageable_bytes": 1.0,
+      "candidate_layers_per_grant": 20.033333333333335,
+      "eligible_GB_per_grant": 0.7463149056,
+      "mean_resident_ranks_before_arrival": 28.926495726495727,
+      "median_resident_ranks_before_arrival": 29.0
+    },
+    "synchronous": {
+      "fraction_of_pageable_bytes": 1.0,
+      "candidate_layers_per_grant": 18.266666666666666,
+      "eligible_GB_per_grant": 0.6737596416,
+      "mean_resident_ranks_before_arrival": 28.89051094890511,
+      "median_resident_ranks_before_arrival": 29.0,
+      "per_grant_residual_bytes": [
+        830891520,
+        651110400,
+        491401728,
+        719000064,
+        387472896,
+        547264512,
+        722981376,
+        407462400,
+        243689472,
+        543324672,
+        575258112,
+        451422720,
+        463408128,
+        519312384,
+        527275008,
+        459385344,
+        503262720,
+        543241728,
+        463325184,
+        838854144,
+        926733312,
+        1046587392,
+        735049728,
+        695070720,
+        587202048,
+        754997760,
+        1062554112,
+        1202397696,
+        1170381312,
+        1142470656
+      ]
+    },
+    "scope": "Layers with retained misses, at least one resident or cached rank and zero temporary upload. The native planner returns a single wave with no upload bank. Splitting off resident work adds one expert wave per eligible layer; the estimate is bytes eligible for rescheduling and does not credit a saved transfer."
+  },
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "inputs_sha256": {
+    "c4-retention-routes.npz": "b4d129af455f5ae9fc32e585b7540b92899eaad42d44e3dc4b4acee191dd71ec",
+    "registration-coverage.json": "4ff0d346ca43b75058c70706035d9fbb397209599a0477b25e628c57642a7b82",
+    "pageable-fallback.json": "fbe76b4bfec6c2e6dbb64a72d539b1d22aab42d9020f305d252ea4cff0e2bd22",
+    "c4-transfer.json": "9802a613ff171cd739dd56ef0af9e2602862de01d13e98261d47df85886fd3d8"
+  },
+  "method_sha256": {
+    "causal_fallback.py": "6124ba6ab7621958ca6c4a9302858534433aa90c30b468585c788d5106e52881",
+    "registration_coverage.py": "098d46d8b97ae3b3ca810fbe3137a309b1920ac1f858a7092b5bff4720b15a77",
+    "deferred_masks.rs": "77aef8b5158e2cc22de837419d22b2f48000a2b59461494901634513dcdcb6df"
+  }
+}
