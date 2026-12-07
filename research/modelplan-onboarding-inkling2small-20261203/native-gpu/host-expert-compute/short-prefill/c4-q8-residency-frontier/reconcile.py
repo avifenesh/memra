@@ -114,6 +114,11 @@ def main():
                 saved["analysis_inputs_sha256"] = evidence
                 pending.write_text(json.dumps(saved, indent=2) + "\n")
                 pending.replace(output)
+        if (HERE / "actual-joint.json").is_file():
+            python = sys.executable if importlib.util.find_spec("numpy") else str(
+                Path.home() / ".local/share/uv/tools/mlx-lm/bin/python"
+            )
+            subprocess.run([python, str(HERE / "pooled-slots/live_windows.py")], check=True, timeout=45)
 
 
 if __name__ == "__main__":
