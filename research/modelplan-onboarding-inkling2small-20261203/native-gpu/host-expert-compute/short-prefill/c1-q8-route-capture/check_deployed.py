@@ -25,6 +25,21 @@ def check(folder,package):
         if name!='visit_trial':return real_module(name,path)
         runtime=path.parent
         focus=real_module('capture_service',runtime/'focused_serving.py')
+        class LoadBoundary(Exception):pass
+        def inspect_layout(*args):
+            raise LoadBoundary
+        focus.layout=inspect_layout
+        measured=json.loads((runtime/'measured-solo.json').read_bytes())
+        common=dict(gpu=measured['gpu'],checkpoint=measured['checkpoint'],package_sha256=package)
+        members=[{'case':c['case']} for c in measured['rounds'][1]['cases']]
+        with tempfile.TemporaryDirectory() as test:
+            root=Path(test)
+            try:focus.run(runtime,root,common,None,None,None,None,None,None,None,None,members)
+            except LoadBoundary:pass
+            else:raise AssertionError('dry capture did not reach its model loader')
+            plan=json.loads((root/'solo-routes.json').read_bytes())
+            assert plan['phase']=='loading' and plan['policy_sha256']==sha(runtime/'expert-policy.json')
+            receipt.update(checked_capture_initialization=True,policy_sha256=plan['policy_sha256'])
         output=StringIO();wire=SimpleNamespace(stdin=output,proc=SimpleNamespace(stdout=None,pid=1))
         client=focus.CaptureAdmission(wire,True)
         shapes=[({'append':True,'tokens':[12],'session':1,'max_tokens':1},True),

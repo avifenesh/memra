@@ -1,0 +1,4 @@
+{
+  "package_sha256": "0d8f4cadc30d13cbf3f0dcd5780e0330faccc6f682dd539f657ac1c66deaa200",
+  "error": "Traceback (most recent call last):\n  File \"/data/workspace/inkling-small/engine/memra-mel-c1-q8-route-capture-0d8f4cadc30d13cb/run.py\", line 65, in <module>\n    main(sys.argv[1],out)\n    ~~~~^^^^^^^^^^^^^^^^^\n  File \"/data/workspace/inkling-small/engine/memra-mel-c1-q8-route-capture-0d8f4cadc30d13cb/run.py\", line 55, in main\n    module('visit_trial',runtime/'run.py').main(identity,out,backed_package=package)\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/data/workspace/inkling-small/engine/solo-route-capture-q2deyt06/runtime/run.py\", line 117, in main\n  File \"/data/workspace/inkling-small/engine/solo-route-capture-q2deyt06/runtime/focused_serving.py\", line 29, in run\nKeyError: 'policy_sha256'\n"
+}

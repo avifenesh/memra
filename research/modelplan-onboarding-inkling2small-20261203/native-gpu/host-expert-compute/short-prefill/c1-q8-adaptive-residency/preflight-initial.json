@@ -1,0 +1,66 @@
+{
+  "package_sha256": "81bc0d9b5594b9dc39b4d3785be34118b63209be94137097d90f18fb7bd891eb",
+  "composed_manifest_sha256": "fc34f8ae8a969c6eec4f7d24fa42e9b9b89778b96ba4e04596558ed0488c5cc2",
+  "native_sha256": "27150bb2d8a204ac29b46ed80b8ec7be1fd83c8ac8842137cffb1192bcbaad25",
+  "request_checks": 16,
+  "layouts": [
+    {
+      "fixed_experts": 6614,
+      "base_cache_bytes": 978614784,
+      "tiers": [
+        77,
+        117,
+        164,
+        210,
+        256,
+        303,
+        349,
+        394,
+        426
+      ],
+      "policy_sha256": "ab541a4cdeb0ccc6e5ce83128c5875d166c484fdb5ca823dc20433693f81e32c",
+      "placement_sha256": "27ca8de32ae5e8c5763304a59bca9bbeaec27605a27111411e642e90f6f63e48",
+      "checkpoint": "16555f40a5860090da898f1bafec667a271fc402"
+    },
+    {
+      "fixed_experts": 6275,
+      "base_cache_bytes": 5264621568,
+      "tiers": [
+        416,
+        456,
+        503,
+        549,
+        595,
+        642,
+        688,
+        733,
+        765
+      ],
+      "policy_sha256": "d49c6fc3826a835dc815349127c8bc00adc67f2ae2680e1ac7d2efc0bf7e68b9",
+      "placement_sha256": "9937e078dd8773c0618729179ebcafb780fbb81181a4cad5c665d8f0e5f1d4a6",
+      "checkpoint": "16555f40a5860090da898f1bafec667a271fc402"
+    }
+  ],
+  "control": {
+    "pooled_qualified_tok_s": 16.85068762227092,
+    "segmented": false,
+    "decay": false,
+    "control_report_sha256": "95677934ad6af5d064d692b84553eebefa8ec9af36e816b0c607d302b6e0e357",
+    "borrowed_tier_bytes": [
+      0,
+      492830720,
+      1065353216,
+      1637875712,
+      2206203904,
+      2778726400,
+      3351248896,
+      3923771392,
+      4324327424
+    ]
+  },
+  "host_memory_kib": {
+    "MemAvailable": 3519204,
+    "SwapFree": 0,
+    "Shmem": 139087052
+  }
+}

@@ -1,0 +1,174 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "package_sha256": "e22cdc62a25436b1773e729c0993db9997cd44737cb96f2207ee21b60ba2d8e2",
+  "report_sha256": "d0f9951e59847b9ddfc6bc456322707fc058330da02253ed20d01b6c35587516",
+  "registered_rate_GB_s": 56.08636432562972,
+  "same_all_192_layer_bytes": true,
+  "paired_markers": [
+    {
+      "case": "disambiguation_qa-003",
+      "position": 34,
+      "arms": {
+        "field_uploads": {
+          "expert_bytes": 902803968,
+          "expert_calls": 657,
+          "weight_copy_ms": 28.409725,
+          "kernel_ms": 26.352727,
+          "exposed_h2d_ms": 28.425437,
+          "idle_ms": 16.439771,
+          "wall_ms": 71.251759,
+          "main_cpu_ms": 70.0
+        },
+        "segmented_uploads": {
+          "expert_bytes": 902803968,
+          "expert_calls": 146,
+          "weight_copy_ms": 31.196563,
+          "kernel_ms": 26.354956,
+          "exposed_h2d_ms": 31.219635,
+          "idle_ms": 9.294702,
+          "wall_ms": 66.902989,
+          "main_cpu_ms": 60.0
+        }
+      }
+    },
+    {
+      "case": "disambiguation_qa-003",
+      "position": 60,
+      "arms": {
+        "field_uploads": {
+          "expert_bytes": 982720512,
+          "expert_calls": 720,
+          "weight_copy_ms": 30.982505,
+          "kernel_ms": 26.549081,
+          "exposed_h2d_ms": 30.997929,
+          "idle_ms": 18.035383,
+          "wall_ms": 75.616409,
+          "main_cpu_ms": 70.0
+        },
+        "segmented_uploads": {
+          "expert_bytes": 982720512,
+          "expert_calls": 160,
+          "weight_copy_ms": 34.183927,
+          "kernel_ms": 26.544329,
+          "exposed_h2d_ms": 34.201527,
+          "idle_ms": 9.413133,
+          "wall_ms": 70.192589,
+          "main_cpu_ms": 60.0
+        }
+      }
+    },
+    {
+      "case": "disambiguation_qa-074",
+      "position": 34,
+      "arms": {
+        "field_uploads": {
+          "expert_bytes": 623199744,
+          "expert_calls": 459,
+          "weight_copy_ms": 19.558381,
+          "kernel_ms": 25.270252,
+          "exposed_h2d_ms": 19.574509,
+          "idle_ms": 12.290496,
+          "wall_ms": 57.167769,
+          "main_cpu_ms": 50.0
+        },
+        "segmented_uploads": {
+          "expert_bytes": 623199744,
+          "expert_calls": 102,
+          "weight_copy_ms": 21.58756,
+          "kernel_ms": 25.251316,
+          "exposed_h2d_ms": 21.602888,
+          "idle_ms": 8.293054,
+          "wall_ms": 55.17961,
+          "main_cpu_ms": 60.0
+        }
+      }
+    },
+    {
+      "case": "disambiguation_qa-074",
+      "position": 60,
+      "arms": {
+        "field_uploads": {
+          "expert_bytes": 451422720,
+          "expert_calls": 333,
+          "weight_copy_ms": 14.110833,
+          "kernel_ms": 25.609966,
+          "exposed_h2d_ms": 14.126289,
+          "idle_ms": 11.266215,
+          "wall_ms": 51.03591,
+          "main_cpu_ms": 50.0
+        },
+        "segmented_uploads": {
+          "expert_bytes": 451422720,
+          "expert_calls": 74,
+          "weight_copy_ms": 15.579351,
+          "kernel_ms": 25.572203,
+          "exposed_h2d_ms": 15.594839,
+          "idle_ms": 7.367509,
+          "wall_ms": 48.567639,
+          "main_cpu_ms": 50.0
+        }
+      }
+    }
+  ],
+  "means": {
+    "field_uploads": {
+      "expert_bytes": 740036736,
+      "expert_calls": 542.25,
+      "weight_copy_ms": 23.265361,
+      "kernel_ms": 25.9455065,
+      "exposed_h2d_ms": 23.281041,
+      "idle_ms": 14.507966249999999,
+      "wall_ms": 63.767961750000005,
+      "main_cpu_ms": 60.0
+    },
+    "segmented_uploads": {
+      "expert_bytes": 740036736,
+      "expert_calls": 120.5,
+      "weight_copy_ms": 25.63685025,
+      "kernel_ms": 25.930701,
+      "exposed_h2d_ms": 25.65472225,
+      "idle_ms": 8.5920995,
+      "wall_ms": 60.21070675,
+      "main_cpu_ms": 57.5
+    }
+  },
+  "service_budget": {
+    "marked_grants": 4,
+    "required_step_ms": 25.0,
+    "current_kernel_perfect_overlap_tok_s": 29.245581208136368,
+    "transfer_only_ms": 13.19459274813123,
+    "minimum_mean_transfer_MB_to_remove_even_with_free_compute": 0,
+    "required_uniform_kernel_speedup_at_same_traffic": 1.7787278788434817,
+    "budgets": [
+      {
+        "uniform_kernel_speedup": 1,
+        "ideal_layer_service_ms": 34.193199748131235,
+        "mean_ms_left_for_exposed_work": -9.193199748131235,
+        "minimum_mean_MB_to_remove_from_exposed_layers": null,
+        "worst_marked_ms_left_for_exposed_work": -13.0380944717608
+      },
+      {
+        "uniform_kernel_speedup": 1.5,
+        "ideal_layer_service_ms": 27.19366408146456,
+        "mean_ms_left_for_exposed_work": -2.1936640814645614,
+        "minimum_mean_MB_to_remove_from_exposed_layers": 123.03464288106926,
+        "worst_marked_ms_left_for_exposed_work": -6.199249138427465
+      },
+      {
+        "uniform_kernel_speedup": 2,
+        "ideal_layer_service_ms": 23.69389624813123,
+        "mean_ms_left_for_exposed_work": 1.3061037518687684,
+        "minimum_mean_MB_to_remove_from_exposed_layers": 0.0,
+        "worst_marked_ms_left_for_exposed_work": -2.7798264717607992
+      },
+      {
+        "uniform_kernel_speedup": 3,
+        "ideal_layer_service_ms": 20.194128414797895,
+        "mean_ms_left_for_exposed_work": 4.805871585202105,
+        "minimum_mean_MB_to_remove_from_exposed_layers": 0.0,
+        "worst_marked_ms_left_for_exposed_work": 0.6395961949058702
+      }
+    ]
+  },
+  "scope": "Four matching tuned case/position markers across independent serving trials, with identical native per-layer expert bytes. The benchmark orders within the combined trial isolate the projection rules under segmented uploads. Cross-trial profiler changes remain sensitive to host load and tracing. The service budget assumes perfect within-layer overlap at the measured registered copy rate and zero additional exposed CPU time."
+}

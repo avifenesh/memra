@@ -30,3 +30,7 @@ An independent four-user crossover on the six-rule pinned baseline earned 0.51% 
 The offline build passed 87 engine tests and 13 protocol tests. Seven engine tests were skipped. The sponsored server authenticated the executable and composed runtime, then checked four request shapes through the deployed adapter before GPU execution. Job `c49c7a54` is queued on the sponsored GPU. [Build receipt](cache-build.json) · [Deployed protocol verification](composition.json) · [Job receipt](job.json)
 
 The separate four-user grouped-product crossover gained 0.33% in the first order and lost 0.07% in the reverse order. Both orders matched 30 late grants and passed all 28 full-output checks. Grouped products alone do not qualify for a cumulative speedup. [Paired four-user verification](../c4-q8-expert-products/separate-grouped-verified.json)
+
+## Deployed capture initialization
+
+The first sponsor job exited before GPU model load because the solo reference stored the parent report hash while the capture driver attempted to read the policy hash directly from it. The repaired driver authenticates the parent report, compares its policy hash with the independent serving reference and hashes the actual deployed policy file. The sponsor-side test now executes the normal capture initializer to its model-load boundary as well as checking four wire requests. Corrected job `0d73bf20` was queued with the same native binary. [Failed attempt](attempts/c49c7a54/c4-error.json) · [Initialization check](composition.json) · [Corrected job](job.json)

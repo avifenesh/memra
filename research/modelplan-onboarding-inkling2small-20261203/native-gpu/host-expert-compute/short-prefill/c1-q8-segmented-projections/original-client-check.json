@@ -1,0 +1,143 @@
+{
+  "verified_original_turn_files": 16,
+  "archive_sha256": "45a565d7709c7ad512d6eca4700f78034d0ac7e013473b376174ac4827c45828",
+  "phase": "complete",
+  "package_sha256": "e22cdc62a25436b1773e729c0993db9997cd44737cb96f2207ee21b60ba2d8e2",
+  "verified_upload_grants": 1008,
+  "segmented_control_sha256": "c7038da51835206044feab8f6e6f6408f8e85a56edc52dd5eb6c50553a401718",
+  "report_sha256": "d0f9951e59847b9ddfc6bc456322707fc058330da02253ed20d01b6c35587516",
+  "rounds": [
+    {
+      "arm": "stock",
+      "late_tok_s": 15.429478736378117,
+      "median_ttft_s": 2.0278403205011273,
+      "mean_token_ms": 64.81100347494551
+    },
+    {
+      "arm": "tuned",
+      "late_tok_s": 17.038988198612106,
+      "median_ttft_s": 1.9373931775007804,
+      "mean_token_ms": 58.68893084164786
+    },
+    {
+      "arm": "tuned",
+      "late_tok_s": 17.171286297289974,
+      "median_ttft_s": 1.9507820610015187,
+      "mean_token_ms": 58.23675540007874
+    },
+    {
+      "arm": "stock",
+      "late_tok_s": 16.201012502996097,
+      "median_ttft_s": 1.9310828724992462,
+      "mean_token_ms": 61.72453726673363
+    }
+  ],
+  "raw_http": [
+    {
+      "case": "disambiguation_qa-003",
+      "round": 0,
+      "raw_http_sha256": "5e491f64d7409ac3acca6796646ab9000e3639ee9ab3c87fce4615084fb0ad11"
+    },
+    {
+      "case": "disambiguation_qa-028",
+      "round": 0,
+      "raw_http_sha256": "2231865e4eff3dc0fb27e04d3e1fd364a11f2593d4937c3a143c46dd933e9d95"
+    },
+    {
+      "case": "disambiguation_qa-074",
+      "round": 0,
+      "raw_http_sha256": "09c98add9df143675808c9e52b280e41a29c3560638ed3732aa9a1e40710de6e"
+    },
+    {
+      "case": "disambiguation_qa-076",
+      "round": 0,
+      "raw_http_sha256": "292eeeab4559833f3a02d062cb4a1a90ecfcc868df7a89bb0b6bef0164f9ee0c"
+    },
+    {
+      "case": "disambiguation_qa-003",
+      "round": 1,
+      "raw_http_sha256": "a373e021ed1c4208128956cccf2b39d8da1a8a457ab2b6e48eec3ad6056b19d8"
+    },
+    {
+      "case": "disambiguation_qa-028",
+      "round": 1,
+      "raw_http_sha256": "0f03049495f0f1611e9dfea3e32cfc39ed069fda9e5fa5e11fe4f22d2cda06cd"
+    },
+    {
+      "case": "disambiguation_qa-074",
+      "round": 1,
+      "raw_http_sha256": "d4e3a8ae46d2f11a4145574eefa69ad841f58a0e50861643d6767a722d4123b9"
+    },
+    {
+      "case": "disambiguation_qa-076",
+      "round": 1,
+      "raw_http_sha256": "46eedb3b8f2f2acdd2dbdbc068c5097eba49675469d72a8808bdc9bede3dd39b"
+    },
+    {
+      "case": "disambiguation_qa-076",
+      "round": 2,
+      "raw_http_sha256": "f695456a3ce37d7246adb375d640dda9847e1f6ef535590cab9448e7744a2d4b"
+    },
+    {
+      "case": "disambiguation_qa-074",
+      "round": 2,
+      "raw_http_sha256": "1cebbac37474d00d8a6d7b6fedd35dd210de7d8d9722f0248402a044493f858c"
+    },
+    {
+      "case": "disambiguation_qa-028",
+      "round": 2,
+      "raw_http_sha256": "c57bab035db6c334ecc627d5e4153b8741ffbe0b6ca7ff0b7ee25a11b26cec8b"
+    },
+    {
+      "case": "disambiguation_qa-003",
+      "round": 2,
+      "raw_http_sha256": "99fe0b0d9897262cad4e283c908784a333bbcf71165642d93f00567cdec137f4"
+    },
+    {
+      "case": "disambiguation_qa-076",
+      "round": 3,
+      "raw_http_sha256": "f7f88a0f57cc58b2d77c370d91f4456b03698922276486d6918ed0af0425a181"
+    },
+    {
+      "case": "disambiguation_qa-074",
+      "round": 3,
+      "raw_http_sha256": "bc0a3911736d3af53bd5d1905fc0afa361519df32dd29a29d82163536d7c7937"
+    },
+    {
+      "case": "disambiguation_qa-028",
+      "round": 3,
+      "raw_http_sha256": "2149d8c3af2f13da413ebce458cea2328501e9b345b4b2e7f49c521d6a11270a"
+    },
+    {
+      "case": "disambiguation_qa-003",
+      "round": 3,
+      "raw_http_sha256": "7d2336c21d06b97ee312049d409d45d656db949ecbbc9f76537e8f8d8f9f5a1b"
+    }
+  ],
+  "paired_speedups": [
+    1.1043139233498047,
+    1.0598897009748274
+  ],
+  "pooled_control_tok_s": 15.805835959424059,
+  "pooled_candidate_tok_s": 17.10488143610545,
+  "control_projection_ms": [
+    12.230444,
+    12.223310000000001,
+    12.226993,
+    12.227357000000001
+  ],
+  "candidate_projection_ms": [
+    8.484079,
+    8.474802,
+    8.480496,
+    8.477845
+  ],
+  "kernel_time_ms": [
+    26.354956,
+    26.544329,
+    25.251316,
+    25.572203
+  ],
+  "mean_unchanged_serial_kernel_ceiling_tok_s": 38.564325738822106,
+  "scope": "Sixteen independent raw HTTP receipts. All four prompt histories run twice per projection configuration. The four matched pairs of GPU markers cover two traffic extremes at positions 34 and 60. The kernel-duration ceiling assumes the measured serial launch schedule and excludes all copy and host time."
+}

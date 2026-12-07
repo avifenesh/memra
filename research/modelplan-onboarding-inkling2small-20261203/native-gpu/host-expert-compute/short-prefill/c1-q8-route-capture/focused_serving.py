@@ -26,7 +26,10 @@ def run(here, out, common, engine, cfg, loader, model, prices, sched, step, old,
     assert common['checkpoint'] == ref['checkpoint'] == baseline['checkpoint']
     assert common['gpu'] == baseline['gpu'] and baseline['quality']['measured_quality_preserved']
     assert baseline['reference_sha256'] == sha(here/'solo-reference.json') and baseline['cache'] == ref['cache'] == 'q8'
-    assert sha(here/'expert-policy.json') == ref['policy_sha256']
+    parent = read(here/'parent-result.json')
+    assert ref['parent_report_sha256'] == sha(here/'parent-result.json')
+    policy_sha = sha(here/'expert-policy.json')
+    assert policy_sha == parent['policy_sha256'] == read(here/'serving-reference.json')['policy_sha256']
     cases = {case['case']:case for case in baseline['rounds'][1]['cases']}
     assert baseline['rounds'][1]['arm'] == 'tuned' and list(cases) == ready_plan['cases']
     indexed = {m['case']:m for m in members}
@@ -36,7 +39,7 @@ def run(here, out, common, engine, cfg, loader, model, prices, sched, step, old,
     dest.mkdir()
     path = out/'solo-routes.json'
     report = dict(phase='loading',checkpoint=common['checkpoint'],gpu=common['gpu'],package_sha256=common['package_sha256'],
-                  build=build,reference_sha256=sha(here/'measured-solo.json'),policy_sha256=ref['policy_sha256'],cases={})
+                  build=build,reference_sha256=sha(here/'measured-solo.json'),policy_sha256=policy_sha,cases={})
     save(path, report)
     with layout(here,dest,engine,loader,model) as physical:
         (dest/'runtime/cache-format').write_text('q8')
