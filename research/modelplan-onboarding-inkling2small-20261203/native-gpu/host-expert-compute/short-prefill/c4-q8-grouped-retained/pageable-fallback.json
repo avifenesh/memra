@@ -1,0 +1,1058 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "package_sha256": "2010dbb9d6e90a6853d7f703152978309d8a54351daccb5e0ed769b26072d5b7",
+  "activity_sha256": "1452b9415d16d43352704bd25d08f7f9b6c3f456c2f2461769ff2964625da146",
+  "steps": [
+    {
+      "position": 34,
+      "residual_expert_bytes": 798916608,
+      "pageable_bytes": 799070224,
+      "pageable_copy_ms": 26.178727,
+      "other_pageable_bytes": 153616,
+      "outside_routed_bytes": 16,
+      "before_first_product_bytes": 799052408,
+      "before_first_product_ms": 25.972551,
+      "pinned_GB_s": 56.64391182422928,
+      "copy_ms_if_delivered_at_pinned_rate": 14.106903959591998,
+      "layers": [
+        {
+          "bytes": 3200,
+          "calls": 4,
+          "ns": 7168,
+          "before_first_bytes": 2700,
+          "before_first_ns": 736
+        },
+        {
+          "bytes": 3200,
+          "calls": 4,
+          "ns": 7200,
+          "before_first_bytes": 2800,
+          "before_first_ns": 768
+        },
+        {
+          "bytes": 59930240,
+          "calls": 47,
+          "ns": 2044812,
+          "before_first_bytes": 59930240,
+          "before_first_ns": 2044812
+        },
+        {
+          "bytes": 3200,
+          "calls": 6,
+          "ns": 13344,
+          "before_first_bytes": 2100,
+          "before_first_ns": 672
+        },
+        {
+          "bytes": 3200,
+          "calls": 4,
+          "ns": 7008,
+          "before_first_bytes": 2800,
+          "before_first_ns": 672
+        },
+        {
+          "bytes": 3200,
+          "calls": 4,
+          "ns": 7040,
+          "before_first_bytes": 2700,
+          "before_first_ns": 704
+        },
+        {
+          "bytes": 23974016,
+          "calls": 20,
+          "ns": 762661,
+          "before_first_bytes": 23974016,
+          "before_first_ns": 762661
+        },
+        {
+          "bytes": 47944832,
+          "calls": 38,
+          "ns": 1536968,
+          "before_first_bytes": 47944832,
+          "before_first_ns": 1536968
+        },
+        {
+          "bytes": 3200,
+          "calls": 4,
+          "ns": 7072,
+          "before_first_bytes": 2800,
+          "before_first_ns": 736
+        },
+        {
+          "bytes": 3200,
+          "calls": 4,
+          "ns": 7072,
+          "before_first_bytes": 2800,
+          "before_first_ns": 704
+        },
+        {
+          "bytes": 3200,
+          "calls": 4,
+          "ns": 7296,
+          "before_first_bytes": 2700,
+          "before_first_ns": 736
+        },
+        {
+          "bytes": 3200,
+          "calls": 4,
+          "ns": 7040,
+          "before_first_bytes": 2500,
+          "before_first_ns": 672
+        },
+        {
+          "bytes": 3200,
+          "calls": 6,
+          "ns": 13344,
+          "before_first_bytes": 2000,
+          "before_first_ns": 672
+        },
+        {
+          "bytes": 3200,
+          "calls": 4,
+          "ns": 7264,
+          "before_first_bytes": 2600,
+          "before_first_ns": 736
+        },
+        {
+          "bytes": 3200,
+          "calls": 6,
+          "ns": 8384,
+          "before_first_bytes": 2100,
+          "before_first_ns": 704
+        },
+        {
+          "bytes": 3200,
+          "calls": 4,
+          "ns": 7072,
+          "before_first_bytes": 2600,
+          "before_first_ns": 704
+        },
+        {
+          "bytes": 3200,
+          "calls": 4,
+          "ns": 7168,
+          "before_first_bytes": 2500,
+          "before_first_ns": 736
+        },
+        {
+          "bytes": 47944832,
+          "calls": 38,
+          "ns": 1572139,
+          "before_first_bytes": 47944832,
+          "before_first_ns": 1572139
+        },
+        {
+          "bytes": 3200,
+          "calls": 4,
+          "ns": 7040,
+          "before_first_bytes": 2800,
+          "before_first_ns": 768
+        },
+        {
+          "bytes": 71915648,
+          "calls": 56,
+          "ns": 2279983,
+          "before_first_bytes": 71915648,
+          "before_first_ns": 2279983
+        },
+        {
+          "bytes": 59930240,
+          "calls": 47,
+          "ns": 1918632,
+          "before_first_bytes": 59930240,
+          "before_first_ns": 1918632
+        },
+        {
+          "bytes": 35959424,
+          "calls": 29,
+          "ns": 1147976,
+          "before_first_bytes": 35959424,
+          "before_first_ns": 1147976
+        },
+        {
+          "bytes": 3200,
+          "calls": 4,
+          "ns": 7008,
+          "before_first_bytes": 2400,
+          "before_first_ns": 704
+        },
+        {
+          "bytes": 11988608,
+          "calls": 11,
+          "ns": 390851,
+          "before_first_bytes": 11988608,
+          "before_first_ns": 390851
+        },
+        {
+          "bytes": 11988608,
+          "calls": 11,
+          "ns": 383843,
+          "before_first_bytes": 11988608,
+          "before_first_ns": 383843
+        },
+        {
+          "bytes": 35959424,
+          "calls": 29,
+          "ns": 1155905,
+          "before_first_bytes": 35959424,
+          "before_first_ns": 1155905
+        },
+        {
+          "bytes": 35959424,
+          "calls": 29,
+          "ns": 1163173,
+          "before_first_bytes": 35959424,
+          "before_first_ns": 1163173
+        },
+        {
+          "bytes": 35959424,
+          "calls": 29,
+          "ns": 1172168,
+          "before_first_bytes": 35959424,
+          "before_first_ns": 1172168
+        },
+        {
+          "bytes": 3200,
+          "calls": 6,
+          "ns": 13568,
+          "before_first_bytes": 2300,
+          "before_first_ns": 704
+        },
+        {
+          "bytes": 47944832,
+          "calls": 38,
+          "ns": 1539911,
+          "before_first_bytes": 47944832,
+          "before_first_ns": 1539911
+        },
+        {
+          "bytes": 35959424,
+          "calls": 29,
+          "ns": 1136164,
+          "before_first_bytes": 35959424,
+          "before_first_ns": 1136164
+        },
+        {
+          "bytes": 23974016,
+          "calls": 20,
+          "ns": 768963,
+          "before_first_bytes": 23974016,
+          "before_first_ns": 768963
+        },
+        {
+          "bytes": 47944832,
+          "calls": 38,
+          "ns": 1521573,
+          "before_first_bytes": 47944832,
+          "before_first_ns": 1521573
+        },
+        {
+          "bytes": 3200,
+          "calls": 6,
+          "ns": 13440,
+          "before_first_bytes": 2300,
+          "before_first_ns": 704
+        },
+        {
+          "bytes": 3200,
+          "calls": 4,
+          "ns": 7200,
+          "before_first_bytes": 2600,
+          "before_first_ns": 736
+        },
+        {
+          "bytes": 3200,
+          "calls": 4,
+          "ns": 7104,
+          "before_first_bytes": 2600,
+          "before_first_ns": 736
+        },
+        {
+          "bytes": 3200,
+          "calls": 4,
+          "ns": 7392,
+          "before_first_bytes": 2600,
+          "before_first_ns": 704
+        },
+        {
+          "bytes": 35959424,
+          "calls": 29,
+          "ns": 1137320,
+          "before_first_bytes": 35959424,
+          "before_first_ns": 1137320
+        },
+        {
+          "bytes": 3200,
+          "calls": 6,
+          "ns": 13600,
+          "before_first_bytes": 2100,
+          "before_first_ns": 736
+        },
+        {
+          "bytes": 3200,
+          "calls": 4,
+          "ns": 7040,
+          "before_first_bytes": 2700,
+          "before_first_ns": 736
+        },
+        {
+          "bytes": 3200,
+          "calls": 6,
+          "ns": 13408,
+          "before_first_bytes": 2300,
+          "before_first_ns": 704
+        },
+        {
+          "bytes": 31936640,
+          "calls": 20,
+          "ns": 1077253,
+          "before_first_bytes": 31936640,
+          "before_first_ns": 1077253
+        },
+        {
+          "bytes": 3200,
+          "calls": 4,
+          "ns": 6976,
+          "before_first_bytes": 2600,
+          "before_first_ns": 704
+        },
+        {
+          "bytes": 3200,
+          "calls": 4,
+          "ns": 7168,
+          "before_first_bytes": 2400,
+          "before_first_ns": 704
+        },
+        {
+          "bytes": 47903360,
+          "calls": 29,
+          "ns": 1597960,
+          "before_first_bytes": 47903360,
+          "before_first_ns": 1597960
+        },
+        {
+          "bytes": 15969920,
+          "calls": 11,
+          "ns": 540514,
+          "before_first_bytes": 15969920,
+          "before_first_ns": 540514
+        },
+        {
+          "bytes": 15969920,
+          "calls": 11,
+          "ns": 552419,
+          "before_first_bytes": 15969920,
+          "before_first_ns": 552419
+        },
+        {
+          "bytes": 15969920,
+          "calls": 11,
+          "ns": 552771,
+          "before_first_bytes": 15969920,
+          "before_first_ns": 552771
+        }
+      ]
+    },
+    {
+      "position": 35,
+      "residual_expert_bytes": 663095808,
+      "pageable_bytes": 663249424,
+      "pageable_copy_ms": 21.759211,
+      "other_pageable_bytes": 153616,
+      "outside_routed_bytes": 16,
+      "before_first_product_bytes": 663226608,
+      "before_first_product_ms": 21.493449,
+      "pinned_GB_s": 56.64623669038894,
+      "copy_ms_if_delivered_at_pinned_rate": 11.708622898024437,
+      "layers": [
+        {
+          "bytes": 3200,
+          "calls": 4,
+          "ns": 7040,
+          "before_first_bytes": 2500,
+          "before_first_ns": 704
+        },
+        {
+          "bytes": 3200,
+          "calls": 4,
+          "ns": 7040,
+          "before_first_bytes": 2500,
+          "before_first_ns": 736
+        },
+        {
+          "bytes": 3200,
+          "calls": 4,
+          "ns": 7104,
+          "before_first_bytes": 2200,
+          "before_first_ns": 736
+        },
+        {
+          "bytes": 3200,
+          "calls": 8,
+          "ns": 19776,
+          "before_first_bytes": 1700,
+          "before_first_ns": 672
+        },
+        {
+          "bytes": 3200,
+          "calls": 4,
+          "ns": 7040,
+          "before_first_bytes": 2500,
+          "before_first_ns": 704
+        },
+        {
+          "bytes": 3200,
+          "calls": 4,
+          "ns": 7040,
+          "before_first_bytes": 2400,
+          "before_first_ns": 672
+        },
+        {
+          "bytes": 23974016,
+          "calls": 20,
+          "ns": 781446,
+          "before_first_bytes": 23974016,
+          "before_first_ns": 781446
+        },
+        {
+          "bytes": 23974016,
+          "calls": 20,
+          "ns": 798432,
+          "before_first_bytes": 23974016,
+          "before_first_ns": 798432
+        },
+        {
+          "bytes": 47944832,
+          "calls": 38,
+          "ns": 1515207,
+          "before_first_bytes": 47944832,
+          "before_first_ns": 1515207
+        },
+        {
+          "bytes": 3200,
+          "calls": 4,
+          "ns": 7104,
+          "before_first_bytes": 2900,
+          "before_first_ns": 768
+        },
+        {
+          "bytes": 3200,
+          "calls": 4,
+          "ns": 7136,
+          "before_first_bytes": 2900,
+          "before_first_ns": 768
+        },
+        {
+          "bytes": 3200,
+          "calls": 6,
+          "ns": 13600,
+          "before_first_bytes": 2400,
+          "before_first_ns": 736
+        },
+        {
+          "bytes": 3200,
+          "calls": 6,
+          "ns": 13312,
+          "before_first_bytes": 1900,
+          "before_first_ns": 704
+        },
+        {
+          "bytes": 3200,
+          "calls": 4,
+          "ns": 7072,
+          "before_first_bytes": 2300,
+          "before_first_ns": 704
+        },
+        {
+          "bytes": 3200,
+          "calls": 6,
+          "ns": 13504,
+          "before_first_bytes": 2000,
+          "before_first_ns": 704
+        },
+        {
+          "bytes": 3200,
+          "calls": 4,
+          "ns": 7009,
+          "before_first_bytes": 2400,
+          "before_first_ns": 672
+        },
+        {
+          "bytes": 3200,
+          "calls": 4,
+          "ns": 7040,
+          "before_first_bytes": 2600,
+          "before_first_ns": 704
+        },
+        {
+          "bytes": 3200,
+          "calls": 4,
+          "ns": 7200,
+          "before_first_bytes": 2600,
+          "before_first_ns": 736
+        },
+        {
+          "bytes": 3200,
+          "calls": 4,
+          "ns": 7040,
+          "before_first_bytes": 2500,
+          "before_first_ns": 736
+        },
+        {
+          "bytes": 47944832,
+          "calls": 38,
+          "ns": 1529734,
+          "before_first_bytes": 47944832,
+          "before_first_ns": 1529734
+        },
+        {
+          "bytes": 3200,
+          "calls": 4,
+          "ns": 6976,
+          "before_first_bytes": 2400,
+          "before_first_ns": 736
+        },
+        {
+          "bytes": 59930240,
+          "calls": 47,
+          "ns": 1911049,
+          "before_first_bytes": 59930240,
+          "before_first_ns": 1911049
+        },
+        {
+          "bytes": 83901056,
+          "calls": 65,
+          "ns": 2692297,
+          "before_first_bytes": 83901056,
+          "before_first_ns": 2692297
+        },
+        {
+          "bytes": 35959424,
+          "calls": 29,
+          "ns": 1170601,
+          "before_first_bytes": 35959424,
+          "before_first_ns": 1170601
+        },
+        {
+          "bytes": 11988608,
+          "calls": 11,
+          "ns": 382115,
+          "before_first_bytes": 11988608,
+          "before_first_ns": 382115
+        },
+        {
+          "bytes": 47944832,
+          "calls": 38,
+          "ns": 1543146,
+          "before_first_bytes": 47944832,
+          "before_first_ns": 1543146
+        },
+        {
+          "bytes": 59930240,
+          "calls": 47,
+          "ns": 1916772,
+          "before_first_bytes": 59930240,
+          "before_first_ns": 1916772
+        },
+        {
+          "bytes": 3200,
+          "calls": 4,
+          "ns": 7137,
+          "before_first_bytes": 2800,
+          "before_first_ns": 736
+        },
+        {
+          "bytes": 3200,
+          "calls": 4,
+          "ns": 7072,
+          "before_first_bytes": 2900,
+          "before_first_ns": 768
+        },
+        {
+          "bytes": 59930240,
+          "calls": 47,
+          "ns": 1925995,
+          "before_first_bytes": 59930240,
+          "before_first_ns": 1925995
+        },
+        {
+          "bytes": 3200,
+          "calls": 2,
+          "ns": 736,
+          "before_first_bytes": 3200,
+          "before_first_ns": 736
+        },
+        {
+          "bytes": 3200,
+          "calls": 4,
+          "ns": 7136,
+          "before_first_bytes": 2600,
+          "before_first_ns": 704
+        },
+        {
+          "bytes": 3200,
+          "calls": 4,
+          "ns": 7136,
+          "before_first_bytes": 2300,
+          "before_first_ns": 736
+        },
+        {
+          "bytes": 3200,
+          "calls": 6,
+          "ns": 13408,
+          "before_first_bytes": 2400,
+          "before_first_ns": 736
+        },
+        {
+          "bytes": 3200,
+          "calls": 6,
+          "ns": 11776,
+          "before_first_bytes": 2300,
+          "before_first_ns": 736
+        },
+        {
+          "bytes": 47944832,
+          "calls": 38,
+          "ns": 1510188,
+          "before_first_bytes": 47944832,
+          "before_first_ns": 1510188
+        },
+        {
+          "bytes": 3200,
+          "calls": 4,
+          "ns": 7008,
+          "before_first_bytes": 2600,
+          "before_first_ns": 704
+        },
+        {
+          "bytes": 3200,
+          "calls": 6,
+          "ns": 13600,
+          "before_first_bytes": 2400,
+          "before_first_ns": 736
+        },
+        {
+          "bytes": 3200,
+          "calls": 4,
+          "ns": 7040,
+          "before_first_bytes": 2600,
+          "before_first_ns": 736
+        },
+        {
+          "bytes": 3200,
+          "calls": 4,
+          "ns": 7200,
+          "before_first_bytes": 2700,
+          "before_first_ns": 736
+        },
+        {
+          "bytes": 3200,
+          "calls": 6,
+          "ns": 13408,
+          "before_first_bytes": 2200,
+          "before_first_ns": 736
+        },
+        {
+          "bytes": 3200,
+          "calls": 6,
+          "ns": 13344,
+          "before_first_bytes": 2500,
+          "before_first_ns": 704
+        },
+        {
+          "bytes": 3200,
+          "calls": 4,
+          "ns": 7136,
+          "before_first_bytes": 2800,
+          "before_first_ns": 736
+        },
+        {
+          "bytes": 3200,
+          "calls": 6,
+          "ns": 13408,
+          "before_first_bytes": 2600,
+          "before_first_ns": 704
+        },
+        {
+          "bytes": 15969920,
+          "calls": 11,
+          "ns": 537955,
+          "before_first_bytes": 15969920,
+          "before_first_ns": 537955
+        },
+        {
+          "bytes": 31936640,
+          "calls": 20,
+          "ns": 1076101,
+          "before_first_bytes": 31936640,
+          "before_first_ns": 1076101
+        },
+        {
+          "bytes": 15969920,
+          "calls": 11,
+          "ns": 535907,
+          "before_first_bytes": 15969920,
+          "before_first_ns": 535907
+        },
+        {
+          "bytes": 47903360,
+          "calls": 29,
+          "ns": 1643368,
+          "before_first_bytes": 47903360,
+          "before_first_ns": 1643368
+        }
+      ]
+    },
+    {
+      "position": 36,
+      "residual_expert_bytes": 639166464,
+      "pageable_bytes": 639320080,
+      "pageable_copy_ms": 20.989111,
+      "other_pageable_bytes": 153616,
+      "outside_routed_bytes": 16,
+      "before_first_product_bytes": 639297864,
+      "before_first_product_ms": 20.714741,
+      "pinned_GB_s": 56.63019944053451,
+      "copy_ms_if_delivered_at_pinned_rate": 11.289384221069692,
+      "layers": [
+        {
+          "bytes": 3200,
+          "calls": 6,
+          "ns": 13472,
+          "before_first_bytes": 2400,
+          "before_first_ns": 736
+        },
+        {
+          "bytes": 3200,
+          "calls": 4,
+          "ns": 7072,
+          "before_first_bytes": 2100,
+          "before_first_ns": 672
+        },
+        {
+          "bytes": 3200,
+          "calls": 4,
+          "ns": 7168,
+          "before_first_bytes": 2500,
+          "before_first_ns": 736
+        },
+        {
+          "bytes": 3200,
+          "calls": 6,
+          "ns": 13504,
+          "before_first_bytes": 2500,
+          "before_first_ns": 736
+        },
+        {
+          "bytes": 3200,
+          "calls": 6,
+          "ns": 13376,
+          "before_first_bytes": 2200,
+          "before_first_ns": 704
+        },
+        {
+          "bytes": 3200,
+          "calls": 6,
+          "ns": 13376,
+          "before_first_bytes": 2000,
+          "before_first_ns": 672
+        },
+        {
+          "bytes": 3200,
+          "calls": 4,
+          "ns": 6976,
+          "before_first_bytes": 2500,
+          "before_first_ns": 736
+        },
+        {
+          "bytes": 47944832,
+          "calls": 38,
+          "ns": 1544008,
+          "before_first_bytes": 47944832,
+          "before_first_ns": 1544008
+        },
+        {
+          "bytes": 3200,
+          "calls": 4,
+          "ns": 7232,
+          "before_first_bytes": 2400,
+          "before_first_ns": 736
+        },
+        {
+          "bytes": 3200,
+          "calls": 6,
+          "ns": 13536,
+          "before_first_bytes": 2300,
+          "before_first_ns": 704
+        },
+        {
+          "bytes": 3200,
+          "calls": 6,
+          "ns": 13504,
+          "before_first_bytes": 2300,
+          "before_first_ns": 736
+        },
+        {
+          "bytes": 3200,
+          "calls": 4,
+          "ns": 7136,
+          "before_first_bytes": 2700,
+          "before_first_ns": 736
+        },
+        {
+          "bytes": 3200,
+          "calls": 4,
+          "ns": 6784,
+          "before_first_bytes": 2700,
+          "before_first_ns": 736
+        },
+        {
+          "bytes": 3200,
+          "calls": 4,
+          "ns": 7072,
+          "before_first_bytes": 2700,
+          "before_first_ns": 736
+        },
+        {
+          "bytes": 3200,
+          "calls": 4,
+          "ns": 7168,
+          "before_first_bytes": 2700,
+          "before_first_ns": 800
+        },
+        {
+          "bytes": 3200,
+          "calls": 4,
+          "ns": 7168,
+          "before_first_bytes": 2400,
+          "before_first_ns": 736
+        },
+        {
+          "bytes": 3200,
+          "calls": 4,
+          "ns": 7200,
+          "before_first_bytes": 2600,
+          "before_first_ns": 704
+        },
+        {
+          "bytes": 71915648,
+          "calls": 56,
+          "ns": 2281388,
+          "before_first_bytes": 71915648,
+          "before_first_ns": 2281388
+        },
+        {
+          "bytes": 59930240,
+          "calls": 47,
+          "ns": 1931019,
+          "before_first_bytes": 59930240,
+          "before_first_ns": 1931019
+        },
+        {
+          "bytes": 71915648,
+          "calls": 56,
+          "ns": 2325393,
+          "before_first_bytes": 71915648,
+          "before_first_ns": 2325393
+        },
+        {
+          "bytes": 35959424,
+          "calls": 29,
+          "ns": 1141862,
+          "before_first_bytes": 35959424,
+          "before_first_ns": 1141862
+        },
+        {
+          "bytes": 47944832,
+          "calls": 38,
+          "ns": 1540840,
+          "before_first_bytes": 47944832,
+          "before_first_ns": 1540840
+        },
+        {
+          "bytes": 3200,
+          "calls": 4,
+          "ns": 7072,
+          "before_first_bytes": 2800,
+          "before_first_ns": 736
+        },
+        {
+          "bytes": 47944832,
+          "calls": 38,
+          "ns": 1520616,
+          "before_first_bytes": 47944832,
+          "before_first_ns": 1520616
+        },
+        {
+          "bytes": 59930240,
+          "calls": 47,
+          "ns": 1954669,
+          "before_first_bytes": 59930240,
+          "before_first_ns": 1954669
+        },
+        {
+          "bytes": 11988608,
+          "calls": 11,
+          "ns": 390592,
+          "before_first_bytes": 11988608,
+          "before_first_ns": 390592
+        },
+        {
+          "bytes": 35959424,
+          "calls": 29,
+          "ns": 1135911,
+          "before_first_bytes": 35959424,
+          "before_first_ns": 1135911
+        },
+        {
+          "bytes": 3200,
+          "calls": 4,
+          "ns": 7136,
+          "before_first_bytes": 2700,
+          "before_first_ns": 768
+        },
+        {
+          "bytes": 3200,
+          "calls": 4,
+          "ns": 7168,
+          "before_first_bytes": 2900,
+          "before_first_ns": 736
+        },
+        {
+          "bytes": 3200,
+          "calls": 4,
+          "ns": 7104,
+          "before_first_bytes": 2700,
+          "before_first_ns": 736
+        },
+        {
+          "bytes": 35959424,
+          "calls": 29,
+          "ns": 1141573,
+          "before_first_bytes": 35959424,
+          "before_first_ns": 1141573
+        },
+        {
+          "bytes": 3200,
+          "calls": 4,
+          "ns": 7072,
+          "before_first_bytes": 2700,
+          "before_first_ns": 736
+        },
+        {
+          "bytes": 3200,
+          "calls": 4,
+          "ns": 7072,
+          "before_first_bytes": 2600,
+          "before_first_ns": 736
+        },
+        {
+          "bytes": 3200,
+          "calls": 4,
+          "ns": 7168,
+          "before_first_bytes": 2600,
+          "before_first_ns": 736
+        },
+        {
+          "bytes": 3200,
+          "calls": 6,
+          "ns": 13536,
+          "before_first_bytes": 2400,
+          "before_first_ns": 736
+        },
+        {
+          "bytes": 47944832,
+          "calls": 38,
+          "ns": 1618475,
+          "before_first_bytes": 47944832,
+          "before_first_ns": 1618475
+        },
+        {
+          "bytes": 3200,
+          "calls": 6,
+          "ns": 13696,
+          "before_first_bytes": 2600,
+          "before_first_ns": 768
+        },
+        {
+          "bytes": 3200,
+          "calls": 4,
+          "ns": 7296,
+          "before_first_bytes": 2600,
+          "before_first_ns": 736
+        },
+        {
+          "bytes": 3200,
+          "calls": 6,
+          "ns": 13345,
+          "before_first_bytes": 2200,
+          "before_first_ns": 736
+        },
+        {
+          "bytes": 3200,
+          "calls": 4,
+          "ns": 7104,
+          "before_first_bytes": 2600,
+          "before_first_ns": 736
+        },
+        {
+          "bytes": 3200,
+          "calls": 4,
+          "ns": 7072,
+          "before_first_bytes": 2700,
+          "before_first_ns": 736
+        },
+        {
+          "bytes": 3200,
+          "calls": 4,
+          "ns": 7104,
+          "before_first_bytes": 2600,
+          "before_first_ns": 736
+        },
+        {
+          "bytes": 3200,
+          "calls": 4,
+          "ns": 7008,
+          "before_first_bytes": 3000,
+          "before_first_ns": 736
+        },
+        {
+          "bytes": 3200,
+          "calls": 4,
+          "ns": 7073,
+          "before_first_bytes": 2600,
+          "before_first_ns": 736
+        },
+        {
+          "bytes": 15969920,
+          "calls": 11,
+          "ns": 543267,
+          "before_first_bytes": 15969920,
+          "before_first_ns": 543267
+        },
+        {
+          "bytes": 3200,
+          "calls": 4,
+          "ns": 7072,
+          "before_first_bytes": 2500,
+          "before_first_ns": 736
+        },
+        {
+          "bytes": 47903360,
+          "calls": 29,
+          "ns": 1620168,
+          "before_first_bytes": 47903360,
+          "before_first_ns": 1620168
+        },
+        {
+          "bytes": 3200,
+          "calls": 4,
+          "ns": 7136,
+          "before_first_bytes": 2800,
+          "before_first_ns": 768
+        }
+      ]
+    }
+  ],
+  "scope": "Source kinds, streams, copies and first product boundaries come from the three pinned CUDA markers. The rate substitution assumes equivalent large transfers and excludes any additional host packing or synchronization."
+}
