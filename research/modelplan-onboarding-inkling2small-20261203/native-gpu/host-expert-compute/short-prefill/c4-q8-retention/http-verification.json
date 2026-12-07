@@ -1,0 +1,120 @@
+{
+  "report_sha256": "ac1a41af737dc25ba891929a56078fcbb49635879d1a180e7d4508e5934ec005",
+  "package_sha256": "a839b87b1a940d270c34df12628fb1aeb5e47266edb8a494d04631be8d867552",
+  "reference_sha256": "ad794343ecff49a492b05e067b01aa487873f07cb8845b656742e254d70e98f2",
+  "session_contexts": [
+    262144,
+    820,
+    820,
+    820
+  ],
+  "exact_heads": 28,
+  "exact_uncertain_heads": 10,
+  "natural_answers": 3,
+  "archived_hosted_answers": 3,
+  "output_cap_cases": 1,
+  "raw_http": [
+    {
+      "path": "2-four_grants/http-result.json",
+      "sha256": "ef1579e680c9b52fab2c1acec15f6fa3b1412214397267aee04ce7f27377e293",
+      "arm": "four_grants",
+      "matched_tokens": true,
+      "peak_clients": 4,
+      "continuation_aggregate_tok_s": 21.76804123743585,
+      "continuation_median_tok_s_user": 5.442492234386532,
+      "ttft_p50_s": 3.741490596999938,
+      "full_request_aggregate_tok_s": 18.343332779427374,
+      "total_GB_per_step": 2.9252731392,
+      "retained_GB_per_step": 1.6272824832,
+      "other_GB_per_step": 1.297990656,
+      "upload_calls_per_step": 1208.4,
+      "gather_prepare_ms_per_step": 25.421315266666667,
+      "gather_wait_ms_per_step": 0.088859,
+      "process_cores": 1.5227642971514048,
+      "worker_cores": 0.691505598587229
+    },
+    {
+      "path": "3-decayed/http-result.json",
+      "sha256": "52d413bc392947c06d762b68b6e8a9785b7c68a8bb93488f4219e7d76f8c5480",
+      "arm": "decayed",
+      "matched_tokens": true,
+      "peak_clients": 4,
+      "continuation_aggregate_tok_s": 23.10495626069793,
+      "continuation_median_tok_s_user": 5.776715043505481,
+      "ttft_p50_s": 3.635589343000902,
+      "full_request_aggregate_tok_s": 19.031415163588466,
+      "total_GB_per_step": 2.8268739072,
+      "retained_GB_per_step": 0.8178402816,
+      "other_GB_per_step": 2.0090336256,
+      "upload_calls_per_step": 643.1,
+      "gather_prepare_ms_per_step": 40.99911803333333,
+      "gather_wait_ms_per_step": 0.136219,
+      "process_cores": 1.8995934784224016,
+      "worker_cores": 1.1655720633322038
+    },
+    {
+      "path": "4-decayed/http-result.json",
+      "sha256": "45e935098b2d98b5592cb091ef570b739523efe30598c15ac40f6c894c8eb9db",
+      "arm": "decayed",
+      "matched_tokens": true,
+      "peak_clients": 4,
+      "continuation_aggregate_tok_s": 23.50905363891536,
+      "continuation_median_tok_s_user": 5.87789799726803,
+      "ttft_p50_s": 3.672096526999667,
+      "full_request_aggregate_tok_s": 19.119802935342577,
+      "total_GB_per_step": 2.8268739072,
+      "retained_GB_per_step": 0.8178402816,
+      "other_GB_per_step": 2.0090336256,
+      "upload_calls_per_step": 643.1,
+      "gather_prepare_ms_per_step": 37.9962598,
+      "gather_wait_ms_per_step": 0.11884533333333333,
+      "process_cores": 1.8197324469972962,
+      "worker_cores": 1.047130524457496
+    },
+    {
+      "path": "5-four_grants/http-result.json",
+      "sha256": "99449809a47989480cca8e6f97d2cdadf5c8b1209e7545cde1cf6dcfb3384ca1",
+      "arm": "four_grants",
+      "matched_tokens": true,
+      "peak_clients": 4,
+      "continuation_aggregate_tok_s": 21.746690635419284,
+      "continuation_median_tok_s_user": 5.437210730834906,
+      "ttft_p50_s": 3.8147982039990893,
+      "full_request_aggregate_tok_s": 18.236585969619274,
+      "total_GB_per_step": 2.9252731392,
+      "retained_GB_per_step": 1.6272824832,
+      "other_GB_per_step": 1.297990656,
+      "upload_calls_per_step": 1208.4,
+      "gather_prepare_ms_per_step": 26.605910233333333,
+      "gather_wait_ms_per_step": 0.08558333333333333,
+      "process_cores": 1.5230750529499717,
+      "worker_cores": 0.6890101430011776
+    }
+  ],
+  "paired_decode_speedup": [
+    1.0614164135706847,
+    1.0810405147634592
+  ],
+  "arm_means": {
+    "four_grants": {
+      "total_GB_per_step": 2.9252731392,
+      "retained_GB_per_step": 1.6272824832,
+      "other_GB_per_step": 1.297990656,
+      "upload_calls_per_step": 1208.4,
+      "gather_prepare_ms_per_step": 26.01361275,
+      "gather_wait_ms_per_step": 0.08722116666666666,
+      "process_cores": 1.5229196750506881,
+      "worker_cores": 0.6902578707942033
+    },
+    "decayed": {
+      "total_GB_per_step": 2.8268739072,
+      "retained_GB_per_step": 0.8178402816,
+      "other_GB_per_step": 2.0090336256,
+      "upload_calls_per_step": 643.1,
+      "gather_prepare_ms_per_step": 39.49768891666666,
+      "gather_wait_ms_per_step": 0.12753216666666667,
+      "process_cores": 1.8596629627098489,
+      "worker_cores": 1.1063512938948499
+    }
+  }
+}

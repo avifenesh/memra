@@ -1,0 +1,1480 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "fixture_sha256": "b4d129af455f5ae9fc32e585b7540b92899eaad42d44e3dc4b4acee191dd71ec",
+  "native_commit": "981bdb4d981a5d104436a23e9e54768017b47522",
+  "source_sha256": {
+    "decode_slots.rs": "97a0f42f5837f68bf247917fc81549503aa75465192e4d9b3d6dfe6ceb70d4ee",
+    "decode_visits.rs": "404c69ce4d9d385f79ef1d2003ddfd34ab3a453d74cb19695463b8803d435260"
+  },
+  "oracle_sha256": "d705c5845ef755a2850888602dd2487c0da82edaf25fc50ca109cb9790fa58f8",
+  "compiler": "rustc 1.97.1 (8bab26f4f 2026-07-14)",
+  "causal_method_sha256": "326394afdc60d7fcb5e654850f95be65a42155ef09416719b70f24e5b751bc4e",
+  "floor_checked_instances": 5000,
+  "kernel_budget_sha256": "29f9ec93018998dbf0659e91eaa0a22f0d50e9a370a11d0148b5f97faf86d003",
+  "registered_bandwidth_GB_s": 56.08636432562972,
+  "late_budget_GB_at_100_agg": 2.243454573025189,
+  "layouts": {
+    "stock": {
+      "slots": 426,
+      "fixed_experts": 6614,
+      "native_modes": {
+        "four_grants": {
+          "late_GB_per_step": {
+            "minimum": 2.4151938048,
+            "median": 2.8481877504,
+            "maximum": 3.0701569536
+          },
+          "late_retained_fill_GB_per_step": {
+            "minimum": 1.5072016896,
+            "median": 1.6031858688,
+            "maximum": 1.7206373376
+          },
+          "late_GB_saved_vs_decayed": {
+            "minimum": -0.163911168,
+            "median": -0.1254279168,
+            "maximum": -0.0728303616
+          },
+          "offsets_below_decayed": 0,
+          "offsets_above_decayed": 33,
+          "synchronous_late_GB": 2.9544044544
+        },
+        "four_grants_decayed": {
+          "late_GB_per_step": {
+            "minimum": 2.3141362176,
+            "median": 2.7144612864,
+            "maximum": 2.9472712704
+          },
+          "late_retained_fill_GB_per_step": {
+            "minimum": 0.770045184,
+            "median": 0.8107817472,
+            "maximum": 0.9199692288
+          },
+          "late_GB_saved_vs_decayed": {
+            "minimum": 0.0,
+            "median": 0.0,
+            "maximum": 0.0
+          },
+          "offsets_below_decayed": 0,
+          "offsets_above_decayed": 0,
+          "synchronous_late_GB": 2.8039412736
+        },
+        "eight_grants_flat": {
+          "late_GB_per_step": {
+            "minimum": 2.3777750016,
+            "median": 2.799698688,
+            "maximum": 3.0129103872
+          },
+          "late_retained_fill_GB_per_step": {
+            "minimum": 1.5290394624,
+            "median": 1.6331383296,
+            "maximum": 1.7840176128
+          },
+          "late_GB_saved_vs_decayed": {
+            "minimum": -0.1027966464,
+            "median": -0.0750905856,
+            "maximum": -0.0407434752
+          },
+          "offsets_below_decayed": 0,
+          "offsets_above_decayed": 33,
+          "synchronous_late_GB": 2.8717161984
+        },
+        "eight_grants_ranked": {
+          "late_GB_per_step": {
+            "minimum": 2.4081380352,
+            "median": 2.8128674304,
+            "maximum": 3.0467252736
+          },
+          "late_retained_fill_GB_per_step": {
+            "minimum": 1.3186520064,
+            "median": 1.3957235712,
+            "maximum": 1.4917423104
+          },
+          "late_GB_saved_vs_decayed": {
+            "minimum": -0.1250297856,
+            "median": -0.0970748928,
+            "maximum": -0.0545895936
+          },
+          "offsets_below_decayed": 0,
+          "offsets_above_decayed": 33,
+          "synchronous_late_GB": 2.8978131456
+        }
+      },
+      "cold_full_floor_GB": {
+        "minimum": 107.359147008,
+        "median": 124.59287808,
+        "maximum": 137.979376128
+      },
+      "ideal_warm_late_GB_per_step": {
+        "minimum": 1.6826973696,
+        "median": 2.0188694016,
+        "maximum": 2.1879922176
+      },
+      "ideal_synchronous_late_GB_per_step": 2.0884995072,
+      "lower_bound_below_link_budget": 33,
+      "modeled_eight_rule_ceiling_agg_tok_s": {
+        "native_decayed": {
+          "minimum": 42.14779880734512,
+          "median": 43.99339572372336,
+          "maximum": 47.72054732568344
+        },
+        "ideal_warm": {
+          "minimum": 48.87198596508582,
+          "median": 50.38633891618327,
+          "maximum": 53.86257035714776
+        }
+      },
+      "budget_for_100_agg": {
+        "native_decayed": {
+          "trace_offsets": 33,
+          "copy_only_fits": 0,
+          "copy_only_ms": {
+            "minimum": 41.26022867455704,
+            "median": 48.3978827837763,
+            "maximum": 52.54880229512736
+          },
+          "uniform_kernel_speedup_on_feasible_offsets": null,
+          "outside_budget_with_current_routed_kernels_ms": {
+            "minimum": -12.54880229512736,
+            "median": -8.56741465642304,
+            "maximum": -1.4660118401162805
+          }
+        },
+        "ideal_warm": {
+          "trace_offsets": 33,
+          "copy_only_fits": 33,
+          "copy_only_ms": {
+            "minimum": 30.00189778446844,
+            "median": 35.99572598214286,
+            "maximum": 39.01112585755814
+          },
+          "uniform_kernel_speedup_on_feasible_offsets": {
+            "minimum": 4.236336315326234,
+            "median": 10.577528738322256,
+            "maximum": 42.83186472589405
+          },
+          "outside_budget_with_current_routed_kernels_ms": {
+            "minimum": 0.5088439471207096,
+            "median": 2.968726139673308,
+            "maximum": 8.09225039604097
+          }
+        }
+      },
+      "floor_gap_median_MB_by_layer": [
+        11.5858944,
+        17.978112,
+        20.3751936,
+        17.1790848,
+        19.97568,
+        23.970816,
+        9.98784,
+        12.7844352,
+        16.3800576,
+        18.3776256,
+        19.1766528,
+        12.7844352,
+        17.978112,
+        23.970816,
+        28.7649792,
+        23.1717888,
+        23.970816,
+        17.978112,
+        14.7820032,
+        16.3800576,
+        12.3849216,
+        13.1839488,
+        16.7795712,
+        8.7892992,
+        5.992704,
+        11.985408,
+        10.3873536,
+        7.990272,
+        14.3824896,
+        12.7844352,
+        6.3922176,
+        9.5883264,
+        14.3824896,
+        12.3849216,
+        12.7844352,
+        16.7795712,
+        10.3873536,
+        10.7868672,
+        13.1839488,
+        13.5834624,
+        13.837824,
+        16.498944,
+        12.773376,
+        10.64448,
+        13.837824,
+        7.98336,
+        8.515584,
+        9.047808
+      ],
+      "per_offset": {
+        "synchronous": {
+          "modes_late_bytes": [
+            88632133632,
+            84118238208,
+            86151485952,
+            86934394368
+          ],
+          "modes_full_bytes": [
+            144769171968,
+            141649440768,
+            141709326336,
+            142923626496
+          ],
+          "warm_late_floor_bytes": 62654985216,
+          "cold_full_floor_bytes": 107359147008
+        },
+        "staggered": {
+          "modes_late_bytes": [
+            79605172224,
+            76533216768,
+            78450633216,
+            79177720320
+          ],
+          "modes_full_bytes": [
+            176630865408,
+            171153948672,
+            174141964800,
+            175376171520
+          ],
+          "warm_late_floor_bytes": 56863544832,
+          "cold_full_floor_bytes": 129453811200
+        },
+        "span4-0": {
+          "modes_late_bytes": [
+            85895562240,
+            82152963072,
+            84325805568,
+            84881157120
+          ],
+          "modes_full_bytes": [
+            147573425664,
+            144753619968,
+            145124794368,
+            146331297792
+          ],
+          "warm_late_floor_bytes": 61320748032,
+          "cold_full_floor_bytes": 109264702464
+        },
+        "span4-1": {
+          "modes_late_bytes": [
+            86351173632,
+            81433838592,
+            84349734912,
+            84741355008
+          ],
+          "modes_full_bytes": [
+            150753498624,
+            147002688000,
+            148871996928,
+            149547161088
+          ],
+          "warm_late_floor_bytes": 60593785344,
+          "cold_full_floor_bytes": 111246276096
+        },
+        "span4-2": {
+          "modes_late_bytes": [
+            87633404928,
+            83347315200,
+            85955655168,
+            86690746368
+          ],
+          "modes_full_bytes": [
+            151140847104,
+            147905367552,
+            149083545600,
+            150106328064
+          ],
+          "warm_late_floor_bytes": 62267387904,
+          "cold_full_floor_bytes": 112168820736
+        },
+        "span4-3": {
+          "modes_late_bytes": [
+            88044931584,
+            84282094080,
+            86502878208,
+            87493685760
+          ],
+          "modes_full_bytes": [
+            147249861120,
+            144921166848,
+            145396228608,
+            146894487552
+          ],
+          "warm_late_floor_bytes": 62714995200,
+          "cold_full_floor_bytes": 109408610304
+        },
+        "span4-4": {
+          "modes_late_bytes": [
+            89039305728,
+            84809286144,
+            87365661696,
+            87637469184
+          ],
+          "modes_full_bytes": [
+            151795648512,
+            148464576000,
+            149518835712,
+            150270059520
+          ],
+          "warm_late_floor_bytes": 63369879552,
+          "cold_full_floor_bytes": 112508269056
+        },
+        "span4-5": {
+          "modes_late_bytes": [
+            86454978048,
+            82516589568,
+            84769307136,
+            85895811072
+          ],
+          "modes_full_bytes": [
+            149878480896,
+            146527335936,
+            147154268160,
+            148783951872
+          ],
+          "warm_late_floor_bytes": 61240955904,
+          "cold_full_floor_bytes": 110307474432
+        },
+        "span12-0": {
+          "modes_late_bytes": [
+            87186419712,
+            82432733184,
+            85516632576,
+            85852182528
+          ],
+          "modes_full_bytes": [
+            154437000192,
+            150446232576,
+            152491507200,
+            152807109120
+          ],
+          "warm_late_floor_bytes": 61420861440,
+          "cold_full_floor_bytes": 113303577600
+        },
+        "span12-1": {
+          "modes_late_bytes": [
+            87401452032,
+            82524303360,
+            85527954432,
+            85955572224
+          ],
+          "modes_full_bytes": [
+            163108422144,
+            158159236608,
+            161139082752,
+            161758384128
+          ],
+          "warm_late_floor_bytes": 60929169408,
+          "cold_full_floor_bytes": 119271356928
+        },
+        "span12-2": {
+          "modes_late_bytes": [
+            86926224384,
+            82152755712,
+            85224545280,
+            85903649280
+          ],
+          "modes_full_bytes": [
+            162932746752,
+            158506854912,
+            160675964928,
+            162034131456
+          ],
+          "warm_late_floor_bytes": 61296652800,
+          "cold_full_floor_bytes": 120054016512
+        },
+        "span12-3": {
+          "modes_late_bytes": [
+            86063731200,
+            81641820672,
+            84202260480,
+            84418080768
+          ],
+          "modes_full_bytes": [
+            158430919680,
+            154160962560,
+            156238046208,
+            156629624832
+          ],
+          "warm_late_floor_bytes": 60162393600,
+          "cold_full_floor_bytes": 116618849280
+        },
+        "span12-4": {
+          "modes_late_bytes": [
+            84193841664,
+            80586938880,
+            83103418368,
+            83071484928
+          ],
+          "modes_full_bytes": [
+            165565679616,
+            161259600384,
+            164063688192,
+            164555089920
+          ],
+          "warm_late_floor_bytes": 59718933504,
+          "cold_full_floor_bytes": 120877360128
+        },
+        "span12-5": {
+          "modes_late_bytes": [
+            85228858368,
+            81881445888,
+            84254183424,
+            84697560576
+          ],
+          "modes_full_bytes": [
+            165529681920,
+            161099767296,
+            163049034240,
+            164491057152
+          ],
+          "warm_late_floor_bytes": 60606102528,
+          "cold_full_floor_bytes": 121301038080
+        },
+        "span32-0": {
+          "modes_late_bytes": [
+            85465165824,
+            81330531840,
+            83990960640,
+            84338620416
+          ],
+          "modes_full_bytes": [
+            178616378880,
+            172112698368,
+            176375024640,
+            177094190592
+          ],
+          "warm_late_floor_bytes": 61021817856,
+          "cold_full_floor_bytes": 131822650368
+        },
+        "span32-1": {
+          "modes_late_bytes": [
+            86032088064,
+            81350355456,
+            83910795264,
+            84386022912
+          ],
+          "modes_full_bytes": [
+            181460196864,
+            174996951552,
+            178959476736,
+            179866220544
+          ],
+          "warm_late_floor_bytes": 60394222080,
+          "cold_full_floor_bytes": 133160744448
+        },
+        "span32-2": {
+          "modes_late_bytes": [
+            82177970688,
+            78562690560,
+            80687881728,
+            81474937344
+          ],
+          "modes_full_bytes": [
+            170383481856,
+            164770910208,
+            167974539264,
+            169240969728
+          ],
+          "warm_late_floor_bytes": 58321700352,
+          "cold_full_floor_bytes": 125799132672
+        },
+        "span32-3": {
+          "modes_late_bytes": [
+            78918561792,
+            75842707968,
+            77995726848,
+            78511016448
+          ],
+          "modes_full_bytes": [
+            177697069056,
+            172276305408,
+            175543925760,
+            176466636288
+          ],
+          "warm_late_floor_bytes": 55461874176,
+          "cold_full_floor_bytes": 130272634368
+        },
+        "span32-4": {
+          "modes_late_bytes": [
+            87489497088,
+            83111463936,
+            85739668992,
+            86215062528
+          ],
+          "modes_full_bytes": [
+            157831898112,
+            153821348352,
+            156237797376,
+            156517443072
+          ],
+          "warm_late_floor_bytes": 61827950592,
+          "cold_full_floor_bytes": 115576201728
+        },
+        "span32-5": {
+          "modes_late_bytes": [
+            79456951296,
+            76449360384,
+            78510269952,
+            78718127616
+          ],
+          "modes_full_bytes": [
+            170930373120,
+            166588503552,
+            168845243904,
+            169616291328
+          ],
+          "warm_late_floor_bytes": 56020460544,
+          "cold_full_floor_bytes": 124316633088
+        },
+        "span64-0": {
+          "modes_late_bytes": [
+            81858221568,
+            77351998464,
+            80008611840,
+            80491760640
+          ],
+          "modes_full_bytes": [
+            177888960000,
+            170442869760,
+            174840933888,
+            175971294720
+          ],
+          "warm_late_floor_bytes": 57546464256,
+          "cold_full_floor_bytes": 129681243648
+        },
+        "span64-1": {
+          "modes_late_bytes": [
+            81103348224,
+            78558709248,
+            79781013504,
+            80196397056
+          ],
+          "modes_full_bytes": [
+            172289286144,
+            167187898368,
+            169620770304,
+            170411641344
+          ],
+          "warm_late_floor_bytes": 57254874624,
+          "cold_full_floor_bytes": 125807012352
+        },
+        "span64-2": {
+          "modes_late_bytes": [
+            85445632512,
+            82441815552,
+            84063453696,
+            84874272768
+          ],
+          "modes_full_bytes": [
+            178947864576,
+            173655207936,
+            177062340096,
+            178049000448
+          ],
+          "warm_late_floor_bytes": 60878407680,
+          "cold_full_floor_bytes": 130580522496
+        },
+        "span64-3": {
+          "modes_late_bytes": [
+            76409713152,
+            73501406208,
+            75219176448,
+            76022198784
+          ],
+          "modes_full_bytes": [
+            167951107584,
+            163520985600,
+            166117298688,
+            167140122624
+          ],
+          "warm_late_floor_bytes": 53607992832,
+          "cold_full_floor_bytes": 122811365376
+        },
+        "span64-4": {
+          "modes_late_bytes": [
+            84406302720,
+            80675149824,
+            82912190976,
+            83930867712
+          ],
+          "modes_full_bytes": [
+            174977044992,
+            169028757504,
+            172703840256,
+            173938337280
+          ],
+          "warm_late_floor_bytes": 60566082048,
+          "cold_full_floor_bytes": 128518907904
+        },
+        "span64-5": {
+          "modes_late_bytes": [
+            72455814144,
+            69424086528,
+            71333250048,
+            72244141056
+          ],
+          "modes_full_bytes": [
+            172185689088,
+            166685299200,
+            170503833600,
+            171242906112
+          ],
+          "warm_late_floor_bytes": 50480921088,
+          "cold_full_floor_bytes": 124592878080
+        },
+        "span128-0": {
+          "modes_late_bytes": [
+            83696136192,
+            79358040576,
+            82118251008,
+            83085004800
+          ],
+          "modes_full_bytes": [
+            171874151424,
+            165303037440,
+            169493368320,
+            170635838976
+          ],
+          "warm_late_floor_bytes": 58230047232,
+          "cold_full_floor_bytes": 125016680448
+        },
+        "span128-1": {
+          "modes_late_bytes": [
+            92104708608,
+            87386978304,
+            90091284480,
+            90822477312
+          ],
+          "modes_full_bytes": [
+            185579817984,
+            179451998208,
+            182935190016,
+            184025862144
+          ],
+          "warm_late_floor_bytes": 65639766528,
+          "cold_full_floor_bytes": 136964390400
+        },
+        "span128-2": {
+          "modes_late_bytes": [
+            85047376896,
+            80972711424,
+            83397579264,
+            84216443904
+          ],
+          "modes_full_bytes": [
+            176017743360,
+            169969591296,
+            173557002240,
+            174855283200
+          ],
+          "warm_late_floor_bytes": 60272004096,
+          "cold_full_floor_bytes": 128240921088
+        },
+        "span128-3": {
+          "modes_late_bytes": [
+            75902593536,
+            73717682688,
+            74943885312,
+            75499112448
+          ],
+          "modes_full_bytes": [
+            177258336768,
+            171901730304,
+            175145213952,
+            175936043520
+          ],
+          "warm_late_floor_bytes": 53260623360,
+          "cold_full_floor_bytes": 129150567936
+        },
+        "span128-4": {
+          "modes_late_bytes": [
+            84723190272,
+            81575424000,
+            83564628480,
+            84012028416
+          ],
+          "modes_full_bytes": [
+            184741129728,
+            178669172736,
+            182168414208,
+            183330957312
+          ],
+          "warm_late_floor_bytes": 59859979776,
+          "cold_full_floor_bytes": 134691351552
+        },
+        "span128-5": {
+          "modes_late_bytes": [
+            80867870208,
+            78275414016,
+            79925004288,
+            80632184832
+          ],
+          "modes_full_bytes": [
+            187655657472,
+            181983366144,
+            185298637824,
+            187228205568
+          ],
+          "warm_late_floor_bytes": 56983730688,
+          "cold_full_floor_bytes": 136955432448
+        },
+        "late-history": {
+          "modes_late_bytes": [
+            91813575168,
+            88418138112,
+            90387311616,
+            91401758208
+          ],
+          "modes_full_bytes": [
+            187285976064,
+            182468464128,
+            185284495872,
+            186854128128
+          ],
+          "warm_late_floor_bytes": 65560264704,
+          "cold_full_floor_bytes": 137979376128
+        }
+      },
+      "analysis_s": 1.0912008190061897
+    },
+    "expanded": {
+      "slots": 765,
+      "fixed_experts": 6275,
+      "native_modes": {
+        "four_grants": {
+          "late_GB_per_step": {
+            "minimum": 2.0249381376,
+            "median": 2.4625617408,
+            "maximum": 2.6602103808
+          },
+          "late_retained_fill_GB_per_step": {
+            "minimum": 1.9263937536,
+            "median": 2.2734715392,
+            "maximum": 2.4468728832
+          },
+          "late_GB_saved_vs_decayed": {
+            "minimum": -0.2181109248,
+            "median": -0.1753546752,
+            "maximum": -0.1155769344
+          },
+          "offsets_below_decayed": 0,
+          "offsets_above_decayed": 33,
+          "synchronous_late_GB": 2.5496377344
+        },
+        "four_grants_decayed": {
+          "late_GB_per_step": {
+            "minimum": 1.9049734656,
+            "median": 2.2824156672,
+            "maximum": 2.4840511488
+          },
+          "late_retained_fill_GB_per_step": {
+            "minimum": 1.2936996864,
+            "median": 1.3621464576,
+            "maximum": 1.5244816896
+          },
+          "late_GB_saved_vs_decayed": {
+            "minimum": 0.0,
+            "median": 0.0,
+            "maximum": 0.0
+          },
+          "offsets_below_decayed": 0,
+          "offsets_above_decayed": 0,
+          "synchronous_late_GB": 2.3697639936
+        },
+        "eight_grants_flat": {
+          "late_GB_per_step": {
+            "minimum": 1.984995072,
+            "median": 2.407304448,
+            "maximum": 2.6061543936
+          },
+          "late_retained_fill_GB_per_step": {
+            "minimum": 1.8988356096,
+            "median": 2.2310581248,
+            "maximum": 2.4183871488
+          },
+          "late_GB_saved_vs_decayed": {
+            "minimum": -0.1465938432,
+            "median": -0.1130416128,
+            "maximum": -0.0800216064
+          },
+          "offsets_below_decayed": 0,
+          "offsets_above_decayed": 33,
+          "synchronous_late_GB": 2.470943232
+        },
+        "eight_grants_ranked": {
+          "late_GB_per_step": {
+            "minimum": 1.993517568,
+            "median": 2.4087725568,
+            "maximum": 2.6199991296
+          },
+          "late_retained_fill_GB_per_step": {
+            "minimum": 1.6177245696,
+            "median": 1.8483489792,
+            "maximum": 2.012504832
+          },
+          "late_GB_saved_vs_decayed": {
+            "minimum": -0.1484587008,
+            "median": -0.1135683072,
+            "maximum": -0.0754970112
+          },
+          "offsets_below_decayed": 0,
+          "offsets_above_decayed": 33,
+          "synchronous_late_GB": 2.463360768
+        }
+      },
+      "cold_full_floor_GB": {
+        "minimum": 87.307435008,
+        "median": 98.888905728,
+        "maximum": 109.854434304
+      },
+      "ideal_warm_late_GB_per_step": {
+        "minimum": 1.2220028928,
+        "median": 1.5074463744,
+        "maximum": 1.6488907776
+      },
+      "ideal_synchronous_late_GB_per_step": 1.5591149568,
+      "lower_bound_below_link_budget": 33,
+      "modeled_eight_rule_ceiling_agg_tok_s": {
+        "native_decayed": {
+          "minimum": 46.088833954097574,
+          "median": 47.84171116485397,
+          "maximum": 51.67849317861704
+        },
+        "ideal_warm": {
+          "minimum": 54.58854089653345,
+          "median": 55.69840682442816,
+          "maximum": 57.474700862597395
+        }
+      },
+      "budget_for_100_agg": {
+        "native_decayed": {
+          "trace_offsets": 33,
+          "copy_only_fits": 12,
+          "copy_only_ms": {
+            "minimum": 33.965001805786265,
+            "median": 40.69466250207641,
+            "maximum": 44.28975168327796
+          },
+          "uniform_kernel_speedup_on_feasible_offsets": {
+            "minimum": 7.018282713093401,
+            "median": 29.674168103497294,
+            "maximum": 140.04739541304855
+          },
+          "outside_budget_with_current_routed_kernels_ms": {
+            "minimum": -4.433593832641193,
+            "median": -1.2537260638150656,
+            "maximum": 4.953685914036541
+          }
+        },
+        "ideal_warm": {
+          "trace_offsets": 33,
+          "copy_only_fits": 33,
+          "copy_only_ms": {
+            "minimum": 21.787878524363236,
+            "median": 26.87723464562569,
+            "maximum": 29.399138229512737
+          },
+          "uniform_kernel_speedup_on_feasible_offsets": {
+            "minimum": 2.3401164759480766,
+            "median": 3.2435711900423674,
+            "maximum": 3.9954604085034844
+          },
+          "outside_budget_with_current_routed_kernels_ms": {
+            "minimum": 9.07987165047065,
+            "median": 10.5399839228959,
+            "maximum": 12.759484983803986
+          }
+        }
+      },
+      "floor_gap_median_MB_by_layer": [
+        18.3776256,
+        23.1717888,
+        25.968384,
+        27.965952,
+        26.7674112,
+        28.3654656,
+        11.985408,
+        12.7844352,
+        15.5810304,
+        18.7771392,
+        22.3727616,
+        17.1790848,
+        21.5737344,
+        25.1693568,
+        30.3630336,
+        22.3727616,
+        24.7698432,
+        19.97568,
+        16.3800576,
+        17.5785984,
+        13.982976,
+        13.1839488,
+        16.7795712,
+        10.7868672,
+        6.3922176,
+        11.5858944,
+        10.3873536,
+        7.5907584,
+        16.7795712,
+        12.7844352,
+        7.5907584,
+        9.1888128,
+        12.7844352,
+        12.7844352,
+        13.5834624,
+        17.1790848,
+        11.5858944,
+        10.7868672,
+        14.3824896,
+        15.5810304,
+        14.902272,
+        14.370048,
+        13.837824,
+        13.3056,
+        13.837824,
+        12.241152,
+        10.64448,
+        11.708928
+      ],
+      "per_offset": {
+        "synchronous": {
+          "modes_late_bytes": [
+            76489132032,
+            71092919808,
+            74128296960,
+            73900823040
+          ],
+          "modes_full_bytes": [
+            126938119680,
+            122121271296,
+            124109978112,
+            124026246144
+          ],
+          "warm_late_floor_bytes": 46773448704,
+          "cold_full_floor_bytes": 87307435008
+        },
+        "staggered": {
+          "modes_late_bytes": [
+            69651394560,
+            65161552896,
+            68193321984,
+            68325202944
+          ],
+          "modes_full_bytes": [
+            154158681600,
+            146724908544,
+            151326475776,
+            151322743296
+          ],
+          "warm_late_floor_bytes": 43034955264,
+          "cold_full_floor_bytes": 102915048960
+        },
+        "span4-0": {
+          "modes_late_bytes": [
+            73876852224,
+            68907801600,
+            72003313152,
+            72598560768
+          ],
+          "modes_full_bytes": [
+            128440650240,
+            123719145984,
+            125764130304,
+            126247444992
+          ],
+          "warm_late_floor_bytes": 45874667520,
+          "cold_full_floor_bytes": 88478065152
+        },
+        "span4-1": {
+          "modes_late_bytes": [
+            74719646208,
+            68472470016,
+            71851525632,
+            72231035904
+          ],
+          "modes_full_bytes": [
+            130865352192,
+            125237518848,
+            127945350144,
+            127957377024
+          ],
+          "warm_late_floor_bytes": 45319440384,
+          "cold_full_floor_bytes": 89556876288
+        },
+        "span4-2": {
+          "modes_late_bytes": [
+            75622450176,
+            70154118144,
+            73617113088,
+            73633162752
+          ],
+          "modes_full_bytes": [
+            131141016576,
+            125984388096,
+            128464621056,
+            128340868608
+          ],
+          "warm_late_floor_bytes": 46497784320,
+          "cold_full_floor_bytes": 89804381184
+        },
+        "span4-3": {
+          "modes_late_bytes": [
+            76221679104,
+            71080934400,
+            74192454144,
+            74268513792
+          ],
+          "modes_full_bytes": [
+            128444590080,
+            123851151360,
+            125928027648,
+            126115854336
+          ],
+          "warm_late_floor_bytes": 46661598720,
+          "cold_full_floor_bytes": 88098637824
+        },
+        "span4-4": {
+          "modes_late_bytes": [
+            76632749568,
+            70968960000,
+            74487734784,
+            74655820800
+          ],
+          "modes_full_bytes": [
+            131599987200,
+            126203940864,
+            128823810048,
+            128883985920
+          ],
+          "warm_late_floor_bytes": 47188707840,
+          "cold_full_floor_bytes": 90543121920
+        },
+        "span4-5": {
+          "modes_late_bytes": [
+            74743658496,
+            69714763776,
+            72810275328,
+            72482812416
+          ],
+          "modes_full_bytes": [
+            130354043904,
+            125736675840,
+            127110435840,
+            126902744064
+          ],
+          "warm_late_floor_bytes": 45718857216,
+          "cold_full_floor_bytes": 88853552640
+        },
+        "span12-0": {
+          "modes_late_bytes": [
+            74883585024,
+            69403350528,
+            73417715712,
+            72810399744
+          ],
+          "modes_full_bytes": [
+            133186457088,
+            127886045184,
+            130969529856,
+            130262432256
+          ],
+          "warm_late_floor_bytes": 45699033600,
+          "cold_full_floor_bytes": 91030832640
+        },
+        "span12-1": {
+          "modes_late_bytes": [
+            75102847488,
+            69794555904,
+            73293341184,
+            72786345984
+          ],
+          "modes_full_bytes": [
+            141011725824,
+            135659432448,
+            138626919936,
+            138495329280
+          ],
+          "warm_late_floor_bytes": 45223391232,
+          "cold_full_floor_bytes": 94849574400
+        },
+        "span12-2": {
+          "modes_late_bytes": [
+            75358688256,
+            69634598400,
+            73309307904,
+            73173528576
+          ],
+          "modes_full_bytes": [
+            140536166400,
+            134836254720,
+            137911610880,
+            137991610368
+          ],
+          "warm_late_floor_bytes": 45630895104,
+          "cold_full_floor_bytes": 95636422656
+        },
+        "span12-3": {
+          "modes_late_bytes": [
+            74412255744,
+            69151615488,
+            72626595840,
+            72762541056
+          ],
+          "modes_full_bytes": [
+            136933327872,
+            131425099776,
+            134652326400,
+            134880215040
+          ],
+          "warm_late_floor_bytes": 44828121600,
+          "cold_full_floor_bytes": 93531345408
+        },
+        "span12-4": {
+          "modes_late_bytes": [
+            72334757376,
+            67952991744,
+            71024656896,
+            70381757952
+          ],
+          "modes_full_bytes": [
+            143392882176,
+            137397275136,
+            141128096256,
+            140808720384
+          ],
+          "warm_late_floor_bytes": 44480461824,
+          "cold_full_floor_bytes": 96323862528
+        },
+        "span12-5": {
+          "modes_late_bytes": [
+            73816925184,
+            69195658752,
+            72219133440,
+            72263176704
+          ],
+          "modes_full_bytes": [
+            143592694272,
+            137569342464,
+            140580707328,
+            140373057024
+          ],
+          "warm_late_floor_bytes": 45247610880,
+          "cold_full_floor_bytes": 96611553792
+        },
+        "span32-0": {
+          "modes_late_bytes": [
+            74460819456,
+            68425150464,
+            72503382528,
+            72878911488
+          ],
+          "modes_full_bytes": [
+            157015148544,
+            147739769856,
+            153695439360,
+            154035053568
+          ],
+          "warm_late_floor_bytes": 45731381760,
+          "cold_full_floor_bytes": 104832631296
+        },
+        "span32-1": {
+          "modes_late_bytes": [
+            74775757824,
+            68312802816,
+            72710618112,
+            72175463424
+          ],
+          "modes_full_bytes": [
+            159487252992,
+            150755406336,
+            156902883840,
+            156052127232
+          ],
+          "warm_late_floor_bytes": 45003879936,
+          "cold_full_floor_bytes": 106206515712
+        },
+        "span32-2": {
+          "modes_late_bytes": [
+            72463776768,
+            67610433024,
+            70797929472,
+            70530393600
+          ],
+          "modes_full_bytes": [
+            150372122112,
+            141879776256,
+            147487993344,
+            146936747520
+          ],
+          "warm_late_floor_bytes": 43885836288,
+          "cold_full_floor_bytes": 101205739008
+        },
+        "span32-3": {
+          "modes_late_bytes": [
+            69427901952,
+            64570867200,
+            68261377536,
+            68385420288
+          ],
+          "modes_full_bytes": [
+            154785696768,
+            146237736960,
+            151785612288,
+            152077492224
+          ],
+          "warm_late_floor_bytes": 42348096000,
+          "cold_full_floor_bytes": 103094830080
+        },
+        "span32-4": {
+          "modes_late_bytes": [
+            75194832384,
+            69387052032,
+            72690296832,
+            73025888256
+          ],
+          "modes_full_bytes": [
+            136725594624,
+            131117377536,
+            133885426176,
+            134185019904
+          ],
+          "warm_late_floor_bytes": 46122130944,
+          "cold_full_floor_bytes": 92668313088
+        },
+        "span32-5": {
+          "modes_late_bytes": [
+            68564496384,
+            64202471424,
+            67154406912,
+            66878784000
+          ],
+          "modes_full_bytes": [
+            148433845248,
+            142438113792,
+            146176814592,
+            145977002496
+          ],
+          "warm_late_floor_bytes": 42004210176,
+          "cold_full_floor_bytes": 99830859264
+        },
+        "span64-0": {
+          "modes_late_bytes": [
+            69787256832,
+            64334559744,
+            68301190656,
+            67482201600
+          ],
+          "modes_full_bytes": [
+            155472473088,
+            146732332032,
+            152736109056,
+            151933211136
+          ],
+          "warm_late_floor_bytes": 41924376576,
+          "cold_full_floor_bytes": 102938853888
+        },
+        "span64-1": {
+          "modes_late_bytes": [
+            69734960640,
+            65684888064,
+            68408810496,
+            68760410112
+          ],
+          "modes_full_bytes": [
+            150200262144,
+            143453763072,
+            147783605760,
+            148043220480
+          ],
+          "warm_late_floor_bytes": 42595435008,
+          "cold_full_floor_bytes": 100494452736
+        },
+        "span64-2": {
+          "modes_late_bytes": [
+            73865862144,
+            69380250624,
+            72515741184,
+            72268111872
+          ],
+          "modes_full_bytes": [
+            156080245248,
+            148263146496,
+            153807413760,
+            153467965440
+          ],
+          "warm_late_floor_bytes": 46154852352,
+          "cold_full_floor_bytes": 104317217280
+        },
+        "span64-3": {
+          "modes_late_bytes": [
+            65740792320,
+            61426626048,
+            64817874432,
+            64650244608
+          ],
+          "modes_full_bytes": [
+            147495997440,
+            141124654080,
+            145482614784,
+            145514672640
+          ],
+          "warm_late_floor_bytes": 39823363584,
+          "cold_full_floor_bytes": 98888905728
+        },
+        "span64-4": {
+          "modes_late_bytes": [
+            72403227648,
+            66794761728,
+            70801413120,
+            70365998592
+          ],
+          "modes_full_bytes": [
+            153539172864,
+            144539375616,
+            150691124736,
+            150335543808
+          ],
+          "warm_late_floor_bytes": 44053341696,
+          "cold_full_floor_bytes": 102064126464
+        },
+        "span64-5": {
+          "modes_late_bytes": [
+            60748144128,
+            57149203968,
+            59549852160,
+            59805527040
+          ],
+          "modes_full_bytes": [
+            149101917696,
+            142531135488,
+            146765219328,
+            147088825344
+          ],
+          "warm_late_floor_bytes": 36660086784,
+          "cold_full_floor_bytes": 98585164800
+        },
+        "span128-0": {
+          "modes_late_bytes": [
+            71824734720,
+            66136310784,
+            69959241216,
+            69763410432
+          ],
+          "modes_full_bytes": [
+            149621603328,
+            141208842240,
+            146625707520,
+            146617537536
+          ],
+          "warm_late_floor_bytes": 42571630080,
+          "cold_full_floor_bytes": 98737159680
+        },
+        "span128-1": {
+          "modes_late_bytes": [
+            77752908288,
+            71209580544,
+            75511885824,
+            75619713024
+          ],
+          "modes_full_bytes": [
+            161254126080,
+            153089077248,
+            158417980416,
+            158445974016
+          ],
+          "warm_late_floor_bytes": 47413278720,
+          "cold_full_floor_bytes": 108156653568
+        },
+        "span128-2": {
+          "modes_late_bytes": [
+            72468753408,
+            66572762112,
+            70439404032,
+            70375620096
+          ],
+          "modes_full_bytes": [
+            152250928128,
+            144130046976,
+            149462682624,
+            149498721792
+          ],
+          "warm_late_floor_bytes": 43706801664,
+          "cold_full_floor_bytes": 101490071040
+        },
+        "span128-3": {
+          "modes_late_bytes": [
+            66052329984,
+            62585021952,
+            65365221888,
+            65377373184
+          ],
+          "modes_full_bytes": [
+            156867052032,
+            149916593664,
+            154837744128,
+            154834094592
+          ],
+          "warm_late_floor_bytes": 40218840576,
+          "cold_full_floor_bytes": 104780666880
+        },
+        "span128-4": {
+          "modes_late_bytes": [
+            74209499136,
+            69092642304,
+            72891187200,
+            72779461632
+          ],
+          "modes_full_bytes": [
+            163374547968,
+            154502733312,
+            160961582592,
+            160885979136
+          ],
+          "warm_late_floor_bytes": 45331964928,
+          "cold_full_floor_bytes": 108595634688
+        },
+        "span128-5": {
+          "modes_late_bytes": [
+            69971019264,
+            66423877632,
+            68980502016,
+            68688787968
+          ],
+          "modes_full_bytes": [
+            164671750656,
+            157361937408,
+            162259158528,
+            162091321344
+          ],
+          "warm_late_floor_bytes": 43458425856,
+          "cold_full_floor_bytes": 109709406720
+        },
+        "late-history": {
+          "modes_late_bytes": [
+            79806311424,
+            74521534464,
+            78184631808,
+            78599973888
+          ],
+          "modes_full_bytes": [
+            163850522112,
+            155993278464,
+            161322098688,
+            161797409280
+          ],
+          "warm_late_floor_bytes": 49466723328,
+          "cold_full_floor_bytes": 109854434304
+        }
+      },
+      "analysis_s": 1.2647407639888115
+    }
+  },
+  "test_dependency_sha256": "a266d1e3d91fc1ec7b6565b121122c2462dc605f521eaf8c3d8572309ccc6af8",
+  "test_result": "test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+  "analysis_sha256": "b85f881dae6542088a70600ee9807b871f225165f9ab4252ede41056d8e8bf28",
+  "scope": "All 33 offsets reuse the same four histories. Causal variants were specified before inspecting outputs. Neither variant was tuned on these data. Future-aware scores allow bypass and free choice of warm IDs for the late window. The finite-capacity bound only prices selected host-backed weights. The aggregate throughput scenarios extrapolate measured eight-projection kernel durations over these routes and assume peak registered PCIe copies with perfect layer-local overlap. They are conditional projections, not measured serving rates."
+}

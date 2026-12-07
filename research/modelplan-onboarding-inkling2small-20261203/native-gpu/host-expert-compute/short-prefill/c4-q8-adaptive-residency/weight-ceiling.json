@@ -1,0 +1,688 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "source_sha256": {
+    "rank-frontier.json": "3ac0345878c5a6c66897b863e88b77c2027f0743b012737cc2e90daa00f1eb53",
+    "mean_4GiB-policy.json": "d49c6fc3826a835dc815349127c8bc00adc67f2ae2680e1ac7d2efc0bf7e68b9",
+    "weight-footprint.json": "9bfe70989d6e0da7f460d5c41eb0b5eee492769a0403af2b6306ea56d391fbb0",
+    "weight_footprint.py": "acc207dd7dff617c2ea8c6efe05dbff09434e45b16959c1992d407969d785370",
+    "routed-layer-ceilings.json": "29f9ec93018998dbf0659e91eaa0a22f0d50e9a370a11d0148b5f97faf86d003",
+    "weight_ceiling.py": "9e97a66d1d3b0df9169f9f066689ba24ecfd850859f541832b335c7fbf058645"
+  },
+  "stock_synchronous_reproduced": true,
+  "expanded_slots": 765,
+  "nominal_VRAM_GB_s": 1597.0,
+  "medians": {
+    "measured_registered": {
+      "route_before_transfer_agg_tok_s": 117.18420895199681,
+      "overlap_across_layers_agg_tok_s": 146.3038537205648
+    },
+    "encoded_line_rate": {
+      "route_before_transfer_agg_tok_s": 127.95650514812753,
+      "overlap_across_layers_agg_tok_s": 163.67262504161607
+    }
+  },
+  "cases": {
+    "synchronous": {
+      "measured_registered": {
+        "device_read_GB_s": 1597.0,
+        "host_copy_GB_s": 56.08636432562972,
+        "overlap_across_layers_mean_ms": 28.262745036684702,
+        "overlap_across_layers_agg_tok_s": 141.52906926797266,
+        "route_before_transfer_mean_ms": 34.885548239105425,
+        "route_before_transfer_agg_tok_s": 114.66066041399189
+      },
+      "encoded_line_rate": {
+        "device_read_GB_s": 1597.0,
+        "host_copy_GB_s": 63.01538461538462,
+        "overlap_across_layers_mean_ms": 25.208442122440506,
+        "overlap_across_layers_agg_tok_s": 158.67700116379694,
+        "route_before_transfer_mean_ms": 31.87202122147777,
+        "route_before_transfer_agg_tok_s": 125.50192446861509
+      }
+    },
+    "staggered": {
+      "measured_registered": {
+        "device_read_GB_s": 1597.0,
+        "host_copy_GB_s": 56.08636432562972,
+        "overlap_across_layers_mean_ms": 26.272322445221015,
+        "overlap_across_layers_agg_tok_s": 152.251480939311,
+        "route_before_transfer_mean_ms": 33.22142950603642,
+        "route_before_transfer_agg_tok_s": 120.40421076020192
+      },
+      "encoded_line_rate": {
+        "device_read_GB_s": 1597.0,
+        "host_copy_GB_s": 63.01538461538462,
+        "overlap_across_layers_mean_ms": 23.549265852543833,
+        "overlap_across_layers_agg_tok_s": 169.85667515269537,
+        "route_before_transfer_mean_ms": 30.474429995241078,
+        "route_before_transfer_agg_tok_s": 131.25758219676774
+      }
+    },
+    "span4-0": {
+      "measured_registered": {
+        "device_read_GB_s": 1597.0,
+        "host_copy_GB_s": 56.08636432562972,
+        "overlap_across_layers_mean_ms": 27.7077064809642,
+        "overlap_across_layers_agg_tok_s": 144.36416824135506,
+        "route_before_transfer_mean_ms": 34.487247077737365,
+        "route_before_transfer_agg_tok_s": 115.98490279562296
+      },
+      "encoded_line_rate": {
+        "device_read_GB_s": 1597.0,
+        "host_copy_GB_s": 63.01538461538462,
+        "overlap_across_layers_mean_ms": 24.714488811944268,
+        "overlap_across_layers_agg_tok_s": 161.84838094109557,
+        "route_before_transfer_mean_ms": 31.52865636224953,
+        "route_before_transfer_agg_tok_s": 126.86871124610795
+      }
+    },
+    "span4-1": {
+      "measured_registered": {
+        "device_read_GB_s": 1597.0,
+        "host_copy_GB_s": 56.08636432562972,
+        "overlap_across_layers_mean_ms": 27.473111217082455,
+        "overlap_across_layers_agg_tok_s": 145.59690631299333,
+        "route_before_transfer_mean_ms": 34.13039984184272,
+        "route_before_transfer_agg_tok_s": 117.19757220939836
+      },
+      "encoded_line_rate": {
+        "device_read_GB_s": 1597.0,
+        "host_copy_GB_s": 63.01538461538462,
+        "overlap_across_layers_mean_ms": 24.55507455443018,
+        "overlap_across_layers_agg_tok_s": 162.89911851553828,
+        "route_before_transfer_mean_ms": 31.21052583721822,
+        "route_before_transfer_agg_tok_s": 128.16189066670714
+      }
+    },
+    "span4-2": {
+      "measured_registered": {
+        "device_read_GB_s": 1597.0,
+        "host_copy_GB_s": 56.08636432562972,
+        "overlap_across_layers_mean_ms": 28.121215430244465,
+        "overlap_across_layers_agg_tok_s": 142.24136257275657,
+        "route_before_transfer_mean_ms": 34.81125195620022,
+        "route_before_transfer_agg_tok_s": 114.90537614196782
+      },
+      "encoded_line_rate": {
+        "device_read_GB_s": 1597.0,
+        "host_copy_GB_s": 63.01538461538462,
+        "overlap_across_layers_mean_ms": 25.085710477794304,
+        "overlap_across_layers_agg_tok_s": 159.45332716570942,
+        "route_before_transfer_mean_ms": 31.81583608248277,
+        "route_before_transfer_agg_tok_s": 125.72355444722473
+      }
+    },
+    "span4-3": {
+      "measured_registered": {
+        "device_read_GB_s": 1597.0,
+        "host_copy_GB_s": 56.08636432562972,
+        "overlap_across_layers_mean_ms": 28.207114761824148,
+        "overlap_across_layers_agg_tok_s": 141.8081939175732,
+        "route_before_transfer_mean_ms": 34.960343904317256,
+        "route_before_transfer_agg_tok_s": 114.41535045958285
+      },
+      "encoded_line_rate": {
+        "device_read_GB_s": 1597.0,
+        "host_copy_GB_s": 63.01538461538462,
+        "overlap_across_layers_mean_ms": 25.161687759470883,
+        "overlap_across_layers_agg_tok_s": 158.97184792361142,
+        "route_before_transfer_mean_ms": 31.95274046036318,
+        "route_before_transfer_agg_tok_s": 125.18488061961166
+      }
+    },
+    "span4-4": {
+      "measured_registered": {
+        "device_read_GB_s": 1597.0,
+        "host_copy_GB_s": 56.08636432562972,
+        "overlap_across_layers_mean_ms": 28.47918999652789,
+        "overlap_across_layers_agg_tok_s": 140.45343285703245,
+        "route_before_transfer_mean_ms": 35.226037504801894,
+        "route_before_transfer_agg_tok_s": 113.55236874016084
+      },
+      "encoded_line_rate": {
+        "device_read_GB_s": 1597.0,
+        "host_copy_GB_s": 63.01538461538462,
+        "overlap_across_layers_mean_ms": 25.402709498465875,
+        "overlap_across_layers_agg_tok_s": 157.46351782834697,
+        "route_before_transfer_mean_ms": 32.18312039006731,
+        "route_before_transfer_agg_tok_s": 124.28875607831122
+      }
+    },
+    "span4-5": {
+      "measured_registered": {
+        "device_read_GB_s": 1597.0,
+        "host_copy_GB_s": 56.08636432562972,
+        "overlap_across_layers_mean_ms": 27.690028044354015,
+        "overlap_across_layers_agg_tok_s": 144.45633617968105,
+        "route_before_transfer_mean_ms": 34.49661432417585,
+        "route_before_transfer_agg_tok_s": 115.95340813480144
+      },
+      "encoded_line_rate": {
+        "device_read_GB_s": 1597.0,
+        "host_copy_GB_s": 63.01538461538462,
+        "overlap_across_layers_mean_ms": 24.706834328929236,
+        "overlap_across_layers_agg_tok_s": 161.898523572338,
+        "route_before_transfer_mean_ms": 31.552239424546023,
+        "route_before_transfer_agg_tok_s": 126.77388587791347
+      }
+    },
+    "span12-0": {
+      "measured_registered": {
+        "device_read_GB_s": 1597.0,
+        "host_copy_GB_s": 56.08636432562972,
+        "overlap_across_layers_mean_ms": 27.777565868987953,
+        "overlap_across_layers_agg_tok_s": 144.00109854354693,
+        "route_before_transfer_mean_ms": 34.592946626598604,
+        "route_before_transfer_agg_tok_s": 115.63050824136472
+      },
+      "encoded_line_rate": {
+        "device_read_GB_s": 1597.0,
+        "host_copy_GB_s": 63.01538461538462,
+        "overlap_across_layers_mean_ms": 24.831066663838442,
+        "overlap_across_layers_agg_tok_s": 161.08852890420582,
+        "route_before_transfer_mean_ms": 31.66069749573419,
+        "route_before_transfer_agg_tok_s": 126.3396045061528
+      }
+    },
+    "span12-1": {
+      "measured_registered": {
+        "device_read_GB_s": 1597.0,
+        "host_copy_GB_s": 56.08636432562972,
+        "overlap_across_layers_mean_ms": 27.646623413112383,
+        "overlap_across_layers_agg_tok_s": 144.68312966215106,
+        "route_before_transfer_mean_ms": 34.28249589409132,
+        "route_before_transfer_agg_tok_s": 116.67761916626995
+      },
+      "encoded_line_rate": {
+        "device_read_GB_s": 1597.0,
+        "host_copy_GB_s": 63.01538461538462,
+        "overlap_across_layers_mean_ms": 24.705886097636192,
+        "overlap_across_layers_agg_tok_s": 161.9047373647008,
+        "route_before_transfer_mean_ms": 31.375282680291168,
+        "route_before_transfer_agg_tok_s": 127.48889120009927
+      }
+    },
+    "span12-2": {
+      "measured_registered": {
+        "device_read_GB_s": 1597.0,
+        "host_copy_GB_s": 56.08636432562972,
+        "overlap_across_layers_mean_ms": 27.574856773084377,
+        "overlap_across_layers_agg_tok_s": 145.05968364283117,
+        "route_before_transfer_mean_ms": 34.50727015141216,
+        "route_before_transfer_agg_tok_s": 115.91760178213651
+      },
+      "encoded_line_rate": {
+        "device_read_GB_s": 1597.0,
+        "host_copy_GB_s": 63.01538461538462,
+        "overlap_across_layers_mean_ms": 24.621372712492175,
+        "overlap_across_layers_agg_tok_s": 162.4604788168661,
+        "route_before_transfer_mean_ms": 31.58010211681277,
+        "route_before_transfer_agg_tok_s": 126.66203501192797
+      }
+    },
+    "span12-3": {
+      "measured_registered": {
+        "device_read_GB_s": 1597.0,
+        "host_copy_GB_s": 56.08636432562972,
+        "overlap_across_layers_mean_ms": 27.340359794211977,
+        "overlap_across_layers_agg_tok_s": 146.3038537205648,
+        "route_before_transfer_mean_ms": 34.13429194746329,
+        "route_before_transfer_agg_tok_s": 117.18420895199681
+      },
+      "encoded_line_rate": {
+        "device_read_GB_s": 1597.0,
+        "host_copy_GB_s": 63.01538461538462,
+        "overlap_across_layers_mean_ms": 24.43902881732937,
+        "overlap_across_layers_agg_tok_s": 163.67262504161607,
+        "route_before_transfer_mean_ms": 31.26062246987319,
+        "route_before_transfer_agg_tok_s": 127.95650514812753
+      }
+    },
+    "span12-4": {
+      "measured_registered": {
+        "device_read_GB_s": 1597.0,
+        "host_copy_GB_s": 56.08636432562972,
+        "overlap_across_layers_mean_ms": 27.071894181492993,
+        "overlap_across_layers_agg_tok_s": 147.75471465659382,
+        "route_before_transfer_mean_ms": 33.95791523905852,
+        "route_before_transfer_agg_tok_s": 117.7928613061377
+      },
+      "encoded_line_rate": {
+        "device_read_GB_s": 1597.0,
+        "host_copy_GB_s": 63.01538461538462,
+        "overlap_across_layers_mean_ms": 24.195892753475267,
+        "overlap_across_layers_agg_tok_s": 165.3173140067534,
+        "route_before_transfer_mean_ms": 31.097167074139005,
+        "route_before_transfer_agg_tok_s": 128.6290802780706
+      }
+    },
+    "span12-5": {
+      "measured_registered": {
+        "device_read_GB_s": 1597.0,
+        "host_copy_GB_s": 56.08636432562972,
+        "overlap_across_layers_mean_ms": 27.31815706441437,
+        "overlap_across_layers_agg_tok_s": 146.42276162950049,
+        "route_before_transfer_mean_ms": 34.34429738079228,
+        "route_before_transfer_agg_tok_s": 116.46766144754729
+      },
+      "encoded_line_rate": {
+        "device_read_GB_s": 1597.0,
+        "host_copy_GB_s": 63.01538461538462,
+        "overlap_across_layers_mean_ms": 24.405428404218853,
+        "overlap_across_layers_agg_tok_s": 163.89796293469442,
+        "route_before_transfer_mean_ms": 31.44828571056668,
+        "route_before_transfer_agg_tok_s": 127.19294262376893
+      }
+    },
+    "span32-0": {
+      "measured_registered": {
+        "device_read_GB_s": 1597.0,
+        "host_copy_GB_s": 56.08636432562972,
+        "overlap_across_layers_mean_ms": 27.852975224866267,
+        "overlap_across_layers_agg_tok_s": 143.6112288797401,
+        "route_before_transfer_mean_ms": 34.55063929040522,
+        "route_before_transfer_agg_tok_s": 115.77209806102799
+      },
+      "encoded_line_rate": {
+        "device_read_GB_s": 1597.0,
+        "host_copy_GB_s": 63.01538461538462,
+        "overlap_across_layers_mean_ms": 24.903584234071698,
+        "overlap_across_layers_agg_tok_s": 160.61944989137035,
+        "route_before_transfer_mean_ms": 31.613007530776454,
+        "route_before_transfer_agg_tok_s": 126.53019476574158
+      }
+    },
+    "span32-1": {
+      "measured_registered": {
+        "device_read_GB_s": 1597.0,
+        "host_copy_GB_s": 56.08636432562972,
+        "overlap_across_layers_mean_ms": 27.307084694554817,
+        "overlap_across_layers_agg_tok_s": 146.4821325579886,
+        "route_before_transfer_mean_ms": 33.976442070813576,
+        "route_before_transfer_agg_tok_s": 117.7286306689563
+      },
+      "encoded_line_rate": {
+        "device_read_GB_s": 1597.0,
+        "host_copy_GB_s": 63.01538461538462,
+        "overlap_across_layers_mean_ms": 24.415673057373194,
+        "overlap_across_layers_agg_tok_s": 163.82919244538522,
+        "route_before_transfer_mean_ms": 31.11278668043989,
+        "route_before_transfer_agg_tok_s": 128.564504397632
+      }
+    },
+    "span32-2": {
+      "measured_registered": {
+        "device_read_GB_s": 1597.0,
+        "host_copy_GB_s": 56.08636432562972,
+        "overlap_across_layers_mean_ms": 26.89368092439832,
+        "overlap_across_layers_agg_tok_s": 148.73382380212388,
+        "route_before_transfer_mean_ms": 33.66538623069196,
+        "route_before_transfer_agg_tok_s": 118.81640010276466
+      },
+      "encoded_line_rate": {
+        "device_read_GB_s": 1597.0,
+        "host_copy_GB_s": 63.01538461538462,
+        "overlap_across_layers_mean_ms": 24.074560268730433,
+        "overlap_across_layers_agg_tok_s": 166.15049061541754,
+        "route_before_transfer_mean_ms": 30.855557673043208,
+        "route_before_transfer_agg_tok_s": 129.63628926708975
+      }
+    },
+    "span32-3": {
+      "measured_registered": {
+        "device_read_GB_s": 1597.0,
+        "host_copy_GB_s": 56.08636432562972,
+        "overlap_across_layers_mean_ms": 26.144268241509053,
+        "overlap_across_layers_agg_tok_s": 152.99720623464347,
+        "route_before_transfer_mean_ms": 32.882392511729186,
+        "route_before_transfer_agg_tok_s": 121.64564967628786
+      },
+      "encoded_line_rate": {
+        "device_read_GB_s": 1597.0,
+        "host_copy_GB_s": 63.01538461538462,
+        "overlap_across_layers_mean_ms": 23.439207390803066,
+        "overlap_across_layers_agg_tok_s": 170.65423473190887,
+        "route_before_transfer_mean_ms": 30.169241305228557,
+        "route_before_transfer_agg_tok_s": 132.58536930150677
+      }
+    },
+    "span32-4": {
+      "measured_registered": {
+        "device_read_GB_s": 1597.0,
+        "host_copy_GB_s": 56.08636432562972,
+        "overlap_across_layers_mean_ms": 27.838377598454517,
+        "overlap_across_layers_agg_tok_s": 143.68653438417564,
+        "route_before_transfer_mean_ms": 34.57687565776209,
+        "route_before_transfer_agg_tok_s": 115.68425208776921
+      },
+      "encoded_line_rate": {
+        "device_read_GB_s": 1597.0,
+        "host_copy_GB_s": 63.01538461538462,
+        "overlap_across_layers_mean_ms": 24.83212114711177,
+        "overlap_across_layers_agg_tok_s": 161.08168836254413,
+        "route_before_transfer_mean_ms": 31.6036979248591,
+        "route_before_transfer_agg_tok_s": 126.56746718407426
+      }
+    },
+    "span32-5": {
+      "measured_registered": {
+        "device_read_GB_s": 1597.0,
+        "host_copy_GB_s": 56.08636432562972,
+        "overlap_across_layers_mean_ms": 25.70658692861051,
+        "overlap_across_layers_agg_tok_s": 155.6021424045268,
+        "route_before_transfer_mean_ms": 32.65303275759779,
+        "route_before_transfer_agg_tok_s": 122.50010679541764
+      },
+      "encoded_line_rate": {
+        "device_read_GB_s": 1597.0,
+        "host_copy_GB_s": 63.01538461538462,
+        "overlap_across_layers_mean_ms": 22.989018495194113,
+        "overlap_across_layers_agg_tok_s": 173.99611909643752,
+        "route_before_transfer_mean_ms": 29.964054044427044,
+        "route_before_transfer_agg_tok_s": 133.49328478947768
+      }
+    },
+    "span64-0": {
+      "measured_registered": {
+        "device_read_GB_s": 1597.0,
+        "host_copy_GB_s": 56.08636432562972,
+        "overlap_across_layers_mean_ms": 25.64114563469578,
+        "overlap_across_layers_agg_tok_s": 155.99926996192727,
+        "route_before_transfer_mean_ms": 32.660079768678074,
+        "route_before_transfer_agg_tok_s": 122.47367515115843
+      },
+      "encoded_line_rate": {
+        "device_read_GB_s": 1597.0,
+        "host_copy_GB_s": 63.01538461538462,
+        "overlap_across_layers_mean_ms": 22.99007019057608,
+        "overlap_across_layers_agg_tok_s": 173.98815953331237,
+        "route_before_transfer_mean_ms": 29.966007124592984,
+        "route_before_transfer_agg_tok_s": 133.48458416127173
+      }
+    },
+    "span64-1": {
+      "measured_registered": {
+        "device_read_GB_s": 1597.0,
+        "host_copy_GB_s": 56.08636432562972,
+        "overlap_across_layers_mean_ms": 26.059901073012004,
+        "overlap_across_layers_agg_tok_s": 153.4925243496974,
+        "route_before_transfer_mean_ms": 32.76975826957595,
+        "route_before_transfer_agg_tok_s": 122.06376278685198
+      },
+      "encoded_line_rate": {
+        "device_read_GB_s": 1597.0,
+        "host_copy_GB_s": 63.01538461538462,
+        "overlap_across_layers_mean_ms": 23.306828992031928,
+        "overlap_across_layers_agg_tok_s": 171.6235186420044,
+        "route_before_transfer_mean_ms": 30.043627201573262,
+        "route_before_transfer_agg_tok_s": 133.13971622542755
+      }
+    },
+    "span64-2": {
+      "measured_registered": {
+        "device_read_GB_s": 1597.0,
+        "host_copy_GB_s": 56.08636432562972,
+        "overlap_across_layers_mean_ms": 27.96203674352253,
+        "overlap_across_layers_agg_tok_s": 143.05109590869162,
+        "route_before_transfer_mean_ms": 34.83921846555401,
+        "route_before_transfer_agg_tok_s": 114.81313807182133
+      },
+      "encoded_line_rate": {
+        "device_read_GB_s": 1597.0,
+        "host_copy_GB_s": 63.01538461538462,
+        "overlap_across_layers_mean_ms": 24.99854457118034,
+        "overlap_across_layers_agg_tok_s": 160.0093152867553,
+        "route_before_transfer_mean_ms": 31.87847870914997,
+        "route_before_transfer_agg_tok_s": 125.47650207824672
+      }
+    },
+    "span64-3": {
+      "measured_registered": {
+        "device_read_GB_s": 1597.0,
+        "host_copy_GB_s": 56.08636432562972,
+        "overlap_across_layers_mean_ms": 24.819189290466536,
+        "overlap_across_layers_agg_tok_s": 161.16561879547237,
+        "route_before_transfer_mean_ms": 31.69233407366562,
+        "route_before_transfer_agg_tok_s": 126.21348717019092
+      },
+      "encoded_line_rate": {
+        "device_read_GB_s": 1597.0,
+        "host_copy_GB_s": 63.01538461538462,
+        "overlap_across_layers_mean_ms": 22.390872874804316,
+        "overlap_across_layers_agg_tok_s": 178.64421911398833,
+        "route_before_transfer_mean_ms": 29.132712314135876,
+        "route_before_transfer_agg_tok_s": 137.30269797292806
+      }
+    },
+    "span64-4": {
+      "measured_registered": {
+        "device_read_GB_s": 1597.0,
+        "host_copy_GB_s": 56.08636432562972,
+        "overlap_across_layers_mean_ms": 26.61760480690662,
+        "overlap_across_layers_agg_tok_s": 150.276481637525,
+        "route_before_transfer_mean_ms": 33.53032295049085,
+        "route_before_transfer_agg_tok_s": 119.2950036868477
+      },
+      "encoded_line_rate": {
+        "device_read_GB_s": 1597.0,
+        "host_copy_GB_s": 63.01538461538462,
+        "overlap_across_layers_mean_ms": 23.798234205713843,
+        "overlap_across_layers_agg_tok_s": 168.07969723399137,
+        "route_before_transfer_mean_ms": 30.689514084063873,
+        "route_before_transfer_agg_tok_s": 130.33767784798775
+      }
+    },
+    "span64-5": {
+      "measured_registered": {
+        "device_read_GB_s": 1597.0,
+        "host_copy_GB_s": 56.08636432562972,
+        "overlap_across_layers_mean_ms": 22.957911357457036,
+        "overlap_across_layers_agg_tok_s": 174.23187753099964,
+        "route_before_transfer_mean_ms": 30.047230041886866,
+        "route_before_transfer_agg_tok_s": 133.1237519872502
+      },
+      "encoded_line_rate": {
+        "device_read_GB_s": 1597.0,
+        "host_copy_GB_s": 63.01538461538462,
+        "overlap_across_layers_mean_ms": 20.688375477755162,
+        "overlap_across_layers_agg_tok_s": 193.34529210864983,
+        "route_before_transfer_mean_ms": 27.69411928795398,
+        "route_before_transfer_agg_tok_s": 144.4349956902174
+      }
+    },
+    "span128-0": {
+      "measured_registered": {
+        "device_read_GB_s": 1597.0,
+        "host_copy_GB_s": 56.08636432562972,
+        "overlap_across_layers_mean_ms": 26.068840961116965,
+        "overlap_across_layers_agg_tok_s": 153.43988656673338,
+        "route_before_transfer_mean_ms": 32.81531892012774,
+        "route_before_transfer_agg_tok_s": 121.8942899728012
+      },
+      "encoded_line_rate": {
+        "device_read_GB_s": 1597.0,
+        "host_copy_GB_s": 63.01538461538462,
+        "overlap_across_layers_mean_ms": 23.40862936571697,
+        "overlap_across_layers_agg_tok_s": 170.87715549284516,
+        "route_before_transfer_mean_ms": 30.0802930396916,
+        "route_before_transfer_agg_tok_s": 132.9774279366864
+      }
+    },
+    "span128-1": {
+      "measured_registered": {
+        "device_read_GB_s": 1597.0,
+        "host_copy_GB_s": 56.08636432562972,
+        "overlap_across_layers_mean_ms": 28.636434106600063,
+        "overlap_across_layers_agg_tok_s": 139.68219594345683,
+        "route_before_transfer_mean_ms": 35.33829225890924,
+        "route_before_transfer_agg_tok_s": 113.19166106538576
+      },
+      "encoded_line_rate": {
+        "device_read_GB_s": 1597.0,
+        "host_copy_GB_s": 63.01538461538462,
+        "overlap_across_layers_mean_ms": 25.56712999549938,
+        "overlap_across_layers_agg_tok_s": 156.45088051353932,
+        "route_before_transfer_mean_ms": 32.2818292128757,
+        "route_before_transfer_agg_tok_s": 123.90871575531997
+      }
+    },
+    "span128-2": {
+      "measured_registered": {
+        "device_read_GB_s": 1597.0,
+        "host_copy_GB_s": 56.08636432562972,
+        "overlap_across_layers_mean_ms": 26.613867355884473,
+        "overlap_across_layers_agg_tok_s": 150.2975853344207,
+        "route_before_transfer_mean_ms": 33.497608046607496,
+        "route_before_transfer_agg_tok_s": 119.41151124684869
+      },
+      "encoded_line_rate": {
+        "device_read_GB_s": 1597.0,
+        "host_copy_GB_s": 63.01538461538462,
+        "overlap_across_layers_mean_ms": 23.794693445585473,
+        "overlap_across_layers_agg_tok_s": 168.1047082681413,
+        "route_before_transfer_mean_ms": 30.68821774064652,
+        "route_before_transfer_agg_tok_s": 130.34318362196717
+      }
+    },
+    "span128-3": {
+      "measured_registered": {
+        "device_read_GB_s": 1597.0,
+        "host_copy_GB_s": 56.08636432562972,
+        "overlap_across_layers_mean_ms": 24.538724925828795,
+        "overlap_across_layers_agg_tok_s": 163.0076547208738,
+        "route_before_transfer_mean_ms": 31.79811489003526,
+        "route_before_transfer_agg_tok_s": 125.7936205914364
+      },
+      "encoded_line_rate": {
+        "device_read_GB_s": 1597.0,
+        "host_copy_GB_s": 63.01538461538462,
+        "overlap_across_layers_mean_ms": 22.008368846618662,
+        "overlap_across_layers_agg_tok_s": 181.74904409667576,
+        "route_before_transfer_mean_ms": 29.212957528882278,
+        "route_before_transfer_agg_tok_s": 136.925540525819
+      }
+    },
+    "span128-4": {
+      "measured_registered": {
+        "device_read_GB_s": 1597.0,
+        "host_copy_GB_s": 56.08636432562972,
+        "overlap_across_layers_mean_ms": 27.59152046647349,
+        "overlap_across_layers_agg_tok_s": 144.9720759267474,
+        "route_before_transfer_mean_ms": 34.47077487274014,
+        "route_before_transfer_agg_tok_s": 116.04032734301089
+      },
+      "encoded_line_rate": {
+        "device_read_GB_s": 1597.0,
+        "host_copy_GB_s": 63.01538461538462,
+        "overlap_across_layers_mean_ms": 24.67580102662022,
+        "overlap_across_layers_agg_tok_s": 162.1021338146148,
+        "route_before_transfer_mean_ms": 31.574768923426735,
+        "route_before_transfer_agg_tok_s": 126.68342909177146
+      }
+    },
+    "span128-5": {
+      "measured_registered": {
+        "device_read_GB_s": 1597.0,
+        "host_copy_GB_s": 56.08636432562972,
+        "overlap_across_layers_mean_ms": 26.33978663291668,
+        "overlap_across_layers_agg_tok_s": 151.8615186882806,
+        "route_before_transfer_mean_ms": 33.232041929240125,
+        "route_before_transfer_agg_tok_s": 120.36576050659379
+      },
+      "encoded_line_rate": {
+        "device_read_GB_s": 1597.0,
+        "host_copy_GB_s": 63.01538461538462,
+        "overlap_across_layers_mean_ms": 23.601164871509074,
+        "overlap_across_layers_agg_tok_s": 169.48315991083695,
+        "route_before_transfer_mean_ms": 30.427322903984027,
+        "route_before_transfer_agg_tok_s": 131.46079307148827
+      }
+    },
+    "late-history": {
+      "measured_registered": {
+        "device_read_GB_s": 1597.0,
+        "host_copy_GB_s": 56.08636432562972,
+        "overlap_across_layers_mean_ms": 29.883973814496553,
+        "overlap_across_layers_agg_tok_s": 133.85100739378984,
+        "route_before_transfer_mean_ms": 36.53629568291578,
+        "route_before_transfer_agg_tok_s": 109.48017376239879
+      },
+      "encoded_line_rate": {
+        "device_read_GB_s": 1597.0,
+        "host_copy_GB_s": 63.01538461538462,
+        "overlap_across_layers_mean_ms": 26.654448203616152,
+        "overlap_across_layers_agg_tok_s": 150.06876036013114,
+        "route_before_transfer_mean_ms": 33.35744908102693,
+        "route_before_transfer_agg_tok_s": 119.91324607237796
+      }
+    }
+  },
+  "measured_solo_routes": {
+    "current_shortlist_placements": true,
+    "windows": [
+      {
+        "case": "disambiguation_qa-003",
+        "position": 34,
+        "host_bytes": 902803968,
+        "measured_registered": {
+          "route_before_transfer_ms": 22.26688822326694,
+          "overlap_across_layers_ms": 16.096674813122924
+        },
+        "encoded_line_rate": {
+          "route_before_transfer_ms": 20.49693653514402,
+          "overlap_across_layers_ms": 14.326723125
+        }
+      },
+      {
+        "case": "disambiguation_qa-003",
+        "position": 60,
+        "host_bytes": 982720512,
+        "measured_registered": {
+          "route_before_transfer_ms": 23.591636608266747,
+          "overlap_across_layers_ms": 17.521558471760798
+        },
+        "encoded_line_rate": {
+          "route_before_transfer_ms": 21.665008136505946,
+          "overlap_across_layers_ms": 15.59493
+        }
+      },
+      {
+        "case": "disambiguation_qa-074",
+        "position": 34,
+        "host_bytes": 623199744,
+        "measured_registered": {
+          "route_before_transfer_ms": 18.00191161748305,
+          "overlap_across_layers_ms": 11.111430585548174
+        },
+        "encoded_line_rate": {
+          "route_before_transfer_ms": 16.78012540693488,
+          "overlap_across_layers_ms": 9.889644375
+        }
+      },
+      {
+        "case": "disambiguation_qa-074",
+        "position": 60,
+        "host_bytes": 451422720,
+        "measured_registered": {
+          "route_before_transfer_ms": 14.99922776830467,
+          "overlap_across_layers_ms": 8.551438527238572
+        },
+        "encoded_line_rate": {
+          "route_before_transfer_ms": 14.114211271211644,
+          "overlap_across_layers_ms": 8.551438527238572
+        }
+      }
+    ],
+    "rates": {
+      "measured_registered": {
+        "route_before_transfer_solo_tok_s": 50.72301587509684,
+        "overlap_across_layers_solo_tok_s": 75.07352175533977
+      },
+      "encoded_line_rate": {
+        "route_before_transfer_solo_tok_s": 54.75230775636985,
+        "overlap_across_layers_solo_tok_s": 82.70830661332197
+      }
+    }
+  },
+  "scope": "Thirty frozen synchronous Q8 late steps. Counts actual losslessly packed payload and descriptor bytes for eight BF16 matrices per layer, sixteen dynamic convolution projections, the upper end of the 200058-row output-head byte range, and the selected EXL3 trellis and scale planes. Excludes small auxiliary tensors, KV reads/writes, activation traffic, incoming device writes, arithmetic and host overhead. Idealized one device-memory read per distinct expert and shared matrix, warm freely chosen slots for the oracle, and zero inter-step cache carry for these matrix reads. The layer-local scenario charges the dense projections before fetching a layer's misses and the head after all layers. Prices are execution scenarios, neither guaranteed speeds nor absolute hardware limits. Here the expanded layout is priced on 33 correlated offsets. The future-aware schedule minimizes bytes, not elapsed time across heterogeneous kernels. Timing assumes ideal bandwidth for packed dense matrices and one read of each distinct expert. Solo uses the actual traced upload bytes and current placements. The reported values are execution scenarios."
+}
