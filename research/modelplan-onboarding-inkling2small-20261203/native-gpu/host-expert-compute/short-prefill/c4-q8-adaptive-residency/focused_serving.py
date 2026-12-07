@@ -144,14 +144,15 @@ def client_for(here, options, baseline, selected):
 
 
 def run(
-    here, out, common, engine, cfg, loader, model, prices, sched, step, old, members
+    here, out, common, engine, cfg, loader, model, prices, sched, step, old, members,
+    *, policy_for=joint_policy,
 ):
     baseline = read(here / "pinned-result.json")
     parent = read(here / "parent-result.json")
     protocol = read(here / "armed.json")
     proof = read(here / "candidate-stage-check.json")
     build = read(here / "cache-build.json")
-    selected = joint_policy(here, common, build)
+    selected = policy_for(here, common, build)
     assert baseline["phase"] == "complete" and baseline["measured_quality_preserved"]
     assert selected is not None or baseline["build"] == build
     assert sha(here / "visit-retention.native") == build["binary_sha256"]

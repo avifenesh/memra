@@ -1,0 +1,582 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "registered_GB_s": 56.08636432562972,
+  "workloads": {
+    "1": {
+      "40": {
+        "budget_ms": 25.0,
+        "per_sample_max_required_compute_speedup": 1.06177316,
+        "compute_speedup_scenarios": {
+          "1.0": {
+            "samples": [
+              {
+                "marker": 5,
+                "kernel_ms": 26.354956,
+                "expert_bytes": 902803968,
+                "ideal_same_traffic_ms": 36.74848681312292,
+                "minimum_targeted_expert_bytes_to_avoid": null
+              },
+              {
+                "marker": 6,
+                "kernel_ms": 26.544329,
+                "expert_bytes": 982720512,
+                "ideal_same_traffic_ms": 38.0380944717608,
+                "minimum_targeted_expert_bytes_to_avoid": null
+              },
+              {
+                "marker": 7,
+                "kernel_ms": 25.251316,
+                "expert_bytes": 623199744,
+                "ideal_same_traffic_ms": 32.28632258554817,
+                "minimum_targeted_expert_bytes_to_avoid": null
+              },
+              {
+                "marker": 8,
+                "kernel_ms": 25.572203,
+                "expert_bytes": 451422720,
+                "ideal_same_traffic_ms": 29.69989512209302,
+                "minimum_targeted_expert_bytes_to_avoid": null
+              }
+            ],
+            "all_samples_compute_fits": false,
+            "mean_minimum_targeted_bytes": null
+          },
+          "1.5": {
+            "samples": [
+              {
+                "marker": 5,
+                "kernel_ms": 17.569970666666666,
+                "expert_bytes": 902803968,
+                "ideal_same_traffic_ms": 29.86454947978959,
+                "minimum_targeted_expert_bytes_to_avoid": 272834894.40353155
+              },
+              {
+                "marker": 6,
+                "kernel_ms": 17.696219333333335,
+                "expert_bytes": 982720512,
+                "ideal_same_traffic_ms": 31.19924913842747,
+                "minimum_targeted_expert_bytes_to_avoid": 347693345.7231891
+              },
+              {
+                "marker": 7,
+                "kernel_ms": 16.834210666666667,
+                "expert_bytes": 623199744,
+                "ideal_same_traffic_ms": 25.22802525221484,
+                "minimum_targeted_expert_bytes_to_avoid": 12789107.37116521
+              },
+              {
+                "marker": 8,
+                "kernel_ms": 17.04813533333333,
+                "expert_bytes": 451422720,
+                "ideal_same_traffic_ms": 22.482832455426355,
+                "minimum_targeted_expert_bytes_to_avoid": 0.0
+              }
+            ],
+            "all_samples_compute_fits": true,
+            "mean_minimum_targeted_bytes": 158329336.87447146
+          },
+          "2.0": {
+            "samples": [
+              {
+                "marker": 5,
+                "kernel_ms": 13.177478,
+                "expert_bytes": 902803968,
+                "ideal_same_traffic_ms": 26.422580813122927,
+                "minimum_targeted_expert_bytes_to_avoid": 79787385.76746306
+              },
+              {
+                "marker": 6,
+                "kernel_ms": 13.2721645,
+                "expert_bytes": 982720512,
+                "ideal_same_traffic_ms": 27.7798264717608,
+                "minimum_targeted_expert_bytes_to_avoid": 155910360.25720602
+              },
+              {
+                "marker": 7,
+                "kernel_ms": 12.625658,
+                "expert_bytes": 623199744,
+                "ideal_same_traffic_ms": 21.69887658554817,
+                "minimum_targeted_expert_bytes_to_avoid": 0.0
+              },
+              {
+                "marker": 8,
+                "kernel_ms": 12.7861015,
+                "expert_bytes": 451422720,
+                "ideal_same_traffic_ms": 18.874301122093023,
+                "minimum_targeted_expert_bytes_to_avoid": 0.0
+              }
+            ],
+            "all_samples_compute_fits": true,
+            "mean_minimum_targeted_bytes": 58924436.50616727
+          },
+          "2.5": {
+            "samples": [
+              {
+                "marker": 5,
+                "kernel_ms": 10.5419824,
+                "expert_bytes": 902803968,
+                "ideal_same_traffic_ms": 24.357399613122922,
+                "minimum_targeted_expert_bytes_to_avoid": 0.0
+              },
+              {
+                "marker": 6,
+                "kernel_ms": 10.6177316,
+                "expert_bytes": 982720512,
+                "ideal_same_traffic_ms": 25.728172871760798,
+                "minimum_targeted_expert_bytes_to_avoid": 40840568.97761614
+              },
+              {
+                "marker": 7,
+                "kernel_ms": 10.1005264,
+                "expert_bytes": 623199744,
+                "ideal_same_traffic_ms": 19.581387385548172,
+                "minimum_targeted_expert_bytes_to_avoid": 0.0
+              },
+              {
+                "marker": 8,
+                "kernel_ms": 10.2288812,
+                "expert_bytes": 451422720,
+                "ideal_same_traffic_ms": 16.70918232209302,
+                "minimum_targeted_expert_bytes_to_avoid": 0.0
+              }
+            ],
+            "all_samples_compute_fits": true,
+            "mean_minimum_targeted_bytes": 10210142.244404035
+          },
+          "3.0": {
+            "samples": [
+              {
+                "marker": 5,
+                "kernel_ms": 8.784985333333333,
+                "expert_bytes": 902803968,
+                "ideal_same_traffic_ms": 22.98061214645626,
+                "minimum_targeted_expert_bytes_to_avoid": 0.0
+              },
+              {
+                "marker": 6,
+                "kernel_ms": 8.848109666666668,
+                "expert_bytes": 982720512,
+                "ideal_same_traffic_ms": 24.36040380509413,
+                "minimum_targeted_expert_bytes_to_avoid": 0.0
+              },
+              {
+                "marker": 7,
+                "kernel_ms": 8.417105333333334,
+                "expert_bytes": 623199744,
+                "ideal_same_traffic_ms": 18.169727918881506,
+                "minimum_targeted_expert_bytes_to_avoid": 0.0
+              },
+              {
+                "marker": 8,
+                "kernel_ms": 8.524067666666665,
+                "expert_bytes": 451422720,
+                "ideal_same_traffic_ms": 15.265769788759691,
+                "minimum_targeted_expert_bytes_to_avoid": 0.0
+              }
+            ],
+            "all_samples_compute_fits": true,
+            "mean_minimum_targeted_bytes": 0.0
+          }
+        }
+      },
+      "83.05668642864663": {
+        "budget_ms": 12.039969844680625,
+        "per_sample_max_required_compute_speedup": 2.2046840102118312,
+        "compute_speedup_scenarios": {
+          "1.0": {
+            "samples": [
+              {
+                "marker": 5,
+                "kernel_ms": 26.354956,
+                "expert_bytes": 902803968,
+                "ideal_same_traffic_ms": 36.74848681312292,
+                "minimum_targeted_expert_bytes_to_avoid": null
+              },
+              {
+                "marker": 6,
+                "kernel_ms": 26.544329,
+                "expert_bytes": 982720512,
+                "ideal_same_traffic_ms": 38.0380944717608,
+                "minimum_targeted_expert_bytes_to_avoid": null
+              },
+              {
+                "marker": 7,
+                "kernel_ms": 25.251316,
+                "expert_bytes": 623199744,
+                "ideal_same_traffic_ms": 32.28632258554817,
+                "minimum_targeted_expert_bytes_to_avoid": null
+              },
+              {
+                "marker": 8,
+                "kernel_ms": 25.572203,
+                "expert_bytes": 451422720,
+                "ideal_same_traffic_ms": 29.69989512209302,
+                "minimum_targeted_expert_bytes_to_avoid": null
+              }
+            ],
+            "all_samples_compute_fits": false,
+            "mean_minimum_targeted_bytes": null
+          },
+          "1.5": {
+            "samples": [
+              {
+                "marker": 5,
+                "kernel_ms": 17.569970666666666,
+                "expert_bytes": 902803968,
+                "ideal_same_traffic_ms": 29.86454947978959,
+                "minimum_targeted_expert_bytes_to_avoid": null
+              },
+              {
+                "marker": 6,
+                "kernel_ms": 17.696219333333335,
+                "expert_bytes": 982720512,
+                "ideal_same_traffic_ms": 31.19924913842747,
+                "minimum_targeted_expert_bytes_to_avoid": null
+              },
+              {
+                "marker": 7,
+                "kernel_ms": 16.834210666666667,
+                "expert_bytes": 623199744,
+                "ideal_same_traffic_ms": 25.22802525221484,
+                "minimum_targeted_expert_bytes_to_avoid": null
+              },
+              {
+                "marker": 8,
+                "kernel_ms": 17.04813533333333,
+                "expert_bytes": 451422720,
+                "ideal_same_traffic_ms": 22.482832455426355,
+                "minimum_targeted_expert_bytes_to_avoid": null
+              }
+            ],
+            "all_samples_compute_fits": false,
+            "mean_minimum_targeted_bytes": null
+          },
+          "2.0": {
+            "samples": [
+              {
+                "marker": 5,
+                "kernel_ms": 13.177478,
+                "expert_bytes": 902803968,
+                "ideal_same_traffic_ms": 26.422580813122927,
+                "minimum_targeted_expert_bytes_to_avoid": null
+              },
+              {
+                "marker": 6,
+                "kernel_ms": 13.2721645,
+                "expert_bytes": 982720512,
+                "ideal_same_traffic_ms": 27.7798264717608,
+                "minimum_targeted_expert_bytes_to_avoid": null
+              },
+              {
+                "marker": 7,
+                "kernel_ms": 12.625658,
+                "expert_bytes": 623199744,
+                "ideal_same_traffic_ms": 21.69887658554817,
+                "minimum_targeted_expert_bytes_to_avoid": null
+              },
+              {
+                "marker": 8,
+                "kernel_ms": 12.7861015,
+                "expert_bytes": 451422720,
+                "ideal_same_traffic_ms": 18.874301122093023,
+                "minimum_targeted_expert_bytes_to_avoid": null
+              }
+            ],
+            "all_samples_compute_fits": false,
+            "mean_minimum_targeted_bytes": null
+          },
+          "2.5": {
+            "samples": [
+              {
+                "marker": 5,
+                "kernel_ms": 10.5419824,
+                "expert_bytes": 902803968,
+                "ideal_same_traffic_ms": 24.357399613122922,
+                "minimum_targeted_expert_bytes_to_avoid": 690839853.5482116
+              },
+              {
+                "marker": 6,
+                "kernel_ms": 10.6177316,
+                "expert_bytes": 982720512,
+                "ideal_same_traffic_ms": 25.728172871760798,
+                "minimum_targeted_expert_bytes_to_avoid": 767721541.9400061
+              },
+              {
+                "marker": 7,
+                "kernel_ms": 10.1005264,
+                "expert_bytes": 623199744,
+                "ideal_same_traffic_ms": 19.581387385548172,
+                "minimum_targeted_expert_bytes_to_avoid": 422970691.7287918
+              },
+              {
+                "marker": 8,
+                "kernel_ms": 10.2288812,
+                "expert_bytes": 451422720,
+                "ideal_same_traffic_ms": 16.70918232209302,
+                "minimum_targeted_expert_bytes_to_avoid": 261879152.12192774
+              }
+            ],
+            "all_samples_compute_fits": true,
+            "mean_minimum_targeted_bytes": 535852809.8347343
+          },
+          "3.0": {
+            "samples": [
+              {
+                "marker": 5,
+                "kernel_ms": 8.784985333333333,
+                "expert_bytes": 902803968,
+                "ideal_same_traffic_ms": 22.98061214645626,
+                "minimum_targeted_expert_bytes_to_avoid": 613620850.0937843
+              },
+              {
+                "marker": 6,
+                "kernel_ms": 8.848109666666668,
+                "expert_bytes": 982720512,
+                "ideal_same_traffic_ms": 24.36040380509413,
+                "minimum_targeted_expert_bytes_to_avoid": 691008347.7536129
+              },
+              {
+                "marker": 7,
+                "kernel_ms": 8.417105333333334,
+                "expert_bytes": 623199744,
+                "ideal_same_traffic_ms": 18.169727918881506,
+                "minimum_targeted_expert_bytes_to_avoid": 343795844.577601
+              },
+              {
+                "marker": 8,
+                "kernel_ms": 8.524067666666665,
+                "expert_bytes": 451422720,
+                "ideal_same_traffic_ms": 15.265769788759691,
+                "minimum_targeted_expert_bytes_to_avoid": 180923390.90521446
+              }
+            ],
+            "all_samples_compute_fits": true,
+            "mean_minimum_targeted_bytes": 457337108.33255315
+          }
+        }
+      }
+    },
+    "4": {
+      "100": {
+        "budget_ms": 40.0,
+        "per_sample_max_required_compute_speedup": 1.356886475,
+        "compute_speedup_scenarios": {
+          "1.0": {
+            "samples": [
+              {
+                "marker": 3,
+                "kernel_ms": 53.795966,
+                "expert_bytes": 2944097280,
+                "ideal_same_traffic_ms": 85.07109567524917,
+                "minimum_targeted_expert_bytes_to_avoid": null
+              },
+              {
+                "marker": 4,
+                "kernel_ms": 54.275459,
+                "expert_bytes": 3427370496,
+                "ideal_same_traffic_ms": 92.0194382358804,
+                "minimum_targeted_expert_bytes_to_avoid": null
+              }
+            ],
+            "all_samples_compute_fits": false,
+            "mean_minimum_targeted_bytes": null
+          },
+          "1.5": {
+            "samples": [
+              {
+                "marker": 3,
+                "kernel_ms": 35.86397733333333,
+                "expert_bytes": 2944097280,
+                "ideal_same_traffic_ms": 73.72418134994463,
+                "minimum_targeted_expert_bytes_to_avoid": 1891466721.7766016
+              },
+              {
+                "marker": 4,
+                "kernel_ms": 36.18363933333333,
+                "expert_bytes": 3427370496,
+                "ideal_same_traffic_ms": 81.59195001633444,
+                "minimum_targeted_expert_bytes_to_avoid": 2332741261.629514
+              }
+            ],
+            "all_samples_compute_fits": true,
+            "mean_minimum_targeted_bytes": 2112103991.7030578
+          },
+          "2.0": {
+            "samples": [
+              {
+                "marker": 3,
+                "kernel_ms": 26.897983,
+                "expert_bytes": 2944097280,
+                "ideal_same_traffic_ms": 68.3093410166113,
+                "minimum_targeted_expert_bytes_to_avoid": 1587768014.076154
+              },
+              {
+                "marker": 4,
+                "kernel_ms": 27.1377295,
+                "expert_bytes": 3427370496,
+                "ideal_same_traffic_ms": 76.47116284966776,
+                "minimum_targeted_expert_bytes_to_avoid": 2045534926.965838
+              }
+            ],
+            "all_samples_compute_fits": true,
+            "mean_minimum_targeted_bytes": 1816651470.520996
+          },
+          "2.5": {
+            "samples": [
+              {
+                "marker": 3,
+                "kernel_ms": 21.5183864,
+                "expert_bytes": 2944097280,
+                "ideal_same_traffic_ms": 65.09916717109634,
+                "minimum_targeted_expert_bytes_to_avoid": 1407721034.2279944
+              },
+              {
+                "marker": 4,
+                "kernel_ms": 21.7101836,
+                "expert_bytes": 3427370496,
+                "ideal_same_traffic_ms": 73.39869054966778,
+                "minimum_targeted_expert_bytes_to_avoid": 1873211126.1676333
+              }
+            ],
+            "all_samples_compute_fits": true,
+            "mean_minimum_targeted_bytes": 1640466080.197814
+          },
+          "3.0": {
+            "samples": [
+              {
+                "marker": 3,
+                "kernel_ms": 17.931988666666665,
+                "expert_bytes": 2944097280,
+                "ideal_same_traffic_ms": 62.99800783776301,
+                "minimum_targeted_expert_bytes_to_avoid": 1289874646.352464
+              },
+              {
+                "marker": 4,
+                "kernel_ms": 18.091819666666666,
+                "expert_bytes": 3427370496,
+                "ideal_same_traffic_ms": 71.35037568300112,
+                "minimum_targeted_expert_bytes_to_avoid": 1758328592.3021634
+              }
+            ],
+            "all_samples_compute_fits": true,
+            "mean_minimum_targeted_bytes": 1524101619.3273137
+          }
+        }
+      },
+      "128.92696957427577": {
+        "budget_ms": 31.025316217454183,
+        "per_sample_max_required_compute_speedup": 1.749392612780713,
+        "compute_speedup_scenarios": {
+          "1.0": {
+            "samples": [
+              {
+                "marker": 3,
+                "kernel_ms": 53.795966,
+                "expert_bytes": 2944097280,
+                "ideal_same_traffic_ms": 85.07109567524917,
+                "minimum_targeted_expert_bytes_to_avoid": null
+              },
+              {
+                "marker": 4,
+                "kernel_ms": 54.275459,
+                "expert_bytes": 3427370496,
+                "ideal_same_traffic_ms": 92.0194382358804,
+                "minimum_targeted_expert_bytes_to_avoid": null
+              }
+            ],
+            "all_samples_compute_fits": false,
+            "mean_minimum_targeted_bytes": null
+          },
+          "1.5": {
+            "samples": [
+              {
+                "marker": 3,
+                "kernel_ms": 35.86397733333333,
+                "expert_bytes": 2944097280,
+                "ideal_same_traffic_ms": 73.72418134994463,
+                "minimum_targeted_expert_bytes_to_avoid": null
+              },
+              {
+                "marker": 4,
+                "kernel_ms": 36.18363933333333,
+                "expert_bytes": 3427370496,
+                "ideal_same_traffic_ms": 81.59195001633444,
+                "minimum_targeted_expert_bytes_to_avoid": null
+              }
+            ],
+            "all_samples_compute_fits": false,
+            "mean_minimum_targeted_bytes": null
+          },
+          "2.0": {
+            "samples": [
+              {
+                "marker": 3,
+                "kernel_ms": 26.897983,
+                "expert_bytes": 2944097280,
+                "ideal_same_traffic_ms": 68.3093410166113,
+                "minimum_targeted_expert_bytes_to_avoid": 2091125398.4113395
+              },
+              {
+                "marker": 4,
+                "kernel_ms": 27.1377295,
+                "expert_bytes": 3427370496,
+                "ideal_same_traffic_ms": 76.47116284966776,
+                "minimum_targeted_expert_bytes_to_avoid": 2548892311.3010235
+              }
+            ],
+            "all_samples_compute_fits": true,
+            "mean_minimum_targeted_bytes": 2320008854.8561816
+          },
+          "2.5": {
+            "samples": [
+              {
+                "marker": 3,
+                "kernel_ms": 21.5183864,
+                "expert_bytes": 2944097280,
+                "ideal_same_traffic_ms": 65.09916717109634,
+                "minimum_targeted_expert_bytes_to_avoid": 1911078418.5631797
+              },
+              {
+                "marker": 4,
+                "kernel_ms": 21.7101836,
+                "expert_bytes": 3427370496,
+                "ideal_same_traffic_ms": 73.39869054966778,
+                "minimum_targeted_expert_bytes_to_avoid": 2376568510.5028186
+              }
+            ],
+            "all_samples_compute_fits": true,
+            "mean_minimum_targeted_bytes": 2143823464.532999
+          },
+          "3.0": {
+            "samples": [
+              {
+                "marker": 3,
+                "kernel_ms": 17.931988666666665,
+                "expert_bytes": 2944097280,
+                "ideal_same_traffic_ms": 62.99800783776301,
+                "minimum_targeted_expert_bytes_to_avoid": 1793232030.6876495
+              },
+              {
+                "marker": 4,
+                "kernel_ms": 18.091819666666666,
+                "expert_bytes": 3427370496,
+                "ideal_same_traffic_ms": 71.35037568300112,
+                "minimum_targeted_expert_bytes_to_avoid": 2261685976.6373487
+              }
+            ],
+            "all_samples_compute_fits": true,
+            "mean_minimum_targeted_bytes": 2027459003.662499
+          }
+        }
+      }
+    }
+  },
+  "source_sha256": {
+    "c4-q8-registered-resident/occupied-context.json": "9a3717063d00fe34c13ef6a0018ea549c89771f4dc8feceddce730e518eccc28",
+    "c1-q8-segmented-projections/c1-trace.json": "d0f9951e59847b9ddfc6bc456322707fc058330da02253ed20d01b6c35587516",
+    "c1-q8-segmented-projections/expert-windows.tsv.gz": "8aaa63ec3dce3314ab5b6687f49d8e851b3face7de685688ab27125f3928bfd9",
+    "c4-q8-joint-resident/c4-joint-resident.json": "88499ecb27dafac4fdb589e951953a5abc36c5b3662a991cbbf729b09d3041a6",
+    "c4-q8-joint-resident/expert-windows.tsv.gz": "67d3d66cba778b80da0e6ebf06a63f10a3cc77308d1b191a854a6ca6b28f653a"
+  },
+  "scope": "Short occupied, authentic serving traces. Uniform kernel acceleration, perfect layer-local overlap, divisible optimally selected avoided expert bytes. Host preparation, launch gaps and whole-expert placement constraints would increase the cost. The expanded-placement rate is used only as a throughput target."
+}

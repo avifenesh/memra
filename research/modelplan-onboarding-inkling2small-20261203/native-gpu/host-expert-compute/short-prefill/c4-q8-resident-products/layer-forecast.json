@@ -1,0 +1,1008 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "sponsor_registered_GB_s": 56.08636432562972,
+  "original_quality_heads": 28,
+  "shortlist_matched_grants": 63,
+  "windows": [
+    {
+      "position": 34,
+      "unchanged_input_output_ids": true,
+      "old_tiles": 81,
+      "new_tiles": 105,
+      "current_product_ms": 21.115086,
+      "expected_kernel_ms_saved": 3.8937141340289023,
+      "expected_layer_ms_saved": 0.8181393631554308,
+      "ideal_layer_local_before_ms": 85.07109567524921,
+      "ideal_layer_local_after_ms": 84.25295631209379,
+      "physical_exposure_if_products_free_ms": 1.8092085041528239,
+      "layers": [
+        {
+          "layer": 0,
+          "old_tiles": 2,
+          "current_tiles": 2,
+          "current_product_ms": 0.450944,
+          "old_product_gain_fraction": 0.0923247905043455,
+          "expected_kernel_ms_saved": 0.0416333103291916,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 1,
+          "old_tiles": 2,
+          "current_tiles": 2,
+          "current_product_ms": 0.452098,
+          "old_product_gain_fraction": 0.145971334347493,
+          "expected_kernel_ms_saved": 0.06599334831583292,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 2,
+          "old_tiles": 1,
+          "current_tiles": 2,
+          "current_product_ms": 0.449825,
+          "old_product_gain_fraction": 0.012877161675711402,
+          "expected_kernel_ms_saved": 0.0057924692507768105,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 3,
+          "old_tiles": 3,
+          "current_tiles": 3,
+          "current_product_ms": 0.472449,
+          "old_product_gain_fraction": 0.12401187530925284,
+          "expected_kernel_ms_saved": 0.05858928647798123,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 4,
+          "old_tiles": 2,
+          "current_tiles": 2,
+          "current_product_ms": 0.457698,
+          "old_product_gain_fraction": 0.05388578601388205,
+          "expected_kernel_ms_saved": 0.024663416486981782,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 5,
+          "old_tiles": 2,
+          "current_tiles": 2,
+          "current_product_ms": 0.462371,
+          "old_product_gain_fraction": 0.06443890078031567,
+          "expected_kernel_ms_saved": 0.029794678992695334,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 6,
+          "old_tiles": 1,
+          "current_tiles": 2,
+          "current_product_ms": 0.449026,
+          "old_product_gain_fraction": 0.33418234206152786,
+          "expected_kernel_ms_saved": 0.1500565603265196,
+          "expected_layer_ms_saved": 0.1500565603265196,
+          "best_layer_ms_saved_if_products_free": 0.27213042275747507
+        },
+        {
+          "layer": 7,
+          "old_tiles": 1,
+          "current_tiles": 2,
+          "current_product_ms": 0.457666,
+          "old_product_gain_fraction": 0.12091749321087664,
+          "expected_kernel_ms_saved": 0.055339825447849045,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 8,
+          "old_tiles": 2,
+          "current_tiles": 2,
+          "current_product_ms": 0.429921,
+          "old_product_gain_fraction": 0.19876403105652873,
+          "expected_kernel_ms_saved": 0.08545283099585388,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 9,
+          "old_tiles": 2,
+          "current_tiles": 2,
+          "current_product_ms": 0.452353,
+          "old_product_gain_fraction": 0.1936861534124198,
+          "expected_kernel_ms_saved": 0.08761451255456837,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 10,
+          "old_tiles": 2,
+          "current_tiles": 2,
+          "current_product_ms": 0.433568,
+          "old_product_gain_fraction": 0.16189979171381197,
+          "expected_kernel_ms_saved": 0.07019456889377407,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 11,
+          "old_tiles": 2,
+          "current_tiles": 2,
+          "current_product_ms": 0.44637,
+          "old_product_gain_fraction": 0.2647188786587412,
+          "expected_kernel_ms_saved": 0.11816256586690232,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 12,
+          "old_tiles": 3,
+          "current_tiles": 4,
+          "current_product_ms": 0.482145,
+          "old_product_gain_fraction": 0.1818415503480676,
+          "expected_kernel_ms_saved": 0.08767399429256906,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 13,
+          "old_tiles": 2,
+          "current_tiles": 3,
+          "current_product_ms": 0.498081,
+          "old_product_gain_fraction": 0.08100144962009181,
+          "expected_kernel_ms_saved": 0.04034528302822493,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 14,
+          "old_tiles": 3,
+          "current_tiles": 3,
+          "current_product_ms": 0.50173,
+          "old_product_gain_fraction": 0.19058450145464167,
+          "expected_kernel_ms_saved": 0.09562196191483735,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 15,
+          "old_tiles": 2,
+          "current_tiles": 2,
+          "current_product_ms": 0.443586,
+          "old_product_gain_fraction": 0.10571338312611411,
+          "expected_kernel_ms_saved": 0.04689297676738047,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 16,
+          "old_tiles": 2,
+          "current_tiles": 3,
+          "current_product_ms": 0.482754,
+          "old_product_gain_fraction": 0.1002885956234334,
+          "expected_kernel_ms_saved": 0.04841472069159497,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 17,
+          "old_tiles": 1,
+          "current_tiles": 2,
+          "current_product_ms": 0.45325,
+          "old_product_gain_fraction": 0.057155269708971335,
+          "expected_kernel_ms_saved": 0.025905625995591264,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 18,
+          "old_tiles": 2,
+          "current_tiles": 2,
+          "current_product_ms": 0.439842,
+          "old_product_gain_fraction": 0.25900107196235145,
+          "expected_kernel_ms_saved": 0.11391954949406458,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 19,
+          "old_tiles": 1,
+          "current_tiles": 2,
+          "current_product_ms": 0.447266,
+          "old_product_gain_fraction": 0.2187039781600395,
+          "expected_kernel_ms_saved": 0.09781885349572828,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 20,
+          "old_tiles": 1,
+          "current_tiles": 2,
+          "current_product_ms": 0.451298,
+          "old_product_gain_fraction": 0.16088904736435494,
+          "expected_kernel_ms_saved": 0.07260890529743863,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 21,
+          "old_tiles": 1,
+          "current_tiles": 1,
+          "current_product_ms": 0.407393,
+          "old_product_gain_fraction": 0.35257985559584515,
+          "expected_kernel_ms_saved": 0.14363856511075812,
+          "expected_layer_ms_saved": 0.14363856511075812,
+          "best_layer_ms_saved_if_products_free": 0.407393
+        },
+        {
+          "layer": 22,
+          "old_tiles": 2,
+          "current_tiles": 2,
+          "current_product_ms": 0.476417,
+          "old_product_gain_fraction": 0.2074014419060919,
+          "expected_kernel_ms_saved": 0.09880957274857455,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 23,
+          "old_tiles": 1,
+          "current_tiles": 2,
+          "current_product_ms": 0.449186,
+          "old_product_gain_fraction": 0.3410927829967699,
+          "expected_kernel_ms_saved": 0.1532141028231871,
+          "expected_layer_ms_saved": 0.1532141028231871,
+          "best_layer_ms_saved_if_products_free": 0.27213042275747507
+        },
+        {
+          "layer": 24,
+          "old_tiles": 1,
+          "current_tiles": 2,
+          "current_product_ms": 0.440802,
+          "old_product_gain_fraction": 0.3421426111256317,
+          "expected_kernel_ms_saved": 0.1508171472694007,
+          "expected_layer_ms_saved": 0.04921884551495015,
+          "best_layer_ms_saved_if_products_free": 0.04921884551495015
+        },
+        {
+          "layer": 25,
+          "old_tiles": 1,
+          "current_tiles": 2,
+          "current_product_ms": 0.458881,
+          "old_product_gain_fraction": 0.25104257301567356,
+          "expected_kernel_ms_saved": 0.11519866694800529,
+          "expected_layer_ms_saved": 0.06748984551495019,
+          "best_layer_ms_saved_if_products_free": 0.06748984551495019
+        },
+        {
+          "layer": 26,
+          "old_tiles": 1,
+          "current_tiles": 2,
+          "current_product_ms": 0.436161,
+          "old_product_gain_fraction": 0.24889073663006656,
+          "expected_kernel_ms_saved": 0.10855643257930647,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 27,
+          "old_tiles": 1,
+          "current_tiles": 2,
+          "current_product_ms": 0.433921,
+          "old_product_gain_fraction": 0.37585751783981836,
+          "expected_kernel_ms_saved": 0.16309246999857185,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 28,
+          "old_tiles": 3,
+          "current_tiles": 3,
+          "current_product_ms": 0.494529,
+          "old_product_gain_fraction": 0.24621810176303272,
+          "expected_kernel_ms_saved": 0.12176199164677082,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 29,
+          "old_tiles": 1,
+          "current_tiles": 2,
+          "current_product_ms": 0.450273,
+          "old_product_gain_fraction": 0.1681304182608223,
+          "expected_kernel_ms_saved": 0.07570458782155531,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 30,
+          "old_tiles": 1,
+          "current_tiles": 2,
+          "current_product_ms": 0.438081,
+          "old_product_gain_fraction": 0.408118856456817,
+          "expected_kernel_ms_saved": 0.17878911675545883,
+          "expected_layer_ms_saved": 0.04736184551495015,
+          "best_layer_ms_saved_if_products_free": 0.04736184551495015
+        },
+        {
+          "layer": 31,
+          "old_tiles": 1,
+          "current_tiles": 2,
+          "current_product_ms": 0.45165,
+          "old_product_gain_fraction": 0.26109254984059616,
+          "expected_kernel_ms_saved": 0.11792245013550523,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 32,
+          "old_tiles": 1,
+          "current_tiles": 2,
+          "current_product_ms": 0.463682,
+          "old_product_gain_fraction": 0.06333098349099131,
+          "expected_kernel_ms_saved": 0.029365437087069846,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 33,
+          "old_tiles": 3,
+          "current_tiles": 3,
+          "current_product_ms": 0.465698,
+          "old_product_gain_fraction": 0.2142793746092294,
+          "expected_kernel_ms_saved": 0.09978947619676887,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 34,
+          "old_tiles": 2,
+          "current_tiles": 2,
+          "current_product_ms": 0.474403,
+          "old_product_gain_fraction": 0.11511047279421249,
+          "expected_kernel_ms_saved": 0.05460875362499279,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 35,
+          "old_tiles": 2,
+          "current_tiles": 2,
+          "current_product_ms": 0.446178,
+          "old_product_gain_fraction": 0.14966719335694045,
+          "expected_kernel_ms_saved": 0.066778208997613,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 36,
+          "old_tiles": 2,
+          "current_tiles": 2,
+          "current_product_ms": 0.444418,
+          "old_product_gain_fraction": 0.2464392778329595,
+          "expected_kernel_ms_saved": 0.10952205097596818,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 37,
+          "old_tiles": 1,
+          "current_tiles": 2,
+          "current_product_ms": 0.450434,
+          "old_product_gain_fraction": 0.19400251042252448,
+          "expected_kernel_ms_saved": 0.08738532677965938,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 38,
+          "old_tiles": 3,
+          "current_tiles": 3,
+          "current_product_ms": 0.464771,
+          "old_product_gain_fraction": 0.2267442216314698,
+          "expected_kernel_ms_saved": 0.10538413863187984,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 39,
+          "old_tiles": 2,
+          "current_tiles": 2,
+          "current_product_ms": 0.446306,
+          "old_product_gain_fraction": 0.1842042741908113,
+          "expected_kernel_ms_saved": 0.08221147279700419,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 40,
+          "old_tiles": 3,
+          "current_tiles": 3,
+          "current_product_ms": 0.374913,
+          "old_product_gain_fraction": 0.14032922237550438,
+          "expected_kernel_ms_saved": 0.05261124974846748,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 41,
+          "old_tiles": 1,
+          "current_tiles": 2,
+          "current_product_ms": 0.360833,
+          "old_product_gain_fraction": 0.1223420530409215,
+          "expected_kernel_ms_saved": 0.04414505002491481,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 42,
+          "old_tiles": 2,
+          "current_tiles": 3,
+          "current_product_ms": 0.375746,
+          "old_product_gain_fraction": 0.17585690895615347,
+          "expected_kernel_ms_saved": 0.06607753011263884,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 43,
+          "old_tiles": 2,
+          "current_tiles": 2,
+          "current_product_ms": 0.360802,
+          "old_product_gain_fraction": 0.10720974924850446,
+          "expected_kernel_ms_saved": 0.038681491948358904,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 44,
+          "old_tiles": 1,
+          "current_tiles": 2,
+          "current_product_ms": 0.374434,
+          "old_product_gain_fraction": 0.05729559142648322,
+          "expected_kernel_ms_saved": 0.021453417480183812,
+          "expected_layer_ms_saved": 0.021453417480183812,
+          "best_layer_ms_saved_if_products_free": 0.12716104069767437
+        },
+        {
+          "layer": 45,
+          "old_tiles": 1,
+          "current_tiles": 2,
+          "current_product_ms": 0.36285,
+          "old_product_gain_fraction": 0.12379113094293259,
+          "expected_kernel_ms_saved": 0.04491761186264309,
+          "expected_layer_ms_saved": 0.04491761186264309,
+          "best_layer_ms_saved_if_products_free": 0.1152570406976744
+        },
+        {
+          "layer": 46,
+          "old_tiles": 1,
+          "current_tiles": 2,
+          "current_product_ms": 0.357762,
+          "old_product_gain_fraction": 0.25977240600214113,
+          "expected_kernel_ms_saved": 0.09293669551613798,
+          "expected_layer_ms_saved": 0.09293669551613798,
+          "best_layer_ms_saved_if_products_free": 0.11074504069767438
+        },
+        {
+          "layer": 47,
+          "old_tiles": 1,
+          "current_tiles": 1,
+          "current_product_ms": 0.340321,
+          "old_product_gain_fraction": 0.14060805384078745,
+          "expected_kernel_ms_saved": 0.04785187349115061,
+          "expected_layer_ms_saved": 0.04785187349115061,
+          "best_layer_ms_saved_if_products_free": 0.340321
+        }
+      ]
+    },
+    {
+      "position": 36,
+      "unchanged_input_output_ids": true,
+      "old_tiles": 91,
+      "new_tiles": 111,
+      "current_product_ms": 21.468748,
+      "expected_kernel_ms_saved": 3.062918214802388,
+      "expected_layer_ms_saved": 0.1062166068126712,
+      "ideal_layer_local_before_ms": 92.01943823588043,
+      "ideal_layer_local_after_ms": 91.91322162906776,
+      "physical_exposure_if_products_free_ms": 0.18591388621262456,
+      "layers": [
+        {
+          "layer": 0,
+          "old_tiles": 3,
+          "current_tiles": 3,
+          "current_product_ms": 0.476386,
+          "old_product_gain_fraction": 0.10829175576146355,
+          "expected_kernel_ms_saved": 0.05158867636018061,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 1,
+          "old_tiles": 2,
+          "current_tiles": 3,
+          "current_product_ms": 0.50317,
+          "old_product_gain_fraction": 0.0927042999350648,
+          "expected_kernel_ms_saved": 0.04664602259832651,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 2,
+          "old_tiles": 2,
+          "current_tiles": 2,
+          "current_product_ms": 0.473634,
+          "old_product_gain_fraction": 0.11916556746417162,
+          "expected_kernel_ms_saved": 0.05644086438032547,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 3,
+          "old_tiles": 3,
+          "current_tiles": 3,
+          "current_product_ms": 0.508643,
+          "old_product_gain_fraction": 0.09026090444945789,
+          "expected_kernel_ms_saved": 0.04591057722188557,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 4,
+          "old_tiles": 3,
+          "current_tiles": 3,
+          "current_product_ms": 0.480353,
+          "old_product_gain_fraction": 0.057988160750513384,
+          "expected_kernel_ms_saved": 0.02785478698099142,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 5,
+          "old_tiles": 3,
+          "current_tiles": 3,
+          "current_product_ms": 0.508194,
+          "old_product_gain_fraction": 0.16522734180836418,
+          "expected_kernel_ms_saved": 0.08396754374295984,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 6,
+          "old_tiles": 2,
+          "current_tiles": 2,
+          "current_product_ms": 0.466721,
+          "old_product_gain_fraction": 0.28107321042375966,
+          "expected_kernel_ms_saved": 0.13118276984218752,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 7,
+          "old_tiles": 1,
+          "current_tiles": 2,
+          "current_product_ms": 0.446721,
+          "old_product_gain_fraction": 0.1968319842412014,
+          "expected_kernel_ms_saved": 0.08792898083221373,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 8,
+          "old_tiles": 2,
+          "current_tiles": 2,
+          "current_product_ms": 0.457986,
+          "old_product_gain_fraction": 0.20319425203900277,
+          "expected_kernel_ms_saved": 0.09306012271433473,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 9,
+          "old_tiles": 3,
+          "current_tiles": 3,
+          "current_product_ms": 0.47213,
+          "old_product_gain_fraction": 0.20837270538372432,
+          "expected_kernel_ms_saved": 0.09837900539281774,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 10,
+          "old_tiles": 3,
+          "current_tiles": 3,
+          "current_product_ms": 0.506338,
+          "old_product_gain_fraction": 0.22094040610784937,
+          "expected_kernel_ms_saved": 0.1118705233478362,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 11,
+          "old_tiles": 2,
+          "current_tiles": 2,
+          "current_product_ms": 0.441122,
+          "old_product_gain_fraction": 0.1395320339723195,
+          "expected_kernel_ms_saved": 0.061550649889937525,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 12,
+          "old_tiles": 2,
+          "current_tiles": 2,
+          "current_product_ms": 0.460514,
+          "old_product_gain_fraction": 0.23758829854321584,
+          "expected_kernel_ms_saved": 0.10941273771533044,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 13,
+          "old_tiles": 2,
+          "current_tiles": 2,
+          "current_product_ms": 0.449186,
+          "old_product_gain_fraction": 0.09672786657431731,
+          "expected_kernel_ms_saved": 0.04344880347505131,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 14,
+          "old_tiles": 2,
+          "current_tiles": 2,
+          "current_product_ms": 0.453539,
+          "old_product_gain_fraction": 0.1357121334094885,
+          "expected_kernel_ms_saved": 0.061550745274406016,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 15,
+          "old_tiles": 2,
+          "current_tiles": 3,
+          "current_product_ms": 0.514722,
+          "old_product_gain_fraction": 0.1645413410119293,
+          "expected_kernel_ms_saved": 0.08469304812834222,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 16,
+          "old_tiles": 2,
+          "current_tiles": 2,
+          "current_product_ms": 0.480738,
+          "old_product_gain_fraction": 0.04716025014051595,
+          "expected_kernel_ms_saved": 0.02267172433205139,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 17,
+          "old_tiles": 1,
+          "current_tiles": 2,
+          "current_product_ms": 0.449282,
+          "old_product_gain_fraction": -0.012509194535554435,
+          "expected_kernel_ms_saved": -0.005620155939323024,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 18,
+          "old_tiles": 1,
+          "current_tiles": 2,
+          "current_product_ms": 0.434081,
+          "old_product_gain_fraction": 0.18944837883050536,
+          "expected_kernel_ms_saved": 0.08223594173112458,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 19,
+          "old_tiles": 1,
+          "current_tiles": 2,
+          "current_product_ms": 0.450465,
+          "old_product_gain_fraction": 0.14419793810535364,
+          "expected_kernel_ms_saved": 0.06495612418862817,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 20,
+          "old_tiles": 1,
+          "current_tiles": 2,
+          "current_product_ms": 0.44653,
+          "old_product_gain_fraction": 0.16665743281166068,
+          "expected_kernel_ms_saved": 0.0744175434733908,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 21,
+          "old_tiles": 1,
+          "current_tiles": 2,
+          "current_product_ms": 0.437347,
+          "old_product_gain_fraction": 0.18054845285298715,
+          "expected_kernel_ms_saved": 0.07896232420989541,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 22,
+          "old_tiles": 2,
+          "current_tiles": 2,
+          "current_product_ms": 0.44381,
+          "old_product_gain_fraction": 0.20098352081837445,
+          "expected_kernel_ms_saved": 0.08919849637440275,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 23,
+          "old_tiles": 1,
+          "current_tiles": 2,
+          "current_product_ms": 0.45501,
+          "old_product_gain_fraction": 0.14062074598420904,
+          "expected_kernel_ms_saved": 0.06398384563027498,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 24,
+          "old_tiles": 1,
+          "current_tiles": 2,
+          "current_product_ms": 0.445729,
+          "old_product_gain_fraction": 0.12652211531887503,
+          "expected_kernel_ms_saved": 0.05639457593896685,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 25,
+          "old_tiles": 1,
+          "current_tiles": 2,
+          "current_product_ms": 0.461185,
+          "old_product_gain_fraction": 0.171486242430681,
+          "expected_kernel_ms_saved": 0.0790868827153936,
+          "expected_layer_ms_saved": 0.0702738455149502,
+          "best_layer_ms_saved_if_products_free": 0.0702738455149502
+        },
+        {
+          "layer": 26,
+          "old_tiles": 1,
+          "current_tiles": 2,
+          "current_product_ms": 0.448769,
+          "old_product_gain_fraction": 0.2060958535271944,
+          "expected_kernel_ms_saved": 0.09248943009154548,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 27,
+          "old_tiles": 2,
+          "current_tiles": 2,
+          "current_product_ms": 0.439969,
+          "old_product_gain_fraction": 0.11563372910960534,
+          "expected_kernel_ms_saved": 0.05087525616262395,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 28,
+          "old_tiles": 2,
+          "current_tiles": 2,
+          "current_product_ms": 0.440673,
+          "old_product_gain_fraction": 0.16351585602120933,
+          "expected_kernel_ms_saved": 0.07205702282043436,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 29,
+          "old_tiles": 2,
+          "current_tiles": 2,
+          "current_product_ms": 0.446241,
+          "old_product_gain_fraction": 0.11880864354070175,
+          "expected_kernel_ms_saved": 0.0530172879022463,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 30,
+          "old_tiles": 1,
+          "current_tiles": 2,
+          "current_product_ms": 0.449026,
+          "old_product_gain_fraction": 0.25741479376149423,
+          "expected_kernel_ms_saved": 0.1155859351835487,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 31,
+          "old_tiles": 2,
+          "current_tiles": 2,
+          "current_product_ms": 0.433315,
+          "old_product_gain_fraction": 0.11645331707812656,
+          "expected_kernel_ms_saved": 0.05046096908970843,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 32,
+          "old_tiles": 2,
+          "current_tiles": 2,
+          "current_product_ms": 0.451873,
+          "old_product_gain_fraction": 0.06297420333839154,
+          "expected_kernel_ms_saved": 0.02845634218512899,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 33,
+          "old_tiles": 2,
+          "current_tiles": 2,
+          "current_product_ms": 0.446147,
+          "old_product_gain_fraction": 0.11552354665046294,
+          "expected_kernel_ms_saved": 0.05154048376746406,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 34,
+          "old_tiles": 3,
+          "current_tiles": 3,
+          "current_product_ms": 0.479106,
+          "old_product_gain_fraction": 0.18699321433584515,
+          "expected_kernel_ms_saved": 0.08958957094758946,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 35,
+          "old_tiles": 1,
+          "current_tiles": 2,
+          "current_product_ms": 0.455329,
+          "old_product_gain_fraction": 0.12177019371194608,
+          "expected_kernel_ms_saved": 0.055445500532666725,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 36,
+          "old_tiles": 3,
+          "current_tiles": 3,
+          "current_product_ms": 0.478144,
+          "old_product_gain_fraction": 0.20053894133830819,
+          "expected_kernel_ms_saved": 0.09588649156726403,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 37,
+          "old_tiles": 2,
+          "current_tiles": 2,
+          "current_product_ms": 0.457569,
+          "old_product_gain_fraction": 0.13054310265956326,
+          "expected_kernel_ms_saved": 0.05973247694083367,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 38,
+          "old_tiles": 3,
+          "current_tiles": 3,
+          "current_product_ms": 0.475521,
+          "old_product_gain_fraction": 0.18218048749710825,
+          "expected_kernel_ms_saved": 0.08663064759511246,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 39,
+          "old_tiles": 2,
+          "current_tiles": 2,
+          "current_product_ms": 0.44768,
+          "old_product_gain_fraction": 0.10450290130194384,
+          "expected_kernel_ms_saved": 0.0467838588548542,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 40,
+          "old_tiles": 2,
+          "current_tiles": 3,
+          "current_product_ms": 0.386753,
+          "old_product_gain_fraction": 0.0930093612411671,
+          "expected_kernel_ms_saved": 0.035971649488105106,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 41,
+          "old_tiles": 2,
+          "current_tiles": 3,
+          "current_product_ms": 0.391649,
+          "old_product_gain_fraction": 0.041431673207374176,
+          "expected_kernel_ms_saved": 0.016226673379994838,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 42,
+          "old_tiles": 2,
+          "current_tiles": 2,
+          "current_product_ms": 0.360673,
+          "old_product_gain_fraction": 0.12276083591760656,
+          "expected_kernel_ms_saved": 0.044276518972910905,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 43,
+          "old_tiles": 2,
+          "current_tiles": 3,
+          "current_product_ms": 0.373985,
+          "old_product_gain_fraction": 0.11083114935070404,
+          "expected_kernel_ms_saved": 0.04144918738992309,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 44,
+          "old_tiles": 1,
+          "current_tiles": 2,
+          "current_product_ms": 0.361569,
+          "old_product_gain_fraction": 0.09940775148787928,
+          "expected_kernel_ms_saved": 0.035942761297721004,
+          "expected_layer_ms_saved": 0.035942761297721004,
+          "best_layer_ms_saved_if_products_free": 0.11564004069767436
+        },
+        {
+          "layer": 45,
+          "old_tiles": 2,
+          "current_tiles": 3,
+          "current_product_ms": 0.388866,
+          "old_product_gain_fraction": 0.13749873703130566,
+          "expected_kernel_ms_saved": 0.05346858387441572,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 46,
+          "old_tiles": 1,
+          "current_tiles": 2,
+          "current_product_ms": 0.360386,
+          "old_product_gain_fraction": 0.1343040752533572,
+          "expected_kernel_ms_saved": 0.04840130846425644,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        },
+        {
+          "layer": 47,
+          "old_tiles": 2,
+          "current_tiles": 2,
+          "current_product_ms": 0.371969,
+          "old_product_gain_fraction": 0.09908647694326111,
+          "expected_kernel_ms_saved": 0.03685709774210788,
+          "expected_layer_ms_saved": 0.0,
+          "best_layer_ms_saved_if_products_free": 0.0
+        }
+      ]
+    }
+  ],
+  "mean_product_ms_saved": 3.478316174415645,
+  "mean_exposed_ms_saved_with_ideal_local_overlap": 0.462177984984051,
+  "sources": {
+    "c4-q8-expert-products/completed-profile.json": "aba4e371bbcfc806e6da75cfe2eab0eb9d247022ebdee76f6d63bd6647af3405",
+    "c4-q8-expert-products/grouped-both-verified.json": "e87e8ec0675fa6fd755bccdc067523fc7e4eabf8d83841c551b8cc93e9939a6c",
+    "c4-q8-expert-products/expert-window-source.json": "cdc7aa3519417641f5102cad4e4b41a8c919304e3ef1c6301c96fe58c8f410dd",
+    "c4-q8-joint-resident/cuda-verification.json": "b23f67be402b385e985166026ea64fb37e8303bc641542cd16bf009b9756e966",
+    "c4-q8-joint-resident/grouped-resident_first-verified.json": "6e28d7ca483e4a1718e2569ae0b619855609bc8b9efe3cd9607eca5f61cccd39",
+    "c4-q8-joint-resident/paired-budget.json": "dcad3036ac5a7074baa1dfc573afa2f31cb5b3ab51f6e63b309f16e68a3655e6",
+    "c4-q8-resident-products/product_profile.py": "78a6becefd71f5b1ea1211ca12046fc8f607380068a6692bd08dfa8bb6eb4dee"
+  },
+  "scope": "Each archived marker has the same client inputs, outputs and positions. This sensitivity applies the older six-rule pinned separate-to-grouped/fused product time ratio independently to each of 48 layers on the eight-rule resident-first engine. Tile counts differ between engines. The exposure estimate grants perfect overlap within each layer at the measured registered link bandwidth and excludes CPU waits. The prospective same-load HTTP comparison measures real client gains."
+}

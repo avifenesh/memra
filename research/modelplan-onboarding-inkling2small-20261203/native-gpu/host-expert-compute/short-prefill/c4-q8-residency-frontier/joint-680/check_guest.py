@@ -39,9 +39,13 @@ def check(folder, package):
             runtime, parent, read(runtime / "cache-build.json")
         )
         assert len(rules) == 8 and setting["arm"] == "joint_shortlist_decay"
-        assert (
-            sha(runtime / "visit-retention.native") == parent["build"]["binary_sha256"]
-        )
+        build = read(runtime / "cache-build.json")
+        assert sha(runtime / "visit-retention.native") == build["binary_sha256"]
+        if (folder / "native.patch").exists():
+            assert build["parent_commit"] == parent["build"]["native_commit"]
+            assert build["digests"]["native.patch"] == sha(folder / "native.patch")
+        else:
+            assert build == parent["build"]
         native = runtime / "visit-retention.native"
         recorded_observer = sha(runtime / "late_cpu.py")
         assert recorded_observer == sha(folder / "late_cpu.py")

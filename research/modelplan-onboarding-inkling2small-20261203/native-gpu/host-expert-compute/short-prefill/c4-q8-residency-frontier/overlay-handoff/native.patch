@@ -1,0 +1,75 @@
+diff --git a/crates/memra-engine/src/bin/inkling2_exl3.rs b/crates/memra-engine/src/bin/inkling2_exl3.rs
+index f75cf2f369..d2b4f5fbf5 100644
+--- a/crates/memra-engine/src/bin/inkling2_exl3.rs
++++ b/crates/memra-engine/src/bin/inkling2_exl3.rs
+@@ -1289,6 +1289,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
+     if let Some(profile) = &route.dev.host_expert_priority_sha256 {
+         settings["host_priority_sha256"] = json!(profile);
+     }
++    #[cfg(target_os = "linux")]
++    if overlay.is_some() {
++        route.dev.sync()?;
++        settings["verified_expert_mapping_bytes_advised"] =
++            json!(model.release_verified_expert_pages()?);
++    }
+     let contexts = route.session_contexts();
+     let session_count = contexts.len();
+     let mut out = io::stdout().lock();
+diff --git a/crates/memra-gguf/src/safetensors.rs b/crates/memra-gguf/src/safetensors.rs
+index f72ea14e05..af67d04eb8 100644
+--- a/crates/memra-gguf/src/safetensors.rs
++++ b/crates/memra-gguf/src/safetensors.rs
+@@ -1046,6 +1046,22 @@ mod tests {
+         p
+     }
+ 
++    #[cfg(target_os = "linux")]
++    #[test]
++    fn verified_mapping_refaults_original_inode_across_handoff() {
++        let bytes = build_synthetic();
++        let path = write_temp("handoff", &bytes);
++        let mut model = StModel::open(&path).unwrap();
++        assert_eq!(model.release_verified_expert_pages().unwrap(), 0);
++        model.shards[0].byte_identical_expert_backing = true;
++        let retained = model.shards[0].mmap.clone();
++        assert_eq!(retained[..], bytes);
++        std::fs::remove_file(path).unwrap();
++        assert_eq!(model.release_verified_expert_pages().unwrap(), bytes.len());
++        assert_eq!(retained[..], bytes);
++        assert_eq!(model.raw("a.weight").unwrap().1.len(), 24);
++    }
++
+     #[test]
+     fn synthetic_header_roundtrip() {
+         let bytes = build_synthetic();
+diff --git a/crates/memra-gguf/src/safetensors/exl3_overlay.rs b/crates/memra-gguf/src/safetensors/exl3_overlay.rs
+index 244c530c47..811eaa371b 100644
+--- a/crates/memra-gguf/src/safetensors/exl3_overlay.rs
++++ b/crates/memra-gguf/src/safetensors/exl3_overlay.rs
+@@ -15,6 +15,26 @@ fn check_digest(bytes: &[u8], expected: &Value, name: &str) -> Result<(), String
+ }
+ 
+ impl StModel {
++    /// Release clean file pages touched while authenticating byte-identical expert banks.
++    /// The mapped addresses and their backing file descriptors stay valid for later reads.
++    #[cfg(target_os = "linux")]
++    pub fn release_verified_expert_pages(&self) -> std::io::Result<usize> {
++        let mut advised = 0;
++        for shard in &self.shards {
++            if shard.byte_identical_expert_backing {
++                // SAFETY: StShard maps an immutable file read-only. Discarding clean pages
++                // refaults identical bytes from the same inode and cannot discard writes.
++                unsafe {
++                    shard
++                        .mmap
++                        .unchecked_advise(memmap2::UncheckedAdvice::DontNeed)?
++                };
++                advised += shard.mmap.len();
++            }
++        }
++        Ok(advised)
++    }
++
+     /// The ordinary model index stays authoritative unless the caller supplies a separate,
+     /// complete-expert overlay bound to this particular materialized base.
+     pub fn open_with_exl3_expert_overlay(

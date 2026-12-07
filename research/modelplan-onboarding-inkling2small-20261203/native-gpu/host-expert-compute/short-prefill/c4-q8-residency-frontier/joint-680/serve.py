@@ -103,6 +103,7 @@ def run(
     disk=FRONT / "disk",
     policy=FRONT / "disk/expert-policy.json",
     donors=680,
+    handoff_build=None,
 ):
     collector = module("joint_residency_collector", BASE / "reconcile.py")
     proof = read(disk / "disk-check.json")
@@ -144,6 +145,11 @@ def run(
         "candidate-overlay.json": disk / "disk-qualified.json",
         "late_cpu.py": SHORT / "c4-q8-gather-vector/late_cpu.py",
     }
+    if handoff_build is not None:
+        assets["placement_serving.py"] = assets["focused_serving.py"]
+        assets["focused_serving.py"] = handoff_build / "focused_serving.py"
+        for name in ("visit-retention.native", "cache-build.json", "native.patch"):
+            assets[name] = handoff_build / name
     observer = read(SHORT / "c4-q8-gather-vector/worker-observer.json")
     assert collector.sha(assets["late_cpu.py"]) == observer["observer_sha256"]
     assert observer["cases"]["created_after_load"]["gather_worker_count"] == 4
