@@ -1,0 +1,61 @@
+{
+  "pair": [
+    "joint",
+    "joint_shortlist_decay"
+  ],
+  "package_sha256": "cee267c0432970a8639087d87ac92584c2ee57d4d801e1292447ed9ddb85eae7",
+  "archive_sha256": "619fd3a2925d7a907344f892faae99c3ec8f6126fbaee5072ace2204a74ac53c",
+  "partial_report_sha256": "9003a2bd252e111996d82f5afa4470628f6781b8d5a7ea44a20347128757c263",
+  "raw_http": [
+    {
+      "path": "joint-to-joint_shortlist_decay/projection-2-joint/http-result.json",
+      "sha256": "fb415f05c5f9023adaaa4f2ff0ab8544c91a81bfdad5ac34187756ac8ac27459",
+      "arm": "joint",
+      "matched_tokens": true,
+      "peak_clients": 4,
+      "continuation_aggregate_tok_s": 25.79762121951406,
+      "continuation_median_tok_s_user": 6.450115750807269,
+      "ttft_p50_s": 3.925226956998813
+    },
+    {
+      "path": "joint-to-joint_shortlist_decay/projection-3-joint_shortlist_decay/http-result.json",
+      "sha256": "5015459d5f3293e173a61cb65be98174db52706f51a41cf7b653bcfbded35162",
+      "arm": "joint_shortlist_decay",
+      "matched_tokens": true,
+      "peak_clients": 4,
+      "continuation_aggregate_tok_s": 27.950712224480757,
+      "continuation_median_tok_s_user": 6.988633550369938,
+      "ttft_p50_s": 3.920082888998877
+    },
+    {
+      "path": "joint-to-joint_shortlist_decay/projection-4-joint_shortlist_decay/http-result.json",
+      "sha256": "6ceac2d106aa17df30dd73ed502b18dc410821e587455ada43354795cac770cb",
+      "arm": "joint_shortlist_decay",
+      "matched_tokens": true,
+      "peak_clients": 4,
+      "continuation_aggregate_tok_s": 28.15913416120594,
+      "continuation_median_tok_s_user": 7.040774136443063,
+      "ttft_p50_s": 3.908032634997653
+    },
+    {
+      "path": "joint-to-joint_shortlist_decay/projection-5-joint/http-result.json",
+      "sha256": "dfc2a7e516c41ca33c4db74860e72e21fc8728a3d3842363965b569030f258e6",
+      "arm": "joint",
+      "matched_tokens": true,
+      "peak_clients": 4,
+      "continuation_aggregate_tok_s": 25.948515845438504,
+      "continuation_median_tok_s_user": 6.488074017978316,
+      "ttft_p50_s": 3.910936488002335
+    }
+  ],
+  "exact_heads": 28,
+  "exact_uncertain_heads": 10,
+  "natural_match": true,
+  "measured_quality_preserved": true,
+  "natural_correct": 3,
+  "hosted_correct": 3,
+  "paired_gains_percent": [
+    8.346083488263778,
+    8.519247609130765
+  ]
+}

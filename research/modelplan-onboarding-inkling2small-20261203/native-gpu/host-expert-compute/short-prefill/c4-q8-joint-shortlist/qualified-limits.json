@@ -1,0 +1,98 @@
+{
+  "report_sha256": "9003a2bd252e111996d82f5afa4470628f6781b8d5a7ea44a20347128757c263",
+  "trace_sha256": "97a66d2dfaf5d92ac54f473e89c35a00c64f4939fa5f1954fccaa802c17fbdb1",
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "arms": {
+    "joint": {
+      "concurrency": 4,
+      "target_tok_s": 100,
+      "target_step_ms": 40.0,
+      "expert_GB_per_late_grant": 2.9252731391999998,
+      "kernel_only_ms": 56.379238,
+      "kernel_ms_over_budget": 16.379238,
+      "current_serial_kernel_only_tok_s": 70.94810327163343,
+      "ideal_layer_overlap_at_pinned_rate_tok_s": 43.92680221970014,
+      "host_copy": {
+        "registered_host_copy_replay": {
+          "rate_GB_s": 56.08636432562972,
+          "copy_only_ms": 52.15658341154485,
+          "copy_only_tok_s": 76.69214005905533,
+          "expert_bytes_to_remove_at_target": 681818566.1748114,
+          "fraction_to_remove": 0.2330785994094467
+        },
+        "pcie_line_rate": {
+          "rate_GB_s": 63.01538461538462,
+          "copy_only_ms": 46.42157081249999,
+          "copy_only_tok_s": 86.16683860518815,
+          "expert_bytes_to_remove_at_target": 404657754.58461523,
+          "fraction_to_remove": 0.13833161394811855
+        }
+      },
+      "mean_native_counters": {
+        "expert_upload_bytes": 2925273139.2,
+        "pinned_retained_bytes": 885221222.4,
+        "gathered_upload_bytes": 1297990656,
+        "pinned_retained_prepare_ns": 19725305.966666665,
+        "gathered_prepare_ns": 28905028.6
+      },
+      "http": [
+        {
+          "late_aggregate_tok_s": 25.79762121951406,
+          "median_user_tok_s": 6.450115750807269,
+          "median_ttft_s": 3.925226956998813
+        },
+        {
+          "late_aggregate_tok_s": 25.948515845438504,
+          "median_user_tok_s": 6.488074017978316,
+          "median_ttft_s": 3.910936488002335
+        }
+      ]
+    },
+    "joint_shortlist_decay": {
+      "concurrency": 4,
+      "target_tok_s": 100,
+      "target_step_ms": 40.0,
+      "expert_GB_per_late_grant": 2.8268739072,
+      "kernel_only_ms": 53.82247699999999,
+      "kernel_ms_over_budget": 13.822476999999992,
+      "current_serial_kernel_only_tok_s": 74.31839303865559,
+      "ideal_layer_overlap_at_pinned_rate_tok_s": 45.259290685931745,
+      "host_copy": {
+        "registered_host_copy_replay": {
+          "rate_GB_s": 56.08636432562972,
+          "copy_only_ms": 50.40215997577519,
+          "copy_only_tok_s": 79.36167818844513,
+          "expert_bytes_to_remove_at_target": 583419334.1748114,
+          "fraction_to_remove": 0.20638321811554886
+        },
+        "pcie_line_rate": {
+          "rate_GB_s": 63.01538461538462,
+          "copy_only_ms": 44.8600595625,
+          "copy_only_tok_s": 89.16617675077123,
+          "expert_bytes_to_remove_at_target": 306258522.58461523,
+          "fraction_to_remove": 0.10833823249228768
+        }
+      },
+      "mean_native_counters": {
+        "expert_upload_bytes": 2826873907.2,
+        "pinned_retained_bytes": 698407833.6,
+        "gathered_upload_bytes": 2009033625.6,
+        "pinned_retained_prepare_ns": 16162187.15,
+        "gathered_prepare_ns": 44368758.53333333
+      },
+      "http": [
+        {
+          "late_aggregate_tok_s": 27.950712224480757,
+          "median_user_tok_s": 6.988633550369938,
+          "median_ttft_s": 3.920082888998877
+        },
+        {
+          "late_aggregate_tok_s": 28.15913416120594,
+          "median_user_tok_s": 7.040774136443063,
+          "median_ttft_s": 3.908032634997653
+        }
+      ]
+    }
+  },
+  "scope": "Two orders of the direct crossover and two position-matched CUDA intervals per configuration. The encoded link and registered-bandwidth prices keep current bytes; the layer-wise overlap model retains current GPU durations. Host timers can overlap GPU work."
+}

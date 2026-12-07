@@ -1,0 +1,85 @@
+{
+  "report_sha256": "9003a2bd252e111996d82f5afa4470628f6781b8d5a7ea44a20347128757c263",
+  "trace_sha256": "97a66d2dfaf5d92ac54f473e89c35a00c64f4939fa5f1954fccaa802c17fbdb1",
+  "extracted_rows": 25043,
+  "windows": [
+    {
+      "arm": "joint",
+      "position": 34,
+      "attention_calls": 96,
+      "router_calls": [
+        48,
+        0
+      ],
+      "router_ms": 4.251275,
+      "attention_ms": 6.073868,
+      "kernel_ms": 56.124935,
+      "h2d_bytes": 2996090896
+    },
+    {
+      "arm": "joint",
+      "position": 36,
+      "attention_calls": 96,
+      "router_calls": [
+        48,
+        0
+      ],
+      "router_ms": 4.249994,
+      "attention_ms": 6.08404,
+      "kernel_ms": 56.633541,
+      "h2d_bytes": 3355611664
+    },
+    {
+      "arm": "joint_shortlist",
+      "position": 34,
+      "attention_calls": 96,
+      "router_calls": [
+        0,
+        48
+      ],
+      "router_ms": 1.049061,
+      "attention_ms": 6.082694,
+      "kernel_ms": 52.949134,
+      "h2d_bytes": 2996090896
+    },
+    {
+      "arm": "joint_shortlist",
+      "position": 36,
+      "attention_calls": 96,
+      "router_calls": [
+        0,
+        48
+      ],
+      "router_ms": 1.048483,
+      "attention_ms": 6.086048,
+      "kernel_ms": 53.437229,
+      "h2d_bytes": 3355611664
+    },
+    {
+      "arm": "joint_shortlist_decay",
+      "position": 34,
+      "attention_calls": 96,
+      "router_calls": [
+        0,
+        48
+      ],
+      "router_ms": 1.048547,
+      "attention_ms": 6.0757,
+      "kernel_ms": 53.457178,
+      "h2d_bytes": 2944250896
+    },
+    {
+      "arm": "joint_shortlist_decay",
+      "position": 36,
+      "attention_calls": 96,
+      "router_calls": [
+        0,
+        48
+      ],
+      "router_ms": 1.048193,
+      "attention_ms": 6.08783,
+      "kernel_ms": 54.187776,
+      "h2d_bytes": 3427524112
+    }
+  ]
+}

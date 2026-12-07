@@ -1,0 +1,61 @@
+{
+  "pair": [
+    "joint_shortlist",
+    "joint_shortlist_decay"
+  ],
+  "package_sha256": "cee267c0432970a8639087d87ac92584c2ee57d4d801e1292447ed9ddb85eae7",
+  "archive_sha256": "856e96159c85b03b3126d876de2d011d7a4d4edd59cd903552d2ab584f95c52f",
+  "partial_report_sha256": "9003a2bd252e111996d82f5afa4470628f6781b8d5a7ea44a20347128757c263",
+  "raw_http": [
+    {
+      "path": "joint_shortlist-to-joint_shortlist_decay/projection-2-joint_shortlist/http-result.json",
+      "sha256": "28c4b884289e0fbf7a3c9e20eb0be1be40198e8ea5080a07d47a726ea24068fc",
+      "arm": "joint_shortlist",
+      "matched_tokens": true,
+      "peak_clients": 4,
+      "continuation_aggregate_tok_s": 26.433127641787195,
+      "continuation_median_tok_s_user": 6.609031302366659,
+      "ttft_p50_s": 3.9256527420002385
+    },
+    {
+      "path": "joint_shortlist-to-joint_shortlist_decay/projection-3-joint_shortlist_decay/http-result.json",
+      "sha256": "6f2cfc8db7be9d1a4fb8325f26d702b31569ed6d8f527ea9ef50bf99dc1c355b",
+      "arm": "joint_shortlist_decay",
+      "matched_tokens": true,
+      "peak_clients": 4,
+      "continuation_aggregate_tok_s": 28.158138828893076,
+      "continuation_median_tok_s_user": 7.040200279773816,
+      "ttft_p50_s": 3.9052895509994414
+    },
+    {
+      "path": "joint_shortlist-to-joint_shortlist_decay/projection-4-joint_shortlist_decay/http-result.json",
+      "sha256": "f01135e8f8645a280108c274a32f39b558cb7a89c347eada6b7708a1f0c2db52",
+      "arm": "joint_shortlist_decay",
+      "matched_tokens": true,
+      "peak_clients": 4,
+      "continuation_aggregate_tok_s": 28.159158991943944,
+      "continuation_median_tok_s_user": 7.040827432650261,
+      "ttft_p50_s": 3.937688538000657
+    },
+    {
+      "path": "joint_shortlist-to-joint_shortlist_decay/projection-5-joint_shortlist/http-result.json",
+      "sha256": "7c694ccfd3f1aa1c802212cb5f976d7da0b54f9f0a25ee6715b477faca22ddef",
+      "arm": "joint_shortlist",
+      "matched_tokens": true,
+      "peak_clients": 4,
+      "continuation_aggregate_tok_s": 26.49208383025079,
+      "continuation_median_tok_s_user": 6.624054982644818,
+      "ttft_p50_s": 3.92973473299935
+    }
+  ],
+  "exact_heads": 28,
+  "exact_uncertain_heads": 10,
+  "natural_match": true,
+  "measured_quality_preserved": true,
+  "natural_correct": 3,
+  "hosted_correct": 3,
+  "paired_gains_percent": [
+    6.525944301721109,
+    6.292729452220569
+  ]
+}

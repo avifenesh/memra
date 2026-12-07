@@ -1,0 +1,118 @@
+diff --git a/crates/memra-engine/src/bin/inkling2_exl3.rs b/crates/memra-engine/src/bin/inkling2_exl3.rs
+index 14df7e071d..de2fde2f32 100644
+--- a/crates/memra-engine/src/bin/inkling2_exl3.rs
++++ b/crates/memra-engine/src/bin/inkling2_exl3.rs
+@@ -1463,6 +1463,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
+                             let all_logits = req.get("logits").and_then(Value::as_bool).unwrap_or(false);
+                             let segmented = segmented_uploads(&req)?;
+                             let schedule = joint_expert_schedule(&req)?;
++                            let route_ids = optional_bool(&req,"capture_expert_routes")?.unwrap_or(false);
+                             let products = joint_products(&req, &schedule)?;
+                             let router_threads = req.get("host_router_threads").map(|v| v.as_u64()
+                                 .and_then(|n| usize::try_from(n).ok()).ok_or("host_router_threads must be a nonnegative integer")).transpose()?.unwrap_or(0);
+@@ -1480,7 +1481,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
+                             route.configure_decode_slots(true,false);
+                             route.dev.set_staged_prefill_reuse_for_request(None)?;
+                             route.dev.set_segmented_uploads_for_request(segmented);
+-                            let decoded = route.with_host_router(router_threads,batch.len(),quartet,|route| route.with_small_bf16_plan(plan, |route| {
++                            let decoded = route.with_decoded_expert_routes(route_ids, |route| route.with_host_router(router_threads,batch.len(),quartet,|route| route.with_small_bf16_plan(plan, |route| {
+                                 route.with_joint_q8_attention(joint_q8, |route| route.with_single_decode_host_limit(limit, |route| match schedule {
+                                     JointExpertSchedule::Default => route.decode_sessions(&batch, all_logits),
+                                     JointExpertSchedule::VisitRetained {scoring,transfer} =>
+@@ -1488,12 +1489,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
+                                     JointExpertSchedule::Wave { retain, transfer } =>
+                                         route.decode_sessions_with_wave_products(&batch, all_logits, retain, transfer, products),
+                                 }))
+-                            }));
++                            })));
+                             route.dev.set_segmented_uploads_for_request(None);
+-                            let (positions, output) = decoded?;
++                            let ((positions, output), captured_routes) = decoded?;
+                             let mut event = json!({"event":"decoded_sessions", "batch": batch, "tokens": output.argmax,
+                                 "starting_positions":positions,
+                                 "elapsed_s":started.elapsed().as_secs_f64(),"counters":RequestCounters::read(&route).since(before)});
++                            if let Some(routes)=captured_routes { event["expert_routes"]=json!(routes); }
+                             if all_logits { event["logits"] = json!(output.logits); }
+                             Ok(event)
+                         });
+diff --git a/crates/memra-engine/src/inkling2_gpu.rs b/crates/memra-engine/src/inkling2_gpu.rs
+index 3851e690c3..086bdb6283 100644
+--- a/crates/memra-engine/src/inkling2_gpu.rs
++++ b/crates/memra-engine/src/inkling2_gpu.rs
+@@ -22,7 +22,7 @@
+ //! from that row alone, so the bits of a row do not depend on the chunking.
+ 
+ use core::ffi::c_void;
+-use std::cell::Cell;
++use std::cell::{Cell, RefCell};
+ use std::collections::BTreeMap;
+ use std::sync::Arc;
+ 
+@@ -1048,6 +1048,7 @@ pub struct Dev {
+     pub host_expert_input_bytes: Cell<u64>,
+     pub host_expert_output_bytes: Cell<u64>,
+     solo_bf16_projections: bool,
++    decoded_expert_routes: Option<RefCell<Vec<(usize, Vec<u32>)>>>,
+     exl3_options: Exl3ServingOptions,
+     exl3_gpu_miss_floor_for_call: usize,
+     exl3_reuse_for_request: bool,
+@@ -1336,6 +1337,7 @@ impl Dev {
+             small_bf16_projections: Cell::new(0),
+             grouped_bf16_launches: Cell::new(0),
+             solo_bf16_projections: false,
++            decoded_expert_routes: None,
+             window_backup_bytes: Cell::new(0),
+             copies: Cell::new(0),
+             round_trips: Cell::new(0),
+@@ -3856,6 +3858,22 @@ impl<'a> Route<'a> {
+             .configure_host_packs(&population, budget)
+     }
+ 
++    /// Copy only expert IDs already available to a host-backed decode grant.
++    pub fn with_decoded_expert_routes<T>(
++        &mut self,
++        capture: bool,
++        f: impl FnOnce(&mut Self) -> Result<T, String>,
++    ) -> Result<(T, Option<Vec<(usize, Vec<u32>)>>), String> {
++        let prior = std::mem::replace(
++            &mut self.dev.decoded_expert_routes,
++            capture.then(RefCell::default),
++        );
++        let result = f(self);
++        let routes =
++            std::mem::replace(&mut self.dev.decoded_expert_routes, prior).map(RefCell::into_inner);
++        result.map(|value| (value, routes))
++    }
++
+     pub fn set_router_shortlist(&mut self, enabled: bool) {
+         self.set_projection_options(enabled, self.dev.solo_bf16_projections);
+     }
+@@ -6086,6 +6104,15 @@ impl<'a> Route<'a> {
+             dev.round_trips.set(dev.round_trips.get() + 1);
+             host_ids = Some(dev.down(&w.ids, 0, pairs)?);
+         }
++        if let Some(capture) = &dev.decoded_expert_routes {
++            let LayerExperts::Paged(cache) = &lw.experts else {
++                return Err("expert route capture requires a host-backed layer".into());
++            };
++            let ids = host_ids
++                .as_deref()
++                .ok_or("expert route capture requires host-visible router IDs")?;
++            capture.borrow_mut().push((cache.layer, ids.to_vec()));
++        }
+         let (w13, w2) = match &mut lw.experts {
+             LayerExperts::Original(w13, w2) => (w13, w2),
+             LayerExperts::Paged(cache) => {
+diff --git a/crates/memra-engine/src/inkling2_gpu/exl3.rs b/crates/memra-engine/src/inkling2_gpu/exl3.rs
+index a61d14aa0c..52925d3692 100644
+--- a/crates/memra-engine/src/inkling2_gpu/exl3.rs
++++ b/crates/memra-engine/src/inkling2_gpu/exl3.rs
+@@ -1187,7 +1187,7 @@ pub(super) struct QuartetBank {
+     staged: HashMap<u32, (usize, usize, [u64; 12])>,
+ }
+ pub(super) struct Cache<'a> {
+-    layer: usize,
++    pub(super) layer: usize,
+     host_priority: Vec<u32>,
+     planner_costs: Option<(bool, Vec<host_chunk_plan::ExpertCost>)>,
+     fixed_ids: Option<Vec<u32>>,

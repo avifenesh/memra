@@ -1,0 +1,2124 @@
+{
+  "qualified_report_sha256": "9003a2bd252e111996d82f5afa4470628f6781b8d5a7ea44a20347128757c263",
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "fixture_sha256": "b4d129af455f5ae9fc32e585b7540b92899eaad42d44e3dc4b4acee191dd71ec",
+  "native_commit": "eb73cbd399d0bea719e0cea2b590274463eb34ea",
+  "source_sha256": {
+    "expert_waves.rs": "b630254f9c8283c0f6da73bfec18e94edb9303a06ca514d6b43cef6973c427a2",
+    "decode_visits.rs": "404c69ce4d9d385f79ef1d2003ddfd34ab3a453d74cb19695463b8803d435260",
+    "decode_slots.rs": "97a0f42f5837f68bf247917fc81549503aa75465192e4d9b3d6dfe6ceb70d4ee",
+    "misses.rs": "5ca5f4108d62c50f821beb84ae3a0017b82cf26a0bfe664127b78a19fa3fc958",
+    "deferred_masks.rs": "77aef8b5158e2cc22de837419d22b2f48000a2b59461494901634513dcdcb6df"
+  },
+  "slots": {
+    "11985408": 568,
+    "15966720": 111
+  },
+  "allocated_bytes": 8582451200,
+  "synchronous_checked_grants": 63,
+  "synchronous_matching_grants": 0,
+  "usable_as_production_forecast": false,
+  "grant_comparison": [
+    {
+      "grant": 1,
+      "positions": [
+        [
+          1,
+          241
+        ],
+        [
+          2,
+          244
+        ],
+        [
+          3,
+          145
+        ],
+        [
+          0,
+          165
+        ]
+      ],
+      "fixture_bytes": {
+        "expert_upload_bytes": 1369944576,
+        "pinned_retained_bytes": 0,
+        "gathered_upload_bytes": 0
+      },
+      "measured_bytes": {
+        "expert_upload_bytes": 1322085888,
+        "pinned_retained_bytes": 95800320,
+        "gathered_upload_bytes": 31933440
+      },
+      "matched": false
+    },
+    {
+      "grant": 2,
+      "positions": [
+        [
+          1,
+          242
+        ],
+        [
+          2,
+          245
+        ],
+        [
+          3,
+          146
+        ],
+        [
+          0,
+          166
+        ]
+      ],
+      "fixture_bytes": {
+        "expert_upload_bytes": 747035136,
+        "pinned_retained_bytes": 0,
+        "gathered_upload_bytes": 0
+      },
+      "measured_bytes": {
+        "expert_upload_bytes": 763001856,
+        "pinned_retained_bytes": 0,
+        "gathered_upload_bytes": 0
+      },
+      "matched": false
+    },
+    {
+      "grant": 3,
+      "positions": [
+        [
+          1,
+          243
+        ],
+        [
+          2,
+          246
+        ],
+        [
+          3,
+          147
+        ],
+        [
+          0,
+          167
+        ]
+      ],
+      "fixture_bytes": {
+        "expert_upload_bytes": 531256320,
+        "pinned_retained_bytes": 0,
+        "gathered_upload_bytes": 0
+      },
+      "measured_bytes": {
+        "expert_upload_bytes": 906743808,
+        "pinned_retained_bytes": 0,
+        "gathered_upload_bytes": 0
+      },
+      "matched": false
+    },
+    {
+      "grant": 4,
+      "positions": [
+        [
+          1,
+          244
+        ],
+        [
+          2,
+          247
+        ],
+        [
+          3,
+          148
+        ],
+        [
+          0,
+          168
+        ]
+      ],
+      "fixture_bytes": {
+        "expert_upload_bytes": 407503872,
+        "pinned_retained_bytes": 0,
+        "gathered_upload_bytes": 0
+      },
+      "measured_bytes": {
+        "expert_upload_bytes": 1030703616,
+        "pinned_retained_bytes": 47941632,
+        "gathered_upload_bytes": 23970816
+      },
+      "matched": false
+    },
+    {
+      "grant": 5,
+      "positions": [
+        [
+          1,
+          245
+        ],
+        [
+          2,
+          248
+        ],
+        [
+          3,
+          149
+        ],
+        [
+          0,
+          169
+        ]
+      ],
+      "fixture_bytes": {
+        "expert_upload_bytes": 391495680,
+        "pinned_retained_bytes": 0,
+        "gathered_upload_bytes": 0
+      },
+      "measured_bytes": {
+        "expert_upload_bytes": 695112192,
+        "pinned_retained_bytes": 35956224,
+        "gathered_upload_bytes": 23970816
+      },
+      "matched": false
+    },
+    {
+      "grant": 6,
+      "positions": [
+        [
+          1,
+          246
+        ],
+        [
+          2,
+          249
+        ],
+        [
+          3,
+          150
+        ],
+        [
+          0,
+          170
+        ]
+      ],
+      "fixture_bytes": {
+        "expert_upload_bytes": 471412224,
+        "pinned_retained_bytes": 0,
+        "gathered_upload_bytes": 0
+      },
+      "measured_bytes": {
+        "expert_upload_bytes": 719083008,
+        "pinned_retained_bytes": 0,
+        "gathered_upload_bytes": 0
+      },
+      "matched": false
+    },
+    {
+      "grant": 7,
+      "positions": [
+        [
+          1,
+          247
+        ],
+        [
+          2,
+          250
+        ],
+        [
+          3,
+          151
+        ],
+        [
+          0,
+          171
+        ]
+      ],
+      "fixture_bytes": {
+        "expert_upload_bytes": 399458304,
+        "pinned_retained_bytes": 0,
+        "gathered_upload_bytes": 0
+      },
+      "measured_bytes": {
+        "expert_upload_bytes": 579239424,
+        "pinned_retained_bytes": 0,
+        "gathered_upload_bytes": 0
+      },
+      "matched": false
+    },
+    {
+      "grant": 8,
+      "positions": [
+        [
+          1,
+          248
+        ],
+        [
+          2,
+          251
+        ],
+        [
+          3,
+          152
+        ],
+        [
+          0,
+          172
+        ]
+      ],
+      "fixture_bytes": {
+        "expert_upload_bytes": 739031040,
+        "pinned_retained_bytes": 0,
+        "gathered_upload_bytes": 0
+      },
+      "measured_bytes": {
+        "expert_upload_bytes": 579239424,
+        "pinned_retained_bytes": 0,
+        "gathered_upload_bytes": 0
+      },
+      "matched": false
+    },
+    {
+      "grant": 9,
+      "positions": [
+        [
+          1,
+          249
+        ],
+        [
+          2,
+          252
+        ],
+        [
+          3,
+          153
+        ],
+        [
+          0,
+          173
+        ]
+      ],
+      "fixture_bytes": {
+        "expert_upload_bytes": 1242418176,
+        "pinned_retained_bytes": 47941632,
+        "gathered_upload_bytes": 35956224
+      },
+      "measured_bytes": {
+        "expert_upload_bytes": 575299584,
+        "pinned_retained_bytes": 47941632,
+        "gathered_upload_bytes": 11985408
+      },
+      "matched": false
+    },
+    {
+      "grant": 10,
+      "positions": [
+        [
+          1,
+          250
+        ],
+        [
+          2,
+          253
+        ],
+        [
+          3,
+          154
+        ],
+        [
+          0,
+          174
+        ]
+      ],
+      "fixture_bytes": {
+        "expert_upload_bytes": 910766592,
+        "pinned_retained_bytes": 47941632,
+        "gathered_upload_bytes": 23970816
+      },
+      "measured_bytes": {
+        "expert_upload_bytes": 331568640,
+        "pinned_retained_bytes": 0,
+        "gathered_upload_bytes": 0
+      },
+      "matched": false
+    },
+    {
+      "grant": 11,
+      "positions": [
+        [
+          1,
+          251
+        ],
+        [
+          2,
+          254
+        ],
+        [
+          3,
+          155
+        ],
+        [
+          0,
+          175
+        ]
+      ],
+      "fixture_bytes": {
+        "expert_upload_bytes": 659197440,
+        "pinned_retained_bytes": 0,
+        "gathered_upload_bytes": 0
+      },
+      "measured_bytes": {
+        "expert_upload_bytes": 351558144,
+        "pinned_retained_bytes": 0,
+        "gathered_upload_bytes": 0
+      },
+      "matched": false
+    },
+    {
+      "grant": 12,
+      "positions": [
+        [
+          1,
+          252
+        ],
+        [
+          2,
+          255
+        ],
+        [
+          3,
+          156
+        ],
+        [
+          0,
+          176
+        ]
+      ],
+      "fixture_bytes": {
+        "expert_upload_bytes": 623199744,
+        "pinned_retained_bytes": 95883264,
+        "gathered_upload_bytes": 191766528
+      },
+      "measured_bytes": {
+        "expert_upload_bytes": 1254279168,
+        "pinned_retained_bytes": 99864576,
+        "gathered_upload_bytes": 183762432
+      },
+      "matched": false
+    },
+    {
+      "grant": 13,
+      "positions": [
+        [
+          1,
+          253
+        ],
+        [
+          2,
+          256
+        ],
+        [
+          3,
+          157
+        ],
+        [
+          0,
+          177
+        ]
+      ],
+      "fixture_bytes": {
+        "expert_upload_bytes": 1094570496,
+        "pinned_retained_bytes": 155810304,
+        "gathered_upload_bytes": 299635200
+      },
+      "measured_bytes": {
+        "expert_upload_bytes": 1474039296,
+        "pinned_retained_bytes": 315560448,
+        "gathered_upload_bytes": 487378944
+      },
+      "matched": false
+    },
+    {
+      "grant": 14,
+      "positions": [
+        [
+          1,
+          254
+        ],
+        [
+          2,
+          257
+        ],
+        [
+          3,
+          158
+        ],
+        [
+          0,
+          178
+        ]
+      ],
+      "fixture_bytes": {
+        "expert_upload_bytes": 1042647552,
+        "pinned_retained_bytes": 251693568,
+        "gathered_upload_bytes": 263678976
+      },
+      "measured_bytes": {
+        "expert_upload_bytes": 1482043392,
+        "pinned_retained_bytes": 311620608,
+        "gathered_upload_bytes": 615237120
+      },
+      "matched": false
+    },
+    {
+      "grant": 15,
+      "positions": [
+        [
+          1,
+          255
+        ],
+        [
+          2,
+          258
+        ],
+        [
+          3,
+          159
+        ],
+        [
+          0,
+          179
+        ]
+      ],
+      "fixture_bytes": {
+        "expert_upload_bytes": 1933383168,
+        "pinned_retained_bytes": 395518464,
+        "gathered_upload_bytes": 491401728
+      },
+      "measured_bytes": {
+        "expert_upload_bytes": 1953455616,
+        "pinned_retained_bytes": 487378944,
+        "gathered_upload_bytes": 858926592
+      },
+      "matched": false
+    },
+    {
+      "grant": 16,
+      "positions": [
+        [
+          1,
+          256
+        ],
+        [
+          2,
+          259
+        ],
+        [
+          3,
+          160
+        ],
+        [
+          0,
+          180
+        ]
+      ],
+      "fixture_bytes": {
+        "expert_upload_bytes": 982720512,
+        "pinned_retained_bytes": 279645696,
+        "gathered_upload_bytes": 303616512
+      },
+      "measured_bytes": {
+        "expert_upload_bytes": 2097197568,
+        "pinned_retained_bytes": 467389440,
+        "gathered_upload_bytes": 1026597888
+      },
+      "matched": false
+    },
+    {
+      "grant": 17,
+      "positions": [
+        [
+          1,
+          257
+        ],
+        [
+          2,
+          260
+        ],
+        [
+          3,
+          161
+        ],
+        [
+          0,
+          181
+        ]
+      ],
+      "fixture_bytes": {
+        "expert_upload_bytes": 1190412288,
+        "pinned_retained_bytes": 287649792,
+        "gathered_upload_bytes": 299635200
+      },
+      "measured_bytes": {
+        "expert_upload_bytes": 2029349376,
+        "pinned_retained_bytes": 607233024,
+        "gathered_upload_bytes": 870870528
+      },
+      "matched": false
+    },
+    {
+      "grant": 18,
+      "positions": [
+        [
+          1,
+          258
+        ],
+        [
+          2,
+          261
+        ],
+        [
+          3,
+          162
+        ],
+        [
+          0,
+          182
+        ]
+      ],
+      "fixture_bytes": {
+        "expert_upload_bytes": 2484794880,
+        "pinned_retained_bytes": 779010048,
+        "gathered_upload_bytes": 1182491136
+      },
+      "measured_bytes": {
+        "expert_upload_bytes": 2129296896,
+        "pinned_retained_bytes": 511349760,
+        "gathered_upload_bytes": 1138572288
+      },
+      "matched": false
+    },
+    {
+      "grant": 19,
+      "positions": [
+        [
+          1,
+          259
+        ],
+        [
+          2,
+          262
+        ],
+        [
+          3,
+          163
+        ],
+        [
+          0,
+          183
+        ]
+      ],
+      "fixture_bytes": {
+        "expert_upload_bytes": 1869557760,
+        "pinned_retained_bytes": 475393536,
+        "gathered_upload_bytes": 699093504
+      },
+      "measured_bytes": {
+        "expert_upload_bytes": 1973403648,
+        "pinned_retained_bytes": 375528960,
+        "gathered_upload_bytes": 842918400
+      },
+      "matched": false
+    },
+    {
+      "grant": 20,
+      "positions": [
+        [
+          1,
+          260
+        ],
+        [
+          2,
+          263
+        ],
+        [
+          3,
+          164
+        ],
+        [
+          0,
+          184
+        ]
+      ],
+      "fixture_bytes": {
+        "expert_upload_bytes": 2664410112,
+        "pinned_retained_bytes": 870829056,
+        "gathered_upload_bytes": 1354185216
+      },
+      "measured_bytes": {
+        "expert_upload_bytes": 1498051584,
+        "pinned_retained_bytes": 375528960,
+        "gathered_upload_bytes": 527316480
+      },
+      "matched": false
+    },
+    {
+      "grant": 21,
+      "positions": [
+        [
+          1,
+          261
+        ],
+        [
+          2,
+          264
+        ],
+        [
+          3,
+          165
+        ],
+        [
+          0,
+          185
+        ]
+      ],
+      "fixture_bytes": {
+        "expert_upload_bytes": 2844149760,
+        "pinned_retained_bytes": 691089408,
+        "gathered_upload_bytes": 1685670912
+      },
+      "measured_bytes": {
+        "expert_upload_bytes": 1929318912,
+        "pinned_retained_bytes": 575216640,
+        "gathered_upload_bytes": 774862848
+      },
+      "matched": false
+    },
+    {
+      "grant": 22,
+      "positions": [
+        [
+          1,
+          262
+        ],
+        [
+          2,
+          265
+        ],
+        [
+          3,
+          166
+        ],
+        [
+          0,
+          186
+        ]
+      ],
+      "fixture_bytes": {
+        "expert_upload_bytes": 2636499456,
+        "pinned_retained_bytes": 615195648,
+        "gathered_upload_bytes": 1749662208
+      },
+      "measured_bytes": {
+        "expert_upload_bytes": 2037187584,
+        "pinned_retained_bytes": 515289600,
+        "gathered_upload_bytes": 1178385408
+      },
+      "matched": false
+    },
+    {
+      "grant": 23,
+      "positions": [
+        [
+          1,
+          263
+        ],
+        [
+          2,
+          266
+        ],
+        [
+          3,
+          167
+        ],
+        [
+          0,
+          187
+        ]
+      ],
+      "fixture_bytes": {
+        "expert_upload_bytes": 2824243200,
+        "pinned_retained_bytes": 814924800,
+        "gathered_upload_bytes": 1681731072
+      },
+      "measured_bytes": {
+        "expert_upload_bytes": 2608422912,
+        "pinned_retained_bytes": 766983168,
+        "gathered_upload_bytes": 1573820928
+      },
+      "matched": false
+    },
+    {
+      "grant": 24,
+      "positions": [
+        [
+          1,
+          264
+        ],
+        [
+          2,
+          267
+        ],
+        [
+          3,
+          168
+        ],
+        [
+          0,
+          188
+        ]
+      ],
+      "fixture_bytes": {
+        "expert_upload_bytes": 2021303808,
+        "pinned_retained_bytes": 667077120,
+        "gathered_upload_bytes": 1086566400
+      },
+      "measured_bytes": {
+        "expert_upload_bytes": 2944097280,
+        "pinned_retained_bytes": 599228928,
+        "gathered_upload_bytes": 2025326592
+      },
+      "matched": false
+    },
+    {
+      "grant": 25,
+      "positions": [
+        [
+          1,
+          265
+        ],
+        [
+          2,
+          268
+        ],
+        [
+          3,
+          169
+        ],
+        [
+          0,
+          189
+        ]
+      ],
+      "fixture_bytes": {
+        "expert_upload_bytes": 2944097280,
+        "pinned_retained_bytes": 962731008,
+        "gathered_upload_bytes": 1749662208
+      },
+      "measured_bytes": {
+        "expert_upload_bytes": 3267661824,
+        "pinned_retained_bytes": 659114496,
+        "gathered_upload_bytes": 2284982784
+      },
+      "matched": false
+    },
+    {
+      "grant": 26,
+      "positions": [
+        [
+          1,
+          266
+        ],
+        [
+          2,
+          269
+        ],
+        [
+          3,
+          170
+        ],
+        [
+          0,
+          190
+        ]
+      ],
+      "fixture_bytes": {
+        "expert_upload_bytes": 2336864256,
+        "pinned_retained_bytes": 739031040,
+        "gathered_upload_bytes": 1354185216
+      },
+      "measured_bytes": {
+        "expert_upload_bytes": 2201001984,
+        "pinned_retained_bytes": 655133184,
+        "gathered_upload_bytes": 1302220800
+      },
+      "matched": false
+    },
+    {
+      "grant": 27,
+      "positions": [
+        [
+          1,
+          267
+        ],
+        [
+          2,
+          270
+        ],
+        [
+          3,
+          171
+        ],
+        [
+          0,
+          191
+        ]
+      ],
+      "fixture_bytes": {
+        "expert_upload_bytes": 2952101376,
+        "pinned_retained_bytes": 695112192,
+        "gathered_upload_bytes": 2029307904
+      },
+      "measured_bytes": {
+        "expert_upload_bytes": 3011945472,
+        "pinned_retained_bytes": 715060224,
+        "gathered_upload_bytes": 2049214464
+      },
+      "matched": false
+    },
+    {
+      "grant": 28,
+      "positions": [
+        [
+          1,
+          268
+        ],
+        [
+          2,
+          271
+        ],
+        [
+          3,
+          172
+        ],
+        [
+          0,
+          192
+        ]
+      ],
+      "fixture_bytes": {
+        "expert_upload_bytes": 2860157952,
+        "pinned_retained_bytes": 711037440,
+        "gathered_upload_bytes": 2021303808
+      },
+      "measured_bytes": {
+        "expert_upload_bytes": 2812174848,
+        "pinned_retained_bytes": 631203840,
+        "gathered_upload_bytes": 2061158400
+      },
+      "matched": false
+    },
+    {
+      "grant": 29,
+      "positions": [
+        [
+          1,
+          269
+        ],
+        [
+          2,
+          272
+        ],
+        [
+          3,
+          173
+        ],
+        [
+          0,
+          193
+        ]
+      ],
+      "fixture_bytes": {
+        "expert_upload_bytes": 2532570624,
+        "pinned_retained_bytes": 627181056,
+        "gathered_upload_bytes": 1725649920
+      },
+      "measured_bytes": {
+        "expert_upload_bytes": 3271560192,
+        "pinned_retained_bytes": 611172864,
+        "gathered_upload_bytes": 2496614400
+      },
+      "matched": false
+    },
+    {
+      "grant": 30,
+      "positions": [
+        [
+          1,
+          270
+        ],
+        [
+          2,
+          273
+        ],
+        [
+          3,
+          174
+        ],
+        [
+          0,
+          194
+        ]
+      ],
+      "fixture_bytes": {
+        "expert_upload_bytes": 2931904512,
+        "pinned_retained_bytes": 687025152,
+        "gathered_upload_bytes": 2073102336
+      },
+      "measured_bytes": {
+        "expert_upload_bytes": 2580429312,
+        "pinned_retained_bytes": 599187456,
+        "gathered_upload_bytes": 1829454336
+      },
+      "matched": false
+    },
+    {
+      "grant": 31,
+      "positions": [
+        [
+          1,
+          271
+        ],
+        [
+          2,
+          274
+        ],
+        [
+          3,
+          175
+        ],
+        [
+          0,
+          195
+        ]
+      ],
+      "fixture_bytes": {
+        "expert_upload_bytes": 3147807744,
+        "pinned_retained_bytes": 734966784,
+        "gathered_upload_bytes": 2281001472
+      },
+      "measured_bytes": {
+        "expert_upload_bytes": 3235686912,
+        "pinned_retained_bytes": 679104000,
+        "gathered_upload_bytes": 2436728832
+      },
+      "matched": false
+    },
+    {
+      "grant": 32,
+      "positions": [
+        [
+          1,
+          272
+        ],
+        [
+          2,
+          275
+        ],
+        [
+          3,
+          176
+        ],
+        [
+          0,
+          196
+        ]
+      ],
+      "fixture_bytes": {
+        "expert_upload_bytes": 3039856128,
+        "pinned_retained_bytes": 631120896,
+        "gathered_upload_bytes": 2252924928
+      },
+      "measured_bytes": {
+        "expert_upload_bytes": 2352789504,
+        "pinned_retained_bytes": 451381248,
+        "gathered_upload_bytes": 1793539584
+      },
+      "matched": false
+    },
+    {
+      "grant": 33,
+      "positions": [
+        [
+          1,
+          273
+        ],
+        [
+          2,
+          276
+        ],
+        [
+          3,
+          177
+        ],
+        [
+          0,
+          197
+        ]
+      ],
+      "fixture_bytes": {
+        "expert_upload_bytes": 2704430592,
+        "pinned_retained_bytes": 683085312,
+        "gathered_upload_bytes": 1849568256
+      },
+      "measured_bytes": {
+        "expert_upload_bytes": 2964086784,
+        "pinned_retained_bytes": 503345664,
+        "gathered_upload_bytes": 2280960000
+      },
+      "matched": false
+    },
+    {
+      "grant": 34,
+      "positions": [
+        [
+          1,
+          274
+        ],
+        [
+          2,
+          277
+        ],
+        [
+          3,
+          178
+        ],
+        [
+          0,
+          198
+        ]
+      ],
+      "fixture_bytes": {
+        "expert_upload_bytes": 2676354048,
+        "pinned_retained_bytes": 543283200,
+        "gathered_upload_bytes": 1981283328
+      },
+      "measured_bytes": {
+        "expert_upload_bytes": 2944097280,
+        "pinned_retained_bytes": 663137280,
+        "gathered_upload_bytes": 2113205760
+      },
+      "matched": false
+    },
+    {
+      "grant": 35,
+      "positions": [
+        [
+          1,
+          275
+        ],
+        [
+          2,
+          278
+        ],
+        [
+          3,
+          179
+        ],
+        [
+          0,
+          199
+        ]
+      ],
+      "fixture_bytes": {
+        "expert_upload_bytes": 3718960128,
+        "pinned_retained_bytes": 910766592,
+        "gathered_upload_bytes": 2772237312
+      },
+      "measured_bytes": {
+        "expert_upload_bytes": 3283545600,
+        "pinned_retained_bytes": 770964480,
+        "gathered_upload_bytes": 2368797696
+      },
+      "matched": false
+    },
+    {
+      "grant": 36,
+      "positions": [
+        [
+          1,
+          276
+        ],
+        [
+          2,
+          279
+        ],
+        [
+          3,
+          180
+        ],
+        [
+          0,
+          200
+        ]
+      ],
+      "fixture_bytes": {
+        "expert_upload_bytes": 3503222784,
+        "pinned_retained_bytes": 707014656,
+        "gathered_upload_bytes": 2688339456
+      },
+      "measured_bytes": {
+        "expert_upload_bytes": 3427370496,
+        "pinned_retained_bytes": 723064320,
+        "gathered_upload_bytes": 2584452096
+      },
+      "matched": false
+    },
+    {
+      "grant": 37,
+      "positions": [
+        [
+          1,
+          277
+        ],
+        [
+          2,
+          280
+        ],
+        [
+          3,
+          181
+        ],
+        [
+          0,
+          201
+        ]
+      ],
+      "fixture_bytes": {
+        "expert_upload_bytes": 2984117760,
+        "pinned_retained_bytes": 603210240,
+        "gathered_upload_bytes": 2125274112
+      },
+      "measured_bytes": {
+        "expert_upload_bytes": 3063868416,
+        "pinned_retained_bytes": 890818560,
+        "gathered_upload_bytes": 2001272832
+      },
+      "matched": false
+    },
+    {
+      "grant": 38,
+      "positions": [
+        [
+          1,
+          278
+        ],
+        [
+          2,
+          281
+        ],
+        [
+          3,
+          182
+        ],
+        [
+          0,
+          202
+        ]
+      ],
+      "fixture_bytes": {
+        "expert_upload_bytes": 2228954112,
+        "pinned_retained_bytes": 515289600,
+        "gathered_upload_bytes": 1477979136
+      },
+      "measured_bytes": {
+        "expert_upload_bytes": 2744368128,
+        "pinned_retained_bytes": 607233024,
+        "gathered_upload_bytes": 1973362176
+      },
+      "matched": false
+    },
+    {
+      "grant": 39,
+      "positions": [
+        [
+          1,
+          279
+        ],
+        [
+          2,
+          282
+        ],
+        [
+          3,
+          183
+        ],
+        [
+          0,
+          203
+        ]
+      ],
+      "fixture_bytes": {
+        "expert_upload_bytes": 2532612096,
+        "pinned_retained_bytes": 643147776,
+        "gathered_upload_bytes": 1749662208
+      },
+      "measured_bytes": {
+        "expert_upload_bytes": 2436770304,
+        "pinned_retained_bytes": 623158272,
+        "gathered_upload_bytes": 1737718272
+      },
+      "matched": false
+    },
+    {
+      "grant": 40,
+      "positions": [
+        [
+          1,
+          280
+        ],
+        [
+          2,
+          283
+        ],
+        [
+          3,
+          184
+        ],
+        [
+          0,
+          204
+        ]
+      ],
+      "fixture_bytes": {
+        "expert_upload_bytes": 2768297472,
+        "pinned_retained_bytes": 639166464,
+        "gathered_upload_bytes": 1941428736
+      },
+      "measured_bytes": {
+        "expert_upload_bytes": 3039980544,
+        "pinned_retained_bytes": 870829056,
+        "gathered_upload_bytes": 2113247232
+      },
+      "matched": false
+    },
+    {
+      "grant": 41,
+      "positions": [
+        [
+          1,
+          281
+        ],
+        [
+          2,
+          284
+        ],
+        [
+          3,
+          185
+        ],
+        [
+          0,
+          205
+        ]
+      ],
+      "fixture_bytes": {
+        "expert_upload_bytes": 3003858432,
+        "pinned_retained_bytes": 822887424,
+        "gathered_upload_bytes": 2037146112
+      },
+      "measured_bytes": {
+        "expert_upload_bytes": 2564545536,
+        "pinned_retained_bytes": 675122688,
+        "gathered_upload_bytes": 1813529088
+      },
+      "matched": false
+    },
+    {
+      "grant": 42,
+      "positions": [
+        [
+          1,
+          282
+        ],
+        [
+          2,
+          285
+        ],
+        [
+          3,
+          186
+        ],
+        [
+          0,
+          206
+        ]
+      ],
+      "fixture_bytes": {
+        "expert_upload_bytes": 3091820544,
+        "pinned_retained_bytes": 814883328,
+        "gathered_upload_bytes": 2228995584
+      },
+      "measured_bytes": {
+        "expert_upload_bytes": 3411320832,
+        "pinned_retained_bytes": 774987264,
+        "gathered_upload_bytes": 2504494080
+      },
+      "matched": false
+    },
+    {
+      "grant": 43,
+      "positions": [
+        [
+          1,
+          283
+        ],
+        [
+          2,
+          286
+        ],
+        [
+          3,
+          187
+        ],
+        [
+          0,
+          207
+        ]
+      ],
+      "fixture_bytes": {
+        "expert_upload_bytes": 2492633088,
+        "pinned_retained_bytes": 547264512,
+        "gathered_upload_bytes": 1869474816
+      },
+      "measured_bytes": {
+        "expert_upload_bytes": 3095801856,
+        "pinned_retained_bytes": 647129088,
+        "gathered_upload_bytes": 2360793600
+      },
+      "matched": false
+    },
+    {
+      "grant": 44,
+      "positions": [
+        [
+          1,
+          284
+        ],
+        [
+          2,
+          287
+        ],
+        [
+          3,
+          188
+        ],
+        [
+          0,
+          208
+        ]
+      ],
+      "fixture_bytes": {
+        "expert_upload_bytes": 2564545536,
+        "pinned_retained_bytes": 655133184,
+        "gathered_upload_bytes": 1721668608
+      },
+      "measured_bytes": {
+        "expert_upload_bytes": 2724378624,
+        "pinned_retained_bytes": 639166464,
+        "gathered_upload_bytes": 1925420544
+      },
+      "matched": false
+    },
+    {
+      "grant": 45,
+      "positions": [
+        [
+          1,
+          285
+        ],
+        [
+          2,
+          288
+        ],
+        [
+          3,
+          189
+        ],
+        [
+          0,
+          209
+        ]
+      ],
+      "fixture_bytes": {
+        "expert_upload_bytes": 3283628544,
+        "pinned_retained_bytes": 743053824,
+        "gathered_upload_bytes": 2448714240
+      },
+      "measured_bytes": {
+        "expert_upload_bytes": 3055822848,
+        "pinned_retained_bytes": 766941696,
+        "gathered_upload_bytes": 2228954112
+      },
+      "matched": false
+    },
+    {
+      "grant": 46,
+      "positions": [
+        [
+          1,
+          286
+        ],
+        [
+          2,
+          289
+        ],
+        [
+          3,
+          190
+        ],
+        [
+          0,
+          210
+        ]
+      ],
+      "fixture_bytes": {
+        "expert_upload_bytes": 2955916800,
+        "pinned_retained_bytes": 699052032,
+        "gathered_upload_bytes": 2148996096
+      },
+      "measured_bytes": {
+        "expert_upload_bytes": 3063785472,
+        "pinned_retained_bytes": 667118592,
+        "gathered_upload_bytes": 2296802304
+      },
+      "matched": false
+    },
+    {
+      "grant": 47,
+      "positions": [
+        [
+          1,
+          287
+        ],
+        [
+          2,
+          290
+        ],
+        [
+          3,
+          191
+        ],
+        [
+          0,
+          211
+        ]
+      ],
+      "fixture_bytes": {
+        "expert_upload_bytes": 3694823424,
+        "pinned_retained_bytes": 790953984,
+        "gathered_upload_bytes": 2831956992
+      },
+      "measured_bytes": {
+        "expert_upload_bytes": 3850675200,
+        "pinned_retained_bytes": 874810368,
+        "gathered_upload_bytes": 2951894016
+      },
+      "matched": false
+    },
+    {
+      "grant": 48,
+      "positions": [
+        [
+          1,
+          288
+        ],
+        [
+          2,
+          291
+        ],
+        [
+          3,
+          192
+        ],
+        [
+          0,
+          212
+        ]
+      ],
+      "fixture_bytes": {
+        "expert_upload_bytes": 2916103680,
+        "pinned_retained_bytes": 751016448,
+        "gathered_upload_bytes": 2105160192
+      },
+      "measured_bytes": {
+        "expert_upload_bytes": 3027870720,
+        "pinned_retained_bytes": 734966784,
+        "gathered_upload_bytes": 2244962304
+      },
+      "matched": false
+    },
+    {
+      "grant": 49,
+      "positions": [
+        [
+          1,
+          289
+        ],
+        [
+          2,
+          292
+        ],
+        [
+          3,
+          193
+        ],
+        [
+          0,
+          213
+        ]
+      ],
+      "fixture_bytes": {
+        "expert_upload_bytes": 2560439808,
+        "pinned_retained_bytes": 659114496,
+        "gathered_upload_bytes": 1853383680
+      },
+      "measured_bytes": {
+        "expert_upload_bytes": 2600501760,
+        "pinned_retained_bytes": 575216640,
+        "gathered_upload_bytes": 1953372672
+      },
+      "matched": false
+    },
+    {
+      "grant": 50,
+      "positions": [
+        [
+          1,
+          290
+        ],
+        [
+          2,
+          293
+        ],
+        [
+          3,
+          194
+        ],
+        [
+          0,
+          214
+        ]
+      ],
+      "fixture_bytes": {
+        "expert_upload_bytes": 2808110592,
+        "pinned_retained_bytes": 766983168,
+        "gathered_upload_bytes": 1993185792
+      },
+      "measured_bytes": {
+        "expert_upload_bytes": 2660304384,
+        "pinned_retained_bytes": 531256320,
+        "gathered_upload_bytes": 2033164800
+      },
+      "matched": false
+    },
+    {
+      "grant": 51,
+      "positions": [
+        [
+          1,
+          291
+        ],
+        [
+          2,
+          294
+        ],
+        [
+          3,
+          195
+        ],
+        [
+          0,
+          215
+        ]
+      ],
+      "fixture_bytes": {
+        "expert_upload_bytes": 2999877120,
+        "pinned_retained_bytes": 543283200,
+        "gathered_upload_bytes": 2396666880
+      },
+      "measured_bytes": {
+        "expert_upload_bytes": 2600501760,
+        "pinned_retained_bytes": 539301888,
+        "gathered_upload_bytes": 2025243648
+      },
+      "matched": false
+    },
+    {
+      "grant": 52,
+      "positions": [
+        [
+          1,
+          292
+        ],
+        [
+          2,
+          295
+        ],
+        [
+          3,
+          196
+        ],
+        [
+          0,
+          216
+        ]
+      ],
+      "fixture_bytes": {
+        "expert_upload_bytes": 2924024832,
+        "pinned_retained_bytes": 491318784,
+        "gathered_upload_bytes": 2352830976
+      },
+      "measured_bytes": {
+        "expert_upload_bytes": 2768421888,
+        "pinned_retained_bytes": 511349760,
+        "gathered_upload_bytes": 2153226240
+      },
+      "matched": false
+    },
+    {
+      "grant": 53,
+      "positions": [
+        [
+          1,
+          293
+        ],
+        [
+          2,
+          296
+        ],
+        [
+          3,
+          197
+        ],
+        [
+          0,
+          217
+        ]
+      ],
+      "fixture_bytes": {
+        "expert_upload_bytes": 2328901632,
+        "pinned_retained_bytes": 487337472,
+        "gathered_upload_bytes": 1697780736
+      },
+      "measured_bytes": {
+        "expert_upload_bytes": 2628536832,
+        "pinned_retained_bytes": 639124992,
+        "gathered_upload_bytes": 1789682688
+      },
+      "matched": false
+    },
+    {
+      "grant": 54,
+      "positions": [
+        [
+          1,
+          294
+        ],
+        [
+          2,
+          297
+        ],
+        [
+          3,
+          198
+        ],
+        [
+          0,
+          218
+        ]
+      ],
+      "fixture_bytes": {
+        "expert_upload_bytes": 2732341248,
+        "pinned_retained_bytes": 738989568,
+        "gathered_upload_bytes": 1909453824
+      },
+      "measured_bytes": {
+        "expert_upload_bytes": 3299512320,
+        "pinned_retained_bytes": 886795776,
+        "gathered_upload_bytes": 2364774912
+      },
+      "matched": false
+    },
+    {
+      "grant": 55,
+      "positions": [
+        [
+          1,
+          295
+        ],
+        [
+          2,
+          298
+        ],
+        [
+          3,
+          199
+        ],
+        [
+          0,
+          219
+        ]
+      ],
+      "fixture_bytes": {
+        "expert_upload_bytes": 3043878912,
+        "pinned_retained_bytes": 739031040,
+        "gathered_upload_bytes": 2196979200
+      },
+      "measured_bytes": {
+        "expert_upload_bytes": 2472726528,
+        "pinned_retained_bytes": 727045632,
+        "gathered_upload_bytes": 1529985024
+      },
+      "matched": false
+    },
+    {
+      "grant": 56,
+      "positions": [
+        [
+          1,
+          296
+        ],
+        [
+          2,
+          299
+        ],
+        [
+          3,
+          200
+        ],
+        [
+          0,
+          220
+        ]
+      ],
+      "fixture_bytes": {
+        "expert_upload_bytes": 3255552000,
+        "pinned_retained_bytes": 902762496,
+        "gathered_upload_bytes": 2352789504
+      },
+      "measured_bytes": {
+        "expert_upload_bytes": 3071831040,
+        "pinned_retained_bytes": 818864640,
+        "gathered_upload_bytes": 2157083136
+      },
+      "matched": false
+    },
+    {
+      "grant": 57,
+      "positions": [
+        [
+          1,
+          297
+        ],
+        [
+          2,
+          300
+        ],
+        [
+          3,
+          201
+        ],
+        [
+          0,
+          221
+        ]
+      ],
+      "fixture_bytes": {
+        "expert_upload_bytes": 2556707328,
+        "pinned_retained_bytes": 547305984,
+        "gathered_upload_bytes": 1897551360
+      },
+      "measured_bytes": {
+        "expert_upload_bytes": 2864180736,
+        "pinned_retained_bytes": 639166464,
+        "gathered_upload_bytes": 2049255936
+      },
+      "matched": false
+    },
+    {
+      "grant": 58,
+      "positions": [
+        [
+          1,
+          298
+        ],
+        [
+          2,
+          301
+        ],
+        [
+          3,
+          202
+        ],
+        [
+          0,
+          222
+        ]
+      ],
+      "fixture_bytes": {
+        "expert_upload_bytes": 2292779520,
+        "pinned_retained_bytes": 599145984,
+        "gathered_upload_bytes": 1529860608
+      },
+      "measured_bytes": {
+        "expert_upload_bytes": 2440751616,
+        "pinned_retained_bytes": 659155968,
+        "gathered_upload_bytes": 1681772544
+      },
+      "matched": false
+    },
+    {
+      "grant": 59,
+      "positions": [
+        [
+          1,
+          299
+        ],
+        [
+          2,
+          302
+        ],
+        [
+          3,
+          203
+        ],
+        [
+          0,
+          223
+        ]
+      ],
+      "fixture_bytes": {
+        "expert_upload_bytes": 2592580608,
+        "pinned_retained_bytes": 770964480,
+        "gathered_upload_bytes": 1761689088
+      },
+      "measured_bytes": {
+        "expert_upload_bytes": 2372944896,
+        "pinned_retained_bytes": 671141376,
+        "gathered_upload_bytes": 1518082560
+      },
+      "matched": false
+    },
+    {
+      "grant": 60,
+      "positions": [
+        [
+          1,
+          300
+        ],
+        [
+          2,
+          303
+        ],
+        [
+          3,
+          204
+        ],
+        [
+          0,
+          224
+        ]
+      ],
+      "fixture_bytes": {
+        "expert_upload_bytes": 2672455680,
+        "pinned_retained_bytes": 595206144,
+        "gathered_upload_bytes": 2013341184
+      },
+      "measured_bytes": {
+        "expert_upload_bytes": 2720438784,
+        "pinned_retained_bytes": 759020544,
+        "gathered_upload_bytes": 1857613824
+      },
+      "matched": false
+    },
+    {
+      "grant": 61,
+      "positions": [
+        [
+          1,
+          301
+        ],
+        [
+          2,
+          304
+        ],
+        [
+          3,
+          205
+        ],
+        [
+          0,
+          225
+        ]
+      ],
+      "fixture_bytes": {
+        "expert_upload_bytes": 2340969984,
+        "pinned_retained_bytes": 607191552,
+        "gathered_upload_bytes": 1506055680
+      },
+      "measured_bytes": {
+        "expert_upload_bytes": 2025326592,
+        "pinned_retained_bytes": 527316480,
+        "gathered_upload_bytes": 1206420480
+      },
+      "matched": false
+    },
+    {
+      "grant": 62,
+      "positions": [
+        [
+          1,
+          302
+        ],
+        [
+          2,
+          305
+        ],
+        [
+          3,
+          206
+        ],
+        [
+          0,
+          226
+        ]
+      ],
+      "fixture_bytes": {
+        "expert_upload_bytes": 2256989184,
+        "pinned_retained_bytes": 691047936,
+        "gathered_upload_bytes": 1346222592
+      },
+      "measured_bytes": {
+        "expert_upload_bytes": 2384805888,
+        "pinned_retained_bytes": 838895616,
+        "gathered_upload_bytes": 1402126848
+      },
+      "matched": false
+    },
+    {
+      "grant": 63,
+      "positions": [
+        [
+          1,
+          303
+        ],
+        [
+          2,
+          306
+        ],
+        [
+          3,
+          207
+        ],
+        [
+          0,
+          227
+        ]
+      ],
+      "fixture_bytes": {
+        "expert_upload_bytes": 2336781312,
+        "pinned_retained_bytes": 595164672,
+        "gathered_upload_bytes": 1573820928
+      },
+      "measured_bytes": {
+        "expert_upload_bytes": 2161230336,
+        "pinned_retained_bytes": 699134976,
+        "gathered_upload_bytes": 1330297344
+      },
+      "matched": false
+    }
+  ],
+  "cases": {
+    "synchronous": {
+      "retained": {
+        "late_mean_bytes": {
+          "payload": {
+            "retained": 670699008.0,
+            "gathered": 0.0
+          },
+          "hits": {
+            "retained": 189879552.0,
+            "gathered": 0.0
+          }
+        },
+        "late_total_hit_GB_per_grant": 0.189879552
+      },
+      "gathered": {
+        "late_mean_bytes": {
+          "payload": {
+            "retained": 0.0,
+            "gathered": 2016997632.0
+          },
+          "hits": {
+            "retained": 0.0,
+            "gathered": 448035840.0
+          }
+        },
+        "late_total_hit_GB_per_grant": 0.44803584
+      },
+      "both": {
+        "late_mean_bytes": {
+          "payload": {
+            "retained": 670699008.0,
+            "gathered": 2016997632.0
+          },
+          "hits": {
+            "retained": 369498931.2,
+            "gathered": 366272409.6
+          }
+        },
+        "late_total_hit_GB_per_grant": 0.7357713408
+      }
+    },
+    "staggered": {
+      "retained": {
+        "late_mean_bytes": {
+          "payload": {
+            "retained": 678698956.8,
+            "gathered": 0.0
+          },
+          "hits": {
+            "retained": 256455936.0,
+            "gathered": 0.0
+          }
+        },
+        "late_total_hit_GB_per_grant": 0.256455936
+      },
+      "gathered": {
+        "late_mean_bytes": {
+          "payload": {
+            "retained": 0.0,
+            "gathered": 1694125670.4
+          },
+          "hits": {
+            "retained": 0.0,
+            "gathered": 349239859.2
+          }
+        },
+        "late_total_hit_GB_per_grant": 0.3492398592
+      },
+      "both": {
+        "late_mean_bytes": {
+          "payload": {
+            "retained": 678698956.8,
+            "gathered": 1694125670.4
+          },
+          "hits": {
+            "retained": 335280384.0,
+            "gathered": 230197248.0
+          }
+        },
+        "late_total_hit_GB_per_grant": 0.565477632
+      }
+    }
+  },
+  "scope": "The frozen Q8 route fixture is checked against 63 actual grants on total, pinned-retained and gathered bytes. Where the replay differs, reuse estimates apply only to the frozen routes. The actual host pack trial records hit bytes on the live routing history. Staggered uses the same four frozen histories at different offsets. The within-layer LRU simulation visits each expert in first route appearance and starts empty. It estimates reusable CPU packing bytes. PCIe uploads still occur in every arm."
+}

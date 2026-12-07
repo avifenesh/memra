@@ -1,0 +1,915 @@
+diff --git a/crates/memra-engine/src/bin/inkling2_exl3.rs b/crates/memra-engine/src/bin/inkling2_exl3.rs
+index bda70f0f41..14df7e071d 100644
+--- a/crates/memra-engine/src/bin/inkling2_exl3.rs
++++ b/crates/memra-engine/src/bin/inkling2_exl3.rs
+@@ -232,6 +232,7 @@ struct RequestCounters {
+     pinned_retained_bytes: u64,
+     pinned_retained_fills: u64,
+     pinned_retained_packs: u64,
++    retained_host_hit_bytes: u64,
+     retained_only_split_bytes: u64,
+     retained_only_split_layers: u64,
+     pinned_retained_prepare_ns: u64,
+@@ -301,6 +302,7 @@ impl RequestCounters {
+             pinned_retained_bytes: route.dev.pinned_retained_bytes.get(),
+             pinned_retained_fills: route.dev.pinned_retained_fills.get(),
+             pinned_retained_packs: route.dev.pinned_retained_packs.get(),
++            retained_host_hit_bytes: route.dev.retained_host_hit_bytes.get(),
+             retained_only_split_bytes: route.dev.retained_only_split_bytes.get(),
+             retained_only_split_layers: route.dev.retained_only_split_layers.get(),
+             pinned_retained_prepare_ns: route.dev.pinned_retained_prepare_ns.get(),
+@@ -433,6 +435,10 @@ impl RequestCounters {
+             counters["pinned_retained_wait_ns"] =
+                 json!(self.pinned_retained_wait_ns - earlier.pinned_retained_wait_ns);
+         }
++        if self.retained_host_hit_bytes != earlier.retained_host_hit_bytes {
++            counters["retained_host_hit_bytes"] =
++                json!(self.retained_host_hit_bytes - earlier.retained_host_hit_bytes);
++        }
+         if self.small_bf16_projections != earlier.small_bf16_projections {
+             counters["small_bf16_projections"] =
+                 json!(self.small_bf16_projections - earlier.small_bf16_projections);
+@@ -1321,7 +1327,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
+             let shortlist =
+                 optional_bool(&req, "router_shortlist")?.unwrap_or(default_router_shortlist);
+             let solo_bf16 = optional_bool(&req, "solo_bf16_projections")?.unwrap_or(false);
+-            if req.get("decode_sessions").is_some()
++            if req.get("retained_host_pack_budget").is_some()
++                || req.get("decode_sessions").is_some()
+                 || req.get("prefill_sessions").is_some()
+                 || req.get("memory_state") == Some(&Value::Bool(true))
+             {
+@@ -1340,6 +1347,29 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
+         match request {
+             Ok((req, shortlist, solo_bf16)) => {
+                 route.set_projection_options(shortlist, solo_bf16);
++                if let Some(value) = req.get("retained_host_pack_budget") {
++                    #[cfg(feature = "inkling-host-experts")]
++                    let result = value
++                        .as_u64()
++                        .and_then(|n| usize::try_from(n).ok())
++                        .ok_or_else(|| {
++                            "retained_host_pack_budget must be a nonnegative byte count".to_string()
++                        })
++                        .and_then(|budget| route.configure_retained_host_packs(budget));
++                    #[cfg(not(feature = "inkling-host-experts"))]
++                    let result: Result<usize, String> = {
++                        let _ = value;
++                        Err("retained host packs require inkling-host-experts".into())
++                    };
++                    match result {
++                        Ok(bytes) => emit(
++                            &mut out,
++                            json!({"event":"retained_host_packs","allocated_bytes":bytes}),
++                        )?,
++                        Err(message) => emit(&mut out, json!({"event":"error","message":message}))?,
++                    }
++                    continue;
++                }
+                 if req.get("memory_state") == Some(&Value::Bool(true)) {
+                     emit(
+                         &mut out,
+diff --git a/crates/memra-engine/src/inkling2_gpu.rs b/crates/memra-engine/src/inkling2_gpu.rs
+index beecc21c69..3851e690c3 100644
+--- a/crates/memra-engine/src/inkling2_gpu.rs
++++ b/crates/memra-engine/src/inkling2_gpu.rs
+@@ -1095,6 +1095,7 @@ pub struct Dev {
+     pub pinned_retained_bytes: Cell<u64>,
+     pub pinned_retained_fills: Cell<u64>,
+     pub pinned_retained_packs: Cell<u64>,
++    pub retained_host_hit_bytes: Cell<u64>,
+     pub retained_only_split_bytes: Cell<u64>,
+     pub retained_only_split_layers: Cell<u64>,
+     pub pinned_retained_prepare_ns: Cell<u64>,
+@@ -1406,6 +1407,7 @@ impl Dev {
+             pinned_retained_bytes: Cell::new(0),
+             pinned_retained_fills: Cell::new(0),
+             pinned_retained_packs: Cell::new(0),
++            retained_host_hit_bytes: Cell::new(0),
+             retained_only_split_bytes: Cell::new(0),
+             retained_only_split_layers: Cell::new(0),
+             pinned_retained_prepare_ns: Cell::new(0),
+@@ -3817,6 +3819,43 @@ impl<'a> Route<'a> {
+         Ok(())
+     }
+ 
++    /// Configure or reset model-local host packs independently of request timing.
++    #[cfg(feature = "inkling-host-experts")]
++    pub fn configure_retained_host_packs(&mut self, budget: usize) -> Result<usize, String> {
++        let mut population = std::collections::BTreeMap::new();
++        if budget > 0 {
++            for layer in &self.layers {
++                let LayerExperts::Paged(cache) = &layer.experts else {
++                    return Err("retained host packs require fixed EXL3 placement".into());
++                };
++                for size in cache.registration_costs()?.into_iter().filter(|&n| n != 0) {
++                    *population.entry(size as usize).or_insert(0usize) += 1;
++                }
++            }
++        }
++        if self.dev.wave_transfer_streams.is_none() {
++            if budget == 0 {
++                return Ok(0);
++            }
++            self.dev.wave_transfer_streams = Some(
++                wave_transfer::Streams::new(&self.dev.st)
++                    .map_err(|e| format!("create retained expert upload stream: {e:?}"))?,
++            );
++        }
++        let streams = self.dev.wave_transfer_streams.as_ref().unwrap();
++        let mut gather = streams.gather.borrow_mut();
++        if gather.is_none() {
++            if budget == 0 {
++                return Ok(0);
++            }
++            *gather = Some(wave_gather::Gather::new(&streams.upload)?);
++        }
++        gather
++            .as_mut()
++            .unwrap()
++            .configure_host_packs(&population, budget)
++    }
++
+     pub fn set_router_shortlist(&mut self, enabled: bool) {
+         self.set_projection_options(enabled, self.dev.solo_bf16_projections);
+     }
+diff --git a/crates/memra-engine/src/inkling2_gpu/exl3.rs b/crates/memra-engine/src/inkling2_gpu/exl3.rs
+index a6cce0fd29..a61d14aa0c 100644
+--- a/crates/memra-engine/src/inkling2_gpu/exl3.rs
++++ b/crates/memra-engine/src/inkling2_gpu/exl3.rs
+@@ -882,6 +882,7 @@ impl<'a> Source<'a, '_> {
+                     }
+                 };
+                 let mut cache = Cache::new(
++                    p,
+                     host,
+                     capacity,
+                     coalesced,
+@@ -1186,6 +1187,7 @@ pub(super) struct QuartetBank {
+     staged: HashMap<u32, (usize, usize, [u64; 12])>,
+ }
+ pub(super) struct Cache<'a> {
++    layer: usize,
+     host_priority: Vec<u32>,
+     planner_costs: Option<(bool, Vec<host_chunk_plan::ExpertCost>)>,
+     fixed_ids: Option<Vec<u32>>,
+@@ -1244,6 +1246,7 @@ impl<'a> Cache<'a> {
+         Ok(costs)
+     }
+     fn new(
++        layer: usize,
+         host: &'a [Exl3Expert<'a>],
+         capacity: usize,
+         coalesced: bool,
+@@ -1285,6 +1288,7 @@ impl<'a> Cache<'a> {
+             }
+         }
+         Ok(Self {
++            layer,
+             host_priority: Vec::new(),
+             planner_costs: None,
+             fixed_ids,
+@@ -1616,6 +1620,8 @@ impl<'a> Cache<'a> {
+                 | wave_transfer::Mode::GatherResidentFirst
+                 | wave_transfer::Mode::GatherGroupedRetained
+                 | wave_transfer::Mode::GatherGroupedResidentFirst
++                | wave_transfer::Mode::GatherCachedRetained
++                | wave_transfer::Mode::GatherCachedResidentFirst
+                 | wave_transfer::Mode::GatherFile
+                 | wave_transfer::Mode::GatherSpread
+                 | wave_transfer::Mode::GatherBlock256
+@@ -2092,26 +2098,44 @@ impl<'a> Cache<'a> {
+         }
+         // The destinations can be distinct borrowed KV tiers. Keep normal stream
+         // tracking for each view and publish cache ownership after the complete layer.
+-        let (wait, prepare) =
+-            state
+-                .as_mut()
+-                .unwrap()
+-                .submit_retained(&spans, total, |packed, stream| {
+-                    for (id, slot, range, linear) in group {
+-                        let (mut storage, start) = cache.target(slot, tiers);
+-                        let mut dest = storage
+-                            .try_slice_mut(start..start + range.len())
+-                            .ok_or("invalid retained slot span")?;
+-                        let words = linear
+-                            .descriptors(&self.host[id as usize], dest.device_ptr_mut(stream).0);
+-                        stream
+-                            .memcpy_htod(&packed[range], &mut dest)
+-                            .map_err(|e| format!("upload retained group member: {e:?}"))?;
+-                        cache.pointers[slot] = words;
+-                        retained.insert(id, words);
+-                    }
+-                    Ok(())
+-                })?;
++        let gather = state.as_mut().unwrap();
++        let mut upload =
++            |index: usize, bytes: &[u8], stream: &Arc<CudaStream>| -> Result<(), String> {
++                let (id, slot, range, linear) = &group[index];
++                let (mut storage, start) = cache.target(*slot, tiers);
++                let mut dest = storage
++                    .try_slice_mut(start..start + range.len())
++                    .ok_or("invalid retained slot span")?;
++                let words =
++                    linear.descriptors(&self.host[*id as usize], dest.device_ptr_mut(stream).0);
++                stream
++                    .memcpy_htod(bytes, &mut dest)
++                    .map_err(|e| format!("upload retained group member: {e:?}"))?;
++                cache.pointers[*slot] = words;
++                retained.insert(*id, words);
++                Ok(())
++            };
++        let (wait, prepare) = if dev.wave_transfer_mode.cached_retained() {
++            let inputs: Vec<_> = group
++                .iter()
++                .map(|(id, _, range, linear)| wave_gather::RetainedInput {
++                    key: (self.layer, *id),
++                    fields: linear.ranges,
++                    bytes: range.len(),
++                })
++                .collect();
++            let (wait, prepare, hits) = gather.submit_cached_retained(&inputs, upload)?;
++            dev.retained_host_hit_bytes
++                .set(dev.retained_host_hit_bytes.get() + hits);
++            (wait, prepare)
++        } else {
++            gather.submit_retained(&spans, total, |packed, stream| {
++                for (index, (_, _, range, _)) in group.iter().enumerate() {
++                    upload(index, &packed[range.clone()], stream)?;
++                }
++                Ok(())
++            })?
++        };
+         self.record_retained_pack(dev, count as u64, total as u64, wait, prepare);
+         Ok(count)
+     }
+@@ -2751,6 +2775,8 @@ impl<'a> Cache<'a> {
+                                         | wave_transfer::Mode::GatherResidentFirst
+                                         | wave_transfer::Mode::GatherGroupedRetained
+                                         | wave_transfer::Mode::GatherGroupedResidentFirst
++                                        | wave_transfer::Mode::GatherCachedRetained
++                                        | wave_transfer::Mode::GatherCachedResidentFirst
+                                 ) && dev.decode_visit_sessions.is_some()
+                                     && early.is_none())
+                                 .then_some(&mut deferred),
+diff --git a/crates/memra-engine/src/inkling2_gpu/retained_host_packs.rs b/crates/memra-engine/src/inkling2_gpu/retained_host_packs.rs
+new file mode 100644
+index 0000000000..ea227062b2
+--- /dev/null
++++ b/crates/memra-engine/src/inkling2_gpu/retained_host_packs.rs
+@@ -0,0 +1,327 @@
++//! Immutable, event-fenced host copies of previously packed retained experts.
++use super::{Slot, copy::gather_destinations, pinned_bytes};
++use crate::PinnedHostArena;
++use cudarc::driver::CudaStream;
++use rayon_core::ThreadPool;
++use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
++use std::sync::Arc;
++use std::time::Instant;
++
++pub(in crate::inkling2_gpu) struct Input<'a> {
++    pub(in crate::inkling2_gpu) key: (usize, u32),
++    pub(in crate::inkling2_gpu) fields: &'a [&'a [u8]],
++    pub(in crate::inkling2_gpu) bytes: usize,
++}
++
++type Key = (usize, u32);
++
++#[derive(Clone, Copy, Debug, PartialEq, Eq)]
++enum Source {
++    Scratch,
++    Hit(usize),
++    Fill(usize),
++}
++
++/// Each class receives slots in proportion to its eligible expert population.
++fn capacity(
++    population: &BTreeMap<usize, usize>,
++    budget: usize,
++) -> Result<Vec<(usize, usize, usize)>, String> {
++    let mut classes = Vec::new();
++    let mut total = 0u128;
++    for (&size, &count) in population {
++        if size == 0 || count == 0 {
++            continue;
++        }
++        let charge = size
++            .checked_next_multiple_of(4096)
++            .ok_or("retained host pack size overflow")?;
++        total += charge as u128 * count as u128;
++        classes.push((size, count, charge));
++    }
++    if total == 0 {
++        return Err("no eligible retained experts".into());
++    }
++    let budget = (budget as u128).min(total);
++    let mut left = budget;
++    let mut slots = Vec::new();
++    let mut remainders = Vec::new();
++    for (size, count, charge) in classes {
++        let numerator = budget * count as u128;
++        let allocated = (numerator / total) as usize;
++        left -= allocated as u128 * charge as u128;
++        remainders.push((
++            std::cmp::Reverse(numerator % total),
++            size,
++            slots.len(),
++            count,
++        ));
++        slots.push((size, charge, allocated));
++    }
++    remainders.sort_unstable();
++    for (_, _, index, max) in remainders {
++        let (_, charge, allocated) = &mut slots[index];
++        if *allocated < max && *charge as u128 <= left {
++            *allocated += 1;
++            left -= *charge as u128;
++        }
++    }
++    slots.retain(|(_, _, count)| *count > 0);
++    if slots.is_empty() {
++        return Err("host pack budget is smaller than one eligible slot".into());
++    }
++    Ok(slots)
++}
++
++struct Class {
++    first: usize,
++    owners: Vec<Option<(Key, u64)>>,
++    by_key: HashMap<Key, usize>,
++    order: BTreeSet<(u64, usize)>,
++}
++
++impl Class {
++    fn new(first: usize, count: usize) -> Self {
++        Self {
++            first,
++            owners: vec![None; count],
++            by_key: HashMap::with_capacity(count),
++            order: (0..count).map(|i| (0, i)).collect(),
++        }
++    }
++
++    fn visit(&mut self, key: Key, visited: bool, age: u64, busy: &[usize]) -> Source {
++        let hit = self.by_key.get(&key).copied();
++        let slot = if let Some(slot) = hit {
++            slot
++        } else {
++            if !visited {
++                return Source::Scratch;
++            }
++            let Some(&(_, slot)) = self
++                .order
++                .iter()
++                .find(|(_, i)| !busy.contains(&(self.first + i)))
++            else {
++                return Source::Scratch;
++            };
++            slot
++        };
++        let old_age = if let Some((old_key, old_age)) = self.owners[slot] {
++            self.by_key.remove(&old_key);
++            old_age
++        } else {
++            0
++        };
++        self.order.remove(&(old_age, slot));
++        self.order.insert((age, slot));
++        self.by_key.insert(key, slot);
++        self.owners[slot] = Some((key, age));
++        if hit.is_some() {
++            Source::Hit(self.first + slot)
++        } else {
++            Source::Fill(self.first + slot)
++        }
++    }
++}
++
++pub(super) struct Arena {
++    pub(super) budget: usize,
++    pub(super) allocated: usize,
++    slots: Vec<Slot>,
++    classes: BTreeMap<usize, Class>,
++    seen: HashSet<Key>,
++    age: u64,
++}
++
++impl Arena {
++    pub(super) fn new(
++        stream: &Arc<CudaStream>,
++        population: &BTreeMap<usize, usize>,
++        budget: usize,
++    ) -> Result<Self, String> {
++        let geometry = capacity(population, budget)?;
++        let charges: Vec<_> = geometry
++            .iter()
++            .flat_map(|&(_, charge, count)| std::iter::repeat_n(charge, count))
++            .collect();
++        let allocated = charges.iter().sum();
++        let backing = PinnedHostArena::reserve(Arc::clone(stream.context()), allocated)
++            .map_err(|e| format!("allocate {allocated} pinned retained pack bytes: {e}"))?;
++        let buffers = backing
++            .try_reserve_planes(&charges)
++            .map_err(|e| format!("lease retained pack slots: {e}"))?;
++        let mut slots = Vec::with_capacity(buffers.len());
++        for mut buffer in buffers {
++            buffer.fill(0);
++            let mut slot = Slot::new(stream)?;
++            slot.buffer = Some(buffer);
++            slots.push(slot);
++        }
++        let mut first = 0;
++        let mut classes = BTreeMap::new();
++        for (size, _, count) in geometry {
++            classes.insert(size, Class::new(first, count));
++            first += count;
++        }
++        Ok(Self {
++            budget,
++            allocated,
++            slots,
++            classes,
++            seen: HashSet::new(),
++            age: 0,
++        })
++    }
++
++    pub(super) fn clear(&mut self) {
++        self.seen.clear();
++        self.age = 0;
++        for class in self.classes.values_mut() {
++            *class = Class::new(class.first, class.owners.len());
++        }
++        // Clearing ownership preserves each physical slot's last DMA fence.
++    }
++
++    pub(super) fn submit(
++        &mut self,
++        pool: &ThreadPool,
++        scratch: &mut Slot,
++        inputs: &[Input<'_>],
++        upload: impl FnMut(usize, &[u8], &Arc<CudaStream>) -> Result<(), String>,
++    ) -> Result<(u64, u64, u64), String> {
++        let result = self.submit_group(pool, scratch, inputs, upload);
++        if result.is_err() {
++            self.clear();
++        }
++        result
++    }
++
++    fn submit_group(
++        &mut self,
++        pool: &ThreadPool,
++        scratch: &mut Slot,
++        inputs: &[Input<'_>],
++        mut upload: impl FnMut(usize, &[u8], &Arc<CudaStream>) -> Result<(), String>,
++    ) -> Result<(u64, u64, u64), String> {
++        let start = Instant::now();
++        let mut selected = Vec::with_capacity(inputs.len());
++        let mut busy = Vec::new();
++        let mut fills = Vec::new();
++        let mut bypass = 0;
++        let mut hits = 0;
++        for (i, input) in inputs.iter().enumerate() {
++            self.age = self
++                .age
++                .checked_add(1)
++                .ok_or("retained host pack age overflow")?;
++            let choice = self
++                .classes
++                .get_mut(&input.bytes)
++                .map_or(Source::Scratch, |class| {
++                    class.visit(input.key, !self.seen.insert(input.key), self.age, &busy)
++                });
++            match choice {
++                Source::Scratch => bypass += input.bytes,
++                Source::Hit(slot) => {
++                    busy.push(slot);
++                    hits += input.bytes as u64;
++                }
++                Source::Fill(slot) => {
++                    busy.push(slot);
++                    fills.push((slot, i));
++                }
++            }
++            selected.push(choice);
++        }
++        let before_wait = Instant::now();
++        if bypass > 0 {
++            scratch.wait()?;
++        }
++        for &(slot, _) in &fills {
++            self.slots[slot].wait()?;
++        }
++        let after_wait = Instant::now();
++        // Split in physical slot order so scatter workers borrow disjoint mutable regions.
++        fills.sort_unstable();
++        let mut work = Vec::with_capacity(inputs.len());
++        let mut tail = self.slots.as_mut_slice();
++        let mut first = 0;
++        for &(slot, i) in &fills {
++            let (entry, rest) = tail[slot - first..].split_first_mut().unwrap();
++            tail = rest;
++            first = slot + 1;
++            let bytes = &mut entry.buffer.as_mut().unwrap().as_mut_slice()[..inputs[i].bytes];
++            work.push((bytes, inputs[i].fields));
++        }
++        if bypass > 0 {
++            let mut bytes = pinned_bytes(&mut scratch.buffer, bypass, bypass)?;
++            for (input, source) in inputs.iter().zip(&selected) {
++                if *source == Source::Scratch {
++                    let (dst, next) = bytes.split_at_mut(input.bytes);
++                    bytes = next;
++                    work.push((dst, input.fields));
++                }
++            }
++        }
++        gather_destinations(pool, &mut work)?;
++        drop(work);
++        let ready = Instant::now();
++        let mut offset = 0;
++        for (i, (input, source)) in inputs.iter().zip(&selected).enumerate() {
++            let (entry, pos) = match *source {
++                Source::Hit(slot) | Source::Fill(slot) => (&mut self.slots[slot], 0),
++                Source::Scratch => {
++                    let pos = offset;
++                    offset += input.bytes;
++                    (&mut *scratch, pos)
++                }
++            };
++            // If setup or a later copy fails, reuse and destruction synchronize the owning stream.
++            entry.need_stream_fence = true;
++            let bytes = &entry.buffer.as_ref().unwrap().as_slice()[pos..pos + input.bytes];
++            upload(i, bytes, &entry.stream)?;
++        }
++        busy.sort_unstable();
++        busy.dedup();
++        for slot in busy {
++            self.slots[slot].record()?;
++        }
++        if bypass > 0 {
++            scratch.record()?;
++        }
++        let wait = (after_wait - before_wait).as_nanos() as u64;
++        Ok((wait, (ready - start).as_nanos() as u64 - wait, hits))
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn retained_pack_slots_reproduce_eligible_checkpoint_geometry() {
++        let costs = BTreeMap::from([(11985408, 9888), (15966720, 1930)]);
++        assert_eq!(
++            capacity(&costs, 8usize << 30).unwrap(),
++            [(11985408, 11988992, 568), (15966720, 15970304, 111)]
++        );
++        assert!(capacity(&costs, 1).is_err());
++        assert_eq!(
++            capacity(&BTreeMap::from([(9, 2)]), usize::MAX).unwrap(),
++            [(9, 4096, 2)]
++        );
++    }
++
++    #[test]
++    fn retained_pack_lru_protects_same_group_sources() {
++        let mut class = Class::new(5, 2);
++        assert_eq!(class.visit((1, 7), false, 1, &[]), Source::Scratch);
++        assert_eq!(class.visit((1, 7), true, 2, &[]), Source::Fill(5));
++        assert_eq!(class.visit((2, 7), true, 3, &[5]), Source::Fill(6));
++        assert_eq!(class.visit((1, 7), true, 4, &[5, 6]), Source::Hit(5));
++        assert_eq!(class.visit((1, 9), true, 5, &[5, 6]), Source::Scratch);
++        assert_eq!(class.visit((1, 9), true, 6, &[]), Source::Fill(6));
++        assert_eq!(class.visit((2, 7), true, 7, &[6]), Source::Fill(5));
++    }
++}
+diff --git a/crates/memra-engine/src/inkling2_gpu/wave_gather.rs b/crates/memra-engine/src/inkling2_gpu/wave_gather.rs
+index 1b8c787ded..29271f6f54 100644
+--- a/crates/memra-engine/src/inkling2_gpu/wave_gather.rs
++++ b/crates/memra-engine/src/inkling2_gpu/wave_gather.rs
+@@ -11,6 +11,10 @@ mod copy;
+ pub(super) use copy::FileSpan;
+ use copy::gather_bytes;
+ 
++#[path = "retained_host_packs.rs"]
++mod retained_host_packs;
++pub(super) use retained_host_packs::Input as RetainedInput;
++
+ #[path = "wave_gather_pool.rs"]
+ mod workers;
+ 
+@@ -40,6 +44,18 @@ fn pinned_bytes(
+ }
+ 
+ impl Slot {
++    fn new(stream: &Arc<CudaStream>) -> Result<Self, String> {
++        Ok(Self {
++            buffer: None,
++            stream: Arc::clone(stream),
++            copied: stream
++                .context()
++                .new_event(None)
++                .map_err(|e| format!("expert DMA event: {e:?}"))?,
++            need_stream_fence: false,
++        })
++    }
++
+     fn record(&mut self) -> Result<(), String> {
+         self.copied
+             .record(&self.stream)
+@@ -71,6 +87,7 @@ impl Drop for Slot {
+ pub(super) struct Gather {
+     pool: ThreadPool,
+     slots: [Slot; 2],
++    host_packs: Option<retained_host_packs::Arena>,
+     next: usize,
+ }
+ 
+@@ -84,17 +101,6 @@ pub(super) struct Stats {
+ 
+ impl Gather {
+     pub(super) fn new(stream: &Arc<CudaStream>) -> Result<Self, String> {
+-        let slot = || {
+-            Ok::<_, String>(Slot {
+-                buffer: None,
+-                stream: Arc::clone(stream),
+-                copied: stream
+-                    .context()
+-                    .new_event(None)
+-                    .map_err(|e| format!("expert DMA event: {e:?}"))?,
+-                need_stream_fence: false,
+-            })
+-        };
+         let cpu_setting = match std::env::var("MEMRA_INKLING_EXL3_GATHER_CPUS") {
+             Ok(value) => Some(value),
+             Err(std::env::VarError::NotPresent) => None,
+@@ -103,7 +109,8 @@ impl Gather {
+         let pool = workers::new_pool(cpu_setting.as_deref())?;
+         Ok(Self {
+             pool,
+-            slots: [slot()?, slot()?],
++            slots: [Slot::new(stream)?, Slot::new(stream)?],
++            host_packs: None,
+             next: 0,
+         })
+     }
+@@ -196,6 +203,45 @@ impl Gather {
+         })
+     }
+ 
++    pub(super) fn configure_host_packs(
++        &mut self,
++        population: &std::collections::BTreeMap<usize, usize>,
++        budget: usize,
++    ) -> Result<usize, String> {
++        let stream = &self.slots[0].stream;
++        if let Some(arena) = &mut self.host_packs {
++            stream
++                .synchronize()
++                .map_err(|e| format!("drain retained host pack DMA: {e:?}"))?;
++            if arena.budget == budget {
++                arena.clear();
++                return Ok(arena.allocated);
++            }
++        }
++        self.host_packs = None;
++        if budget == 0 {
++            return Ok(0);
++        }
++        let arena = retained_host_packs::Arena::new(stream, population, budget)?;
++        let allocated = arena.allocated;
++        self.host_packs = Some(arena);
++        Ok(allocated)
++    }
++
++    pub(super) fn submit_cached_retained(
++        &mut self,
++        inputs: &[RetainedInput<'_>],
++        upload: impl FnMut(usize, &[u8], &Arc<CudaStream>) -> Result<(), String>,
++    ) -> Result<(u64, u64, u64), String> {
++        let arena = self
++            .host_packs
++            .as_mut()
++            .ok_or("configure retained_host_pack_budget before cached expert uploads")?;
++        let result = arena.submit(&self.pool, &mut self.slots[self.next], inputs, upload)?;
++        self.next ^= 1;
++        Ok(result)
++    }
++
+     /// Pack one layer's known retained fills once. The destination callback can
+     /// enqueue several DMA operations on this stream before recording one fence.
+     pub(super) fn submit_retained(
+@@ -270,6 +316,75 @@ mod tests {
+         assert!(stream.clone_dtoh(&storage).unwrap() == expected);
+     }
+ 
++    #[test]
++    #[ignore = "requires the sponsored CUDA device"]
++    fn retained_host_pack_hits_and_eviction_survive_partial_dma() {
++        let ctx = cudarc::driver::CudaContext::new(0).unwrap();
++        let stream = ctx.new_stream().unwrap();
++        let mut gather = Gather::new(&stream).unwrap();
++        let size = 1 << 20;
++        let classes = std::collections::BTreeMap::from([(size, 4)]);
++        assert_eq!(
++            gather.configure_host_packs(&classes, 2 * size).unwrap(),
++            2 * size
++        );
++        let source: Vec<Vec<u8>> = (0..4)
++            .map(|id| (0..size).map(|j| (j * 31 + id * 17) as u8).collect())
++            .collect();
++        let mut expected = vec![0xa5; 18 * size];
++        let mut device = stream.clone_htod(&expected).unwrap();
++        for (round, first) in [0, 0, 0, 2, 2, 2, 0, 0, 0].into_iter().enumerate() {
++            let fields = [
++                [&source[first][..137], &source[first][137..]],
++                [&source[first + 1][..351], &source[first + 1][351..]],
++            ];
++            let inputs = [
++                RetainedInput {
++                    key: (0, first as u32),
++                    fields: &fields[0],
++                    bytes: size,
++                },
++                RetainedInput {
++                    key: (0, (first + 1) as u32),
++                    fields: &fields[1],
++                    bytes: size,
++                },
++            ];
++            let result = gather.submit_cached_retained(&inputs, |i, packed, upload| {
++                if round == 2 && i == 1 {
++                    return Err("stop after cached DMA".into());
++                }
++                let lo = (2 * round + i) * size;
++                let mut dst = device.try_slice_mut(lo..lo + size).unwrap();
++                upload
++                    .memcpy_htod(packed, &mut dst)
++                    .map_err(|e| format!("{e:?}"))?;
++                expected[lo..lo + size].copy_from_slice(&source[first + i]);
++                Ok(())
++            });
++            if round == 2 {
++                assert_eq!(result.unwrap_err(), "stop after cached DMA");
++            } else {
++                assert_eq!(
++                    result.unwrap().2,
++                    if round == 5 || round == 8 {
++                        (2 * size) as u64
++                    } else {
++                        0
++                    }
++                );
++            }
++        }
++        // Reset keeps the reservation and drops its ownership before cold replay.
++        assert_eq!(
++            gather.configure_host_packs(&classes, 2 * size).unwrap(),
++            2 * size
++        );
++        assert_eq!(gather.configure_host_packs(&classes, 0).unwrap(), 0);
++        drop(gather);
++        assert!(stream.clone_dtoh(&device).unwrap() == expected);
++    }
++
+     #[test]
+     fn copies_borrowed_spans_across_worker_and_cache_line_boundaries() {
+         let pool = workers::new_pool(None).unwrap();
+diff --git a/crates/memra-engine/src/inkling2_gpu/wave_gather_copy.rs b/crates/memra-engine/src/inkling2_gpu/wave_gather_copy.rs
+index 312051139e..48924422bf 100644
+--- a/crates/memra-engine/src/inkling2_gpu/wave_gather_copy.rs
++++ b/crates/memra-engine/src/inkling2_gpu/wave_gather_copy.rs
+@@ -133,6 +133,62 @@ mod file_tests {
+     }
+ }
+ 
++/// Pack independently owned experts in a single balanced CPU worker submission.
++/// The columns are immutable checkpoint spans. The rows are disjoint host outputs.
++pub(super) fn gather_destinations(
++    pool: &rayon_core::ThreadPool,
++    outputs: &mut [(&mut [u8], &[&[u8]])],
++) -> Result<(), String> {
++    let mut total = 0usize;
++    for (dst, spans) in outputs.iter() {
++        let len = spans
++            .iter()
++            .try_fold(0usize, |sum, span| sum.checked_add(span.len()));
++        if dst.is_empty() || Some(dst.len()) != len {
++            return Err("each output must cover exactly one packed expert".into());
++        }
++        total = total
++            .checked_add(dst.len())
++            .ok_or("expert byte count overflow")?;
++    }
++    if total == 0 {
++        return Ok(());
++    }
++    let workers = pool.current_num_threads();
++    let chunk = total
++        .div_ceil(workers)
++        .checked_next_multiple_of(64)
++        .ok_or("worker chunk overflow")?;
++    let mut work: Vec<Vec<(&mut [u8], &[u8])>> = (0..workers).map(|_| Vec::new()).collect();
++    let mut offset = 0;
++    for (dst, source) in outputs {
++        let mut free = &mut **dst;
++        for span in *source {
++            let mut bytes = *span;
++            while !bytes.is_empty() {
++                let count = bytes.len().min(chunk - offset % chunk);
++                let (out, next_out) = free.split_at_mut(count);
++                let (input, next_in) = bytes.split_at(count);
++                work[offset / chunk].push((out, input));
++                offset += count;
++                free = next_out;
++                bytes = next_in;
++            }
++        }
++    }
++    pool.in_place_scope(|scope| {
++        for pieces in work.into_iter().filter(|v| !v.is_empty()) {
++            scope.spawn(move |_| {
++                for (out, input) in pieces {
++                    copy_bytes::<false>(out, input);
++                }
++                publish_stores();
++            });
++        }
++    });
++    Ok(())
++}
++
+ pub(super) fn gather_bytes<const UNROLL: bool>(
+     pool: &ThreadPool,
+     dst: &mut [u8],
+diff --git a/crates/memra-engine/src/inkling2_gpu/wave_transfer.rs b/crates/memra-engine/src/inkling2_gpu/wave_transfer.rs
+index b2bda8c17a..fd85bac3c6 100644
+--- a/crates/memra-engine/src/inkling2_gpu/wave_transfer.rs
++++ b/crates/memra-engine/src/inkling2_gpu/wave_transfer.rs
+@@ -18,6 +18,8 @@ pub(super) enum Mode {
+     GatherResidentFirst,
+     GatherGroupedRetained,
+     GatherGroupedResidentFirst,
++    GatherCachedRetained,
++    GatherCachedResidentFirst,
+     GatherFile,
+     GatherSpread,
+     GatherBlock256,
+@@ -51,6 +53,12 @@ impl Mode {
+             "overlap_gather_grouped_resident_first" if cfg!(feature = "inkling-host-experts") => {
+                 Ok(Self::GatherGroupedResidentFirst)
+             }
++            "overlap_gather_cached_retained" if cfg!(feature = "inkling-host-experts") => {
++                Ok(Self::GatherCachedRetained)
++            }
++            "overlap_gather_cached_resident_first" if cfg!(feature = "inkling-host-experts") => {
++                Ok(Self::GatherCachedResidentFirst)
++            }
+             "overlap_gather_file" if cfg!(all(unix, feature = "inkling-host-experts")) => {
+                 Ok(Self::GatherFile)
+             }
+@@ -89,6 +97,8 @@ impl Mode {
+                 | Self::GatherResidentFirst
+                 | Self::GatherGroupedRetained
+                 | Self::GatherGroupedResidentFirst
++                | Self::GatherCachedRetained
++                | Self::GatherCachedResidentFirst
+                 | Self::GatherFile
+                 | Self::GatherSpread
+                 | Self::GatherBlock256
+@@ -105,7 +115,9 @@ impl Mode {
+     pub(super) fn resident_first(self) -> bool {
+         matches!(
+             self,
+-            Self::GatherResidentFirst | Self::GatherGroupedResidentFirst
++            Self::GatherResidentFirst
++                | Self::GatherGroupedResidentFirst
++                | Self::GatherCachedResidentFirst
+         )
+     }
+ 
+@@ -114,10 +126,21 @@ impl Mode {
+         !pageable
+             && matches!(
+                 self,
+-                Self::GatherGroupedRetained | Self::GatherGroupedResidentFirst
++                Self::GatherGroupedRetained
++                    | Self::GatherGroupedResidentFirst
++                    | Self::GatherCachedRetained
++                    | Self::GatherCachedResidentFirst
+             )
+     }
+ 
++    #[cfg(feature = "inkling-host-experts")]
++    pub(super) fn cached_retained(self) -> bool {
++        matches!(
++            self,
++            Self::GatherCachedRetained | Self::GatherCachedResidentFirst
++        )
++    }
++
+     #[cfg(feature = "inkling-host-experts")]
+     pub(super) fn registered(self) -> bool {
+         matches!(self, Self::GatherRegistered | Self::GatherRegisteredBatch)

@@ -1,0 +1,61 @@
+{
+  "pair": [
+    "joint",
+    "joint_shortlist"
+  ],
+  "package_sha256": "cee267c0432970a8639087d87ac92584c2ee57d4d801e1292447ed9ddb85eae7",
+  "archive_sha256": "7db53ddc9b3ab276e6b0c940e82a3b5b0b99b574c8437f0aa1c89d45a5cb0d4b",
+  "partial_report_sha256": "87a87335dbc1bb63ad9475a10e525580ae8cb23b1ca97c657e10a70c2f799426",
+  "raw_http": [
+    {
+      "path": "joint-to-joint_shortlist/projection-2-joint/http-result.json",
+      "sha256": "26400c1200cd8daf2f17c70cbaf7414a493846d03d8e114eb7c21980e4d73079",
+      "arm": "joint",
+      "matched_tokens": true,
+      "peak_clients": 4,
+      "continuation_aggregate_tok_s": 25.849010857130253,
+      "continuation_median_tok_s_user": 6.462843917888506,
+      "ttft_p50_s": 3.8795502329994633
+    },
+    {
+      "path": "joint-to-joint_shortlist/projection-3-joint_shortlist/http-result.json",
+      "sha256": "0b1abeac435a15e87332e5c40ce6e6bc794658170dcca83a966f2db4f56f7637",
+      "arm": "joint_shortlist",
+      "matched_tokens": true,
+      "peak_clients": 4,
+      "continuation_aggregate_tok_s": 26.355406868654292,
+      "continuation_median_tok_s_user": 6.5896918044927375,
+      "ttft_p50_s": 3.920426526998199
+    },
+    {
+      "path": "joint-to-joint_shortlist/projection-4-joint_shortlist/http-result.json",
+      "sha256": "a0747719540388d074cfff8645d8c61ef7d00ebe2099accfb309d7b5f279ffa5",
+      "arm": "joint_shortlist",
+      "matched_tokens": true,
+      "peak_clients": 4,
+      "continuation_aggregate_tok_s": 26.488442086325747,
+      "continuation_median_tok_s_user": 6.622863810980905,
+      "ttft_p50_s": 3.913839603002998
+    },
+    {
+      "path": "joint-to-joint_shortlist/projection-5-joint/http-result.json",
+      "sha256": "a10e7f4692ca85e6062175fa8df9557d258e924f2b28699f520202efa971d18a",
+      "arm": "joint",
+      "matched_tokens": true,
+      "peak_clients": 4,
+      "continuation_aggregate_tok_s": 25.9275849008808,
+      "continuation_median_tok_s_user": 6.48256637475712,
+      "ttft_p50_s": 3.8825018190000264
+    }
+  ],
+  "exact_heads": 28,
+  "exact_uncertain_heads": 10,
+  "natural_match": true,
+  "measured_quality_preserved": true,
+  "natural_correct": 3,
+  "hosted_correct": 3,
+  "paired_gains_percent": [
+    1.9590537306163558,
+    2.16316786769406
+  ]
+}
