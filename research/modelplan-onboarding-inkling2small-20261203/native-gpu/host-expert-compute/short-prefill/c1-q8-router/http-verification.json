@@ -1,0 +1,138 @@
+{
+  "package_sha256": "f195d9c2a8c54549c513453a64101b163ca7d7f06e1744928af28cf316f3b83a",
+  "report_sha256": "81d85f8a520627941f991bfd2a02acd7d0bc041bad3cba53920ca2330e444ed6",
+  "rounds": [
+    {
+      "arm": "exhaustive",
+      "late_tok_s": 14.374202466457396,
+      "median_ttft_s": 2.057721240000319,
+      "mean_token_ms": 69.56907712504594
+    },
+    {
+      "arm": "shortlist",
+      "late_tok_s": 15.593450305989393,
+      "median_ttft_s": 1.9523235670003487,
+      "mean_token_ms": 64.12948900833726
+    },
+    {
+      "arm": "shortlist",
+      "late_tok_s": 15.68430387441432,
+      "median_ttft_s": 1.971939241500877,
+      "mean_token_ms": 63.7580097916422
+    },
+    {
+      "arm": "exhaustive",
+      "late_tok_s": 14.932925255110277,
+      "median_ttft_s": 1.9651848770008655,
+      "mean_token_ms": 66.96611567501047
+    }
+  ],
+  "raw_http": [
+    {
+      "case": "disambiguation_qa-003",
+      "round": 0,
+      "raw_http_sha256": "27dbc9970a559086f88e83d8910935c50b46065d3fca7f3512884b1f9a6fb134"
+    },
+    {
+      "case": "disambiguation_qa-028",
+      "round": 0,
+      "raw_http_sha256": "bbe53bd995fb27d274dcfb798d226648c9b00fdb05e3ee8419e6e2d4eeb4ac7f"
+    },
+    {
+      "case": "disambiguation_qa-074",
+      "round": 0,
+      "raw_http_sha256": "d4fdc0f774a73a65e3dbfdf96805769fcace2bdc682c0ecec5b929ade6bee785"
+    },
+    {
+      "case": "disambiguation_qa-076",
+      "round": 0,
+      "raw_http_sha256": "d9a5b9f4ef70cf7980dd2c0ab0313a0832bf5ad5f660ab120cd8b235c4b5215d"
+    },
+    {
+      "case": "disambiguation_qa-003",
+      "round": 1,
+      "raw_http_sha256": "f6b592c61414692de1f079056893cedf211c52859c443071c93fdefb620ee918"
+    },
+    {
+      "case": "disambiguation_qa-028",
+      "round": 1,
+      "raw_http_sha256": "ab560bc2ce7ff561e49862e78eba1372d874bcb842555168511851d62a8c14ad"
+    },
+    {
+      "case": "disambiguation_qa-074",
+      "round": 1,
+      "raw_http_sha256": "8b9f8fcc12e19cfa9e3aa0624c201e8ad067c0d6158a0f25921dac67f873e7c0"
+    },
+    {
+      "case": "disambiguation_qa-076",
+      "round": 1,
+      "raw_http_sha256": "62ba241361d1a9719123086803d85baccc6b96f162b859e58667b5cda263cb91"
+    },
+    {
+      "case": "disambiguation_qa-076",
+      "round": 2,
+      "raw_http_sha256": "909fd908f69d02fc6bbf6831aba571f93d9adf0b955f52872fd10329d3da38bb"
+    },
+    {
+      "case": "disambiguation_qa-074",
+      "round": 2,
+      "raw_http_sha256": "fb5ff578e61d222a8cbf31647f4102ea468f4bb4ca70e908d66cb0db94442d82"
+    },
+    {
+      "case": "disambiguation_qa-028",
+      "round": 2,
+      "raw_http_sha256": "7599751c0a1c8ea3dbfcc5b8fb073961f85192308a832ac77ae10c516250c6ff"
+    },
+    {
+      "case": "disambiguation_qa-003",
+      "round": 2,
+      "raw_http_sha256": "60d6784429380d4f80f009fa41ef27cbe7472a6f9ee2a88c5b95ddcad0d2e377"
+    },
+    {
+      "case": "disambiguation_qa-076",
+      "round": 3,
+      "raw_http_sha256": "f0ecc6f0e277b7fcf3467a3a2322cb11e35cbae80cd1ff735ca36a8365c15975"
+    },
+    {
+      "case": "disambiguation_qa-074",
+      "round": 3,
+      "raw_http_sha256": "d59f6e421239c4d825761e36330fc35e964c90233b4ebb5692c01c8632a799b9"
+    },
+    {
+      "case": "disambiguation_qa-028",
+      "round": 3,
+      "raw_http_sha256": "ced0be83b6415b09c787bcb52aead341e5f43b135bd2bed4afdd5629b3c3daad"
+    },
+    {
+      "case": "disambiguation_qa-003",
+      "round": 3,
+      "raw_http_sha256": "44459d4649fbd382953ea6ad806061af9ae222ce43c99c08ff8381793fb15965"
+    }
+  ],
+  "paired_speedups": [
+    1.0848219469829472,
+    1.0503169075360441
+  ],
+  "pooled_control_tok_s": 14.648238003580671,
+  "pooled_candidate_tok_s": 15.638745137459216,
+  "control_router_ms": [
+    4.378492,
+    4.386591,
+    4.397099,
+    4.391477
+  ],
+  "candidate_router_ms": [
+    1.081953,
+    1.08103,
+    1.082976,
+    1.083298
+  ],
+  "kernel_time_ms": [
+    31.079659,
+    31.257381,
+    29.970412,
+    30.338737
+  ],
+  "mean_unchanged_serial_kernel_ceiling_tok_s": 32.61414017519941,
+  "scope": "Sixteen independent raw HTTP receipts. All four prompt histories run twice per selector. The four matched pairs of GPU markers cover two traffic extremes at positions 34 and 60. The kernel-duration ceiling assumes the measured serial launch schedule and excludes all copy and host time."
+}
