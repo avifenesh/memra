@@ -27,7 +27,17 @@ def make_layout(root):
         assert digest(source)==hashes[source.name]
     experts,dense,head,_ = sizes(headers,load(ledger),load(encoding),load(headers/'config.json')['text_config']['unpadded_vocab_size'])
     assert experts.shape==(48,384) and all(len(set(layer))==1 for layer in experts)
-    return dict(checkpoint=load(ledger)['revision'],sources={p.name:digest(p) for p in (ledger,encoding,headers/'config.json')},
+    import numpy as np
+    placement=SHORT/'kv-c4-k8v5/cache-retention/c4-retention-routes.npz'
+    assert digest(placement)==hashes[placement.name]
+    ready=load(SHORT/'kv-c4-k8v5/kv-serving.json')['arms']['q8']['ready']
+    with np.load(placement,allow_pickle=False) as original:
+        host,slots=original['host_bytes'],original['slots']
+        assert host.shape==experts.shape and len(slots)==48 and (host==0).sum()==ready['fixed_experts']
+        assert np.array_equal(host[host!=0],experts[host!=0])
+        host_masks=[format(sum(1<<i for i,v in enumerate(row) if v),'096x') for row in host]
+    return dict(checkpoint=load(ledger)['revision'],sources={p.name:digest(p) for p in (ledger,encoding,headers/'config.json',placement)},
+                host_expert_masks=host_masks,retained_slots_by_layer=slots.tolist(),
                 expert_bytes_by_layer=experts[:,0].tolist(),shared_bytes_by_layer=dense.tolist(),output_head=head)
 
 def price(records,layout,device_rate,host_rate):
@@ -47,7 +57,22 @@ def price(records,layout,device_rate,host_rate):
                             avoidable_repeat_bytes=repeated-distinct,actual_host_upload_bytes=host,device_read_ms=dev_ms,
                             host_copy_ms=host_ms,ideal_overlap_ms=max(dev_ms,host_ms)))
     av={k:mean(row[k] for row in samples) for k in samples[0]}
-    return dict(late_steps=30,mean_per_step=av,expert_weight_reuse_fraction=av['avoidable_repeat_bytes']/av['unshared_expert_bytes'],
+    sys.path.insert(0,str(SHORT/'kv-c4-k8v5/cache-retention'))
+    from oracle import min_reads
+    host_masks=[int(mask,16) for mask in layout['host_expert_masks']]
+    sets=[dict(row['expert_routes']) for row in late]
+    oracle_bytes={}
+    for start in ('cold','warm'):
+        total=0
+        for layer,(mask,cap,size) in enumerate(zip(host_masks,layout['retained_slots_by_layer'],layers,strict=True)):
+            grants=[{expert for expert in step[layer] if mask >> expert & 1} for step in sets]
+            total+=min_reads(grants,cap,warm=start=='warm')*size
+        oracle_bytes[start]=total/len(sets)
+    assert oracle_bytes['warm'] <= oracle_bytes['cold']
+    best=oracle_bytes['warm']; best_ms=max(av['device_read_ms'],best/host_rate/1e6)
+    return dict(late_steps=30,mean_per_step=av,retained_slots=sum(layout['retained_slots_by_layer']),
+                future_aware_mean_host_bytes=oracle_bytes,ideal_warm_aggregate_at_mean_service=4000/best_ms,
+                future_aware_assumptions='Every fixed expert remains on the GPU, all resident slots can begin optimally warm, eviction sees the next 30 grants, every miss can bypass the cache, and model weight reads and PCIe service can overlap across all layers. Per-user and per-step timing variation omitted in this mean-service bound.', expert_weight_reuse_fraction=av['avoidable_repeat_bytes']/av['unshared_expert_bytes'],
                 conditional_aggregate_tok_s=4000/av['ideal_overlap_ms'],
                 scope='Four users, one read per unique weight per step, no cross-step device caching, measured sequential device and host rates, perfect global overlap. Excludes KV and activation traffic, device writes, CPU packing, launch overhead and arithmetic. Expert selections are shared by identity. Actual memory transactions may differ.')
 

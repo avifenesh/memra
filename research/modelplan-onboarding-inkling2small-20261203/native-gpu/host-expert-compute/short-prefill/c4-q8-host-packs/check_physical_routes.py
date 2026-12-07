@@ -17,6 +17,7 @@ result=price(records,layout,rate,io);avg=result['mean_per_step']
 assert math.isclose(avg['distinct_expert_bytes']/1e9,old['four_distinct_expert_GB_per_step'],rel_tol=1e-13)
 assert math.isclose(avg['unshared_expert_bytes']/1e9,old['four_repeated_rank_expert_GB_per_step'],rel_tol=1e-13)
 assert math.isclose(avg['actual_host_upload_bytes']/1e9,old['scenarios']['decayed']['host_expert_GB_per_step'],rel_tol=1e-13)
+assert math.isclose(result['future_aware_mean_host_bytes']['warm']/1e9,old['scenarios']['perfect_foresight_warm_slots']['host_expert_GB_per_step'],rel_tol=1e-13)
 print(json.dumps(dict(fixture_sha256=digest(fixture),layout_sha256=digest(HERE/'weight-layout.json'),code_sha256=digest(HERE/'physical_routes.py'),
-                      matched_metrics=['distinct expert bytes','per-rank expert bytes','actual host bytes on historical fixture'],
+                      matched_metrics=['distinct expert bytes','per-rank expert bytes','actual host bytes on historical fixture','minimum host bytes with future-aware warm admission'],
                       scope='This replay checks the accounting implementation. The current serving result requires the new native route capture.'),indent=2))

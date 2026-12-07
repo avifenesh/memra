@@ -1,11 +1,12 @@
 {
   "fixture_sha256": "b4d129af455f5ae9fc32e585b7540b92899eaad42d44e3dc4b4acee191dd71ec",
-  "layout_sha256": "24ddb135fe9cb73c9e8ad81ac87c0a0f81338f0a844ba864000d06895bb58c09",
-  "code_sha256": "9ca640507833543d30fca179f90191ea24d5243730ced04d14c45424bb185132",
+  "layout_sha256": "d1e33016f2713befda39e9db995da6e238bb718e1fd08ee78a6347d0fdc60583",
+  "code_sha256": "dcbf982489d503ffef046bbc702ccd01e8dc65f60d1164027ca13264c8c15672",
   "matched_metrics": [
     "distinct expert bytes",
     "per-rank expert bytes",
-    "actual host bytes on historical fixture"
+    "actual host bytes on historical fixture",
+    "minimum host bytes with future-aware warm admission"
   ],
   "scope": "This replay checks the accounting implementation. The current serving result requires the new native route capture."
 }
