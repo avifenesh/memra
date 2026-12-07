@@ -1,0 +1,12 @@
+   Compiling inkling-retained-pack-scatter v0.1.0 (/home/avifenesh/bench-runs/memra-inkling2-small/kv-precision/retained-host-packs/scatter)
+    Finished `release` profile [optimized] target(s) in 0.35s
+     Running unittests lib.rs (target/release/deps/inkling_retained_pack_scatter-394341018a6113c5)
+
+running 4 tests
+test workers::tests::cpu_list_rejects_missing_duplicate_and_oversized_ids ... ok
+test copy::file_tests::reads_the_open_extent_between_unaligned_memory_spans_and_propagates_short_reads ... ok
+test workers::tests::explicit_pool_binds_only_its_workers ... ok
+test tests::scattered_outputs_preserve_boundaries_and_fail_before_writing ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
