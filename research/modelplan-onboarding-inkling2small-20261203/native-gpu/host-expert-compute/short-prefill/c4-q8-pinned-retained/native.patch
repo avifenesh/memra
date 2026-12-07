@@ -1,0 +1,205 @@
+diff --git a/crates/memra-engine/src/bin/inkling2_exl3.rs b/crates/memra-engine/src/bin/inkling2_exl3.rs
+index 63d9244e7f..3409506126 100644
+--- a/crates/memra-engine/src/bin/inkling2_exl3.rs
++++ b/crates/memra-engine/src/bin/inkling2_exl3.rs
+@@ -154,6 +154,10 @@ struct RequestCounters {
+     ranked_visit_layers: u64,
+     deferred_retained_bytes: u64,
+     deferred_retained_layers: u64,
++    pinned_retained_bytes: u64,
++    pinned_retained_fills: u64,
++    pinned_retained_prepare_ns: u64,
++    pinned_retained_wait_ns: u64,
+     host_trips: u64,
+     host_pairs: u64,
+     host_waves: u64,
+@@ -216,6 +220,10 @@ impl RequestCounters {
+             ranked_visit_layers: route.exl3_ranked_visit_layers(),
+             deferred_retained_bytes: route.dev.deferred_retained_bytes.get(),
+             deferred_retained_layers: route.dev.deferred_retained_layers.get(),
++            pinned_retained_bytes: route.dev.pinned_retained_bytes.get(),
++            pinned_retained_fills: route.dev.pinned_retained_fills.get(),
++            pinned_retained_prepare_ns: route.dev.pinned_retained_prepare_ns.get(),
++            pinned_retained_wait_ns: route.dev.pinned_retained_wait_ns.get(),
+             window_backup_bytes: route.dev.window_backup_bytes.get(),
+             host_trips: route.dev.round_trips.get(),
+             host_pairs: route.dev.host_expert_pairs.get(),
+@@ -326,6 +334,16 @@ impl RequestCounters {
+             counters["gathered_prepare_ns"] =
+                 json!(self.gathered_prepare_ns - earlier.gathered_prepare_ns);
+         }
++        if self.pinned_retained_fills != earlier.pinned_retained_fills {
++            counters["pinned_retained_bytes"] =
++                json!(self.pinned_retained_bytes - earlier.pinned_retained_bytes);
++            counters["pinned_retained_fills"] =
++                json!(self.pinned_retained_fills - earlier.pinned_retained_fills);
++            counters["pinned_retained_prepare_ns"] =
++                json!(self.pinned_retained_prepare_ns - earlier.pinned_retained_prepare_ns);
++            counters["pinned_retained_wait_ns"] =
++                json!(self.pinned_retained_wait_ns - earlier.pinned_retained_wait_ns);
++        }
+         if self.small_bf16_projections != earlier.small_bf16_projections {
+             counters["small_bf16_projections"] =
+                 json!(self.small_bf16_projections - earlier.small_bf16_projections);
+diff --git a/crates/memra-engine/src/inkling2_gpu.rs b/crates/memra-engine/src/inkling2_gpu.rs
+index 2341ec53c0..502caab5b8 100644
+--- a/crates/memra-engine/src/inkling2_gpu.rs
++++ b/crates/memra-engine/src/inkling2_gpu.rs
+@@ -1040,6 +1040,10 @@ pub struct Dev {
+     ranked_visit_layers: Cell<u64>,
+     pub deferred_retained_bytes: Cell<u64>,
+     pub deferred_retained_layers: Cell<u64>,
++    pub pinned_retained_bytes: Cell<u64>,
++    pub pinned_retained_fills: Cell<u64>,
++    pub pinned_retained_prepare_ns: Cell<u64>,
++    pub pinned_retained_wait_ns: Cell<u64>,
+     exl3_prompt_retention: Option<decode_slots::PromptRetention>,
+     exl3_segmented_for_request: bool,
+     exl3_grouped_rows: bool,
+@@ -1343,6 +1347,10 @@ impl Dev {
+             ranked_visit_layers: Cell::new(0),
+             deferred_retained_bytes: Cell::new(0),
+             deferred_retained_layers: Cell::new(0),
++            pinned_retained_bytes: Cell::new(0),
++            pinned_retained_fills: Cell::new(0),
++            pinned_retained_prepare_ns: Cell::new(0),
++            pinned_retained_wait_ns: Cell::new(0),
+             exl3_prompt_retention: None,
+             exl3_segmented_for_request: exl3_options.segmented_uploads,
+             exl3_grouped_rows: std::env::var("MEMRA_INKLING_EXL3_GROUPED_ROWS").as_deref()
+diff --git a/crates/memra-engine/src/inkling2_gpu/exl3.rs b/crates/memra-engine/src/inkling2_gpu/exl3.rs
+index e3b5548117..8f6f33ea0e 100644
+--- a/crates/memra-engine/src/inkling2_gpu/exl3.rs
++++ b/crates/memra-engine/src/inkling2_gpu/exl3.rs
+@@ -1595,6 +1595,7 @@ impl<'a> Cache<'a> {
+             dev.wave_transfer_mode,
+             wave_transfer::Mode::OverlapGather
+                 | wave_transfer::Mode::GatherDeferredRetained
++                | wave_transfer::Mode::GatherPinnedRetained
+                 | wave_transfer::Mode::GatherFile
+                 | wave_transfer::Mode::GatherSpread
+                 | wave_transfer::Mode::GatherBlock256
+@@ -1979,7 +1980,7 @@ impl<'a> Cache<'a> {
+         let result = (|| {
+             for &(id, slot) in &pending.fills {
+                 let (mut target, start) = cache.target(slot, tiers);
+-                let (words, _) = self.stage_expert_view(dev, stream, id, &mut target, start)?;
++                let words = self.stage_retained_fill(dev, stream, id, &mut target, start)?;
+                 cache.pointers[slot] = words;
+                 retained.insert(id, words);
+             }
+@@ -1994,6 +1995,69 @@ impl<'a> Cache<'a> {
+         result
+     }
+ 
++    fn stage_retained_fill(
++        &mut self,
++        dev: &Dev,
++        stream: &Arc<CudaStream>,
++        id: u32,
++        target: &mut CudaViewMut<'_, u8>,
++        start: usize,
++    ) -> Result<[u64; 12], String> {
++        #[cfg(feature = "inkling-host-experts")]
++        if dev.wave_transfer_mode == wave_transfer::Mode::GatherPinnedRetained
++            && let Some(streams) = &dev.wave_transfer_streams
++            && Arc::ptr_eq(stream, &streams.upload)
++        {
++            let host = self
++                .host
++                .get(id as usize)
++                .ok_or("invalid retained expert id")?;
++            let size = bytes(host);
++            if start.is_multiple_of(4)
++                && size <= wave_gather::MAX_SLOT_BYTES
++                && let Some(linear) = LinearUpload::select(host, true, true, Some(size))
++                && linear.bytes() == size
++            {
++                let end = start
++                    .checked_add(size)
++                    .ok_or("retained upload offset overflow")?;
++                let mut destination = target
++                    .try_slice_mut(start..end)
++                    .ok_or("invalid retained slot span")?;
++                let base = destination.device_ptr_mut(stream).0;
++                let words = linear.descriptors(host, base);
++                let mut state = streams.gather.borrow_mut();
++                if state.is_none() {
++                    *state = Some(wave_gather::Gather::new(stream)?);
++                }
++                // The slot owns its pinned buffer until its recorded upload event retires.
++                // The existing deferred-wave fence then makes the destination visible to compute.
++                let stats = state.as_mut().unwrap().submit(
++                    linear.ranges,
++                    size,
++                    &mut destination,
++                    false,
++                    &[],
++                    None,
++                )?;
++                self.upload_calls += 1;
++                self.misses += 1;
++                self.copied += size as u64;
++                dev.pinned_retained_bytes
++                    .set(dev.pinned_retained_bytes.get() + size as u64);
++                dev.pinned_retained_fills
++                    .set(dev.pinned_retained_fills.get() + 1);
++                dev.pinned_retained_prepare_ns
++                    .set(dev.pinned_retained_prepare_ns.get() + stats.prepare_ns);
++                dev.pinned_retained_wait_ns
++                    .set(dev.pinned_retained_wait_ns.get() + stats.wait_ns);
++                return Ok(words);
++            }
++        }
++        self.stage_expert_view(dev, stream, id, target, start)
++            .map(|(words, _)| words)
++    }
++
+     fn staged_descriptors(
+         &mut self,
+         dev: &Dev,
+@@ -2567,9 +2631,11 @@ impl<'a> Cache<'a> {
+                                 &mut scratch.borrowed_decode,
+                                 &mut retained,
+                                 early.map(|bank| (bank, stage)),
+-                                (dev.wave_transfer_mode
+-                                    == wave_transfer::Mode::GatherDeferredRetained
+-                                    && dev.decode_visit_sessions.is_some()
++                                (matches!(
++                                    dev.wave_transfer_mode,
++                                    wave_transfer::Mode::GatherDeferredRetained
++                                        | wave_transfer::Mode::GatherPinnedRetained
++                                ) && dev.decode_visit_sessions.is_some()
+                                     && early.is_none())
+                                 .then_some(&mut deferred),
+                             )?;
+diff --git a/crates/memra-engine/src/inkling2_gpu/wave_transfer.rs b/crates/memra-engine/src/inkling2_gpu/wave_transfer.rs
+index 9dbf90b094..98c7639214 100644
+--- a/crates/memra-engine/src/inkling2_gpu/wave_transfer.rs
++++ b/crates/memra-engine/src/inkling2_gpu/wave_transfer.rs
+@@ -14,6 +14,7 @@ pub(super) enum Mode {
+     OverlapBatch,
+     OverlapGather,
+     GatherDeferredRetained,
++    GatherPinnedRetained,
+     GatherFile,
+     GatherSpread,
+     GatherBlock256,
+@@ -35,6 +36,9 @@ impl Mode {
+             "overlap_gather_deferred_retained" if cfg!(feature = "inkling-host-experts") => {
+                 Ok(Self::GatherDeferredRetained)
+             }
++            "overlap_gather_pinned_retained" if cfg!(feature = "inkling-host-experts") => {
++                Ok(Self::GatherPinnedRetained)
++            }
+             "overlap_gather_file" if cfg!(all(unix, feature = "inkling-host-experts")) => {
+                 Ok(Self::GatherFile)
+             }
+@@ -69,6 +73,7 @@ impl Mode {
+                 | Self::OverlapBatch
+                 | Self::OverlapGather
+                 | Self::GatherDeferredRetained
++                | Self::GatherPinnedRetained
+                 | Self::GatherFile
+                 | Self::GatherSpread
+                 | Self::GatherBlock256

@@ -1,0 +1,413 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "fixture_sha256": "b4d129af455f5ae9fc32e585b7540b92899eaad42d44e3dc4b4acee191dd71ec",
+  "reference_sha256": "462624cb685b91bfd631fda72031df208149d6ca885c98701c4a5c8668bd2c4b",
+  "classified_routes_sha256": "880831b71dfb2fe0a66371994e810e5e8d71f342cef833feec92ee2cb42230fa",
+  "method_sha256": "24fff06509a56e7c2ade6257b408920767aa75ab770ed4fcf4e8021755075f0e",
+  "warm_steps": 33,
+  "measured_steps": 30,
+  "cases": {
+    "synchronous": {
+      "late_retained_bytes": 47272066560,
+      "late_pack_bytes_avoided": {
+        "0": 0,
+        "128": 0,
+        "512": 0,
+        "2048": 0,
+        "4096": 2852236800,
+        "8192": 8983996416
+      }
+    },
+    "staggered": {
+      "late_retained_bytes": 49960862208,
+      "late_pack_bytes_avoided": {
+        "0": 0,
+        "128": 0,
+        "512": 0,
+        "2048": 0,
+        "4096": 2544514560,
+        "8192": 8911918080
+      }
+    },
+    "span4-0": {
+      "late_retained_bytes": 46600883712,
+      "late_pack_bytes_avoided": {
+        "0": 0,
+        "128": 0,
+        "512": 0,
+        "2048": 0,
+        "4096": 2540450304,
+        "8192": 8687969280
+      }
+    },
+    "span4-1": {
+      "late_retained_bytes": 48019226112,
+      "late_pack_bytes_avoided": {
+        "0": 0,
+        "128": 0,
+        "512": 0,
+        "2048": 0,
+        "4096": 2740055040,
+        "8192": 9023477760
+      }
+    },
+    "span4-2": {
+      "late_retained_bytes": 47435880960,
+      "late_pack_bytes_avoided": {
+        "0": 0,
+        "128": 0,
+        "512": 0,
+        "2048": 0,
+        "4096": 2700200448,
+        "8192": 8528219136
+      }
+    },
+    "span4-3": {
+      "late_retained_bytes": 47611805184,
+      "late_pack_bytes_avoided": {
+        "0": 0,
+        "128": 0,
+        "512": 0,
+        "2048": 0,
+        "4096": 2616509952,
+        "8192": 8999838720
+      }
+    },
+    "span4-4": {
+      "late_retained_bytes": 47543500800,
+      "late_pack_bytes_avoided": {
+        "0": 0,
+        "128": 0,
+        "512": 0,
+        "2048": 0,
+        "4096": 3167672832,
+        "8192": 9211304448
+      }
+    },
+    "span4-5": {
+      "late_retained_bytes": 46461371904,
+      "late_pack_bytes_avoided": {
+        "0": 0,
+        "128": 0,
+        "512": 0,
+        "2048": 0,
+        "4096": 2916145152,
+        "8192": 9575221248
+      }
+    },
+    "span12-0": {
+      "late_retained_bytes": 48506770944,
+      "late_pack_bytes_avoided": {
+        "0": 0,
+        "128": 0,
+        "512": 0,
+        "2048": 0,
+        "4096": 2544597504,
+        "8192": 8540494848
+      }
+    },
+    "span12-1": {
+      "late_retained_bytes": 48086742528,
+      "late_pack_bytes_avoided": {
+        "0": 0,
+        "128": 0,
+        "512": 0,
+        "2048": 0,
+        "4096": 2700241920,
+        "8192": 9686615040
+      }
+    },
+    "span12-2": {
+      "late_retained_bytes": 48857789952,
+      "late_pack_bytes_avoided": {
+        "0": 0,
+        "128": 0,
+        "512": 0,
+        "2048": 0,
+        "4096": 2788121088,
+        "8192": 8819767296
+      }
+    },
+    "span12-3": {
+      "late_retained_bytes": 48306627072,
+      "late_pack_bytes_avoided": {
+        "0": 0,
+        "128": 0,
+        "512": 0,
+        "2048": 0,
+        "4096": 2536593408,
+        "8192": 8376514560
+      }
+    },
+    "span12-4": {
+      "late_retained_bytes": 47663976960,
+      "late_pack_bytes_avoided": {
+        "0": 0,
+        "128": 0,
+        "512": 0,
+        "2048": 0,
+        "4096": 2972007936,
+        "8192": 9830647296
+      }
+    },
+    "span12-5": {
+      "late_retained_bytes": 47751565824,
+      "late_pack_bytes_avoided": {
+        "0": 0,
+        "128": 0,
+        "512": 0,
+        "2048": 0,
+        "4096": 2468662272,
+        "8192": 8700079104
+      }
+    },
+    "span32-0": {
+      "late_retained_bytes": 49673419776,
+      "late_pack_bytes_avoided": {
+        "0": 0,
+        "128": 0,
+        "512": 0,
+        "2048": 0,
+        "4096": 2284982784,
+        "8192": 8564548608
+      }
+    },
+    "span32-1": {
+      "late_retained_bytes": 49053952512,
+      "late_pack_bytes_avoided": {
+        "0": 0,
+        "128": 0,
+        "512": 0,
+        "2048": 0,
+        "4096": 2708246016,
+        "8192": 8828020224
+      }
+    },
+    "span32-2": {
+      "late_retained_bytes": 49825290240,
+      "late_pack_bytes_avoided": {
+        "0": 0,
+        "128": 0,
+        "512": 0,
+        "2048": 0,
+        "4096": 2452695552,
+        "8192": 8292907008
+      }
+    },
+    "span32-3": {
+      "late_retained_bytes": 49773408768,
+      "late_pack_bytes_avoided": {
+        "0": 0,
+        "128": 0,
+        "512": 0,
+        "2048": 0,
+        "4096": 2217010176,
+        "8192": 8300703744
+      }
+    },
+    "span32-4": {
+      "late_retained_bytes": 47339997696,
+      "late_pack_bytes_avoided": {
+        "0": 0,
+        "128": 0,
+        "512": 0,
+        "2048": 0,
+        "4096": 2880064512,
+        "8192": 9498954240
+      }
+    },
+    "span32-5": {
+      "late_retained_bytes": 46145769984,
+      "late_pack_bytes_avoided": {
+        "0": 0,
+        "128": 0,
+        "512": 0,
+        "2048": 0,
+        "4096": 2664368640,
+        "8192": 8796086784
+      }
+    },
+    "span64-0": {
+      "late_retained_bytes": 48770657280,
+      "late_pack_bytes_avoided": {
+        "0": 0,
+        "128": 0,
+        "512": 0,
+        "2048": 0,
+        "4096": 2696426496,
+        "8192": 10314293760
+      }
+    },
+    "span64-1": {
+      "late_retained_bytes": 47891741184,
+      "late_pack_bytes_avoided": {
+        "0": 0,
+        "128": 0,
+        "512": 0,
+        "2048": 0,
+        "4096": 2688546816,
+        "8192": 7761650688
+      }
+    },
+    "span64-2": {
+      "late_retained_bytes": 50172908544,
+      "late_pack_bytes_avoided": {
+        "0": 0,
+        "128": 0,
+        "512": 0,
+        "2048": 0,
+        "4096": 2724378624,
+        "8192": 9036002304
+      }
+    },
+    "span64-3": {
+      "late_retained_bytes": 46973468160,
+      "late_pack_bytes_avoided": {
+        "0": 0,
+        "128": 0,
+        "512": 0,
+        "2048": 0,
+        "4096": 2468745216,
+        "8192": 8101306368
+      }
+    },
+    "span64-4": {
+      "late_retained_bytes": 45478609920,
+      "late_pack_bytes_avoided": {
+        "0": 0,
+        "128": 0,
+        "512": 0,
+        "2048": 0,
+        "4096": 2512705536,
+        "8192": 9231542784
+      }
+    },
+    "span64-5": {
+      "late_retained_bytes": 45216050688,
+      "late_pack_bytes_avoided": {
+        "0": 0,
+        "128": 0,
+        "512": 0,
+        "2048": 0,
+        "4096": 3123919872,
+        "8192": 9295617024
+      }
+    },
+    "span128-0": {
+      "late_retained_bytes": 49042340352,
+      "late_pack_bytes_avoided": {
+        "0": 0,
+        "128": 0,
+        "512": 0,
+        "2048": 0,
+        "4096": 2948120064,
+        "8192": 9155731968
+      }
+    },
+    "span128-1": {
+      "late_retained_bytes": 48459285504,
+      "late_pack_bytes_avoided": {
+        "0": 0,
+        "128": 0,
+        "512": 0,
+        "2048": 0,
+        "4096": 3171820032,
+        "8192": 11025372672
+      }
+    },
+    "span128-2": {
+      "late_retained_bytes": 48467828736,
+      "late_pack_bytes_avoided": {
+        "0": 0,
+        "128": 0,
+        "512": 0,
+        "2048": 0,
+        "4096": 3032100864,
+        "8192": 10019013120
+      }
+    },
+    "span128-3": {
+      "late_retained_bytes": 48095576064,
+      "late_pack_bytes_avoided": {
+        "0": 0,
+        "128": 0,
+        "512": 0,
+        "2048": 0,
+        "4096": 2161064448,
+        "8192": 8272751616
+      }
+    },
+    "span128-4": {
+      "late_retained_bytes": 51619120128,
+      "late_pack_bytes_avoided": {
+        "0": 0,
+        "128": 0,
+        "512": 0,
+        "2048": 0,
+        "4096": 2312934912,
+        "8192": 8508768768
+      }
+    },
+    "span128-5": {
+      "late_retained_bytes": 48530949120,
+      "late_pack_bytes_avoided": {
+        "0": 0,
+        "128": 0,
+        "512": 0,
+        "2048": 0,
+        "4096": 2536634880,
+        "8192": 8983954944
+      }
+    },
+    "late-history": {
+      "late_retained_bytes": 50141058048,
+      "late_pack_bytes_avoided": {
+        "0": 0,
+        "128": 0,
+        "512": 0,
+        "2048": 0,
+        "4096": 2692403712,
+        "8192": 9028039680
+      }
+    }
+  },
+  "summary": {
+    "0": {
+      "median_fraction": 0.0,
+      "min_fraction": 0.0,
+      "max_fraction": 0.0,
+      "synchronous_bytes_per_step": 0.0
+    },
+    "128": {
+      "median_fraction": 0.0,
+      "min_fraction": 0.0,
+      "max_fraction": 0.0,
+      "synchronous_bytes_per_step": 0.0
+    },
+    "512": {
+      "median_fraction": 0.0,
+      "min_fraction": 0.0,
+      "max_fraction": 0.0,
+      "synchronous_bytes_per_step": 0.0
+    },
+    "2048": {
+      "median_fraction": 0.0,
+      "min_fraction": 0.0,
+      "max_fraction": 0.0,
+      "synchronous_bytes_per_step": 0.0
+    },
+    "4096": {
+      "median_fraction": 0.0552502712906138,
+      "min_fraction": 0.04454206032650402,
+      "max_fraction": 0.06908873783682892,
+      "synchronous_bytes_per_step": 95074560.0
+    },
+    "8192": {
+      "median_fraction": 0.18511805573358628,
+      "min_fraction": 0.16206657966724888,
+      "max_fraction": 0.22751826729038188,
+      "synchronous_bytes_per_step": 299466547.2
+    }
+  },
+  "scope": "Counterfactual host-side LRU of immutable packed retained fills. Each case starts empty. Within each layer access is in first-selected route order. Byte limits exclude allocator padding and in-flight DMA references. Reuse removes CPU repacking only. GPU uploads and the device cache stay identical. Cases include correlated offsets of four prompts."
+}

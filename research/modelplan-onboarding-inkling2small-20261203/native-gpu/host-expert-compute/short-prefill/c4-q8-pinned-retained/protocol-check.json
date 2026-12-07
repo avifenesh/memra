@@ -1,0 +1,12 @@
+{
+  "driver_sha256": "3be9e26114283ce3fe3aa545784fd117ed5f92423295bc090fbe6779ee3da608",
+  "heldout_http_sha256": "dd3d76c83697895f2601d8c6784975184c902ff5f0f59a7753dd0397616c61e9",
+  "native_wire_calls": {
+    "overlap_gather_deferred_retained": 189,
+    "overlap_gather_pinned_retained": 189
+  },
+  "negative_cases": 5,
+  "quality_heads": 28,
+  "late_full_width_grants": 120,
+  "source": "Real Layby HTTP/SSE on CPU with fixture model replies and CPU sampling."
+}

@@ -1,0 +1,19 @@
+{
+  "native_commit": "e08bc4e7b86e1ecb4cc9b6e82656589e3090a3b6",
+  "parent_commit": "a41f82c608da5d4fcb8e0b5d9ffb9b12effc413e",
+  "baseline_binary_sha256": "b88027f779ceb545c0266872ef35eaf97c0a46216e3ca09e0899e73b57debd82",
+  "binary_sha256": "7223ac26c30f6b093646390147d52811e330016ef5009e231a43a7c208cefdb9",
+  "source_patch_sha256": "4708072eb86a9ed87f8be4b0c24387b0eaa6d84de428ecc86e94434a898e8694",
+  "build_log_sha256": "0372c14b8b8f3262ff49c9aaf98a42e87cf3a77e01b199cfa307a53c975c0e36",
+  "test_log_sha256": "a279035549f1b3213ffe3a8ed2e6cd8835095604d234c6f53957ce0f40e95a79",
+  "engine_tests": "test result: ok. 80 passed; 0 failed; 5 ignored; 0 measured; 845 filtered out; finished in 0.01s",
+  "gather_physical_sha256": "3533d612dbb070d9b43222713ff6f8ad6177a7b7c24fe8a0de9840369a85ba1a",
+  "protocol_check_sha256": "73039afaa1970864dfcac6c6d4eb970fea378615831c8135769dca214b79aae3",
+  "cuda_arch": "120a",
+  "cargo_target": "memra-engine/inkling2-exl3",
+  "features": [
+    "inkling-host-experts"
+  ],
+  "build_host": "Linux development CPU with offline CUDA compilation",
+  "scope": "GPU serving and exact output checks are measured in the sponsored crossover."
+}

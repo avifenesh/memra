@@ -1,0 +1,49 @@
+{
+  "revision": "16555f40a5860090da898f1bafec667a271fc402",
+  "manifest_sha256": "fd1e1b023391089b47cc2223ce353d4adab287b121f7d4ad55675d29bd83383d",
+  "experts": 95,
+  "fields_verified": 855,
+  "payload_bytes": 1238146560,
+  "arms": {
+    "0": {
+      "raw_ms": [
+        71.834429,
+        70.04929899999999,
+        68.378591,
+        69.268336,
+        71.941548,
+        71.610895,
+        72.325801
+      ],
+      "median_ms": 71.610895,
+      "gather_GB_s": 17.289918803556358
+    },
+    "0,1,2,3": {
+      "raw_ms": [
+        42.484279,
+        41.994323,
+        39.723350999999994,
+        46.012852,
+        45.289624,
+        44.246874,
+        41.287388
+      ],
+      "median_ms": 42.484279,
+      "gather_GB_s": 29.143640639399813
+    },
+    "0,1,2,3,4,5,6,7": {
+      "raw_ms": [
+        40.688504,
+        36.414879,
+        36.010815,
+        33.508149,
+        37.486326,
+        36.253931,
+        36.854839
+      ],
+      "median_ms": 36.414879,
+      "gather_GB_s": 34.00111696100926
+    }
+  },
+  "scope": "Exact native source-range selection, two reusable CPU output buffers and production Rayon copy. Alternating sweeps of physical experts on the Linux development host. Timed loops exclude hashes and checks. Ordinary host output memory, without CUDA submission or device memory."
+}
