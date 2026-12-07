@@ -1,0 +1,856 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "source_sha256": {
+    "assignments.json": "23e9c5e136a382a5040404395d5cec121a82ddda148ad85d924f50f2069456d0",
+    "linux-qualification.json": "7bffa87e9ea3d44e703e366afd8811cc5c741c0df329e51ed7ad44ba35cddc1a",
+    "layer-traffic.json": "431c1c4d4beaa2b643af25033de50a834de69c377663e526656e39c1b75f26d5"
+  },
+  "cases": {
+    "median": {
+      "position": 54,
+      "fitted_from_position": 37,
+      "cpu_arm": "t8-p2",
+      "original_nonzero_layers": 12,
+      "spread_nonzero_layers": 18,
+      "exact_rank_products": 36,
+      "exact_saved_H2D_bytes": 494512128,
+      "copy_only_control_ms": 48.7166761627907,
+      "predicted_original_ms": 69.67602536766334,
+      "predicted_spread_ms": 61.231955166112954,
+      "predicted_unconstrained_ms": 47.91074254226652,
+      "unconstrained_cpu_ranks": 5,
+      "fitted_cold_ms_by_rank_count": {
+        "false": [
+          0.0,
+          2.0858730000000003,
+          2.0858730000000003,
+          2.8553813333333338,
+          3.6248896666666672,
+          4.394398000000001,
+          5.153533,
+          5.230342,
+          5.88154825,
+          6.532754499999999
+        ],
+        "true": [
+          0.0,
+          1.3079975,
+          1.8029060000000001,
+          2.7739244999999997
+        ]
+      },
+      "original_layers_above_fitted_range": [
+        40,
+        41
+      ],
+      "spread_layers_above_fitted_range": [
+        40,
+        41
+      ],
+      "experts": [
+        {
+          "layer": 0,
+          "expert": 4,
+          "slots": [
+            20
+          ],
+          "bytes": 11985408
+        },
+        {
+          "layer": 0,
+          "expert": 65,
+          "slots": [
+            31
+          ],
+          "bytes": 11985408
+        },
+        {
+          "layer": 3,
+          "expert": 52,
+          "slots": [
+            24
+          ],
+          "bytes": 11985408
+        },
+        {
+          "layer": 3,
+          "expert": 54,
+          "slots": [
+            26
+          ],
+          "bytes": 11985408
+        },
+        {
+          "layer": 4,
+          "expert": 123,
+          "slots": [
+            15
+          ],
+          "bytes": 11985408
+        },
+        {
+          "layer": 4,
+          "expert": 149,
+          "slots": [
+            1
+          ],
+          "bytes": 11985408
+        },
+        {
+          "layer": 5,
+          "expert": 55,
+          "slots": [
+            17
+          ],
+          "bytes": 11985408
+        },
+        {
+          "layer": 5,
+          "expert": 70,
+          "slots": [
+            14
+          ],
+          "bytes": 11985408
+        },
+        {
+          "layer": 8,
+          "expert": 107,
+          "slots": [
+            28
+          ],
+          "bytes": 11985408
+        },
+        {
+          "layer": 8,
+          "expert": 206,
+          "slots": [
+            27
+          ],
+          "bytes": 11985408
+        },
+        {
+          "layer": 14,
+          "expert": 154,
+          "slots": [
+            11
+          ],
+          "bytes": 11985408
+        },
+        {
+          "layer": 14,
+          "expert": 205,
+          "slots": [
+            16
+          ],
+          "bytes": 11985408
+        },
+        {
+          "layer": 15,
+          "expert": 32,
+          "slots": [
+            12
+          ],
+          "bytes": 11985408
+        },
+        {
+          "layer": 15,
+          "expert": 53,
+          "slots": [
+            7
+          ],
+          "bytes": 11985408
+        },
+        {
+          "layer": 16,
+          "expert": 101,
+          "slots": [
+            23
+          ],
+          "bytes": 11985408
+        },
+        {
+          "layer": 16,
+          "expert": 104,
+          "slots": [
+            2
+          ],
+          "bytes": 11985408
+        },
+        {
+          "layer": 18,
+          "expert": 47,
+          "slots": [
+            14
+          ],
+          "bytes": 11985408
+        },
+        {
+          "layer": 18,
+          "expert": 128,
+          "slots": [
+            5
+          ],
+          "bytes": 11985408
+        },
+        {
+          "layer": 34,
+          "expert": 64,
+          "slots": [
+            31
+          ],
+          "bytes": 11985408
+        },
+        {
+          "layer": 34,
+          "expert": 89,
+          "slots": [
+            6
+          ],
+          "bytes": 11985408
+        },
+        {
+          "layer": 40,
+          "expert": 167,
+          "slots": [
+            23
+          ],
+          "bytes": 15966720
+        },
+        {
+          "layer": 40,
+          "expert": 322,
+          "slots": [
+            0
+          ],
+          "bytes": 15966720
+        },
+        {
+          "layer": 40,
+          "expert": 354,
+          "slots": [
+            1
+          ],
+          "bytes": 15966720
+        },
+        {
+          "layer": 40,
+          "expert": 361,
+          "slots": [
+            15
+          ],
+          "bytes": 15966720
+        },
+        {
+          "layer": 41,
+          "expert": 14,
+          "slots": [
+            7
+          ],
+          "bytes": 15966720
+        },
+        {
+          "layer": 41,
+          "expert": 30,
+          "slots": [
+            10
+          ],
+          "bytes": 15966720
+        },
+        {
+          "layer": 41,
+          "expert": 187,
+          "slots": [
+            9
+          ],
+          "bytes": 15966720
+        },
+        {
+          "layer": 41,
+          "expert": 267,
+          "slots": [
+            6
+          ],
+          "bytes": 15966720
+        },
+        {
+          "layer": 42,
+          "expert": 349,
+          "slots": [
+            0
+          ],
+          "bytes": 15966720
+        },
+        {
+          "layer": 43,
+          "expert": 113,
+          "slots": [
+            4
+          ],
+          "bytes": 15966720
+        },
+        {
+          "layer": 43,
+          "expert": 260,
+          "slots": [
+            28
+          ],
+          "bytes": 15966720
+        },
+        {
+          "layer": 43,
+          "expert": 368,
+          "slots": [
+            7
+          ],
+          "bytes": 15966720
+        },
+        {
+          "layer": 44,
+          "expert": 3,
+          "slots": [
+            11
+          ],
+          "bytes": 15966720
+        },
+        {
+          "layer": 45,
+          "expert": 143,
+          "slots": [
+            14
+          ],
+          "bytes": 15966720
+        },
+        {
+          "layer": 46,
+          "expert": 31,
+          "slots": [
+            7
+          ],
+          "bytes": 15966720
+        },
+        {
+          "layer": 47,
+          "expert": 352,
+          "slots": [
+            31
+          ],
+          "bytes": 15966720
+        }
+      ]
+    },
+    "upper_quartile": {
+      "position": 37,
+      "fitted_from_position": 54,
+      "cpu_arm": "t8-p2",
+      "original_nonzero_layers": 15,
+      "spread_nonzero_layers": 30,
+      "exact_rank_products": 59,
+      "exact_saved_H2D_bytes": 741883392,
+      "copy_only_control_ms": 53.20576214700997,
+      "predicted_original_ms": 92.38825004891103,
+      "predicted_spread_ms": 78.24192791602067,
+      "predicted_unconstrained_ms": 51.72906953589886,
+      "unconstrained_cpu_ranks": 8,
+      "fitted_cold_ms_by_rank_count": {
+        "false": [
+          0.0,
+          1.6109905,
+          3.221981,
+          3.6532107499999995,
+          4.0844404999999995,
+          4.612425,
+          5.1404095000000005,
+          5.86031275,
+          6.580216
+        ],
+        "true": [
+          0.0,
+          1.731298,
+          2.30291325,
+          2.8745285000000003,
+          4.058698
+        ]
+      },
+      "original_layers_above_fitted_range": [
+        3,
+        5
+      ],
+      "spread_layers_above_fitted_range": [],
+      "experts": [
+        {
+          "layer": 0,
+          "expert": 21,
+          "slots": [
+            4
+          ],
+          "bytes": 11985408
+        },
+        {
+          "layer": 1,
+          "expert": 65,
+          "slots": [
+            15
+          ],
+          "bytes": 11985408
+        },
+        {
+          "layer": 2,
+          "expert": 7,
+          "slots": [
+            6
+          ],
+          "bytes": 11985408
+        },
+        {
+          "layer": 3,
+          "expert": 22,
+          "slots": [
+            28
+          ],
+          "bytes": 11985408
+        },
+        {
+          "layer": 4,
+          "expert": 141,
+          "slots": [
+            12
+          ],
+          "bytes": 11985408
+        },
+        {
+          "layer": 5,
+          "expert": 4,
+          "slots": [
+            30
+          ],
+          "bytes": 11985408
+        },
+        {
+          "layer": 5,
+          "expert": 18,
+          "slots": [
+            5
+          ],
+          "bytes": 11985408
+        },
+        {
+          "layer": 5,
+          "expert": 45,
+          "slots": [
+            31
+          ],
+          "bytes": 11985408
+        },
+        {
+          "layer": 5,
+          "expert": 199,
+          "slots": [
+            8
+          ],
+          "bytes": 11985408
+        },
+        {
+          "layer": 5,
+          "expert": 206,
+          "slots": [
+            1
+          ],
+          "bytes": 11985408
+        },
+        {
+          "layer": 5,
+          "expert": 232,
+          "slots": [
+            24
+          ],
+          "bytes": 11985408
+        },
+        {
+          "layer": 8,
+          "expert": 35,
+          "slots": [
+            10
+          ],
+          "bytes": 11985408
+        },
+        {
+          "layer": 10,
+          "expert": 2,
+          "slots": [
+            23
+          ],
+          "bytes": 11985408
+        },
+        {
+          "layer": 11,
+          "expert": 51,
+          "slots": [
+            13
+          ],
+          "bytes": 11985408
+        },
+        {
+          "layer": 12,
+          "expert": 35,
+          "slots": [
+            14
+          ],
+          "bytes": 11985408
+        },
+        {
+          "layer": 12,
+          "expert": 101,
+          "slots": [
+            21
+          ],
+          "bytes": 11985408
+        },
+        {
+          "layer": 12,
+          "expert": 133,
+          "slots": [
+            6
+          ],
+          "bytes": 11985408
+        },
+        {
+          "layer": 12,
+          "expert": 152,
+          "slots": [
+            15
+          ],
+          "bytes": 11985408
+        },
+        {
+          "layer": 12,
+          "expert": 157,
+          "slots": [
+            17
+          ],
+          "bytes": 11985408
+        },
+        {
+          "layer": 12,
+          "expert": 191,
+          "slots": [
+            22
+          ],
+          "bytes": 11985408
+        },
+        {
+          "layer": 13,
+          "expert": 72,
+          "slots": [
+            29
+          ],
+          "bytes": 11985408
+        },
+        {
+          "layer": 13,
+          "expert": 126,
+          "slots": [
+            10
+          ],
+          "bytes": 11985408
+        },
+        {
+          "layer": 13,
+          "expert": 144,
+          "slots": [
+            12
+          ],
+          "bytes": 11985408
+        },
+        {
+          "layer": 13,
+          "expert": 157,
+          "slots": [
+            15
+          ],
+          "bytes": 11985408
+        },
+        {
+          "layer": 13,
+          "expert": 247,
+          "slots": [
+            6
+          ],
+          "bytes": 11985408
+        },
+        {
+          "layer": 13,
+          "expert": 252,
+          "slots": [
+            4
+          ],
+          "bytes": 11985408
+        },
+        {
+          "layer": 14,
+          "expert": 99,
+          "slots": [
+            21
+          ],
+          "bytes": 11985408
+        },
+        {
+          "layer": 14,
+          "expert": 112,
+          "slots": [
+            22
+          ],
+          "bytes": 11985408
+        },
+        {
+          "layer": 14,
+          "expert": 153,
+          "slots": [
+            31
+          ],
+          "bytes": 11985408
+        },
+        {
+          "layer": 14,
+          "expert": 199,
+          "slots": [
+            18
+          ],
+          "bytes": 11985408
+        },
+        {
+          "layer": 14,
+          "expert": 224,
+          "slots": [
+            26
+          ],
+          "bytes": 11985408
+        },
+        {
+          "layer": 14,
+          "expert": 226,
+          "slots": [
+            8
+          ],
+          "bytes": 11985408
+        },
+        {
+          "layer": 15,
+          "expert": 39,
+          "slots": [
+            23
+          ],
+          "bytes": 11985408
+        },
+        {
+          "layer": 16,
+          "expert": 76,
+          "slots": [
+            11
+          ],
+          "bytes": 11985408
+        },
+        {
+          "layer": 16,
+          "expert": 83,
+          "slots": [
+            14
+          ],
+          "bytes": 11985408
+        },
+        {
+          "layer": 16,
+          "expert": 88,
+          "slots": [
+            18
+          ],
+          "bytes": 11985408
+        },
+        {
+          "layer": 16,
+          "expert": 167,
+          "slots": [
+            25
+          ],
+          "bytes": 11985408
+        },
+        {
+          "layer": 16,
+          "expert": 226,
+          "slots": [
+            26
+          ],
+          "bytes": 11985408
+        },
+        {
+          "layer": 16,
+          "expert": 284,
+          "slots": [
+            13
+          ],
+          "bytes": 11985408
+        },
+        {
+          "layer": 17,
+          "expert": 92,
+          "slots": [
+            0
+          ],
+          "bytes": 11985408
+        },
+        {
+          "layer": 20,
+          "expert": 26,
+          "slots": [
+            11
+          ],
+          "bytes": 11985408
+        },
+        {
+          "layer": 22,
+          "expert": 21,
+          "slots": [
+            19
+          ],
+          "bytes": 11985408
+        },
+        {
+          "layer": 23,
+          "expert": 92,
+          "slots": [
+            31
+          ],
+          "bytes": 11985408
+        },
+        {
+          "layer": 32,
+          "expert": 250,
+          "slots": [
+            12
+          ],
+          "bytes": 11985408
+        },
+        {
+          "layer": 33,
+          "expert": 221,
+          "slots": [
+            20
+          ],
+          "bytes": 11985408
+        },
+        {
+          "layer": 34,
+          "expert": 136,
+          "slots": [
+            26
+          ],
+          "bytes": 11985408
+        },
+        {
+          "layer": 36,
+          "expert": 170,
+          "slots": [
+            29
+          ],
+          "bytes": 11985408
+        },
+        {
+          "layer": 37,
+          "expert": 33,
+          "slots": [
+            10
+          ],
+          "bytes": 11985408
+        },
+        {
+          "layer": 38,
+          "expert": 121,
+          "slots": [
+            23
+          ],
+          "bytes": 11985408
+        },
+        {
+          "layer": 39,
+          "expert": 85,
+          "slots": [
+            8
+          ],
+          "bytes": 11985408
+        },
+        {
+          "layer": 40,
+          "expert": 12,
+          "slots": [
+            28
+          ],
+          "bytes": 15966720
+        },
+        {
+          "layer": 40,
+          "expert": 111,
+          "slots": [
+            16
+          ],
+          "bytes": 15966720
+        },
+        {
+          "layer": 40,
+          "expert": 355,
+          "slots": [
+            5
+          ],
+          "bytes": 15966720
+        },
+        {
+          "layer": 41,
+          "expert": 145,
+          "slots": [
+            29
+          ],
+          "bytes": 15966720
+        },
+        {
+          "layer": 42,
+          "expert": 57,
+          "slots": [
+            25
+          ],
+          "bytes": 15966720
+        },
+        {
+          "layer": 42,
+          "expert": 198,
+          "slots": [
+            18
+          ],
+          "bytes": 15966720
+        },
+        {
+          "layer": 43,
+          "expert": 134,
+          "slots": [
+            30
+          ],
+          "bytes": 15966720
+        },
+        {
+          "layer": 43,
+          "expert": 186,
+          "slots": [
+            7
+          ],
+          "bytes": 15966720
+        },
+        {
+          "layer": 44,
+          "expert": 287,
+          "slots": [
+            8
+          ],
+          "bytes": 15966720
+        }
+      ]
+    }
+  },
+  "scope": "Frozen bypass-only single-rank assignments. For each position, the CPU cost curve is fitted only to the other measured position on the Linux CPU. Fixed counts per storage precision preserve exact rank and byte budgets. Simultaneous GPU weight transfer and CPU execution inside each layer; kernel and input-download time omitted. This changes assignments, not checkpoint or quantization. Alternative CPU and end-to-end times are predictions."
+}
