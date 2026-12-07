@@ -26,7 +26,8 @@ def events(data):
 
 
 def layers(history, users):
-    routes = [i for i,r in enumerate(history) if "ink2g_route_kernel" in r[-1]]
+    routes = [i for i,r in enumerate(history)
+              if "ink2g_route_kernel" in r[-1] or "inkling_router_topk" in r[-1]]
     assert len(routes) == 48, f"expected 48 routed layers, saw {len(routes)}"
     result = []
     for layer,(i,j) in enumerate(zip(routes,routes[1:]+[len(history)])):
@@ -121,8 +122,14 @@ def analyze(raw, windows, users):
             per_layer_expert_ms_saved=[dict(layer=i,ms=d) for d,i in sorted(deltas,reverse=True)])
     if users==4:
         by_key={(w["arm"],w["position"]):w for w in result}
+        arms = list(dict.fromkeys(w["arm"] for w in result))
+        if len(arms) == 2:
+            pairs = [tuple(arms)]
+        else:
+            first, middle, last = arms
+            pairs = ((first, last), (first, middle), (middle, last))
         for pos in signatures:
-            for left,right in (("default","six_shapes"),("default","five_shapes"),("five_shapes","six_shapes")):
+            for left,right in pairs:
                 comparisons.append(compare(by_key[left,pos],by_key[right,pos]))
     return dict(activity_sha256=sha256(raw).hexdigest(),users=users,windows=result,matched_comparisons=comparisons,
                 scope="Observed GPU clock interval after router IDs reach the host and before first/last "

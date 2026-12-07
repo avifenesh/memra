@@ -1,0 +1,274 @@
+{
+  "package_sha256": "d42839b081d8cd51f39e7b5e1aa6f594df86109ee03ca6604e2ca51333e27b1d",
+  "report_sha256": "9b4da285b5805497b928c50c7540bb1c34c7f4b996f3725085e1b768d85dfe8b",
+  "rounds": [
+    {
+      "arm": "fields",
+      "late_tok_s": 14.435284100255647,
+      "median_ttft_s": 2.061737430500216,
+      "late_upload_calls": 63262
+    },
+    {
+      "arm": "segments",
+      "late_tok_s": 15.03309539898593,
+      "median_ttft_s": 1.981235008001022,
+      "late_upload_calls": 14073
+    },
+    {
+      "arm": "segments",
+      "late_tok_s": 15.127847540471702,
+      "median_ttft_s": 1.9887726755005133,
+      "late_upload_calls": 14073
+    },
+    {
+      "arm": "fields",
+      "late_tok_s": 14.911390919655737,
+      "median_ttft_s": 1.9746962069984875,
+      "late_upload_calls": 63262
+    }
+  ],
+  "raw_http": [
+    {
+      "round": 0,
+      "case": "disambiguation_qa-003",
+      "sha256": "341aa4c931f69fcc4787438c0eb934751fe31305a880d252c84987c3ff49a2f8"
+    },
+    {
+      "round": 0,
+      "case": "disambiguation_qa-028",
+      "sha256": "c52113a9eb844e90ab54bb5b4a4b2b4bb4cced3175b5ce26c9eafe4dd9c44159"
+    },
+    {
+      "round": 0,
+      "case": "disambiguation_qa-074",
+      "sha256": "a617ae85116dc3d2e3a80ea55a2667e93979564d692236ad15d87390a86a995b"
+    },
+    {
+      "round": 0,
+      "case": "disambiguation_qa-076",
+      "sha256": "f3047ab2699830b964edce03e65ef903029e56fdb32686f6f89ce67de8e79918"
+    },
+    {
+      "round": 1,
+      "case": "disambiguation_qa-003",
+      "sha256": "a303ac3f2eccdc8d6f0ceda9e624f1ec2403155650f3d5189cab91d256f8a38e"
+    },
+    {
+      "round": 1,
+      "case": "disambiguation_qa-028",
+      "sha256": "7f229b9dec32e5408e1f9a7423d4b0a4d13a7f864e6a9fab267b61e6995bd26a"
+    },
+    {
+      "round": 1,
+      "case": "disambiguation_qa-074",
+      "sha256": "d0a596d54323c7106297fcc10d043c2520f8d387cd4d9411703ee64b699561aa"
+    },
+    {
+      "round": 1,
+      "case": "disambiguation_qa-076",
+      "sha256": "1557200aa8108281847109737c2a000a34328e2072ea3a38a9ce2194d118a351"
+    },
+    {
+      "round": 2,
+      "case": "disambiguation_qa-076",
+      "sha256": "2c40cd1e20b1596a06f73131193314386ab5839a467cfd43d98d74a244043e1a"
+    },
+    {
+      "round": 2,
+      "case": "disambiguation_qa-074",
+      "sha256": "daa520853f8c5d5342c2633044866fc848a559724b6ec7de4c07bbd124fde768"
+    },
+    {
+      "round": 2,
+      "case": "disambiguation_qa-028",
+      "sha256": "17f32b2aecb2bb1af9b594b9ad6fa75793827876bbaf435ca763fc14b3352ad3"
+    },
+    {
+      "round": 2,
+      "case": "disambiguation_qa-003",
+      "sha256": "1510e9263d0f32fc9ca196e214d9a4ef8bb2197950eeac4464675461e49362f0"
+    },
+    {
+      "round": 3,
+      "case": "disambiguation_qa-076",
+      "sha256": "f341215bb6d7f0203397714aa1bc20cfd78cefd04e967483cfa930df9fd42a5b"
+    },
+    {
+      "round": 3,
+      "case": "disambiguation_qa-074",
+      "sha256": "7aa0e19625061c9f4c528d671194bfa31fb52a57f669e63b5932ff6b3b038008"
+    },
+    {
+      "round": 3,
+      "case": "disambiguation_qa-028",
+      "sha256": "3996f7ba7f90f4c577d47e4514f15e5a793cb6f6155860ff621087220afef523"
+    },
+    {
+      "round": 3,
+      "case": "disambiguation_qa-003",
+      "sha256": "28d92d25f2fbfc43b4f73ef96d30d6841d71d16de5c23f8bbbe2cebdb66a13ef"
+    }
+  ],
+  "paired_speedups": [
+    1.0414131993924316,
+    1.0145161924854802
+  ],
+  "pooled_tok_s": {
+    "fields": 14.669475442049778,
+    "segments": 15.080322635384775
+  },
+  "shortlist_reference_sha256": null,
+  "quality": {
+    "exact_heads": 28,
+    "exact_uncertain_heads": 10,
+    "natural_correct": 3,
+    "hosted_correct": 3,
+    "capped": 1
+  },
+  "markers": [
+    {
+      "case": "disambiguation_qa-003",
+      "position": 34,
+      "native_calls": [
+        657,
+        146
+      ],
+      "device_calls": [
+        706,
+        195
+      ],
+      "device_bytes": [
+        902840836,
+        902840836
+      ],
+      "h2d_ms": [
+        28.601069,
+        31.427419
+      ],
+      "wall_ms": [
+        81.013389,
+        75.106759
+      ],
+      "idle_ms": [
+        18.001412,
+        9.291083
+      ],
+      "kernel_ms": [
+        34.375356,
+        34.352481
+      ],
+      "exposed_h2d_ms": [
+        28.601069,
+        31.427419
+      ]
+    },
+    {
+      "case": "disambiguation_qa-003",
+      "position": 60,
+      "native_calls": [
+        720,
+        160
+      ],
+      "device_calls": [
+        769,
+        209
+      ],
+      "device_bytes": [
+        982757380,
+        982757380
+      ],
+      "h2d_ms": [
+        31.318366,
+        34.385835
+      ],
+      "wall_ms": [
+        84.344848,
+        78.399129
+      ],
+      "idle_ms": [
+        18.409238,
+        9.381825
+      ],
+      "kernel_ms": [
+        34.58198,
+        34.595373
+      ],
+      "exposed_h2d_ms": [
+        31.318366,
+        34.385835
+      ]
+    },
+    {
+      "case": "disambiguation_qa-074",
+      "position": 34,
+      "native_calls": [
+        459,
+        102
+      ],
+      "device_calls": [
+        508,
+        151
+      ],
+      "device_bytes": [
+        623236612,
+        623236612
+      ],
+      "h2d_ms": [
+        19.630789,
+        21.821777
+      ],
+      "wall_ms": [
+        66.949949,
+        63.590929
+      ],
+      "idle_ms": [
+        14.029081,
+        8.476037
+      ],
+      "kernel_ms": [
+        33.255775,
+        33.258779
+      ],
+      "exposed_h2d_ms": [
+        19.630789,
+        21.821777
+      ]
+    },
+    {
+      "case": "disambiguation_qa-074",
+      "position": 60,
+      "native_calls": [
+        333,
+        74
+      ],
+      "device_calls": [
+        382,
+        123
+      ],
+      "device_bytes": [
+        451459588,
+        451459588
+      ],
+      "h2d_ms": [
+        14.354034,
+        15.729787
+      ],
+      "wall_ms": [
+        59.50588,
+        57.485389
+      ],
+      "idle_ms": [
+        11.505876,
+        8.062996
+      ],
+      "kernel_ms": [
+        33.610898,
+        33.657598
+      ],
+      "exposed_h2d_ms": [
+        14.354034,
+        15.729787
+      ]
+    }
+  ]
+}
