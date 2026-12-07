@@ -1,0 +1,2061 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "sources": {
+    "c4-retention-routes.npz": "b4d129af455f5ae9fc32e585b7540b92899eaad42d44e3dc4b4acee191dd71ec",
+    "frontier.json": "462624cb685b91bfd631fda72031df208149d6ca885c98701c4a5c8668bd2c4b",
+    "expert-sharing.json": "5bda18cf308b0a77b9ed5619a4de811bddb72f4f4ee50b10aaf89ac6e12c7867"
+  },
+  "cases": {
+    "stock": {
+      "synchronous": {
+        "counts": {
+          "fixed_gpu": {
+            "rank_uses": 33637,
+            "distinct_lookups": 24677,
+            "repeated_ranks": 8960
+          },
+          "retained_hit": {
+            "rank_uses": 4965,
+            "distinct_lookups": 3833,
+            "repeated_ranks": 1132
+          },
+          "retained_fill": {
+            "rank_uses": 4148,
+            "distinct_lookups": 3791,
+            "repeated_ranks": 357,
+            "weight_bytes_uploaded_once": 47272066560,
+            "extra_bytes_if_sent_to_each_user": 4493781504
+          },
+          "bypass": {
+            "rank_uses": 3330,
+            "distinct_lookups": 3317,
+            "repeated_ranks": 13,
+            "weight_bytes_uploaded_once": 41360067072,
+            "extra_bytes_if_sent_to_each_user": 167754240
+          }
+        },
+        "fraction_of_repeated_ranks_already_on_gpu": 0.9646339132097114,
+        "gpu_weight_GB_per_step": 2.9544044544,
+        "extra_upload_GB_per_step_if_existing_misses_duplicated": 0.1553845248
+      },
+      "staggered": {
+        "counts": {
+          "fixed_gpu": {
+            "rank_uses": 35056,
+            "distinct_lookups": 27087,
+            "repeated_ranks": 7969
+          },
+          "retained_hit": {
+            "rank_uses": 4456,
+            "distinct_lookups": 3591,
+            "repeated_ranks": 865
+          },
+          "retained_fill": {
+            "rank_uses": 4180,
+            "distinct_lookups": 4017,
+            "repeated_ranks": 163,
+            "weight_bytes_uploaded_once": 49960862208,
+            "extra_bytes_if_sent_to_each_user": 2025285120
+          },
+          "bypass": {
+            "rank_uses": 2388,
+            "distinct_lookups": 2387,
+            "repeated_ranks": 1,
+            "weight_bytes_uploaded_once": 29644310016,
+            "extra_bytes_if_sent_to_each_user": 15966720
+          }
+        },
+        "fraction_of_repeated_ranks_already_on_gpu": 0.9817737274949989,
+        "gpu_weight_GB_per_step": 2.6535057408,
+        "extra_upload_GB_per_step_if_existing_misses_duplicated": 0.068041728
+      },
+      "span4-0": {
+        "counts": {
+          "fixed_gpu": {
+            "rank_uses": 33897,
+            "distinct_lookups": 25097,
+            "repeated_ranks": 8800
+          },
+          "retained_hit": {
+            "rank_uses": 4925,
+            "distinct_lookups": 3787,
+            "repeated_ranks": 1138
+          },
+          "retained_fill": {
+            "rank_uses": 4086,
+            "distinct_lookups": 3735,
+            "repeated_ranks": 351,
+            "weight_bytes_uploaded_once": 46600883712,
+            "extra_bytes_if_sent_to_each_user": 4362149376
+          },
+          "bypass": {
+            "rank_uses": 3172,
+            "distinct_lookups": 3147,
+            "repeated_ranks": 25,
+            "weight_bytes_uploaded_once": 39294678528,
+            "extra_bytes_if_sent_to_each_user": 327504384
+          }
+        },
+        "fraction_of_repeated_ranks_already_on_gpu": 0.9635446965289898,
+        "gpu_weight_GB_per_step": 2.863185408,
+        "extra_upload_GB_per_step_if_existing_misses_duplicated": 0.156321792
+      },
+      "span4-1": {
+        "counts": {
+          "fixed_gpu": {
+            "rank_uses": 33988,
+            "distinct_lookups": 25126,
+            "repeated_ranks": 8862
+          },
+          "retained_hit": {
+            "rank_uses": 4778,
+            "distinct_lookups": 3662,
+            "repeated_ranks": 1116
+          },
+          "retained_fill": {
+            "rank_uses": 4238,
+            "distinct_lookups": 3855,
+            "repeated_ranks": 383,
+            "weight_bytes_uploaded_once": 48019226112,
+            "extra_bytes_if_sent_to_each_user": 4801420800
+          },
+          "bypass": {
+            "rank_uses": 3076,
+            "distinct_lookups": 3069,
+            "repeated_ranks": 7,
+            "weight_bytes_uploaded_once": 38331947520,
+            "extra_bytes_if_sent_to_each_user": 91860480
+          }
+        },
+        "fraction_of_repeated_ranks_already_on_gpu": 0.9623842592592593,
+        "gpu_weight_GB_per_step": 2.8783724544,
+        "extra_upload_GB_per_step_if_existing_misses_duplicated": 0.163109376
+      },
+      "span4-2": {
+        "counts": {
+          "fixed_gpu": {
+            "rank_uses": 33827,
+            "distinct_lookups": 25211,
+            "repeated_ranks": 8616
+          },
+          "retained_hit": {
+            "rank_uses": 4865,
+            "distinct_lookups": 3800,
+            "repeated_ranks": 1065
+          },
+          "retained_fill": {
+            "rank_uses": 4155,
+            "distinct_lookups": 3805,
+            "repeated_ranks": 350,
+            "weight_bytes_uploaded_once": 47435880960,
+            "extra_bytes_if_sent_to_each_user": 4310350848
+          },
+          "bypass": {
+            "rank_uses": 3233,
+            "distinct_lookups": 3221,
+            "repeated_ranks": 12,
+            "weight_bytes_uploaded_once": 40197523968,
+            "extra_bytes_if_sent_to_each_user": 163731456
+          }
+        },
+        "fraction_of_repeated_ranks_already_on_gpu": 0.9639549935278303,
+        "gpu_weight_GB_per_step": 2.9211134976,
+        "extra_upload_GB_per_step_if_existing_misses_duplicated": 0.1491360768
+      },
+      "span4-3": {
+        "counts": {
+          "fixed_gpu": {
+            "rank_uses": 33879,
+            "distinct_lookups": 25488,
+            "repeated_ranks": 8391
+          },
+          "retained_hit": {
+            "rank_uses": 4914,
+            "distinct_lookups": 3880,
+            "repeated_ranks": 1034
+          },
+          "retained_fill": {
+            "rank_uses": 4035,
+            "distinct_lookups": 3823,
+            "repeated_ranks": 212,
+            "weight_bytes_uploaded_once": 47611805184,
+            "extra_bytes_if_sent_to_each_user": 2648401920
+          },
+          "bypass": {
+            "rank_uses": 3252,
+            "distinct_lookups": 3238,
+            "repeated_ranks": 14,
+            "weight_bytes_uploaded_once": 40433126400,
+            "extra_bytes_if_sent_to_each_user": 183720960
+          }
+        },
+        "fraction_of_repeated_ranks_already_on_gpu": 0.9765827375401512,
+        "gpu_weight_GB_per_step": 2.9348310528,
+        "extra_upload_GB_per_step_if_existing_misses_duplicated": 0.094404096
+      },
+      "span4-4": {
+        "counts": {
+          "fixed_gpu": {
+            "rank_uses": 33601,
+            "distinct_lookups": 25089,
+            "repeated_ranks": 8512
+          },
+          "retained_hit": {
+            "rank_uses": 5032,
+            "distinct_lookups": 3952,
+            "repeated_ranks": 1080
+          },
+          "retained_fill": {
+            "rank_uses": 4103,
+            "distinct_lookups": 3808,
+            "repeated_ranks": 295,
+            "weight_bytes_uploaded_once": 47543500800,
+            "extra_bytes_if_sent_to_each_user": 3706891776
+          },
+          "bypass": {
+            "rank_uses": 3344,
+            "distinct_lookups": 3326,
+            "repeated_ranks": 18,
+            "weight_bytes_uploaded_once": 41495804928,
+            "extra_bytes_if_sent_to_each_user": 239625216
+          }
+        },
+        "fraction_of_repeated_ranks_already_on_gpu": 0.9683997980817769,
+        "gpu_weight_GB_per_step": 2.9679768576,
+        "extra_upload_GB_per_step_if_existing_misses_duplicated": 0.1315505664
+      },
+      "span4-5": {
+        "counts": {
+          "fixed_gpu": {
+            "rank_uses": 33945,
+            "distinct_lookups": 25489,
+            "repeated_ranks": 8456
+          },
+          "retained_hit": {
+            "rank_uses": 4940,
+            "distinct_lookups": 3860,
+            "repeated_ranks": 1080
+          },
+          "retained_fill": {
+            "rank_uses": 3973,
+            "distinct_lookups": 3731,
+            "repeated_ranks": 242,
+            "weight_bytes_uploaded_once": 46461371904,
+            "extra_bytes_if_sent_to_each_user": 3047777280
+          },
+          "bypass": {
+            "rank_uses": 3222,
+            "distinct_lookups": 3200,
+            "repeated_ranks": 22,
+            "weight_bytes_uploaded_once": 39993606144,
+            "extra_bytes_if_sent_to_each_user": 299510784
+          }
+        },
+        "fraction_of_repeated_ranks_already_on_gpu": 0.9730612244897959,
+        "gpu_weight_GB_per_step": 2.8818326016,
+        "extra_upload_GB_per_step_if_existing_misses_duplicated": 0.1115762688
+      },
+      "span12-0": {
+        "counts": {
+          "fixed_gpu": {
+            "rank_uses": 33980,
+            "distinct_lookups": 25896,
+            "repeated_ranks": 8084
+          },
+          "retained_hit": {
+            "rank_uses": 4823,
+            "distinct_lookups": 3805,
+            "repeated_ranks": 1018
+          },
+          "retained_fill": {
+            "rank_uses": 4167,
+            "distinct_lookups": 3899,
+            "repeated_ranks": 268,
+            "weight_bytes_uploaded_once": 48506770944,
+            "extra_bytes_if_sent_to_each_user": 3359397888
+          },
+          "bypass": {
+            "rank_uses": 3110,
+            "distinct_lookups": 3101,
+            "repeated_ranks": 9,
+            "weight_bytes_uploaded_once": 38679648768,
+            "extra_bytes_if_sent_to_each_user": 123793920
+          }
+        },
+        "fraction_of_repeated_ranks_already_on_gpu": 0.9704659345345986,
+        "gpu_weight_GB_per_step": 2.9062139904,
+        "extra_upload_GB_per_step_if_existing_misses_duplicated": 0.1161063936
+      },
+      "span12-1": {
+        "counts": {
+          "fixed_gpu": {
+            "rank_uses": 34138,
+            "distinct_lookups": 25878,
+            "repeated_ranks": 8260
+          },
+          "retained_hit": {
+            "rank_uses": 4652,
+            "distinct_lookups": 3643,
+            "repeated_ranks": 1009
+          },
+          "retained_fill": {
+            "rank_uses": 4131,
+            "distinct_lookups": 3851,
+            "repeated_ranks": 280,
+            "weight_bytes_uploaded_once": 48086742528,
+            "extra_bytes_if_sent_to_each_user": 3475353600
+          },
+          "bypass": {
+            "rank_uses": 3159,
+            "distinct_lookups": 3150,
+            "repeated_ranks": 9,
+            "weight_bytes_uploaded_once": 39314709504,
+            "extra_bytes_if_sent_to_each_user": 115831296
+          }
+        },
+        "fraction_of_repeated_ranks_already_on_gpu": 0.969763548859594,
+        "gpu_weight_GB_per_step": 2.9133817344,
+        "extra_upload_GB_per_step_if_existing_misses_duplicated": 0.1197061632
+      },
+      "span12-2": {
+        "counts": {
+          "fixed_gpu": {
+            "rank_uses": 34172,
+            "distinct_lookups": 25991,
+            "repeated_ranks": 8181
+          },
+          "retained_hit": {
+            "rank_uses": 4630,
+            "distinct_lookups": 3700,
+            "repeated_ranks": 930
+          },
+          "retained_fill": {
+            "rank_uses": 4216,
+            "distinct_lookups": 3915,
+            "repeated_ranks": 301,
+            "weight_bytes_uploaded_once": 48857789952,
+            "extra_bytes_if_sent_to_each_user": 3746953728
+          },
+          "bypass": {
+            "rank_uses": 3062,
+            "distinct_lookups": 3051,
+            "repeated_ranks": 11,
+            "weight_bytes_uploaded_once": 38068434432,
+            "extra_bytes_if_sent_to_each_user": 151746048
+          }
+        },
+        "fraction_of_repeated_ranks_already_on_gpu": 0.9668895256287806,
+        "gpu_weight_GB_per_step": 2.8975408128,
+        "extra_upload_GB_per_step_if_existing_misses_duplicated": 0.1299566592
+      },
+      "span12-3": {
+        "counts": {
+          "fixed_gpu": {
+            "rank_uses": 34311,
+            "distinct_lookups": 26330,
+            "repeated_ranks": 7981
+          },
+          "retained_hit": {
+            "rank_uses": 4611,
+            "distinct_lookups": 3657,
+            "repeated_ranks": 954
+          },
+          "retained_fill": {
+            "rank_uses": 4120,
+            "distinct_lookups": 3873,
+            "repeated_ranks": 247,
+            "weight_bytes_uploaded_once": 48306627072,
+            "extra_bytes_if_sent_to_each_user": 3103723008
+          },
+          "bypass": {
+            "rank_uses": 3038,
+            "distinct_lookups": 3032,
+            "repeated_ranks": 6,
+            "weight_bytes_uploaded_once": 37757104128,
+            "extra_bytes_if_sent_to_each_user": 75893760
+          }
+        },
+        "fraction_of_repeated_ranks_already_on_gpu": 0.9724640835872878,
+        "gpu_weight_GB_per_step": 2.86879104,
+        "extra_upload_GB_per_step_if_existing_misses_duplicated": 0.1059872256
+      },
+      "span12-4": {
+        "counts": {
+          "fixed_gpu": {
+            "rank_uses": 34257,
+            "distinct_lookups": 25605,
+            "repeated_ranks": 8652
+          },
+          "retained_hit": {
+            "rank_uses": 4770,
+            "distinct_lookups": 3708,
+            "repeated_ranks": 1062
+          },
+          "retained_fill": {
+            "rank_uses": 4127,
+            "distinct_lookups": 3833,
+            "repeated_ranks": 294,
+            "weight_bytes_uploaded_once": 47663976960,
+            "extra_bytes_if_sent_to_each_user": 3655093248
+          },
+          "bypass": {
+            "rank_uses": 2926,
+            "distinct_lookups": 2912,
+            "repeated_ranks": 14,
+            "weight_bytes_uploaded_once": 36529864704,
+            "extra_bytes_if_sent_to_each_user": 195664896
+          }
+        },
+        "fraction_of_repeated_ranks_already_on_gpu": 0.9692676112552385,
+        "gpu_weight_GB_per_step": 2.8064613888,
+        "extra_upload_GB_per_step_if_existing_misses_duplicated": 0.1283586048
+      },
+      "span12-5": {
+        "counts": {
+          "fixed_gpu": {
+            "rank_uses": 34365,
+            "distinct_lookups": 26118,
+            "repeated_ranks": 8247
+          },
+          "retained_hit": {
+            "rank_uses": 4600,
+            "distinct_lookups": 3632,
+            "repeated_ranks": 968
+          },
+          "retained_fill": {
+            "rank_uses": 4099,
+            "distinct_lookups": 3833,
+            "repeated_ranks": 266,
+            "weight_bytes_uploaded_once": 47751565824,
+            "extra_bytes_if_sent_to_each_user": 3295613952
+          },
+          "bypass": {
+            "rank_uses": 3016,
+            "distinct_lookups": 3005,
+            "repeated_ranks": 11,
+            "weight_bytes_uploaded_once": 37477292544,
+            "extra_bytes_if_sent_to_each_user": 147764736
+          }
+        },
+        "fraction_of_repeated_ranks_already_on_gpu": 0.9708175305520438,
+        "gpu_weight_GB_per_step": 2.8409619456,
+        "extra_upload_GB_per_step_if_existing_misses_duplicated": 0.1147792896
+      },
+      "span32-0": {
+        "counts": {
+          "fixed_gpu": {
+            "rank_uses": 34275,
+            "distinct_lookups": 25956,
+            "repeated_ranks": 8319
+          },
+          "retained_hit": {
+            "rank_uses": 4655,
+            "distinct_lookups": 3659,
+            "repeated_ranks": 996
+          },
+          "retained_fill": {
+            "rank_uses": 4267,
+            "distinct_lookups": 3998,
+            "repeated_ranks": 269,
+            "weight_bytes_uploaded_once": 49673419776,
+            "extra_bytes_if_sent_to_each_user": 3387308544
+          },
+          "bypass": {
+            "rank_uses": 2883,
+            "distinct_lookups": 2874,
+            "repeated_ranks": 9,
+            "weight_bytes_uploaded_once": 35791746048,
+            "extra_bytes_if_sent_to_each_user": 119812608
+          }
+        },
+        "fraction_of_repeated_ranks_already_on_gpu": 0.9710205358073596,
+        "gpu_weight_GB_per_step": 2.8488388608,
+        "extra_upload_GB_per_step_if_existing_misses_duplicated": 0.1169040384
+      },
+      "span32-1": {
+        "counts": {
+          "fixed_gpu": {
+            "rank_uses": 34380,
+            "distinct_lookups": 26767,
+            "repeated_ranks": 7613
+          },
+          "retained_hit": {
+            "rank_uses": 4564,
+            "distinct_lookups": 3675,
+            "repeated_ranks": 889
+          },
+          "retained_fill": {
+            "rank_uses": 4160,
+            "distinct_lookups": 3941,
+            "repeated_ranks": 219,
+            "weight_bytes_uploaded_once": 49053952512,
+            "extra_bytes_if_sent_to_each_user": 2700449280
+          },
+          "bypass": {
+            "rank_uses": 2976,
+            "distinct_lookups": 2969,
+            "repeated_ranks": 7,
+            "weight_bytes_uploaded_once": 36978135552,
+            "extra_bytes_if_sent_to_each_user": 99823104
+          }
+        },
+        "fraction_of_repeated_ranks_already_on_gpu": 0.9741063244729606,
+        "gpu_weight_GB_per_step": 2.8677362688,
+        "extra_upload_GB_per_step_if_existing_misses_duplicated": 0.0933424128
+      },
+      "span32-2": {
+        "counts": {
+          "fixed_gpu": {
+            "rank_uses": 34626,
+            "distinct_lookups": 27106,
+            "repeated_ranks": 7520
+          },
+          "retained_hit": {
+            "rank_uses": 4619,
+            "distinct_lookups": 3765,
+            "repeated_ranks": 854
+          },
+          "retained_fill": {
+            "rank_uses": 4224,
+            "distinct_lookups": 4012,
+            "repeated_ranks": 212,
+            "weight_bytes_uploaded_once": 49825290240,
+            "extra_bytes_if_sent_to_each_user": 2624514048
+          },
+          "bypass": {
+            "rank_uses": 2611,
+            "distinct_lookups": 2605,
+            "repeated_ranks": 6,
+            "weight_bytes_uploaded_once": 32352680448,
+            "extra_bytes_if_sent_to_each_user": 75893760
+          }
+        },
+        "fraction_of_repeated_ranks_already_on_gpu": 0.9746275605214153,
+        "gpu_weight_GB_per_step": 2.7392656896,
+        "extra_upload_GB_per_step_if_existing_misses_duplicated": 0.0900135936
+      },
+      "span32-3": {
+        "counts": {
+          "fixed_gpu": {
+            "rank_uses": 35160,
+            "distinct_lookups": 27160,
+            "repeated_ranks": 8000
+          },
+          "retained_hit": {
+            "rank_uses": 4357,
+            "distinct_lookups": 3538,
+            "repeated_ranks": 819
+          },
+          "retained_fill": {
+            "rank_uses": 4210,
+            "distinct_lookups": 4009,
+            "repeated_ranks": 201,
+            "weight_bytes_uploaded_once": 49773408768,
+            "extra_bytes_if_sent_to_each_user": 2488693248
+          },
+          "bypass": {
+            "rank_uses": 2353,
+            "distinct_lookups": 2351,
+            "repeated_ranks": 2,
+            "weight_bytes_uploaded_once": 29145153024,
+            "extra_bytes_if_sent_to_each_user": 27952128
+          }
+        },
+        "fraction_of_repeated_ranks_already_on_gpu": 0.9774994457991576,
+        "gpu_weight_GB_per_step": 2.6306187264,
+        "extra_upload_GB_per_step_if_existing_misses_duplicated": 0.0838881792
+      },
+      "span32-4": {
+        "counts": {
+          "fixed_gpu": {
+            "rank_uses": 33894,
+            "distinct_lookups": 25098,
+            "repeated_ranks": 8796
+          },
+          "retained_hit": {
+            "rank_uses": 4844,
+            "distinct_lookups": 3779,
+            "repeated_ranks": 1065
+          },
+          "retained_fill": {
+            "rank_uses": 4112,
+            "distinct_lookups": 3797,
+            "repeated_ranks": 315,
+            "weight_bytes_uploaded_once": 47339997696,
+            "extra_bytes_if_sent_to_each_user": 3906786816
+          },
+          "bypass": {
+            "rank_uses": 3230,
+            "distinct_lookups": 3215,
+            "repeated_ranks": 15,
+            "weight_bytes_uploaded_once": 40149499392,
+            "extra_bytes_if_sent_to_each_user": 199687680
+          }
+        },
+        "fraction_of_repeated_ranks_already_on_gpu": 0.967618486900206,
+        "gpu_weight_GB_per_step": 2.9163165696,
+        "extra_upload_GB_per_step_if_existing_misses_duplicated": 0.1368824832
+      },
+      "span32-5": {
+        "counts": {
+          "fixed_gpu": {
+            "rank_uses": 34792,
+            "distinct_lookups": 26588,
+            "repeated_ranks": 8204
+          },
+          "retained_hit": {
+            "rank_uses": 4693,
+            "distinct_lookups": 3785,
+            "repeated_ranks": 908
+          },
+          "retained_fill": {
+            "rank_uses": 3907,
+            "distinct_lookups": 3705,
+            "repeated_ranks": 202,
+            "weight_bytes_uploaded_once": 46145769984,
+            "extra_bytes_if_sent_to_each_user": 2552435712
+          },
+          "bypass": {
+            "rank_uses": 2688,
+            "distinct_lookups": 2677,
+            "repeated_ranks": 11,
+            "weight_bytes_uploaded_once": 33311181312,
+            "extra_bytes_if_sent_to_each_user": 151746048
+          }
+        },
+        "fraction_of_repeated_ranks_already_on_gpu": 0.9771581769436998,
+        "gpu_weight_GB_per_step": 2.6485650432,
+        "extra_upload_GB_per_step_if_existing_misses_duplicated": 0.090139392
+      },
+      "span64-0": {
+        "counts": {
+          "fixed_gpu": {
+            "rank_uses": 34367,
+            "distinct_lookups": 26003,
+            "repeated_ranks": 8364
+          },
+          "retained_hit": {
+            "rank_uses": 4887,
+            "distinct_lookups": 3861,
+            "repeated_ranks": 1026
+          },
+          "retained_fill": {
+            "rank_uses": 4160,
+            "distinct_lookups": 3926,
+            "repeated_ranks": 234,
+            "weight_bytes_uploaded_once": 48770657280,
+            "extra_bytes_if_sent_to_each_user": 2856342528
+          },
+          "bypass": {
+            "rank_uses": 2666,
+            "distinct_lookups": 2661,
+            "repeated_ranks": 5,
+            "weight_bytes_uploaded_once": 33087564288,
+            "extra_bytes_if_sent_to_each_user": 63908352
+          }
+        },
+        "fraction_of_repeated_ranks_already_on_gpu": 0.9751791463287984,
+        "gpu_weight_GB_per_step": 2.7286073856,
+        "extra_upload_GB_per_step_if_existing_misses_duplicated": 0.097341696
+      },
+      "span64-1": {
+        "counts": {
+          "fixed_gpu": {
+            "rank_uses": 34287,
+            "distinct_lookups": 26322,
+            "repeated_ranks": 7965
+          },
+          "retained_hit": {
+            "rank_uses": 4952,
+            "distinct_lookups": 3884,
+            "repeated_ranks": 1068
+          },
+          "retained_fill": {
+            "rank_uses": 4154,
+            "distinct_lookups": 3853,
+            "repeated_ranks": 301,
+            "weight_bytes_uploaded_once": 47891741184,
+            "extra_bytes_if_sent_to_each_user": 3695196672
+          },
+          "bypass": {
+            "rank_uses": 2687,
+            "distinct_lookups": 2676,
+            "repeated_ranks": 11,
+            "weight_bytes_uploaded_once": 33211607040,
+            "extra_bytes_if_sent_to_each_user": 151746048
+          }
+        },
+        "fraction_of_repeated_ranks_already_on_gpu": 0.9666131621187801,
+        "gpu_weight_GB_per_step": 2.7034449408,
+        "extra_upload_GB_per_step_if_existing_misses_duplicated": 0.128231424
+      },
+      "span64-2": {
+        "counts": {
+          "fixed_gpu": {
+            "rank_uses": 34301,
+            "distinct_lookups": 26777,
+            "repeated_ranks": 7524
+          },
+          "retained_hit": {
+            "rank_uses": 4642,
+            "distinct_lookups": 3806,
+            "repeated_ranks": 836
+          },
+          "retained_fill": {
+            "rank_uses": 4289,
+            "distinct_lookups": 4042,
+            "repeated_ranks": 247,
+            "weight_bytes_uploaded_once": 50172908544,
+            "extra_bytes_if_sent_to_each_user": 3044003328
+          },
+          "bypass": {
+            "rank_uses": 2848,
+            "distinct_lookups": 2839,
+            "repeated_ranks": 9,
+            "weight_bytes_uploaded_once": 35272723968,
+            "extra_bytes_if_sent_to_each_user": 119812608
+          }
+        },
+        "fraction_of_repeated_ranks_already_on_gpu": 0.9702878365831012,
+        "gpu_weight_GB_per_step": 2.8481877504,
+        "extra_upload_GB_per_step_if_existing_misses_duplicated": 0.1054605312
+      },
+      "span64-3": {
+        "counts": {
+          "fixed_gpu": {
+            "rank_uses": 35114,
+            "distinct_lookups": 26623,
+            "repeated_ranks": 8491
+          },
+          "retained_hit": {
+            "rank_uses": 4503,
+            "distinct_lookups": 3634,
+            "repeated_ranks": 869
+          },
+          "retained_fill": {
+            "rank_uses": 4092,
+            "distinct_lookups": 3791,
+            "repeated_ranks": 301,
+            "weight_bytes_uploaded_once": 46973468160,
+            "extra_bytes_if_sent_to_each_user": 3766860288
+          },
+          "bypass": {
+            "rank_uses": 2371,
+            "distinct_lookups": 2362,
+            "repeated_ranks": 9,
+            "weight_bytes_uploaded_once": 29436244992,
+            "extra_bytes_if_sent_to_each_user": 111849984
+          }
+        },
+        "fraction_of_repeated_ranks_already_on_gpu": 0.96794208893485,
+        "gpu_weight_GB_per_step": 2.5469904384,
+        "extra_upload_GB_per_step_if_existing_misses_duplicated": 0.1292903424
+      },
+      "span64-4": {
+        "counts": {
+          "fixed_gpu": {
+            "rank_uses": 33674,
+            "distinct_lookups": 24866,
+            "repeated_ranks": 8808
+          },
+          "retained_hit": {
+            "rank_uses": 5306,
+            "distinct_lookups": 4109,
+            "repeated_ranks": 1197
+          },
+          "retained_fill": {
+            "rank_uses": 3962,
+            "distinct_lookups": 3650,
+            "repeated_ranks": 312,
+            "weight_bytes_uploaded_once": 45478609920,
+            "extra_bytes_if_sent_to_each_user": 3827036160
+          },
+          "bypass": {
+            "rank_uses": 3138,
+            "distinct_lookups": 3130,
+            "repeated_ranks": 8,
+            "weight_bytes_uploaded_once": 38927692800,
+            "extra_bytes_if_sent_to_each_user": 107827200
+          }
+        },
+        "fraction_of_repeated_ranks_already_on_gpu": 0.9690072639225181,
+        "gpu_weight_GB_per_step": 2.813543424,
+        "extra_upload_GB_per_step_if_existing_misses_duplicated": 0.131162112
+      },
+      "span64-5": {
+        "counts": {
+          "fixed_gpu": {
+            "rank_uses": 35358,
+            "distinct_lookups": 26311,
+            "repeated_ranks": 9047
+          },
+          "retained_hit": {
+            "rank_uses": 4666,
+            "distinct_lookups": 3700,
+            "repeated_ranks": 966
+          },
+          "retained_fill": {
+            "rank_uses": 3854,
+            "distinct_lookups": 3655,
+            "repeated_ranks": 199,
+            "weight_bytes_uploaded_once": 45216050688,
+            "extra_bytes_if_sent_to_each_user": 2472685056
+          },
+          "bypass": {
+            "rank_uses": 2202,
+            "distinct_lookups": 2199,
+            "repeated_ranks": 3,
+            "weight_bytes_uploaded_once": 27239763456,
+            "extra_bytes_if_sent_to_each_user": 39937536
+          }
+        },
+        "fraction_of_repeated_ranks_already_on_gpu": 0.9802251590797846,
+        "gpu_weight_GB_per_step": 2.4151938048,
+        "extra_upload_GB_per_step_if_existing_misses_duplicated": 0.0837540864
+      },
+      "span128-0": {
+        "counts": {
+          "fixed_gpu": {
+            "rank_uses": 34096,
+            "distinct_lookups": 25791,
+            "repeated_ranks": 8305
+          },
+          "retained_hit": {
+            "rank_uses": 4942,
+            "distinct_lookups": 3973,
+            "repeated_ranks": 969
+          },
+          "retained_fill": {
+            "rank_uses": 4242,
+            "distinct_lookups": 3949,
+            "repeated_ranks": 293,
+            "weight_bytes_uploaded_once": 49042340352,
+            "extra_bytes_if_sent_to_each_user": 3615238656
+          },
+          "bypass": {
+            "rank_uses": 2800,
+            "distinct_lookups": 2795,
+            "repeated_ranks": 5,
+            "weight_bytes_uploaded_once": 34653795840,
+            "extra_bytes_if_sent_to_each_user": 63908352
+          }
+        },
+        "fraction_of_repeated_ranks_already_on_gpu": 0.9688675302966987,
+        "gpu_weight_GB_per_step": 2.7898712064,
+        "extra_upload_GB_per_step_if_existing_misses_duplicated": 0.1226382336
+      },
+      "span128-1": {
+        "counts": {
+          "fixed_gpu": {
+            "rank_uses": 32916,
+            "distinct_lookups": 24667,
+            "repeated_ranks": 8249
+          },
+          "retained_hit": {
+            "rank_uses": 5404,
+            "distinct_lookups": 4248,
+            "repeated_ranks": 1156
+          },
+          "retained_fill": {
+            "rank_uses": 4235,
+            "distinct_lookups": 3906,
+            "repeated_ranks": 329,
+            "weight_bytes_uploaded_once": 48459285504,
+            "extra_bytes_if_sent_to_each_user": 4106433024
+          },
+          "bypass": {
+            "rank_uses": 3525,
+            "distinct_lookups": 3511,
+            "repeated_ranks": 14,
+            "weight_bytes_uploaded_once": 43645423104,
+            "extra_bytes_if_sent_to_each_user": 195664896
+          }
+        },
+        "fraction_of_repeated_ranks_already_on_gpu": 0.964813295034879,
+        "gpu_weight_GB_per_step": 3.0701569536,
+        "extra_upload_GB_per_step_if_existing_misses_duplicated": 0.143403264
+      },
+      "span128-2": {
+        "counts": {
+          "fixed_gpu": {
+            "rank_uses": 33874,
+            "distinct_lookups": 25651,
+            "repeated_ranks": 8223
+          },
+          "retained_hit": {
+            "rank_uses": 5090,
+            "distinct_lookups": 4045,
+            "repeated_ranks": 1045
+          },
+          "retained_fill": {
+            "rank_uses": 4155,
+            "distinct_lookups": 3920,
+            "repeated_ranks": 235,
+            "weight_bytes_uploaded_once": 48467828736,
+            "extra_bytes_if_sent_to_each_user": 2884253184
+          },
+          "bypass": {
+            "rank_uses": 2961,
+            "distinct_lookups": 2958,
+            "repeated_ranks": 3,
+            "weight_bytes_uploaded_once": 36579548160,
+            "extra_bytes_if_sent_to_each_user": 35956224
+          }
+        },
+        "fraction_of_repeated_ranks_already_on_gpu": 0.9749631811487481,
+        "gpu_weight_GB_per_step": 2.8349125632,
+        "extra_upload_GB_per_step_if_existing_misses_duplicated": 0.0973403136
+      },
+      "span128-3": {
+        "counts": {
+          "fixed_gpu": {
+            "rank_uses": 35688,
+            "distinct_lookups": 27196,
+            "repeated_ranks": 8492
+          },
+          "retained_hit": {
+            "rank_uses": 4055,
+            "distinct_lookups": 3343,
+            "repeated_ranks": 712
+          },
+          "retained_fill": {
+            "rank_uses": 4089,
+            "distinct_lookups": 3872,
+            "repeated_ranks": 217,
+            "weight_bytes_uploaded_once": 48095576064,
+            "extra_bytes_if_sent_to_each_user": 2684441088
+          },
+          "bypass": {
+            "rank_uses": 2248,
+            "distinct_lookups": 2245,
+            "repeated_ranks": 3,
+            "weight_bytes_uploaded_once": 27807017472,
+            "extra_bytes_if_sent_to_each_user": 39937536
+          }
+        },
+        "fraction_of_repeated_ranks_already_on_gpu": 0.9766553480475382,
+        "gpu_weight_GB_per_step": 2.5300864512,
+        "extra_upload_GB_per_step_if_existing_misses_duplicated": 0.0908126208
+      },
+      "span128-4": {
+        "counts": {
+          "fixed_gpu": {
+            "rank_uses": 34684,
+            "distinct_lookups": 27432,
+            "repeated_ranks": 7252
+          },
+          "retained_hit": {
+            "rank_uses": 4303,
+            "distinct_lookups": 3558,
+            "repeated_ranks": 745
+          },
+          "retained_fill": {
+            "rank_uses": 4415,
+            "distinct_lookups": 4162,
+            "repeated_ranks": 253,
+            "weight_bytes_uploaded_once": 51619120128,
+            "extra_bytes_if_sent_to_each_user": 3127859712
+          },
+          "bypass": {
+            "rank_uses": 2678,
+            "distinct_lookups": 2675,
+            "repeated_ranks": 3,
+            "weight_bytes_uploaded_once": 33104070144,
+            "extra_bytes_if_sent_to_each_user": 43918848
+          }
+        },
+        "fraction_of_repeated_ranks_already_on_gpu": 0.9689809766145644,
+        "gpu_weight_GB_per_step": 2.8241063424,
+        "extra_upload_GB_per_step_if_existing_misses_duplicated": 0.105725952
+      },
+      "span128-5": {
+        "counts": {
+          "fixed_gpu": {
+            "rank_uses": 34750,
+            "distinct_lookups": 25878,
+            "repeated_ranks": 8872
+          },
+          "retained_hit": {
+            "rank_uses": 4486,
+            "distinct_lookups": 3667,
+            "repeated_ranks": 819
+          },
+          "retained_fill": {
+            "rank_uses": 4225,
+            "distinct_lookups": 3906,
+            "repeated_ranks": 319,
+            "weight_bytes_uploaded_once": 48530949120,
+            "extra_bytes_if_sent_to_each_user": 3918896640
+          },
+          "bypass": {
+            "rank_uses": 2619,
+            "distinct_lookups": 2609,
+            "repeated_ranks": 10,
+            "weight_bytes_uploaded_once": 32336921088,
+            "extra_bytes_if_sent_to_each_user": 127816704
+          }
+        },
+        "fraction_of_repeated_ranks_already_on_gpu": 0.9671656686626746,
+        "gpu_weight_GB_per_step": 2.6955956736,
+        "extra_upload_GB_per_step_if_existing_misses_duplicated": 0.1348904448
+      },
+      "late-history": {
+        "counts": {
+          "fixed_gpu": {
+            "rank_uses": 33571,
+            "distinct_lookups": 26433,
+            "repeated_ranks": 7138
+          },
+          "retained_hit": {
+            "rank_uses": 4819,
+            "distinct_lookups": 4036,
+            "repeated_ranks": 783
+          },
+          "retained_fill": {
+            "rank_uses": 4323,
+            "distinct_lookups": 4042,
+            "repeated_ranks": 281,
+            "weight_bytes_uploaded_once": 50141058048,
+            "extra_bytes_if_sent_to_each_user": 3459469824
+          },
+          "bypass": {
+            "rank_uses": 3367,
+            "distinct_lookups": 3363,
+            "repeated_ranks": 4,
+            "weight_bytes_uploaded_once": 41672517120,
+            "extra_bytes_if_sent_to_each_user": 55904256
+          }
+        },
+        "fraction_of_repeated_ranks_already_on_gpu": 0.9652693151352669,
+        "gpu_weight_GB_per_step": 3.0604525056,
+        "extra_upload_GB_per_step_if_existing_misses_duplicated": 0.117179136
+      }
+    },
+    "decayed": {
+      "synchronous": {
+        "counts": {
+          "fixed_gpu": {
+            "rank_uses": 33637,
+            "distinct_lookups": 24677,
+            "repeated_ranks": 8960
+          },
+          "retained_hit": {
+            "rank_uses": 5409,
+            "distinct_lookups": 4195,
+            "repeated_ranks": 1214
+          },
+          "retained_fill": {
+            "rank_uses": 2125,
+            "distinct_lookups": 1899,
+            "repeated_ranks": 226,
+            "weight_bytes_uploaded_once": 23608309248,
+            "extra_bytes_if_sent_to_each_user": 2852029440
+          },
+          "bypass": {
+            "rank_uses": 4909,
+            "distinct_lookups": 4847,
+            "repeated_ranks": 62,
+            "weight_bytes_uploaded_once": 60509928960,
+            "extra_bytes_if_sent_to_each_user": 786889728
+          }
+        },
+        "fraction_of_repeated_ranks_already_on_gpu": 0.9724718027145861,
+        "gpu_weight_GB_per_step": 2.8039412736,
+        "extra_upload_GB_per_step_if_existing_misses_duplicated": 0.1212973056
+      },
+      "staggered": {
+        "counts": {
+          "fixed_gpu": {
+            "rank_uses": 35056,
+            "distinct_lookups": 27087,
+            "repeated_ranks": 7969
+          },
+          "retained_hit": {
+            "rank_uses": 4731,
+            "distinct_lookups": 3840,
+            "repeated_ranks": 891
+          },
+          "retained_fill": {
+            "rank_uses": 2193,
+            "distinct_lookups": 2067,
+            "repeated_ranks": 126,
+            "weight_bytes_uploaded_once": 25709446656,
+            "extra_bytes_if_sent_to_each_user": 1569881088
+          },
+          "bypass": {
+            "rank_uses": 4100,
+            "distinct_lookups": 4088,
+            "repeated_ranks": 12,
+            "weight_bytes_uploaded_once": 50823770112,
+            "extra_bytes_if_sent_to_each_user": 151787520
+          }
+        },
+        "fraction_of_repeated_ranks_already_on_gpu": 0.9846632585018893,
+        "gpu_weight_GB_per_step": 2.5511072256,
+        "extra_upload_GB_per_step_if_existing_misses_duplicated": 0.0573889536
+      },
+      "span4-0": {
+        "counts": {
+          "fixed_gpu": {
+            "rank_uses": 33897,
+            "distinct_lookups": 25097,
+            "repeated_ranks": 8800
+          },
+          "retained_hit": {
+            "rank_uses": 5287,
+            "distinct_lookups": 4079,
+            "repeated_ranks": 1208
+          },
+          "retained_fill": {
+            "rank_uses": 2129,
+            "distinct_lookups": 1885,
+            "repeated_ranks": 244,
+            "weight_bytes_uploaded_once": 23392737792,
+            "extra_bytes_if_sent_to_each_user": 3031934976
+          },
+          "bypass": {
+            "rank_uses": 4767,
+            "distinct_lookups": 4705,
+            "repeated_ranks": 62,
+            "weight_bytes_uploaded_once": 58760225280,
+            "extra_bytes_if_sent_to_each_user": 774945792
+          }
+        },
+        "fraction_of_repeated_ranks_already_on_gpu": 0.9703315881326352,
+        "gpu_weight_GB_per_step": 2.7384321024,
+        "extra_upload_GB_per_step_if_existing_misses_duplicated": 0.1268960256
+      },
+      "span4-1": {
+        "counts": {
+          "fixed_gpu": {
+            "rank_uses": 33988,
+            "distinct_lookups": 25126,
+            "repeated_ranks": 8862
+          },
+          "retained_hit": {
+            "rank_uses": 5233,
+            "distinct_lookups": 4056,
+            "repeated_ranks": 1177
+          },
+          "retained_fill": {
+            "rank_uses": 2150,
+            "distinct_lookups": 1894,
+            "repeated_ranks": 256,
+            "weight_bytes_uploaded_once": 23560326144,
+            "extra_bytes_if_sent_to_each_user": 3211591680
+          },
+          "bypass": {
+            "rank_uses": 4709,
+            "distinct_lookups": 4636,
+            "repeated_ranks": 73,
+            "weight_bytes_uploaded_once": 57873512448,
+            "extra_bytes_if_sent_to_each_user": 910766592
+          }
+        },
+        "fraction_of_repeated_ranks_already_on_gpu": 0.9682677469135802,
+        "gpu_weight_GB_per_step": 2.7144612864,
+        "extra_upload_GB_per_step_if_existing_misses_duplicated": 0.1374119424
+      },
+      "span4-2": {
+        "counts": {
+          "fixed_gpu": {
+            "rank_uses": 33827,
+            "distinct_lookups": 25211,
+            "repeated_ranks": 8616
+          },
+          "retained_hit": {
+            "rank_uses": 5312,
+            "distinct_lookups": 4141,
+            "repeated_ranks": 1171
+          },
+          "retained_fill": {
+            "rank_uses": 2099,
+            "distinct_lookups": 1889,
+            "repeated_ranks": 210,
+            "weight_bytes_uploaded_once": 23452623360,
+            "extra_bytes_if_sent_to_each_user": 2588599296
+          },
+          "bypass": {
+            "rank_uses": 4842,
+            "distinct_lookups": 4796,
+            "repeated_ranks": 46,
+            "weight_bytes_uploaded_once": 59894691840,
+            "extra_bytes_if_sent_to_each_user": 579197952
+          }
+        },
+        "fraction_of_repeated_ranks_already_on_gpu": 0.9745096086826646,
+        "gpu_weight_GB_per_step": 2.77824384,
+        "extra_upload_GB_per_step_if_existing_misses_duplicated": 0.1055932416
+      },
+      "span4-3": {
+        "counts": {
+          "fixed_gpu": {
+            "rank_uses": 33879,
+            "distinct_lookups": 25488,
+            "repeated_ranks": 8391
+          },
+          "retained_hit": {
+            "rank_uses": 5264,
+            "distinct_lookups": 4180,
+            "repeated_ranks": 1084
+          },
+          "retained_fill": {
+            "rank_uses": 2078,
+            "distinct_lookups": 1937,
+            "repeated_ranks": 141,
+            "weight_bytes_uploaded_once": 24031904256,
+            "extra_bytes_if_sent_to_each_user": 1761606144
+          },
+          "bypass": {
+            "rank_uses": 4859,
+            "distinct_lookups": 4824,
+            "repeated_ranks": 35,
+            "weight_bytes_uploaded_once": 60250189824,
+            "extra_bytes_if_sent_to_each_user": 435414528
+          }
+        },
+        "fraction_of_repeated_ranks_already_on_gpu": 0.9817635478188789,
+        "gpu_weight_GB_per_step": 2.809403136,
+        "extra_upload_GB_per_step_if_existing_misses_duplicated": 0.0732340224
+      },
+      "span4-4": {
+        "counts": {
+          "fixed_gpu": {
+            "rank_uses": 33601,
+            "distinct_lookups": 25089,
+            "repeated_ranks": 8512
+          },
+          "retained_hit": {
+            "rank_uses": 5439,
+            "distinct_lookups": 4285,
+            "repeated_ranks": 1154
+          },
+          "retained_fill": {
+            "rank_uses": 2120,
+            "distinct_lookups": 1930,
+            "repeated_ranks": 190,
+            "weight_bytes_uploaded_once": 23999763456,
+            "extra_bytes_if_sent_to_each_user": 2408610816
+          },
+          "bypass": {
+            "rank_uses": 4920,
+            "distinct_lookups": 4871,
+            "repeated_ranks": 49,
+            "weight_bytes_uploaded_once": 60809522688,
+            "extra_bytes_if_sent_to_each_user": 611172864
+          }
+        },
+        "fraction_of_repeated_ranks_already_on_gpu": 0.9758707723372034,
+        "gpu_weight_GB_per_step": 2.8269762048,
+        "extra_upload_GB_per_step_if_existing_misses_duplicated": 0.100659456
+      },
+      "span4-5": {
+        "counts": {
+          "fixed_gpu": {
+            "rank_uses": 33945,
+            "distinct_lookups": 25489,
+            "repeated_ranks": 8456
+          },
+          "retained_hit": {
+            "rank_uses": 5307,
+            "distinct_lookups": 4169,
+            "repeated_ranks": 1138
+          },
+          "retained_fill": {
+            "rank_uses": 2031,
+            "distinct_lookups": 1863,
+            "repeated_ranks": 168,
+            "weight_bytes_uploaded_once": 23105170944,
+            "extra_bytes_if_sent_to_each_user": 2113081344
+          },
+          "bypass": {
+            "rank_uses": 4797,
+            "distinct_lookups": 4759,
+            "repeated_ranks": 38,
+            "weight_bytes_uploaded_once": 59411418624,
+            "extra_bytes_if_sent_to_each_user": 507202560
+          }
+        },
+        "fraction_of_repeated_ranks_already_on_gpu": 0.9789795918367347,
+        "gpu_weight_GB_per_step": 2.7505529856,
+        "extra_upload_GB_per_step_if_existing_misses_duplicated": 0.0873427968
+      },
+      "span12-0": {
+        "counts": {
+          "fixed_gpu": {
+            "rank_uses": 33980,
+            "distinct_lookups": 25896,
+            "repeated_ranks": 8084
+          },
+          "retained_hit": {
+            "rank_uses": 5304,
+            "distinct_lookups": 4189,
+            "repeated_ranks": 1115
+          },
+          "retained_fill": {
+            "rank_uses": 2039,
+            "distinct_lookups": 1886,
+            "repeated_ranks": 153,
+            "weight_bytes_uploaded_once": 23416667136,
+            "extra_bytes_if_sent_to_each_user": 1897468416
+          },
+          "bypass": {
+            "rank_uses": 4757,
+            "distinct_lookups": 4730,
+            "repeated_ranks": 27,
+            "weight_bytes_uploaded_once": 59016066048,
+            "extra_bytes_if_sent_to_each_user": 347493888
+          }
+        },
+        "fraction_of_repeated_ranks_already_on_gpu": 0.9808081885062373,
+        "gpu_weight_GB_per_step": 2.7477577728,
+        "extra_upload_GB_per_step_if_existing_misses_duplicated": 0.0748320768
+      },
+      "span12-1": {
+        "counts": {
+          "fixed_gpu": {
+            "rank_uses": 34138,
+            "distinct_lookups": 25878,
+            "repeated_ranks": 8260
+          },
+          "retained_hit": {
+            "rank_uses": 5119,
+            "distinct_lookups": 4028,
+            "repeated_ranks": 1091
+          },
+          "retained_fill": {
+            "rank_uses": 2113,
+            "distinct_lookups": 1936,
+            "repeated_ranks": 177,
+            "weight_bytes_uploaded_once": 23968161792,
+            "extra_bytes_if_sent_to_each_user": 2201043456
+          },
+          "bypass": {
+            "rank_uses": 4710,
+            "distinct_lookups": 4680,
+            "repeated_ranks": 30,
+            "weight_bytes_uploaded_once": 58556141568,
+            "extra_bytes_if_sent_to_each_user": 367524864
+          }
+        },
+        "fraction_of_repeated_ranks_already_on_gpu": 0.9783427495291902,
+        "gpu_weight_GB_per_step": 2.750810112,
+        "extra_upload_GB_per_step_if_existing_misses_duplicated": 0.085618944
+      },
+      "span12-2": {
+        "counts": {
+          "fixed_gpu": {
+            "rank_uses": 34172,
+            "distinct_lookups": 25991,
+            "repeated_ranks": 8181
+          },
+          "retained_hit": {
+            "rank_uses": 5095,
+            "distinct_lookups": 4081,
+            "repeated_ranks": 1014
+          },
+          "retained_fill": {
+            "rank_uses": 2101,
+            "distinct_lookups": 1926,
+            "repeated_ranks": 175,
+            "weight_bytes_uploaded_once": 23963765760,
+            "extra_bytes_if_sent_to_each_user": 2185035264
+          },
+          "bypass": {
+            "rank_uses": 4712,
+            "distinct_lookups": 4659,
+            "repeated_ranks": 53,
+            "weight_bytes_uploaded_once": 58188989952,
+            "extra_bytes_if_sent_to_each_user": 679021056
+          }
+        },
+        "fraction_of_repeated_ranks_already_on_gpu": 0.9758038841133397,
+        "gpu_weight_GB_per_step": 2.7384251904,
+        "extra_upload_GB_per_step_if_existing_misses_duplicated": 0.095468544
+      },
+      "span12-3": {
+        "counts": {
+          "fixed_gpu": {
+            "rank_uses": 34311,
+            "distinct_lookups": 26330,
+            "repeated_ranks": 7981
+          },
+          "retained_hit": {
+            "rank_uses": 5025,
+            "distinct_lookups": 4009,
+            "repeated_ranks": 1016
+          },
+          "retained_fill": {
+            "rank_uses": 2118,
+            "distinct_lookups": 1962,
+            "repeated_ranks": 156,
+            "weight_bytes_uploaded_once": 24363389952,
+            "extra_bytes_if_sent_to_each_user": 1953331200
+          },
+          "bypass": {
+            "rank_uses": 4626,
+            "distinct_lookups": 4591,
+            "repeated_ranks": 35,
+            "weight_bytes_uploaded_once": 57278430720,
+            "extra_bytes_if_sent_to_each_user": 455321088
+          }
+        },
+        "fraction_of_repeated_ranks_already_on_gpu": 0.9792120156726165,
+        "gpu_weight_GB_per_step": 2.7213940224,
+        "extra_upload_GB_per_step_if_existing_misses_duplicated": 0.0802884096
+      },
+      "span12-4": {
+        "counts": {
+          "fixed_gpu": {
+            "rank_uses": 34257,
+            "distinct_lookups": 25605,
+            "repeated_ranks": 8652
+          },
+          "retained_hit": {
+            "rank_uses": 5109,
+            "distinct_lookups": 3992,
+            "repeated_ranks": 1117
+          },
+          "retained_fill": {
+            "rank_uses": 2168,
+            "distinct_lookups": 1967,
+            "repeated_ranks": 201,
+            "weight_bytes_uploaded_once": 24403410432,
+            "extra_bytes_if_sent_to_each_user": 2512581120
+          },
+          "bypass": {
+            "rank_uses": 4546,
+            "distinct_lookups": 4494,
+            "repeated_ranks": 52,
+            "weight_bytes_uploaded_once": 56183528448,
+            "extra_bytes_if_sent_to_each_user": 659073024
+          }
+        },
+        "fraction_of_repeated_ranks_already_on_gpu": 0.974755537816803,
+        "gpu_weight_GB_per_step": 2.686231296,
+        "extra_upload_GB_per_step_if_existing_misses_duplicated": 0.1057218048
+      },
+      "span12-5": {
+        "counts": {
+          "fixed_gpu": {
+            "rank_uses": 34365,
+            "distinct_lookups": 26118,
+            "repeated_ranks": 8247
+          },
+          "retained_hit": {
+            "rank_uses": 4944,
+            "distinct_lookups": 3899,
+            "repeated_ranks": 1045
+          },
+          "retained_fill": {
+            "rank_uses": 2124,
+            "distinct_lookups": 1959,
+            "repeated_ranks": 165,
+            "weight_bytes_uploaded_once": 24323452416,
+            "extra_bytes_if_sent_to_each_user": 2053237248
+          },
+          "bypass": {
+            "rank_uses": 4647,
+            "distinct_lookups": 4612,
+            "repeated_ranks": 35,
+            "weight_bytes_uploaded_once": 57557993472,
+            "extra_bytes_if_sent_to_each_user": 447358464
+          }
+        },
+        "fraction_of_repeated_ranks_already_on_gpu": 0.978929624947324,
+        "gpu_weight_GB_per_step": 2.7293815296,
+        "extra_upload_GB_per_step_if_existing_misses_duplicated": 0.0833531904
+      },
+      "span32-0": {
+        "counts": {
+          "fixed_gpu": {
+            "rank_uses": 34275,
+            "distinct_lookups": 25956,
+            "repeated_ranks": 8319
+          },
+          "retained_hit": {
+            "rank_uses": 5046,
+            "distinct_lookups": 3996,
+            "repeated_ranks": 1050
+          },
+          "retained_fill": {
+            "rank_uses": 2222,
+            "distinct_lookups": 2042,
+            "repeated_ranks": 180,
+            "weight_bytes_uploaded_once": 25342129152,
+            "extra_bytes_if_sent_to_each_user": 2264868864
+          },
+          "bypass": {
+            "rank_uses": 4537,
+            "distinct_lookups": 4493,
+            "repeated_ranks": 44,
+            "weight_bytes_uploaded_once": 55988402688,
+            "extra_bytes_if_sent_to_each_user": 567171072
+          }
+        },
+        "fraction_of_repeated_ranks_already_on_gpu": 0.9766496403627645,
+        "gpu_weight_GB_per_step": 2.711017728,
+        "extra_upload_GB_per_step_if_existing_misses_duplicated": 0.0944013312
+      },
+      "span32-1": {
+        "counts": {
+          "fixed_gpu": {
+            "rank_uses": 34380,
+            "distinct_lookups": 26767,
+            "repeated_ranks": 7613
+          },
+          "retained_hit": {
+            "rank_uses": 5015,
+            "distinct_lookups": 4052,
+            "repeated_ranks": 963
+          },
+          "retained_fill": {
+            "rank_uses": 2074,
+            "distinct_lookups": 1948,
+            "repeated_ranks": 126,
+            "weight_bytes_uploaded_once": 24108005376,
+            "extra_bytes_if_sent_to_each_user": 1569881088
+          },
+          "bypass": {
+            "rank_uses": 4611,
+            "distinct_lookups": 4585,
+            "repeated_ranks": 26,
+            "weight_bytes_uploaded_once": 57242350080,
+            "extra_bytes_if_sent_to_each_user": 335508480
+          }
+        },
+        "fraction_of_repeated_ranks_already_on_gpu": 0.9825847846012832,
+        "gpu_weight_GB_per_step": 2.7116785152,
+        "extra_upload_GB_per_step_if_existing_misses_duplicated": 0.0635129856
+      },
+      "span32-2": {
+        "counts": {
+          "fixed_gpu": {
+            "rank_uses": 34626,
+            "distinct_lookups": 27106,
+            "repeated_ranks": 7520
+          },
+          "retained_hit": {
+            "rank_uses": 4957,
+            "distinct_lookups": 4059,
+            "repeated_ranks": 898
+          },
+          "retained_fill": {
+            "rank_uses": 2163,
+            "distinct_lookups": 2019,
+            "repeated_ranks": 144,
+            "weight_bytes_uploaded_once": 25094333952,
+            "extra_bytes_if_sent_to_each_user": 1769693184
+          },
+          "bypass": {
+            "rank_uses": 4334,
+            "distinct_lookups": 4304,
+            "repeated_ranks": 30,
+            "weight_bytes_uploaded_once": 53468356608,
+            "extra_bytes_if_sent_to_each_user": 379468800
+          }
+        },
+        "fraction_of_repeated_ranks_already_on_gpu": 0.9797486033519553,
+        "gpu_weight_GB_per_step": 2.618756352,
+        "extra_upload_GB_per_step_if_existing_misses_duplicated": 0.0716387328
+      },
+      "span32-3": {
+        "counts": {
+          "fixed_gpu": {
+            "rank_uses": 35160,
+            "distinct_lookups": 27160,
+            "repeated_ranks": 8000
+          },
+          "retained_hit": {
+            "rank_uses": 4668,
+            "distinct_lookups": 3785,
+            "repeated_ranks": 883
+          },
+          "retained_fill": {
+            "rank_uses": 2184,
+            "distinct_lookups": 2061,
+            "repeated_ranks": 123,
+            "weight_bytes_uploaded_once": 25545964032,
+            "extra_bytes_if_sent_to_each_user": 1514018304
+          },
+          "bypass": {
+            "rank_uses": 4068,
+            "distinct_lookups": 4052,
+            "repeated_ranks": 16,
+            "weight_bytes_uploaded_once": 50296743936,
+            "extra_bytes_if_sent_to_each_user": 199729152
+          }
+        },
+        "fraction_of_repeated_ranks_already_on_gpu": 0.9845932165816892,
+        "gpu_weight_GB_per_step": 2.5280902656,
+        "extra_upload_GB_per_step_if_existing_misses_duplicated": 0.0571249152
+      },
+      "span32-4": {
+        "counts": {
+          "fixed_gpu": {
+            "rank_uses": 33894,
+            "distinct_lookups": 25098,
+            "repeated_ranks": 8796
+          },
+          "retained_hit": {
+            "rank_uses": 5253,
+            "distinct_lookups": 4129,
+            "repeated_ranks": 1124
+          },
+          "retained_fill": {
+            "rank_uses": 2122,
+            "distinct_lookups": 1913,
+            "repeated_ranks": 209,
+            "weight_bytes_uploaded_once": 23752217088,
+            "extra_bytes_if_sent_to_each_user": 2604483072
+          },
+          "bypass": {
+            "rank_uses": 4811,
+            "distinct_lookups": 4749,
+            "repeated_ranks": 62,
+            "weight_bytes_uploaded_once": 59359246848,
+            "extra_bytes_if_sent_to_each_user": 778927104
+          }
+        },
+        "fraction_of_repeated_ranks_already_on_gpu": 0.9734079089392601,
+        "gpu_weight_GB_per_step": 2.7703821312,
+        "extra_upload_GB_per_step_if_existing_misses_duplicated": 0.1127803392
+      },
+      "span32-5": {
+        "counts": {
+          "fixed_gpu": {
+            "rank_uses": 34792,
+            "distinct_lookups": 26588,
+            "repeated_ranks": 8204
+          },
+          "retained_hit": {
+            "rank_uses": 4959,
+            "distinct_lookups": 4018,
+            "repeated_ranks": 941
+          },
+          "retained_fill": {
+            "rank_uses": 2122,
+            "distinct_lookups": 1975,
+            "repeated_ranks": 147,
+            "weight_bytes_uploaded_once": 24467443200,
+            "extra_bytes_if_sent_to_each_user": 1841481216
+          },
+          "bypass": {
+            "rank_uses": 4207,
+            "distinct_lookups": 4174,
+            "repeated_ranks": 33,
+            "weight_bytes_uploaded_once": 51981917184,
+            "extra_bytes_if_sent_to_each_user": 431350272
+          }
+        },
+        "fraction_of_repeated_ranks_already_on_gpu": 0.9806970509383378,
+        "gpu_weight_GB_per_step": 2.5483120128,
+        "extra_upload_GB_per_step_if_existing_misses_duplicated": 0.0757610496
+      },
+      "span64-0": {
+        "counts": {
+          "fixed_gpu": {
+            "rank_uses": 34367,
+            "distinct_lookups": 26003,
+            "repeated_ranks": 8364
+          },
+          "retained_hit": {
+            "rank_uses": 5322,
+            "distinct_lookups": 4230,
+            "repeated_ranks": 1092
+          },
+          "retained_fill": {
+            "rank_uses": 2259,
+            "distinct_lookups": 2101,
+            "repeated_ranks": 158,
+            "weight_bytes_uploaded_once": 26017417728,
+            "extra_bytes_if_sent_to_each_user": 1925544960
+          },
+          "bypass": {
+            "rank_uses": 4132,
+            "distinct_lookups": 4117,
+            "repeated_ranks": 15,
+            "weight_bytes_uploaded_once": 51334580736,
+            "extra_bytes_if_sent_to_each_user": 183762432
+          }
+        },
+        "fraction_of_repeated_ranks_already_on_gpu": 0.9820334406480423,
+        "gpu_weight_GB_per_step": 2.5783999488,
+        "extra_upload_GB_per_step_if_existing_misses_duplicated": 0.0703102464
+      },
+      "span64-1": {
+        "counts": {
+          "fixed_gpu": {
+            "rank_uses": 34287,
+            "distinct_lookups": 26322,
+            "repeated_ranks": 7965
+          },
+          "retained_hit": {
+            "rank_uses": 5213,
+            "distinct_lookups": 4090,
+            "repeated_ranks": 1123
+          },
+          "retained_fill": {
+            "rank_uses": 2294,
+            "distinct_lookups": 2071,
+            "repeated_ranks": 223,
+            "weight_bytes_uploaded_once": 25725537792,
+            "extra_bytes_if_sent_to_each_user": 2736446976
+          },
+          "bypass": {
+            "rank_uses": 4286,
+            "distinct_lookups": 4252,
+            "repeated_ranks": 34,
+            "weight_bytes_uploaded_once": 52833171456,
+            "extra_bytes_if_sent_to_each_user": 439354368
+          }
+        },
+        "fraction_of_repeated_ranks_already_on_gpu": 0.9724986623863028,
+        "gpu_weight_GB_per_step": 2.6186236416,
+        "extra_upload_GB_per_step_if_existing_misses_duplicated": 0.1058600448
+      },
+      "span64-2": {
+        "counts": {
+          "fixed_gpu": {
+            "rank_uses": 34301,
+            "distinct_lookups": 26777,
+            "repeated_ranks": 7524
+          },
+          "retained_hit": {
+            "rank_uses": 4940,
+            "distinct_lookups": 4044,
+            "repeated_ranks": 896
+          },
+          "retained_fill": {
+            "rank_uses": 2220,
+            "distinct_lookups": 2044,
+            "repeated_ranks": 176,
+            "weight_bytes_uploaded_once": 25362118656,
+            "extra_bytes_if_sent_to_each_user": 2165170176
+          },
+          "bypass": {
+            "rank_uses": 4619,
+            "distinct_lookups": 4599,
+            "repeated_ranks": 20,
+            "weight_bytes_uploaded_once": 57079696896,
+            "extra_bytes_if_sent_to_each_user": 255633408
+          }
+        },
+        "fraction_of_repeated_ranks_already_on_gpu": 0.9772516248839369,
+        "gpu_weight_GB_per_step": 2.7480605184,
+        "extra_upload_GB_per_step_if_existing_misses_duplicated": 0.0806934528
+      },
+      "span64-3": {
+        "counts": {
+          "fixed_gpu": {
+            "rank_uses": 35114,
+            "distinct_lookups": 26623,
+            "repeated_ranks": 8491
+          },
+          "retained_hit": {
+            "rank_uses": 4823,
+            "distinct_lookups": 3873,
+            "repeated_ranks": 950
+          },
+          "retained_fill": {
+            "rank_uses": 2304,
+            "distinct_lookups": 2100,
+            "repeated_ranks": 204,
+            "weight_bytes_uploaded_once": 26005432320,
+            "extra_bytes_if_sent_to_each_user": 2508724224
+          },
+          "bypass": {
+            "rank_uses": 3839,
+            "distinct_lookups": 3814,
+            "repeated_ranks": 25,
+            "weight_bytes_uploaded_once": 47495973888,
+            "extra_bytes_if_sent_to_each_user": 319541760
+          }
+        },
+        "fraction_of_repeated_ranks_already_on_gpu": 0.9763185108583247,
+        "gpu_weight_GB_per_step": 2.4500468736,
+        "extra_upload_GB_per_step_if_existing_misses_duplicated": 0.0942755328
+      },
+      "span64-4": {
+        "counts": {
+          "fixed_gpu": {
+            "rank_uses": 33674,
+            "distinct_lookups": 24866,
+            "repeated_ranks": 8808
+          },
+          "retained_hit": {
+            "rank_uses": 5670,
+            "distinct_lookups": 4413,
+            "repeated_ranks": 1257
+          },
+          "retained_fill": {
+            "rank_uses": 2166,
+            "distinct_lookups": 1943,
+            "repeated_ranks": 223,
+            "weight_bytes_uploaded_once": 24167517696,
+            "extra_bytes_if_sent_to_each_user": 2704596480
+          },
+          "bypass": {
+            "rank_uses": 4570,
+            "distinct_lookups": 4533,
+            "repeated_ranks": 37,
+            "weight_bytes_uploaded_once": 56507632128,
+            "extra_bytes_if_sent_to_each_user": 467347968
+          }
+        },
+        "fraction_of_repeated_ranks_already_on_gpu": 0.974818401937046,
+        "gpu_weight_GB_per_step": 2.6891716608,
+        "extra_upload_GB_per_step_if_existing_misses_duplicated": 0.1057314816
+      },
+      "span64-5": {
+        "counts": {
+          "fixed_gpu": {
+            "rank_uses": 35358,
+            "distinct_lookups": 26311,
+            "repeated_ranks": 9047
+          },
+          "retained_hit": {
+            "rank_uses": 4955,
+            "distinct_lookups": 3939,
+            "repeated_ranks": 1016
+          },
+          "retained_fill": {
+            "rank_uses": 2167,
+            "distinct_lookups": 2038,
+            "repeated_ranks": 129,
+            "weight_bytes_uploaded_once": 25190673408,
+            "extra_bytes_if_sent_to_each_user": 1585930752
+          },
+          "bypass": {
+            "rank_uses": 3600,
+            "distinct_lookups": 3577,
+            "repeated_ranks": 23,
+            "weight_bytes_uploaded_once": 44233413120,
+            "extra_bytes_if_sent_to_each_user": 295570944
+          }
+        },
+        "fraction_of_repeated_ranks_already_on_gpu": 0.9851199216837984,
+        "gpu_weight_GB_per_step": 2.3141362176,
+        "extra_upload_GB_per_step_if_existing_misses_duplicated": 0.0627167232
+      },
+      "span128-0": {
+        "counts": {
+          "fixed_gpu": {
+            "rank_uses": 34096,
+            "distinct_lookups": 25791,
+            "repeated_ranks": 8305
+          },
+          "retained_hit": {
+            "rank_uses": 5367,
+            "distinct_lookups": 4320,
+            "repeated_ranks": 1047
+          },
+          "retained_fill": {
+            "rank_uses": 2139,
+            "distinct_lookups": 1943,
+            "repeated_ranks": 196,
+            "weight_bytes_uploaded_once": 24064003584,
+            "extra_bytes_if_sent_to_each_user": 2412840960
+          },
+          "bypass": {
+            "rank_uses": 4478,
+            "distinct_lookups": 4454,
+            "repeated_ranks": 24,
+            "weight_bytes_uploaded_once": 55294036992,
+            "extra_bytes_if_sent_to_each_user": 291631104
+          }
+        },
+        "fraction_of_repeated_ranks_already_on_gpu": 0.9770162975344756,
+        "gpu_weight_GB_per_step": 2.6452680192,
+        "extra_upload_GB_per_step_if_existing_misses_duplicated": 0.0901490688
+      },
+      "span128-1": {
+        "counts": {
+          "fixed_gpu": {
+            "rank_uses": 32916,
+            "distinct_lookups": 24667,
+            "repeated_ranks": 8249
+          },
+          "retained_hit": {
+            "rank_uses": 5881,
+            "distinct_lookups": 4629,
+            "repeated_ranks": 1252
+          },
+          "retained_fill": {
+            "rank_uses": 2069,
+            "distinct_lookups": 1867,
+            "repeated_ranks": 202,
+            "weight_bytes_uploaded_once": 23101355520,
+            "extra_bytes_if_sent_to_each_user": 2508641280
+          },
+          "bypass": {
+            "rank_uses": 5214,
+            "distinct_lookups": 5169,
+            "repeated_ranks": 45,
+            "weight_bytes_uploaded_once": 64285622784,
+            "extra_bytes_if_sent_to_each_user": 575175168
+          }
+        },
+        "fraction_of_repeated_ranks_already_on_gpu": 0.974661469019286,
+        "gpu_weight_GB_per_step": 2.9128992768,
+        "extra_upload_GB_per_step_if_existing_misses_duplicated": 0.1027938816
+      },
+      "span128-2": {
+        "counts": {
+          "fixed_gpu": {
+            "rank_uses": 33874,
+            "distinct_lookups": 25651,
+            "repeated_ranks": 8223
+          },
+          "retained_hit": {
+            "rank_uses": 5482,
+            "distinct_lookups": 4376,
+            "repeated_ranks": 1106
+          },
+          "retained_fill": {
+            "rank_uses": 2113,
+            "distinct_lookups": 1956,
+            "repeated_ranks": 157,
+            "weight_bytes_uploaded_once": 24243701760,
+            "extra_bytes_if_sent_to_each_user": 1913559552
+          },
+          "bypass": {
+            "rank_uses": 4611,
+            "distinct_lookups": 4591,
+            "repeated_ranks": 20,
+            "weight_bytes_uploaded_once": 56729009664,
+            "extra_bytes_if_sent_to_each_user": 251652096
+          }
+        },
+        "fraction_of_repeated_ranks_already_on_gpu": 0.9813801809383548,
+        "gpu_weight_GB_per_step": 2.6990903808,
+        "extra_upload_GB_per_step_if_existing_misses_duplicated": 0.0721737216
+      },
+      "span128-3": {
+        "counts": {
+          "fixed_gpu": {
+            "rank_uses": 35688,
+            "distinct_lookups": 27196,
+            "repeated_ranks": 8492
+          },
+          "retained_hit": {
+            "rank_uses": 4275,
+            "distinct_lookups": 3515,
+            "repeated_ranks": 760
+          },
+          "retained_fill": {
+            "rank_uses": 2353,
+            "distinct_lookups": 2199,
+            "repeated_ranks": 154,
+            "weight_bytes_uploaded_once": 27311427072,
+            "extra_bytes_if_sent_to_each_user": 1905472512
+          },
+          "bypass": {
+            "rank_uses": 3764,
+            "distinct_lookups": 3746,
+            "repeated_ranks": 18,
+            "weight_bytes_uploaded_once": 46406255616,
+            "extra_bytes_if_sent_to_each_user": 219718656
+          }
+        },
+        "fraction_of_repeated_ranks_already_on_gpu": 0.9817487266553481,
+        "gpu_weight_GB_per_step": 2.4572560896,
+        "extra_upload_GB_per_step_if_existing_misses_duplicated": 0.0708397056
+      },
+      "span128-4": {
+        "counts": {
+          "fixed_gpu": {
+            "rank_uses": 34684,
+            "distinct_lookups": 27432,
+            "repeated_ranks": 7252
+          },
+          "retained_hit": {
+            "rank_uses": 4630,
+            "distinct_lookups": 3811,
+            "repeated_ranks": 819
+          },
+          "retained_fill": {
+            "rank_uses": 2388,
+            "distinct_lookups": 2223,
+            "repeated_ranks": 165,
+            "weight_bytes_uploaded_once": 27599076864,
+            "extra_bytes_if_sent_to_each_user": 2029349376
+          },
+          "bypass": {
+            "rank_uses": 4378,
+            "distinct_lookups": 4361,
+            "repeated_ranks": 17,
+            "weight_bytes_uploaded_once": 53976347136,
+            "extra_bytes_if_sent_to_each_user": 219677184
+          }
+        },
+        "fraction_of_repeated_ranks_already_on_gpu": 0.9779474130619169,
+        "gpu_weight_GB_per_step": 2.7191808,
+        "extra_upload_GB_per_step_if_existing_misses_duplicated": 0.074967552
+      },
+      "span128-5": {
+        "counts": {
+          "fixed_gpu": {
+            "rank_uses": 34750,
+            "distinct_lookups": 25878,
+            "repeated_ranks": 8872
+          },
+          "retained_hit": {
+            "rank_uses": 4732,
+            "distinct_lookups": 3874,
+            "repeated_ranks": 858
+          },
+          "retained_fill": {
+            "rank_uses": 2260,
+            "distinct_lookups": 2024,
+            "repeated_ranks": 236,
+            "weight_bytes_uploaded_once": 25134354432,
+            "extra_bytes_if_sent_to_each_user": 2908182528
+          },
+          "bypass": {
+            "rank_uses": 4338,
+            "distinct_lookups": 4284,
+            "repeated_ranks": 54,
+            "weight_bytes_uploaded_once": 53141059584,
+            "extra_bytes_if_sent_to_each_user": 655174656
+          }
+        },
+        "fraction_of_repeated_ranks_already_on_gpu": 0.9710578842315369,
+        "gpu_weight_GB_per_step": 2.6091804672,
+        "extra_upload_GB_per_step_if_existing_misses_duplicated": 0.1187785728
+      },
+      "late-history": {
+        "counts": {
+          "fixed_gpu": {
+            "rank_uses": 33571,
+            "distinct_lookups": 26433,
+            "repeated_ranks": 7138
+          },
+          "retained_hit": {
+            "rank_uses": 5155,
+            "distinct_lookups": 4309,
+            "repeated_ranks": 846
+          },
+          "retained_fill": {
+            "rank_uses": 2321,
+            "distinct_lookups": 2123,
+            "repeated_ranks": 198,
+            "weight_bytes_uploaded_once": 26289059328,
+            "extra_bytes_if_sent_to_each_user": 2432830464
+          },
+          "bypass": {
+            "rank_uses": 5033,
+            "distinct_lookups": 5009,
+            "repeated_ranks": 24,
+            "weight_bytes_uploaded_once": 62129078784,
+            "extra_bytes_if_sent_to_each_user": 291631104
+          }
+        },
+        "fraction_of_repeated_ranks_already_on_gpu": 0.9729466244211552,
+        "gpu_weight_GB_per_step": 2.9472712704,
+        "extra_upload_GB_per_step_if_existing_misses_duplicated": 0.0908153856
+      }
+    }
+  },
+  "scope": "Archived Q8 routes, same native slot transitions. Duplicate ranks are additional users of a selected expert in the same grant and layer. Sending a fresh copy to each user on a miss is a counterfactual holding cache state fixed. Real solo timings have independent cache histories. These counts measure neither GPU DRAM reads nor token throughput."
+}
