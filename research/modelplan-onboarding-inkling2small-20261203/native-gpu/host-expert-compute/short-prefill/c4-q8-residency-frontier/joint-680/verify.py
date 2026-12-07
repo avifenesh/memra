@@ -45,9 +45,11 @@ def verify(root, report, stock, proof, package):
             "shared_expert_upload_bytes",
         ):
             assert load["ready"][field] == stock["ready"][field]
-        assert load["ready"]["fixed_experts"] == (5934 if i == 1 else 6614)
+        assert load["ready"]["fixed_experts"] == (
+            6614 - proof["extra_slots"] if i == 1 else 6614
+        )
         assert (
-            load["overlay"]["count"] == (1123 if i == 1 else 443)
+            load["overlay"]["count"] == (443 + proof["extra_slots"] if i == 1 else 443)
             and load["overlay"]["planes"] == 12 * load["overlay"]["count"]
         )
         if i == 1:

@@ -93,15 +93,20 @@ def check(folder, package):
             proposed["fixed"],
             stock["file_experts"],
             proposed["file_experts"],
-        ) == (6614, 5934, 443, 1123)
+        ) == (
+            6614,
+            6614 - compound["extra_slots"],
+            443,
+            compound["file_overlay_experts"],
+        )
         assert stock["sparse_pages"] == proposed["sparse_pages"] and all(
-            b - a == 680
+            b - a == compound["extra_slots"]
             for a, b in zip(stock["tier_slots"], proposed["tier_slots"], strict=True)
         )
         assert (stock["tier_slots"][-1], proposed["tier_slots"][-1]) == (
             426,
-            1106,
-        ) and proposed["payload"] == 15836456448
+            426 + compound["extra_slots"],
+        ) and proposed["payload"] == compound["expected_overlay_payload_bytes"]
         sink = StringIO()
         options = SimpleNamespace(stdin=sink, proc=SimpleNamespace(pid=1, stdout=None))
         client = focus.client_for(runtime, options, {}, setting)

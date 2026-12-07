@@ -62,6 +62,7 @@ def poll_ready_lanes(root):
         ("c4-q8-residency-frontier/disk/disk-check.json", root / "c4-q8-residency-frontier/reconcile.py", 115, []),
         ("c4-q8-residency-frontier/disk/disk-qualified.json", root / "c4-q8-residency-frontier/serve_solo.py", 265, []),
         ("c4-q8-residency-frontier/joint-680/preflight.json", root / "c4-q8-residency-frontier/joint-680/serve.py", 270, []),
+        ("c4-q8-residency-frontier/joint-339-disk/recovery.json", root / "c4-q8-residency-frontier/joint-339-disk/recover.py", 270, []),
         ("c1-q8-visit-decay/protocol-check.json", root / "c1-q8-visit-decay/reconcile.py", 245, []),
         ("c1-q8-solo-projections/native.commit", root / "c1-q8-solo-projections/verify_build.py", 135, []),
         ("c1-q8-solo-projections/cache-build.json", root / "c1-q8-solo-projections/reconcile.py", 230, []),

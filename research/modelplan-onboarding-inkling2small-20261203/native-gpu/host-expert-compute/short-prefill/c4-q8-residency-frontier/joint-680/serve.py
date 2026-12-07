@@ -48,12 +48,12 @@ def read(path):
     return json.loads(path.read_bytes())
 
 
-def collect(collector, reported, job, proof):
-    if (HERE / "original-client-check.json").exists() or reported.get(
+def collect(collector, reported, job, proof, lane):
+    if (lane / "original-client-check.json").exists() or reported.get(
         "phase"
     ) != "complete":
         return
-    with tempfile.TemporaryDirectory(dir=HERE) as temp:
+    with tempfile.TemporaryDirectory(dir=lane) as temp:
         work = Path(temp)
         raw = work / ARCHIVE
         subprocess.run(
@@ -90,23 +90,32 @@ def collect(collector, reported, job, proof):
         outcome = verify(work, report, stock, proof, job["package_sha256"])
         outcome.update(
             archive_sha256=collector.sha(raw),
-            report_sha256=collector.sha(HERE / "c4-residency.json"),
+            report_sha256=collector.sha(lane / "c4-residency.json"),
         )
-        raw.replace(HERE / ARCHIVE)
-        collector.save(HERE, "original-client-check", outcome)
+        raw.replace(lane / ARCHIVE)
+        collector.save(lane, "original-client-check", outcome)
 
 
-def run(preflight_only=False):
+def run(
+    preflight_only=False,
+    *,
+    lane=HERE,
+    disk=FRONT / "disk",
+    policy=FRONT / "disk/expert-policy.json",
+    donors=680,
+):
     collector = module("joint_residency_collector", BASE / "reconcile.py")
-    proof = read(FRONT / "disk/disk-check.json")
-    cert = read(FRONT / "disk/disk-qualified.json")
+    proof = read(disk / "disk-check.json")
+    cert = read(disk / "disk-qualified.json")
     assert (
         cert["native_checker_sha256"] == proof["expected_native_checker_sha256"]
         and cert["policy_sha256"] == proof["selection_sha256"]
     )
     assert (
-        cert["native_bound_experts"] == proof["file_overlay_experts"] == 1123
-        and proof["extra_slots"] == 680
+        cert["native_bound_experts"] == proof["file_overlay_experts"] == 443 + donors
+        and cert["new_donors"] == proof["extra_slots"] == donors
+        and collector.sha(policy) == proof["native_policy_sha256"]
+        and proof["host_tmpfs_increment_bytes"] == 0
     )
     verified = read(PARENT / "http-verification.json")
     baseline = PARENT / "c4-joint-shortlist.json"
@@ -115,9 +124,9 @@ def run(preflight_only=False):
     ] == collector.sha(PARENT / "verified-client-records.tar.gz")
     selected = select_control(verified)
     assert selected["arm"] == "joint_shortlist_decay"
-    setting = HERE / "placement-control.json"
+    setting = lane / "placement-control.json"
     if not setting.exists():
-        collector.save(HERE, "placement-control", selected)
+        collector.save(lane, "placement-control", selected)
     assert read(setting) == selected
     assets = {
         "run.py": SOURCE / "run.py",
@@ -127,25 +136,25 @@ def run(preflight_only=False):
         "joint-verified.json": PARENT / "http-verification.json",
         "joint-parent.json": baseline,
         "select_control.py": SHORT / "c4-q8-joint-resident/select_control.py",
-        "candidate-stage-check.json": FRONT / "disk/disk-check.json",
-        "candidate-policy.json": FRONT / "disk/expert-policy.json",
-        "candidate-placement.json": FRONT / "disk/disk-placement.json",
-        "candidate-stages.json": FRONT / "disk/disk-stages.json",
-        "candidate-selection.json": FRONT / "disk/disk-selection.json",
-        "candidate-overlay.json": FRONT / "disk/disk-qualified.json",
+        "candidate-stage-check.json": disk / "disk-check.json",
+        "candidate-policy.json": policy,
+        "candidate-placement.json": disk / "disk-placement.json",
+        "candidate-stages.json": disk / "disk-stages.json",
+        "candidate-selection.json": disk / "disk-selection.json",
+        "candidate-overlay.json": disk / "disk-qualified.json",
         "late_cpu.py": SHORT / "c4-q8-gather-vector/late_cpu.py",
     }
     observer = read(SHORT / "c4-q8-gather-vector/worker-observer.json")
     assert collector.sha(assets["late_cpu.py"]) == observer["observer_sha256"]
     assert observer["cases"]["created_after_load"]["gather_worker_count"] == 4
-    preflight = HERE / (
+    preflight = lane / (
         "pending-preflight.json" if preflight_only else "preflight.json"
     )
-    if preflight_only or not (HERE / "job.json").exists():
+    if preflight_only or not (lane / "job.json").exists():
         hashes = {k: collector.sha(v) for k, v in assets.items()}
         package = sha256((json.dumps(hashes, indent=2) + "\n").encode()).hexdigest()
         if not preflight.exists() or read(preflight)["package_sha256"] != package:
-            with tempfile.TemporaryDirectory(dir=HERE) as temp:
+            with tempfile.TemporaryDirectory(dir=lane) as temp:
                 staged = Path(temp)
                 for k, v in assets.items():
                     shutil.copyfile(v, staged / k)
@@ -153,7 +162,7 @@ def run(preflight_only=False):
                 assert collector.sha(staged / "files.json") == package
                 guest = (
                     "/data/workspace/inkling-small/engine/memra-mel-"
-                    + HERE.name
+                    + lane.name
                     + "-"
                     + package[:16]
                 )
@@ -183,15 +192,15 @@ def run(preflight_only=False):
                     and len(receipt["baseline_rates"]) == 2
                     and receipt["request_shapes"] == 4
                 )
-                collector.save(HERE, preflight.stem, receipt)
+                collector.save(lane, preflight.stem, receipt)
     if preflight_only:
         return
-    collector.reconcile_lane(HERE, assets, "c4-residency", "c4-error")
-    job = read(HERE / "job.json")
+    collector.reconcile_lane(lane, assets, "c4-residency", "c4-error")
+    job = read(lane / "job.json")
     assert job["package_sha256"] == read(preflight)["package_sha256"]
-    path = HERE / "c4-residency.json"
+    path = lane / "c4-residency.json"
     if path.exists():
-        collect(collector, read(path), job, proof)
+        collect(collector, read(path), job, proof, lane)
 
 
 if __name__ == "__main__":

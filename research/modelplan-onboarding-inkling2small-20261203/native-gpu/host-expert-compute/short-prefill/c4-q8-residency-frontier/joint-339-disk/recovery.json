@@ -1,0 +1,16 @@
+{
+  "source_job": "323fea8e",
+  "package_sha256": "bc7c19f1f84d7c26c5ed15392af09ecf2c64332f5477919d79022dfd70c9156a",
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "partial_control_rounds": 2,
+  "prior_candidate_timed_rounds": 0,
+  "failed_native_policy_sha256": "d49c6fc3826a835dc815349127c8bc00adc67f2ae2680e1ac7d2efc0bf7e68b9",
+  "file_backed_native_policy_sha256": "d49c6fc3826a835dc815349127c8bc00adc67f2ae2680e1ac7d2efc0bf7e68b9",
+  "old_remaining_bytes": 146573950976,
+  "observed_available_bytes": 145806839808,
+  "original_deficit_bytes": 767111168,
+  "new_remaining_bytes_at_same_handoff": 142288818176,
+  "estimated_margin_at_same_handoff": 3518021632,
+  "extra_file_payload_bytes": 4286006784,
+  "scope": "The completed control used the older six-rule serving path. Disk-backed recovery runs the same 339-donor native placement on the qualified joint eight-rule control. Headroom is conditional on reproducing the recorded handoff memory."
+}
