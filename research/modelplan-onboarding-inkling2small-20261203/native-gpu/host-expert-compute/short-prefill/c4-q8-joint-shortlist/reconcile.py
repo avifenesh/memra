@@ -7,6 +7,8 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 SHORT = HERE.parent
+from collect_http import collect
+
 sys.path.insert(0, str(SHORT / "c4-q8-scaling"))
 from reconcile_scaling import BASE, module
 
@@ -56,6 +58,7 @@ def main():
     assets.update(references)
     assets["heldout_http.py"] = http
     collector.reconcile_lane(HERE, assets, "c4-joint-shortlist", "c4-error")
+    collect(HERE)
 
 
 if __name__ == "__main__":
