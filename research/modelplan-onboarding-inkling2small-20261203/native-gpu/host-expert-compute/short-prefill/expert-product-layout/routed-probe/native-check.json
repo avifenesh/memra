@@ -1,0 +1,15 @@
+{
+  "cases": {
+    "missing": "bank contains an unreferenced expert",
+    "negative": "invalid expert route",
+    "out_of_range": "invalid expert route",
+    "too_many": "invalid expert route",
+    "truncated": "incomplete expert route",
+    "wrong_bank": "bank length mismatch"
+  },
+  "legacy_input_length_check": true,
+  "source_sha256": "1fb97dcdafabf296b03f526cfb57ae338a819a2d6d1081690200e7c27a85afe2",
+  "native_sha256": "d60194600447fecc5761ad7c778a6b1654c3a4d0dbb8dafd1c37dde924f54065",
+  "compiler_log_sha256": "aa66b38e7ff04fcc247692fc2f30ea217a9b3ab202aafa5763c4109fc90d03e8",
+  "scope": "CUDA-compiled SM120 program validated invalid inputs before any device calls. GPU is hidden on the Linux helper."
+}

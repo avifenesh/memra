@@ -18,7 +18,7 @@ import transfer_trace
 from visit_serving import Admission, summarize
 
 
-def workload(row, folder, members, ids):
+def workload(row, folder, members, ids, joint=False):
     result = summarize(row, members, output_tokens=64, prefix_tokens=34)
     assert (
         row["physical_slots"] == result["peak_clients"] == 4
@@ -40,9 +40,15 @@ def workload(row, folder, members, ids):
             s["counters"]["small_bf16_projections"],
             s["counters"]["grouped_bf16_launches"],
         )
-        == (384, 48)
+        == (401 if joint else 384, 48)
         for s in profile[-30:]
     )
+    if joint:
+        assert all(s["counters"]["joint_q8_layers"] == 48 for s in profile[-30:])
+        assert (
+            sum(s["counters"].get("pinned_retained_bytes", 0) for s in profile[-30:])
+            > 0
+        )
     assert (
         sum(s["counters"]["expert_upload_bytes"] for s in profile[-30:])
         == result["late_expert_upload_bytes"]
@@ -85,6 +91,13 @@ def view(here, dest, candidate):
         "staged-placement.json": "candidate-placement.json",
         "extent-stages.json": "candidate-stages.json",
     }
+    if (here / "candidate-overlay.json").is_file():
+        selected.update(
+            {
+                "trained-weights.json": "candidate-selection.json",
+                "overlay-qualified.json": "candidate-overlay.json",
+            }
+        )
     for name in (
         "staged-placement.json",
         "extent-stages.json",
@@ -96,8 +109,38 @@ def view(here, dest, candidate):
         "trained-weights.json",
         "expert-ranges.npz",
     ):
-        (work / name).symlink_to((here / selected.get(name, name)).resolve())
+        (work / name).symlink_to((here / selected.get(name, name)).resolve(strict=True))
     return work
+
+
+def joint_policy(here, common, build):
+    if not (here / "placement-control.json").is_file():
+        return None
+    from select_control import select_control
+
+    selected = read(here / "placement-control.json")
+    verified = read(here / "joint-verified.json")
+    prior = read(here / "joint-parent.json")
+    assert selected == select_control(verified)
+    assert verified["report_sha256"] == sha(here / "joint-parent.json")
+    assert prior["phase"] == "complete" and prior["build"] == build
+    assert prior["gpu"] == common["gpu"] and prior["checkpoint"] == common["checkpoint"]
+    assert prior["quality"][selected["arm"]]["measured_quality_preserved"]
+    return selected
+
+
+def client_for(here, options, baseline, selected):
+    if selected is not None:
+        from joint_admission import clients_for
+
+        rules = read(here / "eight-projections.json")["rules"]
+        return clients_for(options, rules)[selected["arm"]]
+    return Admission(
+        DecodeTransfer(options, MODES["pinned"]),
+        "visit_retained_wave",
+        segmented_uploads=False,
+        projection_rules=baseline["projection_rules"],
+    )
 
 
 def run(
@@ -108,11 +151,10 @@ def run(
     protocol = read(here / "armed.json")
     proof = read(here / "candidate-stage-check.json")
     build = read(here / "cache-build.json")
+    selected = joint_policy(here, common, build)
     assert baseline["phase"] == "complete" and baseline["measured_quality_preserved"]
-    assert (
-        baseline["build"] == build
-        and sha(here / "visit-retention.native") == build["binary_sha256"]
-    )
+    assert selected is not None or baseline["build"] == build
+    assert sha(here / "visit-retention.native") == build["binary_sha256"]
     assert (
         baseline["checkpoint"] == proof["checkpoint"] == common["checkpoint"]
         and baseline["gpu"] == common["gpu"]
@@ -126,6 +168,18 @@ def run(
         sha(here / "candidate-stages.json") == proof["candidate_stages_sha256"]
         and sha(here / "staged-placement.json") == proof["source_placement_sha256"]
     )
+    if selected:
+        overlay = read(here / "candidate-overlay.json")
+        assert (
+            overlay["policy_sha256"]
+            == proof["selection_sha256"]
+            == sha(here / "candidate-selection.json")
+        )
+        assert (
+            overlay["native_checker_sha256"] == proof["expected_native_checker_sha256"]
+        )
+        assert overlay["payload_bytes"] == proof["expected_overlay_payload_bytes"]
+        assert overlay["native_bound_experts"] == proof["file_overlay_experts"]
     verified_grants(here, members, 2304, joint=True)
     contexts, width = protocol["session_contexts"], protocol["workspace_rows"]
     by_case = {m["case"]: m for m in members}
@@ -156,6 +210,8 @@ def run(
         cache="q8",
         loads=[],
     )
+    if selected is not None:
+        result["serving_control"] = selected
     if result_path.exists():
         prior = read(result_path)
         assert prior["package_sha256"] == result["package_sha256"]
@@ -195,7 +251,7 @@ def run(
                     sha(Path("/proc") / str(proc.pid) / "exe") == build["binary_sha256"]
                 )
                 overlay = read(dest / "overlay-build.json")
-                qualified = read(here / "overlay-qualified.json")
+                qualified = read(inputs / "overlay-qualified.json")
                 assert all(
                     overlay[k] == qualified[k]
                     for k in (
@@ -216,6 +272,11 @@ def run(
                     and ready["session_state_bytes"]
                     == control["ready"]["session_state_bytes"]
                 )
+                assert (
+                    ready["full_kv_format"]
+                    == ready["window_kv_format"]
+                    == "q8_group32_f16_scale"
+                )
                 item.update(
                     ready=ready,
                     overlay=overlay,
@@ -223,12 +284,7 @@ def run(
                     policy_sha256=sha(inputs / "expert-policy.json"),
                 )
                 options = old.Options(proc, 64, "overlap_gather", True, 0)
-                client = Admission(
-                    DecodeTransfer(options, MODES["pinned"]),
-                    "visit_retained_wave",
-                    segmented_uploads=False,
-                    projection_rules=baseline["projection_rules"],
-                )
+                client = client_for(here, options, baseline, selected)
                 token = members[0]["tokens"][0]
                 cold_cache(sched, proc, token)
                 heads = quality(
@@ -255,7 +311,10 @@ def run(
                         64,
                         observe_prompt=observe_workers(proc.pid, workers),
                     )
-                    sample = workload(row, folder, members, ids)
+                    sample = workload(
+                        row, folder, members, ids, joint=selected is not None
+                    )
+                    sample["arm"] = arm
                     sample["late_cpu"] = late.result(30)
                     if attempt:
                         item["rounds"].append(sample)
@@ -285,6 +344,7 @@ def run(
                         ids,
                         item["rounds"][0]["decode_profile"],
                         arms=(arm,),
+                        **({"positions": (34, 36)} if selected else {}),
                     )
             if windows:
                 item["activity"] = transfer_trace.activity_report(dest, windows)

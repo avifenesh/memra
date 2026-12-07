@@ -1,0 +1,62 @@
+{
+  "late_cpu_observer_sha256": "b795dcfe89f5ab33e5023f1fbdd798d9754ecffdc92c52c2f5bc54a2478ea164",
+  "package_sha256": "9e20667cf7a8f2ac77b0deda2a6d6e8412c7296695e6c22c0a199efee93d72dd",
+  "composed_manifest_sha256": "08518b427158e7c6a6ec38b2667762766f13cde94a3385df4f70b5cad46df65b",
+  "binary_sha256": "8dfc9303c7724ba2997c3634f3c7232ec6a1d0f65f9be286e7502339f7ab7a9d",
+  "request_shapes": 4,
+  "original_bursts": 2,
+  "baseline_rates": [
+    27.950712224480757,
+    28.15913416120594
+  ],
+  "matched_client_metrics": true,
+  "rejected_changed_uncertain_head": true,
+  "layouts": [
+    {
+      "fixed": 6614,
+      "tier_slots": [
+        77,
+        117,
+        164,
+        210,
+        256,
+        303,
+        349,
+        394,
+        426
+      ],
+      "sparse_pages": {
+        "host": 142313795584,
+        "device": 104260972544
+      },
+      "file_experts": 443,
+      "payload": 7073256960,
+      "gpu_bytes": 84924495360,
+      "policy_sha256": "ab541a4cdeb0ccc6e5ce83128c5875d166c484fdb5ca823dc20433693f81e32c",
+      "placement_sha256": "27ca8de32ae5e8c5763304a59bca9bbeaec27605a27111411e642e90f6f63e48"
+    },
+    {
+      "fixed": 5934,
+      "tier_slots": [
+        757,
+        797,
+        844,
+        890,
+        936,
+        983,
+        1029,
+        1074,
+        1106
+      ],
+      "sparse_pages": {
+        "host": 142313795584,
+        "device": 104260972544
+      },
+      "file_experts": 1123,
+      "payload": 15836456448,
+      "gpu_bytes": 84924495360,
+      "policy_sha256": "738f8d6beb3114c46a371438f90b76a923ffd9a26932cf9dd0a0cf07bb802143",
+      "placement_sha256": "53b67df9d5040eb6c73482d261afa94ce7dea3dda5fb46947e476f562b1c57e6"
+    }
+  ]
+}

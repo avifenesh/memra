@@ -1,0 +1,231 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "report_sha256": "db1b53d54d40a9257ae3f3ee6db771a22babbc8aa4de80741ad65e75dd659d0c",
+  "prior_sha256": "9003a2bd252e111996d82f5afa4470628f6781b8d5a7ea44a20347128757c263",
+  "pairs": {
+    "six_pinned-to-eight_pinned": {
+      "client": [
+        {
+          "control_tok_s": 22.94390140990818,
+          "candidate_tok_s": 24.532387045981334,
+          "client_ms_per_four_tokens_saved": 11.288499228976434,
+          "ttft_change_s": -0.022699052999087144
+        },
+        {
+          "control_tok_s": 22.892883073133895,
+          "candidate_tok_s": 24.45665626794414,
+          "client_ms_per_four_tokens_saved": 11.172135285111523,
+          "ttft_change_s": -0.003640823004388949
+        }
+      ],
+      "cupti": [
+        {
+          "position": 34,
+          "equal_work_fields": [
+            "expert_upload_bytes",
+            "expert_cache_hits",
+            "expert_cache_misses",
+            "gathered_upload_bytes",
+            "pinned_retained_bytes"
+          ],
+          "wall_ms_saved": 8.97408999999999,
+          "kernel_ms_saved": 11.738331000000002,
+          "h2d_outside_kernels_ms_saved": -0.8925440000000009,
+          "idle_ms_saved": -1.8725610000000046,
+          "expert_GB_saved": 0.0,
+          "pageable_GB_saved": 0.0
+        },
+        {
+          "position": 36,
+          "equal_work_fields": [
+            "expert_upload_bytes",
+            "expert_cache_hits",
+            "expert_cache_misses",
+            "gathered_upload_bytes",
+            "pinned_retained_bytes"
+          ],
+          "wall_ms_saved": 9.526329000000004,
+          "kernel_ms_saved": 11.746327000000008,
+          "h2d_outside_kernels_ms_saved": -0.6490890000000036,
+          "idle_ms_saved": -1.5706210000000027,
+          "expert_GB_saved": 0.0,
+          "pageable_GB_saved": 0.0
+        }
+      ]
+    },
+    "eight_pinned-to-eight_pinned_decay": {
+      "client": [
+        {
+          "control_tok_s": 24.54754314505409,
+          "candidate_tok_s": 25.857628117213313,
+          "client_ms_per_four_tokens_saved": 8.25586797145661,
+          "ttft_change_s": 0.011863278999953764
+        },
+        {
+          "control_tok_s": 24.518319756769728,
+          "candidate_tok_s": 25.745905610387915,
+          "client_ms_per_four_tokens_saved": 7.7788068701920565,
+          "ttft_change_s": 0.021469966999575263
+        }
+      ],
+      "cupti": [
+        {
+          "position": 34,
+          "equal_work_fields": [],
+          "wall_ms_saved": 19.257299000000017,
+          "kernel_ms_saved": -0.5108740000000012,
+          "h2d_outside_kernels_ms_saved": 10.807347999999998,
+          "idle_ms_saved": 8.960506000000002,
+          "expert_GB_saved": 0.05184,
+          "pageable_GB_saved": 0.631162368
+        },
+        {
+          "position": 36,
+          "equal_work_fields": [],
+          "wall_ms_saved": 4.261471,
+          "kernel_ms_saved": -0.7271440000000098,
+          "h2d_outside_kernels_ms_saved": 6.647824,
+          "idle_ms_saved": -1.6589539999999943,
+          "expert_GB_saved": -0.071912448,
+          "pageable_GB_saved": 0.519312384
+        }
+      ]
+    },
+    "six_pinned-to-eight_pinned_decay": {
+      "client": [
+        {
+          "control_tok_s": 22.835765437772146,
+          "candidate_tok_s": 25.97400396555688,
+          "client_ms_per_four_tokens_saved": 21.163693597191013,
+          "ttft_change_s": -0.10157118599818205
+        },
+        {
+          "control_tok_s": 22.880651046160388,
+          "candidate_tok_s": 25.95057071480925,
+          "client_ms_per_four_tokens_saved": 20.681008422737534,
+          "ttft_change_s": -0.04481837450293824
+        }
+      ],
+      "cupti": [
+        {
+          "position": 34,
+          "equal_work_fields": [],
+          "wall_ms_saved": 28.231389000000007,
+          "kernel_ms_saved": 11.227457000000001,
+          "h2d_outside_kernels_ms_saved": 9.914803999999997,
+          "idle_ms_saved": 7.087944999999998,
+          "expert_GB_saved": 0.05184,
+          "pageable_GB_saved": 0.631162368
+        },
+        {
+          "position": 36,
+          "equal_work_fields": [],
+          "wall_ms_saved": 13.787800000000004,
+          "kernel_ms_saved": 11.019182999999998,
+          "h2d_outside_kernels_ms_saved": 5.998734999999996,
+          "idle_ms_saved": -3.229574999999997,
+          "expert_GB_saved": -0.071912448,
+          "pageable_GB_saved": 0.519312384
+        }
+      ]
+    }
+  },
+  "work": {
+    "six_pinned": {
+      "late_grants": 120,
+      "mean_expert_GB": 2.9252731391999998,
+      "mean_gathered_GB": 1.297990656,
+      "mean_retained_GB": 0.8852212224,
+      "mean_cpu_gather_ms": 29.258047100000002,
+      "mean_cpu_retained_ms": 21.594227583333332,
+      "mean_process_cores": 1.9523450221667182,
+      "per_worker_intervals_available": false
+    },
+    "eight_pinned": {
+      "late_grants": 120,
+      "mean_expert_GB": 2.9252731391999998,
+      "mean_gathered_GB": 1.297990656,
+      "mean_retained_GB": 0.8852212224,
+      "mean_cpu_gather_ms": 29.392182566666666,
+      "mean_cpu_retained_ms": 21.687826341666664,
+      "mean_process_cores": 2.053888722168202,
+      "per_worker_intervals_available": false
+    },
+    "eight_pinned_decay": {
+      "late_grants": 120,
+      "mean_expert_GB": 2.8268739072,
+      "mean_gathered_GB": 2.0090336256,
+      "mean_retained_GB": 0.6984078336,
+      "mean_cpu_gather_ms": 44.169312016666666,
+      "mean_cpu_retained_ms": 17.22786191666667,
+      "mean_process_cores": 2.332934643273176,
+      "per_worker_intervals_available": false
+    },
+    "joint": {
+      "late_grants": 120,
+      "mean_expert_GB": 2.9252731391999998,
+      "mean_gathered_GB": 1.297990656,
+      "mean_retained_GB": 0.8852212224,
+      "mean_cpu_gather_ms": 28.798006175,
+      "mean_cpu_retained_ms": 19.6456608,
+      "mean_process_cores": 2.045786513889794,
+      "per_worker_intervals_available": false
+    },
+    "joint_shortlist": {
+      "late_grants": 120,
+      "mean_expert_GB": 2.9252731391999998,
+      "mean_gathered_GB": 1.297990656,
+      "mean_retained_GB": 0.8852212224,
+      "mean_cpu_gather_ms": 28.821655591666666,
+      "mean_cpu_retained_ms": 19.539168233333335,
+      "mean_process_cores": 2.072177929918179,
+      "per_worker_intervals_available": false
+    },
+    "joint_shortlist_decay": {
+      "late_grants": 120,
+      "mean_expert_GB": 2.8268739072,
+      "mean_gathered_GB": 2.0090336256,
+      "mean_retained_GB": 0.6984078336,
+      "mean_cpu_gather_ms": 44.21205330833333,
+      "mean_cpu_retained_ms": 16.125080824999998,
+      "mean_process_cores": 2.5285303649325677,
+      "per_worker_intervals_available": false
+    }
+  },
+  "across_releases_matched_native_grants": 63,
+  "across_releases_marked_steps": [
+    {
+      "position": 34,
+      "equal_work_fields": [
+        "expert_upload_bytes",
+        "expert_cache_hits",
+        "expert_cache_misses",
+        "gathered_upload_bytes",
+        "pinned_retained_bytes"
+      ],
+      "wall_ms_saved": 11.278718999999995,
+      "kernel_ms_saved": 11.063975,
+      "h2d_outside_kernels_ms_saved": -0.444507999999999,
+      "idle_ms_saved": 0.6588029999999989,
+      "expert_GB_saved": 0.0,
+      "pageable_GB_saved": 0.0
+    },
+    {
+      "position": 36,
+      "equal_work_fields": [
+        "expert_upload_bytes",
+        "expert_cache_hits",
+        "expert_cache_misses",
+        "gathered_upload_bytes",
+        "pinned_retained_bytes"
+      ],
+      "wall_ms_saved": 22.114181000000002,
+      "kernel_ms_saved": 11.063275000000004,
+      "h2d_outside_kernels_ms_saved": 0.3287779999999998,
+      "idle_ms_saved": 10.721583999999993,
+      "expert_GB_saved": 0.0,
+      "pageable_GB_saved": 0.0
+    }
+  ],
+  "scope": "Direct client comparisons use two counterbalanced pairs, 30 late grants per burst, and an independent quality and raw SSE check. CUDA attribution uses separate reruns at positions 34 and 36. Cross-release differences are paired observations of two engine configurations. CPU preparation can overlap GPU execution."
+}
