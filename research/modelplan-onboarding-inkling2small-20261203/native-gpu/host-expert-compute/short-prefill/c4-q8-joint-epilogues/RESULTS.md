@@ -2,6 +2,8 @@
 
 The fixed Mel EXL3 3.17 bpw checkpoint uses Q8 keys and values. The four-client Layby control reaches 27.95 and 28.16 aggregate continuation tok/s with 3.920 and 3.908 s median TTFT. The first session reserves 262,144 positions. The measured workload has 795 prompt tokens across four users and 64 output tokens each. [Control limits and client metrics](../c4-q8-joint-shortlist/qualified-limits.json)
 
+The card sustained 1,534 GB/s on a sequential read test. A solo step uses 4.857 GB of expert weights and about 8.799 GB of shared matrices and output-head weights. One ideal VRAM scan of those weights would take 8.90 ms. At four users the corresponding scan spans 8.90–18.40 ms depending on expert sharing. These figures price device reads alone. The live route capture will establish where the four actual users fall in that range. [Device-read calculation](weight_read_budget.py) · [Weight and hardware receipts](weight-read.json)
+
 ## Cost of preserving layer ordering
 
 Two profiled decode steps moved 2.944 and 3.427 GB of experts. Using measured pinned throughput of 56.086 GB/s and allowing each layer to overlap its own transfer and routed kernels fully gives 45.26 aggregate tok/s across these windows. Reaching 100 aggregate requires 40 ms per four-token step. With current bytes and current kernel durations, cross-layer scheduling alone still encounters 53.46 and 54.19 ms of serial kernel execution. [Per-layer trace](../c4-q8-joint-shortlist/joint-ceiling.json)

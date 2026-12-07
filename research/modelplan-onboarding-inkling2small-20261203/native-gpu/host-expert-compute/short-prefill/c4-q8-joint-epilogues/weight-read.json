@@ -1,0 +1,54 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "median_read_GB_s": 1534.0338306859735,
+  "benchmark_array_bytes": 1610612736,
+  "measured_read_trials": 10,
+  "dense_and_emitted_head_bytes": [
+    8797221024,
+    8799446688
+  ],
+  "source_sha256": {
+    "plane-geometry.json": "cc6f3e45e991ec8fc5bd7cdc82fee3104be5044101f7af9ea72cca50d93830cf",
+    "weight-footprint.json": "9bfe70989d6e0da7f460d5c41eb0b5eee492769a0403af2b6306ea56d391fbb0",
+    "device-bandwidth.json": "9393307273dbc9d8e8ccbcd0d67892c64a9d8f942d79b62cd97ae481c0225687"
+  },
+  "cases": {
+    "solo": {
+      "users": 1,
+      "selected_expert_bytes": 4857200640,
+      "ideal_scan_ms": [
+        8.900991223833804,
+        8.902442081015359
+      ],
+      "scan_only_aggregate_tok_s": [
+        112.32872855556349,
+        112.34703808294324
+      ]
+    },
+    "four_identical_expert_sets": {
+      "users": 4,
+      "selected_expert_bytes": 4857200640,
+      "ideal_scan_ms": [
+        8.900991223833804,
+        8.902442081015359
+      ],
+      "scan_only_aggregate_tok_s": [
+        449.31491422225395,
+        449.388152331773
+      ]
+    },
+    "four_disjoint_expert_sets": {
+      "users": 4,
+      "selected_expert_bytes": 19428802560,
+      "ideal_scan_ms": [
+        18.39987034143711,
+        18.401321198618668
+      ],
+      "scan_only_aggregate_tok_s": [
+        217.37569584407169,
+        217.39283624145267
+      ]
+    }
+  },
+  "scope": "One VRAM scan per distinct expert and shared matrix, all weights available locally, zero inter-step cache carry, and measured streaming bandwidth. Excludes KV, activations, arithmetic, PCIe and CPU. Four-user extremes are geometry bounds; the live route capture must establish actual overlap."
+}
