@@ -1,0 +1,16 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "sources_sha256": {
+    "operator.cu": "3613aab1b792a06f856caf482ad9e4d75b27099727bdd02dbd640a7df01a987e",
+    "exl3_mcg.cu": "7514b7e753912f37dd5191bc17bdbf243d30ce6e551d85b00af6c7a6698bb712",
+    "native_swiglu.cuh": "95b0799574cc07efc9f6159521665cb9a0decb41af08c1edde7efd7ac1220b1f",
+    "run.py": "cc37c5636e16084b7a2b9e72774cd922a540d7071bc09b00c162f5b2ec10dc9d",
+    "operator-fixtures.json": "1f9a5e71297d6225d8fd5edf954ab6b8c2b737c1bbd573d276f3e923227a1c89"
+  },
+  "binary_sha256": "0207c6b08a183ca103f44c7d12ee2a2395739ba7b47645293f86bb13a2e56786",
+  "compile_log_sha256": "4dce19d399cee4002aa28187557a50ff9d09dd9b6f8275e0e80426f6ba83261f",
+  "compiler": "CUDA 13.5.37, sm_120",
+  "fixtures_checked": 72,
+  "parser_negative_controls": 3,
+  "offline_build": true
+}

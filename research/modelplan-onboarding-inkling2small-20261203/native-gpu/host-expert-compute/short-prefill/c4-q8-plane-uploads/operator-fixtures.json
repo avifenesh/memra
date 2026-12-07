@@ -1,0 +1,466 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "fields_manifest_sha256": "fd1e1b023391089b47cc2223ce353d4adab287b121f7d4ad55675d29bd83383d",
+  "banks": {
+    "layer0.bin": {
+      "expert_ids": [
+        4,
+        21,
+        53,
+        65
+      ],
+      "bits": 3,
+      "bytes": 47941632,
+      "sha256": "8a8973de39e0c0343a40ec8a675fbdfdf8044218a5e1417f2c7f448e829c8f62",
+      "fields": [
+        {
+          "key": "model.llm.layers.0.mlp.experts.4.w1.trellis",
+          "start": 0,
+          "bytes": 3981312,
+          "sha256": "79c932dea488546d1ee424df2d4830828f9bc9efc0b177f5928cae1a28c0d249"
+        },
+        {
+          "key": "model.llm.layers.0.mlp.experts.4.w1.suh",
+          "start": 3981312,
+          "bytes": 9216,
+          "sha256": "35888a4e536534cc7d49129840f75f05c1b7fa4b9c4d4fb6ce4ba36f92caa8b7"
+        },
+        {
+          "key": "model.llm.layers.0.mlp.experts.4.w1.svh",
+          "start": 3990528,
+          "bytes": 4608,
+          "sha256": "269b295927411b33be053093e705dbddd04335612c7109875a8dec694127f98b"
+        },
+        {
+          "key": "model.llm.layers.0.mlp.experts.4.w3.trellis",
+          "start": 3995136,
+          "bytes": 3981312,
+          "sha256": "86b00f916ffdbec9412e07a1ac9537beb8c2911ba6c45e41c9a85b14f20f2507"
+        },
+        {
+          "key": "model.llm.layers.0.mlp.experts.4.w3.suh",
+          "start": 7976448,
+          "bytes": 9216,
+          "sha256": "f9e4fa9219a38039645c6cbd43d0cc8fbb8187efffa1cd113689d9ffda3f9ada"
+        },
+        {
+          "key": "model.llm.layers.0.mlp.experts.4.w3.svh",
+          "start": 7985664,
+          "bytes": 4608,
+          "sha256": "09e98958cb0fe67509f9122d8dadc2d7e3ea339575099fbb915b2b04c0c599f5"
+        },
+        {
+          "key": "model.llm.layers.0.mlp.experts.4.w2.trellis",
+          "start": 7990272,
+          "bytes": 3981312,
+          "sha256": "f2125c354834249dd58bee0c61ce3894d836c0525fd93ed302f7d9731e27b192"
+        },
+        {
+          "key": "model.llm.layers.0.mlp.experts.4.w2.suh",
+          "start": 11971584,
+          "bytes": 4608,
+          "sha256": "29d0ee7acd63c368b39ccfa91b74086065d0ae840c89d20d49cfa58edc0251f8"
+        },
+        {
+          "key": "model.llm.layers.0.mlp.experts.4.w2.svh",
+          "start": 11976192,
+          "bytes": 9216,
+          "sha256": "e2202e4a4625e0c22a3d50ad7071d5b141666165b79863ad677bf3dd7e10aee0"
+        },
+        {
+          "key": "model.llm.layers.0.mlp.experts.21.w1.trellis",
+          "start": 11985408,
+          "bytes": 3981312,
+          "sha256": "206d186c665d9343a6877e52725eda5868f11366b2de3dfb3187984b4e0f3f33"
+        },
+        {
+          "key": "model.llm.layers.0.mlp.experts.21.w1.suh",
+          "start": 15966720,
+          "bytes": 9216,
+          "sha256": "1c0b56a2d67efe61860086777d326ff6f0c716de51d607dfa5c491ffb2aa3c70"
+        },
+        {
+          "key": "model.llm.layers.0.mlp.experts.21.w1.svh",
+          "start": 15975936,
+          "bytes": 4608,
+          "sha256": "b4f10f981acb84ff87e5552945defb8b0fcfe940f8662ae130304454cf1a9cae"
+        },
+        {
+          "key": "model.llm.layers.0.mlp.experts.21.w3.trellis",
+          "start": 15980544,
+          "bytes": 3981312,
+          "sha256": "c64f92a65fa8a09a291be91c1b8b14f4072d1ee1d756ad6cfc5af1dad71672d3"
+        },
+        {
+          "key": "model.llm.layers.0.mlp.experts.21.w3.suh",
+          "start": 19961856,
+          "bytes": 9216,
+          "sha256": "7bbe938cdf05b977f52866ed4dac9ec43b8cbd195ae619b32d97e12fb984cfd8"
+        },
+        {
+          "key": "model.llm.layers.0.mlp.experts.21.w3.svh",
+          "start": 19971072,
+          "bytes": 4608,
+          "sha256": "480595ff123ecf967b1eeda997f698f6481f9f6ab22cd172f7bef472cbb8cf6b"
+        },
+        {
+          "key": "model.llm.layers.0.mlp.experts.21.w2.trellis",
+          "start": 19975680,
+          "bytes": 3981312,
+          "sha256": "10d5add54bc5f564ddb76b9a29f0a1aa538d1c635ec277dcb9cac6cadfaed331"
+        },
+        {
+          "key": "model.llm.layers.0.mlp.experts.21.w2.suh",
+          "start": 23956992,
+          "bytes": 4608,
+          "sha256": "d1770f978e315ba68fb471d2e6fe909e7802a07644740325e088e06e3da4d2be"
+        },
+        {
+          "key": "model.llm.layers.0.mlp.experts.21.w2.svh",
+          "start": 23961600,
+          "bytes": 9216,
+          "sha256": "e41333a5edaf310a0ce9da81e2623ff2c36eaaacb1c61a4968619457f61fa2d2"
+        },
+        {
+          "key": "model.llm.layers.0.mlp.experts.53.w1.trellis",
+          "start": 23970816,
+          "bytes": 3981312,
+          "sha256": "00560f6d0f5e8ab64f5835ef50600717147eab3762279ff72f3028726af85486"
+        },
+        {
+          "key": "model.llm.layers.0.mlp.experts.53.w1.suh",
+          "start": 27952128,
+          "bytes": 9216,
+          "sha256": "8fb544cfad242bb9674773e0ab4633cc3c3a3a3ebb10f1f48be4f95fed5eb8b3"
+        },
+        {
+          "key": "model.llm.layers.0.mlp.experts.53.w1.svh",
+          "start": 27961344,
+          "bytes": 4608,
+          "sha256": "d61f85fc72d293dcc913382c0b61438a082d5ce2fdcb2eea60b1c7e1070af74f"
+        },
+        {
+          "key": "model.llm.layers.0.mlp.experts.53.w3.trellis",
+          "start": 27965952,
+          "bytes": 3981312,
+          "sha256": "b17866e3a43e5efbbfb177a60869c6201549987e87f225507e432e18492928a6"
+        },
+        {
+          "key": "model.llm.layers.0.mlp.experts.53.w3.suh",
+          "start": 31947264,
+          "bytes": 9216,
+          "sha256": "d0a9da7cc5afcf5df8a3e9b36f3ac5496a9e159df4efabf0420aab13bb54552e"
+        },
+        {
+          "key": "model.llm.layers.0.mlp.experts.53.w3.svh",
+          "start": 31956480,
+          "bytes": 4608,
+          "sha256": "f23104d1056ea6eb6a5c82402f1a9075ea1cd7ef20be16869db87230ce2aacec"
+        },
+        {
+          "key": "model.llm.layers.0.mlp.experts.53.w2.trellis",
+          "start": 31961088,
+          "bytes": 3981312,
+          "sha256": "e4308f436a77be1a52df0d2480aa16d47cb5202679d1cc0cc2bbfd57af385cbb"
+        },
+        {
+          "key": "model.llm.layers.0.mlp.experts.53.w2.suh",
+          "start": 35942400,
+          "bytes": 4608,
+          "sha256": "2172d4839046b7290c78df764cfd86a3ee81a51aa369b0a501f8136689eb1f88"
+        },
+        {
+          "key": "model.llm.layers.0.mlp.experts.53.w2.svh",
+          "start": 35947008,
+          "bytes": 9216,
+          "sha256": "b9407ef4a9d7d48e5b02112cb9f78dc4ec2733a1eb824c2a84ebd00511d21b50"
+        },
+        {
+          "key": "model.llm.layers.0.mlp.experts.65.w1.trellis",
+          "start": 35956224,
+          "bytes": 3981312,
+          "sha256": "32727319f0e34d39a1f1d7d6fcc0ebfa9bb50fa2772ffd7559f2b7445d1dea8e"
+        },
+        {
+          "key": "model.llm.layers.0.mlp.experts.65.w1.suh",
+          "start": 39937536,
+          "bytes": 9216,
+          "sha256": "7b6117e63996256b4d99543d308053860b436c10f020e3804cf5d7a228019ba1"
+        },
+        {
+          "key": "model.llm.layers.0.mlp.experts.65.w1.svh",
+          "start": 39946752,
+          "bytes": 4608,
+          "sha256": "13e4870fe5a5f8bb6213d17b580b43d4795c109336b884b414fdee9abb2194b3"
+        },
+        {
+          "key": "model.llm.layers.0.mlp.experts.65.w3.trellis",
+          "start": 39951360,
+          "bytes": 3981312,
+          "sha256": "3f873e33ad317c76bfd3ae715833fadf87371d72c07c4884398438f9b01d1f8c"
+        },
+        {
+          "key": "model.llm.layers.0.mlp.experts.65.w3.suh",
+          "start": 43932672,
+          "bytes": 9216,
+          "sha256": "29510e82b63bce7a1df7a5ccfab11ce579d8bc241c1b66995c801328a09827f4"
+        },
+        {
+          "key": "model.llm.layers.0.mlp.experts.65.w3.svh",
+          "start": 43941888,
+          "bytes": 4608,
+          "sha256": "9af1a510ee173d5334634c5ad444fd22c3aa66d19282b94310270e3df9a4177a"
+        },
+        {
+          "key": "model.llm.layers.0.mlp.experts.65.w2.trellis",
+          "start": 43946496,
+          "bytes": 3981312,
+          "sha256": "2dcd5f483492fdb4178a2a1459f9dadc87e197d1f3a326b73e357a8e7437cb9f"
+        },
+        {
+          "key": "model.llm.layers.0.mlp.experts.65.w2.suh",
+          "start": 47927808,
+          "bytes": 4608,
+          "sha256": "8d5e441201d9229c731a6355798311e5001d5df4c8aae87c2013376c15c56829"
+        },
+        {
+          "key": "model.llm.layers.0.mlp.experts.65.w2.svh",
+          "start": 47932416,
+          "bytes": 9216,
+          "sha256": "9d59839d1f87c83bb36de10bf6253e0aecfa19df7503ed363f4a2abfe59ccd65"
+        }
+      ]
+    },
+    "layer40.bin": {
+      "expert_ids": [
+        12,
+        111,
+        167,
+        322
+      ],
+      "bits": 4,
+      "bytes": 63866880,
+      "sha256": "62573b81d95217cef1226f0733d1827ac99c93a077c43ff273e8c7fe35cbba72",
+      "fields": [
+        {
+          "key": "model.llm.layers.40.mlp.experts.12.w1.trellis",
+          "start": 0,
+          "bytes": 5308416,
+          "sha256": "b8b0f2a324141e315323fb4f515b66c027edc6327967e3e9e00ba5f9775bf36d"
+        },
+        {
+          "key": "model.llm.layers.40.mlp.experts.12.w1.suh",
+          "start": 5308416,
+          "bytes": 9216,
+          "sha256": "e9b0eaa9779f627518318173abf72b4f7b68f093d3043df1ee5843eedac3fcc7"
+        },
+        {
+          "key": "model.llm.layers.40.mlp.experts.12.w1.svh",
+          "start": 5317632,
+          "bytes": 4608,
+          "sha256": "7a06216a8bcb65a16ba027518ea10eb9adb8b9b6d5ba2626b633da54a1ded10f"
+        },
+        {
+          "key": "model.llm.layers.40.mlp.experts.12.w3.trellis",
+          "start": 5322240,
+          "bytes": 5308416,
+          "sha256": "6fb004629c91c719d1c579cf2122c0e57b76598a48d5a1b77ecdd1e0afc71b3a"
+        },
+        {
+          "key": "model.llm.layers.40.mlp.experts.12.w3.suh",
+          "start": 10630656,
+          "bytes": 9216,
+          "sha256": "ab31444496e86faf6d8da64a0f037ffc528179b1a09a99b2793dd57ab07339d0"
+        },
+        {
+          "key": "model.llm.layers.40.mlp.experts.12.w3.svh",
+          "start": 10639872,
+          "bytes": 4608,
+          "sha256": "94697bf932bda4e48a61fa350d86f9a5621c0e48fd6f248a27582bbe97b27fc8"
+        },
+        {
+          "key": "model.llm.layers.40.mlp.experts.12.w2.trellis",
+          "start": 10644480,
+          "bytes": 5308416,
+          "sha256": "dbe164af6665b582cfbee694aa29173444a955857b50460a163befe8b30538dc"
+        },
+        {
+          "key": "model.llm.layers.40.mlp.experts.12.w2.suh",
+          "start": 15952896,
+          "bytes": 4608,
+          "sha256": "df8ce367657eab5b9ef30d3bb20012d53e01325a447bc7f60c7dbc0d5f3fab8a"
+        },
+        {
+          "key": "model.llm.layers.40.mlp.experts.12.w2.svh",
+          "start": 15957504,
+          "bytes": 9216,
+          "sha256": "e3359cf68dcdf279c1ddf459dbc5b50f8ddfb854b170b8b320b5b238e58b4bfb"
+        },
+        {
+          "key": "model.llm.layers.40.mlp.experts.111.w1.trellis",
+          "start": 15966720,
+          "bytes": 5308416,
+          "sha256": "4f895255554f027c8b4043955d7350f23a7888dde70977822b81ca8fab144b9c"
+        },
+        {
+          "key": "model.llm.layers.40.mlp.experts.111.w1.suh",
+          "start": 21275136,
+          "bytes": 9216,
+          "sha256": "b0a238ebf0ac865a0a7eedb232c4291220a36858e960f3e3998c8b1370df9379"
+        },
+        {
+          "key": "model.llm.layers.40.mlp.experts.111.w1.svh",
+          "start": 21284352,
+          "bytes": 4608,
+          "sha256": "8efdb69567846da6a09174a0efda69fdb8d17408b0c26756bb9039c645192df8"
+        },
+        {
+          "key": "model.llm.layers.40.mlp.experts.111.w3.trellis",
+          "start": 21288960,
+          "bytes": 5308416,
+          "sha256": "0290333733dcb17c781d3b3cf1e8c2f6eaa9a1d7497b3339f0753729232e31ec"
+        },
+        {
+          "key": "model.llm.layers.40.mlp.experts.111.w3.suh",
+          "start": 26597376,
+          "bytes": 9216,
+          "sha256": "0a57f998be812516b37ccabc907f6ce571ea135c34e696619de9200cdbcf2d7e"
+        },
+        {
+          "key": "model.llm.layers.40.mlp.experts.111.w3.svh",
+          "start": 26606592,
+          "bytes": 4608,
+          "sha256": "447de984bb45eb535102fc4d0a0f2782caf6f285b112633696ddec0e6fa5f15b"
+        },
+        {
+          "key": "model.llm.layers.40.mlp.experts.111.w2.trellis",
+          "start": 26611200,
+          "bytes": 5308416,
+          "sha256": "6e2148676a2ce77a83048ddab4b77d79c464ff36fc7f88476d88b3f99c13ff7a"
+        },
+        {
+          "key": "model.llm.layers.40.mlp.experts.111.w2.suh",
+          "start": 31919616,
+          "bytes": 4608,
+          "sha256": "9159851e6a890744b4b2cd9b4de6ae98a7ff61f1c0c2aaca1841e73027a5dce8"
+        },
+        {
+          "key": "model.llm.layers.40.mlp.experts.111.w2.svh",
+          "start": 31924224,
+          "bytes": 9216,
+          "sha256": "3c59a73aecee9b4aa0f11421a935f0fc93e81de7fb5e919d2ae1be40e9de35fa"
+        },
+        {
+          "key": "model.llm.layers.40.mlp.experts.167.w1.trellis",
+          "start": 31933440,
+          "bytes": 5308416,
+          "sha256": "dd762e70ec1042738a6375911857049206d693c656f2b071b995d7fdcf27bbf0"
+        },
+        {
+          "key": "model.llm.layers.40.mlp.experts.167.w1.suh",
+          "start": 37241856,
+          "bytes": 9216,
+          "sha256": "1c4854c2a4cb26094bc2e0520d0346c730bddd8d38bdcc1ffca69e602d2603f0"
+        },
+        {
+          "key": "model.llm.layers.40.mlp.experts.167.w1.svh",
+          "start": 37251072,
+          "bytes": 4608,
+          "sha256": "0d6ac25acf440f3509173972400f8aa020c28a791f35b1c6d0f94a0c197a6884"
+        },
+        {
+          "key": "model.llm.layers.40.mlp.experts.167.w3.trellis",
+          "start": 37255680,
+          "bytes": 5308416,
+          "sha256": "9e0b6ee8870be7db6e73109645c0aee270b2dc9e9b688fb47c6dc5a248d8c35d"
+        },
+        {
+          "key": "model.llm.layers.40.mlp.experts.167.w3.suh",
+          "start": 42564096,
+          "bytes": 9216,
+          "sha256": "be7ee9b3d50df43d325241944915a1aded2140d321ef2c85c1f2c8817ec3d29f"
+        },
+        {
+          "key": "model.llm.layers.40.mlp.experts.167.w3.svh",
+          "start": 42573312,
+          "bytes": 4608,
+          "sha256": "562ac3e14d7b23973e5ff5662368c23a4e6bd5810130888997ab759600241b71"
+        },
+        {
+          "key": "model.llm.layers.40.mlp.experts.167.w2.trellis",
+          "start": 42577920,
+          "bytes": 5308416,
+          "sha256": "d785cf055927e55d9a0fafe5aca0356ee3f3c0110c94d05850e8308536a24667"
+        },
+        {
+          "key": "model.llm.layers.40.mlp.experts.167.w2.suh",
+          "start": 47886336,
+          "bytes": 4608,
+          "sha256": "0e8c4a7177d86f599ee05637816d90c855b02091c5a5152350cae05825790c92"
+        },
+        {
+          "key": "model.llm.layers.40.mlp.experts.167.w2.svh",
+          "start": 47890944,
+          "bytes": 9216,
+          "sha256": "ac42fc0e0546c16ad66acd641e34004276ab07f6eb45b85ffa20b7b309acffd2"
+        },
+        {
+          "key": "model.llm.layers.40.mlp.experts.322.w1.trellis",
+          "start": 47900160,
+          "bytes": 5308416,
+          "sha256": "9a6676fef4d8f2a18b92da503a3c3dcca3a4a03aa7a8b93009c2e48b56329b91"
+        },
+        {
+          "key": "model.llm.layers.40.mlp.experts.322.w1.suh",
+          "start": 53208576,
+          "bytes": 9216,
+          "sha256": "62fb4be922b38db292724cb584792b8e8d6b19ec89893b989c3082992f903cd4"
+        },
+        {
+          "key": "model.llm.layers.40.mlp.experts.322.w1.svh",
+          "start": 53217792,
+          "bytes": 4608,
+          "sha256": "b486c1b9c18c587a87b297bd8af55a913db7c144c75033d36861c221d51bccf3"
+        },
+        {
+          "key": "model.llm.layers.40.mlp.experts.322.w3.trellis",
+          "start": 53222400,
+          "bytes": 5308416,
+          "sha256": "3a90032ef0d8033c23cc5744a23766ea8da46efe520a8fc089c006f7b1ec53bd"
+        },
+        {
+          "key": "model.llm.layers.40.mlp.experts.322.w3.suh",
+          "start": 58530816,
+          "bytes": 9216,
+          "sha256": "a0160212aa5b11b263b86890328fcc794fd92116468bb5fca395b05cb0b48c1f"
+        },
+        {
+          "key": "model.llm.layers.40.mlp.experts.322.w3.svh",
+          "start": 58540032,
+          "bytes": 4608,
+          "sha256": "b85c743efc8d9d3763a7fd3b0a2775aa55e19fc0edc4e3f7f37b4463f1205cec"
+        },
+        {
+          "key": "model.llm.layers.40.mlp.experts.322.w2.trellis",
+          "start": 58544640,
+          "bytes": 5308416,
+          "sha256": "c1b240ca5b237fce23b95a98564118f162a0aa64fb2c855baa1c0b03b4a71650"
+        },
+        {
+          "key": "model.llm.layers.40.mlp.experts.322.w2.suh",
+          "start": 63853056,
+          "bytes": 4608,
+          "sha256": "0af03ee4cfa9aea80f38efbba6123399d000e46e5ef933e7d5a0c3e2f2c58ab6"
+        },
+        {
+          "key": "model.llm.layers.40.mlp.experts.322.w2.svh",
+          "start": 63857664,
+          "bytes": 9216,
+          "sha256": "e536d81b177f7d31c1d985e28267e8e096e6c5a63e952372fdc1985c95052b0f"
+        }
+      ]
+    }
+  },
+  "activation_parent_sha256": "419e3a1745bc6216566deac70509259e1c5fdd58448de7725b86dbfca7f3d1a1",
+  "activation_sha256": "95b0799574cc07efc9f6159521665cb9a0decb41af08c1edde7efd7ac1220b1f"
+}
