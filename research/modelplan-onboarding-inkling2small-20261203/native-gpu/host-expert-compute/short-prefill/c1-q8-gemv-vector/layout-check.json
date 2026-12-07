@@ -1,0 +1,23 @@
+{
+  "cases": [
+    {
+      "k": 4608,
+      "vector_pitch": 290,
+      "extra_shared_bytes": 128,
+      "old_max_words_per_bank_per_128B_group": 4,
+      "new_max_words_per_bank_per_128B_group": 1,
+      "new_scatter_max_words_per_bank_per_128B_group": 1,
+      "all_input_words_matched": 4608
+    },
+    {
+      "k": 6144,
+      "vector_pitch": 386,
+      "extra_shared_bytes": 128,
+      "old_max_words_per_bank_per_128B_group": 4,
+      "new_max_words_per_bank_per_128B_group": 1,
+      "new_scatter_max_words_per_bank_per_128B_group": 1,
+      "all_input_words_matched": 6144
+    }
+  ],
+  "scope": "Groups of eight lanes request 32 FP32 words in a 128-byte shared-memory transaction. This is an address model, not a measured hardware counter."
+}

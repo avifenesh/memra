@@ -1,0 +1,99 @@
+{
+  "directory": "/data/workspace/inkling-small/engine/solo-gemv-vector-build-7d1541f61788e8f1",
+  "binary_sha256": "7ede7f3430153ca6834d30b72ca14430c27b327f0f615f3efdf6e94f68705430",
+  "sources": {
+    "common_setup.cuh": "58cbdb73adc0226daf4fb5bab4e4e2c46825f662be74fe1306737e369c0deab9",
+    "common_timing.cuh": "d3a8f6fef7ec9487cf0056fe057923bbd638d622e749b2e1af6e358d67be6f32",
+    "inkling2_bf16_blocks.cuh": "6e6b9d7ad1e9b82ce48932c1112de3fd0ba31eb17cb84d0d70d2df59bee4351e",
+    "solo_gemv_control.cuh": "1ef5b6cc8bb9904556d22062446c594638989fe6de00fdcc44a57b9e87cc45c5",
+    "solo_gemv_trial.cuh": "b442559e3dad0697716a58984d5e1820ca7e6881e39a74b1c668f24a703d2861",
+    "vector_input.cuh": "2c9690ac07e6f3b6d3e52063140f7958f26e377ae9f9831dfeb12b12318987c2",
+    "vector_probe.cu": "d3a61d0989936ba414bb50a74e55b7647c78b00038ed85e9604c757a3106c4b2"
+  },
+  "resources": {
+    "solo_gemv_vectorILi12ELi2ELi4EE": "REG:44 STACK:0 SHARED:1024 LOCAL:0 CONSTANT[0]:1228 TEXTURE:0 SURFACE:0 SAMPLER:0",
+    "solo_gemv_vectorILi12ELi4ELi2EE": "REG:63 STACK:0 SHARED:1024 LOCAL:0 CONSTANT[0]:1228 TEXTURE:0 SURFACE:0 SAMPLER:0",
+    "solo_gemv_vectorILi12ELi8ELi1EE": "REG:123 STACK:0 SHARED:1024 LOCAL:0 CONSTANT[0]:1228 TEXTURE:0 SURFACE:0 SAMPLER:0",
+    "solo_gemv_vectorILi9ELi2ELi4EE": "REG:44 STACK:0 SHARED:1024 LOCAL:0 CONSTANT[0]:1228 TEXTURE:0 SURFACE:0 SAMPLER:0",
+    "solo_gemv_vectorILi9ELi4ELi2EE": "REG:58 STACK:0 SHARED:1024 LOCAL:0 CONSTANT[0]:1228 TEXTURE:0 SURFACE:0 SAMPLER:0",
+    "solo_gemv_vectorILi9ELi32ELi1EE": "REG:120 STACK:0 SHARED:1024 LOCAL:0 CONSTANT[0]:1228 TEXTURE:0 SURFACE:0 SAMPLER:0"
+  },
+  "vector_instructions": {
+    "solo_gemv_vectorILi12ELi2ELi4EE": {
+      "LDG.E.128": 5,
+      "STS.128": 5,
+      "LDG.E.64.CONSTANT": 3,
+      "LDG.E.EF.128": 15,
+      "LDG.E.EF.64": 3,
+      "LDS.128": 12,
+      "FFMA": 48,
+      "STS": 3,
+      "LDS": 29
+    },
+    "solo_gemv_vectorILi12ELi4ELi2EE": {
+      "LDG.E.128": 5,
+      "STS.128": 5,
+      "LDG.E.64.CONSTANT": 6,
+      "LDG.E.EF.128": 30,
+      "LDG.E.EF.64": 6,
+      "LDS.128": 24,
+      "FFMA": 96,
+      "STS": 6,
+      "LDS": 29
+    },
+    "solo_gemv_vectorILi12ELi8ELi1EE": {
+      "LDG.E.128": 5,
+      "STS.128": 5,
+      "LDG.E.64.CONSTANT": 12,
+      "LDG.E.EF.128": 60,
+      "LDG.E.EF.64": 12,
+      "LDS.128": 48,
+      "FFMA": 192,
+      "STS": 12,
+      "LDS": 29
+    },
+    "solo_gemv_vectorILi9ELi2ELi4EE": {
+      "LDG.E.128": 5,
+      "STS.128": 5,
+      "LDG.E.64.CONSTANT": 3,
+      "LDG.E.EF.128": 15,
+      "LDG.E.EF.64": 3,
+      "LDS.128": 12,
+      "FFMA": 48,
+      "STS": 3,
+      "LDS": 29
+    },
+    "solo_gemv_vectorILi9ELi4ELi2EE": {
+      "LDG.E.128": 5,
+      "STS.128": 5,
+      "LDG.E.64.CONSTANT": 5,
+      "LDG.E.EF.128": 25,
+      "LDG.E.EF.64": 5,
+      "LDS.128": 20,
+      "FFMA": 80,
+      "STS": 5,
+      "LDS": 29
+    },
+    "solo_gemv_vectorILi9ELi32ELi1EE": {
+      "LDG.E.128": 5,
+      "STS.128": 5,
+      "LDG.E.64.CONSTANT": 9,
+      "LDG.E.EF.128": 45,
+      "LDG.E.EF.64": 9,
+      "LDS.128": 36,
+      "FFMA": 144,
+      "STS": 9,
+      "LDS": 29
+    }
+  },
+  "flags": [
+    "-O3",
+    "-std=c++17",
+    "-arch=sm_120a",
+    "--shared",
+    "-Xcompiler=-fPIC"
+  ],
+  "nvcc": "nvcc: NVIDIA (R) Cuda compiler driver\nCopyright (c) 2005-2025 NVIDIA Corporation\nBuilt on Wed_Aug_20_01:58:59_PM_PDT_2025\nCuda compilation tools, release 13.0, V13.0.88\nBuild cuda_13.0.r13.0/compiler.36424714_0",
+  "nvdisasm_sha256": "a81a7598c66b7c56660fd9fc4138ddc4dbd3eff54aeda7eb999c2445770a9582",
+  "sass_sha256": "4584aff8d18054e0233bbe46ec335fb28d4b9b79e441599842af264123289d8d"
+}

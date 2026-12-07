@@ -1,0 +1,13 @@
+{
+  "package_sha256": "350d67c3cf0a87ba30a0413fdd21f6c35c3629ea9d6fb6c6a27df6f0f5124e0b",
+  "parent_sha256": "2cb3054ada7bc70d6fe7e53e76708569702bd129dfa576803faa7afe6c7fc58f",
+  "native_sha256": "7ede7f3430153ca6834d30b72ca14430c27b327f0f615f3efdf6e94f68705430",
+  "arms": [
+    "stock",
+    "scalar_transpose_paired",
+    "vector_transpose_paired",
+    "vector_two_warps_per_row",
+    "vector_four_warps_per_row"
+  ],
+  "expected_reference_values": 161152
+}

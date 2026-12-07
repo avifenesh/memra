@@ -2,6 +2,7 @@
 
 from hashlib import sha256
 import fcntl
+import gzip
 import json
 from pathlib import Path
 import sys
@@ -13,7 +14,15 @@ from reconcile_scaling import BASE, module
 
 def main():
     read = lambda path: json.loads(path.read_bytes())
-    digest = lambda path: sha256(path.read_bytes()).hexdigest()
+
+    def digest(path):
+        payload = (
+            path.read_bytes()
+            if path.is_file()
+            else gzip.decompress((path.parent / (path.name + ".gz")).read_bytes())
+        )
+        return sha256(payload).hexdigest()
+
     fixture = read(HERE / "fixtures.json")
     cpu = read(HERE / "cpu-proof.json")
     build = read(HERE / "build.json")
