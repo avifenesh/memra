@@ -1,0 +1,26 @@
+{
+  "package_sha256": "2cb3054ada7bc70d6fe7e53e76708569702bd129dfa576803faa7afe6c7fc58f",
+  "binary_sha256": "fc144b9c45fb90b90f98c2df9ace4d43e22bbb35da62deab448dd2681cdb6e7b",
+  "deployment_dependencies": {
+    "inputs.npy": "7a67a3f6695bbff2d647517054382e94c81c95a4f8f0df30085824039b2b45df",
+    "run.py": "b9eb80f7b9e390cf27aac9c003b808e73ed8cc92162899f1f53ed2187d0dd612",
+    "wq.bf16": "4890204cacca05c7561ed878a99dfaf5ab63b036dc88a66432518388e96a6a39",
+    "wo.bf16": "baac1ebca1e558a6b83cdf8ad6540ffdbcbea5850e912f7271dc1ffb59457913",
+    "key.bf16": "72086a4b257c36fa285acab2fed1b84b2a460c51eed7eafe208cac6c5448f5ae",
+    "relative.bf16": "32e9e635f5dc559d1c58c95fb827038161199d9eabcc5d26b1f5c95f3fd58ba5",
+    "router.bf16": "46ee23864d43fdb1c53d0a943699bda240ead1ffe11161322cd23631a187ccb7",
+    "sink.bf16": "794cc1be9db01aa63eb4d38ebc4933fde4594b59626315503dac0ac32495e592",
+    "value.bf16": "9369d89453c7edf674361eceab209265f255534627ce210a1bd6068803339ab6"
+  },
+  "cpu_output_values": 161152,
+  "arms": [
+    "stock",
+    "same_geometry",
+    "transpose",
+    "paired_load",
+    "transpose_paired",
+    "two_warps_per_row",
+    "four_warps_per_row"
+  ],
+  "scope": "Sealed packages, original stored weight names, exact CPU output digests and CUDA library ABI checked before the exclusive GPU timing lease. The separately frozen attention gate is fetched and verified during the timed job setup."
+}

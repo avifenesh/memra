@@ -1,0 +1,259 @@
+{
+  "binary_sha256": "fc144b9c45fb90b90f98c2df9ace4d43e22bbb35da62deab448dd2681cdb6e7b",
+  "disassembly_sha256": "45bc55d6436af6f38b784fe7bdad6cafa5378cc30e0b5b083f54907fe589e8db",
+  "kernels": {
+    "k6144_r2_w4_transpose1_pair1": {
+      "static_instructions": 864,
+      "memory_and_fp32": {
+        "FADD": 29,
+        "FFMA": 48,
+        "LDC": 2,
+        "LDC.64": 1,
+        "LDCU": 7,
+        "LDCU.64": 11,
+        "LDG.E": 1,
+        "LDG.E.64.CONSTANT": 3,
+        "LDG.E.EF.128": 15,
+        "LDG.E.EF.64": 3,
+        "LDS": 77,
+        "STS": 4
+      }
+    },
+    "k6144_r4_w2_transpose1_pair1": {
+      "static_instructions": 1424,
+      "memory_and_fp32": {
+        "FADD": 29,
+        "FFMA": 96,
+        "LDC": 2,
+        "LDC.64": 1,
+        "LDCU": 8,
+        "LDCU.64": 20,
+        "LDG.E": 1,
+        "LDG.E.64.CONSTANT": 6,
+        "LDG.E.EF.128": 30,
+        "LDG.E.EF.64": 6,
+        "LDS": 125,
+        "STS": 7
+      }
+    },
+    "k6144_r8_w1_transpose1_pair1": {
+      "static_instructions": 2544,
+      "memory_and_fp32": {
+        "FADD": 29,
+        "FFMA": 192,
+        "LDC": 2,
+        "LDC.64": 1,
+        "LDCU": 7,
+        "LDCU.64": 38,
+        "LDG.E": 1,
+        "LDG.E.64.CONSTANT": 12,
+        "LDG.E.EF.128": 60,
+        "LDG.E.EF.64": 12,
+        "LDS": 221,
+        "STS": 13
+      }
+    },
+    "k6144_r8_w1_transpose0_pair1": {
+      "static_instructions": 2432,
+      "memory_and_fp32": {
+        "FADD": 29,
+        "FFMA": 192,
+        "LDC": 6,
+        "LDC.64": 38,
+        "LDCU": 3,
+        "LDCU.64": 1,
+        "LDG.E": 1,
+        "LDG.E.64.CONSTANT": 12,
+        "LDG.E.EF.128": 60,
+        "LDG.E.EF.64": 12,
+        "LDS": 29,
+        "LDS.128": 48,
+        "STS": 13
+      }
+    },
+    "k6144_r8_w1_transpose1_pair0": {
+      "static_instructions": 3272,
+      "memory_and_fp32": {
+        "FADD": 29,
+        "FFMA": 192,
+        "LDC": 6,
+        "LDC.64": 38,
+        "LDCU": 3,
+        "LDCU.64": 1,
+        "LDG.E": 25,
+        "LDG.E.EF": 24,
+        "LDG.E.EF.128": 48,
+        "LDG.E.EF.64": 24,
+        "LDG.E.U8": 48,
+        "LDS": 221,
+        "STS": 13
+      }
+    },
+    "k6144_r8_w1_transpose0_pair0": {
+      "static_instructions": 3192,
+      "memory_and_fp32": {
+        "FADD": 29,
+        "FFMA": 192,
+        "LDC": 5,
+        "LDC.64": 42,
+        "LDCU": 3,
+        "LDCU.64": 1,
+        "LDG.E": 25,
+        "LDG.E.EF": 24,
+        "LDG.E.EF.128": 48,
+        "LDG.E.EF.64": 24,
+        "LDG.E.U8": 48,
+        "LDS": 29,
+        "LDS.128": 48,
+        "STS": 13
+      }
+    },
+    "k4608_r2_w4_transpose1_pair1": {
+      "static_instructions": 864,
+      "memory_and_fp32": {
+        "FADD": 29,
+        "FFMA": 48,
+        "LDC": 2,
+        "LDC.64": 1,
+        "LDCU": 7,
+        "LDCU.64": 11,
+        "LDG.E": 1,
+        "LDG.E.64.CONSTANT": 3,
+        "LDG.E.EF.128": 15,
+        "LDG.E.EF.64": 3,
+        "LDS": 77,
+        "STS": 4
+      }
+    },
+    "k4608_r4_w2_transpose1_pair1": {
+      "static_instructions": 1224,
+      "memory_and_fp32": {
+        "FADD": 29,
+        "FFMA": 80,
+        "LDC": 2,
+        "LDC.64": 1,
+        "LDCU": 7,
+        "LDCU.64": 17,
+        "LDG.E": 1,
+        "LDG.E.64.CONSTANT": 5,
+        "LDG.E.EF.128": 25,
+        "LDG.E.EF.64": 5,
+        "LDS": 109,
+        "STS": 6
+      }
+    },
+    "k4608_r32_w1_transpose1_pair1": {
+      "static_instructions": 1952,
+      "memory_and_fp32": {
+        "FADD": 29,
+        "FFMA": 144,
+        "LDC": 2,
+        "LDC.64": 1,
+        "LDCU": 9,
+        "LDCU.64": 29,
+        "LDG.E": 1,
+        "LDG.E.64.CONSTANT": 9,
+        "LDG.E.EF.128": 45,
+        "LDG.E.EF.64": 9,
+        "LDS": 173,
+        "STS": 10
+      }
+    },
+    "k4608_r32_w1_transpose0_pair1": {
+      "static_instructions": 2024,
+      "memory_and_fp32": {
+        "FADD": 29,
+        "FFMA": 144,
+        "LDC": 23,
+        "LDC.64": 29,
+        "LDCU": 5,
+        "LDCU.64": 1,
+        "LDG.E": 1,
+        "LDG.E.64.CONSTANT": 9,
+        "LDG.E.EF.128": 45,
+        "LDG.E.EF.64": 9,
+        "LDS": 29,
+        "LDS.128": 36,
+        "STS": 10
+      }
+    },
+    "k4608_r32_w1_transpose1_pair0": {
+      "static_instructions": 2504,
+      "memory_and_fp32": {
+        "FADD": 29,
+        "FFMA": 144,
+        "LDC": 5,
+        "LDC.64": 29,
+        "LDCU": 6,
+        "LDCU.64": 1,
+        "LDG.E": 19,
+        "LDG.E.EF": 18,
+        "LDG.E.EF.128": 36,
+        "LDG.E.EF.64": 18,
+        "LDG.E.U8": 36,
+        "LDS": 173,
+        "STS": 10
+      }
+    },
+    "k4608_r32_w1_transpose0_pair0": {
+      "static_instructions": 2600,
+      "memory_and_fp32": {
+        "FADD": 29,
+        "FFMA": 144,
+        "LDC": 23,
+        "LDC.64": 38,
+        "LDCU": 5,
+        "LDCU.64": 1,
+        "LDG.E": 19,
+        "LDG.E.EF": 18,
+        "LDG.E.EF.128": 36,
+        "LDG.E.EF.64": 18,
+        "LDG.E.U8": 36,
+        "LDS": 29,
+        "LDS.128": 36,
+        "STS": 10
+      }
+    },
+    "stock_k6144": {
+      "static_instructions": 3296,
+      "memory_and_fp32": {
+        "FADD": 29,
+        "FFMA": 192,
+        "LDC": 3,
+        "LDC.64": 42,
+        "LDCU": 3,
+        "LDCU.64": 1,
+        "LDG.E": 53,
+        "LDG.E.EF": 24,
+        "LDG.E.EF.128": 48,
+        "LDG.E.EF.64": 24,
+        "LDG.E.U8": 48,
+        "LDS": 29,
+        "LDS.128": 48,
+        "STS": 41
+      }
+    },
+    "stock_k4608": {
+      "static_instructions": 2688,
+      "memory_and_fp32": {
+        "FADD": 29,
+        "FFMA": 144,
+        "LDC": 5,
+        "LDC.64": 65,
+        "LDCU": 3,
+        "LDCU.64": 1,
+        "LDG.E": 47,
+        "LDG.E.EF": 18,
+        "LDG.E.EF.128": 36,
+        "LDG.E.EF.64": 18,
+        "LDG.E.U8": 36,
+        "LDS": 29,
+        "LDS.128": 36,
+        "STS": 38
+      }
+    }
+  },
+  "scope": "Static SM120a assembly counts for the two deployed widths. Repeated instructions in loops, predication, hardware bank conflicts and dynamic instruction counts are not represented.",
+  "tool_sha256": "a81a7598c66b7c56660fd9fc4138ddc4dbd3eff54aeda7eb999c2445770a9582",
+  "tool_package": "cuda-nvdisasm-13-1"
+}

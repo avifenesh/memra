@@ -1,0 +1,36 @@
+{
+  "fixtures_sha256": "95e43fc715b5d82a180f5e88135ed9fc49028aecd6a4abebb09e8dfb19566b46",
+  "reference_sha256": "fa4ffc9770ff2b8506d7e15ed29a14a014ec1160f77bf22bc6a9fc7313536c9d",
+  "suites": {
+    "attention_inputs": {
+      "output_sha256": "1ea48da0eacfee2990960ca94b3f319159bfc525a10f6443ca63d579fe034080",
+      "rows": [
+        6144,
+        768,
+        48,
+        6144,
+        1024,
+        1024
+      ],
+      "inputs_sha256": "58a27a0045f828a8d97af319a079053a3918a8daeac8d367d463afee5ebc7afd",
+      "outputs": 121216
+    },
+    "expert_router": {
+      "output_sha256": "8e4c3fb08532a3122079a5c3a89bdacaba81d7c9e18c4f3b43c947a3316c861d",
+      "rows": [
+        384
+      ],
+      "inputs_sha256": "1f10eaa6a6137114e23d0df3f702c8ebc14f482ca110e6a576566df050f3d3fc",
+      "outputs": 3072
+    },
+    "attention_output": {
+      "output_sha256": "a3b535d7610ad6aad60a0ffb31b340e6ea1408d2fd7c419f681910c74f32f186",
+      "rows": [
+        4608
+      ],
+      "inputs_sha256": "e2788586054dcee6ce241bfe85691bdb04c1f9d7ed2d898d960c12095e7b015f",
+      "outputs": 36864
+    }
+  },
+  "scope": "Independent CPU std::fma on raw checkpoint BF16, ordered 16-input groups, eight inputs per matrix. The 6144-wide output probe concatenates two captured rows. Operator replay inputs are distinct from end-to-end model trajectories."
+}

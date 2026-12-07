@@ -1,0 +1,237 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "weights": {
+    "query": {
+      "receipt": {
+        "revision": "16555f40a5860090da898f1bafec667a271fc402",
+        "name": "model.llm.layers.0.attn.wq_du.weight",
+        "source_sha256": "4890204cacca05c7561ed878a99dfaf5ab63b036dc88a66432518388e96a6a39",
+        "raw_bytes": 56623104,
+        "representation_bytes": 43542784,
+        "raw_blocks": 1490,
+        "packed_blocks": 109102,
+        "shape": [
+          6144,
+          4608
+        ]
+      },
+      "source": {
+        "directory": "memra-mel-small-row-93ad103ac1b15089",
+        "package_sha256": "93ad103ac1b150890e1631e6c9e2f7e04eff08ad6ab04dc949e7dfba0a1ad5cf",
+        "filename": "wq.bf16",
+        "sha256": "4890204cacca05c7561ed878a99dfaf5ab63b036dc88a66432518388e96a6a39"
+      }
+    },
+    "output": {
+      "receipt": {
+        "revision": "16555f40a5860090da898f1bafec667a271fc402",
+        "name": "model.llm.layers.0.attn.wo_ud.weight",
+        "source_sha256": "baac1ebca1e558a6b83cdf8ad6540ffdbcbea5850e912f7271dc1ffb59457913",
+        "raw_bytes": 56623104,
+        "representation_bytes": 43573760,
+        "raw_blocks": 1732,
+        "packed_blocks": 108860,
+        "shape": [
+          4608,
+          6144
+        ]
+      },
+      "source": {
+        "directory": "memra-mel-wide-decode-0002217448d1cc3d",
+        "package_sha256": "0002217448d1cc3da8583de344407334a947c0b2d5d43f2a0c012cd98dffae8f",
+        "filename": "wo.bf16",
+        "sha256": "baac1ebca1e558a6b83cdf8ad6540ffdbcbea5850e912f7271dc1ffb59457913"
+      }
+    },
+    "key": {
+      "receipt": {
+        "revision": "16555f40a5860090da898f1bafec667a271fc402",
+        "name": "model.llm.layers.0.attn.wk_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "shard": "model-00001.safetensors",
+        "source_sha256": "72086a4b257c36fa285acab2fed1b84b2a460c51eed7eafe208cac6c5448f5ae",
+        "raw_bytes": 9437184,
+        "raw_blocks": 232,
+        "packed_blocks": 18200,
+        "representation_bytes": 7255040
+      },
+      "source": {
+        "directory": "memra-mel-projection-shapes-947a40624d58d5ca",
+        "package_sha256": "947a40624d58d5ca7143d39c31040b691d78dbd851797467133fc93d3838b7b1",
+        "filename": "key.bf16",
+        "sha256": "72086a4b257c36fa285acab2fed1b84b2a460c51eed7eafe208cac6c5448f5ae"
+      }
+    },
+    "relative": {
+      "receipt": {
+        "revision": "16555f40a5860090da898f1bafec667a271fc402",
+        "name": "model.llm.layers.0.attn.wr_du.weight",
+        "shape": [
+          768,
+          4608
+        ],
+        "shard": "model-00001.safetensors",
+        "source_sha256": "32e9e635f5dc559d1c58c95fb827038161199d9eabcc5d26b1f5c95f3fd58ba5",
+        "raw_bytes": 7077888,
+        "raw_blocks": 197,
+        "packed_blocks": 13627,
+        "representation_bytes": 5444224
+      },
+      "source": {
+        "directory": "memra-mel-projection-shapes-947a40624d58d5ca",
+        "package_sha256": "947a40624d58d5ca7143d39c31040b691d78dbd851797467133fc93d3838b7b1",
+        "filename": "relative.bf16",
+        "sha256": "32e9e635f5dc559d1c58c95fb827038161199d9eabcc5d26b1f5c95f3fd58ba5"
+      }
+    },
+    "router": {
+      "receipt": {
+        "revision": "16555f40a5860090da898f1bafec667a271fc402",
+        "name": "model.llm.layers.0.mlp.gate.weight",
+        "shape": [
+          384,
+          4608
+        ],
+        "shard": "model-00001.safetensors",
+        "source_sha256": "46ee23864d43fdb1c53d0a943699bda240ead1ffe11161322cd23631a187ccb7",
+        "raw_bytes": 3538944,
+        "raw_blocks": 116,
+        "packed_blocks": 6796,
+        "representation_bytes": 2724352
+      },
+      "source": {
+        "directory": "memra-mel-projection-shapes-947a40624d58d5ca",
+        "package_sha256": "947a40624d58d5ca7143d39c31040b691d78dbd851797467133fc93d3838b7b1",
+        "filename": "router.bf16",
+        "sha256": "46ee23864d43fdb1c53d0a943699bda240ead1ffe11161322cd23631a187ccb7"
+      }
+    },
+    "sink": {
+      "receipt": {
+        "revision": "16555f40a5860090da898f1bafec667a271fc402",
+        "name": "model.llm.layers.0.attn.attn_sink_proj.weight",
+        "shape": [
+          48,
+          4608
+        ],
+        "shard": "model-00001.safetensors",
+        "source_sha256": "794cc1be9db01aa63eb4d38ebc4933fde4594b59626315503dac0ac32495e592",
+        "raw_bytes": 442368,
+        "raw_blocks": 12,
+        "packed_blocks": 852,
+        "representation_bytes": 340224
+      },
+      "source": {
+        "directory": "memra-mel-projection-shapes-947a40624d58d5ca",
+        "package_sha256": "947a40624d58d5ca7143d39c31040b691d78dbd851797467133fc93d3838b7b1",
+        "filename": "sink.bf16",
+        "sha256": "794cc1be9db01aa63eb4d38ebc4933fde4594b59626315503dac0ac32495e592"
+      }
+    },
+    "value": {
+      "receipt": {
+        "shape": [
+          1024,
+          4608
+        ],
+        "name": "model.llm.layers.0.attn.wv_dv.weight",
+        "source_sha256": "9369d89453c7edf674361eceab209265f255534627ce210a1bd6068803339ab6",
+        "packed_blocks": 18188,
+        "raw_blocks": 244,
+        "representation_bytes": 7256576,
+        "raw_bytes": 9437184,
+        "revision": "16555f40a5860090da898f1bafec667a271fc402",
+        "shard": "model-00001.safetensors"
+      },
+      "source": {
+        "directory": "memra-mel-narrow-columns-23176e36bda930ee",
+        "package_sha256": "23176e36bda930ee8c0c8ac8e2f5c84851c42ab249debd62e70ebcb5ef1f2bc0",
+        "filename": "value.bf16",
+        "sha256": "9369d89453c7edf674361eceab209265f255534627ce210a1bd6068803339ab6"
+      }
+    },
+    "gate": {
+      "receipt": {
+        "name": "model.llm.layers.0.attn.gate_attn.weight",
+        "revision": "16555f40a5860090da898f1bafec667a271fc402",
+        "source_sha256": "22c9eb4714dd9089d0d1ff07644fadfc5426ba8ec5a222f23bc17afaff679ef8",
+        "raw_bytes": 56623104,
+        "shape": [
+          6144,
+          4608
+        ],
+        "raw_blocks": 1423,
+        "packed_blocks": 109169,
+        "representation_bytes": 43534208,
+        "shard": "model-00001.safetensors",
+        "start": 1855292600,
+        "end": 1911915704,
+        "shard_bytes": 8620891832,
+        "metadata_sha256": "5eb38bd5ec3a1cf414c461ce3c23a1e0b070a64ce7afb2dfbe63ac90b76881fa",
+        "source_url": "https://huggingface.co/mel-bw/Inkling-2-Small-EXL3-3.17bpw/resolve/16555f40a5860090da898f1bafec667a271fc402/model-00001.safetensors"
+      }
+    }
+  },
+  "inputs": {
+    "directory": "memra-mel-narrow-columns-23176e36bda930ee",
+    "package_sha256": "23176e36bda930ee8c0c8ac8e2f5c84851c42ab249debd62e70ebcb5ef1f2bc0",
+    "filename": "inputs.npy",
+    "sha256": "7a67a3f6695bbff2d647517054382e94c81c95a4f8f0df30085824039b2b45df"
+  },
+  "input_evidence": {
+    "source": "Layer-zero expert-input rows from the original BF16 model.",
+    "order": "Alternating cases at the four latest captured positions.",
+    "cases": [
+      {
+        "case": "disambiguation_qa-028",
+        "positions": [
+          151,
+          182,
+          212,
+          243
+        ],
+        "stage_sha256": "7ed9b462d1c2dcc9c9f1694e94364bbbc26cc42f7cc39d0a15402f2337877d2f",
+        "evidence_sha256": "c74816b0b9f9889e8cc220c97f9292af7ecb4203dc6aea839bb52bc1660466a5",
+        "source_revision": "885d78bfca61a7e9a498e33cfa7ad35850533b8c"
+      },
+      {
+        "case": "disambiguation_qa-076",
+        "positions": [
+          102,
+          122,
+          143,
+          164
+        ],
+        "stage_sha256": "6bb37c860a922ce6ba20ab222314e6cd7016c81627c6aff9afe048cb11da3005",
+        "evidence_sha256": "e5f1713fd3dd63cb73ad8c5efc3596e8ed11cf84223a2f63f7af609184412a7d",
+        "source_revision": "885d78bfca61a7e9a498e33cfa7ad35850533b8c"
+      }
+    ],
+    "sha256": "7a67a3f6695bbff2d647517054382e94c81c95a4f8f0df30085824039b2b45df"
+  },
+  "encoder": {
+    "directory": "memra-mel-projection-shapes-947a40624d58d5ca",
+    "package_sha256": "947a40624d58d5ca7143d39c31040b691d78dbd851797467133fc93d3838b7b1",
+    "filename": "run.py",
+    "sha256": "b9eb80f7b9e390cf27aac9c003b808e73ed8cc92162899f1f53ed2187d0dd612"
+  },
+  "suites": {
+    "attention_inputs": [
+      "query",
+      "relative",
+      "sink",
+      "gate",
+      "key",
+      "value"
+    ],
+    "expert_router": [
+      "router"
+    ],
+    "attention_output": [
+      "output"
+    ]
+  }
+}
