@@ -34,6 +34,10 @@ def verify(short, bench, base, shard, archive, output):
         write = pipe.write
         def wire(raw):
             req = json.loads(raw)
+            if req.get("memory_state"):
+                assert len(modes) in (36, 72) and len(req) == 1
+                pipe.reply = dict(event="memory_state", borrowed_decode_bytes=3072, decode_cache_bytes=4096)
+                return
             write(raw)
             if "decode_sessions" in req:
                 modes.append(req["expert_wave_transfer"])
@@ -55,6 +59,7 @@ def verify(short, bench, base, shard, archive, output):
             windows = trace.capture(pipe, dest, sched, clients, members, ids, recorded, activate, mark)
         assert starts == [33] and markers == list(range(1, 7)) and pipe.clears == 2
         assert modes == ["overlap_gather"] * 36 + ["overlap_gather_deferred_retained"] * 36
+        assert [w["marker"] for w in windows if "native_memory_after_grant" in w] == [3, 6]
         host = dest / "host.tsv"
         host.write_text("".join(f"{i}\tmain\tcuLaunchKernel\t2\t10\t5\t0\n" for i in markers) + "# end\n")
         device = dest / "activity.tsv"
@@ -62,13 +67,18 @@ def verify(short, bench, base, shard, archive, output):
         for row, (start, end) in zip(windows, clocks, strict=True):
             # Equal physical transfers. The second arm's kernel covers more of the copy.
             kernel = start + (250 if row["arm"] == "immediate" else 175)
-            events.extend([f"{start+50}\t{start+350}\t0\t2\t1\t4096\tmemcpy",
+            events.extend([f"{start+50}\t{start+200}\t0\t2\t1\t1024\tpageable\tmemcpy",
+                           f"{start+200}\t{start+350}\t0\t4\t1\t3072\tpinned\tmemcpy",
                            f"{kernel}\t{start+650}\t0\t3\t0\t0\tcompute",
                            f"{start+680}\t{end-20}\t0\t2\t2\t16\tmemcpy"])
         device.write_text("\n".join(events + ["# end\tdropped=0\tmalformed=0", ""]))
         split = trace.report(dest, windows)
         assert all(abs(p["overlap_change_ms"] - .000075) < 1e-12 for p in split["pairs"])
         assert all(p["matched_expert_bytes"] and p["matched_gather_bytes"] for p in split["pairs"])
+        for row in split["steps"]:
+            assert [(g["stream"],g["source"],g["bytes"]) for g in row["h2d_by_stream_and_source"]] == [
+                (2,"pageable",1024), (4,"pinned",3072)]
+            assert abs(sum(g["with_kernels_ms"] for g in row["h2d_by_stream_and_source"]) - row["overlap_ms"]) < 1e-12
         corrupted = [dict(w) for w in windows]
         corrupted[-1]["output"] = [-1] * 4
         try:
@@ -77,7 +87,15 @@ def verify(short, bench, base, shard, archive, output):
             pass
         else:
             raise AssertionError("unmatched outputs accepted")
-        device.write_text(device.read_text().replace("dropped=0", "dropped=1"))
+        clean = device.read_text()
+        device.write_text("999\t1010\t0\t4\t1\t4096\tpinned\tmemcpy\n" + clean)
+        try:
+            trace.report(dest, windows)
+        except AssertionError:
+            pass
+        else:
+            raise AssertionError("activity crossing a grant boundary accepted")
+        device.write_text(clean.replace("dropped=0", "dropped=1"))
         try:
             trace.report(dest, windows)
         except AssertionError:
@@ -93,6 +111,7 @@ def verify(short, bench, base, shard, archive, output):
             end_ns=max(y for _, y in bounds), counters={"expert_upload_bytes": prior["h2d_bytes"]})])
         measured = full["steps"][0]
         assert full["activity_sha256"] == prior["activity_sha256"]
+        assert all(g["source"] == "unrecorded" for g in measured["h2d_by_stream_and_source"])
         for new, original in (("wall_ms", "device_interval_ms"), ("idle_ms", "gpu_idle_ms"),
                               ("kernel_ms", "kernel_ms"), ("h2d_ms", "h2d_ms"), ("h2d_bytes", "h2d_bytes")):
             assert abs(measured[new] - prior[original]) < 1e-7
@@ -108,7 +127,8 @@ def verify(short, bench, base, shard, archive, output):
         save(result_path, dict(scope="Linux CPU wire replay, synthetic intersecting streams and archived sponsored C8 trace",
              four_user_decode_grants=len(modes), cold_resets=pipe.clears, trace_activation_after_grants=starts[0],
              markers=markers, matched_positions=trace.POSITIONS, recorded_slot_order_verified=True, mismatched_outputs_rejected=True,
-             dropped_activity_rejected=True, isolated_launch_environment=True,
+             dropped_activity_rejected=True, partial_grant_activity_rejected=True,
+             stream_and_memory_kind_overlap_verified=True, isolated_launch_environment=True,
              archived_activity_sha256=full["activity_sha256"], archived_h2d_bytes=measured["h2d_bytes"],
              archived_ms={k:measured[k] for k in ("wall_ms","kernel_ms","h2d_ms","overlap_ms","idle_ms")},
              method_sha256=hashlib.sha256((assets/"transfer_trace.py").read_bytes()).hexdigest()))

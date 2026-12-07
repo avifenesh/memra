@@ -1,0 +1,393 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "package_sha256": "cae63cec5614950da17b306e90f37a51167339de78ba30abd162ba98e654254a",
+  "binary_sha256": "b88027f779ceb545c0266872ef35eaf97c0a46216e3ca09e0899e73b57debd82",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, GPU-cd2a0fff-afa1-46fa-e79a-3051683784d1, 580.178.04",
+  "cases": [
+    "disambiguation_qa-003",
+    "disambiguation_qa-028",
+    "disambiguation_qa-074",
+    "disambiguation_qa-076"
+  ],
+  "reference_model": "thinkingmachines/inkling-2-small",
+  "reference_provider": "Modal",
+  "concurrency": 4,
+  "session_contexts": [
+    262144,
+    820,
+    820,
+    820
+  ],
+  "prompt_tokens": 795,
+  "answer_budget": 576,
+  "arms": {
+    "q8": {
+      "kv_format": "q8_group32_f16_scale",
+      "cap_global_kv_bytes": 4563402752,
+      "cap_window_kv_bytes": 100183040,
+      "rounds": [
+        {
+          "metrics": {
+            "ttft_p50_s": 11.153033450000294,
+            "ttft_p95_s": 11.153298533999987,
+            "continuation_aggregate_tok_s": 8.526785570820508,
+            "continuation_median_tok_s_user": 2.1317677288537262,
+            "end_to_end_aggregate_tok_s": 6.567067819963665,
+            "peak_clients": 4,
+            "full_width_continuation_steps": 30,
+            "median_native_step_ms": 456.823355
+          },
+          "http_result_sha256": "6a8142058f8d6ce953396fab0e08a9f5d1765a7d04a227244eddc6bf9ac0c0e8",
+          "workload_sha256": "30a49edb53ddb0d87863a47ed2febc7cc6ddbfa981a0e26afc03e216227594d6",
+          "native_prompt": [
+            {
+              "expert_upload_bytes": 80253877248,
+              "gathered_upload_bytes": 80253877248,
+              "gathered_upload_waves": 1342,
+              "gathered_prepare_ns": 8987749128,
+              "gathered_wait_ns": 1004157444
+            }
+          ],
+          "native_late": {
+            "steps": 30,
+            "reported_gathered_steps": 30,
+            "totals": {
+              "expert_upload_bytes": 87866062848,
+              "expert_upload_calls": 36436,
+              "kernel_launches": 104920,
+              "router_host_round_trips": 1440,
+              "gathered_upload_bytes": 38951705088,
+              "outside_gathered_waves_bytes": 48914357760
+            }
+          }
+        },
+        {
+          "metrics": {
+            "ttft_p50_s": 10.20056759200088,
+            "ttft_p95_s": 10.20084212350066,
+            "continuation_aggregate_tok_s": 9.053392878183251,
+            "continuation_median_tok_s_user": 2.2634617917820954,
+            "end_to_end_aggregate_tok_s": 7.004834197655452,
+            "peak_clients": 4,
+            "full_width_continuation_steps": 30,
+            "median_native_step_ms": 429.13804200000004
+          },
+          "http_result_sha256": "796aeddf8bde670b5fbdb24e6cd8ae7e2575f67825dd3118b0bb84e49b8314b8",
+          "workload_sha256": "30a49edb53ddb0d87863a47ed2febc7cc6ddbfa981a0e26afc03e216227594d6",
+          "native_prompt": [
+            {
+              "expert_upload_bytes": 80253877248,
+              "gathered_upload_bytes": 80253877248,
+              "gathered_upload_waves": 1342,
+              "gathered_prepare_ns": 8034592382,
+              "gathered_wait_ns": 1006970637
+            }
+          ],
+          "native_late": {
+            "steps": 30,
+            "reported_gathered_steps": 30,
+            "totals": {
+              "expert_upload_bytes": 87890033664,
+              "expert_upload_calls": 36454,
+              "kernel_launches": 104920,
+              "router_host_round_trips": 1440,
+              "gathered_upload_bytes": 38951705088,
+              "outside_gathered_waves_bytes": 48938328576
+            }
+          }
+        }
+      ],
+      "teacher_forced_against_q8": {
+        "heads": 28,
+        "exact_fp32": 28,
+        "argmax_matches": 28,
+        "mean_kl": 0.0,
+        "non_saturated_heads": 10,
+        "non_saturated_argmax_matches": 10,
+        "non_saturated_kl": 0.0
+      },
+      "cases": {
+        "disambiguation_qa-003": {
+          "answer": "B",
+          "correct": true,
+          "stop": "eos",
+          "tokens": 304,
+          "target": "(B)",
+          "hosted_answer": "B",
+          "hosted_correct": true,
+          "hosted_row_sha256": "42ccf6f8b486c9d2199d300cd0cb1ea19f8ad88a0fc36645e2ed0ab5674e16c3"
+        },
+        "disambiguation_qa-028": {
+          "answer": "",
+          "correct": false,
+          "stop": "length",
+          "tokens": 576,
+          "target": "(F)",
+          "hosted_answer": "C",
+          "hosted_correct": false,
+          "hosted_row_sha256": "d2605e58da2d329d87356664e1ee65ea5d6ae9f8f1a6c91262088a22c708c1f8"
+        },
+        "disambiguation_qa-074": {
+          "answer": "B",
+          "correct": true,
+          "stop": "eos",
+          "tokens": 211,
+          "target": "(B)",
+          "hosted_answer": "B",
+          "hosted_correct": true,
+          "hosted_row_sha256": "2950f3d18f766fb5f148faa3b84bd840c2a11d05f5ec5c23da9998080592ffd9"
+        },
+        "disambiguation_qa-076": {
+          "answer": "D",
+          "correct": true,
+          "stop": "eos",
+          "tokens": 134,
+          "target": "(D)",
+          "hosted_answer": "D",
+          "hosted_correct": true,
+          "hosted_row_sha256": "119997a6e37b3c05ba8d2bd2b4afdad77d45fd3a76bcc3c04217c12f158efe50"
+        }
+      },
+      "memra_correct": 3,
+      "openrouter_correct": 3,
+      "repeated_grant_work_matches": 28
+    },
+    "k8v5": {
+      "kv_format": "k8_v5_group32_f16_scale",
+      "cap_global_kv_bytes": 3758096384,
+      "cap_window_kv_bytes": 82503680,
+      "rounds": [
+        {
+          "metrics": {
+            "ttft_p50_s": 13.266476442000567,
+            "ttft_p95_s": 13.266648741501921,
+            "continuation_aggregate_tok_s": 8.31572006852707,
+            "continuation_median_tok_s_user": 2.0790502369786084,
+            "end_to_end_aggregate_tok_s": 6.151613990412713,
+            "peak_clients": 4,
+            "full_width_continuation_steps": 30,
+            "median_native_step_ms": 470.5782335
+          },
+          "http_result_sha256": "6b4cee457a3855f919189aef356b1aaedb897186b003efe24565ee10ec42ac66",
+          "workload_sha256": "30a49edb53ddb0d87863a47ed2febc7cc6ddbfa981a0e26afc03e216227594d6",
+          "native_prompt": [
+            {
+              "expert_upload_bytes": 80189927424,
+              "gathered_upload_bytes": 80189927424,
+              "gathered_upload_waves": 1344,
+              "gathered_prepare_ns": 11125794461,
+              "gathered_wait_ns": 967221261
+            }
+          ],
+          "native_late": {
+            "steps": 30,
+            "reported_gathered_steps": 30,
+            "totals": {
+              "expert_upload_bytes": 92914864128,
+              "expert_upload_calls": 30137,
+              "kernel_launches": 107720,
+              "router_host_round_trips": 1440,
+              "gathered_upload_bytes": 53191821312,
+              "outside_gathered_waves_bytes": 39723042816
+            }
+          }
+        },
+        {
+          "metrics": {
+            "ttft_p50_s": 10.537541861998761,
+            "ttft_p95_s": 10.53779377600149,
+            "continuation_aggregate_tok_s": 8.46548472081053,
+            "continuation_median_tok_s_user": 2.1164494447224786,
+            "end_to_end_aggregate_tok_s": 6.625109329019058,
+            "peak_clients": 4,
+            "full_width_continuation_steps": 30,
+            "median_native_step_ms": 462.655562
+          },
+          "http_result_sha256": "4196e1563684a7312239f3c04b04a101b5cab441ab9e6633aa815cabedfeb8d2",
+          "workload_sha256": "30a49edb53ddb0d87863a47ed2febc7cc6ddbfa981a0e26afc03e216227594d6",
+          "native_prompt": [
+            {
+              "expert_upload_bytes": 80189927424,
+              "gathered_upload_bytes": 80189927424,
+              "gathered_upload_waves": 1344,
+              "gathered_prepare_ns": 8391693616,
+              "gathered_wait_ns": 975842872
+            }
+          ],
+          "native_late": {
+            "steps": 30,
+            "reported_gathered_steps": 30,
+            "totals": {
+              "expert_upload_bytes": 92926849536,
+              "expert_upload_calls": 30146,
+              "kernel_launches": 107720,
+              "router_host_round_trips": 1440,
+              "gathered_upload_bytes": 53191821312,
+              "outside_gathered_waves_bytes": 39735028224
+            }
+          }
+        }
+      ],
+      "teacher_forced_against_q8": {
+        "heads": 28,
+        "exact_fp32": 0,
+        "argmax_matches": 27,
+        "mean_kl": 0.00400615790918365,
+        "non_saturated_heads": 10,
+        "non_saturated_argmax_matches": 9,
+        "non_saturated_kl": 0.011216859428491406
+      },
+      "cases": {
+        "disambiguation_qa-003": {
+          "answer": "B",
+          "correct": true,
+          "stop": "eos",
+          "tokens": 243,
+          "target": "(B)",
+          "hosted_answer": "B",
+          "hosted_correct": true,
+          "hosted_row_sha256": "42ccf6f8b486c9d2199d300cd0cb1ea19f8ad88a0fc36645e2ed0ab5674e16c3"
+        },
+        "disambiguation_qa-028": {
+          "answer": "C",
+          "correct": false,
+          "stop": "eos",
+          "tokens": 176,
+          "target": "(F)",
+          "hosted_answer": "C",
+          "hosted_correct": false,
+          "hosted_row_sha256": "d2605e58da2d329d87356664e1ee65ea5d6ae9f8f1a6c91262088a22c708c1f8"
+        },
+        "disambiguation_qa-074": {
+          "answer": "B",
+          "correct": true,
+          "stop": "eos",
+          "tokens": 227,
+          "target": "(B)",
+          "hosted_answer": "B",
+          "hosted_correct": true,
+          "hosted_row_sha256": "2950f3d18f766fb5f148faa3b84bd840c2a11d05f5ec5c23da9998080592ffd9"
+        },
+        "disambiguation_qa-076": {
+          "answer": "D",
+          "correct": true,
+          "stop": "eos",
+          "tokens": 159,
+          "target": "(D)",
+          "hosted_answer": "D",
+          "hosted_correct": true,
+          "hosted_row_sha256": "119997a6e37b3c05ba8d2bd2b4afdad77d45fd3a76bcc3c04217c12f158efe50"
+        }
+      },
+      "memra_correct": 3,
+      "openrouter_correct": 3,
+      "repeated_grant_work_matches": 27
+    }
+  },
+  "across_cache_greedy_prefix": {
+    "disambiguation_qa-003": {
+      "common_prefix_tokens": 64,
+      "total_tokens": 64
+    },
+    "disambiguation_qa-028": {
+      "common_prefix_tokens": 11,
+      "total_tokens": 64
+    },
+    "disambiguation_qa-074": {
+      "common_prefix_tokens": 60,
+      "total_tokens": 64
+    },
+    "disambiguation_qa-076": {
+      "common_prefix_tokens": 64,
+      "total_tokens": 64
+    }
+  },
+  "non_saturated_positions": {
+    "0-6": {
+      "fp32_exact": false,
+      "argmax_equal": true,
+      "max_abs": 1.5909020900726318,
+      "kl_reference_to_arm": 0.003228437673348629,
+      "sha256": "d7b0447b9f238bba7a81cddf115a929e4997d4e4a60a157e3b1515ec8e473ca2",
+      "control_top_probability": 0.8528394753347074
+    },
+    "1-6": {
+      "fp32_exact": false,
+      "argmax_equal": true,
+      "max_abs": 2.835226058959961,
+      "kl_reference_to_arm": 0.005581805909246731,
+      "sha256": "f9e524f9515418046365dd3dcc2bf58ea6ebf9f4c4d4c54afc765a5dd273fc08",
+      "control_top_probability": 0.7750592158450275
+    },
+    "2-6": {
+      "fp32_exact": false,
+      "argmax_equal": true,
+      "max_abs": 1.210012674331665,
+      "kl_reference_to_arm": 0.0021623753032173772,
+      "sha256": "f2b525e0dded7a726ed9c3347cb0f7278762c85bc93ef545d620b1ef575257e1",
+      "control_top_probability": 0.5336945197418357
+    },
+    "3-6": {
+      "fp32_exact": false,
+      "argmax_equal": true,
+      "max_abs": 1.3034145832061768,
+      "kl_reference_to_arm": 0.0007370434289806388,
+      "sha256": "d3ec003322dbc62f7c535e54d78f63bf5b2f0060e5da54556f8037d08105020f",
+      "control_top_probability": 0.8739460613706989
+    },
+    "0-12": {
+      "fp32_exact": false,
+      "argmax_equal": true,
+      "max_abs": 0.9805585741996765,
+      "kl_reference_to_arm": 0.00043236924116704667,
+      "sha256": "1cf9740af8b9a686b77b9d4f86bd2e8feb508f7a56cd1ef1d7f16f9e3450d77c",
+      "control_top_probability": 0.8565582620557569
+    },
+    "1-12": {
+      "fp32_exact": false,
+      "argmax_equal": false,
+      "max_abs": 1.84986412525177,
+      "kl_reference_to_arm": 0.02008909638668156,
+      "sha256": "e858dba99659acb04f7434f2d2fb22ce26ab2bd92cb27e796e0f08ac3bc98af7",
+      "control_top_probability": 0.3415544937501575
+    },
+    "2-12": {
+      "fp32_exact": false,
+      "argmax_equal": true,
+      "max_abs": 1.4571532011032104,
+      "kl_reference_to_arm": 0.003935957162134395,
+      "sha256": "9aaaa02f1fa5c622fec2d8018ab97042d6cd3b92516a3ed0b134fd545ed509c7",
+      "control_top_probability": 0.46168497890679866
+    },
+    "3-12": {
+      "fp32_exact": false,
+      "argmax_equal": true,
+      "max_abs": 1.0461429357528687,
+      "kl_reference_to_arm": 0.007322933234251917,
+      "sha256": "56493ad9f1578fb57ba843c51217bd42983906a7fae0d729cc28710184240bca",
+      "control_top_probability": 0.2958739487378675
+    },
+    "1-64": {
+      "fp32_exact": false,
+      "argmax_equal": true,
+      "max_abs": 2.884751319885254,
+      "kl_reference_to_arm": 0.05244400027777062,
+      "sha256": "6a371bbac15a81cad1cab55c9f5aa20c2175cdc323be8d6fbd359c1b67d89a60",
+      "control_top_probability": 0.4687906375219526
+    },
+    "3-64": {
+      "fp32_exact": false,
+      "argmax_equal": true,
+      "max_abs": 2.543687343597412,
+      "kl_reference_to_arm": 0.016234575668115148,
+      "sha256": "dd43d91f8862ac12cb081739c8812621a9734ac7ce254dffe4890c79c225a7b8",
+      "control_top_probability": 0.7693148804381024
+    }
+  },
+  "scope": "Two timed bursts per cache with four short prompts. Late rates use 30 steps with four users. Teacher-forced KL uses the local Q8/Q8 full-vocabulary logits. Hosted reference grades use natural answers.",
+  "source_sha256": {
+    "kv-serving.json": "ad794343ecff49a492b05e067b01aa487873f07cb8845b656742e254d70e98f2",
+    "serving-live.json": "5da430a5e500a791c0e296609c6d587288b664798b2e2370e2ad7c7e613663de",
+    "trajectories.json": "34ec81bfb2e3bb55a4ecdd0febaae6062654783e4edd64cca63c18f9122ca18b"
+  }
+}

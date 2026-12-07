@@ -87,6 +87,9 @@ def capture(proc, dest, sched, clients, members, ids, recorded, activate=timing.
             assert event["event"] == "decoded_sessions" and event["batch"] == previous
             assert event["starting_positions"] == [at for _, at in grant]
             assert event["tokens"] == [ids[users[s]["case"]][position] for s, _ in grant]
+        state = sched.event(client, memory_state=True)
+        assert state["event"] == "memory_state" and 0 <= state["borrowed_decode_bytes"] <= state["decode_cache_bytes"]
+        windows[-1]["native_memory_after_grant"] = state
     return windows
 
 

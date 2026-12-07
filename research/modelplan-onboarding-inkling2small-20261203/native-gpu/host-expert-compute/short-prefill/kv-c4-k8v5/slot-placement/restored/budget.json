@@ -1,0 +1,166 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "policy_sha256": "ab541a4cdeb0ccc6e5ce83128c5875d166c484fdb5ca823dc20433693f81e32c",
+  "page_bytes": 2097152,
+  "global_kv_savings_bytes": 805306368,
+  "added_base_payload_bytes": 671141376,
+  "extra_base_charge_upper_bound": 740347359,
+  "remaining_global_savings_under_bound": 64959009,
+  "stock_base_slots": 77,
+  "proposed_base_slots": 132,
+  "changed_layers": 33,
+  "native_expert_budget_bytes": 85597356032,
+  "unchanged_fixed_experts": 6614,
+  "unchanged_bank_bytes": 127733760,
+  "stock_tier_physical_bytes": [
+    0,
+    492830720,
+    1065353216,
+    1637875712,
+    2206203904,
+    2778726400,
+    3351248896,
+    3923771392,
+    4324327424
+  ],
+  "proposed_tier_physical_bytes": [
+    0,
+    392167424,
+    964689920,
+    1533018112,
+    2105540608,
+    2678063104,
+    3250585600,
+    3651141632
+  ],
+  "fresh_monotonic_context": {
+    "q8": {
+      "1": {
+        "lendable_bytes": 4462739456,
+        "eligible_slots": 426,
+        "borrowed_bytes": 4324327424
+      },
+      "820": {
+        "lendable_bytes": 4462739456,
+        "eligible_slots": 426,
+        "borrowed_bytes": 4324327424
+      },
+      "8192": {
+        "lendable_bytes": 4328521728,
+        "eligible_slots": 426,
+        "borrowed_bytes": 4324327424
+      },
+      "32768": {
+        "lendable_bytes": 3925868544,
+        "eligible_slots": 394,
+        "borrowed_bytes": 3923771392
+      },
+      "65536": {
+        "lendable_bytes": 3355443200,
+        "eligible_slots": 349,
+        "borrowed_bytes": 3351248896
+      },
+      "131072": {
+        "lendable_bytes": 2214592512,
+        "eligible_slots": 256,
+        "borrowed_bytes": 2206203904
+      },
+      "196608": {
+        "lendable_bytes": 1073741824,
+        "eligible_slots": 164,
+        "borrowed_bytes": 1065353216
+      },
+      "262144": {
+        "lendable_bytes": 0,
+        "eligible_slots": 77,
+        "borrowed_bytes": 0
+      }
+    },
+    "k8v5": {
+      "1": {
+        "lendable_bytes": 3657433088,
+        "eligible_slots": 349,
+        "borrowed_bytes": 3351248896
+      },
+      "820": {
+        "lendable_bytes": 3657433088,
+        "eligible_slots": 349,
+        "borrowed_bytes": 3351248896
+      },
+      "8192": {
+        "lendable_bytes": 3556769792,
+        "eligible_slots": 349,
+        "borrowed_bytes": 3351248896
+      },
+      "32768": {
+        "lendable_bytes": 3221225472,
+        "eligible_slots": 303,
+        "borrowed_bytes": 2778726400
+      },
+      "65536": {
+        "lendable_bytes": 2751463424,
+        "eligible_slots": 256,
+        "borrowed_bytes": 2206203904
+      },
+      "131072": {
+        "lendable_bytes": 1811939328,
+        "eligible_slots": 210,
+        "borrowed_bytes": 1637875712
+      },
+      "196608": {
+        "lendable_bytes": 872415232,
+        "eligible_slots": 117,
+        "borrowed_bytes": 492830720
+      },
+      "262144": {
+        "lendable_bytes": 0,
+        "eligible_slots": 77,
+        "borrowed_bytes": 0
+      }
+    },
+    "restored_k8v5": {
+      "1": {
+        "lendable_bytes": 3657433088,
+        "eligible_slots": 426,
+        "borrowed_bytes": 3651141632
+      },
+      "820": {
+        "lendable_bytes": 3657433088,
+        "eligible_slots": 426,
+        "borrowed_bytes": 3651141632
+      },
+      "8192": {
+        "lendable_bytes": 3556769792,
+        "eligible_slots": 394,
+        "borrowed_bytes": 3250585600
+      },
+      "32768": {
+        "lendable_bytes": 3221225472,
+        "eligible_slots": 349,
+        "borrowed_bytes": 2678063104
+      },
+      "65536": {
+        "lendable_bytes": 2751463424,
+        "eligible_slots": 349,
+        "borrowed_bytes": 2678063104
+      },
+      "131072": {
+        "lendable_bytes": 1811939328,
+        "eligible_slots": 256,
+        "borrowed_bytes": 1533018112
+      },
+      "196608": {
+        "lendable_bytes": 872415232,
+        "eligible_slots": 164,
+        "borrowed_bytes": 392167424
+      },
+      "262144": {
+        "lendable_bytes": 0,
+        "eligible_slots": 132,
+        "borrowed_bytes": 0
+      }
+    }
+  },
+  "scope": "Native tier admission ceiling for session zero growing monotonically, with the checkpoint and measured CUDA page geometry. Prior high-water marks or unsuccessful physical allocation can reduce the realized tier. Per-layer rounding is conservative. A full context fill and end-to-end performance of the proposed placement require separate verification.",
+  "candidate_policy_sha256": "2abe4ed37c553d6a9de1f24f6711e2c9715bf8c5ca8422849340c5452578ab45"
+}

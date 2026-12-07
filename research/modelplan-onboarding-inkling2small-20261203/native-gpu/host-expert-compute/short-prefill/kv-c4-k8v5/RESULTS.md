@@ -275,3 +275,30 @@ The two bursts returned identical tokens. At 28 of the 30 paired positions, thei
 The Q8/Q5 transfer crossover in `../c4-deferred-retained` measures immediate and deferred retained uploads on one model load. After all HTTP timing bursts, it replays the first 36 decode grants of each arm, with two independent cold expert-cache resets, the baseline's actual slot order and the same four greedy output sequences. CUPTI starts after the first 33 replayed grants. It measures output indices 34, 35 and 36 in both arms. The report includes kernel and copy duration, their overlap, H2D time outside kernel execution, time with neither recorded kernel nor copy, and per-thread CUDA driver API times. Each pair carries separate checks for the same expert and gathered bytes.
 
 The Linux request replay checked 72 four-user grants with reordered physical slots. The trace analysis rejected a mismatched token and a trace with dropped events. It also reproduced the published kernel, copy and idle times of a real single-stream RTX capture. Both the injection library and its deferred-enable probe compiled and linked against the sponsored host's CUDA installation. The Q8/Q5 trace requires the sponsored model crossover. The verification receipts are `../c4-deferred-retained/trace-check.json` and `trace-abi.json`.
+
+## Measured Q8 keys and Q5 values with four users
+
+The sponsored server finished both KV formats on the same pure Mel 3.17 bpw weights. All four users completed 64 output tokens per burst. The workload totaled 795 input tokens. Both caches kept all four users active for all 30 measured late steps.
+
+| Keys / values | Timed burst | Median TTFT | Median decode per user | Aggregate late decode | End-to-end aggregate |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Q8 / Q8 | 1 | 11.15 s | 2.13 tok/s | 8.53 tok/s | 6.57 tok/s |
+| Q8 / Q8 | 2 | 10.20 s | 2.26 tok/s | 9.05 tok/s | 7.00 tok/s |
+| Q8 / Q5 | 1 | 13.27 s | 2.08 tok/s | 8.32 tok/s | 6.15 tok/s |
+| Q8 / Q5 | 2 | 10.54 s | 2.12 tok/s | 8.47 tok/s | 6.63 tok/s |
+
+All three configurations, including the same Inkling model on OpenRouter, correctly answered the same three of four questions. On case 028 the correct answer was F. Q8/Q8 exhausted 576 tokens without a final answer, while Q8/Q5 finished with C after 176 tokens. Q8/Q5 retained the control's top token on 27 of 28 forced positions, including nine of the ten at or below 90% control confidence. Mean KL on those ten positions was 0.01122. The changed top token occurred on case 028 at forced position 12, with Q8/Q8 top probability 0.342. Two of the four requests shared all 64 greedy tokens across cache formats. The other two shared the first 11 and 60, respectively. See `c4-kv-comparison.json`, `kv-serving.json` and `serving-live.json` for the distributions, natural answer receipts and source digests.
+
+Q8/Q5 moved 3.097 GB of expert weights per late step, including 1.773 GB through gathered waves. The Q8/Q8 control moved 2.929 GB per step, including 1.298 GB through gathered waves. The two Q8/Q5 bursts recorded 11.126 s and 8.392 s of prompt gather preparation. They had 27 late positions with matching native work counters and slot order. The second burst reduced native round-trip time by 9.73 ms and gather preparation by 8.94 ms on average at those positions. Each cache was measured on a separate load. The different generated paths and host gather times both matter when interpreting the timing differences.
+
+## Recovering the expert capacity available with the smaller KV cache
+
+The earlier 426-slot routing replays describe the largest tier in the policy. Memra lends unbacked global KV pages from session zero to the expert cache, with a two-page growth allowance per plane. The RTX driver reported a 2 MiB minimum allocation granularity using Memra's device allocation properties. At a short context, the native lending formula admits at most 426 expert slots with Q8/Q8 and **349 with Q8/Q5**. These are calculated ceilings. The original HTTP receipts contain the base cache size at startup. The follow-up reads Memra's actual borrowed bytes after decoding.
+
+The candidate uses 55 more base slots in 33 layers and reuses the existing tier ordering. It promotes 671,141,376 bytes of expert payload from the borrowed tier to the base allocation. Allowing one extra 2 MiB page of rounding per changed layer gives an upper bound of 740,347,359 bytes, within the 805,306,368 bytes saved by changing the global value cache from Q8 to Q5 at the 262,144-token cap. The fixed 6,614 GPU experts, checkpoint bytes and 127,733,760-byte staging bank stay identical. At 820 tokens the calculated ceiling returns to 426 slots. The full-capacity budget calculation and the measured short-prompt workload are recorded separately.
+
+On 33 overlapping four-user windows of frozen Q8/Q8 routes, restoring the short-context tier reduced late total uploads in every window. The median paired saving was 166.17 MB per grant, or 5.68%. Direct fills of retained slots increased by a median 307.70 MB per grant. The RTX test therefore measures actual throughput as well as total bytes. `slot-placement/restored/` contains the runnable policy, budget arithmetic and native replay. The separate `../c4-restored-slots` run verifies the effective borrowed tier, all 28 head hashes and four 64-token output sequences. Its two timed bursts use the same two backing shards and warm-up protocol as the completed Q8/Q5 run.
+
+## Faster Q5 attention on the sponsored RTX
+
+The Q5 value-fold candidate completed four order-balanced timing pairs per capture. For the full global attention call at 251 keys, median operator time fell from 82.17 µs to 65.79 µs, a 1.249× paired speedup. For window attention at 1,024 keys with ring offset seven, it fell from 244.20 µs to 177.07 µs, a 1.379× speedup. Both complete FP32 outputs matched the original byte for byte. The Q8/Q8 control ratio stayed within 0.1% of 1.0 in every pair. The hardware operator receipts are under `kv8v5-fold-profile/` and `kv8v5-fold-candidate/`. The serving executable built from this patch needs its own four-user timings.

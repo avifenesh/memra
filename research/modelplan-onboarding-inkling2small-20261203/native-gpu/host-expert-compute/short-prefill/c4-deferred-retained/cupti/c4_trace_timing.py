@@ -19,9 +19,12 @@ def deferred_probe(engine,package,out):
             if p.returncode:raise RuntimeError(f'CUDA probe exit {p.returncode}: {p.stderr[-700:]}')
             lines=(d/'activity.tsv').read_text().splitlines();host=(d/'host.tsv').read_text().splitlines()
             sizes=[int(row.split('\t')[5]) for row in lines if row.endswith('\tmemcpy') and row.split('\t')[4]=='1']
+            measured=[row.split('\t') for row in lines if row.endswith('\tmemcpy') and row.split('\t')[4:6]==['1','16384']]
             if 16384 not in sizes or 8192 in sizes or lines[-1]!='# end\tdropped=0\tmalformed=0' or host[-1]!='# end' or not any(v.startswith('1\tmain\t') for v in host):
                 raise ValueError('deferred CUDA activity/driver evidence differs')
-            return dict(verified=True,copy_sizes=sizes)
+            if not measured or any(len(row)!=8 for row in measured):
+                raise ValueError('missing H2D source memory kind')
+            return dict(verified=True,copy_sizes=sizes,h2d_source_kinds=sorted({row[6] for row in measured}))
         except (OSError,ValueError,RuntimeError,subprocess.SubprocessError) as e:
             return dict(verified=False,error=str(e)[-900:])
 

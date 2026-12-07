@@ -53,6 +53,7 @@ def poll_ready_lanes(root):
         ("kv-c4-k8v5/kv8v5-fold-candidate/build.json", root / "kv-c4-k8v5/kv8v5-fold-candidate/reconcile_candidate.py", 120, []),
         ("kv-c4-k8v5/kv-serving.json", root / "c4-shard-backing/reconcile_shard.py", 230, []),
         ("kv-c4-k8v5/kv-serving.json", root / "c4-deferred-retained/reconcile_deferred.py", 230, []),
+        ("kv-c4-k8v5/slot-placement/restored/replay.json", root / "c4-restored-slots/reconcile_slots.py", 230, []),
         ("kv-c4-k8v5/job.json", root / "c4-deferred-retained/telemetry.py", 150, []),
         ("c4-deferred-retained/job.json", root / "c4-decayed-retention/reconcile_decayed.py", 230, []),
         ("c4-shard-backing/job.json", root / "c4-fixed-residency/reconcile_fixed.py", 230, []),

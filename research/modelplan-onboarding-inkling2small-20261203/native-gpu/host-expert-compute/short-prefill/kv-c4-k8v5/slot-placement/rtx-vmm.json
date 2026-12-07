@@ -1,0 +1,9 @@
+{
+  "device_uuid": "GPU-cd2a0fff-afa1-46fa-e79a-3051683784d1",
+  "minimum_granularity_bytes": 2097152,
+  "driver_api_version": 13000,
+  "allocation_type": "CU_MEM_ALLOCATION_TYPE_PINNED",
+  "location": "CU_MEM_LOCATION_TYPE_DEVICE",
+  "query": "cuMemGetAllocationGranularity(CU_MEM_ALLOC_GRANULARITY_MINIMUM)",
+  "context_at_entry_and_exit": "null"
+}

@@ -40,17 +40,23 @@ void CUPTIAPI return_buffer(CUcontext context, uint32_t stream, uint8_t* buffer,
         uint64_t start, end, bytes = 0;
         uint32_t device, stream_id, copy_kind = 0;
         const char* name;
+        char source[32] = "";
         if (activity->kind == CUPTI_ACTIVITY_KIND_CONCURRENT_KERNEL) {
             auto* k = reinterpret_cast<CUpti_ActivityKernel10*>(activity);
             name = k->name; start = k->start; end = k->end; device = k->deviceId; stream_id = k->streamId;
         } else if (activity->kind == CUPTI_ACTIVITY_KIND_MEMCPY) {
             auto* m = reinterpret_cast<CUpti_ActivityMemcpy6*>(activity);
             name = "memcpy"; start = m->start; end = m->end; bytes = m->bytes; device = m->deviceId; stream_id = m->streamId; copy_kind = m->copyKind;
+            if (m->copyKind == CUPTI_ACTIVITY_MEMCPY_KIND_HTOD) {
+                if (m->srcKind == CUPTI_ACTIVITY_MEMORY_KIND_PINNED) std::snprintf(source, sizeof(source), "pinned\t");
+                else if (m->srcKind == CUPTI_ACTIVITY_MEMORY_KIND_PAGEABLE) std::snprintf(source, sizeof(source), "pageable\t");
+                else std::snprintf(source, sizeof(source), "kind-%u\t", unsigned(m->srcKind));
+            }
         } else {
             continue;
         }
         if (!start || end < start || !name) { ++malformed_records; continue; }
-        std::fprintf(trace, "%llu\t%llu\t%u\t%u\t%u\t%llu\t%s\n", (unsigned long long)start, (unsigned long long)end, device, stream_id, copy_kind, (unsigned long long)bytes, name);
+        std::fprintf(trace, "%llu\t%llu\t%u\t%u\t%u\t%llu\t%s%s\n", (unsigned long long)start, (unsigned long long)end, device, stream_id, copy_kind, (unsigned long long)bytes, source, name);
     }
     if (status != CUPTI_ERROR_MAX_LIMIT_REACHED) check(status);
     size_t dropped = 0;

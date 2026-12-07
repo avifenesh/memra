@@ -63,6 +63,7 @@ def analyze(dest, windows):
     assert all(w["end_ns"] <= s for w, s in zip(windows, starts[1:]))
     work = [defaultdict(list) for _ in starts]
     byte_counts = [Counter() for _ in starts]
+    copies = [defaultdict(list) for _ in starts]
     path = dest / "activity.tsv"
     footer = False
     with path.open() as stream:
@@ -72,15 +73,21 @@ def analyze(dest, windows):
                 assert line.rstrip() == "# end\tdropped=0\tmalformed=0"
                 footer = True
                 continue
-            low, high, gpu, _, direction, length, name = line.rstrip().split("\t")
+            low, high, gpu, stream_id, direction, length, *tail = line.rstrip().split("\t")
+            assert len(tail) == 1 or (len(tail) == 2 and direction == "1" and tail[-1] == "memcpy")
+            name = tail[-1]
             lo, hi = int(low), int(high)
             idx = bisect_right(starts, lo) - 1
             if idx < 0 or lo >= windows[idx]["end_ns"]:
+                assert idx + 1 == len(starts) or hi <= starts[idx + 1], "activity crosses a grant start"
                 continue
             assert gpu == "0" and lo <= hi <= windows[idx]["end_ns"]
             if name == "memcpy":
                 name = "h2d" if direction == "1" else "other_copy"
                 byte_counts[idx][name] += int(length)
+                if name == "h2d":
+                    source = tail[0] if len(tail) == 2 else "unrecorded"
+                    copies[idx][(int(stream_id), source)].append((lo, hi, int(length)))
             work[idx][name].append((lo, hi))
     assert footer
     symbols = sorted(
@@ -89,13 +96,22 @@ def analyze(dest, windows):
     demangled = subprocess.check_output(["c++filt", *symbols], text=True).splitlines()
     names = dict(zip(symbols, demangled, strict=True))
     rows = []
-    for window, items, bytes_ in zip(windows, work, byte_counts, strict=True):
+    for window, items, bytes_, copy_groups in zip(windows, work, byte_counts, copies, strict=True):
         h2d_events = items.pop("h2d", [])
         h2d = merged(h2d_events)
         other = items.pop("other_copy", [])
         kernels = merged([i for group in items.values() for i in group])
         assert kernels and bytes_["h2d"] >= window["counters"]["expert_upload_bytes"]
         overlap = common_time(kernels, h2d)
+        by_source = []
+        for (stream_id, source), group in sorted(copy_groups.items()):
+            intervals = merged([(lo, hi) for lo, hi, _ in group])
+            active = duration(intervals)
+            covered = common_time(kernels, intervals)
+            by_source.append(dict(stream=stream_id, source=source, calls=len(group),
+                                  bytes=sum(n for _, _, n in group), active_ms=active / 1e6,
+                                  with_kernels_ms=covered / 1e6, outside_kernels_ms=(active-covered) / 1e6))
+        assert sum(g["bytes"] for g in by_source) == bytes_["h2d"]
         wall = window["end_ns"] - window["start_ns"]
         idle = wall - duration(merged(kernels + h2d + other))
         assert idle >= 0
@@ -117,6 +133,7 @@ def analyze(dest, windows):
                 "idle_ms": idle / 1e6,
                 "h2d_bytes": bytes_["h2d"],
                 "h2d_calls": len(h2d_events),
+                "h2d_by_stream_and_source": by_source,
                 "kernels_by_time": sorted(costs, key=lambda v: -v["milliseconds"]),
             }
         )

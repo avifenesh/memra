@@ -44,10 +44,15 @@ def main(package, out):
         replacements[name] = parent / name
     fixed = "resident-study.json" in files
     cold_backing = "overlay-qualified.json" in files
-    assert not (fixed and cold_backing)
-    if cold_backing:
+    restored = "restored-budget.json" in files
+    assert sum((fixed, cold_backing, restored)) <= 1
+    if cold_backing or restored:
         for name in ("visit-retention.native", "cache-build.json", "visit_serving.py", "heldout_http.py"):
             replacements[name] = parent / name
+    if restored:
+        for name in ("restored-budget.json", "restored-policy.json"):
+            replacements[name] = HERE / name
+    if cold_backing:
         for name in ("extent_layout.py", "extent-launcher", "file_backing.py", "whole_publisher.py", "expert-ranges.npz",
                      "trained-weights.json", "staged-placement.json", "extent-stages.json",
                      "overlay-qualified.json", "expert-policy.json", "late_cpu.py"):
@@ -92,6 +97,9 @@ def main(package, out):
             assert result["phase"] == "complete" and len(result["loads"]) == 3
         elif cold_backing:
             result = json.loads((out / "c4-cold-experts.json").read_bytes())
+            assert result["phase"] == "complete" and len(result["rounds"]) == 2
+        elif restored:
+            result = json.loads((out / "c4-restored.json").read_bytes())
             assert result["phase"] == "complete" and len(result["rounds"]) == 2
         else:
             result = json.loads((out / "c4-retention.json").read_bytes())

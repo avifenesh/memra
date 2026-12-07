@@ -1,0 +1,179 @@
+{
+  "package_sha256": "cae63cec5614950da17b306e90f37a51167339de78ba30abd162ba98e654254a",
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, GPU-cd2a0fff-afa1-46fa-e79a-3051683784d1, 580.178.04",
+  "concurrency": 4,
+  "phase": "complete",
+  "active": "k8v5",
+  "completed_quality_arms": [
+    "q8",
+    "k8v5"
+  ],
+  "teacher_forced_against_q8": {
+    "q8": {
+      "heads": 28,
+      "exact_fp32": 28,
+      "argmax_matches": 28,
+      "mean_kl": 0.0,
+      "non_saturated_heads": 10,
+      "non_saturated_argmax_matches": 10,
+      "non_saturated_kl": 0.0
+    },
+    "k8v5": {
+      "heads": 28,
+      "exact_fp32": 0,
+      "argmax_matches": 27,
+      "mean_kl": 0.00400615790918365,
+      "non_saturated_heads": 10,
+      "non_saturated_argmax_matches": 9,
+      "non_saturated_kl": 0.011216859428491406
+    }
+  },
+  "preload": {},
+  "rounds": {
+    "q8": [
+      {
+        "metrics": {
+          "ttft_p50_s": 11.153033450000294,
+          "ttft_p95_s": 11.153298533999987,
+          "continuation_aggregate_tok_s": 8.526785570820508,
+          "continuation_median_tok_s_user": 2.1317677288537262,
+          "end_to_end_aggregate_tok_s": 6.567067819963665,
+          "peak_clients": 4,
+          "full_width_continuation_steps": 30,
+          "median_native_step_ms": 456.823355
+        },
+        "http_result_sha256": "6a8142058f8d6ce953396fab0e08a9f5d1765a7d04a227244eddc6bf9ac0c0e8",
+        "workload_sha256": "30a49edb53ddb0d87863a47ed2febc7cc6ddbfa981a0e26afc03e216227594d6",
+        "native_prompt": [
+          {
+            "expert_upload_bytes": 80253877248,
+            "gathered_upload_bytes": 80253877248,
+            "gathered_upload_waves": 1342,
+            "gathered_prepare_ns": 8987749128,
+            "gathered_wait_ns": 1004157444
+          }
+        ],
+        "native_late": {
+          "steps": 30,
+          "reported_gathered_steps": 30,
+          "totals": {
+            "expert_upload_bytes": 87866062848,
+            "expert_upload_calls": 36436,
+            "kernel_launches": 104920,
+            "router_host_round_trips": 1440,
+            "gathered_upload_bytes": 38951705088,
+            "outside_gathered_waves_bytes": 48914357760
+          }
+        }
+      },
+      {
+        "metrics": {
+          "ttft_p50_s": 10.20056759200088,
+          "ttft_p95_s": 10.20084212350066,
+          "continuation_aggregate_tok_s": 9.053392878183251,
+          "continuation_median_tok_s_user": 2.2634617917820954,
+          "end_to_end_aggregate_tok_s": 7.004834197655452,
+          "peak_clients": 4,
+          "full_width_continuation_steps": 30,
+          "median_native_step_ms": 429.13804200000004
+        },
+        "http_result_sha256": "796aeddf8bde670b5fbdb24e6cd8ae7e2575f67825dd3118b0bb84e49b8314b8",
+        "workload_sha256": "30a49edb53ddb0d87863a47ed2febc7cc6ddbfa981a0e26afc03e216227594d6",
+        "native_prompt": [
+          {
+            "expert_upload_bytes": 80253877248,
+            "gathered_upload_bytes": 80253877248,
+            "gathered_upload_waves": 1342,
+            "gathered_prepare_ns": 8034592382,
+            "gathered_wait_ns": 1006970637
+          }
+        ],
+        "native_late": {
+          "steps": 30,
+          "reported_gathered_steps": 30,
+          "totals": {
+            "expert_upload_bytes": 87890033664,
+            "expert_upload_calls": 36454,
+            "kernel_launches": 104920,
+            "router_host_round_trips": 1440,
+            "gathered_upload_bytes": 38951705088,
+            "outside_gathered_waves_bytes": 48938328576
+          }
+        }
+      }
+    ],
+    "k8v5": [
+      {
+        "metrics": {
+          "ttft_p50_s": 13.266476442000567,
+          "ttft_p95_s": 13.266648741501921,
+          "continuation_aggregate_tok_s": 8.31572006852707,
+          "continuation_median_tok_s_user": 2.0790502369786084,
+          "end_to_end_aggregate_tok_s": 6.151613990412713,
+          "peak_clients": 4,
+          "full_width_continuation_steps": 30,
+          "median_native_step_ms": 470.5782335
+        },
+        "http_result_sha256": "6b4cee457a3855f919189aef356b1aaedb897186b003efe24565ee10ec42ac66",
+        "workload_sha256": "30a49edb53ddb0d87863a47ed2febc7cc6ddbfa981a0e26afc03e216227594d6",
+        "native_prompt": [
+          {
+            "expert_upload_bytes": 80189927424,
+            "gathered_upload_bytes": 80189927424,
+            "gathered_upload_waves": 1344,
+            "gathered_prepare_ns": 11125794461,
+            "gathered_wait_ns": 967221261
+          }
+        ],
+        "native_late": {
+          "steps": 30,
+          "reported_gathered_steps": 30,
+          "totals": {
+            "expert_upload_bytes": 92914864128,
+            "expert_upload_calls": 30137,
+            "kernel_launches": 107720,
+            "router_host_round_trips": 1440,
+            "gathered_upload_bytes": 53191821312,
+            "outside_gathered_waves_bytes": 39723042816
+          }
+        }
+      },
+      {
+        "metrics": {
+          "ttft_p50_s": 10.537541861998761,
+          "ttft_p95_s": 10.53779377600149,
+          "continuation_aggregate_tok_s": 8.46548472081053,
+          "continuation_median_tok_s_user": 2.1164494447224786,
+          "end_to_end_aggregate_tok_s": 6.625109329019058,
+          "peak_clients": 4,
+          "full_width_continuation_steps": 30,
+          "median_native_step_ms": 462.655562
+        },
+        "http_result_sha256": "4196e1563684a7312239f3c04b04a101b5cab441ab9e6633aa815cabedfeb8d2",
+        "workload_sha256": "30a49edb53ddb0d87863a47ed2febc7cc6ddbfa981a0e26afc03e216227594d6",
+        "native_prompt": [
+          {
+            "expert_upload_bytes": 80189927424,
+            "gathered_upload_bytes": 80189927424,
+            "gathered_upload_waves": 1344,
+            "gathered_prepare_ns": 8391693616,
+            "gathered_wait_ns": 975842872
+          }
+        ],
+        "native_late": {
+          "steps": 30,
+          "reported_gathered_steps": 30,
+          "totals": {
+            "expert_upload_bytes": 92926849536,
+            "expert_upload_calls": 30146,
+            "kernel_launches": 107720,
+            "router_host_round_trips": 1440,
+            "gathered_upload_bytes": 53191821312,
+            "outside_gathered_waves_bytes": 39735028224
+          }
+        }
+      }
+    ]
+  }
+}
