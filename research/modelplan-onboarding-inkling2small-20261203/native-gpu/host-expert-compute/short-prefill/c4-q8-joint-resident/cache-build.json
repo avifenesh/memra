@@ -1,0 +1,17 @@
+{
+  "native_commit": "77cad59f7cc8f6d07eb4ccd37b1fa461d9ac584d",
+  "parent_commit": "5b2bf03e65f136cbbe2658dee595cf419ff0b8f0",
+  "binary_sha256": "1c50928ad8f4f2d71d98226a32bbdd14c8a8412c529bfd80704e4dfd20382769",
+  "digests": {
+    "visit-retention.native": "1c50928ad8f4f2d71d98226a32bbdd14c8a8412c529bfd80704e4dfd20382769",
+    "native.patch": "7254c556488fd942434ad33ff61c222f3b89b8683e2bab188985397945237234",
+    "engine-tests.log": "e163e5f5e7a13f0a9468df0fa995dfcd44b6f090d4c4f59c7cf702f453173901",
+    "protocol-tests.log": "2f705c1cc86b097868821eec91e494ac455d5f353858195d21efb86254cd999c",
+    "build.log": "e9665a73dda955f90d4d7f3a33dc0e2fc2d0a7e4a04d794b9f695dbb5a78d9a3"
+  },
+  "tests": {
+    "engine": "test result: ok. 83 passed; 0 failed; 6 ignored; 0 measured; 845 filtered out; finished in 0.01s",
+    "protocol": "test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+  },
+  "build_host": "Linux CPU, offline CUDA compilation for sm_120a"
+}

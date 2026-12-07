@@ -1,0 +1,298 @@
+diff --git a/crates/memra-engine/cu/inkling2_gpu.cu b/crates/memra-engine/cu/inkling2_gpu.cu
+index cb15303319..b2ab29daba 100644
+--- a/crates/memra-engine/cu/inkling2_gpu.cu
++++ b/crates/memra-engine/cu/inkling2_gpu.cu
+@@ -351,6 +351,70 @@ __global__ void __launch_bounds__(256) ink2g_grouped_bf16_tiles_kernel(
+ #undef INK2G_COLUMN_TILE
+ }
+ 
++// Each lane evaluates the same ordered 16-input FMA chain as the native packed GEMV.
++// The final row sum still visits every group in increasing input order.
++template <int Rows, int WarpsPerRow>
++__global__ void __launch_bounds__(256) ink2g_solo_bf16_kernel(const Ink2gBlockJobs jobs, int k) {
++  constexpr int Iterations = 9;  // 4608 inputs, 16 inputs per group, 32 lanes.
++  static_assert(Rows % (8 / WarpsPerRow) == 0);
++  extern __shared__ float shared[];
++  const int groups = k / 16;
++  const int pitch = ((groups + 31) / 32) * 32 + 2;
++  float* partials = shared + 16 * pitch;
++  int job = 0;
++  while (job + 1 < jobs.count && int(blockIdx.x) >= jobs.first[job + 1]) ++job;
++  const int first_row = (int(blockIdx.x) - jobs.first[job]) * Rows;
++  for (int p = threadIdx.x; p < k; p += blockDim.x) {
++    const int slot = (p % 16) * pitch + p / 16;
++    shared[slot] = jobs.x[job][p];
++  }
++  __syncthreads();
++  const int warp = threadIdx.x / 32, lane = threadIdx.x % 32;
++  constexpr int chunks = (Iterations + WarpsPerRow - 1) / WarpsPerRow;
++  for (int local_row = warp / WarpsPerRow; local_row < Rows; local_row += 8 / WarpsPerRow) {
++    const int row = first_row + local_row;
++    if (row >= jobs.n[job]) break;
++    uint4 lower[chunks], upper[chunks];
++#pragma unroll
++    for (int t = 0; t < chunks; ++t) {
++      const int group = (t * WarpsPerRow + warp % WarpsPerRow) * 32 + lane;
++      if (group >= groups) continue;
++      const int64_t offset = int64_t(row) * k + 16 * group;
++      if (jobs.blocks[job]) {
++        const auto* data = reinterpret_cast<const uint8_t*>(jobs.w[job]);
++        ink2g_block_load16(data, jobs.blocks[job], offset, lower[t], upper[t]);
++      } else {
++        const auto* raw = reinterpret_cast<const uint4*>(jobs.w[job] + offset);
++        lower[t] = __ldcs(raw);
++        upper[t] = __ldcs(raw + 1);
++      }
++    }
++#pragma unroll
++    for (int t = 0; t < chunks; ++t) {
++      const int group = (t * WarpsPerRow + warp % WarpsPerRow) * 32 + lane;
++      if (group >= groups) continue;
++      const uint32_t words[8] = {lower[t].x, lower[t].y, lower[t].z, lower[t].w,
++                                 upper[t].x, upper[t].y, upper[t].z, upper[t].w};
++      float part = 0.0f;
++#pragma unroll
++      for (int i = 0; i < 8; ++i) {
++        const int x0 = (2 * i) * pitch + group;
++        const int x1 = x0 + pitch;
++        part = fmaf(shared[x0], __uint_as_float(words[i] << 16), part);
++        part = fmaf(shared[x1], __uint_as_float(words[i] & 0xffff0000u), part);
++      }
++      partials[local_row * (groups + 1) + group] = part;
++    }
++  }
++  __syncthreads();
++  if (threadIdx.x < Rows && first_row + int(threadIdx.x) < jobs.n[job]) {
++    const float* row = partials + threadIdx.x * (groups + 1);
++    float sum = 0.0f;
++    for (int g = 0; g < groups; ++g) sum = __fadd_rn(sum, row[g]);
++    jobs.y[job][first_row + threadIdx.x] = sum;
++  }
++}
++
+ template <int ITERS, bool packed = false>
+ __global__ void __launch_bounds__(INK2G_GV_THREADS) ink2g_gemv_bf16_kernel(const Ink2gWeightJobs<packed> jobs, int k) {
+   extern __shared__ float ink2g_gv[];
+@@ -1219,9 +1283,11 @@ int ink2g_rc() {
+ // (the caller then runs the generic GEMV), else an error code.
+ template <bool packed = false>
+ int ink2g_gemv_jobs(const float* const* xs, const void* const* ws, float* const* ys, const int* ns, int count, int k,
+-                    cudaStream_t stream, const void* const* block_tables = nullptr) {
++                    cudaStream_t stream, const void* const* block_tables = nullptr, int solo_warps = 0) {
+   if (count <= 0 || count > INK2G_JOBS || k <= 0 || (k % 16) != 0 || k > INK2G_GV_WIDE_MAX_K) return -1;
+-  const int rows = k > INK2G_GV_MAX_K ? INK2G_GV_WIDE_ROWS : INK2G_GV_ROWS;
++  const int stock_rows = k > INK2G_GV_MAX_K ? INK2G_GV_WIDE_ROWS : INK2G_GV_ROWS;
++  if (solo_warps && (!packed || k != 4608 || (solo_warps != 2 && solo_warps != 4))) return -1;
++  const int rows = solo_warps ? 8 / solo_warps : stock_rows;
+   Ink2gWeightJobs<packed> jobs;
+   int blocks = 0;
+   for (int j = 0; j < INK2G_JOBS; j++) {
+@@ -1241,6 +1307,19 @@ int ink2g_gemv_jobs(const float* const* xs, const void* const* ws, float* const*
+   }
+   jobs.first[INK2G_JOBS] = blocks;
+   jobs.count = count;
++  if constexpr (packed) {
++    if (solo_warps) {
++      const int groups = k / 16;
++      const int pitch = ((groups + 31) / 32) * 32 + 2;
++      const size_t bytes = (16 * pitch + rows * (groups + 1)) * sizeof(float);
++      if (solo_warps == 2) {
++        ink2g_solo_bf16_kernel<4, 2><<<blocks, 256, bytes, stream>>>(jobs, k);
++      } else {
++        ink2g_solo_bf16_kernel<2, 4><<<blocks, 256, bytes, stream>>>(jobs, k);
++      }
++      return ink2g_rc();
++    }
++  }
+   const int iters = (k / 16 + 31) / 32;
+   const size_t smem = (size_t)k * 4 + (size_t)rows * (k / 16 + 1) * 4;
+   auto go = [&](auto kern) -> int {
+@@ -1531,6 +1610,13 @@ int memra_ink2g_bf16_block_jobs(const float* const* xs, const void* const* ws, c
+   return rc == -1 ? 45042 : rc;
+ }
+ 
++int memra_ink2g_solo_bf16_jobs(const float* const* xs, const void* const* ws, const void* const* tables,
++                              float* const* ys, const int* ns, int count, int k, int warps, void* stream) {
++  if (!xs || !ws || !tables || !ys || !ns || (warps != 2 && warps != 4)) return 45041;
++  const int rc = ink2g_gemv_jobs<true>(xs, ws, ys, ns, count, k, (cudaStream_t)stream, tables, warps);
++  return rc == -1 ? 45042 : rc;
++}
++
+ int memra_ink2g_grouped_bf16_jobs(const float* const* xs, const void* const* ws, const void* const* tables,
+                                   float* const* ys, const int* ns, int count, int m, int k, int shared_rows, void* stream) {
+   if (!xs || !ws || !tables || !ys || !ns || count < 1 || count > INK2G_JOBS ||
+diff --git a/crates/memra-engine/src/bin/inkling2_exl3.rs b/crates/memra-engine/src/bin/inkling2_exl3.rs
+index 3531698fe0..bda70f0f41 100644
+--- a/crates/memra-engine/src/bin/inkling2_exl3.rs
++++ b/crates/memra-engine/src/bin/inkling2_exl3.rs
+@@ -1320,11 +1320,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
+         let request = parsed.and_then(|req| {
+             let shortlist =
+                 optional_bool(&req, "router_shortlist")?.unwrap_or(default_router_shortlist);
++            let solo_bf16 = optional_bool(&req, "solo_bf16_projections")?.unwrap_or(false);
+             if req.get("decode_sessions").is_some()
+                 || req.get("prefill_sessions").is_some()
+                 || req.get("memory_state") == Some(&Value::Bool(true))
+             {
+-                return Ok((req, shortlist));
++                return Ok((req, shortlist, solo_bf16));
+             }
+             let id = match req.get("session") {
+                 None => 0,
+@@ -1334,11 +1335,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
+                     .ok_or("invalid session id")?,
+             };
+             route.select_session(id)?;
+-            Ok((req, shortlist))
++            Ok((req, shortlist, solo_bf16))
+         });
+         match request {
+-            Ok((req, shortlist)) => {
+-                route.set_router_shortlist(shortlist);
++            Ok((req, shortlist, solo_bf16)) => {
++                route.set_projection_options(shortlist, solo_bf16);
+                 if req.get("memory_state") == Some(&Value::Bool(true)) {
+                     emit(
+                         &mut out,
+diff --git a/crates/memra-engine/src/inkling2_gpu.rs b/crates/memra-engine/src/inkling2_gpu.rs
+index 041a2e8f0e..beecc21c69 100644
+--- a/crates/memra-engine/src/inkling2_gpu.rs
++++ b/crates/memra-engine/src/inkling2_gpu.rs
+@@ -166,6 +166,17 @@ mod ffi {
+             k: i32,
+             stream: *mut c_void,
+         ) -> i32;
++        pub fn memra_ink2g_solo_bf16_jobs(
++            xs: *const *const f32,
++            ws: *const *const c_void,
++            blocks: *const *const c_void,
++            ys: *const *mut f32,
++            ns: *const i32,
++            count: i32,
++            k: i32,
++            warps: i32,
++            stream: *mut c_void,
++        ) -> i32;
+         pub fn memra_ink2g_grouped_bf16_jobs(
+             xs: *const *const f32,
+             ws: *const *const c_void,
+@@ -551,6 +562,28 @@ const FMT_MXFP8: i32 = 2;
+ /// Words of one act-quant group record at `nb = 1` (`memra_ink2_group_words(1)`).
+ const GROUP_WORDS: usize = 10;
+ 
++fn solo_bf16_warps(rows: usize, inputs: usize, outputs: &[i32]) -> Option<i32> {
++    match (rows, inputs, outputs) {
++        (1, 4608, [6144, 768, 48, 6144, 1024, 1024]) => Some(2),
++        (1, 4608, [384]) => Some(4),
++        _ => None,
++    }
++}
++
++#[cfg(test)]
++#[test]
++fn solo_bf16_dispatch_requires_measured_geometry() {
++    let attention = [6144, 768, 48, 6144, 1024, 1024];
++    assert_eq!(solo_bf16_warps(1, 4608, &attention), Some(2));
++    assert_eq!(solo_bf16_warps(1, 4608, &[384]), Some(4));
++    assert_eq!(solo_bf16_warps(4, 4608, &attention), None);
++    assert_eq!(
++        solo_bf16_warps(1, 4608, &[6144, 768, 48, 6144, 1024, 1024, 32, 32]),
++        None
++    );
++    assert_eq!(solo_bf16_warps(1, 6144, &[4608]), None);
++}
++
+ /// Independent BF16 projections of the same input width onto disjoint output planes.
+ fn bf16_jobs(
+     dev: &Dev,
+@@ -598,6 +631,23 @@ fn bf16_jobs(
+                 .set(dev.grouped_bf16_launches.get() + 1);
+             return Ok(());
+         }
++        if dev.solo_bf16_projections
++            && let Some(warps) = solo_bf16_warps(rows, k, &ns)
++        {
++            return dev.launched("memra_ink2g_solo_bf16_jobs", unsafe {
++                ffi::memra_ink2g_solo_bf16_jobs(
++                    xs.as_ptr(),
++                    ws.as_ptr(),
++                    tables.as_ptr(),
++                    ys.as_ptr(),
++                    ns.as_ptr(),
++                    ns.len() as i32,
++                    k as i32,
++                    warps,
++                    dev.sp(),
++                )
++            });
++        }
+         unsafe {
+             ffi::memra_ink2g_bf16_block_jobs(
+                 xs.as_ptr(),
+@@ -997,6 +1047,7 @@ pub struct Dev {
+     pub host_expert_upload_submit_ns: Cell<u64>,
+     pub host_expert_input_bytes: Cell<u64>,
+     pub host_expert_output_bytes: Cell<u64>,
++    solo_bf16_projections: bool,
+     exl3_options: Exl3ServingOptions,
+     exl3_gpu_miss_floor_for_call: usize,
+     exl3_reuse_for_request: bool,
+@@ -1283,6 +1334,7 @@ impl Dev {
+             joint_q8_layers: Cell::new(0),
+             small_bf16_projections: Cell::new(0),
+             grouped_bf16_launches: Cell::new(0),
++            solo_bf16_projections: false,
+             window_backup_bytes: Cell::new(0),
+             copies: Cell::new(0),
+             round_trips: Cell::new(0),
+@@ -3765,12 +3817,19 @@ impl<'a> Route<'a> {
+         Ok(())
+     }
+ 
+-    /// Captured CUDA graphs contain the router kernel selected at capture time.
+     pub fn set_router_shortlist(&mut self, enabled: bool) {
+-        if self.dev.exl3_options.router_shortlist == enabled {
++        self.set_projection_options(enabled, self.dev.solo_bf16_projections);
++    }
++
++    /// Every saved CUDA graph captures both projection and shortlist kernels.
++    pub fn set_projection_options(&mut self, shortlist: bool, solo_bf16: bool) {
++        if self.dev.exl3_options.router_shortlist == shortlist
++            && self.dev.solo_bf16_projections == solo_bf16
++        {
+             return;
+         }
+-        self.dev.exl3_options.router_shortlist = enabled;
++        self.dev.exl3_options.router_shortlist = shortlist;
++        self.dev.solo_bf16_projections = solo_bf16;
+         self.graphs = [None, None];
+         self.warm = [false, false];
+         for session in self.sessions.iter_mut().flatten() {
+diff --git a/crates/memra-engine/src/inkling2_gpu/exl3.rs b/crates/memra-engine/src/inkling2_gpu/exl3.rs
+index a044a4f5d5..a6cce0fd29 100644
+--- a/crates/memra-engine/src/inkling2_gpu/exl3.rs
++++ b/crates/memra-engine/src/inkling2_gpu/exl3.rs
+@@ -376,6 +376,23 @@ impl Matrix {
+             Self::Bf16(w) => {
+                 let (data, blocks) = w.pointers(dev);
+                 if blocks != 0 {
++                    if dev.solo_bf16_projections
++                        && let Some(warps) = super::solo_bf16_warps(rows, inputs, &[emit as i32])
++                    {
++                        return dev.launched("memra_ink2g_solo_bf16_jobs", unsafe {
++                            ffi::memra_ink2g_solo_bf16_jobs(
++                                &(x as *const f32),
++                                &(data as *const c_void),
++                                &(blocks as *const c_void),
++                                &(y as *mut f32),
++                                &(emit as i32),
++                                1,
++                                inputs as i32,
++                                warps,
++                                dev.sp(),
++                            )
++                        });
++                    }
+                     if let Some(method) = dev.small_bf16_plan.method(rows, inputs, emit) {
+                         return method.project(dev, x, data, blocks, y, rows, inputs, emit);
+                     }

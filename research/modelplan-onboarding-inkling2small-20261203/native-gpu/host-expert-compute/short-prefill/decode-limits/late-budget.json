@@ -1,0 +1,72 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, GPU-cd2a0fff-afa1-46fa-e79a-3051683784d1, 580.178.04",
+  "cache": "q8",
+  "solo": {
+    "concurrency": 1,
+    "target_tok_s": 40,
+    "target_step_ms": 25.0,
+    "expert_GB_per_late_grant": 0.7305175296,
+    "kernel_only_ms": 30.66154725,
+    "kernel_ms_over_budget": 5.661547250000002,
+    "current_serial_kernel_only_tok_s": 32.61414017519941,
+    "ideal_layer_overlap_at_pinned_rate_tok_s": 25.831031423740882,
+    "host_copy": {
+      "registered_host_copy_replay": {
+        "rate_GB_s": 56.08636432562972,
+        "copy_only_ms": 13.024868671442416,
+        "copy_only_tok_s": 76.77620598145016,
+        "expert_bytes_to_remove_at_target": 0,
+        "fraction_to_remove": 0.0
+      },
+      "pcie_line_rate": {
+        "rate_GB_s": 63.01538461538462,
+        "copy_only_ms": 11.59268540625,
+        "copy_only_tok_s": 86.26129019777134,
+        "expert_bytes_to_remove_at_target": 0,
+        "fraction_to_remove": 0.0
+      }
+    },
+    "selected_projection_model": {
+      "kernel_ms_saved": 3.0416020833859445,
+      "remaining_kernel_ms_over_budget": 2.619945166614059
+    }
+  },
+  "four_user": {
+    "concurrency": 4,
+    "target_tok_s": 100,
+    "target_step_ms": 40.0,
+    "expert_GB_per_late_grant": 2.9252731391999998,
+    "kernel_only_ms": 56.38430549999999,
+    "kernel_ms_over_budget": 16.38430549999999,
+    "current_serial_kernel_only_tok_s": 70.94172686050022,
+    "ideal_layer_overlap_at_pinned_rate_tok_s": 43.925335558871794,
+    "host_copy": {
+      "registered_host_copy_replay": {
+        "rate_GB_s": 56.08636432562972,
+        "copy_only_ms": 52.15658341154485,
+        "copy_only_tok_s": 76.69214005905533,
+        "expert_bytes_to_remove_at_target": 681818566.1748114,
+        "fraction_to_remove": 0.2330785994094467
+      },
+      "pcie_line_rate": {
+        "rate_GB_s": 63.01538461538462,
+        "copy_only_ms": 46.42157081249999,
+        "copy_only_tok_s": 86.16683860518815,
+        "expert_bytes_to_remove_at_target": 404657754.58461523,
+        "fraction_to_remove": 0.13833161394811855
+      }
+    }
+  },
+  "source_sha256": {
+    "c1-q8-router/c1-trace.json": "81d85f8a520627941f991bfd2a02acd7d0bc041bad3cba53920ca2330e444ed6",
+    "c1-q8-router/http-verification.json": "9faae255100a7f6d01653e54b16207bbfaae88322076197557fc047e91dc7975",
+    "c4-q8-grouped-retained/c4-grouped-retained.json": "30b8a317319ec535dc7a7f557f7c099bdaceb96dddccc10ca2710fe9f297d88a",
+    "c4-q8-grouped-retained/grouped-joint-verified.json": "0936cf8370fbe17c1a036cb10de109f05b3e6f08c51023fc20b0b9a2b5803ae0",
+    "c4-q8-scaling/measured-limits.json": "a32a2d80db70ab8e8ba32c2dbd607eaf6a917646005cdb063c9d98dbcd089c22",
+    "c4-q8-scaling/routed-layer-ceilings.json": "29f9ec93018998dbf0659e91eaa0a22f0d50e9a370a11d0148b5f97faf86d003",
+    "c4-q8-grouped-retained/joint-ceiling.json": "8d74789e7c185eac9c0c0367af57e027644fd3ab9a9778874278d4f19bfd4cda",
+    "c1-q8-gemv/scalar-selection.json": "7ed3f933a8f6dca40ef525078183e0112432821bca947815e88e645e76f5c031"
+  },
+  "scope": "Late decode of four fixed 64-output prompts with a 262144-position primary allocation. Expert traffic averages 120 C1 grants or 30 C4 grants per order. Serial kernel times use four instrumented C1 and two C4 positions. The link-only calculation gives every target millisecond to expert copies. GPU work, KV traffic, host preparation and latency also consume resources. Byte reductions can come from sharding execution or changed residency. The modeled projection gain assumes operator timings transfer to serving."
+}

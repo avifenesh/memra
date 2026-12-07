@@ -1,0 +1,81 @@
+{
+  "binary_sha256": "878b1c6d7feffa09d460b8564f364ff63760704d7afb1054e91cd0bf2f913cc3",
+  "operator_report_sha256": "c1cb85e3158e9a167644b70676f66d63b613c65eb89cbf677647fd6df1417d1e",
+  "kernels": {
+    "k4608_r2_w4_transpose1_pair1": {
+      "resources": {
+        "REG": 40,
+        "STACK": 0,
+        "SHARED": 1024,
+        "LOCAL": 0
+      },
+      "static_instructions": 824,
+      "memory_and_fp32": {
+        "FADD": 29,
+        "FFMA": 48,
+        "LDC": 4,
+        "LDC.64": 11,
+        "LDCU": 4,
+        "LDCU.64": 1,
+        "LDG.E": 1,
+        "LDG.E.64.CONSTANT": 3,
+        "LDG.E.EF.128": 15,
+        "LDG.E.EF.64": 3,
+        "LDS": 77,
+        "STS": 4
+      },
+      "differing_memory_or_fp32_opcodes": {
+        "LDC": [
+          2,
+          4
+        ],
+        "LDC.64": [
+          1,
+          11
+        ],
+        "LDCU": [
+          7,
+          4
+        ],
+        "LDCU.64": [
+          11,
+          1
+        ]
+      },
+      "same_memory_and_fp32_counts": false,
+      "operator_static_instructions": 864
+    },
+    "k4608_r4_w2_transpose1_pair1": {
+      "resources": {
+        "REG": 62,
+        "STACK": 0,
+        "SHARED": 1024,
+        "LOCAL": 0
+      },
+      "static_instructions": 1200,
+      "memory_and_fp32": {
+        "FADD": 29,
+        "FFMA": 80,
+        "LDC": 2,
+        "LDC.64": 1,
+        "LDCU": 6,
+        "LDCU.64": 17,
+        "LDG.E": 1,
+        "LDG.E.64.CONSTANT": 5,
+        "LDG.E.EF.128": 25,
+        "LDG.E.EF.64": 5,
+        "LDS": 109,
+        "STS": 6
+      },
+      "differing_memory_or_fp32_opcodes": {
+        "LDCU": [
+          7,
+          6
+        ]
+      },
+      "same_memory_and_fp32_counts": false,
+      "operator_static_instructions": 1224
+    }
+  },
+  "scope": "Offline disassembly of the linked native binary for SM120a. Counts are static; the serving crossover measures runtime and quality."
+}
