@@ -1,0 +1,383 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "gpu_activity_sha256": "409207eed3ded7ef9212238ae439acafde63f0d97c82cb8a0667fdfd6deaf229",
+  "inputs_sha256": {
+    "projection-plan.json": "058ee9b11d5b9caac948673f86fa53a739df4202097ae8920286034646584078",
+    "layer-profile.json": "1beee44ba6e8ae52d0086b56d86eb97616253bb1ba931e1beffeb19877f8e1aa",
+    "coverage.json": "08a2494f1d8360d6822d49ca6e7b6d034cdd5919ae6c57da3f69c7aa008178c8",
+    "report.json": "ed840319ff5e096a7d5b09c70fa61d586a1543fc2b7b09f6a98ea6b43c6564c5"
+  },
+  "families": {
+    "query": {
+      "calls": {
+        "shared_weights": 48
+      },
+      "observed_c8_gpu_ms": 29.670368
+    },
+    "gate": {
+      "calls": {
+        "shared_weights": 48
+      },
+      "observed_c8_gpu_ms": 29.630496
+    },
+    "attention_output": {
+      "calls": {
+        "shared_weights": 48
+      },
+      "observed_c8_gpu_ms": 39.355246
+    },
+    "key": {
+      "calls": {
+        "grouped_shared_rows": 48
+      },
+      "observed_c8_gpu_ms": 29.12378
+    },
+    "value": {
+      "calls": {
+        "grouped_shared_rows": 48
+      },
+      "observed_c8_gpu_ms": 29.115165
+    },
+    "sink": {
+      "calls": {
+        "grouped_shared_rows": 48
+      },
+      "observed_c8_gpu_ms": 23.230663
+    },
+    "relative": {
+      "calls": {
+        "grouped_shared_rows": 48
+      },
+      "observed_c8_gpu_ms": 29.151967
+    },
+    "expert_router": {
+      "calls": {
+        "default": 48
+      },
+      "observed_c8_gpu_ms": 29.03968
+    }
+  },
+  "selected_calls_per_full_decode": 336,
+  "grouped_launches_per_full_decode": 48,
+  "traced_c8_selected_gpu_ms": 209.277685,
+  "traced_c8_wall_ms": 506.011511,
+  "next_router_rule": {
+    "rows": 4,
+    "inputs": 4608,
+    "outputs": 384,
+    "method": "shared_weights"
+  },
+  "four_row_layer_zero_router": {
+    "warm": {
+      "trials": 20,
+      "default_median_us": 577.5359869003296,
+      "shared_rows_median_us": 24.57600086927414,
+      "median_paired_speedup": 23.583332600684848
+    },
+    "evicted": {
+      "trials": 20,
+      "default_median_us": 622.5919723510742,
+      "shared_rows_median_us": 30.719999223947525,
+      "median_paired_speedup": 20.266666278615585
+    }
+  },
+  "scope": "The archived full-step timing used eight users and Q8 values. The router microbenchmark used four rows. Checkpoint shape counts predict four-user native dispatch. Actual four-user service timing requires its own run.",
+  "residual": {
+    "control": [
+      {
+        "rows": 4,
+        "outputs": 6144,
+        "inputs": 4608,
+        "method": "shared_weights"
+      },
+      {
+        "rows": 4,
+        "outputs": 4608,
+        "inputs": 6144,
+        "method": "shared_weights"
+      },
+      {
+        "rows": 4,
+        "inputs": 4608,
+        "outputs": 48,
+        "method": "grouped_shared_rows"
+      },
+      {
+        "rows": 4,
+        "inputs": 4608,
+        "outputs": 768,
+        "method": "grouped_shared_rows"
+      },
+      {
+        "rows": 4,
+        "inputs": 4608,
+        "outputs": 1024,
+        "method": "grouped_shared_rows"
+      },
+      {
+        "rows": 4,
+        "inputs": 4608,
+        "outputs": 384,
+        "method": "shared_weights"
+      }
+    ],
+    "measured": [
+      {
+        "position": 34,
+        "marker": 5,
+        "dynamic_ms": 7.903756,
+        "head_ms": 5.761801,
+        "individual_ms": {
+          "5": [
+            0.478784,
+            0.482657
+          ],
+          "11": [
+            0.478753,
+            0.481825
+          ],
+          "17": [
+            0.495969,
+            0.496897
+          ],
+          "23": [
+            0.500705,
+            0.502913
+          ],
+          "29": [
+            0.496896,
+            0.498529
+          ],
+          "35": [
+            0.493184,
+            0.502049
+          ],
+          "41": [
+            0.498209,
+            0.502561
+          ],
+          "47": [
+            0.494113,
+            0.499712
+          ],
+          "48": [
+            5.761801
+          ]
+        }
+      },
+      {
+        "position": 36,
+        "marker": 6,
+        "dynamic_ms": 7.985678,
+        "head_ms": 5.798793,
+        "individual_ms": {
+          "5": [
+            0.491425,
+            0.496609
+          ],
+          "11": [
+            0.490337,
+            0.493921
+          ],
+          "17": [
+            0.504001,
+            0.500353
+          ],
+          "23": [
+            0.500513,
+            0.502593
+          ],
+          "29": [
+            0.5016,
+            0.502689
+          ],
+          "35": [
+            0.491553,
+            0.501569
+          ],
+          "41": [
+            0.497057,
+            0.500801
+          ],
+          "47": [
+            0.499713,
+            0.510944
+          ],
+          "48": [
+            5.798793
+          ]
+        }
+      }
+    ],
+    "added_rules": [
+      {
+        "rows": 4,
+        "inputs": 4608,
+        "outputs": 32,
+        "method": "grouped_shared_rows"
+      },
+      {
+        "rows": 4,
+        "inputs": 4608,
+        "outputs": 200058,
+        "method": "shared_weights"
+      }
+    ],
+    "expected_dispatch": {
+      "six": [
+        384,
+        48
+      ],
+      "seven": [
+        400,
+        48
+      ],
+      "eight": [
+        401,
+        48
+      ]
+    },
+    "original_fields": {
+      "model.llm.layers.11.attn.k_sconv.weight_proj": {
+        "stored_shape": [
+          32,
+          4608
+        ],
+        "packed_bytes": 226944
+      },
+      "model.llm.layers.11.attn.v_sconv.weight_proj": {
+        "stored_shape": [
+          32,
+          4608
+        ],
+        "packed_bytes": 228224
+      },
+      "model.llm.layers.17.attn.k_sconv.weight_proj": {
+        "stored_shape": [
+          32,
+          4608
+        ],
+        "packed_bytes": 227840
+      },
+      "model.llm.layers.17.attn.v_sconv.weight_proj": {
+        "stored_shape": [
+          32,
+          4608
+        ],
+        "packed_bytes": 228352
+      },
+      "model.llm.layers.23.attn.k_sconv.weight_proj": {
+        "stored_shape": [
+          32,
+          4608
+        ],
+        "packed_bytes": 229632
+      },
+      "model.llm.layers.23.attn.v_sconv.weight_proj": {
+        "stored_shape": [
+          32,
+          4608
+        ],
+        "packed_bytes": 231808
+      },
+      "model.llm.layers.29.attn.k_sconv.weight_proj": {
+        "stored_shape": [
+          32,
+          4608
+        ],
+        "packed_bytes": 229760
+      },
+      "model.llm.layers.29.attn.v_sconv.weight_proj": {
+        "stored_shape": [
+          32,
+          4608
+        ],
+        "packed_bytes": 229504
+      },
+      "model.llm.layers.35.attn.k_sconv.weight_proj": {
+        "stored_shape": [
+          32,
+          4608
+        ],
+        "packed_bytes": 228096
+      },
+      "model.llm.layers.35.attn.v_sconv.weight_proj": {
+        "stored_shape": [
+          32,
+          4608
+        ],
+        "packed_bytes": 229120
+      },
+      "model.llm.layers.41.attn.k_sconv.weight_proj": {
+        "stored_shape": [
+          32,
+          4608
+        ],
+        "packed_bytes": 227968
+      },
+      "model.llm.layers.41.attn.v_sconv.weight_proj": {
+        "stored_shape": [
+          32,
+          4608
+        ],
+        "packed_bytes": 232064
+      },
+      "model.llm.layers.47.attn.k_sconv.weight_proj": {
+        "stored_shape": [
+          32,
+          4608
+        ],
+        "packed_bytes": 228480
+      },
+      "model.llm.layers.47.attn.v_sconv.weight_proj": {
+        "stored_shape": [
+          32,
+          4608
+        ],
+        "packed_bytes": 230144
+      },
+      "model.llm.layers.5.attn.k_sconv.weight_proj": {
+        "stored_shape": [
+          32,
+          4608
+        ],
+        "packed_bytes": 227200
+      },
+      "model.llm.layers.5.attn.v_sconv.weight_proj": {
+        "stored_shape": [
+          32,
+          4608
+        ],
+        "packed_bytes": 228480
+      },
+      "model.llm.unembed.weight": {
+        "stored_shape": [
+          201024,
+          4608
+        ],
+        "packed_bytes": 1424634496
+      }
+    },
+    "prior_serving_sha256": "dcdfcacd9d33fc7ec85e5d0ec2cc74df20de8f560429f02b37d988450fdbb6fa",
+    "prior_package_sha256": "8f75af203d166ebe9502fb861e9ab017d571225f0c59e8df478ccdfec89fc292",
+    "native": {
+      "native_commit": "a41f82c608da5d4fcb8e0b5d9ffb9b12effc413e",
+      "binary_sha256": "b88027f779ceb545c0266872ef35eaf97c0a46216e3ca09e0899e73b57debd82",
+      "control_package_sha256": "93456bca3ede3bfd69cc7410b8aabeda319a964bc4c63647e7e0bec6a72318af",
+      "engine_tests": "test result: ok. 80 passed; 0 failed; 5 ignored; 0 measured; 845 filtered out; finished in 0.02s",
+      "test_log_sha256": "6045caacaf2cb82a0929d61f5d2faf50f15b1bfc378f061acbcacada82d10cd6"
+    },
+    "sources": {
+      "range-ledger.json": "446e0c33abd107f41c6bfc20efac964588328c888c954c2ea3934449f4315f10",
+      "c4-retention-routes.npz": "b4d129af455f5ae9fc32e585b7540b92899eaad42d44e3dc4b4acee191dd71ec",
+      "shape-coverage.json": "fd39227c445ae707dc0822a2792ca9eb050fb7a5bd2554c80232c9a89900a8cb",
+      "frontier.json": "462624cb685b91bfd631fda72031df208149d6ca885c98701c4a5c8668bd2c4b",
+      "all.json": "3cb6b488a5bee60d9420f4698b022996bedf2f834c89b12378f285f6e622b533",
+      "config.json": "720b65ce5d05a73ffeee82a9c00a89a1fe35160a35c5d5bf901867ad789c0995",
+      "kv-serving.json": "ad794343ecff49a492b05e067b01aa487873f07cb8845b656742e254d70e98f2"
+    },
+    "trace_archive_sha256": "44cc13cded49098183aa52fad8ca02ac6bde58ae32dbebec9592b193d9eb1d9d",
+    "method_sha256": "7d4f709405074cb107ae91a32aed663c50159104f08d33164bef92bd6f897a7a",
+    "scope": "Sixteen fallback launches precede the corresponding router on the eight dynamic-convolution layers. One fallback follows the last expert reduction and computes the emitted vocabulary head."
+  }
+}

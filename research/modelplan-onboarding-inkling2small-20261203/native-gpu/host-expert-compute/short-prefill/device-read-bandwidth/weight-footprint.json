@@ -11,7 +11,8 @@
   },
   "nominal_device_GB_s": 1597.0,
   "specification": "https://www.nvidia.com/en-us/data-center/rtx-pro-6000-blackwell-server-edition/",
-  "dense_and_emitted_logit_head_GB": 8.795783072,
+  "dense_and_emitted_logit_head_GB": 8.799446688,
+  "dynamic_convolution_bytes": 3663616,
   "emitted_logit_head": {
     "stored_bytes": 1424634496,
     "emitted_rows": 200058,
@@ -33,18 +34,18 @@
         "manufacturer_nominal/pcie_line_rate": {
           "device_read_GB_s": 1597.0,
           "host_copy_GB_s": 63.01538461538462,
-          "overlap_across_layers_mean_ms": 33.260634716228346,
-          "overlap_across_layers_agg_tok_s": 120.26228705877168,
-          "route_before_transfer_mean_ms": 39.543816252058555,
-          "route_before_transfer_agg_tok_s": 101.15361589036743
+          "overlap_across_layers_mean_ms": 33.26071118494051,
+          "overlap_across_layers_agg_tok_s": 120.26201056732317,
+          "route_before_transfer_mean_ms": 39.5461103134236,
+          "route_before_transfer_agg_tok_s": 101.14774799083675
         },
         "manufacturer_nominal/registered_host_copy_replay": {
           "device_read_GB_s": 1597.0,
           "host_copy_GB_s": 56.08636432562972,
-          "overlap_across_layers_mean_ms": 37.30973086379202,
-          "overlap_across_layers_agg_tok_s": 107.21063667285472,
-          "route_before_transfer_mean_ms": 43.6133055250862,
-          "route_before_transfer_agg_tok_s": 91.71513032185135
+          "overlap_across_layers_mean_ms": 37.30980733250419,
+          "overlap_across_layers_agg_tok_s": 107.21041693815481,
+          "route_before_transfer_mean_ms": 43.61559958645125,
+          "route_before_transfer_agg_tok_s": 91.71030635659449
         }
       }
     },
@@ -56,16 +57,16 @@
           "host_copy_GB_s": 63.01538461538462,
           "overlap_across_layers_mean_ms": 46.883859750000006,
           "overlap_across_layers_agg_tok_s": 85.31720769854064,
-          "route_before_transfer_mean_ms": 52.64746813260801,
-          "route_before_transfer_agg_tok_s": 75.97706294108642
+          "route_before_transfer_mean_ms": 52.649762193973075,
+          "route_before_transfer_agg_tok_s": 75.97375245994726
         },
         "manufacturer_nominal/registered_host_copy_replay": {
           "device_read_GB_s": 1597.0,
           "host_copy_GB_s": 56.08636432562972,
           "overlap_across_layers_mean_ms": 52.6759844379845,
           "overlap_across_layers_agg_tok_s": 75.93593252555544,
-          "route_before_transfer_mean_ms": 58.43060610988129,
-          "route_before_transfer_agg_tok_s": 68.45727378692301
+          "route_before_transfer_mean_ms": 58.43290017124634,
+          "route_before_transfer_agg_tok_s": 68.45458617110229
         }
       }
     },
@@ -77,19 +78,19 @@
           "host_copy_GB_s": 63.01538461538462,
           "overlap_across_layers_mean_ms": 44.496138375,
           "overlap_across_layers_agg_tok_s": 89.89544140413285,
-          "route_before_transfer_mean_ms": 50.32156879666562,
-          "route_before_transfer_agg_tok_s": 79.48877778756861
+          "route_before_transfer_mean_ms": 50.32386285803068,
+          "route_before_transfer_agg_tok_s": 79.48515421569392
         },
         "manufacturer_nominal/registered_host_copy_replay": {
           "device_read_GB_s": 1597.0,
           "host_copy_GB_s": 56.08636432562972,
           "overlap_across_layers_mean_ms": 49.99327924557033,
           "overlap_across_layers_agg_tok_s": 80.01075465267506,
-          "route_before_transfer_mean_ms": 55.81136317914226,
-          "route_before_transfer_agg_tok_s": 71.669992850038
+          "route_before_transfer_mean_ms": 55.813657240507304,
+          "route_before_transfer_agg_tok_s": 71.6670470591732
         }
       }
     }
   },
-  "scope": "Thirty frozen synchronous Q8 late steps. Counts actual losslessly packed payload and descriptor bytes for eight BF16 matrices, the upper end of the 200058-row output-head byte range, and the selected EXL3 trellis and scale planes. Excludes small auxiliary tensors, KV reads/writes, activation traffic, incoming device writes, arithmetic and host overhead. Idealized one device-memory read per distinct expert and shared matrix, warm freely chosen slots for the oracle, and zero inter-step cache carry for these matrix reads. The layer-local scenario charges the eight projections before fetching a layer's misses and the head after all layers. Prices are execution scenarios, neither guaranteed speeds nor absolute hardware limits."
+  "scope": "Thirty frozen synchronous Q8 late steps. Counts actual losslessly packed payload and descriptor bytes for eight BF16 matrices per layer, sixteen dynamic convolution projections, the upper end of the 200058-row output-head byte range, and the selected EXL3 trellis and scale planes. Excludes small auxiliary tensors, KV reads/writes, activation traffic, incoming device writes, arithmetic and host overhead. Idealized one device-memory read per distinct expert and shared matrix, warm freely chosen slots for the oracle, and zero inter-step cache carry for these matrix reads. The layer-local scenario charges the dense projections before fetching a layer's misses and the head after all layers. Prices are execution scenarios, neither guaranteed speeds nor absolute hardware limits."
 }

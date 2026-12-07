@@ -1,0 +1,194 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, GPU-cd2a0fff-afa1-46fa-e79a-3051683784d1, 580.178.04",
+  "source_sha256": {
+    "c1-trace.json": "82c11cedfcbf08c4e72747e5dbbf3f943f6241323fc8b17a0c541b004e9eb00d",
+    "expert-windows.json": "3c8b950f3fe4c0c0f47b119ecaee335999867bec4d55f3db31e6fd967a83b39e",
+    "expert-window-source.json": "e97c17603abe6f3a3191bf4d45c0064dab64fd4ccef19eac7f0529c0f1f598d6",
+    "job.json": "aef61ae7bdc1f78da5d6cbe0fd51d8e14ba6963f6c51bdc966c8fb4ac0373bd5",
+    "measured-limits.json": "a32a2d80db70ab8e8ba32c2dbd607eaf6a917646005cdb063c9d98dbcd089c22"
+  },
+  "method_sha256": "9fbf89d5d89f6886fb290687c0bb5f92d7874f9a6d7983a8fea1b87322cc5601",
+  "steps": [
+    {
+      "case": "disambiguation_qa-003",
+      "position": 34,
+      "wall_ms": 93.549878,
+      "kernel_ms": 34.401908,
+      "h2d_ms": 36.846774,
+      "kernel_copy_overlap_ms": 0.0,
+      "idle_ms": 22.264428,
+      "h2d_calls": 706,
+      "h2d_bytes": 902840836,
+      "h2d_active_GB_s": 24.502574797999955,
+      "expert_window_ms": 61.020267,
+      "other_intervals_ms": 32.52961100000001,
+      "gemv": {
+        "grouped_attention_inputs_ms": 6.588094,
+        "attention_output_ms": 2.26499,
+        "expert_router_projection_ms": 2.21059,
+        "vocab_head_ms": 1.513983
+      },
+      "minimum_kernel_ms_to_remove_for_40": 9.401907999999999,
+      "h2d_ms_at_registered_copy_rate": 16.097332156497615
+    },
+    {
+      "case": "disambiguation_qa-003",
+      "position": 60,
+      "wall_ms": 94.974138,
+      "kernel_ms": 34.634901,
+      "h2d_ms": 38.472466,
+      "kernel_copy_overlap_ms": 0.0,
+      "idle_ms": 21.829747,
+      "h2d_calls": 769,
+      "h2d_bytes": 982757380,
+      "h2d_active_GB_s": 25.54443429750513,
+      "expert_window_ms": 65.50717900000001,
+      "other_intervals_ms": 29.46695899999999,
+      "gemv": {
+        "grouped_attention_inputs_ms": 6.59014,
+        "attention_output_ms": 2.267229,
+        "expert_router_projection_ms": 2.210144,
+        "vocab_head_ms": 1.507424
+      },
+      "minimum_kernel_ms_to_remove_for_40": 9.634901,
+      "h2d_ms_at_registered_copy_rate": 17.52221581513549
+    },
+    {
+      "case": "disambiguation_qa-028",
+      "position": 34,
+      "wall_ms": 75.342729,
+      "kernel_ms": 34.477192,
+      "h2d_ms": 27.569627,
+      "kernel_copy_overlap_ms": 0.0,
+      "idle_ms": 13.260102,
+      "h2d_calls": 616,
+      "h2d_bytes": 806874628,
+      "h2d_active_GB_s": 29.26679523085314,
+      "expert_window_ms": 46.070302,
+      "other_intervals_ms": 29.272427000000008,
+      "gemv": {
+        "grouped_attention_inputs_ms": 6.593803,
+        "attention_output_ms": 2.266919,
+        "expert_router_projection_ms": 2.213634,
+        "vocab_head_ms": 1.511107
+      },
+      "minimum_kernel_ms_to_remove_for_40": 9.477192000000002,
+      "h2d_ms_at_registered_copy_rate": 14.386288676431171
+    },
+    {
+      "case": "disambiguation_qa-028",
+      "position": 60,
+      "wall_ms": 79.659789,
+      "kernel_ms": 34.656105,
+      "h2d_ms": 27.62584,
+      "kernel_copy_overlap_ms": 0.0,
+      "idle_ms": 17.34418,
+      "h2d_calls": 607,
+      "h2d_bytes": 751094788,
+      "h2d_active_GB_s": 27.18812488597632,
+      "expert_window_ms": 49.17534599999999,
+      "other_intervals_ms": 30.484443000000013,
+      "gemv": {
+        "grouped_attention_inputs_ms": 6.592629,
+        "attention_output_ms": 2.266553,
+        "expert_router_projection_ms": 2.211837,
+        "vocab_head_ms": 1.508029
+      },
+      "minimum_kernel_ms_to_remove_for_40": 9.656104999999997,
+      "h2d_ms_at_registered_copy_rate": 13.391753896530838
+    },
+    {
+      "case": "disambiguation_qa-074",
+      "position": 34,
+      "wall_ms": 74.054019,
+      "kernel_ms": 33.255647,
+      "h2d_ms": 25.145873,
+      "kernel_copy_overlap_ms": 0.0,
+      "idle_ms": 15.618067,
+      "h2d_calls": 508,
+      "h2d_bytes": 623236612,
+      "h2d_active_GB_s": 24.78484688123574,
+      "expert_window_ms": 45.890435999999994,
+      "other_intervals_ms": 28.163583000000003,
+      "gemv": {
+        "grouped_attention_inputs_ms": 6.577158,
+        "attention_output_ms": 2.265409,
+        "expert_router_projection_ms": 2.207746,
+        "vocab_head_ms": 1.510081
+      },
+      "minimum_kernel_ms_to_remove_for_40": 8.255647000000003,
+      "h2d_ms_at_registered_copy_rate": 11.112087928922865
+    },
+    {
+      "case": "disambiguation_qa-074",
+      "position": 60,
+      "wall_ms": 61.038759,
+      "kernel_ms": 33.655989,
+      "h2d_ms": 16.358636,
+      "kernel_copy_overlap_ms": 0.0,
+      "idle_ms": 10.98903,
+      "h2d_calls": 382,
+      "h2d_bytes": 451459588,
+      "h2d_active_GB_s": 27.597630266973358,
+      "expert_window_ms": 32.31263299999999,
+      "other_intervals_ms": 28.726126000000008,
+      "gemv": {
+        "grouped_attention_inputs_ms": 6.58954,
+        "attention_output_ms": 2.267716,
+        "expert_router_projection_ms": 2.2096649999999998,
+        "vocab_head_ms": 1.502977
+      },
+      "minimum_kernel_ms_to_remove_for_40": 8.655988999999998,
+      "h2d_ms_at_registered_copy_rate": 8.049364465467715
+    },
+    {
+      "case": "disambiguation_qa-076",
+      "position": 34,
+      "wall_ms": 73.82962,
+      "kernel_ms": 33.57989,
+      "h2d_ms": 23.488287,
+      "kernel_copy_overlap_ms": 0.0,
+      "idle_ms": 16.725507,
+      "h2d_calls": 562,
+      "h2d_bytes": 715055620,
+      "h2d_active_GB_s": 30.443072327922422,
+      "expert_window_ms": 44.629057,
+      "other_intervals_ms": 29.200563000000002,
+      "gemv": {
+        "grouped_attention_inputs_ms": 6.581068,
+        "attention_output_ms": 2.265221,
+        "expert_router_projection_ms": 2.21088,
+        "vocab_head_ms": 1.50474
+      },
+      "minimum_kernel_ms_to_remove_for_40": 8.579889999999999,
+      "h2d_ms_at_registered_copy_rate": 12.749188302677018
+    },
+    {
+      "case": "disambiguation_qa-076",
+      "position": 60,
+      "wall_ms": 68.686069,
+      "kernel_ms": 33.97052,
+      "h2d_ms": 20.535477,
+      "kernel_copy_overlap_ms": 0.0,
+      "idle_ms": 14.144328,
+      "h2d_calls": 481,
+      "h2d_bytes": 599224324,
+      "h2d_active_GB_s": 29.179956423705182,
+      "expert_window_ms": 39.582724,
+      "other_intervals_ms": 29.103345000000004,
+      "gemv": {
+        "grouped_attention_inputs_ms": 6.589072,
+        "attention_output_ms": 2.267334,
+        "expert_router_projection_ms": 2.212387,
+        "vocab_head_ms": 1.50474
+      },
+      "minimum_kernel_ms_to_remove_for_40": 8.97052,
+      "h2d_ms_at_registered_copy_rate": 10.683957343374692
+    }
+  ],
+  "unchanged_kernel_only_tok_s": 29.34356766548943,
+  "ideal_overlap_unchanged_kernel_copy_tok_s": 28.6826164266929,
+  "registered_copy_GB_s": 56.08636432562972,
+  "scope": "Eight marked greedy continuation steps with matched original expert counters. Active-kernel ceilings price the observed serial kernels, allowing all independent host work to overlap. Eight sampled positions do not estimate sustained HTTP throughput. BF16 launches are attributed by native layer order and the matching template geometry. The registered copy rate is a separate sponsor measurement."
+}

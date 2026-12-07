@@ -14,6 +14,7 @@ FAMILIES = {
     "key": "attn.wk_dv.weight", "value": "attn.wv_dv.weight", "sink": "attn.attn_sink_proj.weight",
     "relative": "attn.wr_du.weight", "expert_router": "mlp.gate.weight",
 }
+DYNAMIC = ("attn.k_sconv.weight_proj", "attn.v_sconv.weight_proj")
 
 
 def read(path):
@@ -66,13 +67,19 @@ def sizes(headers, ledger, packed, emitted_vocab):
                               lower_bytes=full-omitted*392-raw_high*128)
             elif key.startswith("model.llm.layers."):
                 _, _, _, layer, suffix = key.split(".",4)
-                if suffix in FAMILIES.values():
+                if suffix in FAMILIES.values() or suffix in DYNAMIC:
                     assert item["dtype"] == "BF16" and len(item["shape"]) == 2
+                    if suffix in DYNAMIC:
+                        assert item["shape"] == [32, 4608]
                     encoding = packed["rows"][key]
                     assert encoding["raw_bytes"] == size and encoding["verified_words"]*2 == size
                     shared[int(layer),suffix] = encoding["data_bytes"]+encoding["descriptor_bytes"]
-    assert fields.min() == fields.max() == 9 and len(shared) == 48*8 and output["lower_bytes"] > 0
-    return experts, np.array([sum(shared[layer,s] for s in FAMILIES.values()) for layer in range(48)]), output
+    dynamic = {(layer, key) for layer in range(5, 48, 6) for key in DYNAMIC}
+    assert {key for key in shared if key[1] in DYNAMIC} == dynamic
+    assert fields.min() == fields.max() == 9 and len(shared) == 48*8+len(dynamic) and output["lower_bytes"] > 0
+    dense = np.array([sum(shared[layer, s] for s in FAMILIES.values())
+                      + sum(shared.get((layer, s), 0) for s in DYNAMIC) for layer in range(48)])
+    return experts, dense, output, sum(shared[key] for key in dynamic)
 
 
 def warm_miss_counts(grants, capacity):
@@ -125,7 +132,7 @@ def analyze(short, headers, repo, packing, config):
     assert encoded["saved_weight_allocation_bytes"] == serving["arms"]["q8"]["ready"]["bf16_block_bytes_saved"]
     source_text = read(config)["text_config"]
     assert source_text["vocab_size"] == 201024 and source_text["unpadded_vocab_size"] == 200058
-    full, dense, head_region = sizes(headers,ledger,encoded,source_text["unpadded_vocab_size"])
+    full, dense, head_region, dynamic = sizes(headers,ledger,encoded,source_text["unpadded_vocab_size"])
     head = head_region["upper_bytes"]
     with np.load(fixture,allow_pickle=False) as f:
         routes = f["rows"][f["indexes"]].transpose(0,1,3,2,4).reshape(-1,63,48,32)
@@ -175,16 +182,17 @@ def analyze(short, headers, repo, packing, config):
                     for device,rate in rates.items() for link in ("pcie_line_rate","registered_host_copy_replay")})
     return dict(checkpoint=ledger["revision"],source_sha256=sources,
         nominal_device_GB_s=nominal,specification="https://www.nvidia.com/en-us/data-center/rtx-pro-6000-blackwell-server-edition/",
-        dense_and_emitted_logit_head_GB=(dense.sum()+head)/1e9,emitted_logit_head=head_region,
+        dense_and_emitted_logit_head_GB=(dense.sum()+head)/1e9,dynamic_convolution_bytes=dynamic,emitted_logit_head=head_region,
         solo_selected_expert_GB_per_step=(solo.mean(axis=0)/1e9).tolist(),
         four_distinct_expert_GB_per_step=float(unique.sum(axis=1).mean()/1e9),
         four_repeated_rank_expert_GB_per_step=float(bytes_per_rank.sum(axis=(1,2)).mean()/1e9),scenarios=plans,
         scope="Thirty frozen synchronous Q8 late steps. Counts actual losslessly packed payload and descriptor "
-              "bytes for eight BF16 matrices, the upper end of the 200058-row output-head byte range, and the "
+              "bytes for eight BF16 matrices per layer, sixteen dynamic convolution projections, the upper "
+              "end of the 200058-row output-head byte range, and the "
               "selected EXL3 trellis and scale planes. Excludes small auxiliary tensors, "
               "KV reads/writes, activation traffic, incoming device writes, arithmetic and host overhead. Idealized "
               "one device-memory read per distinct expert and shared matrix, warm freely chosen slots for the oracle, "
-              "and zero inter-step cache carry for these matrix reads. The layer-local scenario charges the eight "
+              "and zero inter-step cache carry for these matrix reads. The layer-local scenario charges the dense "
               "projections before fetching a layer's misses and the head after all layers. Prices are execution "
               "scenarios, neither guaranteed speeds nor absolute hardware limits.")
 

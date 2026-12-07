@@ -24,7 +24,7 @@
     "c4-q8-scaling/job.json": "8c3114f9bd4a6ba38ff5127fd159523acb253778adb3bc4e583d26d1ec3961cf",
     "c4-q8-projections/c4-cold-router.json": "dcdfcacd9d33fc7ec85e5d0ec2cc74df20de8f560429f02b37d988450fdbb6fa",
     "c4-q8-projections/job.json": "fd3d9c4ee3c15a5154acddd267bc991c4b7adecedf42e3cb42f6b34b304b017b",
-    "c1-q8-trace/c1-trace.json": "9f311b546e8551a000fcccc2ad39cd357eefb23c2bb7e222fde9ceea23a542a7",
+    "c1-q8-trace/c1-trace.json": "82c11cedfcbf08c4e72747e5dbbf3f943f6241323fc8b17a0c541b004e9eb00d",
     "c1-q8-trace/job.json": "aef61ae7bdc1f78da5d6cbe0fd51d8e14ba6963f6c51bdc966c8fb4ac0373bd5"
   },
   "cases": {
@@ -1550,8 +1550,641 @@
     ]
   },
   "single_trace": {
-    "phase": "loading",
-    "steps": []
+    "phase": "complete",
+    "steps": [
+      {
+        "arm": "default",
+        "position": 34,
+        "case": "disambiguation_qa-003",
+        "differing_reference_counters": [],
+        "wall_ms": 93.549878,
+        "h2d_bytes": 902840836,
+        "copy_active_GB_s": 24.502574797999955,
+        "kernel_only_ms": 34.401908,
+        "copy_only_ms": 36.846774,
+        "concurrent_ms": 0.0,
+        "other_copy_only_ms": 0.036768000000005685,
+        "device_idle_ms": 22.264428,
+        "perfect_kernel_copy_overlap_floor_ms": 36.846774,
+        "busiest_kernels": [
+          {
+            "kernel": "void (anonymous namespace)::ink2g_gemv_bf16_kernel<9, true>(std::conditional<true, (anonymous namespace)::Ink2gBlockJobs, (anonymous namespace)::Ink2gJobs>::type, int)",
+            "calls": 97,
+            "milliseconds": 10.312667
+          },
+          {
+            "kernel": "void (anonymous namespace)::selected_product<false, true>(Exl3Plane const*, unsigned int const*, int, float const*, float*, int, int, bool)",
+            "calls": 144,
+            "milliseconds": 6.622877
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_route_kernel(float const*, float const*, double, int, int, unsigned int*, float*, float*, int)",
+            "calls": 48,
+            "milliseconds": 4.383455
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_attn_fold_kernel<true, (anonymous namespace)::Ink2gQ8Group, false>(float const*, (anonymous namespace)::Ink2gQ8Group const*, long, long const*, long, int, double*, long, float*, int, int, int, int)",
+            "calls": 48,
+            "milliseconds": 2.613408
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_gemv_bf16_kernel<12, true>(std::conditional<true, (anonymous namespace)::Ink2gBlockJobs, (anonymous namespace)::Ink2gJobs>::type, int)",
+            "calls": 48,
+            "milliseconds": 2.26499
+          }
+        ],
+        "host_driver_calls": [
+          {
+            "thread": "main",
+            "api": "cuMemcpyHtoDAsync_v2",
+            "calls": 706,
+            "wall_ns": 50215920,
+            "cpu_ns": 50000000
+          },
+          {
+            "thread": "main",
+            "api": "cuMemcpyDtoHAsync_v2",
+            "calls": 49,
+            "wall_ns": 27990980,
+            "cpu_ns": 10000000
+          },
+          {
+            "thread": "main",
+            "api": "cuLaunchKernel",
+            "calls": 1605,
+            "wall_ns": 8798509,
+            "cpu_ns": 0
+          },
+          {
+            "thread": "main",
+            "api": "cuCtxGetCurrent",
+            "calls": 806,
+            "wall_ns": 2538340,
+            "cpu_ns": 10000000
+          },
+          {
+            "thread": "main",
+            "api": "cuKernelGetFunction",
+            "calls": 97,
+            "wall_ns": 712990,
+            "cpu_ns": 0
+          }
+        ]
+      },
+      {
+        "arm": "default",
+        "position": 60,
+        "case": "disambiguation_qa-003",
+        "differing_reference_counters": [],
+        "wall_ms": 94.974138,
+        "h2d_bytes": 982757380,
+        "copy_active_GB_s": 25.54443429750513,
+        "kernel_only_ms": 34.634901,
+        "copy_only_ms": 38.472466,
+        "concurrent_ms": 0.0,
+        "other_copy_only_ms": 0.037023999999998836,
+        "device_idle_ms": 21.829747,
+        "perfect_kernel_copy_overlap_floor_ms": 38.472466,
+        "busiest_kernels": [
+          {
+            "kernel": "void (anonymous namespace)::ink2g_gemv_bf16_kernel<9, true>(std::conditional<true, (anonymous namespace)::Ink2gBlockJobs, (anonymous namespace)::Ink2gJobs>::type, int)",
+            "calls": 97,
+            "milliseconds": 10.307708
+          },
+          {
+            "kernel": "void (anonymous namespace)::selected_product<false, true>(Exl3Plane const*, unsigned int const*, int, float const*, float*, int, int, bool)",
+            "calls": 144,
+            "milliseconds": 6.640671
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_route_kernel(float const*, float const*, double, int, int, unsigned int*, float*, float*, int)",
+            "calls": 48,
+            "milliseconds": 4.391807
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_attn_fold_kernel<true, (anonymous namespace)::Ink2gQ8Group, false>(float const*, (anonymous namespace)::Ink2gQ8Group const*, long, long const*, long, int, double*, long, float*, int, int, int, int)",
+            "calls": 48,
+            "milliseconds": 2.81952
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_gemv_bf16_kernel<12, true>(std::conditional<true, (anonymous namespace)::Ink2gBlockJobs, (anonymous namespace)::Ink2gJobs>::type, int)",
+            "calls": 48,
+            "milliseconds": 2.267229
+          }
+        ],
+        "host_driver_calls": [
+          {
+            "thread": "main",
+            "api": "cuMemcpyHtoDAsync_v2",
+            "calls": 769,
+            "wall_ns": 52889170,
+            "cpu_ns": 60000000
+          },
+          {
+            "thread": "main",
+            "api": "cuMemcpyDtoHAsync_v2",
+            "calls": 49,
+            "wall_ns": 25605930,
+            "cpu_ns": 0
+          },
+          {
+            "thread": "main",
+            "api": "cuLaunchKernel",
+            "calls": 1605,
+            "wall_ns": 10928579,
+            "cpu_ns": 10000000
+          },
+          {
+            "thread": "main",
+            "api": "cuCtxGetCurrent",
+            "calls": 869,
+            "wall_ns": 2672949,
+            "cpu_ns": 0
+          },
+          {
+            "thread": "main",
+            "api": "cuKernelGetFunction",
+            "calls": 97,
+            "wall_ns": 348340,
+            "cpu_ns": 0
+          }
+        ]
+      },
+      {
+        "arm": "default",
+        "position": 34,
+        "case": "disambiguation_qa-028",
+        "differing_reference_counters": [],
+        "wall_ms": 75.342729,
+        "h2d_bytes": 806874628,
+        "copy_active_GB_s": 29.26679523085314,
+        "kernel_only_ms": 34.477192,
+        "copy_only_ms": 27.569627,
+        "concurrent_ms": 0.0,
+        "other_copy_only_ms": 0.03580800000000295,
+        "device_idle_ms": 13.260102,
+        "perfect_kernel_copy_overlap_floor_ms": 34.477192,
+        "busiest_kernels": [
+          {
+            "kernel": "void (anonymous namespace)::ink2g_gemv_bf16_kernel<9, true>(std::conditional<true, (anonymous namespace)::Ink2gBlockJobs, (anonymous namespace)::Ink2gJobs>::type, int)",
+            "calls": 97,
+            "milliseconds": 10.318544
+          },
+          {
+            "kernel": "void (anonymous namespace)::selected_product<false, true>(Exl3Plane const*, unsigned int const*, int, float const*, float*, int, int, bool)",
+            "calls": 144,
+            "milliseconds": 6.645138
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_route_kernel(float const*, float const*, double, int, int, unsigned int*, float*, float*, int)",
+            "calls": 48,
+            "milliseconds": 4.395114
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_attn_fold_kernel<true, (anonymous namespace)::Ink2gQ8Group, false>(float const*, (anonymous namespace)::Ink2gQ8Group const*, long, long const*, long, int, double*, long, float*, int, int, int, int)",
+            "calls": 48,
+            "milliseconds": 2.637956
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_gemv_bf16_kernel<12, true>(std::conditional<true, (anonymous namespace)::Ink2gBlockJobs, (anonymous namespace)::Ink2gJobs>::type, int)",
+            "calls": 48,
+            "milliseconds": 2.266919
+          }
+        ],
+        "host_driver_calls": [
+          {
+            "thread": "main",
+            "api": "cuMemcpyHtoDAsync_v2",
+            "calls": 616,
+            "wall_ns": 35463490,
+            "cpu_ns": 30000000
+          },
+          {
+            "thread": "main",
+            "api": "cuMemcpyDtoHAsync_v2",
+            "calls": 49,
+            "wall_ns": 30628429,
+            "cpu_ns": 30000000
+          },
+          {
+            "thread": "main",
+            "api": "cuLaunchKernel",
+            "calls": 1605,
+            "wall_ns": 6302380,
+            "cpu_ns": 10000000
+          },
+          {
+            "thread": "main",
+            "api": "cuCtxGetCurrent",
+            "calls": 716,
+            "wall_ns": 970350,
+            "cpu_ns": 0
+          },
+          {
+            "thread": "main",
+            "api": "cuStreamSynchronize",
+            "calls": 50,
+            "wall_ns": 181650,
+            "cpu_ns": 0
+          }
+        ]
+      },
+      {
+        "arm": "default",
+        "position": 60,
+        "case": "disambiguation_qa-028",
+        "differing_reference_counters": [],
+        "wall_ms": 79.659789,
+        "h2d_bytes": 751094788,
+        "copy_active_GB_s": 27.18812488597632,
+        "kernel_only_ms": 34.656105,
+        "copy_only_ms": 27.62584,
+        "concurrent_ms": 0.0,
+        "other_copy_only_ms": 0.033664000000005245,
+        "device_idle_ms": 17.34418,
+        "perfect_kernel_copy_overlap_floor_ms": 34.656105,
+        "busiest_kernels": [
+          {
+            "kernel": "void (anonymous namespace)::ink2g_gemv_bf16_kernel<9, true>(std::conditional<true, (anonymous namespace)::Ink2gBlockJobs, (anonymous namespace)::Ink2gJobs>::type, int)",
+            "calls": 97,
+            "milliseconds": 10.312495
+          },
+          {
+            "kernel": "void (anonymous namespace)::selected_product<false, true>(Exl3Plane const*, unsigned int const*, int, float const*, float*, int, int, bool)",
+            "calls": 144,
+            "milliseconds": 6.636859
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_route_kernel(float const*, float const*, double, int, int, unsigned int*, float*, float*, int)",
+            "calls": 48,
+            "milliseconds": 4.388026
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_attn_fold_kernel<true, (anonymous namespace)::Ink2gQ8Group, false>(float const*, (anonymous namespace)::Ink2gQ8Group const*, long, long const*, long, int, double*, long, float*, int, int, int, int)",
+            "calls": 48,
+            "milliseconds": 2.843674
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_gemv_bf16_kernel<12, true>(std::conditional<true, (anonymous namespace)::Ink2gBlockJobs, (anonymous namespace)::Ink2gJobs>::type, int)",
+            "calls": 48,
+            "milliseconds": 2.266553
+          }
+        ],
+        "host_driver_calls": [
+          {
+            "thread": "main",
+            "api": "cuMemcpyHtoDAsync_v2",
+            "calls": 607,
+            "wall_ns": 37701820,
+            "cpu_ns": 30000000
+          },
+          {
+            "thread": "main",
+            "api": "cuMemcpyDtoHAsync_v2",
+            "calls": 49,
+            "wall_ns": 28637379,
+            "cpu_ns": 30000000
+          },
+          {
+            "thread": "main",
+            "api": "cuLaunchKernel",
+            "calls": 1605,
+            "wall_ns": 8607460,
+            "cpu_ns": 0
+          },
+          {
+            "thread": "main",
+            "api": "cuCtxGetCurrent",
+            "calls": 707,
+            "wall_ns": 1839580,
+            "cpu_ns": 0
+          },
+          {
+            "thread": "main",
+            "api": "cuStreamSynchronize",
+            "calls": 50,
+            "wall_ns": 348720,
+            "cpu_ns": 0
+          }
+        ]
+      },
+      {
+        "arm": "default",
+        "position": 34,
+        "case": "disambiguation_qa-074",
+        "differing_reference_counters": [],
+        "wall_ms": 74.054019,
+        "h2d_bytes": 623236612,
+        "copy_active_GB_s": 24.78484688123574,
+        "kernel_only_ms": 33.255647,
+        "copy_only_ms": 25.145873,
+        "concurrent_ms": 0.0,
+        "other_copy_only_ms": 0.0344319999999918,
+        "device_idle_ms": 15.618067,
+        "perfect_kernel_copy_overlap_floor_ms": 33.255647,
+        "busiest_kernels": [
+          {
+            "kernel": "void (anonymous namespace)::ink2g_gemv_bf16_kernel<9, true>(std::conditional<true, (anonymous namespace)::Ink2gBlockJobs, (anonymous namespace)::Ink2gJobs>::type, int)",
+            "calls": 97,
+            "milliseconds": 10.294985
+          },
+          {
+            "kernel": "void (anonymous namespace)::selected_product<false, true>(Exl3Plane const*, unsigned int const*, int, float const*, float*, int, int, bool)",
+            "calls": 144,
+            "milliseconds": 6.635243
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_route_kernel(float const*, float const*, double, int, int, unsigned int*, float*, float*, int)",
+            "calls": 48,
+            "milliseconds": 4.377954
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_gemv_bf16_kernel<12, true>(std::conditional<true, (anonymous namespace)::Ink2gBlockJobs, (anonymous namespace)::Ink2gJobs>::type, int)",
+            "calls": 48,
+            "milliseconds": 2.265409
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_attn_fold_kernel<true, (anonymous namespace)::Ink2gQ8Group, false>(float const*, (anonymous namespace)::Ink2gQ8Group const*, long, long const*, long, int, double*, long, float*, int, int, int, int)",
+            "calls": 48,
+            "milliseconds": 1.759713
+          }
+        ],
+        "host_driver_calls": [
+          {
+            "thread": "main",
+            "api": "cuMemcpyHtoDAsync_v2",
+            "calls": 508,
+            "wall_ns": 34139450,
+            "cpu_ns": 30000000
+          },
+          {
+            "thread": "main",
+            "api": "cuMemcpyDtoHAsync_v2",
+            "calls": 49,
+            "wall_ns": 26327849,
+            "cpu_ns": 20000000
+          },
+          {
+            "thread": "main",
+            "api": "cuLaunchKernel",
+            "calls": 1605,
+            "wall_ns": 8998480,
+            "cpu_ns": 0
+          },
+          {
+            "thread": "main",
+            "api": "cuCtxGetCurrent",
+            "calls": 608,
+            "wall_ns": 1914440,
+            "cpu_ns": 0
+          },
+          {
+            "thread": "main",
+            "api": "cuKernelGetFunction",
+            "calls": 97,
+            "wall_ns": 320680,
+            "cpu_ns": 0
+          }
+        ]
+      },
+      {
+        "arm": "default",
+        "position": 60,
+        "case": "disambiguation_qa-074",
+        "differing_reference_counters": [],
+        "wall_ms": 61.038759,
+        "h2d_bytes": 451459588,
+        "copy_active_GB_s": 27.597630266973358,
+        "kernel_only_ms": 33.655989,
+        "copy_only_ms": 16.358636,
+        "concurrent_ms": 0.0,
+        "other_copy_only_ms": 0.03510400000000047,
+        "device_idle_ms": 10.98903,
+        "perfect_kernel_copy_overlap_floor_ms": 33.655989,
+        "busiest_kernels": [
+          {
+            "kernel": "void (anonymous namespace)::ink2g_gemv_bf16_kernel<9, true>(std::conditional<true, (anonymous namespace)::Ink2gBlockJobs, (anonymous namespace)::Ink2gJobs>::type, int)",
+            "calls": 97,
+            "milliseconds": 10.302182
+          },
+          {
+            "kernel": "void (anonymous namespace)::selected_product<false, true>(Exl3Plane const*, unsigned int const*, int, float const*, float*, int, int, bool)",
+            "calls": 144,
+            "milliseconds": 6.641953
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_route_kernel(float const*, float const*, double, int, int, unsigned int*, float*, float*, int)",
+            "calls": 48,
+            "milliseconds": 4.390114
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_gemv_bf16_kernel<12, true>(std::conditional<true, (anonymous namespace)::Ink2gBlockJobs, (anonymous namespace)::Ink2gJobs>::type, int)",
+            "calls": 48,
+            "milliseconds": 2.267716
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_attn_fold_kernel<true, (anonymous namespace)::Ink2gQ8Group, false>(float const*, (anonymous namespace)::Ink2gQ8Group const*, long, long const*, long, int, double*, long, float*, int, int, int, int)",
+            "calls": 48,
+            "milliseconds": 1.972354
+          }
+        ],
+        "host_driver_calls": [
+          {
+            "thread": "main",
+            "api": "cuMemcpyDtoHAsync_v2",
+            "calls": 49,
+            "wall_ns": 28735640,
+            "cpu_ns": 30000000
+          },
+          {
+            "thread": "main",
+            "api": "cuMemcpyHtoDAsync_v2",
+            "calls": 382,
+            "wall_ns": 21646350,
+            "cpu_ns": 20000000
+          },
+          {
+            "thread": "main",
+            "api": "cuLaunchKernel",
+            "calls": 1605,
+            "wall_ns": 7196179,
+            "cpu_ns": 0
+          },
+          {
+            "thread": "main",
+            "api": "cuCtxGetCurrent",
+            "calls": 482,
+            "wall_ns": 1171160,
+            "cpu_ns": 0
+          },
+          {
+            "thread": "main",
+            "api": "cuStreamSynchronize",
+            "calls": 50,
+            "wall_ns": 340890,
+            "cpu_ns": 0
+          }
+        ]
+      },
+      {
+        "arm": "default",
+        "position": 34,
+        "case": "disambiguation_qa-076",
+        "differing_reference_counters": [],
+        "wall_ms": 73.82962,
+        "h2d_bytes": 715055620,
+        "copy_active_GB_s": 30.443072327922422,
+        "kernel_only_ms": 33.57989,
+        "copy_only_ms": 23.488287,
+        "concurrent_ms": 0.0,
+        "other_copy_only_ms": 0.03593600000000663,
+        "device_idle_ms": 16.725507,
+        "perfect_kernel_copy_overlap_floor_ms": 33.57989,
+        "busiest_kernels": [
+          {
+            "kernel": "void (anonymous namespace)::ink2g_gemv_bf16_kernel<9, true>(std::conditional<true, (anonymous namespace)::Ink2gBlockJobs, (anonymous namespace)::Ink2gJobs>::type, int)",
+            "calls": 97,
+            "milliseconds": 10.296688
+          },
+          {
+            "kernel": "void (anonymous namespace)::selected_product<false, true>(Exl3Plane const*, unsigned int const*, int, float const*, float*, int, int, bool)",
+            "calls": 144,
+            "milliseconds": 6.652652
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_route_kernel(float const*, float const*, double, int, int, unsigned int*, float*, float*, int)",
+            "calls": 48,
+            "milliseconds": 4.38644
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_gemv_bf16_kernel<12, true>(std::conditional<true, (anonymous namespace)::Ink2gBlockJobs, (anonymous namespace)::Ink2gJobs>::type, int)",
+            "calls": 48,
+            "milliseconds": 2.265221
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_attn_fold_kernel<true, (anonymous namespace)::Ink2gQ8Group, false>(float const*, (anonymous namespace)::Ink2gQ8Group const*, long, long const*, long, int, double*, long, float*, int, int, int, int)",
+            "calls": 48,
+            "milliseconds": 1.92554
+          }
+        ],
+        "host_driver_calls": [
+          {
+            "thread": "main",
+            "api": "cuMemcpyHtoDAsync_v2",
+            "calls": 562,
+            "wall_ns": 32007550,
+            "cpu_ns": 20000000
+          },
+          {
+            "thread": "main",
+            "api": "cuMemcpyDtoHAsync_v2",
+            "calls": 49,
+            "wall_ns": 24776430,
+            "cpu_ns": 20000000
+          },
+          {
+            "thread": "main",
+            "api": "cuLaunchKernel",
+            "calls": 1605,
+            "wall_ns": 10525180,
+            "cpu_ns": 0
+          },
+          {
+            "thread": "main",
+            "api": "cuCtxGetCurrent",
+            "calls": 662,
+            "wall_ns": 2651140,
+            "cpu_ns": 0
+          },
+          {
+            "thread": "main",
+            "api": "cuStreamSynchronize",
+            "calls": 50,
+            "wall_ns": 430080,
+            "cpu_ns": 0
+          }
+        ]
+      },
+      {
+        "arm": "default",
+        "position": 60,
+        "case": "disambiguation_qa-076",
+        "differing_reference_counters": [],
+        "wall_ms": 68.686069,
+        "h2d_bytes": 599224324,
+        "copy_active_GB_s": 29.179956423705182,
+        "kernel_only_ms": 33.97052,
+        "copy_only_ms": 20.535477,
+        "concurrent_ms": 0.0,
+        "other_copy_only_ms": 0.035744000000002885,
+        "device_idle_ms": 14.144328,
+        "perfect_kernel_copy_overlap_floor_ms": 33.97052,
+        "busiest_kernels": [
+          {
+            "kernel": "void (anonymous namespace)::ink2g_gemv_bf16_kernel<9, true>(std::conditional<true, (anonymous namespace)::Ink2gBlockJobs, (anonymous namespace)::Ink2gJobs>::type, int)",
+            "calls": 97,
+            "milliseconds": 10.306199
+          },
+          {
+            "kernel": "void (anonymous namespace)::selected_product<false, true>(Exl3Plane const*, unsigned int const*, int, float const*, float*, int, int, bool)",
+            "calls": 144,
+            "milliseconds": 6.643378
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_route_kernel(float const*, float const*, double, int, int, unsigned int*, float*, float*, int)",
+            "calls": 48,
+            "milliseconds": 4.395883
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_gemv_bf16_kernel<12, true>(std::conditional<true, (anonymous namespace)::Ink2gBlockJobs, (anonymous namespace)::Ink2gJobs>::type, int)",
+            "calls": 48,
+            "milliseconds": 2.267334
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_attn_fold_kernel<true, (anonymous namespace)::Ink2gQ8Group, false>(float const*, (anonymous namespace)::Ink2gQ8Group const*, long, long const*, long, int, double*, long, float*, int, int, int, int)",
+            "calls": 48,
+            "milliseconds": 2.142439
+          }
+        ],
+        "host_driver_calls": [
+          {
+            "thread": "main",
+            "api": "cuMemcpyHtoDAsync_v2",
+            "calls": 481,
+            "wall_ns": 27722929,
+            "cpu_ns": 20000000
+          },
+          {
+            "thread": "main",
+            "api": "cuMemcpyDtoHAsync_v2",
+            "calls": 49,
+            "wall_ns": 26520770,
+            "cpu_ns": 10000000
+          },
+          {
+            "thread": "main",
+            "api": "cuLaunchKernel",
+            "calls": 1605,
+            "wall_ns": 9493690,
+            "cpu_ns": 0
+          },
+          {
+            "thread": "main",
+            "api": "cuCtxGetCurrent",
+            "calls": 581,
+            "wall_ns": 2160570,
+            "cpu_ns": 0
+          },
+          {
+            "thread": "main",
+            "api": "cuStreamSynchronize",
+            "calls": 50,
+            "wall_ns": 422260,
+            "cpu_ns": 0
+          }
+        ]
+      }
+    ]
   },
   "scope": "Short prompts, one decode grant emits one token per active client. Solo historical traffic covers the first 11 steps. Four-user traffic and same-load solo traffic cover the last 30. Transfer-only rates assume the stated bytes and bandwidth, perfect overlap, and no additional limiting work. Registered replay used already-registered memory and real copy sizes. CUPTI interval accounting is restricted to the captured positions; device idle includes host work."
 }

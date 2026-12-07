@@ -1,0 +1,1800 @@
+{
+  "phase": "complete",
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, GPU-cd2a0fff-afa1-46fa-e79a-3051683784d1, 580.178.04",
+  "package_sha256": "e92921726cd36af1fc276fece2cefa21cc35b97eed26f2e228fc2f962e24296d",
+  "cache": "q8",
+  "directory": "model-1796608079895485175",
+  "source_sha256": "466e5c9c2bd50b8451ee235b4e034fa7f910cf97199681a9581f8a4140a21318",
+  "cases": [
+    {
+      "case": "disambiguation_qa-003",
+      "slot": 1,
+      "http_sha256": "73a309c7cc49303ff3fc0f2bc78828f412ade7adb5e2038780f8de5d80380338",
+      "reference_http_sha256": "78a950cecbfbadfe04ecacdc1f7c600b1328e9c77aa6b45695f61532490b1a15",
+      "sampled_positions": [
+        34,
+        60
+      ]
+    },
+    {
+      "case": "disambiguation_qa-028",
+      "slot": 1,
+      "http_sha256": "84e3fbbb94d7752c15ff1cec9758a4500ac1013b34bd515d6ee0d8356d62508e",
+      "reference_http_sha256": "0cc8612149e77e708480e44766f811a30a3584946ed773b092ba75f738373350",
+      "sampled_positions": [
+        34,
+        60
+      ]
+    },
+    {
+      "case": "disambiguation_qa-074",
+      "slot": 1,
+      "http_sha256": "d1a6cf0e383e653bc7b18cd954d487b180c46eb61d4d05e6be50cbefaaa87822",
+      "reference_http_sha256": "4fc06a1c7efcb4cf8ecd0741db1c30494eb17cd18dc684cb921328f3aa3047a3",
+      "sampled_positions": [
+        34,
+        60
+      ]
+    },
+    {
+      "case": "disambiguation_qa-076",
+      "slot": 1,
+      "http_sha256": "ca6fa10a0c7b9850997c41068afd1b968ed905abb16e197a5af9a977539b0c5c",
+      "reference_http_sha256": "b47ad8d7057520fa0619aa0f2e2227b2aca730befc52003c27dca7c031339ead",
+      "sampled_positions": [
+        34,
+        60
+      ]
+    }
+  ],
+  "activity": {
+    "activity_sha256": "d5605ad9403044fdbe9ac5752f2eb6ab3281d0609ddd4ca0367499cab36460b5",
+    "steps": [
+      {
+        "start_ns": 25527167649046,
+        "end_ns": 25527261198924,
+        "clock_tick_ns": 10000000.0,
+        "process_cpu_ns": 90000000,
+        "main_cpu_ns": 90000000,
+        "marker": 1,
+        "arm": "default",
+        "case": "disambiguation_qa-003",
+        "position": 34,
+        "starting_positions": [
+          274
+        ],
+        "input": [
+          [
+            1,
+            150075
+          ]
+        ],
+        "output": [
+          149876
+        ],
+        "counters": {
+          "expert_upload_bytes": 902803968,
+          "expert_upload_calls": 657,
+          "expert_cache_misses": 73,
+          "expert_cache_hits": 311,
+          "kernel_launches": 1461,
+          "router_host_round_trips": 48
+        },
+        "differing_reference_counters": [],
+        "wall_ms": 93.549878,
+        "kernel_ms": 34.401908,
+        "h2d_ms": 36.846774,
+        "overlap_ms": 0.0,
+        "idle_ms": 22.264428,
+        "h2d_bytes": 902840836,
+        "h2d_calls": 706,
+        "h2d_by_stream_and_source": [
+          {
+            "stream": 13,
+            "source": "pageable",
+            "calls": 706,
+            "bytes": 902840836,
+            "active_ms": 36.846774,
+            "with_kernels_ms": 0.0,
+            "outside_kernels_ms": 36.846774
+          }
+        ],
+        "kernels_by_time": [
+          {
+            "kernel": "void (anonymous namespace)::ink2g_gemv_bf16_kernel<9, true>(std::conditional<true, (anonymous namespace)::Ink2gBlockJobs, (anonymous namespace)::Ink2gJobs>::type, int)",
+            "calls": 97,
+            "milliseconds": 10.312667
+          },
+          {
+            "kernel": "void (anonymous namespace)::selected_product<false, true>(Exl3Plane const*, unsigned int const*, int, float const*, float*, int, int, bool)",
+            "calls": 144,
+            "milliseconds": 6.622877
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_route_kernel(float const*, float const*, double, int, int, unsigned int*, float*, float*, int)",
+            "calls": 48,
+            "milliseconds": 4.383455
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_attn_fold_kernel<true, (anonymous namespace)::Ink2gQ8Group, false>(float const*, (anonymous namespace)::Ink2gQ8Group const*, long, long const*, long, int, double*, long, float*, int, int, int, int)",
+            "calls": 48,
+            "milliseconds": 2.613408
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_gemv_bf16_kernel<12, true>(std::conditional<true, (anonymous namespace)::Ink2gBlockJobs, (anonymous namespace)::Ink2gJobs>::type, int)",
+            "calls": 48,
+            "milliseconds": 2.26499
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_norm_kernel(float const*, float const*, double, float*, int)",
+            "calls": 113,
+            "milliseconds": 1.753792
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_mix_dot_kernel((anonymous namespace)::Ink2gStates, int, float const*, int, double, double*, int)",
+            "calls": 96,
+            "milliseconds": 1.620864
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_attn_scores_kernel<true, (anonymous namespace)::Ink2gQ8Group, false>(float const*, float const*, float const*, (anonymous namespace)::Ink2gQ8Group const*, long, long const*, long, int, int, int, double*, long, int, int, int, int, int)",
+            "calls": 48,
+            "milliseconds": 1.557184
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_conv_kernel<false, false>(int, float const*, float const*, float*, float const*, float const*, int, float const*, float*, int, int, int, float*, int)",
+            "calls": 192,
+            "milliseconds": 0.90368
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_mix_out_kernel((anonymous namespace)::Ink2gStates, int, int, double const*, float*, long, int)",
+            "calls": 96,
+            "milliseconds": 0.684928
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_heads_kernel(int, float const*, float const*, double, double, long const*, long, int, double, float*, long, int, int)",
+            "calls": 192,
+            "milliseconds": 0.49248
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_swiglu_kernel<false>(float const*, float const*, double, double, float*, long, int, unsigned int const*)",
+            "calls": 48,
+            "milliseconds": 0.308928
+          },
+          {
+            "kernel": "void (anonymous namespace)::rotate<true, true, false, false>(float const*, __half const*, float*, int, int, int, int, Exl3Plane const*, int, int, unsigned int const*, unsigned int const*)",
+            "calls": 144,
+            "milliseconds": 0.25568
+          },
+          {
+            "kernel": "void (anonymous namespace)::rotate<false, true, false, false>(float const*, __half const*, float*, int, int, int, int, Exl3Plane const*, int, int, unsigned int const*, unsigned int const*)",
+            "calls": 144,
+            "milliseconds": 0.251008
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_gate_kernel(float*, float const*, long)",
+            "calls": 48,
+            "milliseconds": 0.125152
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_sum_kernel(float const*, float const*, float*, long, int, int)",
+            "calls": 48,
+            "milliseconds": 0.114656
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_pack_full_kv<(anonymous namespace)::Ink2gQ8Group, (anonymous namespace)::Ink2gQ8Group>(float const*, float const*, (anonymous namespace)::Ink2gQ8Group*, (anonymous namespace)::Ink2gQ8Group*, long, long, long const*, int)",
+            "calls": 48,
+            "milliseconds": 0.062335
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_argmax_kernel(float const*, unsigned int*, int)",
+            "calls": 1,
+            "milliseconds": 0.039552
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_embed_kernel<true>(unsigned short const*, unsigned int const*, float const*, double, float*, int, (anonymous namespace)::Ink2gBf16Block const*)",
+            "calls": 1,
+            "milliseconds": 0.024992
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_softcap_kernel(float*, double, long)",
+            "calls": 1,
+            "milliseconds": 0.00928
+          }
+        ],
+        "driver_apis": [
+          {
+            "thread": "main",
+            "api": "cuMemcpyHtoDAsync_v2",
+            "calls": 706,
+            "wall_ns": 50215920,
+            "cpu_ns": 50000000
+          },
+          {
+            "thread": "main",
+            "api": "cuMemcpyDtoHAsync_v2",
+            "calls": 49,
+            "wall_ns": 27990980,
+            "cpu_ns": 10000000
+          },
+          {
+            "thread": "main",
+            "api": "cuLaunchKernel",
+            "calls": 1605,
+            "wall_ns": 8798509,
+            "cpu_ns": 0
+          },
+          {
+            "thread": "main",
+            "api": "cuCtxGetCurrent",
+            "calls": 806,
+            "wall_ns": 2538340,
+            "cpu_ns": 10000000
+          },
+          {
+            "thread": "main",
+            "api": "cuKernelGetFunction",
+            "calls": 97,
+            "wall_ns": 712990,
+            "cpu_ns": 0
+          },
+          {
+            "thread": "main",
+            "api": "cuKernelSetAttribute",
+            "calls": 97,
+            "wall_ns": 259390,
+            "cpu_ns": 0
+          },
+          {
+            "thread": "main",
+            "api": "cuCtxGetDevice_v2",
+            "calls": 97,
+            "wall_ns": 252890,
+            "cpu_ns": 0
+          },
+          {
+            "thread": "main",
+            "api": "cuStreamSynchronize",
+            "calls": 50,
+            "wall_ns": 250920,
+            "cpu_ns": 0
+          },
+          {
+            "thread": "main",
+            "api": "cuMemcpyDtoDAsync_v2",
+            "calls": 8,
+            "wall_ns": 107030,
+            "cpu_ns": 0
+          }
+        ],
+        "h2d_outside_kernels_ms": 36.846774
+      },
+      {
+        "start_ns": 25529463198239,
+        "end_ns": 25529558172377,
+        "clock_tick_ns": 10000000.0,
+        "process_cpu_ns": 90000000,
+        "main_cpu_ns": 90000000,
+        "marker": 2,
+        "arm": "default",
+        "case": "disambiguation_qa-003",
+        "position": 60,
+        "starting_positions": [
+          300
+        ],
+        "input": [
+          [
+            1,
+            149881
+          ]
+        ],
+        "output": [
+          149876
+        ],
+        "counters": {
+          "expert_upload_bytes": 982720512,
+          "expert_upload_calls": 720,
+          "expert_cache_misses": 80,
+          "expert_cache_hits": 304,
+          "kernel_launches": 1461,
+          "router_host_round_trips": 48
+        },
+        "differing_reference_counters": [],
+        "wall_ms": 94.974138,
+        "kernel_ms": 34.634901,
+        "h2d_ms": 38.472466,
+        "overlap_ms": 0.0,
+        "idle_ms": 21.829747,
+        "h2d_bytes": 982757380,
+        "h2d_calls": 769,
+        "h2d_by_stream_and_source": [
+          {
+            "stream": 13,
+            "source": "pageable",
+            "calls": 769,
+            "bytes": 982757380,
+            "active_ms": 38.472466,
+            "with_kernels_ms": 0.0,
+            "outside_kernels_ms": 38.472466
+          }
+        ],
+        "kernels_by_time": [
+          {
+            "kernel": "void (anonymous namespace)::ink2g_gemv_bf16_kernel<9, true>(std::conditional<true, (anonymous namespace)::Ink2gBlockJobs, (anonymous namespace)::Ink2gJobs>::type, int)",
+            "calls": 97,
+            "milliseconds": 10.307708
+          },
+          {
+            "kernel": "void (anonymous namespace)::selected_product<false, true>(Exl3Plane const*, unsigned int const*, int, float const*, float*, int, int, bool)",
+            "calls": 144,
+            "milliseconds": 6.640671
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_route_kernel(float const*, float const*, double, int, int, unsigned int*, float*, float*, int)",
+            "calls": 48,
+            "milliseconds": 4.391807
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_attn_fold_kernel<true, (anonymous namespace)::Ink2gQ8Group, false>(float const*, (anonymous namespace)::Ink2gQ8Group const*, long, long const*, long, int, double*, long, float*, int, int, int, int)",
+            "calls": 48,
+            "milliseconds": 2.81952
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_gemv_bf16_kernel<12, true>(std::conditional<true, (anonymous namespace)::Ink2gBlockJobs, (anonymous namespace)::Ink2gJobs>::type, int)",
+            "calls": 48,
+            "milliseconds": 2.267229
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_norm_kernel(float const*, float const*, double, float*, int)",
+            "calls": 113,
+            "milliseconds": 1.757472
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_mix_dot_kernel((anonymous namespace)::Ink2gStates, int, float const*, int, double, double*, int)",
+            "calls": 96,
+            "milliseconds": 1.621536
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_attn_scores_kernel<true, (anonymous namespace)::Ink2gQ8Group, false>(float const*, float const*, float const*, (anonymous namespace)::Ink2gQ8Group const*, long, long const*, long, int, int, int, double*, long, int, int, int, int, int)",
+            "calls": 48,
+            "milliseconds": 1.556095
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_conv_kernel<false, false>(int, float const*, float const*, float*, float const*, float const*, int, float const*, float*, int, int, int, float*, int)",
+            "calls": 192,
+            "milliseconds": 0.90288
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_mix_out_kernel((anonymous namespace)::Ink2gStates, int, int, double const*, float*, long, int)",
+            "calls": 96,
+            "milliseconds": 0.685567
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_heads_kernel(int, float const*, float const*, double, double, long const*, long, int, double, float*, long, int, int)",
+            "calls": 192,
+            "milliseconds": 0.494432
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_swiglu_kernel<false>(float const*, float const*, double, double, float*, long, int, unsigned int const*)",
+            "calls": 48,
+            "milliseconds": 0.307328
+          },
+          {
+            "kernel": "void (anonymous namespace)::rotate<true, true, false, false>(float const*, __half const*, float*, int, int, int, int, Exl3Plane const*, int, int, unsigned int const*, unsigned int const*)",
+            "calls": 144,
+            "milliseconds": 0.255008
+          },
+          {
+            "kernel": "void (anonymous namespace)::rotate<false, true, false, false>(float const*, __half const*, float*, int, int, int, int, Exl3Plane const*, int, int, unsigned int const*, unsigned int const*)",
+            "calls": 144,
+            "milliseconds": 0.251456
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_gate_kernel(float*, float const*, long)",
+            "calls": 48,
+            "milliseconds": 0.125184
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_sum_kernel(float const*, float const*, float*, long, int, int)",
+            "calls": 48,
+            "milliseconds": 0.114368
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_pack_full_kv<(anonymous namespace)::Ink2gQ8Group, (anonymous namespace)::Ink2gQ8Group>(float const*, float const*, (anonymous namespace)::Ink2gQ8Group*, (anonymous namespace)::Ink2gQ8Group*, long, long, long const*, int)",
+            "calls": 48,
+            "milliseconds": 0.06224
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_argmax_kernel(float const*, unsigned int*, int)",
+            "calls": 1,
+            "milliseconds": 0.03968
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_embed_kernel<true>(unsigned short const*, unsigned int const*, float const*, double, float*, int, (anonymous namespace)::Ink2gBf16Block const*)",
+            "calls": 1,
+            "milliseconds": 0.025312
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_softcap_kernel(float*, double, long)",
+            "calls": 1,
+            "milliseconds": 0.009408
+          }
+        ],
+        "driver_apis": [
+          {
+            "thread": "main",
+            "api": "cuMemcpyHtoDAsync_v2",
+            "calls": 769,
+            "wall_ns": 52889170,
+            "cpu_ns": 60000000
+          },
+          {
+            "thread": "main",
+            "api": "cuMemcpyDtoHAsync_v2",
+            "calls": 49,
+            "wall_ns": 25605930,
+            "cpu_ns": 0
+          },
+          {
+            "thread": "main",
+            "api": "cuLaunchKernel",
+            "calls": 1605,
+            "wall_ns": 10928579,
+            "cpu_ns": 10000000
+          },
+          {
+            "thread": "main",
+            "api": "cuCtxGetCurrent",
+            "calls": 869,
+            "wall_ns": 2672949,
+            "cpu_ns": 0
+          },
+          {
+            "thread": "main",
+            "api": "cuKernelGetFunction",
+            "calls": 97,
+            "wall_ns": 348340,
+            "cpu_ns": 0
+          },
+          {
+            "thread": "main",
+            "api": "cuStreamSynchronize",
+            "calls": 50,
+            "wall_ns": 343980,
+            "cpu_ns": 0
+          },
+          {
+            "thread": "main",
+            "api": "cuCtxGetDevice_v2",
+            "calls": 97,
+            "wall_ns": 337380,
+            "cpu_ns": 0
+          },
+          {
+            "thread": "main",
+            "api": "cuKernelSetAttribute",
+            "calls": 97,
+            "wall_ns": 305570,
+            "cpu_ns": 0
+          },
+          {
+            "thread": "main",
+            "api": "cuMemcpyDtoDAsync_v2",
+            "calls": 8,
+            "wall_ns": 96050,
+            "cpu_ns": 0
+          }
+        ],
+        "h2d_outside_kernels_ms": 38.472466
+      },
+      {
+        "start_ns": 25536234846787,
+        "end_ns": 25536310189516,
+        "clock_tick_ns": 10000000.0,
+        "process_cpu_ns": 70000000,
+        "main_cpu_ns": 70000000,
+        "marker": 3,
+        "arm": "default",
+        "case": "disambiguation_qa-028",
+        "position": 34,
+        "starting_positions": [
+          277
+        ],
+        "input": [
+          [
+            1,
+            149878
+          ]
+        ],
+        "output": [
+          158117
+        ],
+        "counters": {
+          "expert_upload_bytes": 806837760,
+          "expert_upload_calls": 567,
+          "expert_cache_misses": 63,
+          "expert_cache_hits": 321,
+          "kernel_launches": 1461,
+          "router_host_round_trips": 48
+        },
+        "differing_reference_counters": [],
+        "wall_ms": 75.342729,
+        "kernel_ms": 34.477192,
+        "h2d_ms": 27.569627,
+        "overlap_ms": 0.0,
+        "idle_ms": 13.260102,
+        "h2d_bytes": 806874628,
+        "h2d_calls": 616,
+        "h2d_by_stream_and_source": [
+          {
+            "stream": 13,
+            "source": "pageable",
+            "calls": 616,
+            "bytes": 806874628,
+            "active_ms": 27.569627,
+            "with_kernels_ms": 0.0,
+            "outside_kernels_ms": 27.569627
+          }
+        ],
+        "kernels_by_time": [
+          {
+            "kernel": "void (anonymous namespace)::ink2g_gemv_bf16_kernel<9, true>(std::conditional<true, (anonymous namespace)::Ink2gBlockJobs, (anonymous namespace)::Ink2gJobs>::type, int)",
+            "calls": 97,
+            "milliseconds": 10.318544
+          },
+          {
+            "kernel": "void (anonymous namespace)::selected_product<false, true>(Exl3Plane const*, unsigned int const*, int, float const*, float*, int, int, bool)",
+            "calls": 144,
+            "milliseconds": 6.645138
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_route_kernel(float const*, float const*, double, int, int, unsigned int*, float*, float*, int)",
+            "calls": 48,
+            "milliseconds": 4.395114
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_attn_fold_kernel<true, (anonymous namespace)::Ink2gQ8Group, false>(float const*, (anonymous namespace)::Ink2gQ8Group const*, long, long const*, long, int, double*, long, float*, int, int, int, int)",
+            "calls": 48,
+            "milliseconds": 2.637956
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_gemv_bf16_kernel<12, true>(std::conditional<true, (anonymous namespace)::Ink2gBlockJobs, (anonymous namespace)::Ink2gJobs>::type, int)",
+            "calls": 48,
+            "milliseconds": 2.266919
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_norm_kernel(float const*, float const*, double, float*, int)",
+            "calls": 113,
+            "milliseconds": 1.75517
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_mix_dot_kernel((anonymous namespace)::Ink2gStates, int, float const*, int, double, double*, int)",
+            "calls": 96,
+            "milliseconds": 1.621891
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_attn_scores_kernel<true, (anonymous namespace)::Ink2gQ8Group, false>(float const*, float const*, float const*, (anonymous namespace)::Ink2gQ8Group const*, long, long const*, long, int, int, int, double*, long, int, int, int, int, int)",
+            "calls": 48,
+            "milliseconds": 1.557635
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_conv_kernel<false, false>(int, float const*, float const*, float*, float const*, float const*, int, float const*, float*, int, int, int, float*, int)",
+            "calls": 192,
+            "milliseconds": 0.904898
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_mix_out_kernel((anonymous namespace)::Ink2gStates, int, int, double const*, float*, long, int)",
+            "calls": 96,
+            "milliseconds": 0.685123
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_heads_kernel(int, float const*, float const*, double, double, long const*, long, int, double, float*, long, int, int)",
+            "calls": 192,
+            "milliseconds": 0.494786
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_swiglu_kernel<false>(float const*, float const*, double, double, float*, long, int, unsigned int const*)",
+            "calls": 48,
+            "milliseconds": 0.304416
+          },
+          {
+            "kernel": "void (anonymous namespace)::rotate<true, true, false, false>(float const*, __half const*, float*, int, int, int, int, Exl3Plane const*, int, int, unsigned int const*, unsigned int const*)",
+            "calls": 144,
+            "milliseconds": 0.253473
+          },
+          {
+            "kernel": "void (anonymous namespace)::rotate<false, true, false, false>(float const*, __half const*, float*, int, int, int, int, Exl3Plane const*, int, int, unsigned int const*, unsigned int const*)",
+            "calls": 144,
+            "milliseconds": 0.252
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_gate_kernel(float*, float const*, long)",
+            "calls": 48,
+            "milliseconds": 0.125793
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_sum_kernel(float const*, float const*, float*, long, int, int)",
+            "calls": 48,
+            "milliseconds": 0.11472
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_pack_full_kv<(anonymous namespace)::Ink2gQ8Group, (anonymous namespace)::Ink2gQ8Group>(float const*, float const*, (anonymous namespace)::Ink2gQ8Group*, (anonymous namespace)::Ink2gQ8Group*, long, long, long const*, int)",
+            "calls": 48,
+            "milliseconds": 0.062528
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_argmax_kernel(float const*, unsigned int*, int)",
+            "calls": 1,
+            "milliseconds": 0.039616
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_embed_kernel<true>(unsigned short const*, unsigned int const*, float const*, double, float*, int, (anonymous namespace)::Ink2gBf16Block const*)",
+            "calls": 1,
+            "milliseconds": 0.025376
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_softcap_kernel(float*, double, long)",
+            "calls": 1,
+            "milliseconds": 0.016096
+          }
+        ],
+        "driver_apis": [
+          {
+            "thread": "main",
+            "api": "cuMemcpyHtoDAsync_v2",
+            "calls": 616,
+            "wall_ns": 35463490,
+            "cpu_ns": 30000000
+          },
+          {
+            "thread": "main",
+            "api": "cuMemcpyDtoHAsync_v2",
+            "calls": 49,
+            "wall_ns": 30628429,
+            "cpu_ns": 30000000
+          },
+          {
+            "thread": "main",
+            "api": "cuLaunchKernel",
+            "calls": 1605,
+            "wall_ns": 6302380,
+            "cpu_ns": 10000000
+          },
+          {
+            "thread": "main",
+            "api": "cuCtxGetCurrent",
+            "calls": 716,
+            "wall_ns": 970350,
+            "cpu_ns": 0
+          },
+          {
+            "thread": "main",
+            "api": "cuStreamSynchronize",
+            "calls": 50,
+            "wall_ns": 181650,
+            "cpu_ns": 0
+          },
+          {
+            "thread": "main",
+            "api": "cuKernelGetFunction",
+            "calls": 97,
+            "wall_ns": 155120,
+            "cpu_ns": 0
+          },
+          {
+            "thread": "main",
+            "api": "cuKernelSetAttribute",
+            "calls": 97,
+            "wall_ns": 142440,
+            "cpu_ns": 0
+          },
+          {
+            "thread": "main",
+            "api": "cuCtxGetDevice_v2",
+            "calls": 97,
+            "wall_ns": 131950,
+            "cpu_ns": 0
+          },
+          {
+            "thread": "main",
+            "api": "cuMemcpyDtoDAsync_v2",
+            "calls": 8,
+            "wall_ns": 65300,
+            "cpu_ns": 0
+          }
+        ],
+        "h2d_outside_kernels_ms": 27.569627
+      },
+      {
+        "start_ns": 25538103463617,
+        "end_ns": 25538183123406,
+        "clock_tick_ns": 10000000.0,
+        "process_cpu_ns": 80000000,
+        "main_cpu_ns": 80000000,
+        "marker": 4,
+        "arm": "default",
+        "case": "disambiguation_qa-028",
+        "position": 60,
+        "starting_positions": [
+          303
+        ],
+        "input": [
+          [
+            1,
+            198
+          ]
+        ],
+        "output": [
+          33175
+        ],
+        "counters": {
+          "expert_upload_bytes": 751057920,
+          "expert_upload_calls": 558,
+          "expert_cache_misses": 62,
+          "expert_cache_hits": 322,
+          "kernel_launches": 1461,
+          "router_host_round_trips": 48
+        },
+        "differing_reference_counters": [],
+        "wall_ms": 79.659789,
+        "kernel_ms": 34.656105,
+        "h2d_ms": 27.62584,
+        "overlap_ms": 0.0,
+        "idle_ms": 17.34418,
+        "h2d_bytes": 751094788,
+        "h2d_calls": 607,
+        "h2d_by_stream_and_source": [
+          {
+            "stream": 13,
+            "source": "pageable",
+            "calls": 607,
+            "bytes": 751094788,
+            "active_ms": 27.62584,
+            "with_kernels_ms": 0.0,
+            "outside_kernels_ms": 27.62584
+          }
+        ],
+        "kernels_by_time": [
+          {
+            "kernel": "void (anonymous namespace)::ink2g_gemv_bf16_kernel<9, true>(std::conditional<true, (anonymous namespace)::Ink2gBlockJobs, (anonymous namespace)::Ink2gJobs>::type, int)",
+            "calls": 97,
+            "milliseconds": 10.312495
+          },
+          {
+            "kernel": "void (anonymous namespace)::selected_product<false, true>(Exl3Plane const*, unsigned int const*, int, float const*, float*, int, int, bool)",
+            "calls": 144,
+            "milliseconds": 6.636859
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_route_kernel(float const*, float const*, double, int, int, unsigned int*, float*, float*, int)",
+            "calls": 48,
+            "milliseconds": 4.388026
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_attn_fold_kernel<true, (anonymous namespace)::Ink2gQ8Group, false>(float const*, (anonymous namespace)::Ink2gQ8Group const*, long, long const*, long, int, double*, long, float*, int, int, int, int)",
+            "calls": 48,
+            "milliseconds": 2.843674
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_gemv_bf16_kernel<12, true>(std::conditional<true, (anonymous namespace)::Ink2gBlockJobs, (anonymous namespace)::Ink2gJobs>::type, int)",
+            "calls": 48,
+            "milliseconds": 2.266553
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_norm_kernel(float const*, float const*, double, float*, int)",
+            "calls": 113,
+            "milliseconds": 1.752062
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_mix_dot_kernel((anonymous namespace)::Ink2gStates, int, float const*, int, double, double*, int)",
+            "calls": 96,
+            "milliseconds": 1.617339
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_attn_scores_kernel<true, (anonymous namespace)::Ink2gQ8Group, false>(float const*, float const*, float const*, (anonymous namespace)::Ink2gQ8Group const*, long, long const*, long, int, int, int, double*, long, int, int, int, int, int)",
+            "calls": 48,
+            "milliseconds": 1.556798
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_conv_kernel<false, false>(int, float const*, float const*, float*, float const*, float const*, int, float const*, float*, int, int, int, float*, int)",
+            "calls": 192,
+            "milliseconds": 0.904159
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_mix_out_kernel((anonymous namespace)::Ink2gStates, int, int, double const*, float*, long, int)",
+            "calls": 96,
+            "milliseconds": 0.684542
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_heads_kernel(int, float const*, float const*, double, double, long const*, long, int, double, float*, long, int, int)",
+            "calls": 192,
+            "milliseconds": 0.493248
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_swiglu_kernel<false>(float const*, float const*, double, double, float*, long, int, unsigned int const*)",
+            "calls": 48,
+            "milliseconds": 0.310528
+          },
+          {
+            "kernel": "void (anonymous namespace)::rotate<true, true, false, false>(float const*, __half const*, float*, int, int, int, int, Exl3Plane const*, int, int, unsigned int const*, unsigned int const*)",
+            "calls": 144,
+            "milliseconds": 0.253632
+          },
+          {
+            "kernel": "void (anonymous namespace)::rotate<false, true, false, false>(float const*, __half const*, float*, int, int, int, int, Exl3Plane const*, int, int, unsigned int const*, unsigned int const*)",
+            "calls": 144,
+            "milliseconds": 0.253183
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_gate_kernel(float*, float const*, long)",
+            "calls": 48,
+            "milliseconds": 0.125247
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_sum_kernel(float const*, float const*, float*, long, int, int)",
+            "calls": 48,
+            "milliseconds": 0.114496
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_pack_full_kv<(anonymous namespace)::Ink2gQ8Group, (anonymous namespace)::Ink2gQ8Group>(float const*, float const*, (anonymous namespace)::Ink2gQ8Group*, (anonymous namespace)::Ink2gQ8Group*, long, long, long const*, int)",
+            "calls": 48,
+            "milliseconds": 0.0624
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_argmax_kernel(float const*, unsigned int*, int)",
+            "calls": 1,
+            "milliseconds": 0.03888
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_embed_kernel<true>(unsigned short const*, unsigned int const*, float const*, double, float*, int, (anonymous namespace)::Ink2gBf16Block const*)",
+            "calls": 1,
+            "milliseconds": 0.026176
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_softcap_kernel(float*, double, long)",
+            "calls": 1,
+            "milliseconds": 0.015808
+          }
+        ],
+        "driver_apis": [
+          {
+            "thread": "main",
+            "api": "cuMemcpyHtoDAsync_v2",
+            "calls": 607,
+            "wall_ns": 37701820,
+            "cpu_ns": 30000000
+          },
+          {
+            "thread": "main",
+            "api": "cuMemcpyDtoHAsync_v2",
+            "calls": 49,
+            "wall_ns": 28637379,
+            "cpu_ns": 30000000
+          },
+          {
+            "thread": "main",
+            "api": "cuLaunchKernel",
+            "calls": 1605,
+            "wall_ns": 8607460,
+            "cpu_ns": 0
+          },
+          {
+            "thread": "main",
+            "api": "cuCtxGetCurrent",
+            "calls": 707,
+            "wall_ns": 1839580,
+            "cpu_ns": 0
+          },
+          {
+            "thread": "main",
+            "api": "cuStreamSynchronize",
+            "calls": 50,
+            "wall_ns": 348720,
+            "cpu_ns": 0
+          },
+          {
+            "thread": "main",
+            "api": "cuKernelGetFunction",
+            "calls": 97,
+            "wall_ns": 290380,
+            "cpu_ns": 0
+          },
+          {
+            "thread": "main",
+            "api": "cuKernelSetAttribute",
+            "calls": 97,
+            "wall_ns": 280380,
+            "cpu_ns": 0
+          },
+          {
+            "thread": "main",
+            "api": "cuCtxGetDevice_v2",
+            "calls": 97,
+            "wall_ns": 262500,
+            "cpu_ns": 0
+          },
+          {
+            "thread": "main",
+            "api": "cuMemcpyDtoDAsync_v2",
+            "calls": 8,
+            "wall_ns": 113920,
+            "cpu_ns": 0
+          }
+        ],
+        "h2d_outside_kernels_ms": 27.62584
+      },
+      {
+        "start_ns": 25543531766658,
+        "end_ns": 25543605820677,
+        "clock_tick_ns": 10000000.0,
+        "process_cpu_ns": 80000000,
+        "main_cpu_ns": 80000000,
+        "marker": 5,
+        "arm": "default",
+        "case": "disambiguation_qa-074",
+        "position": 34,
+        "starting_positions": [
+          178
+        ],
+        "input": [
+          [
+            1,
+            155803
+          ]
+        ],
+        "output": [
+          13
+        ],
+        "counters": {
+          "expert_upload_bytes": 623199744,
+          "expert_upload_calls": 459,
+          "expert_cache_misses": 51,
+          "expert_cache_hits": 333,
+          "kernel_launches": 1461,
+          "router_host_round_trips": 48
+        },
+        "differing_reference_counters": [],
+        "wall_ms": 74.054019,
+        "kernel_ms": 33.255647,
+        "h2d_ms": 25.145873,
+        "overlap_ms": 0.0,
+        "idle_ms": 15.618067,
+        "h2d_bytes": 623236612,
+        "h2d_calls": 508,
+        "h2d_by_stream_and_source": [
+          {
+            "stream": 13,
+            "source": "pageable",
+            "calls": 508,
+            "bytes": 623236612,
+            "active_ms": 25.145873,
+            "with_kernels_ms": 0.0,
+            "outside_kernels_ms": 25.145873
+          }
+        ],
+        "kernels_by_time": [
+          {
+            "kernel": "void (anonymous namespace)::ink2g_gemv_bf16_kernel<9, true>(std::conditional<true, (anonymous namespace)::Ink2gBlockJobs, (anonymous namespace)::Ink2gJobs>::type, int)",
+            "calls": 97,
+            "milliseconds": 10.294985
+          },
+          {
+            "kernel": "void (anonymous namespace)::selected_product<false, true>(Exl3Plane const*, unsigned int const*, int, float const*, float*, int, int, bool)",
+            "calls": 144,
+            "milliseconds": 6.635243
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_route_kernel(float const*, float const*, double, int, int, unsigned int*, float*, float*, int)",
+            "calls": 48,
+            "milliseconds": 4.377954
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_gemv_bf16_kernel<12, true>(std::conditional<true, (anonymous namespace)::Ink2gBlockJobs, (anonymous namespace)::Ink2gJobs>::type, int)",
+            "calls": 48,
+            "milliseconds": 2.265409
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_attn_fold_kernel<true, (anonymous namespace)::Ink2gQ8Group, false>(float const*, (anonymous namespace)::Ink2gQ8Group const*, long, long const*, long, int, double*, long, float*, int, int, int, int)",
+            "calls": 48,
+            "milliseconds": 1.759713
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_norm_kernel(float const*, float const*, double, float*, int)",
+            "calls": 113,
+            "milliseconds": 1.753282
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_mix_dot_kernel((anonymous namespace)::Ink2gStates, int, float const*, int, double, double*, int)",
+            "calls": 96,
+            "milliseconds": 1.618179
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_attn_scores_kernel<true, (anonymous namespace)::Ink2gQ8Group, false>(float const*, float const*, float const*, (anonymous namespace)::Ink2gQ8Group const*, long, long const*, long, int, int, int, double*, long, int, int, int, int, int)",
+            "calls": 48,
+            "milliseconds": 1.285856
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_conv_kernel<false, false>(int, float const*, float const*, float*, float const*, float const*, int, float const*, float*, int, int, int, float*, int)",
+            "calls": 192,
+            "milliseconds": 0.902753
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_mix_out_kernel((anonymous namespace)::Ink2gStates, int, int, double const*, float*, long, int)",
+            "calls": 96,
+            "milliseconds": 0.684064
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_heads_kernel(int, float const*, float const*, double, double, long const*, long, int, double, float*, long, int, int)",
+            "calls": 192,
+            "milliseconds": 0.49264
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_swiglu_kernel<false>(float const*, float const*, double, double, float*, long, int, unsigned int const*)",
+            "calls": 48,
+            "milliseconds": 0.304928
+          },
+          {
+            "kernel": "void (anonymous namespace)::rotate<true, true, false, false>(float const*, __half const*, float*, int, int, int, int, Exl3Plane const*, int, int, unsigned int const*, unsigned int const*)",
+            "calls": 144,
+            "milliseconds": 0.25328
+          },
+          {
+            "kernel": "void (anonymous namespace)::rotate<false, true, false, false>(float const*, __half const*, float*, int, int, int, int, Exl3Plane const*, int, int, unsigned int const*, unsigned int const*)",
+            "calls": 144,
+            "milliseconds": 0.252032
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_gate_kernel(float*, float const*, long)",
+            "calls": 48,
+            "milliseconds": 0.125248
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_sum_kernel(float const*, float const*, float*, long, int, int)",
+            "calls": 48,
+            "milliseconds": 0.114113
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_pack_full_kv<(anonymous namespace)::Ink2gQ8Group, (anonymous namespace)::Ink2gQ8Group>(float const*, float const*, (anonymous namespace)::Ink2gQ8Group*, (anonymous namespace)::Ink2gQ8Group*, long, long, long const*, int)",
+            "calls": 48,
+            "milliseconds": 0.062496
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_argmax_kernel(float const*, unsigned int*, int)",
+            "calls": 1,
+            "milliseconds": 0.038944
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_embed_kernel<true>(unsigned short const*, unsigned int const*, float const*, double, float*, int, (anonymous namespace)::Ink2gBf16Block const*)",
+            "calls": 1,
+            "milliseconds": 0.025312
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_softcap_kernel(float*, double, long)",
+            "calls": 1,
+            "milliseconds": 0.009216
+          }
+        ],
+        "driver_apis": [
+          {
+            "thread": "main",
+            "api": "cuMemcpyHtoDAsync_v2",
+            "calls": 508,
+            "wall_ns": 34139450,
+            "cpu_ns": 30000000
+          },
+          {
+            "thread": "main",
+            "api": "cuMemcpyDtoHAsync_v2",
+            "calls": 49,
+            "wall_ns": 26327849,
+            "cpu_ns": 20000000
+          },
+          {
+            "thread": "main",
+            "api": "cuLaunchKernel",
+            "calls": 1605,
+            "wall_ns": 8998480,
+            "cpu_ns": 0
+          },
+          {
+            "thread": "main",
+            "api": "cuCtxGetCurrent",
+            "calls": 608,
+            "wall_ns": 1914440,
+            "cpu_ns": 0
+          },
+          {
+            "thread": "main",
+            "api": "cuKernelGetFunction",
+            "calls": 97,
+            "wall_ns": 320680,
+            "cpu_ns": 0
+          },
+          {
+            "thread": "main",
+            "api": "cuCtxGetDevice_v2",
+            "calls": 97,
+            "wall_ns": 306960,
+            "cpu_ns": 0
+          },
+          {
+            "thread": "main",
+            "api": "cuKernelSetAttribute",
+            "calls": 97,
+            "wall_ns": 304320,
+            "cpu_ns": 0
+          },
+          {
+            "thread": "main",
+            "api": "cuStreamSynchronize",
+            "calls": 50,
+            "wall_ns": 273390,
+            "cpu_ns": 0
+          },
+          {
+            "thread": "main",
+            "api": "cuMemcpyDtoDAsync_v2",
+            "calls": 8,
+            "wall_ns": 80880,
+            "cpu_ns": 0
+          }
+        ],
+        "h2d_outside_kernels_ms": 25.145873
+      },
+      {
+        "start_ns": 25545351393240,
+        "end_ns": 25545412431999,
+        "clock_tick_ns": 10000000.0,
+        "process_cpu_ns": 50000000,
+        "main_cpu_ns": 50000000,
+        "marker": 6,
+        "arm": "default",
+        "case": "disambiguation_qa-074",
+        "position": 60,
+        "starting_positions": [
+          204
+        ],
+        "input": [
+          [
+            1,
+            164452
+          ]
+        ],
+        "output": [
+          11
+        ],
+        "counters": {
+          "expert_upload_bytes": 451422720,
+          "expert_upload_calls": 333,
+          "expert_cache_misses": 37,
+          "expert_cache_hits": 347,
+          "kernel_launches": 1461,
+          "router_host_round_trips": 48
+        },
+        "differing_reference_counters": [],
+        "wall_ms": 61.038759,
+        "kernel_ms": 33.655989,
+        "h2d_ms": 16.358636,
+        "overlap_ms": 0.0,
+        "idle_ms": 10.98903,
+        "h2d_bytes": 451459588,
+        "h2d_calls": 382,
+        "h2d_by_stream_and_source": [
+          {
+            "stream": 13,
+            "source": "pageable",
+            "calls": 382,
+            "bytes": 451459588,
+            "active_ms": 16.358636,
+            "with_kernels_ms": 0.0,
+            "outside_kernels_ms": 16.358636
+          }
+        ],
+        "kernels_by_time": [
+          {
+            "kernel": "void (anonymous namespace)::ink2g_gemv_bf16_kernel<9, true>(std::conditional<true, (anonymous namespace)::Ink2gBlockJobs, (anonymous namespace)::Ink2gJobs>::type, int)",
+            "calls": 97,
+            "milliseconds": 10.302182
+          },
+          {
+            "kernel": "void (anonymous namespace)::selected_product<false, true>(Exl3Plane const*, unsigned int const*, int, float const*, float*, int, int, bool)",
+            "calls": 144,
+            "milliseconds": 6.641953
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_route_kernel(float const*, float const*, double, int, int, unsigned int*, float*, float*, int)",
+            "calls": 48,
+            "milliseconds": 4.390114
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_gemv_bf16_kernel<12, true>(std::conditional<true, (anonymous namespace)::Ink2gBlockJobs, (anonymous namespace)::Ink2gJobs>::type, int)",
+            "calls": 48,
+            "milliseconds": 2.267716
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_attn_fold_kernel<true, (anonymous namespace)::Ink2gQ8Group, false>(float const*, (anonymous namespace)::Ink2gQ8Group const*, long, long const*, long, int, double*, long, float*, int, int, int, int)",
+            "calls": 48,
+            "milliseconds": 1.972354
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_norm_kernel(float const*, float const*, double, float*, int)",
+            "calls": 113,
+            "milliseconds": 1.754114
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_mix_dot_kernel((anonymous namespace)::Ink2gStates, int, float const*, int, double, double*, int)",
+            "calls": 96,
+            "milliseconds": 1.620929
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_attn_scores_kernel<true, (anonymous namespace)::Ink2gQ8Group, false>(float const*, float const*, float const*, (anonymous namespace)::Ink2gQ8Group const*, long, long const*, long, int, int, int, double*, long, int, int, int, int, int)",
+            "calls": 48,
+            "milliseconds": 1.416704
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_conv_kernel<false, false>(int, float const*, float const*, float*, float const*, float const*, int, float const*, float*, int, int, int, float*, int)",
+            "calls": 192,
+            "milliseconds": 0.905473
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_mix_out_kernel((anonymous namespace)::Ink2gStates, int, int, double const*, float*, long, int)",
+            "calls": 96,
+            "milliseconds": 0.685312
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_heads_kernel(int, float const*, float const*, double, double, long const*, long, int, double, float*, long, int, int)",
+            "calls": 192,
+            "milliseconds": 0.493314
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_swiglu_kernel<false>(float const*, float const*, double, double, float*, long, int, unsigned int const*)",
+            "calls": 48,
+            "milliseconds": 0.313216
+          },
+          {
+            "kernel": "void (anonymous namespace)::rotate<true, true, false, false>(float const*, __half const*, float*, int, int, int, int, Exl3Plane const*, int, int, unsigned int const*, unsigned int const*)",
+            "calls": 144,
+            "milliseconds": 0.25712
+          },
+          {
+            "kernel": "void (anonymous namespace)::rotate<false, true, false, false>(float const*, __half const*, float*, int, int, int, int, Exl3Plane const*, int, int, unsigned int const*, unsigned int const*)",
+            "calls": 144,
+            "milliseconds": 0.253696
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_gate_kernel(float*, float const*, long)",
+            "calls": 48,
+            "milliseconds": 0.125472
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_sum_kernel(float const*, float const*, float*, long, int, int)",
+            "calls": 48,
+            "milliseconds": 0.114624
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_pack_full_kv<(anonymous namespace)::Ink2gQ8Group, (anonymous namespace)::Ink2gQ8Group>(float const*, float const*, (anonymous namespace)::Ink2gQ8Group*, (anonymous namespace)::Ink2gQ8Group*, long, long, long const*, int)",
+            "calls": 48,
+            "milliseconds": 0.062528
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_argmax_kernel(float const*, unsigned int*, int)",
+            "calls": 1,
+            "milliseconds": 0.039456
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_embed_kernel<true>(unsigned short const*, unsigned int const*, float const*, double, float*, int, (anonymous namespace)::Ink2gBf16Block const*)",
+            "calls": 1,
+            "milliseconds": 0.025472
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_softcap_kernel(float*, double, long)",
+            "calls": 1,
+            "milliseconds": 0.01424
+          }
+        ],
+        "driver_apis": [
+          {
+            "thread": "main",
+            "api": "cuMemcpyDtoHAsync_v2",
+            "calls": 49,
+            "wall_ns": 28735640,
+            "cpu_ns": 30000000
+          },
+          {
+            "thread": "main",
+            "api": "cuMemcpyHtoDAsync_v2",
+            "calls": 382,
+            "wall_ns": 21646350,
+            "cpu_ns": 20000000
+          },
+          {
+            "thread": "main",
+            "api": "cuLaunchKernel",
+            "calls": 1605,
+            "wall_ns": 7196179,
+            "cpu_ns": 0
+          },
+          {
+            "thread": "main",
+            "api": "cuCtxGetCurrent",
+            "calls": 482,
+            "wall_ns": 1171160,
+            "cpu_ns": 0
+          },
+          {
+            "thread": "main",
+            "api": "cuStreamSynchronize",
+            "calls": 50,
+            "wall_ns": 340890,
+            "cpu_ns": 0
+          },
+          {
+            "thread": "main",
+            "api": "cuKernelGetFunction",
+            "calls": 97,
+            "wall_ns": 215450,
+            "cpu_ns": 0
+          },
+          {
+            "thread": "main",
+            "api": "cuKernelSetAttribute",
+            "calls": 97,
+            "wall_ns": 201610,
+            "cpu_ns": 0
+          },
+          {
+            "thread": "main",
+            "api": "cuCtxGetDevice_v2",
+            "calls": 97,
+            "wall_ns": 200750,
+            "cpu_ns": 0
+          },
+          {
+            "thread": "main",
+            "api": "cuMemcpyDtoDAsync_v2",
+            "calls": 8,
+            "wall_ns": 61240,
+            "cpu_ns": 0
+          }
+        ],
+        "h2d_outside_kernels_ms": 16.358636
+      },
+      {
+        "start_ns": 25551051203738,
+        "end_ns": 25551125033358,
+        "clock_tick_ns": 10000000.0,
+        "process_cpu_ns": 90000000,
+        "main_cpu_ns": 80000000,
+        "marker": 7,
+        "arm": "default",
+        "case": "disambiguation_qa-076",
+        "position": 34,
+        "starting_positions": [
+          198
+        ],
+        "input": [
+          [
+            1,
+            153345
+          ]
+        ],
+        "output": [
+          150080
+        ],
+        "counters": {
+          "expert_upload_bytes": 715018752,
+          "expert_upload_calls": 513,
+          "expert_cache_misses": 57,
+          "expert_cache_hits": 327,
+          "kernel_launches": 1461,
+          "router_host_round_trips": 48
+        },
+        "differing_reference_counters": [],
+        "wall_ms": 73.82962,
+        "kernel_ms": 33.57989,
+        "h2d_ms": 23.488287,
+        "overlap_ms": 0.0,
+        "idle_ms": 16.725507,
+        "h2d_bytes": 715055620,
+        "h2d_calls": 562,
+        "h2d_by_stream_and_source": [
+          {
+            "stream": 13,
+            "source": "pageable",
+            "calls": 562,
+            "bytes": 715055620,
+            "active_ms": 23.488287,
+            "with_kernels_ms": 0.0,
+            "outside_kernels_ms": 23.488287
+          }
+        ],
+        "kernels_by_time": [
+          {
+            "kernel": "void (anonymous namespace)::ink2g_gemv_bf16_kernel<9, true>(std::conditional<true, (anonymous namespace)::Ink2gBlockJobs, (anonymous namespace)::Ink2gJobs>::type, int)",
+            "calls": 97,
+            "milliseconds": 10.296688
+          },
+          {
+            "kernel": "void (anonymous namespace)::selected_product<false, true>(Exl3Plane const*, unsigned int const*, int, float const*, float*, int, int, bool)",
+            "calls": 144,
+            "milliseconds": 6.652652
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_route_kernel(float const*, float const*, double, int, int, unsigned int*, float*, float*, int)",
+            "calls": 48,
+            "milliseconds": 4.38644
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_gemv_bf16_kernel<12, true>(std::conditional<true, (anonymous namespace)::Ink2gBlockJobs, (anonymous namespace)::Ink2gJobs>::type, int)",
+            "calls": 48,
+            "milliseconds": 2.265221
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_attn_fold_kernel<true, (anonymous namespace)::Ink2gQ8Group, false>(float const*, (anonymous namespace)::Ink2gQ8Group const*, long, long const*, long, int, double*, long, float*, int, int, int, int)",
+            "calls": 48,
+            "milliseconds": 1.92554
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_norm_kernel(float const*, float const*, double, float*, int)",
+            "calls": 113,
+            "milliseconds": 1.752416
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_mix_dot_kernel((anonymous namespace)::Ink2gStates, int, float const*, int, double, double*, int)",
+            "calls": 96,
+            "milliseconds": 1.616962
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_attn_scores_kernel<true, (anonymous namespace)::Ink2gQ8Group, false>(float const*, float const*, float const*, (anonymous namespace)::Ink2gQ8Group const*, long, long const*, long, int, int, int, double*, long, int, int, int, int, int)",
+            "calls": 48,
+            "milliseconds": 1.411169
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_conv_kernel<false, false>(int, float const*, float const*, float*, float const*, float const*, int, float const*, float*, int, int, int, float*, int)",
+            "calls": 192,
+            "milliseconds": 0.903264
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_mix_out_kernel((anonymous namespace)::Ink2gStates, int, int, double const*, float*, long, int)",
+            "calls": 96,
+            "milliseconds": 0.68416
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_heads_kernel(int, float const*, float const*, double, double, long const*, long, int, double, float*, long, int, int)",
+            "calls": 192,
+            "milliseconds": 0.493184
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_swiglu_kernel<false>(float const*, float const*, double, double, float*, long, int, unsigned int const*)",
+            "calls": 48,
+            "milliseconds": 0.306528
+          },
+          {
+            "kernel": "void (anonymous namespace)::rotate<true, true, false, false>(float const*, __half const*, float*, int, int, int, int, Exl3Plane const*, int, int, unsigned int const*, unsigned int const*)",
+            "calls": 144,
+            "milliseconds": 0.255105
+          },
+          {
+            "kernel": "void (anonymous namespace)::rotate<false, true, false, false>(float const*, __half const*, float*, int, int, int, int, Exl3Plane const*, int, int, unsigned int const*, unsigned int const*)",
+            "calls": 144,
+            "milliseconds": 0.252545
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_gate_kernel(float*, float const*, long)",
+            "calls": 48,
+            "milliseconds": 0.12528
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_sum_kernel(float const*, float const*, float*, long, int, int)",
+            "calls": 48,
+            "milliseconds": 0.114368
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_pack_full_kv<(anonymous namespace)::Ink2gQ8Group, (anonymous namespace)::Ink2gQ8Group>(float const*, float const*, (anonymous namespace)::Ink2gQ8Group*, (anonymous namespace)::Ink2gQ8Group*, long, long, long const*, int)",
+            "calls": 48,
+            "milliseconds": 0.062368
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_argmax_kernel(float const*, unsigned int*, int)",
+            "calls": 1,
+            "milliseconds": 0.03968
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_embed_kernel<true>(unsigned short const*, unsigned int const*, float const*, double, float*, int, (anonymous namespace)::Ink2gBf16Block const*)",
+            "calls": 1,
+            "milliseconds": 0.025312
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_softcap_kernel(float*, double, long)",
+            "calls": 1,
+            "milliseconds": 0.011008
+          }
+        ],
+        "driver_apis": [
+          {
+            "thread": "main",
+            "api": "cuMemcpyHtoDAsync_v2",
+            "calls": 562,
+            "wall_ns": 32007550,
+            "cpu_ns": 20000000
+          },
+          {
+            "thread": "main",
+            "api": "cuMemcpyDtoHAsync_v2",
+            "calls": 49,
+            "wall_ns": 24776430,
+            "cpu_ns": 20000000
+          },
+          {
+            "thread": "main",
+            "api": "cuLaunchKernel",
+            "calls": 1605,
+            "wall_ns": 10525180,
+            "cpu_ns": 0
+          },
+          {
+            "thread": "main",
+            "api": "cuCtxGetCurrent",
+            "calls": 662,
+            "wall_ns": 2651140,
+            "cpu_ns": 0
+          },
+          {
+            "thread": "main",
+            "api": "cuStreamSynchronize",
+            "calls": 50,
+            "wall_ns": 430080,
+            "cpu_ns": 0
+          },
+          {
+            "thread": "main",
+            "api": "cuKernelGetFunction",
+            "calls": 97,
+            "wall_ns": 372040,
+            "cpu_ns": 0
+          },
+          {
+            "thread": "main",
+            "api": "cuCtxGetDevice_v2",
+            "calls": 97,
+            "wall_ns": 361200,
+            "cpu_ns": 0
+          },
+          {
+            "thread": "main",
+            "api": "cuKernelSetAttribute",
+            "calls": 97,
+            "wall_ns": 357240,
+            "cpu_ns": 0
+          },
+          {
+            "thread": "main",
+            "api": "cuMemcpyDtoDAsync_v2",
+            "calls": 8,
+            "wall_ns": 80200,
+            "cpu_ns": 0
+          }
+        ],
+        "h2d_outside_kernels_ms": 23.488287
+      },
+      {
+        "start_ns": 25552868096999,
+        "end_ns": 25552936783068,
+        "clock_tick_ns": 10000000.0,
+        "process_cpu_ns": 60000000,
+        "main_cpu_ns": 60000000,
+        "marker": 8,
+        "arm": "default",
+        "case": "disambiguation_qa-076",
+        "position": 60,
+        "starting_positions": [
+          224
+        ],
+        "input": [
+          [
+            1,
+            175749
+          ]
+        ],
+        "output": [
+          48986
+        ],
+        "counters": {
+          "expert_upload_bytes": 599187456,
+          "expert_upload_calls": 432,
+          "expert_cache_misses": 48,
+          "expert_cache_hits": 336,
+          "kernel_launches": 1461,
+          "router_host_round_trips": 48
+        },
+        "differing_reference_counters": [],
+        "wall_ms": 68.686069,
+        "kernel_ms": 33.97052,
+        "h2d_ms": 20.535477,
+        "overlap_ms": 0.0,
+        "idle_ms": 14.144328,
+        "h2d_bytes": 599224324,
+        "h2d_calls": 481,
+        "h2d_by_stream_and_source": [
+          {
+            "stream": 13,
+            "source": "pageable",
+            "calls": 481,
+            "bytes": 599224324,
+            "active_ms": 20.535477,
+            "with_kernels_ms": 0.0,
+            "outside_kernels_ms": 20.535477
+          }
+        ],
+        "kernels_by_time": [
+          {
+            "kernel": "void (anonymous namespace)::ink2g_gemv_bf16_kernel<9, true>(std::conditional<true, (anonymous namespace)::Ink2gBlockJobs, (anonymous namespace)::Ink2gJobs>::type, int)",
+            "calls": 97,
+            "milliseconds": 10.306199
+          },
+          {
+            "kernel": "void (anonymous namespace)::selected_product<false, true>(Exl3Plane const*, unsigned int const*, int, float const*, float*, int, int, bool)",
+            "calls": 144,
+            "milliseconds": 6.643378
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_route_kernel(float const*, float const*, double, int, int, unsigned int*, float*, float*, int)",
+            "calls": 48,
+            "milliseconds": 4.395883
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_gemv_bf16_kernel<12, true>(std::conditional<true, (anonymous namespace)::Ink2gBlockJobs, (anonymous namespace)::Ink2gJobs>::type, int)",
+            "calls": 48,
+            "milliseconds": 2.267334
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_attn_fold_kernel<true, (anonymous namespace)::Ink2gQ8Group, false>(float const*, (anonymous namespace)::Ink2gQ8Group const*, long, long const*, long, int, double*, long, float*, int, int, int, int)",
+            "calls": 48,
+            "milliseconds": 2.142439
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_norm_kernel(float const*, float const*, double, float*, int)",
+            "calls": 113,
+            "milliseconds": 1.758306
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_mix_dot_kernel((anonymous namespace)::Ink2gStates, int, float const*, int, double, double*, int)",
+            "calls": 96,
+            "milliseconds": 1.62103
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_attn_scores_kernel<true, (anonymous namespace)::Ink2gQ8Group, false>(float const*, float const*, float const*, (anonymous namespace)::Ink2gQ8Group const*, long, long const*, long, int, int, int, double*, long, int, int, int, int, int)",
+            "calls": 48,
+            "milliseconds": 1.559459
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_conv_kernel<false, false>(int, float const*, float const*, float*, float const*, float const*, int, float const*, float*, int, int, int, float*, int)",
+            "calls": 192,
+            "milliseconds": 0.904739
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_mix_out_kernel((anonymous namespace)::Ink2gStates, int, int, double const*, float*, long, int)",
+            "calls": 96,
+            "milliseconds": 0.686532
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_heads_kernel(int, float const*, float const*, double, double, long const*, long, int, double, float*, long, int, int)",
+            "calls": 192,
+            "milliseconds": 0.492704
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_swiglu_kernel<false>(float const*, float const*, double, double, float*, long, int, unsigned int const*)",
+            "calls": 48,
+            "milliseconds": 0.307009
+          },
+          {
+            "kernel": "void (anonymous namespace)::rotate<true, true, false, false>(float const*, __half const*, float*, int, int, int, int, Exl3Plane const*, int, int, unsigned int const*, unsigned int const*)",
+            "calls": 144,
+            "milliseconds": 0.255521
+          },
+          {
+            "kernel": "void (anonymous namespace)::rotate<false, true, false, false>(float const*, __half const*, float*, int, int, int, int, Exl3Plane const*, int, int, unsigned int const*, unsigned int const*)",
+            "calls": 144,
+            "milliseconds": 0.253408
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_gate_kernel(float*, float const*, long)",
+            "calls": 48,
+            "milliseconds": 0.125281
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_sum_kernel(float const*, float const*, float*, long, int, int)",
+            "calls": 48,
+            "milliseconds": 0.114658
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_pack_full_kv<(anonymous namespace)::Ink2gQ8Group, (anonymous namespace)::Ink2gQ8Group>(float const*, float const*, (anonymous namespace)::Ink2gQ8Group*, (anonymous namespace)::Ink2gQ8Group*, long, long, long const*, int)",
+            "calls": 48,
+            "milliseconds": 0.062336
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_argmax_kernel(float const*, unsigned int*, int)",
+            "calls": 1,
+            "milliseconds": 0.039456
+          },
+          {
+            "kernel": "void (anonymous namespace)::ink2g_embed_kernel<true>(unsigned short const*, unsigned int const*, float const*, double, float*, int, (anonymous namespace)::Ink2gBf16Block const*)",
+            "calls": 1,
+            "milliseconds": 0.025792
+          },
+          {
+            "kernel": "(anonymous namespace)::ink2g_softcap_kernel(float*, double, long)",
+            "calls": 1,
+            "milliseconds": 0.009056
+          }
+        ],
+        "driver_apis": [
+          {
+            "thread": "main",
+            "api": "cuMemcpyHtoDAsync_v2",
+            "calls": 481,
+            "wall_ns": 27722929,
+            "cpu_ns": 20000000
+          },
+          {
+            "thread": "main",
+            "api": "cuMemcpyDtoHAsync_v2",
+            "calls": 49,
+            "wall_ns": 26520770,
+            "cpu_ns": 10000000
+          },
+          {
+            "thread": "main",
+            "api": "cuLaunchKernel",
+            "calls": 1605,
+            "wall_ns": 9493690,
+            "cpu_ns": 0
+          },
+          {
+            "thread": "main",
+            "api": "cuCtxGetCurrent",
+            "calls": 581,
+            "wall_ns": 2160570,
+            "cpu_ns": 0
+          },
+          {
+            "thread": "main",
+            "api": "cuStreamSynchronize",
+            "calls": 50,
+            "wall_ns": 422260,
+            "cpu_ns": 0
+          },
+          {
+            "thread": "main",
+            "api": "cuKernelGetFunction",
+            "calls": 97,
+            "wall_ns": 360310,
+            "cpu_ns": 0
+          },
+          {
+            "thread": "main",
+            "api": "cuKernelSetAttribute",
+            "calls": 97,
+            "wall_ns": 347200,
+            "cpu_ns": 0
+          },
+          {
+            "thread": "main",
+            "api": "cuCtxGetDevice_v2",
+            "calls": 97,
+            "wall_ns": 334990,
+            "cpu_ns": 0
+          },
+          {
+            "thread": "main",
+            "api": "cuMemcpyDtoDAsync_v2",
+            "calls": 8,
+            "wall_ns": 73010,
+            "cpu_ns": 0
+          }
+        ],
+        "h2d_outside_kernels_ms": 20.535477
+      }
+    ]
+  }
+}

@@ -58,6 +58,7 @@ def poll_ready_lanes(root):
         ("c4-q8-retention/protocol-check.json", root / "c4-q8-retention/reconcile_retention.py", 230, []),
         ("c4-q8-transfer/protocol-check.json", root / "c4-q8-transfer/reconcile_transfer.py", 230, []),
         ("c4-q8-pinned-retained/cache-build.json", root / "c4-q8-pinned-retained/reconcile_pinned.py", 230, []),
+        ("c4-q8-residual-projections/protocol-check.json", root / "c4-q8-residual-projections/reconcile_residual.py", 230, []),
         ("c4-q8-cpu-shards/linux-qualification.json", root / "c4-q8-cpu-shards/reconcile_cpu.py", 230, []),
         ("c4-q8-cpu-shards/layer-traffic.json", root / "c4-q8-cpu-shards/overlap_bounds.py", 12, []),
         ("c4-q8-cpu-shards/trace-parser-check.json", root / "c4-q8-cpu-shards/collect_windows.py", 220, []),

@@ -21,7 +21,7 @@ def module(name, path):
     return mod
 
 
-def main(directory=HERE, native=FOLD):
+def main(directory=HERE, native=FOLD, router_plan=PROJECTIONS / "shape-coverage.json"):
     evidence = json.loads((COLD / "c4-cold-experts.json").read_bytes())
     parent = json.loads((BASE / "kv-serving.json").read_bytes())
     assert evidence["phase"] == parent["phase"] == "complete" and evidence["quality_preserved"]
@@ -56,7 +56,7 @@ def main(directory=HERE, native=FOLD):
             "visit-retention.native": native / "visit-retention.native",
             "cache-build.json": native / "cache-build.json",
             "cold-result.json": COLD / "c4-cold-experts.json",
-            "router-plan.json": PROJECTIONS / "shape-coverage.json",
+            "router-plan.json": router_plan,
             "projection-plan.json": PROJECTIONS / "projection-plan.json",
             "projection_trial.py": PROJECTIONS / "projection_trial.py",
             "grant_profiles.py": BASE / "grant_profiles.py",
