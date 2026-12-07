@@ -1,0 +1,302 @@
+diff --git a/crates/memra-engine/src/bin/inkling2_exl3.rs b/crates/memra-engine/src/bin/inkling2_exl3.rs
+index 3409506126..37d677a699 100644
+--- a/crates/memra-engine/src/bin/inkling2_exl3.rs
++++ b/crates/memra-engine/src/bin/inkling2_exl3.rs
+@@ -9,7 +9,7 @@ mod prompt_lookup;
+ mod source;
+ use memra_engine::inkling2_gpu::{
+     Dev, Exl3HostPriorities, Exl3ServingOptions, Head, HostPlanCounters, HostVisitProfile,
+-    Observer, Route, SessionChunk, SmallBf16Plan, Tap,
++    Observer, Route, SessionChunk, SmallBf16Plan, Tap, VisitScoring,
+ };
+ use memra_gguf::model_packs::inkling2::exl3::Exl3TextWeights;
+ use memra_gguf::safetensors::StModel;
+@@ -81,6 +81,7 @@ fn expert_wave_transfer(request: &Value) -> Result<Option<&str>, String> {
+ enum JointExpertSchedule<'a> {
+     Default,
+     VisitRetained {
++        scoring: VisitScoring,
+         transfer: Option<&'a str>,
+     },
+     Wave {
+@@ -99,7 +100,14 @@ fn joint_expert_schedule(request: &Value) -> Result<JointExpertSchedule<'_>, Str
+                 retain: false,
+                 transfer,
+             }),
+-            Some("visit_retained_wave") => Ok(JointExpertSchedule::VisitRetained { transfer }),
++            Some("visit_retained_wave") => Ok(JointExpertSchedule::VisitRetained {
++                scoring: VisitScoring::FourGrants,
++                transfer,
++            }),
++            Some("decayed_visit_retained_wave") => Ok(JointExpertSchedule::VisitRetained {
++                scoring: VisitScoring::Decayed,
++                transfer,
++            }),
+             Some("retained_wave") => Ok(JointExpertSchedule::Wave {
+                 retain: true,
+                 transfer,
+@@ -120,9 +128,17 @@ fn joint_expert_transfers_require_an_explicit_schedule() {
+             &json!({"expert_schedule":"visit_retained_wave", "expert_wave_transfer":"overlap_gather"})
+         ),
+         Ok(JointExpertSchedule::VisitRetained {
++            scoring: VisitScoring::FourGrants,
+             transfer: Some("overlap_gather")
+         })
+     );
++    assert_eq!(
++        joint_expert_schedule(&json!({"expert_schedule":"decayed_visit_retained_wave"})),
++        Ok(JointExpertSchedule::VisitRetained {
++            scoring: VisitScoring::Decayed,
++            transfer: None
++        })
++    );
+     assert!(joint_expert_schedule(&json!({"expert_wave_transfer":"overlap_gather"})).is_err());
+     assert!(
+         joint_expert_schedule(&json!({"expert_schedule":"wave","expert_wave_transfer":1})).is_err()
+@@ -1330,7 +1346,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
+                             let schedule = joint_expert_schedule(&req)?;
+                             let router_threads = req.get("host_router_threads").map(|v| v.as_u64()
+                                 .and_then(|n| usize::try_from(n).ok()).ok_or("host_router_threads must be a nonnegative integer")).transpose()?.unwrap_or(0);
+-                            let quartet = matches!(&schedule, JointExpertSchedule::Wave{transfer:Some("first_four"),..} | JointExpertSchedule::VisitRetained{transfer:Some("first_four")});
++                            let quartet = matches!(&schedule, JointExpertSchedule::Wave{transfer:Some("first_four"),..} | JointExpertSchedule::VisitRetained{transfer:Some("first_four"),..});
+                             let joint_q8 = req.get("joint_q8_attention").map(|v| v.as_bool()
+                                 .ok_or("joint_q8_attention must be a boolean")).transpose()?.unwrap_or(false);
+                             let plan = match req.get("small_bf16_projections") {
+@@ -1347,8 +1363,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
+                             let decoded = route.with_host_router(router_threads,batch.len(),quartet,|route| route.with_small_bf16_plan(plan, |route| {
+                                 route.with_joint_q8_attention(joint_q8, |route| route.with_single_decode_host_limit(limit, |route| match schedule {
+                                     JointExpertSchedule::Default => route.decode_sessions(&batch, all_logits),
+-                                    JointExpertSchedule::VisitRetained {transfer} =>
+-                                        route.decode_sessions_with_visit_retention(&batch, all_logits, transfer),
++                                    JointExpertSchedule::VisitRetained {scoring,transfer} =>
++                                        route.decode_sessions_with_visit_scoring(&batch, all_logits, transfer, scoring),
+                                     JointExpertSchedule::Wave { retain, transfer } =>
+                                         route.decode_sessions_with_expert_transfer(&batch, all_logits, retain, transfer),
+                                 }))
+diff --git a/crates/memra-engine/src/inkling2_gpu.rs b/crates/memra-engine/src/inkling2_gpu.rs
+index 502caab5b8..9ebe603d36 100644
+--- a/crates/memra-engine/src/inkling2_gpu.rs
++++ b/crates/memra-engine/src/inkling2_gpu.rs
+@@ -50,6 +50,7 @@ pub fn numeric_class(plan: &ModelPlan) -> Result<String, String> {
+ mod bf16_blocks;
+ mod decode_slots;
+ mod decode_visits;
++pub use decode_visits::VisitScoring;
+ mod exl3;
+ mod expert_product_groups;
+ mod expert_waves;
+@@ -1036,7 +1037,7 @@ pub struct Dev {
+     pub first_four_promoted_bytes: Cell<u64>,
+     exl3_decode_slots_for_request: bool,
+     exl3_joint_decode_retention: bool,
+-    decode_visit_sessions: Option<Vec<(usize, u64)>>,
++    decode_visit_sessions: Option<(VisitScoring, Vec<(usize, u64)>)>,
+     ranked_visit_layers: Cell<u64>,
+     pub deferred_retained_bytes: Cell<u64>,
+     pub deferred_retained_layers: Cell<u64>,
+@@ -4428,6 +4429,17 @@ impl<'a> Route<'a> {
+         batch: &[(usize, u32)],
+         logits: bool,
+         transfer: Option<&str>,
++    ) -> Result<(Vec<u64>, CallOut), String> {
++        self.decode_sessions_with_visit_scoring(batch, logits, transfer, VisitScoring::FourGrants)
++    }
++
++    /// Keep expert weights in the existing decode slots using the selected visit history.
++    pub fn decode_sessions_with_visit_scoring(
++        &mut self,
++        batch: &[(usize, u32)],
++        logits: bool,
++        transfer: Option<&str>,
++        scoring: VisitScoring,
+     ) -> Result<(Vec<u64>, CallOut), String> {
+         if batch.is_empty()
+             || batch.len() > 8
+@@ -4443,7 +4455,7 @@ impl<'a> Route<'a> {
+                 .ok_or("visit retention session out of range")?;
+             sessions.push((id, state.as_ref().map_or(self.position, |s| s.position)));
+         }
+-        let previous = self.dev.decode_visit_sessions.replace(sessions);
++        let previous = self.dev.decode_visit_sessions.replace((scoring, sessions));
+         let result = self.decode_sessions_with_expert_transfer(batch, logits, true, transfer);
+         self.dev.decode_visit_sessions = previous;
+         result
+diff --git a/crates/memra-engine/src/inkling2_gpu/decode_visits.rs b/crates/memra-engine/src/inkling2_gpu/decode_visits.rs
+index 8bcee8ca2f..2323feac7b 100644
+--- a/crates/memra-engine/src/inkling2_gpu/decode_visits.rs
++++ b/crates/memra-engine/src/inkling2_gpu/decode_visits.rs
+@@ -2,14 +2,32 @@
+ use super::decode_slots::Slots;
+ use std::collections::VecDeque;
+ 
++#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
++pub enum VisitScoring {
++    #[default]
++    FourGrants,
++    Decayed,
++}
++
+ #[derive(Default)]
+ pub(super) struct VisitRetention {
++    scoring: VisitScoring,
++    decayed: Vec<u16>,
+     grants: VecDeque<Vec<(usize, u64, Vec<u32>)>>,
+     consecutive: usize,
+     touched: Vec<u64>,
+ }
+ 
+ impl VisitRetention {
++    pub(super) fn set_scoring(&mut self, scoring: VisitScoring) {
++        if self.scoring != scoring {
++            *self = Self {
++                scoring,
++                ..Self::default()
++            };
++        }
++    }
++
+     pub(super) fn ranked(&self) -> bool {
+         self.consecutive > 11
+     }
+@@ -32,20 +50,39 @@ impl VisitRetention {
+             return Err("invalid joint decode visit grant".into());
+         }
+         let continuous = self.grants.back().is_some_and(|previous| {
+-            sessions.iter().any(|&(id, pos)| {
++            let follows = |&(id, pos): &(usize, u64)| {
+                 previous
+                     .iter()
+                     .any(|(old, at, _)| *old == id && at.checked_add(1) == Some(pos))
+-            })
++            };
++            match self.scoring {
++                VisitScoring::FourGrants => sessions.iter().any(follows),
++                // The accumulator pools votes across the current cohort. A reused or
++                // retired session invalidates that cohort's history. Reordering is fine.
++                VisitScoring::Decayed => {
++                    sessions.len() == previous.len() && sessions.iter().all(follows)
++                }
++            }
+         });
+         if !continuous {
+             self.grants.clear();
+             self.consecutive = 0;
+             self.touched.clear();
++            self.decayed.clear();
+         }
+         self.consecutive += 1;
+-        if self.grants.len() == 4 {
+-            self.grants.pop_front();
++        match self.scoring {
++            VisitScoring::Decayed => {
++                self.grants.clear();
++                self.decayed.resize(sizes.len(), 0);
++                for score in &mut self.decayed {
++                    *score = (u32::from(*score) * 7 / 8) as u16;
++                }
++            }
++            VisitScoring::FourGrants if self.grants.len() == 4 => {
++                self.grants.pop_front();
++            }
++            VisitScoring::FourGrants => {}
+         }
+         let mut grant = Vec::with_capacity(sessions.len());
+         for (&(id, pos), row) in sessions.iter().zip(routed.chunks_exact(top)) {
+@@ -53,6 +90,11 @@ impl VisitRetention {
+             for &e in row {
+                 if !unique.contains(&e) {
+                     unique.push(e);
++                    if self.scoring == VisitScoring::Decayed {
++                        // Q8 fixed point. Eight distinct sessions can add at most 8192
++                        // per expert after the 7/8 decay, keeping the result in u16.
++                        self.decayed[e as usize] += 4 * 256;
++                    }
+                 }
+             }
+             grant.push((id, pos, unique));
+@@ -67,6 +109,10 @@ impl VisitRetention {
+             }
+             return Ok(result);
+         }
++        if self.scoring == VisitScoring::Decayed {
++            let scores: Vec<_> = self.decayed.iter().map(|v| (v >> 8) as u8).collect();
++            return slots.retain_by_visits(routed, sizes, &scores, &mut self.touched, step, fill);
++        }
+         let mut scores = vec![0u8; sizes.len()];
+         for (age, entries) in self.grants.iter().rev().enumerate() {
+             for (id, pos, experts) in entries {
+@@ -88,6 +134,50 @@ impl VisitRetention {
+ mod tests {
+     use super::*;
+ 
++    #[test]
++    fn decayed_votes_follow_the_cohort_and_count_duplicate_ranks_once() {
++        let mut slots = Slots::new(2);
++        let mut history = VisitRetention::default();
++        history.set_scoring(VisitScoring::Decayed);
++        let sizes = [1; 3];
++        for step in 0..128 {
++            let mut sessions: Vec<_> = (0..8).map(|id| (id, step)).collect();
++            if step % 2 == 1 {
++                sessions.reverse();
++            }
++            history
++                .retain(&mut slots, &sessions, &[1; 16], 2, &sizes, |_, _| Ok(()))
++                .unwrap();
++        }
++        assert!(history.ranked());
++        assert_eq!(history.decayed[1] >> 8, 255);
++        history
++            .retain(
++                &mut slots,
++                &[(0, 128), (7, 128)],
++                &[2, 2, 2, 2],
++                2,
++                &sizes,
++                |_, _| Ok(()),
++            )
++            .unwrap();
++        assert_eq!(history.decayed, [0, 0, 8 * 256]);
++        history
++            .retain(
++                &mut slots,
++                &[(0, 0), (7, 129)],
++                &[1, 1, 1, 1],
++                2,
++                &sizes,
++                |_, _| Ok(()),
++            )
++            .unwrap();
++        assert_eq!(history.decayed, [0, 8 * 256, 0]);
++        assert!(!history.ranked());
++        history.set_scoring(VisitScoring::FourGrants);
++        assert!(history.decayed.is_empty());
++    }
++
+     #[test]
+     fn recent_sessions_follow_ids_through_reordering_and_clear_on_rewind() {
+         let mut slots = Slots::new(1);
+diff --git a/crates/memra-engine/src/inkling2_gpu/exl3.rs b/crates/memra-engine/src/inkling2_gpu/exl3.rs
+index 8f6f33ea0e..69b127b27f 100644
+--- a/crates/memra-engine/src/inkling2_gpu/exl3.rs
++++ b/crates/memra-engine/src/inkling2_gpu/exl3.rs
+@@ -1918,15 +1918,10 @@ impl<'a> Cache<'a> {
+             };
+             Ok(())
+         };
+-        let result = if let Some(sessions) = dev.decode_visit_sessions.as_deref() {
+-            visits.get_or_insert_with(Default::default).retain(
+-                &mut owners,
+-                sessions,
+-                ids,
+-                top,
+-                sizes,
+-                upload,
+-            )
++        let result = if let Some((scoring, sessions)) = dev.decode_visit_sessions.as_ref() {
++            let history = visits.get_or_insert_with(Default::default);
++            history.set_scoring(*scoring);
++            history.retain(&mut owners, sessions, ids, top, sizes, upload)
+         } else {
+             visits = None;
+             owners.retain_routed(ordered.as_deref().unwrap_or(ids), sizes, upload)

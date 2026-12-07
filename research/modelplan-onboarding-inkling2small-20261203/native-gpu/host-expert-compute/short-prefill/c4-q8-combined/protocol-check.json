@@ -1,0 +1,17 @@
+{
+  "driver_sha256": "8dc0a84c64e78e9314c173944f6933a8e9dac1e1202789b78d684b5f1fd9488d",
+  "launcher_sha256": "4641d6b48d2bed9052440b2d0fd7ab7cf0592f6d3b682d3885200844dce6a8e1",
+  "test_sha256": "7db58c770015bcf5ac60de55fd46178fb3144817bc8a00b8c6014e9431993516",
+  "requests_per_arm": {
+    "six_pinned": 378,
+    "eight_pinned": 378,
+    "eight_pinned_decay": 378
+  },
+  "causal_contrasts": 3,
+  "late_four_user_steps": 360,
+  "simulated_trace_marks": 6,
+  "evidence_rejections": 4,
+  "changed_weak_head_rejected": true,
+  "changed_answer_path_rejected": true,
+  "scope": "Layby loopback HTTP on Linux CPU with simulated native events."
+}
