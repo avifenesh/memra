@@ -1,0 +1,614 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "cohort": [
+    "disambiguation_qa-003",
+    "disambiguation_qa-028",
+    "disambiguation_qa-074",
+    "disambiguation_qa-076"
+  ],
+  "route_file_sha256": "b4d129af455f5ae9fc32e585b7540b92899eaad42d44e3dc4b4acee191dd71ec",
+  "parent_receipt_sha256": "f271decf24e24362d1779aa1d5a8c372162682ce82343b27a4fedaaefbcd4881",
+  "synchronous_first_11": {
+    "grants": 11,
+    "distinct_experts_per_layer": 11.558712121212121,
+    "selections_per_layer": 32,
+    "expert_layer_steps_by_number_of_users": [
+      866,
+      2290,
+      338,
+      2609
+    ],
+    "fraction_selections_redundant_for_weight_lookup": 0.6387902462121212,
+    "fraction_selections_in_experts_used_by_multiple_users": 0.9487452651515151,
+    "host_selections": 2041,
+    "distinct_host_lookups": 890,
+    "unshared_host_weight_bytes": 25039507968,
+    "shared_host_weight_bytes": 10973574144
+  },
+  "synchronous_late": {
+    "grants": 30,
+    "distinct_experts_per_layer": 24.73472222222222,
+    "selections_per_layer": 32,
+    "expert_layer_steps_by_number_of_users": [
+      28254,
+      5030,
+      1570,
+      764
+    ],
+    "fraction_selections_redundant_for_weight_lookup": 0.2270399305555556,
+    "fraction_selections_in_experts_used_by_multiple_users": 0.3868489583333333,
+    "host_selections": 12443,
+    "distinct_host_lookups": 10941,
+    "unshared_host_weight_bytes": 155094455808,
+    "shared_host_weight_bytes": 136327961088
+  },
+  "overlapping_windows_late_distinct_min_median_max": [
+    24.73472222222222,
+    25.352777777777778,
+    26.301388888888887
+  ],
+  "windows": {
+    "synchronous": {
+      "grants": 30,
+      "distinct_experts_per_layer": 24.73472222222222,
+      "selections_per_layer": 32,
+      "expert_layer_steps_by_number_of_users": [
+        28254,
+        5030,
+        1570,
+        764
+      ],
+      "fraction_selections_redundant_for_weight_lookup": 0.2270399305555556,
+      "fraction_selections_in_experts_used_by_multiple_users": 0.3868489583333333,
+      "host_selections": 12443,
+      "distinct_host_lookups": 10941,
+      "unshared_host_weight_bytes": 155094455808,
+      "shared_host_weight_bytes": 136327961088
+    },
+    "staggered": {
+      "grants": 30,
+      "distinct_experts_per_layer": 25.75138888888889,
+      "selections_per_layer": 32,
+      "expert_layer_steps_by_number_of_users": [
+        30366,
+        4961,
+        1228,
+        527
+      ],
+      "fraction_selections_redundant_for_weight_lookup": 0.1952690972222222,
+      "fraction_selections_in_experts_used_by_multiple_users": 0.34101562500000004,
+      "host_selections": 11024,
+      "distinct_host_lookups": 9995,
+      "unshared_host_weight_bytes": 137470058496,
+      "shared_host_weight_bytes": 124404512256
+    },
+    "span4-0": {
+      "grants": 30,
+      "distinct_experts_per_layer": 24.8375,
+      "selections_per_layer": 32,
+      "expert_layer_steps_by_number_of_users": [
+        28474,
+        5012,
+        1538,
+        742
+      ],
+      "fraction_selections_redundant_for_weight_lookup": 0.22382812500000004,
+      "fraction_selections_in_experts_used_by_multiple_users": 0.38207465277777775,
+      "host_selections": 12183,
+      "distinct_host_lookups": 10669,
+      "unshared_host_weight_bytes": 151842885120,
+      "shared_host_weight_bytes": 133004229120
+    },
+    "span4-1": {
+      "grants": 30,
+      "distinct_experts_per_layer": 24.8,
+      "selections_per_layer": 32,
+      "expert_layer_steps_by_number_of_users": [
+        28360,
+        5021,
+        1646,
+        685
+      ],
+      "fraction_selections_redundant_for_weight_lookup": 0.22499999999999998,
+      "fraction_selections_in_experts_used_by_multiple_users": 0.38454861111111116,
+      "host_selections": 12092,
+      "distinct_host_lookups": 10586,
+      "unshared_host_weight_bytes": 150728325120,
+      "shared_host_weight_bytes": 131925832704
+    },
+    "span4-2": {
+      "grants": 30,
+      "distinct_experts_per_layer": 25.025694444444444,
+      "selections_per_layer": 32,
+      "expert_layer_steps_by_number_of_users": [
+        28876,
+        4997,
+        1446,
+        718
+      ],
+      "fraction_selections_redundant_for_weight_lookup": 0.21794704861111114,
+      "fraction_selections_in_experts_used_by_multiple_users": 0.37335069444444446,
+      "host_selections": 12253,
+      "distinct_host_lookups": 10826,
+      "unshared_host_weight_bytes": 152753527296,
+      "shared_host_weight_bytes": 134985470976
+    },
+    "span4-3": {
+      "grants": 30,
+      "distinct_experts_per_layer": 25.297916666666666,
+      "selections_per_layer": 32,
+      "expert_layer_steps_by_number_of_users": [
+        29562,
+        4744,
+        1462,
+        661
+      ],
+      "fraction_selections_redundant_for_weight_lookup": 0.2094401041666667,
+      "fraction_selections_in_experts_used_by_multiple_users": 0.3584635416666667,
+      "host_selections": 12201,
+      "distinct_host_lookups": 10941,
+      "unshared_host_weight_bytes": 152094454272,
+      "shared_host_weight_bytes": 136331942400
+    },
+    "span4-4": {
+      "grants": 30,
+      "distinct_experts_per_layer": 25.12152777777778,
+      "selections_per_layer": 32,
+      "expert_layer_steps_by_number_of_users": [
+        29085,
+        4984,
+        1397,
+        709
+      ],
+      "fraction_selections_redundant_for_weight_lookup": 0.21495225694444442,
+      "fraction_selections_in_experts_used_by_multiple_users": 0.36881510416666663,
+      "host_selections": 12479,
+      "distinct_host_lookups": 11086,
+      "unshared_host_weight_bytes": 155569724928,
+      "shared_host_weight_bytes": 138133527552
+    },
+    "span4-5": {
+      "grants": 30,
+      "distinct_experts_per_layer": 25.194444444444443,
+      "selections_per_layer": 32,
+      "expert_layer_steps_by_number_of_users": [
+        29416,
+        4656,
+        1480,
+        728
+      ],
+      "fraction_selections_redundant_for_weight_lookup": 0.21267361111111116,
+      "fraction_selections_in_experts_used_by_multiple_users": 0.36163194444444446,
+      "host_selections": 12135,
+      "distinct_host_lookups": 10791,
+      "unshared_host_weight_bytes": 151267585536,
+      "shared_host_weight_bytes": 134474411520
+    },
+    "span12-0": {
+      "grants": 30,
+      "distinct_experts_per_layer": 25.486805555555556,
+      "selections_per_layer": 32,
+      "expert_layer_steps_by_number_of_users": [
+        29975,
+        4683,
+        1433,
+        610
+      ],
+      "fraction_selections_redundant_for_weight_lookup": 0.20353732638888888,
+      "fraction_selections_in_experts_used_by_multiple_users": 0.3495008680555556,
+      "host_selections": 12100,
+      "distinct_host_lookups": 10805,
+      "unshared_host_weight_bytes": 150828189696,
+      "shared_host_weight_bytes": 134638225920
+    },
+    "span12-1": {
+      "grants": 30,
+      "distinct_experts_per_layer": 25.3625,
+      "selections_per_layer": 32,
+      "expert_layer_steps_by_number_of_users": [
+        29756,
+        4611,
+        1518,
+        637
+      ],
+      "fraction_selections_redundant_for_weight_lookup": 0.20742187499999998,
+      "fraction_selections_in_experts_used_by_multiple_users": 0.35425347222222225,
+      "host_selections": 11942,
+      "distinct_host_lookups": 10644,
+      "unshared_host_weight_bytes": 148942457856,
+      "shared_host_weight_bytes": 132756350976
+    },
+    "span12-2": {
+      "grants": 30,
+      "distinct_experts_per_layer": 25.45625,
+      "selections_per_layer": 32,
+      "expert_layer_steps_by_number_of_users": [
+        29788,
+        4896,
+        1392,
+        581
+      ],
+      "fraction_selections_redundant_for_weight_lookup": 0.20449218749999998,
+      "fraction_selections_in_experts_used_by_multiple_users": 0.3535590277777778,
+      "host_selections": 11908,
+      "distinct_host_lookups": 10666,
+      "unshared_host_weight_bytes": 148503103488,
+      "shared_host_weight_bytes": 132972254208
+    },
+    "span12-3": {
+      "grants": 30,
+      "distinct_experts_per_layer": 25.619444444444444,
+      "selections_per_layer": 32,
+      "expert_layer_steps_by_number_of_users": [
+        30258,
+        4640,
+        1434,
+        560
+      ],
+      "fraction_selections_redundant_for_weight_lookup": 0.19939236111111114,
+      "fraction_selections_in_experts_used_by_multiple_users": 0.343359375,
+      "host_selections": 11769,
+      "distinct_host_lookups": 10562,
+      "unshared_host_weight_bytes": 146685841920,
+      "shared_host_weight_bytes": 131582444544
+    },
+    "span12-4": {
+      "grants": 30,
+      "distinct_experts_per_layer": 25.040277777777778,
+      "selections_per_layer": 32,
+      "expert_layer_steps_by_number_of_users": [
+        28955,
+        4918,
+        1451,
+        734
+      ],
+      "fraction_selections_redundant_for_weight_lookup": 0.21749131944444444,
+      "fraction_selections_in_experts_used_by_multiple_users": 0.3716362847222222,
+      "host_selections": 11823,
+      "distinct_host_lookups": 10453,
+      "unshared_host_weight_bytes": 147532119552,
+      "shared_host_weight_bytes": 130387511808
+    },
+    "span12-5": {
+      "grants": 30,
+      "distinct_experts_per_layer": 25.408333333333335,
+      "selections_per_layer": 32,
+      "expert_layer_steps_by_number_of_users": [
+        29820,
+        4646,
+        1520,
+        602
+      ],
+      "fraction_selections_redundant_for_weight_lookup": 0.20598958333333328,
+      "fraction_selections_in_experts_used_by_multiple_users": 0.35286458333333337,
+      "host_selections": 11715,
+      "distinct_host_lookups": 10470,
+      "unshared_host_weight_bytes": 146038629888,
+      "shared_host_weight_bytes": 130447936512
+    },
+    "span32-0": {
+      "grants": 30,
+      "distinct_experts_per_layer": 25.338194444444444,
+      "selections_per_layer": 32,
+      "expert_layer_steps_by_number_of_users": [
+        29616,
+        4754,
+        1512,
+        605
+      ],
+      "fraction_selections_redundant_for_weight_lookup": 0.20818142361111114,
+      "fraction_selections_in_experts_used_by_multiple_users": 0.3572916666666667,
+      "host_selections": 11805,
+      "distinct_host_lookups": 10531,
+      "unshared_host_weight_bytes": 147097410048,
+      "shared_host_weight_bytes": 131043681792
+    },
+    "span32-1": {
+      "grants": 30,
+      "distinct_experts_per_layer": 25.93888888888889,
+      "selections_per_layer": 32,
+      "expert_layer_steps_by_number_of_users": [
+        30932,
+        4614,
+        1304,
+        502
+      ],
+      "fraction_selections_redundant_for_weight_lookup": 0.1894097222222222,
+      "fraction_selections_in_experts_used_by_multiple_users": 0.32873263888888893,
+      "host_selections": 11700,
+      "distinct_host_lookups": 10585,
+      "unshared_host_weight_bytes": 145830979584,
+      "shared_host_weight_bytes": 131838202368
+    },
+    "span32-2": {
+      "grants": 30,
+      "distinct_experts_per_layer": 26.033333333333335,
+      "selections_per_layer": 32,
+      "expert_layer_steps_by_number_of_users": [
+        31080,
+        4659,
+        1314,
+        435
+      ],
+      "fraction_selections_redundant_for_weight_lookup": 0.18645833333333328,
+      "fraction_selections_in_experts_used_by_multiple_users": 0.32552083333333337,
+      "host_selections": 11454,
+      "distinct_host_lookups": 10382,
+      "unshared_host_weight_bytes": 142695447552,
+      "shared_host_weight_bytes": 129162304512
+    },
+    "span32-3": {
+      "grants": 30,
+      "distinct_experts_per_layer": 25.73472222222222,
+      "selections_per_layer": 32,
+      "expert_layer_steps_by_number_of_users": [
+        30355,
+        4890,
+        1307,
+        506
+      ],
+      "fraction_selections_redundant_for_weight_lookup": 0.1957899305555556,
+      "fraction_selections_in_experts_used_by_multiple_users": 0.3412543402777778,
+      "host_selections": 10920,
+      "distinct_host_lookups": 9898,
+      "unshared_host_weight_bytes": 136024510464,
+      "shared_host_weight_bytes": 123062768640
+    },
+    "span32-4": {
+      "grants": 30,
+      "distinct_experts_per_layer": 24.922916666666666,
+      "selections_per_layer": 32,
+      "expert_layer_steps_by_number_of_users": [
+        28735,
+        4864,
+        1543,
+        747
+      ],
+      "fraction_selections_redundant_for_weight_lookup": 0.2211588541666667,
+      "fraction_selections_in_experts_used_by_multiple_users": 0.3764105902777778,
+      "host_selections": 12186,
+      "distinct_host_lookups": 10791,
+      "unshared_host_weight_bytes": 151958467584,
+      "shared_host_weight_bytes": 134550056448
+    },
+    "span32-5": {
+      "grants": 30,
+      "distinct_experts_per_layer": 25.524305555555557,
+      "selections_per_layer": 32,
+      "expert_layer_steps_by_number_of_users": [
+        30010,
+        4716,
+        1478,
+        551
+      ],
+      "fraction_selections_redundant_for_weight_lookup": 0.20236545138888884,
+      "fraction_selections_in_experts_used_by_multiple_users": 0.3487413194444444,
+      "host_selections": 11288,
+      "distinct_host_lookups": 10167,
+      "unshared_host_weight_bytes": 140697907200,
+      "shared_host_weight_bytes": 126573497856
+    },
+    "span64-0": {
+      "grants": 30,
+      "distinct_experts_per_layer": 25.313194444444445,
+      "selections_per_layer": 32,
+      "expert_layer_steps_by_number_of_users": [
+        29484,
+        4952,
+        1368,
+        647
+      ],
+      "fraction_selections_redundant_for_weight_lookup": 0.2089626736111111,
+      "fraction_selections_in_experts_used_by_multiple_users": 0.36015624999999996,
+      "host_selections": 11713,
+      "distinct_host_lookups": 10448,
+      "unshared_host_weight_bytes": 145990771200,
+      "shared_host_weight_bytes": 130084724736
+    },
+    "span64-1": {
+      "grants": 30,
+      "distinct_experts_per_layer": 25.510416666666668,
+      "selections_per_layer": 32,
+      "expert_layer_steps_by_number_of_users": [
+        29864,
+        4937,
+        1394,
+        540
+      ],
+      "fraction_selections_redundant_for_weight_lookup": 0.20279947916666663,
+      "fraction_selections_in_experts_used_by_multiple_users": 0.3519097222222223,
+      "host_selections": 11793,
+      "distinct_host_lookups": 10413,
+      "unshared_host_weight_bytes": 146897846784,
+      "shared_host_weight_bytes": 129486076416
+    },
+    "span64-2": {
+      "grants": 30,
+      "distinct_experts_per_layer": 26.016666666666666,
+      "selections_per_layer": 32,
+      "expert_layer_steps_by_number_of_users": [
+        31019,
+        4744,
+        1231,
+        470
+      ],
+      "fraction_selections_redundant_for_weight_lookup": 0.1869791666666667,
+      "fraction_selections_in_experts_used_by_multiple_users": 0.32684461805555554,
+      "host_selections": 11779,
+      "distinct_host_lookups": 10687,
+      "unshared_host_weight_bytes": 146431452672,
+      "shared_host_weight_bytes": 132805910016
+    },
+    "span64-3": {
+      "grants": 30,
+      "distinct_experts_per_layer": 25.28472222222222,
+      "selections_per_layer": 32,
+      "expert_layer_steps_by_number_of_users": [
+        29297,
+        5170,
+        1329,
+        614
+      ],
+      "fraction_selections_redundant_for_weight_lookup": 0.20985243055555558,
+      "fraction_selections_in_experts_used_by_multiple_users": 0.3642144097222222,
+      "host_selections": 10966,
+      "distinct_host_lookups": 9787,
+      "unshared_host_weight_bytes": 136834624512,
+      "shared_host_weight_bytes": 121903584768
+    },
+    "span64-4": {
+      "grants": 30,
+      "distinct_experts_per_layer": 24.82986111111111,
+      "selections_per_layer": 32,
+      "expert_layer_steps_by_number_of_users": [
+        28298,
+        5284,
+        1478,
+        695
+      ],
+      "fraction_selections_redundant_for_weight_lookup": 0.2240668402777778,
+      "fraction_selections_in_experts_used_by_multiple_users": 0.38589409722222223,
+      "host_selections": 12406,
+      "distinct_host_lookups": 10889,
+      "unshared_host_weight_bytes": 154650995712,
+      "shared_host_weight_bytes": 135668888064
+    },
+    "span64-5": {
+      "grants": 30,
+      "distinct_experts_per_layer": 24.90625,
+      "selections_per_layer": 32,
+      "expert_layer_steps_by_number_of_users": [
+        28669,
+        4977,
+        1419,
+        800
+      ],
+      "fraction_selections_redundant_for_weight_lookup": 0.2216796875,
+      "fraction_selections_in_experts_used_by_multiple_users": 0.3778428819444445,
+      "host_selections": 10722,
+      "distinct_host_lookups": 9554,
+      "unshared_host_weight_bytes": 133571773440,
+      "shared_host_weight_bytes": 118696928256
+    },
+    "span128-0": {
+      "grants": 30,
+      "distinct_experts_per_layer": 25.352777777777778,
+      "selections_per_layer": 32,
+      "expert_layer_steps_by_number_of_users": [
+        29481,
+        5082,
+        1345,
+        600
+      ],
+      "fraction_selections_redundant_for_weight_lookup": 0.20772569444444444,
+      "fraction_selections_in_experts_used_by_multiple_users": 0.3602213541666667,
+      "host_selections": 11984,
+      "distinct_host_lookups": 10717,
+      "unshared_host_weight_bytes": 149187059712,
+      "shared_host_weight_bytes": 133217229312
+    },
+    "span128-1": {
+      "grants": 30,
+      "distinct_experts_per_layer": 25.230555555555554,
+      "selections_per_layer": 32,
+      "expert_layer_steps_by_number_of_users": [
+        29066,
+        5303,
+        1444,
+        519
+      ],
+      "fraction_selections_redundant_for_weight_lookup": 0.21154513888888893,
+      "fraction_selections_in_experts_used_by_multiple_users": 0.3692274305555555,
+      "host_selections": 13164,
+      "distinct_host_lookups": 11665,
+      "unshared_host_weight_bytes": 163783710720,
+      "shared_host_weight_bytes": 145073078784
+    },
+    "span128-2": {
+      "grants": 30,
+      "distinct_experts_per_layer": 25.398611111111112,
+      "selections_per_layer": 32,
+      "expert_layer_steps_by_number_of_users": [
+        29734,
+        4799,
+        1416,
+        625
+      ],
+      "fraction_selections_redundant_for_weight_lookup": 0.20629340277777775,
+      "fraction_selections_in_experts_used_by_multiple_users": 0.35473090277777775,
+      "host_selections": 12206,
+      "distinct_host_lookups": 10923,
+      "unshared_host_weight_bytes": 151585053696,
+      "shared_host_weight_bytes": 135471232512
+    },
+    "span128-3": {
+      "grants": 30,
+      "distinct_experts_per_layer": 25.455555555555556,
+      "selections_per_layer": 32,
+      "expert_layer_steps_by_number_of_users": [
+        29704,
+        5046,
+        1340,
+        566
+      ],
+      "fraction_selections_redundant_for_weight_lookup": 0.20451388888888888,
+      "fraction_selections_in_experts_used_by_multiple_users": 0.3553819444444445,
+      "host_selections": 10392,
+      "distinct_host_lookups": 9460,
+      "unshared_host_weight_bytes": 129413541888,
+      "shared_host_weight_bytes": 117590206464
+    },
+    "span128-4": {
+      "grants": 30,
+      "distinct_experts_per_layer": 26.26875,
+      "selections_per_layer": 32,
+      "expert_layer_steps_by_number_of_users": [
+        31689,
+        4469,
+        1223,
+        446
+      ],
+      "fraction_selections_redundant_for_weight_lookup": 0.17910156249999998,
+      "fraction_selections_in_experts_used_by_multiple_users": 0.31230468749999996,
+      "host_selections": 11396,
+      "distinct_host_lookups": 10395,
+      "unshared_host_weight_bytes": 141717620736,
+      "shared_host_weight_bytes": 129099142656
+    },
+    "span128-5": {
+      "grants": 30,
+      "distinct_experts_per_layer": 25.041666666666668,
+      "selections_per_layer": 32,
+      "expert_layer_steps_by_number_of_users": [
+        28478,
+        5632,
+        1462,
+        488
+      ],
+      "fraction_selections_redundant_for_weight_lookup": 0.21744791666666663,
+      "fraction_selections_in_experts_used_by_multiple_users": 0.38198784722222223,
+      "host_selections": 11330,
+      "distinct_host_lookups": 10182,
+      "unshared_host_weight_bytes": 140862882816,
+      "shared_host_weight_bytes": 126442736640
+    },
+    "late-history": {
+      "grants": 30,
+      "distinct_experts_per_layer": 26.301388888888887,
+      "selections_per_layer": 32,
+      "expert_layer_steps_by_number_of_users": [
+        31543,
+        4835,
+        1117,
+        379
+      ],
+      "fraction_selections_redundant_for_weight_lookup": 0.17808159722222228,
+      "fraction_selections_in_experts_used_by_multiple_users": 0.3154730902777778,
+      "host_selections": 12509,
+      "distinct_host_lookups": 11441,
+      "unshared_host_weight_bytes": 155590875648,
+      "shared_host_weight_bytes": 142260945408
+    }
+  },
+  "scope": "Q8/Q8 archived per-user routes combined at equal decode positions or specified offsets. Counts model within-step weight reuse. Physical transfer also depends on cache state."
+}

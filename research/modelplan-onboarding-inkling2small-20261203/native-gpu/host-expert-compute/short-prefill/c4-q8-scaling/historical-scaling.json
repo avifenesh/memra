@@ -1,0 +1,125 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, GPU-cd2a0fff-afa1-46fa-e79a-3051683784d1, 580.178.04",
+  "kv": "q8_group32_f16_scale",
+  "source_sha256": {
+    "single12": "b3eb65671e1ce61678f86a6afec051a3a7f473d67552b3787cd117425eba3c2f",
+    "single64": "9f004ff7092ccb80206f4511a4382d295229d98d5075168afd87f51014f982f0",
+    "four64": "ad794343ecff49a492b05e067b01aa487873f07cb8845b656742e254d70e98f2",
+    "dispatch": "058ee9b11d5b9caac948673f86fa53a739df4202097ae8920286034646584078",
+    "sharing": "5bda18cf308b0a77b9ed5619a4de811bddb72f4f4ee50b10aaf89ac6e12c7867"
+  },
+  "single_12_output": {
+    "case": "disambiguation_qa-074",
+    "decode_tok_s": 16.960190291802956,
+    "intervals_per_trial": 11,
+    "trials": 4,
+    "mean_per_step": {
+      "kernel_launches": 1461.0,
+      "expert_upload_bytes": 594493579.6363636,
+      "expert_upload_calls": 96.54545454545455,
+      "expert_cache_misses": 48.27272727272727
+    }
+  },
+  "single_64_output": [
+    {
+      "arm": "split-fields",
+      "case": "disambiguation_qa-074",
+      "ttft_s": 4.843800898000154,
+      "decode_tok_s": 13.660219243030074,
+      "late_tok_s": 13.209270717946543,
+      "matches_c1": true,
+      "matches_c8": true
+    },
+    {
+      "arm": "joint-segments",
+      "case": "disambiguation_qa-074",
+      "ttft_s": 1.6599516910000602,
+      "decode_tok_s": 16.59927426308008,
+      "late_tok_s": 15.755245239795403,
+      "matches_c1": true,
+      "matches_c8": true
+    },
+    {
+      "arm": "joint-segments",
+      "case": "disambiguation_qa-074",
+      "ttft_s": 1.4872011119996387,
+      "decode_tok_s": 16.6974109955264,
+      "late_tok_s": 15.885921385416045,
+      "matches_c1": true,
+      "matches_c8": true
+    },
+    {
+      "arm": "split-fields",
+      "case": "disambiguation_qa-074",
+      "ttft_s": 1.6103952810008195,
+      "decode_tok_s": 16.47831379438499,
+      "late_tok_s": 15.641135387116119,
+      "matches_c1": true,
+      "matches_c8": true
+    }
+  ],
+  "four_64_output": [
+    {
+      "early_11": {
+        "wall_ms": 371.88736390909094,
+        "expert_bytes": 671114984.7272727,
+        "upload_calls": 483.90909090909093,
+        "launches": 3160.6363636363635,
+        "misses": 54.36363636363637,
+        "router_roundtrips": 48
+      },
+      "late_30": {
+        "wall_ms": 467.83439753333334,
+        "expert_bytes": 2928868761.6,
+        "upload_calls": 1214.5333333333333,
+        "launches": 3497.3333333333335,
+        "misses": 235.6,
+        "router_roundtrips": 48
+      },
+      "late_aggregate_tok_s": 8.526785570820508,
+      "median_ttft_s": 11.153033450000294
+    },
+    {
+      "early_11": {
+        "wall_ms": 359.4129241818182,
+        "expert_bytes": 671114984.7272727,
+        "upload_calls": 483.90909090909093,
+        "launches": 3160.6363636363635,
+        "misses": 54.36363636363637,
+        "router_roundtrips": 48
+      },
+      "late_30": {
+        "wall_ms": 440.5358564,
+        "expert_bytes": 2929667788.8,
+        "upload_calls": 1215.1333333333334,
+        "launches": 3497.3333333333335,
+        "misses": 235.66666666666666,
+        "router_roundtrips": 48
+      },
+      "late_aggregate_tok_s": 9.053392878183251,
+      "median_ttft_s": 10.20056759200088
+    }
+  ],
+  "projection_dispatch": [
+    {
+      "format": "q8",
+      "index": 0,
+      "http_sha256": "6a8142058f8d6ce953396fab0e08a9f5d1765a7d04a227244eddc6bf9ac0c0e8",
+      "specialized_projections": 0,
+      "grouped_launches": 0
+    },
+    {
+      "format": "q8",
+      "index": 1,
+      "http_sha256": "796aeddf8bde670b5fbdb24e6cd8ae7e2575f67825dd3118b0bb84e49b8314b8",
+      "specialized_projections": 0,
+      "grouped_launches": 0
+    }
+  ],
+  "shared_placement": "f2e5588797e9a49ddda9fd85c3ada5d61b8e32a868ea78979445b398daa6a91f",
+  "shared_policy": "ab541a4cdeb0ccc6e5ce83128c5875d166c484fdb5ca823dc20433693f81e32c",
+  "single_64_build": "f590dab06b4184915229c45c48d2b760089d1110",
+  "four_64_build": "a41f82c608da5d4fcb8e0b5d9ffb9b12effc413e",
+  "scope": "Historical C1 numbers use one prompt. The joint numbers include that prompt and three others. C1 and C4 were measured on different builds. The archived routes are a separate Q8 replay."
+}
