@@ -1,0 +1,59 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "joint_cost_sha256": "8d74789e7c185eac9c0c0367af57e027644fd3ab9a9778874278d4f19bfd4cda",
+  "offsets": 33,
+  "expanded_slots": 765,
+  "previous": {
+    "aggregate_tok_s": {
+      "minimum": 54.58854089653345,
+      "median": 55.69840682442816,
+      "maximum": 57.474700862597395
+    },
+    "budget_for_100": {
+      "trace_offsets": 33,
+      "copy_only_fits": 33,
+      "copy_only_ms": {
+        "minimum": 21.787878524363236,
+        "median": 26.87723464562569,
+        "maximum": 29.399138229512737
+      },
+      "uniform_kernel_speedup_on_feasible_offsets": {
+        "minimum": 2.3401164759480766,
+        "median": 3.2435711900423674,
+        "maximum": 3.9954604085034844
+      },
+      "outside_budget_with_current_routed_kernels_ms": {
+        "minimum": 9.07987165047065,
+        "median": 10.5399839228959,
+        "maximum": 12.759484983803986
+      }
+    }
+  },
+  "new_joint": {
+    "aggregate_tok_s": {
+      "minimum": 61.813355468865005,
+      "median": 63.25366323947181,
+      "maximum": 65.6122138536506
+    },
+    "budget_for_100": {
+      "trace_offsets": 33,
+      "copy_only_fits": 33,
+      "copy_only_ms": {
+        "minimum": 21.787878524363236,
+        "median": 26.87723464562569,
+        "maximum": 29.399138229512737
+      },
+      "uniform_kernel_speedup_on_feasible_offsets": {
+        "minimum": 1.897746325459781,
+        "median": 2.599026251243699,
+        "maximum": 3.201504107381666
+      },
+      "outside_budget_with_current_routed_kernels_ms": {
+        "minimum": 9.227767950996679,
+        "median": 10.701258292912513,
+        "maximum": 12.974443483803988
+      }
+    }
+  },
+  "scope": "GPU times averaged over two captured positions. Each offset uses its own per-layer mean bytes over 30 late steps and an optimally prefilled future-aware cache. Transfers operate at measured registered bandwidth. An implementation must still pay scheduling and CPU costs. These offsets reuse four frozen prompts."
+}
