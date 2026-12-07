@@ -1,0 +1,5939 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "index_sha256": "5a0be19104231f16e42d1608520c0735268b15f1dcd0e8a357871f3afc534aab",
+  "activity_sha256": "409207eed3ded7ef9212238ae439acafde63f0d97c82cb8a0667fdfd6deaf229",
+  "selection_sha256": "35c076d6a4f812deffb219b2e5a0cc8199036cef05433f1905139a5b541adff8",
+  "summary": {
+    "query": {
+      "gpu_total_ms": 29.670368,
+      "gpu_min_median_max_ms": [
+        0.614051,
+        0.618723,
+        0.62237
+      ],
+      "raw_min_median_max": [
+        0.01293041087962963,
+        0.013916015625,
+        0.015308521412037037
+      ],
+      "sample_layers_by_raw_fraction": [
+        8,
+        32,
+        47
+      ],
+      "layer_zero_percentile_raw": 0.20833333333333334
+    },
+    "gate": {
+      "gpu_total_ms": 29.630496,
+      "gpu_min_median_max_ms": [
+        0.610946,
+        0.6170420000000001,
+        0.624227
+      ],
+      "raw_min_median_max": [
+        0.012713396990740741,
+        0.013870804398148149,
+        0.015073423032407407
+      ],
+      "sample_layers_by_raw_fraction": [
+        44,
+        35,
+        2
+      ],
+      "layer_zero_percentile_raw": 0.041666666666666664
+    },
+    "attention_output": {
+      "gpu_total_ms": 39.355246,
+      "gpu_min_median_max_ms": [
+        0.815523,
+        0.819908,
+        0.825603
+      ],
+      "raw_min_median_max": [
+        0.014756944444444444,
+        0.015679253472222224,
+        0.01678240740740741
+      ],
+      "sample_layers_by_raw_fraction": [
+        12,
+        0,
+        46
+      ],
+      "layer_zero_percentile_raw": 0.5
+    },
+    "key": {
+      "gpu_total_ms": 29.12378,
+      "gpu_min_median_max_ms": [
+        0.603363,
+        0.606835,
+        0.611683
+      ],
+      "raw_min_median_max": [
+        0.011338975694444444,
+        0.014811197916666666,
+        0.018500434027777776
+      ],
+      "sample_layers_by_raw_fraction": [
+        12,
+        10,
+        31
+      ],
+      "layer_zero_percentile_raw": 0.0625
+    },
+    "value": {
+      "gpu_total_ms": 29.115165,
+      "gpu_min_median_max_ms": [
+        0.602851,
+        0.607074,
+        0.610946
+      ],
+      "raw_min_median_max": [
+        0.012586805555555556,
+        0.014729817708333332,
+        0.017578125
+      ],
+      "sample_layers_by_raw_fraction": [
+        15,
+        46,
+        11
+      ],
+      "layer_zero_percentile_raw": 0.041666666666666664
+    },
+    "sink": {
+      "gpu_total_ms": 23.230663,
+      "gpu_min_median_max_ms": [
+        0.47933,
+        0.484066,
+        0.487586
+      ],
+      "raw_min_median_max": [
+        0.004629629629629629,
+        0.013888888888888888,
+        0.023148148148148147
+      ],
+      "sample_layers_by_raw_fraction": [
+        7,
+        43,
+        22
+      ],
+      "layer_zero_percentile_raw": 0.5416666666666666
+    },
+    "relative": {
+      "gpu_total_ms": 29.151967,
+      "gpu_min_median_max_ms": [
+        0.603523,
+        0.607011,
+        0.612739
+      ],
+      "raw_min_median_max": [
+        0.014250578703703705,
+        0.017975983796296294,
+        0.023871527777777776
+      ],
+      "sample_layers_by_raw_fraction": [
+        0,
+        21,
+        27
+      ],
+      "layer_zero_percentile_raw": 0.020833333333333332
+    },
+    "expert_router": {
+      "gpu_total_ms": 29.03968,
+      "gpu_min_median_max_ms": [
+        0.599714,
+        0.6050424999999999,
+        0.609667
+      ],
+      "raw_min_median_max": [
+        0.011140046296296295,
+        0.015190972222222222,
+        0.020833333333333332
+      ],
+      "sample_layers_by_raw_fraction": [
+        42,
+        25,
+        45
+      ],
+      "layer_zero_percentile_raw": 0.7083333333333334
+    }
+  },
+  "layers": {
+    "query": [
+      {
+        "layer": 0,
+        "name": "model.llm.layers.0.attn.wq_du.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "4890204cacca05c7561ed878a99dfaf5ab63b036dc88a66432518388e96a6a39",
+        "raw_blocks": 1490,
+        "packed_blocks": 109102,
+        "raw_fraction": 0.013472945601851851,
+        "representation_bytes": 43542784,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.614435
+      },
+      {
+        "layer": 1,
+        "name": "model.llm.layers.1.attn.wq_du.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "832768a5369435f07e50009ef8de0740a8c5bed05a444689e0f68897ddae1821",
+        "raw_blocks": 1594,
+        "packed_blocks": 108998,
+        "raw_fraction": 0.01441333912037037,
+        "representation_bytes": 43556096,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.618627
+      },
+      {
+        "layer": 2,
+        "name": "model.llm.layers.2.attn.wq_du.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "444658b871c7880823c21b2c37be54b0d879869f1bbf84893d46172045a257ba",
+        "raw_blocks": 1551,
+        "packed_blocks": 109041,
+        "raw_fraction": 0.014024522569444444,
+        "representation_bytes": 43550592,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.619171
+      },
+      {
+        "layer": 3,
+        "name": "model.llm.layers.3.attn.wq_du.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "7a3060c3855b119b5a49bd2d6b48c0c4f3036d9ec8ecdccd92bdacbeb102b84e",
+        "raw_blocks": 1560,
+        "packed_blocks": 109032,
+        "raw_fraction": 0.014105902777777778,
+        "representation_bytes": 43551744,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.620002
+      },
+      {
+        "layer": 4,
+        "name": "model.llm.layers.4.attn.wq_du.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "3cb2c5134a59620aded87087ea66dd5996c42db3bc90c987e83f098baa1a5250",
+        "raw_blocks": 1598,
+        "packed_blocks": 108994,
+        "raw_fraction": 0.014449508101851851,
+        "representation_bytes": 43556608,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.619746
+      },
+      {
+        "layer": 5,
+        "name": "model.llm.layers.5.attn.wq_du.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "ec5205ee564f7b3b58715e7ce0e6a12bbe5d8d89f97690f49c7241dee826539f",
+        "raw_blocks": 1511,
+        "packed_blocks": 109081,
+        "raw_fraction": 0.01366283275462963,
+        "representation_bytes": 43545472,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.61997
+      },
+      {
+        "layer": 6,
+        "name": "model.llm.layers.6.attn.wq_du.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "03e8464aa7bf4e4b5a473ff14e6536005980708c016f53a1b6e8a616814181a6",
+        "raw_blocks": 1478,
+        "packed_blocks": 109114,
+        "raw_fraction": 0.013364438657407407,
+        "representation_bytes": 43541248,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.620515
+      },
+      {
+        "layer": 7,
+        "name": "model.llm.layers.7.attn.wq_du.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "656dd7c8e943f3f0192f69e56c650e4f408f25559cd8bbb1a31ab04167556c3f",
+        "raw_blocks": 1464,
+        "packed_blocks": 109128,
+        "raw_fraction": 0.013237847222222222,
+        "representation_bytes": 43539456,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.620387
+      },
+      {
+        "layer": 8,
+        "name": "model.llm.layers.8.attn.wq_du.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "1f04cbe0926d2d1e49229dcf35816628a3f90266e79e80baa8a483c9ba6f1dbd",
+        "raw_blocks": 1430,
+        "packed_blocks": 109162,
+        "raw_fraction": 0.01293041087962963,
+        "representation_bytes": 43535104,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.622179
+      },
+      {
+        "layer": 9,
+        "name": "model.llm.layers.9.attn.wq_du.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "6773677ca582e16a789b60ddd91cb2fef0ba54ac646c4c4fe41bcf4a63e7f445",
+        "raw_blocks": 1436,
+        "packed_blocks": 109156,
+        "raw_fraction": 0.012984664351851851,
+        "representation_bytes": 43535872,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.618819
+      },
+      {
+        "layer": 10,
+        "name": "model.llm.layers.10.attn.wq_du.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "9787ff9755e7ac9947200b3fdc31ef9e19c6d20663e22c33e58aca08fbf8c7b0",
+        "raw_blocks": 1467,
+        "packed_blocks": 109125,
+        "raw_fraction": 0.013264973958333334,
+        "representation_bytes": 43539840,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.619395
+      },
+      {
+        "layer": 11,
+        "name": "model.llm.layers.11.attn.wq_du.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "086fd9b79095d274e1041274f8c256e96990af55225b1385823644a0e300114b",
+        "raw_blocks": 1556,
+        "packed_blocks": 109036,
+        "raw_fraction": 0.014069733796296295,
+        "representation_bytes": 43551232,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.619906
+      },
+      {
+        "layer": 12,
+        "name": "model.llm.layers.12.attn.wq_du.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "539691ab835ce3bdc0cac48adc7d6bef9922787c8bc6166bc9f115de03523571",
+        "raw_blocks": 1445,
+        "packed_blocks": 109147,
+        "raw_fraction": 0.013066044560185185,
+        "representation_bytes": 43537024,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.620067
+      },
+      {
+        "layer": 13,
+        "name": "model.llm.layers.13.attn.wq_du.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "0f75269e7783e45666260b8e5670b587dd88511ae3e7aa55ba335a959321024c",
+        "raw_blocks": 1516,
+        "packed_blocks": 109076,
+        "raw_fraction": 0.01370804398148148,
+        "representation_bytes": 43546112,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.620067
+      },
+      {
+        "layer": 14,
+        "name": "model.llm.layers.14.attn.wq_du.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "249d0c8604adc5e459536d704b77238235a2491fc74d47d79579db981723ed76",
+        "raw_blocks": 1521,
+        "packed_blocks": 109071,
+        "raw_fraction": 0.013753255208333334,
+        "representation_bytes": 43546752,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.620323
+      },
+      {
+        "layer": 15,
+        "name": "model.llm.layers.15.attn.wq_du.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "5ce031d3568724e8306150148bce96a62628f08892b5bfe768dd9aea201cdb75",
+        "raw_blocks": 1506,
+        "packed_blocks": 109086,
+        "raw_fraction": 0.013617621527777778,
+        "representation_bytes": 43544832,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.621474
+      },
+      {
+        "layer": 16,
+        "name": "model.llm.layers.16.attn.wq_du.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "9f111b076c3bef2c1d387c6aefa0e2553e3cd1eca3e358984b64d56f5ec41183",
+        "raw_blocks": 1504,
+        "packed_blocks": 109088,
+        "raw_fraction": 0.013599537037037037,
+        "representation_bytes": 43544576,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.619843
+      },
+      {
+        "layer": 17,
+        "name": "model.llm.layers.17.attn.wq_du.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "e7a959b502a6687c6a844a75ee9f7fb8c8d43f24e61889d4050872cf1e04e82f",
+        "raw_blocks": 1552,
+        "packed_blocks": 109040,
+        "raw_fraction": 0.014033564814814815,
+        "representation_bytes": 43550720,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.619939
+      },
+      {
+        "layer": 18,
+        "name": "model.llm.layers.18.attn.wq_du.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "02d58cfa4524abf52b1458f3e20133e8db9c2d4ea4cbbc07555123a3ee86aca4",
+        "raw_blocks": 1475,
+        "packed_blocks": 109117,
+        "raw_fraction": 0.013337311921296295,
+        "representation_bytes": 43540864,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.620259
+      },
+      {
+        "layer": 19,
+        "name": "model.llm.layers.19.attn.wq_du.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "baa2ca1b268ede6200c0473d82454bd34e8659c5423f15b3afdb1caeb693910e",
+        "raw_blocks": 1504,
+        "packed_blocks": 109088,
+        "raw_fraction": 0.013599537037037037,
+        "representation_bytes": 43544576,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.619107
+      },
+      {
+        "layer": 20,
+        "name": "model.llm.layers.20.attn.wq_du.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "9d5c38ddb79f1c6f192f1ec18c4e67288d4fb163b35de2c284c6a095ed6e67d6",
+        "raw_blocks": 1456,
+        "packed_blocks": 109136,
+        "raw_fraction": 0.013165509259259259,
+        "representation_bytes": 43538432,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.62237
+      },
+      {
+        "layer": 21,
+        "name": "model.llm.layers.21.attn.wq_du.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "65b3ab7ace689a5cebdee51f19634ed7cd7f0e0058dc1811cc2763b8e522c6fd",
+        "raw_blocks": 1552,
+        "packed_blocks": 109040,
+        "raw_fraction": 0.014033564814814815,
+        "representation_bytes": 43550720,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.620067
+      },
+      {
+        "layer": 22,
+        "name": "model.llm.layers.22.attn.wq_du.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "9f96d8062c42ed324e5eb9b0b246b7e34e3a01fa86fcb91600de073c6b65b75e",
+        "raw_blocks": 1565,
+        "packed_blocks": 109027,
+        "raw_fraction": 0.01415111400462963,
+        "representation_bytes": 43552384,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.620899
+      },
+      {
+        "layer": 23,
+        "name": "model.llm.layers.23.attn.wq_du.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "4292e3e7e1e09e0a60c6731b2b76145ca545f88fde42f02521e00698a1b086f5",
+        "raw_blocks": 1578,
+        "packed_blocks": 109014,
+        "raw_fraction": 0.014268663194444444,
+        "representation_bytes": 43554048,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.621763
+      },
+      {
+        "layer": 24,
+        "name": "model.llm.layers.24.attn.wq_du.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "37c181aa756b6207cd602d1afd7f64846d7c309b61c8a2e051a1fd57d12cd672",
+        "raw_blocks": 1491,
+        "packed_blocks": 109101,
+        "raw_fraction": 0.013481987847222222,
+        "representation_bytes": 43542912,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.616547
+      },
+      {
+        "layer": 25,
+        "name": "model.llm.layers.25.attn.wq_du.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "9976b35a5363208d3bc9f555f12d9eceb35bf99789277a34fcc675032aaae673",
+        "raw_blocks": 1511,
+        "packed_blocks": 109081,
+        "raw_fraction": 0.01366283275462963,
+        "representation_bytes": 43545472,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.618371
+      },
+      {
+        "layer": 26,
+        "name": "model.llm.layers.26.attn.wq_du.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "5fd6154e8ac168d808efc2b35c2c600e4f31e612b263ec83f311ef74af65d48b",
+        "raw_blocks": 1562,
+        "packed_blocks": 109030,
+        "raw_fraction": 0.01412398726851852,
+        "representation_bytes": 43552000,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.616099
+      },
+      {
+        "layer": 27,
+        "name": "model.llm.layers.27.attn.wq_du.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "4f071230db673aace559b75929306271e61166d9365e05e0cf81f673b5296590",
+        "raw_blocks": 1540,
+        "packed_blocks": 109052,
+        "raw_fraction": 0.01392505787037037,
+        "representation_bytes": 43549184,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.616002
+      },
+      {
+        "layer": 28,
+        "name": "model.llm.layers.28.attn.wq_du.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "4e658fa014551fe8726c40d83076ed3e670e49917d46b881f6b3fe9c6f526344",
+        "raw_blocks": 1588,
+        "packed_blocks": 109004,
+        "raw_fraction": 0.014359085648148149,
+        "representation_bytes": 43555328,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.614051
+      },
+      {
+        "layer": 29,
+        "name": "model.llm.layers.29.attn.wq_du.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "9522e8fc8ce224969d13d55a16485a13cf0a021a561cb9def7c4cd6bb5557192",
+        "raw_blocks": 1565,
+        "packed_blocks": 109027,
+        "raw_fraction": 0.01415111400462963,
+        "representation_bytes": 43552384,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.61741
+      },
+      {
+        "layer": 30,
+        "name": "model.llm.layers.30.attn.wq_du.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "d5fa9b4557af58277ea027bede7b119b49bfd341e0cd56f068d54320ab1e9fbd",
+        "raw_blocks": 1622,
+        "packed_blocks": 108970,
+        "raw_fraction": 0.014666521990740741,
+        "representation_bytes": 43559680,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.615747
+      },
+      {
+        "layer": 31,
+        "name": "model.llm.layers.31.attn.wq_du.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "03d3d96260d3e22bdea8d7c02fd1701d7d151ddd615473fb7b91c1db5f40989b",
+        "raw_blocks": 1528,
+        "packed_blocks": 109064,
+        "raw_fraction": 0.013816550925925927,
+        "representation_bytes": 43547648,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.617155
+      },
+      {
+        "layer": 32,
+        "name": "model.llm.layers.32.attn.wq_du.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "c7b60fe6659b69c87fa41169d95ae02a4ffdb194178879f780bb34572deb5c5d",
+        "raw_blocks": 1539,
+        "packed_blocks": 109053,
+        "raw_fraction": 0.013916015625,
+        "representation_bytes": 43549056,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.615107
+      },
+      {
+        "layer": 33,
+        "name": "model.llm.layers.33.attn.wq_du.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "c9626721d4cc47eb571f469a217254496e3a132a49e271fc9d5cee92aa643d9c",
+        "raw_blocks": 1596,
+        "packed_blocks": 108996,
+        "raw_fraction": 0.014431423611111112,
+        "representation_bytes": 43556352,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.61549
+      },
+      {
+        "layer": 34,
+        "name": "model.llm.layers.34.attn.wq_du.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "2bb0ce8f01262a52cb6d57d67ffc2dc14bb57009319c17b84bf6b90940802d9e",
+        "raw_blocks": 1501,
+        "packed_blocks": 109091,
+        "raw_fraction": 0.013572410300925927,
+        "representation_bytes": 43544192,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.617315
+      },
+      {
+        "layer": 35,
+        "name": "model.llm.layers.35.attn.wq_du.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "5ae7ab1660654c29baf92d20a998b3cd86f394250d441c40e9f331b2169daf36",
+        "raw_blocks": 1531,
+        "packed_blocks": 109061,
+        "raw_fraction": 0.013843677662037037,
+        "representation_bytes": 43548032,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.615043
+      },
+      {
+        "layer": 36,
+        "name": "model.llm.layers.36.attn.wq_du.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "4f6ee7465ba1eb73590e0df6766728fc5bb66f975cbc4977da5abcd3a7014cf5",
+        "raw_blocks": 1515,
+        "packed_blocks": 109077,
+        "raw_fraction": 0.013699001736111112,
+        "representation_bytes": 43545984,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.616386
+      },
+      {
+        "layer": 37,
+        "name": "model.llm.layers.37.attn.wq_du.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "7502778c4510d632d85d4c8733eefee281922907a77a02ca1c8fc9ac80480d30",
+        "raw_blocks": 1500,
+        "packed_blocks": 109092,
+        "raw_fraction": 0.013563368055555556,
+        "representation_bytes": 43544064,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.61581
+      },
+      {
+        "layer": 38,
+        "name": "model.llm.layers.38.attn.wq_du.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "e5f69af9ce12f53465b4b146fd7c50a64b9132d1c07a0d97469a4d27fedd113e",
+        "raw_blocks": 1539,
+        "packed_blocks": 109053,
+        "raw_fraction": 0.013916015625,
+        "representation_bytes": 43549056,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.615971
+      },
+      {
+        "layer": 39,
+        "name": "model.llm.layers.39.attn.wq_du.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "ff1e969fe251cce09bd792e75789591a3284fcbe8238de8382334f2935338170",
+        "raw_blocks": 1643,
+        "packed_blocks": 108949,
+        "raw_fraction": 0.01485640914351852,
+        "representation_bytes": 43562368,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.615138
+      },
+      {
+        "layer": 40,
+        "name": "model.llm.layers.40.attn.wq_du.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "1c8846b3cf6d28924937b90be1bba1ec5396562b70a26d0ea32df51e4ac09851",
+        "raw_blocks": 1670,
+        "packed_blocks": 108922,
+        "raw_fraction": 0.01510054976851852,
+        "representation_bytes": 43565824,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.615331
+      },
+      {
+        "layer": 41,
+        "name": "model.llm.layers.41.attn.wq_du.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "7a4756bbeeaf54f7fcd580bbe6dba19a62ef15e303df01fea671c664cdec1cfd",
+        "raw_blocks": 1621,
+        "packed_blocks": 108971,
+        "raw_fraction": 0.01465747974537037,
+        "representation_bytes": 43559552,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.616738
+      },
+      {
+        "layer": 42,
+        "name": "model.llm.layers.42.attn.wq_du.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "8c7ef77881554b363466563269fc669d953ba8dea159412a802199811e49c3cd",
+        "raw_blocks": 1581,
+        "packed_blocks": 109011,
+        "raw_fraction": 0.014295789930555556,
+        "representation_bytes": 43554432,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.614306
+      },
+      {
+        "layer": 43,
+        "name": "model.llm.layers.43.attn.wq_du.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "a9945d5bb214d8df7869b272ebbc80890d6baf3411691481de438d76adf25280",
+        "raw_blocks": 1603,
+        "packed_blocks": 108989,
+        "raw_fraction": 0.014494719328703705,
+        "representation_bytes": 43557248,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.615682
+      },
+      {
+        "layer": 44,
+        "name": "model.llm.layers.44.attn.wq_du.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "57adf736e785691d726f072ad768ea03d91893a84fbeff6d71429bce98105fe3",
+        "raw_blocks": 1459,
+        "packed_blocks": 109133,
+        "raw_fraction": 0.01319263599537037,
+        "representation_bytes": 43538816,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.615203
+      },
+      {
+        "layer": 45,
+        "name": "model.llm.layers.45.attn.wq_du.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "1fb8e31368bcc0fb20c2c402710c79d12ff83fde3a98e244171b25c89d127e7e",
+        "raw_blocks": 1627,
+        "packed_blocks": 108965,
+        "raw_fraction": 0.014711733217592593,
+        "representation_bytes": 43560320,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.617155
+      },
+      {
+        "layer": 46,
+        "name": "model.llm.layers.46.attn.wq_du.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "71245a6c9c299fba9bcd6ec3b707f6d978497bb6460e96dbefb5658843500c06",
+        "raw_blocks": 1560,
+        "packed_blocks": 109032,
+        "raw_fraction": 0.014105902777777778,
+        "representation_bytes": 43551744,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.619554
+      },
+      {
+        "layer": 47,
+        "name": "model.llm.layers.47.attn.wq_du.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "1d592e030102a76d2aa2b0b73eaa0dc3f3dbe3789b484ee14563a7f6b39098bc",
+        "raw_blocks": 1693,
+        "packed_blocks": 108899,
+        "raw_fraction": 0.015308521412037037,
+        "representation_bytes": 43568768,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.619427
+      }
+    ],
+    "gate": [
+      {
+        "layer": 0,
+        "name": "model.llm.layers.0.attn.gate_attn.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "22c9eb4714dd9089d0d1ff07644fadfc5426ba8ec5a222f23bc17afaff679ef8",
+        "raw_blocks": 1423,
+        "packed_blocks": 109169,
+        "raw_fraction": 0.012867115162037037,
+        "representation_bytes": 43534208,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.610946
+      },
+      {
+        "layer": 1,
+        "name": "model.llm.layers.1.attn.gate_attn.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "d8b3d6ede28df2829d8cc07ef858ca020ee1d7025d4599f8e03a17d1e40fd6ce",
+        "raw_blocks": 1498,
+        "packed_blocks": 109094,
+        "raw_fraction": 0.013545283564814815,
+        "representation_bytes": 43543808,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.620003
+      },
+      {
+        "layer": 2,
+        "name": "model.llm.layers.2.attn.gate_attn.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "b7324f3c968c37c336b524f4f7ca549b7c873a47cba00254d0eb4f58e69cd96a",
+        "raw_blocks": 1667,
+        "packed_blocks": 108925,
+        "raw_fraction": 0.015073423032407407,
+        "representation_bytes": 43565440,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.61821
+      },
+      {
+        "layer": 3,
+        "name": "model.llm.layers.3.attn.gate_attn.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "7eb9d8e8460ed46c16e696cf1496a57ff22a68a60d19ee2ec4956dbc422c09fa",
+        "raw_blocks": 1644,
+        "packed_blocks": 108948,
+        "raw_fraction": 0.014865451388888888,
+        "representation_bytes": 43562496,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.619811
+      },
+      {
+        "layer": 4,
+        "name": "model.llm.layers.4.attn.gate_attn.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "d8602e89cf2308a33b9db5b716007e658e2fe006d2a283ebd0fa8134cfa3425c",
+        "raw_blocks": 1615,
+        "packed_blocks": 108977,
+        "raw_fraction": 0.014603226273148149,
+        "representation_bytes": 43558784,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.620131
+      },
+      {
+        "layer": 5,
+        "name": "model.llm.layers.5.attn.gate_attn.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "701d505a9c4fb4c911fe4bb0140700e0fb7d38c32b2b4085d84f6b07ce4752ec",
+        "raw_blocks": 1598,
+        "packed_blocks": 108994,
+        "raw_fraction": 0.014449508101851851,
+        "representation_bytes": 43556608,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.620643
+      },
+      {
+        "layer": 6,
+        "name": "model.llm.layers.6.attn.gate_attn.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "34a358672fcbc8fd79a424f6bac8fc5efd1d0fe860e78481aea587f85d09802e",
+        "raw_blocks": 1659,
+        "packed_blocks": 108933,
+        "raw_fraction": 0.015001085069444444,
+        "representation_bytes": 43564416,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.619235
+      },
+      {
+        "layer": 7,
+        "name": "model.llm.layers.7.attn.gate_attn.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "be755abc09f0d3dd7a16a3c708cd87e16384cd4db7f06637038c7f1222175231",
+        "raw_blocks": 1469,
+        "packed_blocks": 109123,
+        "raw_fraction": 0.013283058449074073,
+        "representation_bytes": 43540096,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.622435
+      },
+      {
+        "layer": 8,
+        "name": "model.llm.layers.8.attn.gate_attn.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "22b5e34752e0cfe7b5f46c26990a0ab289fdefeb368a2e7a8b3db4d10179fe55",
+        "raw_blocks": 1574,
+        "packed_blocks": 109018,
+        "raw_fraction": 0.014232494212962963,
+        "representation_bytes": 43553536,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.618403
+      },
+      {
+        "layer": 9,
+        "name": "model.llm.layers.9.attn.gate_attn.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "91f4647817d17ffc273784c7f12151fc546cb3de9ec2b248d0b7948480a8384f",
+        "raw_blocks": 1567,
+        "packed_blocks": 109025,
+        "raw_fraction": 0.01416919849537037,
+        "representation_bytes": 43552640,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.618466
+      },
+      {
+        "layer": 10,
+        "name": "model.llm.layers.10.attn.gate_attn.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "c71be7a3b2b2953902342a4a15ace4c8e3340f045ee15ff37f1d03e34ab5224b",
+        "raw_blocks": 1650,
+        "packed_blocks": 108942,
+        "raw_fraction": 0.014919704861111112,
+        "representation_bytes": 43563264,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.618562
+      },
+      {
+        "layer": 11,
+        "name": "model.llm.layers.11.attn.gate_attn.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "533062afdf38fc628c2f6a2fd909eb342afd71a3a4de60800752be42e161fc15",
+        "raw_blocks": 1625,
+        "packed_blocks": 108967,
+        "raw_fraction": 0.014693648726851851,
+        "representation_bytes": 43560064,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.617987
+      },
+      {
+        "layer": 12,
+        "name": "model.llm.layers.12.attn.gate_attn.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "917261c080a9a24c122e0af3bec6252d88bf7414ac8d1314076bf42e9e6648fd",
+        "raw_blocks": 1504,
+        "packed_blocks": 109088,
+        "raw_fraction": 0.013599537037037037,
+        "representation_bytes": 43544576,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.617475
+      },
+      {
+        "layer": 13,
+        "name": "model.llm.layers.13.attn.gate_attn.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "d8cd0cdd7123d41f36167184bb176b407ee1f4d5da81b99231332e7da2cf5e5c",
+        "raw_blocks": 1541,
+        "packed_blocks": 109051,
+        "raw_fraction": 0.013934100115740741,
+        "representation_bytes": 43549312,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.616994
+      },
+      {
+        "layer": 14,
+        "name": "model.llm.layers.14.attn.gate_attn.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "c18e60c7337273668693df43b133af3f2ff694f0e009a5efabdf5597c889c42a",
+        "raw_blocks": 1507,
+        "packed_blocks": 109085,
+        "raw_fraction": 0.013626663773148149,
+        "representation_bytes": 43544960,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.62077
+      },
+      {
+        "layer": 15,
+        "name": "model.llm.layers.15.attn.gate_attn.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "8fd921f671affb5864243aca730ce96f7b3634a833972d59f5e4a127d4de4656",
+        "raw_blocks": 1432,
+        "packed_blocks": 109160,
+        "raw_fraction": 0.01294849537037037,
+        "representation_bytes": 43535360,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.618755
+      },
+      {
+        "layer": 16,
+        "name": "model.llm.layers.16.attn.gate_attn.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "874b14afcc143a880e91a66d33c49d72036fd82ba3c3827f0a5434a561bcac38",
+        "raw_blocks": 1576,
+        "packed_blocks": 109016,
+        "raw_fraction": 0.014250578703703705,
+        "representation_bytes": 43553792,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.619842
+      },
+      {
+        "layer": 17,
+        "name": "model.llm.layers.17.attn.gate_attn.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "3a135ecc24735454e819e6d1e71142625e6bbb229fc86e78af7462fe27373fa3",
+        "raw_blocks": 1509,
+        "packed_blocks": 109083,
+        "raw_fraction": 0.013644748263888888,
+        "representation_bytes": 43545216,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.624227
+      },
+      {
+        "layer": 18,
+        "name": "model.llm.layers.18.attn.gate_attn.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "82b735551192aebdc3f3cde192561e3149168dcd21f9b4caceaf51d40775b3b6",
+        "raw_blocks": 1546,
+        "packed_blocks": 109046,
+        "raw_fraction": 0.013979311342592593,
+        "representation_bytes": 43549952,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.619331
+      },
+      {
+        "layer": 19,
+        "name": "model.llm.layers.19.attn.gate_attn.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "3fc4ac84efe2fe42767956e05ee8669caea304150260ce54fd1a262669539fbf",
+        "raw_blocks": 1519,
+        "packed_blocks": 109073,
+        "raw_fraction": 0.013735170717592593,
+        "representation_bytes": 43546496,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.618787
+      },
+      {
+        "layer": 20,
+        "name": "model.llm.layers.20.attn.gate_attn.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "2eba26e8bafa1cb7d2fc92c204470bf8ec35d84fd7bcd8e1edd70c8ae3600594",
+        "raw_blocks": 1504,
+        "packed_blocks": 109088,
+        "raw_fraction": 0.013599537037037037,
+        "representation_bytes": 43544576,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.617827
+      },
+      {
+        "layer": 21,
+        "name": "model.llm.layers.21.attn.gate_attn.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "27a86d9cd443e5e2db3b078a87d728def49a50dbac1073e50149efef361c898b",
+        "raw_blocks": 1578,
+        "packed_blocks": 109014,
+        "raw_fraction": 0.014268663194444444,
+        "representation_bytes": 43554048,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.618594
+      },
+      {
+        "layer": 22,
+        "name": "model.llm.layers.22.attn.gate_attn.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "87e23f65f3c4cd91f240d7959573d687f2728cf6be35f3173ce8bb023dd864ef",
+        "raw_blocks": 1614,
+        "packed_blocks": 108978,
+        "raw_fraction": 0.014594184027777778,
+        "representation_bytes": 43558656,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.617283
+      },
+      {
+        "layer": 23,
+        "name": "model.llm.layers.23.attn.gate_attn.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "b152235097e9de298259eff81938f374afcab9c6b2b0cf1158480cad6225f1a6",
+        "raw_blocks": 1586,
+        "packed_blocks": 109006,
+        "raw_fraction": 0.014341001157407407,
+        "representation_bytes": 43555072,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.61853
+      },
+      {
+        "layer": 24,
+        "name": "model.llm.layers.24.attn.gate_attn.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "6488566696ae68d4496d6bff571df162096be47e0b191524177202e44e4aa61d",
+        "raw_blocks": 1542,
+        "packed_blocks": 109050,
+        "raw_fraction": 0.013943142361111112,
+        "representation_bytes": 43549440,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.613123
+      },
+      {
+        "layer": 25,
+        "name": "model.llm.layers.25.attn.gate_attn.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "ac4348523ff19249a1e5ac807492a36e825592aa04de921fab87878050680d16",
+        "raw_blocks": 1451,
+        "packed_blocks": 109141,
+        "raw_fraction": 0.013120298032407407,
+        "representation_bytes": 43537792,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.616962
+      },
+      {
+        "layer": 26,
+        "name": "model.llm.layers.26.attn.gate_attn.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "72cc91bef5e2cb76ba6694946c522ff3725cbc6c3fdd5fde89ebbea94dcc35b5",
+        "raw_blocks": 1578,
+        "packed_blocks": 109014,
+        "raw_fraction": 0.014268663194444444,
+        "representation_bytes": 43554048,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.615235
+      },
+      {
+        "layer": 27,
+        "name": "model.llm.layers.27.attn.gate_attn.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "a51ccd73563f96ceb36c38ae50a49fa7c7e2f7129b109d5222843559e7101eff",
+        "raw_blocks": 1536,
+        "packed_blocks": 109056,
+        "raw_fraction": 0.013888888888888888,
+        "representation_bytes": 43548672,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.615971
+      },
+      {
+        "layer": 28,
+        "name": "model.llm.layers.28.attn.gate_attn.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "790c579936b6ef1910d4a9091dbd5e64043d7378eb01df142fb71fa29f554297",
+        "raw_blocks": 1527,
+        "packed_blocks": 109065,
+        "raw_fraction": 0.013807508680555556,
+        "representation_bytes": 43547520,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.615363
+      },
+      {
+        "layer": 29,
+        "name": "model.llm.layers.29.attn.gate_attn.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "59be94002e8489a3947c517457f2dac83e055b5ed7d92e028c3de9b58959970d",
+        "raw_blocks": 1548,
+        "packed_blocks": 109044,
+        "raw_fraction": 0.013997395833333334,
+        "representation_bytes": 43550208,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.616419
+      },
+      {
+        "layer": 30,
+        "name": "model.llm.layers.30.attn.gate_attn.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "5d3434fd2a84a7e3d9ad24c5d2a7a95fef312be3a91e9f2fb9877238c56b49a7",
+        "raw_blocks": 1494,
+        "packed_blocks": 109098,
+        "raw_fraction": 0.013509114583333334,
+        "representation_bytes": 43543296,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.616322
+      },
+      {
+        "layer": 31,
+        "name": "model.llm.layers.31.attn.gate_attn.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "885474e7b0e1f77ff5fb9acf8545633e0ad7bfc6492413e38ac9fc3f8319b767",
+        "raw_blocks": 1553,
+        "packed_blocks": 109039,
+        "raw_fraction": 0.014042607060185185,
+        "representation_bytes": 43550848,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.61709
+      },
+      {
+        "layer": 32,
+        "name": "model.llm.layers.32.attn.gate_attn.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "57f1d57680b2deab5c8c1a3552ebc611ca3e4e875253fddcebcaffc636a8e6d2",
+        "raw_blocks": 1516,
+        "packed_blocks": 109076,
+        "raw_fraction": 0.01370804398148148,
+        "representation_bytes": 43546112,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.616611
+      },
+      {
+        "layer": 33,
+        "name": "model.llm.layers.33.attn.gate_attn.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "80b195b5f67c3d5c4081f9d0d0ca6c2ae1e10204970456706d5f78e2fd66a838",
+        "raw_blocks": 1546,
+        "packed_blocks": 109046,
+        "raw_fraction": 0.013979311342592593,
+        "representation_bytes": 43549952,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.615331
+      },
+      {
+        "layer": 34,
+        "name": "model.llm.layers.34.attn.gate_attn.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "f1422fa8e68862731d34fbff7215b208438b1dea116e9637eb110695f3e39fba",
+        "raw_blocks": 1563,
+        "packed_blocks": 109029,
+        "raw_fraction": 0.014133029513888888,
+        "representation_bytes": 43552128,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.615523
+      },
+      {
+        "layer": 35,
+        "name": "model.llm.layers.35.attn.gate_attn.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "92b22123bd48a38a8450f6792441887c153882828511bbe5c8e2f6817715cecd",
+        "raw_blocks": 1534,
+        "packed_blocks": 109058,
+        "raw_fraction": 0.013870804398148149,
+        "representation_bytes": 43548416,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.613794
+      },
+      {
+        "layer": 36,
+        "name": "model.llm.layers.36.attn.gate_attn.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "3b8b967e12e9b5328d677f44ccf16b4cf9fe6a73ff0d6521b22fc05942fac51e",
+        "raw_blocks": 1551,
+        "packed_blocks": 109041,
+        "raw_fraction": 0.014024522569444444,
+        "representation_bytes": 43550592,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.616323
+      },
+      {
+        "layer": 37,
+        "name": "model.llm.layers.37.attn.gate_attn.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "51c26f91906b7be064429707ce485031b771488a5205e776bd2dbadf9ed8c314",
+        "raw_blocks": 1525,
+        "packed_blocks": 109067,
+        "raw_fraction": 0.013789424189814815,
+        "representation_bytes": 43547264,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.614371
+      },
+      {
+        "layer": 38,
+        "name": "model.llm.layers.38.attn.gate_attn.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "9d73580bb15a94190daa473319930efac4155fd5742a8db7bdd4c04760398351",
+        "raw_blocks": 1499,
+        "packed_blocks": 109093,
+        "raw_fraction": 0.013554325810185185,
+        "representation_bytes": 43543936,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.616962
+      },
+      {
+        "layer": 39,
+        "name": "model.llm.layers.39.attn.gate_attn.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "667ed6c81fe5f4e749cabfbf86e721bf5e35da3e6894995df63c325d4812109b",
+        "raw_blocks": 1530,
+        "packed_blocks": 109062,
+        "raw_fraction": 0.013834635416666666,
+        "representation_bytes": 43547904,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.614563
+      },
+      {
+        "layer": 40,
+        "name": "model.llm.layers.40.attn.gate_attn.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "e1f236d6f97e113cf745963b0a6869f3fbb3b308994485058ae6845f270362ef",
+        "raw_blocks": 1476,
+        "packed_blocks": 109116,
+        "raw_fraction": 0.013346354166666666,
+        "representation_bytes": 43540992,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.615363
+      },
+      {
+        "layer": 41,
+        "name": "model.llm.layers.41.attn.gate_attn.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "b34b11c940ba12a225f507f06db1f38400a5cb72eaa8fe8da7f49ef8e90c740d",
+        "raw_blocks": 1481,
+        "packed_blocks": 109111,
+        "raw_fraction": 0.01339156539351852,
+        "representation_bytes": 43541632,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.616067
+      },
+      {
+        "layer": 42,
+        "name": "model.llm.layers.42.attn.gate_attn.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "7f3fea90b786ddb1722256e9b915c369fb2ef1ab9891792142ab56719d896fc0",
+        "raw_blocks": 1509,
+        "packed_blocks": 109083,
+        "raw_fraction": 0.013644748263888888,
+        "representation_bytes": 43545216,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.615907
+      },
+      {
+        "layer": 43,
+        "name": "model.llm.layers.43.attn.gate_attn.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "2d8485e7770956706eec3db6024f68cd592fb47e5eac768100dbb58ddde80bf1",
+        "raw_blocks": 1534,
+        "packed_blocks": 109058,
+        "raw_fraction": 0.013870804398148149,
+        "representation_bytes": 43548416,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.616067
+      },
+      {
+        "layer": 44,
+        "name": "model.llm.layers.44.attn.gate_attn.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "8d0b8059e5850e7218a6f5fce35d757a567df7010cf8b543f9c636beb02cc9fd",
+        "raw_blocks": 1406,
+        "packed_blocks": 109186,
+        "raw_fraction": 0.012713396990740741,
+        "representation_bytes": 43532032,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.613955
+      },
+      {
+        "layer": 45,
+        "name": "model.llm.layers.45.attn.gate_attn.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "4b0c36419462a033479655164c96c71056af75b77a54d8d287cf77fc94c432ec",
+        "raw_blocks": 1488,
+        "packed_blocks": 109104,
+        "raw_fraction": 0.013454861111111112,
+        "representation_bytes": 43542528,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.616226
+      },
+      {
+        "layer": 46,
+        "name": "model.llm.layers.46.attn.gate_attn.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "45e326288ac31bc0fb32d49e2d568e7b633b7798d54b4d538c3740f82a5929c8",
+        "raw_blocks": 1445,
+        "packed_blocks": 109147,
+        "raw_fraction": 0.013066044560185185,
+        "representation_bytes": 43537024,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.614531
+      },
+      {
+        "layer": 47,
+        "name": "model.llm.layers.47.attn.gate_attn.weight",
+        "shape": [
+          6144,
+          4608
+        ],
+        "source_sha256": "53cb875dd6cd3fbacaad205099e277c86575bfdbf902682f723099ab057f5e51",
+        "raw_blocks": 1514,
+        "packed_blocks": 109078,
+        "raw_fraction": 0.013689959490740741,
+        "representation_bytes": 43545856,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.61917
+      }
+    ],
+    "attention_output": [
+      {
+        "layer": 0,
+        "name": "model.llm.layers.0.attn.wo_ud.weight",
+        "shape": [
+          4608,
+          6144
+        ],
+        "source_sha256": "baac1ebca1e558a6b83cdf8ad6540ffdbcbea5850e912f7271dc1ffb59457913",
+        "raw_blocks": 1732,
+        "packed_blocks": 108860,
+        "raw_fraction": 0.015661168981481483,
+        "representation_bytes": 43573760,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.819779
+      },
+      {
+        "layer": 1,
+        "name": "model.llm.layers.1.attn.wo_ud.weight",
+        "shape": [
+          4608,
+          6144
+        ],
+        "source_sha256": "0c6a79d933d793bfd5193dbb284b29566d34b5844f30114f676decb4a524f414",
+        "raw_blocks": 1693,
+        "packed_blocks": 108899,
+        "raw_fraction": 0.015308521412037037,
+        "representation_bytes": 43568768,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.823108
+      },
+      {
+        "layer": 2,
+        "name": "model.llm.layers.2.attn.wo_ud.weight",
+        "shape": [
+          4608,
+          6144
+        ],
+        "source_sha256": "80f9794b73b63641303d7849751b20978c63a5b4a18e4d29712f23951d6919d2",
+        "raw_blocks": 1756,
+        "packed_blocks": 108836,
+        "raw_fraction": 0.01587818287037037,
+        "representation_bytes": 43576832,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.822083
+      },
+      {
+        "layer": 3,
+        "name": "model.llm.layers.3.attn.wo_ud.weight",
+        "shape": [
+          4608,
+          6144
+        ],
+        "source_sha256": "2219332390e281f2f0debed5712bf464542835edc2ca16ec1f767871de115ff3",
+        "raw_blocks": 1750,
+        "packed_blocks": 108842,
+        "raw_fraction": 0.015823929398148147,
+        "representation_bytes": 43576064,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.820036
+      },
+      {
+        "layer": 4,
+        "name": "model.llm.layers.4.attn.wo_ud.weight",
+        "shape": [
+          4608,
+          6144
+        ],
+        "source_sha256": "071727a661588afe80b987d985a8e5916f9bc7c4b8deb89076591d87427c35f6",
+        "raw_blocks": 1743,
+        "packed_blocks": 108849,
+        "raw_fraction": 0.015760633680555556,
+        "representation_bytes": 43575168,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.819268
+      },
+      {
+        "layer": 5,
+        "name": "model.llm.layers.5.attn.wo_ud.weight",
+        "shape": [
+          4608,
+          6144
+        ],
+        "source_sha256": "ce7376d675be976c2a38548bfc6da391b3c27fb73d8918002d72bd84c44c1816",
+        "raw_blocks": 1669,
+        "packed_blocks": 108923,
+        "raw_fraction": 0.015091507523148149,
+        "representation_bytes": 43565696,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.821475
+      },
+      {
+        "layer": 6,
+        "name": "model.llm.layers.6.attn.wo_ud.weight",
+        "shape": [
+          4608,
+          6144
+        ],
+        "source_sha256": "2d600de700a072a5893d8954fd5e7aa0c9f327fb98659ac244f4c3dca189c43d",
+        "raw_blocks": 1720,
+        "packed_blocks": 108872,
+        "raw_fraction": 0.015552662037037037,
+        "representation_bytes": 43572224,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.821284
+      },
+      {
+        "layer": 7,
+        "name": "model.llm.layers.7.attn.wo_ud.weight",
+        "shape": [
+          4608,
+          6144
+        ],
+        "source_sha256": "02f9c9441bb66bdfe7257c61722fd5b89ba6b1334dd184d0b24d400ea40e250a",
+        "raw_blocks": 1748,
+        "packed_blocks": 108844,
+        "raw_fraction": 0.01580584490740741,
+        "representation_bytes": 43575808,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.821827
+      },
+      {
+        "layer": 8,
+        "name": "model.llm.layers.8.attn.wo_ud.weight",
+        "shape": [
+          4608,
+          6144
+        ],
+        "source_sha256": "94546cbce5bf9e9c29680d0de03d247d7434edcb75e8263848a6984c4b426089",
+        "raw_blocks": 1684,
+        "packed_blocks": 108908,
+        "raw_fraction": 0.015227141203703705,
+        "representation_bytes": 43567616,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.823076
+      },
+      {
+        "layer": 9,
+        "name": "model.llm.layers.9.attn.wo_ud.weight",
+        "shape": [
+          4608,
+          6144
+        ],
+        "source_sha256": "b61f83025874db2a77d114438fab6821961ce900b2b20b5b50a9c55545d56975",
+        "raw_blocks": 1736,
+        "packed_blocks": 108856,
+        "raw_fraction": 0.01569733796296296,
+        "representation_bytes": 43574272,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.823939
+      },
+      {
+        "layer": 10,
+        "name": "model.llm.layers.10.attn.wo_ud.weight",
+        "shape": [
+          4608,
+          6144
+        ],
+        "source_sha256": "17fab1842c8720d491435f6128cd03294af7332d9410b9db6c499638fce32dfe",
+        "raw_blocks": 1767,
+        "packed_blocks": 108825,
+        "raw_fraction": 0.015977647569444444,
+        "representation_bytes": 43578240,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.822275
+      },
+      {
+        "layer": 11,
+        "name": "model.llm.layers.11.attn.wo_ud.weight",
+        "shape": [
+          4608,
+          6144
+        ],
+        "source_sha256": "114ce0c32a0dab7a45f163a786dc032053279bf812e119c2b6cfdf620e40fc2a",
+        "raw_blocks": 1682,
+        "packed_blocks": 108910,
+        "raw_fraction": 0.015209056712962963,
+        "representation_bytes": 43567360,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.820707
+      },
+      {
+        "layer": 12,
+        "name": "model.llm.layers.12.attn.wo_ud.weight",
+        "shape": [
+          4608,
+          6144
+        ],
+        "source_sha256": "4fee5db4c6da091d16c5f5dfea1e972482dfa4746db4e29d5c79f1ee62c533f9",
+        "raw_blocks": 1632,
+        "packed_blocks": 108960,
+        "raw_fraction": 0.014756944444444444,
+        "representation_bytes": 43560960,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.824227
+      },
+      {
+        "layer": 13,
+        "name": "model.llm.layers.13.attn.wo_ud.weight",
+        "shape": [
+          4608,
+          6144
+        ],
+        "source_sha256": "657b6996b34001db10b28b3ef3f74baba6e7b1b3e35f615caea3c25632cbe415",
+        "raw_blocks": 1723,
+        "packed_blocks": 108869,
+        "raw_fraction": 0.015579788773148149,
+        "representation_bytes": 43572608,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.820195
+      },
+      {
+        "layer": 14,
+        "name": "model.llm.layers.14.attn.wo_ud.weight",
+        "shape": [
+          4608,
+          6144
+        ],
+        "source_sha256": "0891e670e07a97cb59aac286b9e45a3afb431913bf3d29cecd063b0e26cb6fbb",
+        "raw_blocks": 1748,
+        "packed_blocks": 108844,
+        "raw_fraction": 0.01580584490740741,
+        "representation_bytes": 43575808,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.823011
+      },
+      {
+        "layer": 15,
+        "name": "model.llm.layers.15.attn.wo_ud.weight",
+        "shape": [
+          4608,
+          6144
+        ],
+        "source_sha256": "5f9645b667bb5c70f58b0a01e4ea6f2a570c39c41219b5af11880e8446a299ac",
+        "raw_blocks": 1731,
+        "packed_blocks": 108861,
+        "raw_fraction": 0.015652126736111112,
+        "representation_bytes": 43573632,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.823844
+      },
+      {
+        "layer": 16,
+        "name": "model.llm.layers.16.attn.wo_ud.weight",
+        "shape": [
+          4608,
+          6144
+        ],
+        "source_sha256": "c8089f9d4103820cba5ad575dfacab0408045428cd5d2068f5d3c4c0c6796c85",
+        "raw_blocks": 1755,
+        "packed_blocks": 108837,
+        "raw_fraction": 0.015869140625,
+        "representation_bytes": 43576704,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.823811
+      },
+      {
+        "layer": 17,
+        "name": "model.llm.layers.17.attn.wo_ud.weight",
+        "shape": [
+          4608,
+          6144
+        ],
+        "source_sha256": "9bdd55727b67474a1d92feeb80237a9ec59347e558c9da699cd7835aa0342db3",
+        "raw_blocks": 1785,
+        "packed_blocks": 108807,
+        "raw_fraction": 0.016140407986111112,
+        "representation_bytes": 43580544,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.820708
+      },
+      {
+        "layer": 18,
+        "name": "model.llm.layers.18.attn.wo_ud.weight",
+        "shape": [
+          4608,
+          6144
+        ],
+        "source_sha256": "594c08d9c20b3792f60ab303d15fcc4d5c4c1034da975bd289f40508903f9a1c",
+        "raw_blocks": 1700,
+        "packed_blocks": 108892,
+        "raw_fraction": 0.01537181712962963,
+        "representation_bytes": 43569664,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.81978
+      },
+      {
+        "layer": 19,
+        "name": "model.llm.layers.19.attn.wo_ud.weight",
+        "shape": [
+          4608,
+          6144
+        ],
+        "source_sha256": "378bba14f84b0ae088f7fe253d0b2eeab5423af82d306b90cfcdb067bee27778",
+        "raw_blocks": 1711,
+        "packed_blocks": 108881,
+        "raw_fraction": 0.015471281828703705,
+        "representation_bytes": 43571072,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.82074
+      },
+      {
+        "layer": 20,
+        "name": "model.llm.layers.20.attn.wo_ud.weight",
+        "shape": [
+          4608,
+          6144
+        ],
+        "source_sha256": "3888041ac929c23f60e2af80678778aee44c8aa5b55b3c801740f832e1200ff7",
+        "raw_blocks": 1743,
+        "packed_blocks": 108849,
+        "raw_fraction": 0.015760633680555556,
+        "representation_bytes": 43575168,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.822564
+      },
+      {
+        "layer": 21,
+        "name": "model.llm.layers.21.attn.wo_ud.weight",
+        "shape": [
+          4608,
+          6144
+        ],
+        "source_sha256": "69ac9736de8c7c48adf71242479c816f7dee9886ca32c59327f01ad08c993c1c",
+        "raw_blocks": 1666,
+        "packed_blocks": 108926,
+        "raw_fraction": 0.015064380787037037,
+        "representation_bytes": 43565312,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.825603
+      },
+      {
+        "layer": 22,
+        "name": "model.llm.layers.22.attn.wo_ud.weight",
+        "shape": [
+          4608,
+          6144
+        ],
+        "source_sha256": "38cfe1535fd3714db3af04722f97a9cbebf52a51904775783d08958a71736732",
+        "raw_blocks": 1702,
+        "packed_blocks": 108890,
+        "raw_fraction": 0.01538990162037037,
+        "representation_bytes": 43569920,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.82234
+      },
+      {
+        "layer": 23,
+        "name": "model.llm.layers.23.attn.wo_ud.weight",
+        "shape": [
+          4608,
+          6144
+        ],
+        "source_sha256": "6000e493b3c45719af0ffab0f50e1d8000331b9e6e0bcf61d38e9701763010b4",
+        "raw_blocks": 1765,
+        "packed_blocks": 108827,
+        "raw_fraction": 0.015959563078703703,
+        "representation_bytes": 43577984,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.816708
+      },
+      {
+        "layer": 24,
+        "name": "model.llm.layers.24.attn.wo_ud.weight",
+        "shape": [
+          4608,
+          6144
+        ],
+        "source_sha256": "a950243b6c61235ba7142b36aec210f5f1f3bb7c89d7ba145d9c94546e33edaf",
+        "raw_blocks": 1691,
+        "packed_blocks": 108901,
+        "raw_fraction": 0.015290436921296295,
+        "representation_bytes": 43568512,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.817828
+      },
+      {
+        "layer": 25,
+        "name": "model.llm.layers.25.attn.wo_ud.weight",
+        "shape": [
+          4608,
+          6144
+        ],
+        "source_sha256": "470a51f61e2e3946097b2973a47808535a125ce4ea84e9a341041e5f4b9fe0f6",
+        "raw_blocks": 1707,
+        "packed_blocks": 108885,
+        "raw_fraction": 0.015435112847222222,
+        "representation_bytes": 43570560,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.817763
+      },
+      {
+        "layer": 26,
+        "name": "model.llm.layers.26.attn.wo_ud.weight",
+        "shape": [
+          4608,
+          6144
+        ],
+        "source_sha256": "a7845fd93d1c1bf1731dddb4b5389ae7ddc45a2442ef0749c86a817fe5782492",
+        "raw_blocks": 1703,
+        "packed_blocks": 108889,
+        "raw_fraction": 0.015398943865740741,
+        "representation_bytes": 43570048,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.817156
+      },
+      {
+        "layer": 27,
+        "name": "model.llm.layers.27.attn.wo_ud.weight",
+        "shape": [
+          4608,
+          6144
+        ],
+        "source_sha256": "1384bfc7f882e8ab727f7a96a9cdbc6f4d67932b5de5bd2fd86f42af9dfb9e4c",
+        "raw_blocks": 1748,
+        "packed_blocks": 108844,
+        "raw_fraction": 0.01580584490740741,
+        "representation_bytes": 43575808,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.816356
+      },
+      {
+        "layer": 28,
+        "name": "model.llm.layers.28.attn.wo_ud.weight",
+        "shape": [
+          4608,
+          6144
+        ],
+        "source_sha256": "fce6d91ce6d1e23e3045bba6c505e48d26bbbca18df9d290a3739a241af30838",
+        "raw_blocks": 1745,
+        "packed_blocks": 108847,
+        "raw_fraction": 0.015778718171296297,
+        "representation_bytes": 43575424,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.821764
+      },
+      {
+        "layer": 29,
+        "name": "model.llm.layers.29.attn.wo_ud.weight",
+        "shape": [
+          4608,
+          6144
+        ],
+        "source_sha256": "547c24df4588854d40c788a0b9c64dfbf0d0f4b8e4803ee80571b076f018abca",
+        "raw_blocks": 1692,
+        "packed_blocks": 108900,
+        "raw_fraction": 0.015299479166666666,
+        "representation_bytes": 43568640,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.820291
+      },
+      {
+        "layer": 30,
+        "name": "model.llm.layers.30.attn.wo_ud.weight",
+        "shape": [
+          4608,
+          6144
+        ],
+        "source_sha256": "57c428d642d431217aaf72363543b9d862d7238feca12878a0565636f68285e3",
+        "raw_blocks": 1682,
+        "packed_blocks": 108910,
+        "raw_fraction": 0.015209056712962963,
+        "representation_bytes": 43567360,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.816516
+      },
+      {
+        "layer": 31,
+        "name": "model.llm.layers.31.attn.wo_ud.weight",
+        "shape": [
+          4608,
+          6144
+        ],
+        "source_sha256": "c935c23c972c853b8b2760a62affdf497d6d09f6783c9a7c2d2587b9fe2813c9",
+        "raw_blocks": 1658,
+        "packed_blocks": 108934,
+        "raw_fraction": 0.014992042824074073,
+        "representation_bytes": 43564288,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.815523
+      },
+      {
+        "layer": 32,
+        "name": "model.llm.layers.32.attn.wo_ud.weight",
+        "shape": [
+          4608,
+          6144
+        ],
+        "source_sha256": "aca94af61b3cdc68c82a99a5b626edf273bf2db4a4838f115fec03ea6a235570",
+        "raw_blocks": 1771,
+        "packed_blocks": 108821,
+        "raw_fraction": 0.016013816550925927,
+        "representation_bytes": 43578752,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.818916
+      },
+      {
+        "layer": 33,
+        "name": "model.llm.layers.33.attn.wo_ud.weight",
+        "shape": [
+          4608,
+          6144
+        ],
+        "source_sha256": "f45b1231ea04ed52201648c50bba5a4b1273a6b59b8cfddc8d29082e318379de",
+        "raw_blocks": 1716,
+        "packed_blocks": 108876,
+        "raw_fraction": 0.015516493055555556,
+        "representation_bytes": 43571712,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.819108
+      },
+      {
+        "layer": 34,
+        "name": "model.llm.layers.34.attn.wo_ud.weight",
+        "shape": [
+          4608,
+          6144
+        ],
+        "source_sha256": "94b5d3553538ac9ba99e99cb03a536849f59b1d8c865e5a2df99769d2797c859",
+        "raw_blocks": 1756,
+        "packed_blocks": 108836,
+        "raw_fraction": 0.01587818287037037,
+        "representation_bytes": 43576832,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.817636
+      },
+      {
+        "layer": 35,
+        "name": "model.llm.layers.35.attn.wo_ud.weight",
+        "shape": [
+          4608,
+          6144
+        ],
+        "source_sha256": "99233ac128506e7f1d78146552fe5dd8c9f9fa7fa9923de849047098495bd376",
+        "raw_blocks": 1697,
+        "packed_blocks": 108895,
+        "raw_fraction": 0.01534469039351852,
+        "representation_bytes": 43569280,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.816836
+      },
+      {
+        "layer": 36,
+        "name": "model.llm.layers.36.attn.wo_ud.weight",
+        "shape": [
+          4608,
+          6144
+        ],
+        "source_sha256": "5089fda43b72000ec813134773f1f88ed76f0c3fac19f18dfd46707d4bedc397",
+        "raw_blocks": 1765,
+        "packed_blocks": 108827,
+        "raw_fraction": 0.015959563078703703,
+        "representation_bytes": 43577984,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.816868
+      },
+      {
+        "layer": 37,
+        "name": "model.llm.layers.37.attn.wo_ud.weight",
+        "shape": [
+          4608,
+          6144
+        ],
+        "source_sha256": "357693d19c516de39c5f662d8f988172b7fd2ed50b181509399bb82fa328dab7",
+        "raw_blocks": 1738,
+        "packed_blocks": 108854,
+        "raw_fraction": 0.015715422453703703,
+        "representation_bytes": 43574528,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.816292
+      },
+      {
+        "layer": 38,
+        "name": "model.llm.layers.38.attn.wo_ud.weight",
+        "shape": [
+          4608,
+          6144
+        ],
+        "source_sha256": "bc8c6b42346d0a3fd5bb5bead77ddc895ebaaad17b1cf1062d03d0900134c1d6",
+        "raw_blocks": 1709,
+        "packed_blocks": 108883,
+        "raw_fraction": 0.015453197337962963,
+        "representation_bytes": 43570816,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.815747
+      },
+      {
+        "layer": 39,
+        "name": "model.llm.layers.39.attn.wo_ud.weight",
+        "shape": [
+          4608,
+          6144
+        ],
+        "source_sha256": "b9ad191261149e13b719ad5e75f6d4f8cc7ae4ef3cdedfe188091f2c476be910",
+        "raw_blocks": 1794,
+        "packed_blocks": 108798,
+        "raw_fraction": 0.016221788194444444,
+        "representation_bytes": 43581696,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.817476
+      },
+      {
+        "layer": 40,
+        "name": "model.llm.layers.40.attn.wo_ud.weight",
+        "shape": [
+          4608,
+          6144
+        ],
+        "source_sha256": "3352613f94b34eaef900ff281272911084131f69ae1bf5b730dbd350cd06f489",
+        "raw_blocks": 1768,
+        "packed_blocks": 108824,
+        "raw_fraction": 0.015986689814814815,
+        "representation_bytes": 43578368,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.816323
+      },
+      {
+        "layer": 41,
+        "name": "model.llm.layers.41.attn.wo_ud.weight",
+        "shape": [
+          4608,
+          6144
+        ],
+        "source_sha256": "7a3f6eccb2ee5230662c75343d8e4786dacb2130e8bfea6e2c5fe21edacf2074",
+        "raw_blocks": 1657,
+        "packed_blocks": 108935,
+        "raw_fraction": 0.014983000578703705,
+        "representation_bytes": 43564160,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.815812
+      },
+      {
+        "layer": 42,
+        "name": "model.llm.layers.42.attn.wo_ud.weight",
+        "shape": [
+          4608,
+          6144
+        ],
+        "source_sha256": "d86caafee9450b6ad06b87225b903c06f40608f628b460dfe57dd99ebac20f86",
+        "raw_blocks": 1705,
+        "packed_blocks": 108887,
+        "raw_fraction": 0.01541702835648148,
+        "representation_bytes": 43570304,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.822436
+      },
+      {
+        "layer": 43,
+        "name": "model.llm.layers.43.attn.wo_ud.weight",
+        "shape": [
+          4608,
+          6144
+        ],
+        "source_sha256": "abea201ce0fa769d7c946bc7c0041815da006b992d61db36f8b5d2c9795c531e",
+        "raw_blocks": 1745,
+        "packed_blocks": 108847,
+        "raw_fraction": 0.015778718171296297,
+        "representation_bytes": 43575424,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.819556
+      },
+      {
+        "layer": 44,
+        "name": "model.llm.layers.44.attn.wo_ud.weight",
+        "shape": [
+          4608,
+          6144
+        ],
+        "source_sha256": "820932b8d0361238dbc9b3213ef29d41a227ae7dc0f7a6355cfc49ec422962c4",
+        "raw_blocks": 1774,
+        "packed_blocks": 108818,
+        "raw_fraction": 0.01604094328703704,
+        "representation_bytes": 43579136,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.823588
+      },
+      {
+        "layer": 45,
+        "name": "model.llm.layers.45.attn.wo_ud.weight",
+        "shape": [
+          4608,
+          6144
+        ],
+        "source_sha256": "57deeb6d783a0df8e63826c11c68cf73124702a10a252af1f2da82dce0e97b48",
+        "raw_blocks": 1779,
+        "packed_blocks": 108813,
+        "raw_fraction": 0.016086154513888888,
+        "representation_bytes": 43579776,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.819267
+      },
+      {
+        "layer": 46,
+        "name": "model.llm.layers.46.attn.wo_ud.weight",
+        "shape": [
+          4608,
+          6144
+        ],
+        "source_sha256": "70a58166abb5f8fda0f6cca867871d798655325d8428cf274c5fbcc8eb850551",
+        "raw_blocks": 1856,
+        "packed_blocks": 108736,
+        "raw_fraction": 0.01678240740740741,
+        "representation_bytes": 43589632,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.816868
+      },
+      {
+        "layer": 47,
+        "name": "model.llm.layers.47.attn.wo_ud.weight",
+        "shape": [
+          4608,
+          6144
+        ],
+        "source_sha256": "9bbccc38c0699abe09dddff38f2f666722ac3270c77e1a4a6e4011220b334976",
+        "raw_blocks": 1811,
+        "packed_blocks": 108781,
+        "raw_fraction": 0.01637550636574074,
+        "representation_bytes": 43583872,
+        "original_bytes": 56623104,
+        "observed_gpu_ms": 0.816932
+      }
+    ],
+    "key": [
+      {
+        "layer": 0,
+        "name": "model.llm.layers.0.attn.wk_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "72086a4b257c36fa285acab2fed1b84b2a460c51eed7eafe208cac6c5448f5ae",
+        "raw_blocks": 232,
+        "packed_blocks": 18200,
+        "raw_fraction": 0.012586805555555556,
+        "representation_bytes": 7255040,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.608739
+      },
+      {
+        "layer": 1,
+        "name": "model.llm.layers.1.attn.wk_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "0b056fcd9f1aa9901ad5ca877baf5329791ae724edf5cba04adedededea903c6",
+        "raw_blocks": 244,
+        "packed_blocks": 18188,
+        "raw_fraction": 0.013237847222222222,
+        "representation_bytes": 7256576,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.60813
+      },
+      {
+        "layer": 2,
+        "name": "model.llm.layers.2.attn.wk_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "c329f2651ff53740eb4538bbaa0ab5ddbf881fe0f6d825c11c15ef1f615d824a",
+        "raw_blocks": 240,
+        "packed_blocks": 18192,
+        "raw_fraction": 0.013020833333333334,
+        "representation_bytes": 7256064,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.606339
+      },
+      {
+        "layer": 3,
+        "name": "model.llm.layers.3.attn.wk_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "296ebd7b8be16774977718e3776204b28562a7167d2f1fc45dab767c3b168ae9",
+        "raw_blocks": 248,
+        "packed_blocks": 18184,
+        "raw_fraction": 0.013454861111111112,
+        "representation_bytes": 7257088,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.607555
+      },
+      {
+        "layer": 4,
+        "name": "model.llm.layers.4.attn.wk_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "1656678f9a3b5b75f39d84ab400fa78e141f58070c34a66d6d5f0ab08506503b",
+        "raw_blocks": 259,
+        "packed_blocks": 18173,
+        "raw_fraction": 0.014051649305555556,
+        "representation_bytes": 7258496,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.607747
+      },
+      {
+        "layer": 5,
+        "name": "model.llm.layers.5.attn.wk_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "6dba495afc22bae50f0e2f0a792ef09e7b1b617f3466fb59d7b0c3afde89fafd",
+        "raw_blocks": 272,
+        "packed_blocks": 18160,
+        "raw_fraction": 0.014756944444444444,
+        "representation_bytes": 7260160,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.608611
+      },
+      {
+        "layer": 6,
+        "name": "model.llm.layers.6.attn.wk_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "f3dd6e9379a2a84823320cc37e7d777fd2fefe255dd04438508b572c4547c1ea",
+        "raw_blocks": 252,
+        "packed_blocks": 18180,
+        "raw_fraction": 0.013671875,
+        "representation_bytes": 7257600,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.609506
+      },
+      {
+        "layer": 7,
+        "name": "model.llm.layers.7.attn.wk_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "2153de7c180f5c7d1d35f3d7ae209cc61a7c5deadb603f00cfacf2a1afdb7e5f",
+        "raw_blocks": 266,
+        "packed_blocks": 18166,
+        "raw_fraction": 0.014431423611111112,
+        "representation_bytes": 7259392,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.608866
+      },
+      {
+        "layer": 8,
+        "name": "model.llm.layers.8.attn.wk_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "61df6f45a24cda52b7efe5c4077beac64a35414d1313ca3fd511beffa8e43491",
+        "raw_blocks": 229,
+        "packed_blocks": 18203,
+        "raw_fraction": 0.012424045138888888,
+        "representation_bytes": 7254656,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.608354
+      },
+      {
+        "layer": 9,
+        "name": "model.llm.layers.9.attn.wk_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "4c1d7ae37d5419dbbfcec6edf8adc17a5c3e7dd6132808a0f4f6d3ac7db7057c",
+        "raw_blocks": 233,
+        "packed_blocks": 18199,
+        "raw_fraction": 0.012641059027777778,
+        "representation_bytes": 7255168,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.605635
+      },
+      {
+        "layer": 10,
+        "name": "model.llm.layers.10.attn.wk_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "fb316a304e7953c76560225978959a5fe6af54f84b87c745c9f4443b7f459938",
+        "raw_blocks": 272,
+        "packed_blocks": 18160,
+        "raw_fraction": 0.014756944444444444,
+        "representation_bytes": 7260160,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.608067
+      },
+      {
+        "layer": 11,
+        "name": "model.llm.layers.11.attn.wk_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "3b463b4790d58f8fb7a27e5a649b27499ec421287b3ff549b870023bb1786709",
+        "raw_blocks": 282,
+        "packed_blocks": 18150,
+        "raw_fraction": 0.015299479166666666,
+        "representation_bytes": 7261440,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.608067
+      },
+      {
+        "layer": 12,
+        "name": "model.llm.layers.12.attn.wk_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "5c608be37ee8dec83d91585912e151692b54412ca31ba9005f8c8c37d61172db",
+        "raw_blocks": 209,
+        "packed_blocks": 18223,
+        "raw_fraction": 0.011338975694444444,
+        "representation_bytes": 7252096,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.604194
+      },
+      {
+        "layer": 13,
+        "name": "model.llm.layers.13.attn.wk_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "677626d2ffed43300c1d1fdac4bdd47a6f677ecec4a1b0a5902a4ac0c1d1e5f3",
+        "raw_blocks": 256,
+        "packed_blocks": 18176,
+        "raw_fraction": 0.013888888888888888,
+        "representation_bytes": 7258112,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.607267
+      },
+      {
+        "layer": 14,
+        "name": "model.llm.layers.14.attn.wk_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "e1020b5fc90144b031304c0162b26c49ffd67ac47d0b431db49f8d22744d920f",
+        "raw_blocks": 263,
+        "packed_blocks": 18169,
+        "raw_fraction": 0.014268663194444444,
+        "representation_bytes": 7259008,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.610307
+      },
+      {
+        "layer": 15,
+        "name": "model.llm.layers.15.attn.wk_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "94fa66ddb606c106a47634de3670bd2ef6b9d6f8423f7d1ffa2bc50fe375b297",
+        "raw_blocks": 244,
+        "packed_blocks": 18188,
+        "raw_fraction": 0.013237847222222222,
+        "representation_bytes": 7256576,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.607491
+      },
+      {
+        "layer": 16,
+        "name": "model.llm.layers.16.attn.wk_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "629ce414948ad1e1cff4db1facbb15ffd068263e07f40d1f54d78625bdbf7a80",
+        "raw_blocks": 268,
+        "packed_blocks": 18164,
+        "raw_fraction": 0.014539930555555556,
+        "representation_bytes": 7259648,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.607619
+      },
+      {
+        "layer": 17,
+        "name": "model.llm.layers.17.attn.wk_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "0e9a28adcb4f3c7912e86ddd1e0bfd1a4ba35f9e3e4e437d6d84b5e90b4ac9c3",
+        "raw_blocks": 263,
+        "packed_blocks": 18169,
+        "raw_fraction": 0.014268663194444444,
+        "representation_bytes": 7259008,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.60861
+      },
+      {
+        "layer": 18,
+        "name": "model.llm.layers.18.attn.wk_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "857a1cd1ca81e1f313ffdfefee7db62cc0357ec1d7280c6a1e86d83494b304d6",
+        "raw_blocks": 245,
+        "packed_blocks": 18187,
+        "raw_fraction": 0.013292100694444444,
+        "representation_bytes": 7256704,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.608002
+      },
+      {
+        "layer": 19,
+        "name": "model.llm.layers.19.attn.wk_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "176479bd5cfa1b9becec4ba5e308828b8eb74db44d758c80b54be76141ba0438",
+        "raw_blocks": 242,
+        "packed_blocks": 18190,
+        "raw_fraction": 0.013129340277777778,
+        "representation_bytes": 7256320,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.609667
+      },
+      {
+        "layer": 20,
+        "name": "model.llm.layers.20.attn.wk_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "b08acdb6efce897f5e7299dda476cf342423e056d623c358111281f594f602a9",
+        "raw_blocks": 275,
+        "packed_blocks": 18157,
+        "raw_fraction": 0.014919704861111112,
+        "representation_bytes": 7260544,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.607011
+      },
+      {
+        "layer": 21,
+        "name": "model.llm.layers.21.attn.wk_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "f68d8045a108882f6dbb997ed62b6b0c2c121a19783a30b0d94509cc707315be",
+        "raw_blocks": 275,
+        "packed_blocks": 18157,
+        "raw_fraction": 0.014919704861111112,
+        "representation_bytes": 7260544,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.609731
+      },
+      {
+        "layer": 22,
+        "name": "model.llm.layers.22.attn.wk_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "ae7a6b125d549025098788f32531bc26f679159887d2443754f529048ee95d58",
+        "raw_blocks": 284,
+        "packed_blocks": 18148,
+        "raw_fraction": 0.015407986111111112,
+        "representation_bytes": 7261696,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.60957
+      },
+      {
+        "layer": 23,
+        "name": "model.llm.layers.23.attn.wk_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "5e81d30cb47629502d30ac4aa147baa040eae9da7510968ce3d70557340571b8",
+        "raw_blocks": 269,
+        "packed_blocks": 18163,
+        "raw_fraction": 0.014594184027777778,
+        "representation_bytes": 7259776,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.611683
+      },
+      {
+        "layer": 24,
+        "name": "model.llm.layers.24.attn.wk_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "c973e5998d1cddb11b0639992354bbcaa6e710346098bff0db52e6a972f45f5d",
+        "raw_blocks": 274,
+        "packed_blocks": 18158,
+        "raw_fraction": 0.014865451388888888,
+        "representation_bytes": 7260416,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.604355
+      },
+      {
+        "layer": 25,
+        "name": "model.llm.layers.25.attn.wk_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "9490b19f340cd3ec01897ed2e18b253ce581eeec9aacf62ea2a721b6b27f2f7f",
+        "raw_blocks": 300,
+        "packed_blocks": 18132,
+        "raw_fraction": 0.016276041666666668,
+        "representation_bytes": 7263744,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.604163
+      },
+      {
+        "layer": 26,
+        "name": "model.llm.layers.26.attn.wk_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "1e67320c64c85657b99e4bf681d9f8f0a4bf0cf2f7affa5597d1c56827c4d9e4",
+        "raw_blocks": 321,
+        "packed_blocks": 18111,
+        "raw_fraction": 0.017415364583333332,
+        "representation_bytes": 7266432,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.606723
+      },
+      {
+        "layer": 27,
+        "name": "model.llm.layers.27.attn.wk_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "5123f5ecd98ae90c942b67b7d637338fb5c533492d1ae669d49ffdcc138393e3",
+        "raw_blocks": 271,
+        "packed_blocks": 18161,
+        "raw_fraction": 0.014702690972222222,
+        "representation_bytes": 7260032,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.603363
+      },
+      {
+        "layer": 28,
+        "name": "model.llm.layers.28.attn.wk_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "3d08b34e298a501b300c73a6bd9c0de12a3b6174727cccebc360f1b6a564dee7",
+        "raw_blocks": 299,
+        "packed_blocks": 18133,
+        "raw_fraction": 0.016221788194444444,
+        "representation_bytes": 7263616,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.605923
+      },
+      {
+        "layer": 29,
+        "name": "model.llm.layers.29.attn.wk_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "a55422a93e5e70b1c9fd5a0dd1fd7a33d6e7409323771e07628e5ad64f4bfaef",
+        "raw_blocks": 296,
+        "packed_blocks": 18136,
+        "raw_fraction": 0.016059027777777776,
+        "representation_bytes": 7263232,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.607299
+      },
+      {
+        "layer": 30,
+        "name": "model.llm.layers.30.attn.wk_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "cd87732858dcd0c8b2770434b38853b3c30a6b6c4a280b8de00d42574f2339c3",
+        "raw_blocks": 309,
+        "packed_blocks": 18123,
+        "raw_fraction": 0.016764322916666668,
+        "representation_bytes": 7264896,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.605667
+      },
+      {
+        "layer": 31,
+        "name": "model.llm.layers.31.attn.wk_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "4af65fb9a87d676ab56e9ab82a32e1057e663ffc35d7df7d9b1b86b4dd56bcff",
+        "raw_blocks": 341,
+        "packed_blocks": 18091,
+        "raw_fraction": 0.018500434027777776,
+        "representation_bytes": 7268992,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.604707
+      },
+      {
+        "layer": 32,
+        "name": "model.llm.layers.32.attn.wk_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "5ab967ffaeccca8e634c53182e91bdcda577e37fd119a866f56f50e19a9c044c",
+        "raw_blocks": 299,
+        "packed_blocks": 18133,
+        "raw_fraction": 0.016221788194444444,
+        "representation_bytes": 7263616,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.605955
+      },
+      {
+        "layer": 33,
+        "name": "model.llm.layers.33.attn.wk_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "dc3a8ae0f5a5ba98ae0fb520e7995efa108b63c76be56f361c7d31d4a659bbe0",
+        "raw_blocks": 289,
+        "packed_blocks": 18143,
+        "raw_fraction": 0.015679253472222224,
+        "representation_bytes": 7262336,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.607139
+      },
+      {
+        "layer": 34,
+        "name": "model.llm.layers.34.attn.wk_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "a7b39c29e2a4de8dca6bf7ce37b184603af7f9502548d152e83cceeb0fa25ea7",
+        "raw_blocks": 279,
+        "packed_blocks": 18153,
+        "raw_fraction": 0.01513671875,
+        "representation_bytes": 7261056,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.603651
+      },
+      {
+        "layer": 35,
+        "name": "model.llm.layers.35.attn.wk_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "db21f93675f5a1d7d5b1d31ccbe7967706427cf808ed9c8c6c38e0f419436288",
+        "raw_blocks": 284,
+        "packed_blocks": 18148,
+        "raw_fraction": 0.015407986111111112,
+        "representation_bytes": 7261696,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.604483
+      },
+      {
+        "layer": 36,
+        "name": "model.llm.layers.36.attn.wk_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "de96ee49d4ffaecb849b82dd9efa3947956f49afd1be6efd88a21dbd8a886204",
+        "raw_blocks": 245,
+        "packed_blocks": 18187,
+        "raw_fraction": 0.013292100694444444,
+        "representation_bytes": 7256704,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.604194
+      },
+      {
+        "layer": 37,
+        "name": "model.llm.layers.37.attn.wk_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "41152e245c320d19cc84ab93d95d1a059ffd9df8e12e299684033a12b5f5741d",
+        "raw_blocks": 320,
+        "packed_blocks": 18112,
+        "raw_fraction": 0.017361111111111112,
+        "representation_bytes": 7266304,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.603907
+      },
+      {
+        "layer": 38,
+        "name": "model.llm.layers.38.attn.wk_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "24ddf8b8955e9c201aa784ef9ab162a0689c16b544e91388be05c1042694a90f",
+        "raw_blocks": 275,
+        "packed_blocks": 18157,
+        "raw_fraction": 0.014919704861111112,
+        "representation_bytes": 7260544,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.603843
+      },
+      {
+        "layer": 39,
+        "name": "model.llm.layers.39.attn.wk_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "d650474ee377fb8c336dafa42b7f34cccbac7a04df71daf1176c64c8c03c3f4d",
+        "raw_blocks": 258,
+        "packed_blocks": 18174,
+        "raw_fraction": 0.013997395833333334,
+        "representation_bytes": 7258368,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.605827
+      },
+      {
+        "layer": 40,
+        "name": "model.llm.layers.40.attn.wk_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "595e9424ad5e42166aeba1de2fc7a1ab5a80451bde254b887e631419194ae25a",
+        "raw_blocks": 281,
+        "packed_blocks": 18151,
+        "raw_fraction": 0.015245225694444444,
+        "representation_bytes": 7261312,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.60509
+      },
+      {
+        "layer": 41,
+        "name": "model.llm.layers.41.attn.wk_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "5c867964f72497faca160224c38f5a550e85947cb5cc61750f59c7e57b030112",
+        "raw_blocks": 325,
+        "packed_blocks": 18107,
+        "raw_fraction": 0.017632378472222224,
+        "representation_bytes": 7266944,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.604642
+      },
+      {
+        "layer": 42,
+        "name": "model.llm.layers.42.attn.wk_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "a35102ce580eaa6f637fba318c885a168d6e8468dc1510764db2aea9d23231fc",
+        "raw_blocks": 287,
+        "packed_blocks": 18145,
+        "raw_fraction": 0.015570746527777778,
+        "representation_bytes": 7262080,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.604451
+      },
+      {
+        "layer": 43,
+        "name": "model.llm.layers.43.attn.wk_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "38791cb2a97e663febe080d508430b2ed10db61a0d791115617741f7d311115e",
+        "raw_blocks": 286,
+        "packed_blocks": 18146,
+        "raw_fraction": 0.015516493055555556,
+        "representation_bytes": 7261952,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.606659
+      },
+      {
+        "layer": 44,
+        "name": "model.llm.layers.44.attn.wk_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "d7fdd3212f6fedcd108e6afc48133942808ea68c9b8589b9083ab2202d627053",
+        "raw_blocks": 264,
+        "packed_blocks": 18168,
+        "raw_fraction": 0.014322916666666666,
+        "representation_bytes": 7259136,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.60525
+      },
+      {
+        "layer": 45,
+        "name": "model.llm.layers.45.attn.wk_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "572278bdb2d7d5206c6542ff19ddc2aa8fa28eb5cbe179524335c5b4b2ad9cce",
+        "raw_blocks": 328,
+        "packed_blocks": 18104,
+        "raw_fraction": 0.017795138888888888,
+        "representation_bytes": 7267328,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.606499
+      },
+      {
+        "layer": 46,
+        "name": "model.llm.layers.46.attn.wk_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "f19bec483f7efb8dd97fa21cb219bbec9f13b84343a2e72bd0220eb1a9f4ff94",
+        "raw_blocks": 280,
+        "packed_blocks": 18152,
+        "raw_fraction": 0.015190972222222222,
+        "representation_bytes": 7261184,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.606947
+      },
+      {
+        "layer": 47,
+        "name": "model.llm.layers.47.attn.wk_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "9afcedca8ee27566788eaaa4b424746c41ae084b89309db3604a0526f1f81b4d",
+        "raw_blocks": 289,
+        "packed_blocks": 18143,
+        "raw_fraction": 0.015679253472222224,
+        "representation_bytes": 7262336,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.606275
+      }
+    ],
+    "value": [
+      {
+        "layer": 0,
+        "name": "model.llm.layers.0.attn.wv_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "9369d89453c7edf674361eceab209265f255534627ce210a1bd6068803339ab6",
+        "raw_blocks": 244,
+        "packed_blocks": 18188,
+        "raw_fraction": 0.013237847222222222,
+        "representation_bytes": 7256576,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.609347
+      },
+      {
+        "layer": 1,
+        "name": "model.llm.layers.1.attn.wv_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "d0aaeef5fabbca24061f185a5f7acfef0aaea597a83a90ce9a8f53438b3fa50f",
+        "raw_blocks": 298,
+        "packed_blocks": 18134,
+        "raw_fraction": 0.016167534722222224,
+        "representation_bytes": 7263488,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.608483
+      },
+      {
+        "layer": 2,
+        "name": "model.llm.layers.2.attn.wv_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "e2a5d65cf771ab1f75c2e6b7d86b8a11f7c775b2b04ac7369cc8f995f25e6663",
+        "raw_blocks": 297,
+        "packed_blocks": 18135,
+        "raw_fraction": 0.01611328125,
+        "representation_bytes": 7263360,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.608003
+      },
+      {
+        "layer": 3,
+        "name": "model.llm.layers.3.attn.wv_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "5ff2d42fd20977ea865f69e6be5cb31dc4e7c26f317108341037540ae936e1b0",
+        "raw_blocks": 294,
+        "packed_blocks": 18138,
+        "raw_fraction": 0.015950520833333332,
+        "representation_bytes": 7262976,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.60925
+      },
+      {
+        "layer": 4,
+        "name": "model.llm.layers.4.attn.wv_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "77226c27058ad1195cc96495b3f3ea677818d87ce7510047c0b7e78eddaa08e5",
+        "raw_blocks": 285,
+        "packed_blocks": 18147,
+        "raw_fraction": 0.015462239583333334,
+        "representation_bytes": 7261824,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.608226
+      },
+      {
+        "layer": 5,
+        "name": "model.llm.layers.5.attn.wv_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "21df95b2b290b68d22f4c5a1aa236edccd1523530e453050644a565373fe3366",
+        "raw_blocks": 281,
+        "packed_blocks": 18151,
+        "raw_fraction": 0.015245225694444444,
+        "representation_bytes": 7261312,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.609378
+      },
+      {
+        "layer": 6,
+        "name": "model.llm.layers.6.attn.wv_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "643043f5913a56fc2a959350823c0b73ba3f31aedc214f6fd809dab0b5ea4542",
+        "raw_blocks": 279,
+        "packed_blocks": 18153,
+        "raw_fraction": 0.01513671875,
+        "representation_bytes": 7261056,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.607427
+      },
+      {
+        "layer": 7,
+        "name": "model.llm.layers.7.attn.wv_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "f09503b2c692721922594d2559dbff25e9ba68c787ac96ab4370aa27ff1457aa",
+        "raw_blocks": 279,
+        "packed_blocks": 18153,
+        "raw_fraction": 0.01513671875,
+        "representation_bytes": 7261056,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.608035
+      },
+      {
+        "layer": 8,
+        "name": "model.llm.layers.8.attn.wv_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "6c8722b5797b1a74d8c253f5d624060b07b7cf0f39cd2e9d6a3efa9063c13a34",
+        "raw_blocks": 276,
+        "packed_blocks": 18156,
+        "raw_fraction": 0.014973958333333334,
+        "representation_bytes": 7260672,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.608995
+      },
+      {
+        "layer": 9,
+        "name": "model.llm.layers.9.attn.wv_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "f57253a4bc69f47ef2c3e4ef37862a84973d530bc85f3dda49cd2f0ca9b7341e",
+        "raw_blocks": 252,
+        "packed_blocks": 18180,
+        "raw_fraction": 0.013671875,
+        "representation_bytes": 7257600,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.609891
+      },
+      {
+        "layer": 10,
+        "name": "model.llm.layers.10.attn.wv_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "a46737451d51e106e9309c49e9b6828d2863502e4271bd3d9faab6c4660af625",
+        "raw_blocks": 274,
+        "packed_blocks": 18158,
+        "raw_fraction": 0.014865451388888888,
+        "representation_bytes": 7260416,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.607971
+      },
+      {
+        "layer": 11,
+        "name": "model.llm.layers.11.attn.wv_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "bfd76bd5ba2ad3206d7355cbc4f8ba2cf8965ad53301234e5ea48dbdde3be39d",
+        "raw_blocks": 324,
+        "packed_blocks": 18108,
+        "raw_fraction": 0.017578125,
+        "representation_bytes": 7266816,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.610946
+      },
+      {
+        "layer": 12,
+        "name": "model.llm.layers.12.attn.wv_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "ec31359df3f20782b2d9daa08a7ee19a7aaaaaf966bf8174f66ebeca43b6ba28",
+        "raw_blocks": 261,
+        "packed_blocks": 18171,
+        "raw_fraction": 0.01416015625,
+        "representation_bytes": 7258752,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.608227
+      },
+      {
+        "layer": 13,
+        "name": "model.llm.layers.13.attn.wv_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "81219b67d262924bb7c8dfe2dd00c716370484cefd6216339e9d2862c5e7b1d8",
+        "raw_blocks": 253,
+        "packed_blocks": 18179,
+        "raw_fraction": 0.013726128472222222,
+        "representation_bytes": 7257728,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.607715
+      },
+      {
+        "layer": 14,
+        "name": "model.llm.layers.14.attn.wv_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "5d91cd29f1aae34cbe9b1dc058ab6a5871c5a294eca4aa7c365a4dfeb7624e32",
+        "raw_blocks": 259,
+        "packed_blocks": 18173,
+        "raw_fraction": 0.014051649305555556,
+        "representation_bytes": 7258496,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.606371
+      },
+      {
+        "layer": 15,
+        "name": "model.llm.layers.15.attn.wv_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "a6bb182a88c278eef1933703e63de2c1535ee98285a56c6371bc6d945496a4cc",
+        "raw_blocks": 232,
+        "packed_blocks": 18200,
+        "raw_fraction": 0.012586805555555556,
+        "representation_bytes": 7255040,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.607074
+      },
+      {
+        "layer": 16,
+        "name": "model.llm.layers.16.attn.wv_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "cbb18a893fd9e7995dfc3d014a71b4d5ad211ea8fc4ff90b12b4eeb1766008c2",
+        "raw_blocks": 277,
+        "packed_blocks": 18155,
+        "raw_fraction": 0.015028211805555556,
+        "representation_bytes": 7260800,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.608643
+      },
+      {
+        "layer": 17,
+        "name": "model.llm.layers.17.attn.wv_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "3fc835fd07d9caa47b7b9d654d42e879fa39ca72b93d2b0db3c700c5461f42cf",
+        "raw_blocks": 272,
+        "packed_blocks": 18160,
+        "raw_fraction": 0.014756944444444444,
+        "representation_bytes": 7260160,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.607683
+      },
+      {
+        "layer": 18,
+        "name": "model.llm.layers.18.attn.wv_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "6cc33a47b7caa402417d0c4d86c51052c4657c07104f1b53526a4fc17ef2135e",
+        "raw_blocks": 251,
+        "packed_blocks": 18181,
+        "raw_fraction": 0.013617621527777778,
+        "representation_bytes": 7257472,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.607651
+      },
+      {
+        "layer": 19,
+        "name": "model.llm.layers.19.attn.wv_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "1bc0efdb345e35339deea2ff2e59ca87c46a8be9912fd7c3b74af538e5d44274",
+        "raw_blocks": 267,
+        "packed_blocks": 18165,
+        "raw_fraction": 0.014485677083333334,
+        "representation_bytes": 7259520,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.607778
+      },
+      {
+        "layer": 20,
+        "name": "model.llm.layers.20.attn.wv_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "749b55e3ccda6804872888e42c684f8e98e29df339851ab3289eb96dfd0b9312",
+        "raw_blocks": 302,
+        "packed_blocks": 18130,
+        "raw_fraction": 0.016384548611111112,
+        "representation_bytes": 7264000,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.60957
+      },
+      {
+        "layer": 21,
+        "name": "model.llm.layers.21.attn.wv_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "d26cb21568b03368423f31e666451b518a58366b7d7e30c52a6b5e76ee606a5b",
+        "raw_blocks": 259,
+        "packed_blocks": 18173,
+        "raw_fraction": 0.014051649305555556,
+        "representation_bytes": 7258496,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.609091
+      },
+      {
+        "layer": 22,
+        "name": "model.llm.layers.22.attn.wv_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "6e0d5d3fe41a8a8efdfb131780126683820cf10640b88a924091a44424cecf44",
+        "raw_blocks": 313,
+        "packed_blocks": 18119,
+        "raw_fraction": 0.016981336805555556,
+        "representation_bytes": 7265408,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.608515
+      },
+      {
+        "layer": 23,
+        "name": "model.llm.layers.23.attn.wv_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "795bfd14c430b49976d4f8977bf1dea762b9c369e0477b2bec56094ef55ef7dd",
+        "raw_blocks": 284,
+        "packed_blocks": 18148,
+        "raw_fraction": 0.015407986111111112,
+        "representation_bytes": 7261696,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.603523
+      },
+      {
+        "layer": 24,
+        "name": "model.llm.layers.24.attn.wv_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "c8cafb504719131d77bd9442df3caddb6787bb8309259040e3d146f63fdb7237",
+        "raw_blocks": 276,
+        "packed_blocks": 18156,
+        "raw_fraction": 0.014973958333333334,
+        "representation_bytes": 7260672,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.607074
+      },
+      {
+        "layer": 25,
+        "name": "model.llm.layers.25.attn.wv_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "f679c8b350f6918a18eab6d1d645afd3907748012da3d355bf1701c6bc03897e",
+        "raw_blocks": 255,
+        "packed_blocks": 18177,
+        "raw_fraction": 0.013834635416666666,
+        "representation_bytes": 7257984,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.604675
+      },
+      {
+        "layer": 26,
+        "name": "model.llm.layers.26.attn.wv_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "35c6388178116a58bbaae1cbdadb0384957ee098d171230c7eb8bf2352ff26f7",
+        "raw_blocks": 264,
+        "packed_blocks": 18168,
+        "raw_fraction": 0.014322916666666666,
+        "representation_bytes": 7259136,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.607523
+      },
+      {
+        "layer": 27,
+        "name": "model.llm.layers.27.attn.wv_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "9700140a4cd5f07aa50b9107307d96ce06b0c39e6e34480f916411a9cb736a66",
+        "raw_blocks": 259,
+        "packed_blocks": 18173,
+        "raw_fraction": 0.014051649305555556,
+        "representation_bytes": 7258496,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.603138
+      },
+      {
+        "layer": 28,
+        "name": "model.llm.layers.28.attn.wv_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "b41988fc532d1194d902b0b96718d0c803b6aade6cc4dbf8b6a8042e3d7121c4",
+        "raw_blocks": 310,
+        "packed_blocks": 18122,
+        "raw_fraction": 0.016818576388888888,
+        "representation_bytes": 7265024,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.603682
+      },
+      {
+        "layer": 29,
+        "name": "model.llm.layers.29.attn.wv_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "3235392fdcfec24ea3c876aeab374d5e3f77751e892fe949306a644acbbeee26",
+        "raw_blocks": 299,
+        "packed_blocks": 18133,
+        "raw_fraction": 0.016221788194444444,
+        "representation_bytes": 7263616,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.605346
+      },
+      {
+        "layer": 30,
+        "name": "model.llm.layers.30.attn.wv_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "e110d939fb6766c99b4047f47993b480ae993104a961c85c2e3add7dd0d6d1cc",
+        "raw_blocks": 261,
+        "packed_blocks": 18171,
+        "raw_fraction": 0.01416015625,
+        "representation_bytes": 7258752,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.603747
+      },
+      {
+        "layer": 31,
+        "name": "model.llm.layers.31.attn.wv_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "8a3eb5a5205a21fcf36d4494aeb8397d0bbc55e545e6bd923859df8a41ff5deb",
+        "raw_blocks": 253,
+        "packed_blocks": 18179,
+        "raw_fraction": 0.013726128472222222,
+        "representation_bytes": 7257728,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.607363
+      },
+      {
+        "layer": 32,
+        "name": "model.llm.layers.32.attn.wv_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "aab00383b0aba91dafbd996f2d376ec163955673e5c31f6958900de32cc16734",
+        "raw_blocks": 251,
+        "packed_blocks": 18181,
+        "raw_fraction": 0.013617621527777778,
+        "representation_bytes": 7257472,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.603203
+      },
+      {
+        "layer": 33,
+        "name": "model.llm.layers.33.attn.wv_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "fafbf079990021ab017011797463b7601f43aaba82dde53ee8738f7849fee414",
+        "raw_blocks": 259,
+        "packed_blocks": 18173,
+        "raw_fraction": 0.014051649305555556,
+        "representation_bytes": 7258496,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.604738
+      },
+      {
+        "layer": 34,
+        "name": "model.llm.layers.34.attn.wv_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "bfc944e6a6013eb13caa248afacc8d122264cc2127878bc50637471e79fcf72f",
+        "raw_blocks": 299,
+        "packed_blocks": 18133,
+        "raw_fraction": 0.016221788194444444,
+        "representation_bytes": 7263616,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.604962
+      },
+      {
+        "layer": 35,
+        "name": "model.llm.layers.35.attn.wv_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "12ac6dbb263ce5d2124ae19eb97a28424c8bc9708c12e06b7f05390ae03efa07",
+        "raw_blocks": 288,
+        "packed_blocks": 18144,
+        "raw_fraction": 0.015625,
+        "representation_bytes": 7262208,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.604803
+      },
+      {
+        "layer": 36,
+        "name": "model.llm.layers.36.attn.wv_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "bbb7a211a79212fd82648115fefed98e0b53dc575ea4ccc48b342c27c3afdc66",
+        "raw_blocks": 249,
+        "packed_blocks": 18183,
+        "raw_fraction": 0.013509114583333334,
+        "representation_bytes": 7257216,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.606979
+      },
+      {
+        "layer": 37,
+        "name": "model.llm.layers.37.attn.wv_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "5c7dee63109cbbc779087ea06e5ea3fc5003f005c29c74e9c5bcb209e7a87ab1",
+        "raw_blocks": 282,
+        "packed_blocks": 18150,
+        "raw_fraction": 0.015299479166666666,
+        "representation_bytes": 7261440,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.606658
+      },
+      {
+        "layer": 38,
+        "name": "model.llm.layers.38.attn.wv_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "c437b6da64e89ddfb35b09a43052ce6a93ae85e333d346879d74a5d46d907675",
+        "raw_blocks": 266,
+        "packed_blocks": 18166,
+        "raw_fraction": 0.014431423611111112,
+        "representation_bytes": 7259392,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.604163
+      },
+      {
+        "layer": 39,
+        "name": "model.llm.layers.39.attn.wv_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "949e97cb23b181df89cc8080344f1257826cde9233bceca4bfc89af55c4a91b3",
+        "raw_blocks": 302,
+        "packed_blocks": 18130,
+        "raw_fraction": 0.016384548611111112,
+        "representation_bytes": 7264000,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.60605
+      },
+      {
+        "layer": 40,
+        "name": "model.llm.layers.40.attn.wv_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "0fce42fd95004a2f70f8a3fd2fca1c2c46a1b87a2f4cd08f0b7408758dba5156",
+        "raw_blocks": 257,
+        "packed_blocks": 18175,
+        "raw_fraction": 0.013943142361111112,
+        "representation_bytes": 7258240,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.602851
+      },
+      {
+        "layer": 41,
+        "name": "model.llm.layers.41.attn.wv_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "8aa6dde76424941ef39365ad7a29eb1a5bdf8e7502613271ae9279cc41bc3f02",
+        "raw_blocks": 266,
+        "packed_blocks": 18166,
+        "raw_fraction": 0.014431423611111112,
+        "representation_bytes": 7259392,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.604994
+      },
+      {
+        "layer": 42,
+        "name": "model.llm.layers.42.attn.wv_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "105b773705c6807647a9c98c558e43ae48a01a65ca8b00dcb03f8147db5196dd",
+        "raw_blocks": 263,
+        "packed_blocks": 18169,
+        "raw_fraction": 0.014268663194444444,
+        "representation_bytes": 7259008,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.603426
+      },
+      {
+        "layer": 43,
+        "name": "model.llm.layers.43.attn.wv_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "a50e6e2847e60b55ad5fa43d76fab5d2ad57aa61422b719cd008e854aaea6595",
+        "raw_blocks": 253,
+        "packed_blocks": 18179,
+        "raw_fraction": 0.013726128472222222,
+        "representation_bytes": 7257728,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.604962
+      },
+      {
+        "layer": 44,
+        "name": "model.llm.layers.44.attn.wv_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "125b6e2dcbe4232adf611fd46633b8b09fa03ff6396ac92ef3b4779b53a1196c",
+        "raw_blocks": 293,
+        "packed_blocks": 18139,
+        "raw_fraction": 0.015896267361111112,
+        "representation_bytes": 7262848,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.604067
+      },
+      {
+        "layer": 45,
+        "name": "model.llm.layers.45.attn.wv_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "79b52b3c6836be37af38a755c386227ce9525fec58e3369d61c379a031076ed5",
+        "raw_blocks": 280,
+        "packed_blocks": 18152,
+        "raw_fraction": 0.015190972222222222,
+        "representation_bytes": 7261184,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.604803
+      },
+      {
+        "layer": 46,
+        "name": "model.llm.layers.46.attn.wv_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "830bdcafdd7195f56f1dfe5939621bba05615a67a605d7dee561dbd6e9ea1f6c",
+        "raw_blocks": 271,
+        "packed_blocks": 18161,
+        "raw_fraction": 0.014702690972222222,
+        "representation_bytes": 7260032,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.603906
+      },
+      {
+        "layer": 47,
+        "name": "model.llm.layers.47.attn.wv_dv.weight",
+        "shape": [
+          1024,
+          4608
+        ],
+        "source_sha256": "a79fec429d71c023cb4f8e098ec5b1de2ae1383f87fdf1800fd49ad5ca7e144f",
+        "raw_blocks": 252,
+        "packed_blocks": 18180,
+        "raw_fraction": 0.013671875,
+        "representation_bytes": 7257600,
+        "original_bytes": 9437184,
+        "observed_gpu_ms": 0.604259
+      }
+    ],
+    "sink": [
+      {
+        "layer": 0,
+        "name": "model.llm.layers.0.attn.attn_sink_proj.weight",
+        "shape": [
+          48,
+          4608
+        ],
+        "source_sha256": "794cc1be9db01aa63eb4d38ebc4933fde4594b59626315503dac0ac32495e592",
+        "raw_blocks": 12,
+        "packed_blocks": 852,
+        "raw_fraction": 0.013888888888888888,
+        "representation_bytes": 340224,
+        "original_bytes": 442368,
+        "observed_gpu_ms": 0.484162
+      },
+      {
+        "layer": 1,
+        "name": "model.llm.layers.1.attn.attn_sink_proj.weight",
+        "shape": [
+          48,
+          4608
+        ],
+        "source_sha256": "085ec81ee35d020de0ca27685c211bdbe80108f7f19f3d5ded1320b23347ac0d",
+        "raw_blocks": 16,
+        "packed_blocks": 848,
+        "raw_fraction": 0.018518518518518517,
+        "representation_bytes": 340736,
+        "original_bytes": 442368,
+        "observed_gpu_ms": 0.487202
+      },
+      {
+        "layer": 2,
+        "name": "model.llm.layers.2.attn.attn_sink_proj.weight",
+        "shape": [
+          48,
+          4608
+        ],
+        "source_sha256": "4515199a87846b50f8bc5dc242ee7e06fd8afe5c1313ae1c8ece6adfc144ccb0",
+        "raw_blocks": 13,
+        "packed_blocks": 851,
+        "raw_fraction": 0.015046296296296295,
+        "representation_bytes": 340352,
+        "original_bytes": 442368,
+        "observed_gpu_ms": 0.485059
+      },
+      {
+        "layer": 3,
+        "name": "model.llm.layers.3.attn.attn_sink_proj.weight",
+        "shape": [
+          48,
+          4608
+        ],
+        "source_sha256": "8f2ada7eabfb004c8ac9cd03b1e316f9a207f056c46446b46c86454a087a960e",
+        "raw_blocks": 9,
+        "packed_blocks": 855,
+        "raw_fraction": 0.010416666666666666,
+        "representation_bytes": 339840,
+        "original_bytes": 442368,
+        "observed_gpu_ms": 0.482914
+      },
+      {
+        "layer": 4,
+        "name": "model.llm.layers.4.attn.attn_sink_proj.weight",
+        "shape": [
+          48,
+          4608
+        ],
+        "source_sha256": "58a2c35d2ac518de9c509eacf7e8b271ba48d272e90137cba50a1ef86440aafc",
+        "raw_blocks": 16,
+        "packed_blocks": 848,
+        "raw_fraction": 0.018518518518518517,
+        "representation_bytes": 340736,
+        "original_bytes": 442368,
+        "observed_gpu_ms": 0.484802
+      },
+      {
+        "layer": 5,
+        "name": "model.llm.layers.5.attn.attn_sink_proj.weight",
+        "shape": [
+          48,
+          4608
+        ],
+        "source_sha256": "b962b26272d00fba081bfc9905cb8f6945182d77c1ffe235590687a82dbf3b80",
+        "raw_blocks": 10,
+        "packed_blocks": 854,
+        "raw_fraction": 0.011574074074074073,
+        "representation_bytes": 339968,
+        "original_bytes": 442368,
+        "observed_gpu_ms": 0.483074
+      },
+      {
+        "layer": 6,
+        "name": "model.llm.layers.6.attn.attn_sink_proj.weight",
+        "shape": [
+          48,
+          4608
+        ],
+        "source_sha256": "cf063c7c731bbf5b4d1a21754e4ff135a756ff6086d771c30322ce2f51ff019a",
+        "raw_blocks": 14,
+        "packed_blocks": 850,
+        "raw_fraction": 0.016203703703703703,
+        "representation_bytes": 340480,
+        "original_bytes": 442368,
+        "observed_gpu_ms": 0.484834
+      },
+      {
+        "layer": 7,
+        "name": "model.llm.layers.7.attn.attn_sink_proj.weight",
+        "shape": [
+          48,
+          4608
+        ],
+        "source_sha256": "b1a4aaa4b1feaa6b3385fc4714c218238a493e6a4ad2ebb2d7a480926724543c",
+        "raw_blocks": 4,
+        "packed_blocks": 860,
+        "raw_fraction": 0.004629629629629629,
+        "representation_bytes": 339200,
+        "original_bytes": 442368,
+        "observed_gpu_ms": 0.47933
+      },
+      {
+        "layer": 8,
+        "name": "model.llm.layers.8.attn.attn_sink_proj.weight",
+        "shape": [
+          48,
+          4608
+        ],
+        "source_sha256": "193240ca8b5fb3d7a9eb2cc788b8718f5f70ee1ad92e7ab59a8abed47c92bfc1",
+        "raw_blocks": 11,
+        "packed_blocks": 853,
+        "raw_fraction": 0.01273148148148148,
+        "representation_bytes": 340096,
+        "original_bytes": 442368,
+        "observed_gpu_ms": 0.484834
+      },
+      {
+        "layer": 9,
+        "name": "model.llm.layers.9.attn.attn_sink_proj.weight",
+        "shape": [
+          48,
+          4608
+        ],
+        "source_sha256": "eafecafc7e67e27b0e859ab76cbf20e40dc3ef8296be0dae241668a9dc6c037e",
+        "raw_blocks": 13,
+        "packed_blocks": 851,
+        "raw_fraction": 0.015046296296296295,
+        "representation_bytes": 340352,
+        "original_bytes": 442368,
+        "observed_gpu_ms": 0.484419
+      },
+      {
+        "layer": 10,
+        "name": "model.llm.layers.10.attn.attn_sink_proj.weight",
+        "shape": [
+          48,
+          4608
+        ],
+        "source_sha256": "497edd890596e2cc27e9d6b99ae6dd1125710d60e581a662a4c50326254e4dfa",
+        "raw_blocks": 18,
+        "packed_blocks": 846,
+        "raw_fraction": 0.020833333333333332,
+        "representation_bytes": 340992,
+        "original_bytes": 442368,
+        "observed_gpu_ms": 0.487586
+      },
+      {
+        "layer": 11,
+        "name": "model.llm.layers.11.attn.attn_sink_proj.weight",
+        "shape": [
+          48,
+          4608
+        ],
+        "source_sha256": "eed680d99e3044f216e61758fda36c17c173fbd09e51991729672596ba5b3ba4",
+        "raw_blocks": 14,
+        "packed_blocks": 850,
+        "raw_fraction": 0.016203703703703703,
+        "representation_bytes": 340480,
+        "original_bytes": 442368,
+        "observed_gpu_ms": 0.485218
+      },
+      {
+        "layer": 12,
+        "name": "model.llm.layers.12.attn.attn_sink_proj.weight",
+        "shape": [
+          48,
+          4608
+        ],
+        "source_sha256": "2821b12188b4cf15671e0a7a5ea26b6d383def474f2c17333fc37ded8ca2cc94",
+        "raw_blocks": 7,
+        "packed_blocks": 857,
+        "raw_fraction": 0.008101851851851851,
+        "representation_bytes": 339584,
+        "original_bytes": 442368,
+        "observed_gpu_ms": 0.483906
+      },
+      {
+        "layer": 13,
+        "name": "model.llm.layers.13.attn.attn_sink_proj.weight",
+        "shape": [
+          48,
+          4608
+        ],
+        "source_sha256": "a6dd3c55f7855fec7cc4f50d1358737ce113982216b78d717a817a046d3457cb",
+        "raw_blocks": 16,
+        "packed_blocks": 848,
+        "raw_fraction": 0.018518518518518517,
+        "representation_bytes": 340736,
+        "original_bytes": 442368,
+        "observed_gpu_ms": 0.486371
+      },
+      {
+        "layer": 14,
+        "name": "model.llm.layers.14.attn.attn_sink_proj.weight",
+        "shape": [
+          48,
+          4608
+        ],
+        "source_sha256": "50ed1931db75901754140cc486f0279e21985202646bb553a51940f383b42123",
+        "raw_blocks": 17,
+        "packed_blocks": 847,
+        "raw_fraction": 0.019675925925925927,
+        "representation_bytes": 340864,
+        "original_bytes": 442368,
+        "observed_gpu_ms": 0.486114
+      },
+      {
+        "layer": 15,
+        "name": "model.llm.layers.15.attn.attn_sink_proj.weight",
+        "shape": [
+          48,
+          4608
+        ],
+        "source_sha256": "8c3fa42fc71cf31ad811a75122e05f610105e75b61000a36c71942c8f130d2ca",
+        "raw_blocks": 12,
+        "packed_blocks": 852,
+        "raw_fraction": 0.013888888888888888,
+        "representation_bytes": 340224,
+        "original_bytes": 442368,
+        "observed_gpu_ms": 0.485186
+      },
+      {
+        "layer": 16,
+        "name": "model.llm.layers.16.attn.attn_sink_proj.weight",
+        "shape": [
+          48,
+          4608
+        ],
+        "source_sha256": "1f981d2542b312086f9e0341d4fed0039899f03f9718bc9faca0f14d81611be0",
+        "raw_blocks": 17,
+        "packed_blocks": 847,
+        "raw_fraction": 0.019675925925925927,
+        "representation_bytes": 340864,
+        "original_bytes": 442368,
+        "observed_gpu_ms": 0.486211
+      },
+      {
+        "layer": 17,
+        "name": "model.llm.layers.17.attn.attn_sink_proj.weight",
+        "shape": [
+          48,
+          4608
+        ],
+        "source_sha256": "7e60f3f9944c9220253b89981907c94a8802271525d40ec51262a60df8292964",
+        "raw_blocks": 15,
+        "packed_blocks": 849,
+        "raw_fraction": 0.017361111111111112,
+        "representation_bytes": 340608,
+        "original_bytes": 442368,
+        "observed_gpu_ms": 0.48733
+      },
+      {
+        "layer": 18,
+        "name": "model.llm.layers.18.attn.attn_sink_proj.weight",
+        "shape": [
+          48,
+          4608
+        ],
+        "source_sha256": "6a2975d3d36f8f009390f0768aefa7449aadb177aaf61141e270aa6886ace6db",
+        "raw_blocks": 13,
+        "packed_blocks": 851,
+        "raw_fraction": 0.015046296296296295,
+        "representation_bytes": 340352,
+        "original_bytes": 442368,
+        "observed_gpu_ms": 0.48333
+      },
+      {
+        "layer": 19,
+        "name": "model.llm.layers.19.attn.attn_sink_proj.weight",
+        "shape": [
+          48,
+          4608
+        ],
+        "source_sha256": "c0f2458880acc91d6329c8368fe0d1e7db380ff8d1f7d78b81a1804b7118ccf8",
+        "raw_blocks": 14,
+        "packed_blocks": 850,
+        "raw_fraction": 0.016203703703703703,
+        "representation_bytes": 340480,
+        "original_bytes": 442368,
+        "observed_gpu_ms": 0.486434
+      },
+      {
+        "layer": 20,
+        "name": "model.llm.layers.20.attn.attn_sink_proj.weight",
+        "shape": [
+          48,
+          4608
+        ],
+        "source_sha256": "13d8f5920deb45f87117b06b89d07b639edddcd92820f04de530b84e17414903",
+        "raw_blocks": 15,
+        "packed_blocks": 849,
+        "raw_fraction": 0.017361111111111112,
+        "representation_bytes": 340608,
+        "original_bytes": 442368,
+        "observed_gpu_ms": 0.48637
+      },
+      {
+        "layer": 21,
+        "name": "model.llm.layers.21.attn.attn_sink_proj.weight",
+        "shape": [
+          48,
+          4608
+        ],
+        "source_sha256": "172de50d998066664fbae5ff79a6214ec05205d99b31a3e42b60217d86d9c27c",
+        "raw_blocks": 9,
+        "packed_blocks": 855,
+        "raw_fraction": 0.010416666666666666,
+        "representation_bytes": 339840,
+        "original_bytes": 442368,
+        "observed_gpu_ms": 0.482467
+      },
+      {
+        "layer": 22,
+        "name": "model.llm.layers.22.attn.attn_sink_proj.weight",
+        "shape": [
+          48,
+          4608
+        ],
+        "source_sha256": "83fbe71faa9a4fd0d0e36d7bcaf503dab81bdd97d52d0de338b754c294ac4418",
+        "raw_blocks": 20,
+        "packed_blocks": 844,
+        "raw_fraction": 0.023148148148148147,
+        "representation_bytes": 341248,
+        "original_bytes": 442368,
+        "observed_gpu_ms": 0.48733
+      },
+      {
+        "layer": 23,
+        "name": "model.llm.layers.23.attn.attn_sink_proj.weight",
+        "shape": [
+          48,
+          4608
+        ],
+        "source_sha256": "860e49daab3ce06eab79e5856e9a620060431bcf20ad808af6de138e6a6cc429",
+        "raw_blocks": 10,
+        "packed_blocks": 854,
+        "raw_fraction": 0.011574074074074073,
+        "representation_bytes": 339968,
+        "original_bytes": 442368,
+        "observed_gpu_ms": 0.481922
+      },
+      {
+        "layer": 24,
+        "name": "model.llm.layers.24.attn.attn_sink_proj.weight",
+        "shape": [
+          48,
+          4608
+        ],
+        "source_sha256": "e2c1e2abeb84be44ac7ff0cb47fa789b0fc8e435b8e212a6773ef71cedee2502",
+        "raw_blocks": 12,
+        "packed_blocks": 852,
+        "raw_fraction": 0.013888888888888888,
+        "representation_bytes": 340224,
+        "original_bytes": 442368,
+        "observed_gpu_ms": 0.482434
+      },
+      {
+        "layer": 25,
+        "name": "model.llm.layers.25.attn.attn_sink_proj.weight",
+        "shape": [
+          48,
+          4608
+        ],
+        "source_sha256": "851b0d0f473fcb83c665207731aba76a592748af7f8a80c03f3dea4a47cf68a8",
+        "raw_blocks": 13,
+        "packed_blocks": 851,
+        "raw_fraction": 0.015046296296296295,
+        "representation_bytes": 340352,
+        "original_bytes": 442368,
+        "observed_gpu_ms": 0.484642
+      },
+      {
+        "layer": 26,
+        "name": "model.llm.layers.26.attn.attn_sink_proj.weight",
+        "shape": [
+          48,
+          4608
+        ],
+        "source_sha256": "8428920b4166b17666fdf46734822cd9e1dba7815e171e64a1716ffb95715fc2",
+        "raw_blocks": 10,
+        "packed_blocks": 854,
+        "raw_fraction": 0.011574074074074073,
+        "representation_bytes": 339968,
+        "original_bytes": 442368,
+        "observed_gpu_ms": 0.48349
+      },
+      {
+        "layer": 27,
+        "name": "model.llm.layers.27.attn.attn_sink_proj.weight",
+        "shape": [
+          48,
+          4608
+        ],
+        "source_sha256": "dd05d9dafd34210a8ef395d51cb0e9a1cb0c872876cbf56ef3629ebada03c82a",
+        "raw_blocks": 8,
+        "packed_blocks": 856,
+        "raw_fraction": 0.009259259259259259,
+        "representation_bytes": 339712,
+        "original_bytes": 442368,
+        "observed_gpu_ms": 0.48333
+      },
+      {
+        "layer": 28,
+        "name": "model.llm.layers.28.attn.attn_sink_proj.weight",
+        "shape": [
+          48,
+          4608
+        ],
+        "source_sha256": "1d92783683cf73bba0b16810a9cc9935081ed806e9e3a27219c3744b079613c4",
+        "raw_blocks": 15,
+        "packed_blocks": 849,
+        "raw_fraction": 0.017361111111111112,
+        "representation_bytes": 340608,
+        "original_bytes": 442368,
+        "observed_gpu_ms": 0.484386
+      },
+      {
+        "layer": 29,
+        "name": "model.llm.layers.29.attn.attn_sink_proj.weight",
+        "shape": [
+          48,
+          4608
+        ],
+        "source_sha256": "44fffeb11e4294f658eaa79d2ad228a5d9102f93e3b8c067076f0ee82087fda3",
+        "raw_blocks": 11,
+        "packed_blocks": 853,
+        "raw_fraction": 0.01273148148148148,
+        "representation_bytes": 340096,
+        "original_bytes": 442368,
+        "observed_gpu_ms": 0.483042
+      },
+      {
+        "layer": 30,
+        "name": "model.llm.layers.30.attn.attn_sink_proj.weight",
+        "shape": [
+          48,
+          4608
+        ],
+        "source_sha256": "3ef7a3566895097918ee0786819638ff578f540a5bc2a6796d03d4f74a2505c3",
+        "raw_blocks": 13,
+        "packed_blocks": 851,
+        "raw_fraction": 0.015046296296296295,
+        "representation_bytes": 340352,
+        "original_bytes": 442368,
+        "observed_gpu_ms": 0.481411
+      },
+      {
+        "layer": 31,
+        "name": "model.llm.layers.31.attn.attn_sink_proj.weight",
+        "shape": [
+          48,
+          4608
+        ],
+        "source_sha256": "e2fba189c115b57828d6b6b308e4eb7343fdf83f2c1a62c8aefd9cf3a86bded3",
+        "raw_blocks": 5,
+        "packed_blocks": 859,
+        "raw_fraction": 0.005787037037037037,
+        "representation_bytes": 339328,
+        "original_bytes": 442368,
+        "observed_gpu_ms": 0.479939
+      },
+      {
+        "layer": 32,
+        "name": "model.llm.layers.32.attn.attn_sink_proj.weight",
+        "shape": [
+          48,
+          4608
+        ],
+        "source_sha256": "8ddfd71483ebba5db3dd5dc23a735901a555551d8698e7a5d224c91157eab862",
+        "raw_blocks": 6,
+        "packed_blocks": 858,
+        "raw_fraction": 0.006944444444444444,
+        "representation_bytes": 339456,
+        "original_bytes": 442368,
+        "observed_gpu_ms": 0.481346
+      },
+      {
+        "layer": 33,
+        "name": "model.llm.layers.33.attn.attn_sink_proj.weight",
+        "shape": [
+          48,
+          4608
+        ],
+        "source_sha256": "862c7433ffd7af4e6fea15b34715582ba0e380249964833a09546ff56c1fb182",
+        "raw_blocks": 9,
+        "packed_blocks": 855,
+        "raw_fraction": 0.010416666666666666,
+        "representation_bytes": 339840,
+        "original_bytes": 442368,
+        "observed_gpu_ms": 0.483266
+      },
+      {
+        "layer": 34,
+        "name": "model.llm.layers.34.attn.attn_sink_proj.weight",
+        "shape": [
+          48,
+          4608
+        ],
+        "source_sha256": "592331fd04f798bc90bb48846e38109e44cde9cf38a6563add1ee350cef47d86",
+        "raw_blocks": 9,
+        "packed_blocks": 855,
+        "raw_fraction": 0.010416666666666666,
+        "representation_bytes": 339840,
+        "original_bytes": 442368,
+        "observed_gpu_ms": 0.482786
+      },
+      {
+        "layer": 35,
+        "name": "model.llm.layers.35.attn.attn_sink_proj.weight",
+        "shape": [
+          48,
+          4608
+        ],
+        "source_sha256": "137381782513f30388aacbff5c441370dd881a92012c25d819796d7e009a7310",
+        "raw_blocks": 15,
+        "packed_blocks": 849,
+        "raw_fraction": 0.017361111111111112,
+        "representation_bytes": 340608,
+        "original_bytes": 442368,
+        "observed_gpu_ms": 0.48573
+      },
+      {
+        "layer": 36,
+        "name": "model.llm.layers.36.attn.attn_sink_proj.weight",
+        "shape": [
+          48,
+          4608
+        ],
+        "source_sha256": "f2f79359da9730b98d36431763e12dea68801086321431d3c956a04eb20dd9e7",
+        "raw_blocks": 12,
+        "packed_blocks": 852,
+        "raw_fraction": 0.013888888888888888,
+        "representation_bytes": 340224,
+        "original_bytes": 442368,
+        "observed_gpu_ms": 0.48253
+      },
+      {
+        "layer": 37,
+        "name": "model.llm.layers.37.attn.attn_sink_proj.weight",
+        "shape": [
+          48,
+          4608
+        ],
+        "source_sha256": "8b76bfa42bc9aec72f612d237d8249dcf9538d91c407e8c77fad8599dd5a3922",
+        "raw_blocks": 14,
+        "packed_blocks": 850,
+        "raw_fraction": 0.016203703703703703,
+        "representation_bytes": 340480,
+        "original_bytes": 442368,
+        "observed_gpu_ms": 0.485698
+      },
+      {
+        "layer": 38,
+        "name": "model.llm.layers.38.attn.attn_sink_proj.weight",
+        "shape": [
+          48,
+          4608
+        ],
+        "source_sha256": "5beb89a1c1fb37c368f89801601ef078f9971036b430dcbd844480f14678bedf",
+        "raw_blocks": 13,
+        "packed_blocks": 851,
+        "raw_fraction": 0.015046296296296295,
+        "representation_bytes": 340352,
+        "original_bytes": 442368,
+        "observed_gpu_ms": 0.484002
+      },
+      {
+        "layer": 39,
+        "name": "model.llm.layers.39.attn.attn_sink_proj.weight",
+        "shape": [
+          48,
+          4608
+        ],
+        "source_sha256": "97b28a915445665118b72616a028178dc42aad398113e3845f508b78d8c9c881",
+        "raw_blocks": 6,
+        "packed_blocks": 858,
+        "raw_fraction": 0.006944444444444444,
+        "representation_bytes": 339456,
+        "original_bytes": 442368,
+        "observed_gpu_ms": 0.480354
+      },
+      {
+        "layer": 40,
+        "name": "model.llm.layers.40.attn.attn_sink_proj.weight",
+        "shape": [
+          48,
+          4608
+        ],
+        "source_sha256": "7ed7bb09fdab89c9f9e417bc2ef356d8329c9e5f327216e08b44bbcc7117842a",
+        "raw_blocks": 11,
+        "packed_blocks": 853,
+        "raw_fraction": 0.01273148148148148,
+        "representation_bytes": 340096,
+        "original_bytes": 442368,
+        "observed_gpu_ms": 0.483714
+      },
+      {
+        "layer": 41,
+        "name": "model.llm.layers.41.attn.attn_sink_proj.weight",
+        "shape": [
+          48,
+          4608
+        ],
+        "source_sha256": "19f1240be7a5643f0c432a7ffd028ae62ad6f309a518193a4d1e1ce8f9a2a0a3",
+        "raw_blocks": 9,
+        "packed_blocks": 855,
+        "raw_fraction": 0.010416666666666666,
+        "representation_bytes": 339840,
+        "original_bytes": 442368,
+        "observed_gpu_ms": 0.48349
+      },
+      {
+        "layer": 42,
+        "name": "model.llm.layers.42.attn.attn_sink_proj.weight",
+        "shape": [
+          48,
+          4608
+        ],
+        "source_sha256": "e49bc95c83c26e49d7ddab5d2223a3a6ffb6df4bbb7fc49003ae002186a4dcf6",
+        "raw_blocks": 6,
+        "packed_blocks": 858,
+        "raw_fraction": 0.006944444444444444,
+        "representation_bytes": 339456,
+        "original_bytes": 442368,
+        "observed_gpu_ms": 0.481922
+      },
+      {
+        "layer": 43,
+        "name": "model.llm.layers.43.attn.attn_sink_proj.weight",
+        "shape": [
+          48,
+          4608
+        ],
+        "source_sha256": "b1d50a41d6cac4a86e0104e57d25013236af34bff44e1af5bbd5205a8dc22d2f",
+        "raw_blocks": 12,
+        "packed_blocks": 852,
+        "raw_fraction": 0.013888888888888888,
+        "representation_bytes": 340224,
+        "original_bytes": 442368,
+        "observed_gpu_ms": 0.484258
+      },
+      {
+        "layer": 44,
+        "name": "model.llm.layers.44.attn.attn_sink_proj.weight",
+        "shape": [
+          48,
+          4608
+        ],
+        "source_sha256": "5e74c15d1ee8ecdb8522bedfe04b89bc52c79f1854545bd941b6b582ead7b64d",
+        "raw_blocks": 14,
+        "packed_blocks": 850,
+        "raw_fraction": 0.016203703703703703,
+        "representation_bytes": 340480,
+        "original_bytes": 442368,
+        "observed_gpu_ms": 0.48413
+      },
+      {
+        "layer": 45,
+        "name": "model.llm.layers.45.attn.attn_sink_proj.weight",
+        "shape": [
+          48,
+          4608
+        ],
+        "source_sha256": "c3eec51c711ed1ec1cb355d4e61e78593da51eea25b4960a4f1d0c298da7f58d",
+        "raw_blocks": 8,
+        "packed_blocks": 856,
+        "raw_fraction": 0.009259259259259259,
+        "representation_bytes": 339712,
+        "original_bytes": 442368,
+        "observed_gpu_ms": 0.481442
+      },
+      {
+        "layer": 46,
+        "name": "model.llm.layers.46.attn.attn_sink_proj.weight",
+        "shape": [
+          48,
+          4608
+        ],
+        "source_sha256": "70420ad2d5889a462473972fda603ee6a170d849925c0dc76be5b562cdb1014c",
+        "raw_blocks": 12,
+        "packed_blocks": 852,
+        "raw_fraction": 0.013888888888888888,
+        "representation_bytes": 340224,
+        "original_bytes": 442368,
+        "observed_gpu_ms": 0.484578
+      },
+      {
+        "layer": 47,
+        "name": "model.llm.layers.47.attn.attn_sink_proj.weight",
+        "shape": [
+          48,
+          4608
+        ],
+        "source_sha256": "739c866fd594e7da451c261df8df889489792e4655c9da7246d159aa85b6dd15",
+        "raw_blocks": 12,
+        "packed_blocks": 852,
+        "raw_fraction": 0.013888888888888888,
+        "representation_bytes": 340224,
+        "original_bytes": 442368,
+        "observed_gpu_ms": 0.482338
+      }
+    ],
+    "relative": [
+      {
+        "layer": 0,
+        "name": "model.llm.layers.0.attn.wr_du.weight",
+        "shape": [
+          768,
+          4608
+        ],
+        "source_sha256": "32e9e635f5dc559d1c58c95fb827038161199d9eabcc5d26b1f5c95f3fd58ba5",
+        "raw_blocks": 197,
+        "packed_blocks": 13627,
+        "raw_fraction": 0.014250578703703705,
+        "representation_bytes": 5444224,
+        "original_bytes": 7077888,
+        "observed_gpu_ms": 0.607299
+      },
+      {
+        "layer": 1,
+        "name": "model.llm.layers.1.attn.wr_du.weight",
+        "shape": [
+          768,
+          4608
+        ],
+        "source_sha256": "ebc40139f8e9700d98cbeeb8bb17c827f62de7e6fcc03762d202f4d125616494",
+        "raw_blocks": 214,
+        "packed_blocks": 13610,
+        "raw_fraction": 0.015480324074074073,
+        "representation_bytes": 5446400,
+        "original_bytes": 7077888,
+        "observed_gpu_ms": 0.606307
+      },
+      {
+        "layer": 2,
+        "name": "model.llm.layers.2.attn.wr_du.weight",
+        "shape": [
+          768,
+          4608
+        ],
+        "source_sha256": "b0134e1003a9b8aa24a6edf668a74851eab2d2be013cbe62332ad181c7478a37",
+        "raw_blocks": 223,
+        "packed_blocks": 13601,
+        "raw_fraction": 0.01613136574074074,
+        "representation_bytes": 5447552,
+        "original_bytes": 7077888,
+        "observed_gpu_ms": 0.610434
+      },
+      {
+        "layer": 3,
+        "name": "model.llm.layers.3.attn.wr_du.weight",
+        "shape": [
+          768,
+          4608
+        ],
+        "source_sha256": "5601cc60be526f43dd09a13741a0b2983e4278b67ca2dfd9b8a74f7640bcabb0",
+        "raw_blocks": 259,
+        "packed_blocks": 13565,
+        "raw_fraction": 0.01873553240740741,
+        "representation_bytes": 5452160,
+        "original_bytes": 7077888,
+        "observed_gpu_ms": 0.609923
+      },
+      {
+        "layer": 4,
+        "name": "model.llm.layers.4.attn.wr_du.weight",
+        "shape": [
+          768,
+          4608
+        ],
+        "source_sha256": "9c07d89569f0bd11703f645ad9df72c4821f1bef1932fcbd4661bf2bcdaf6a6e",
+        "raw_blocks": 214,
+        "packed_blocks": 13610,
+        "raw_fraction": 0.015480324074074073,
+        "representation_bytes": 5446400,
+        "original_bytes": 7077888,
+        "observed_gpu_ms": 0.606947
+      },
+      {
+        "layer": 5,
+        "name": "model.llm.layers.5.attn.wr_du.weight",
+        "shape": [
+          768,
+          4608
+        ],
+        "source_sha256": "045274c59a4c58ae648d88ef1e9e0ba7e428f34402354daba6f3d93f7b1480d9",
+        "raw_blocks": 240,
+        "packed_blocks": 13584,
+        "raw_fraction": 0.017361111111111112,
+        "representation_bytes": 5449728,
+        "original_bytes": 7077888,
+        "observed_gpu_ms": 0.609154
+      },
+      {
+        "layer": 6,
+        "name": "model.llm.layers.6.attn.wr_du.weight",
+        "shape": [
+          768,
+          4608
+        ],
+        "source_sha256": "6750b7cc661694bc7e8fcf0b0f6d23a0d897f82f65d131ec6fb84bfbdef0ddcf",
+        "raw_blocks": 224,
+        "packed_blocks": 13600,
+        "raw_fraction": 0.016203703703703703,
+        "representation_bytes": 5447680,
+        "original_bytes": 7077888,
+        "observed_gpu_ms": 0.608803
+      },
+      {
+        "layer": 7,
+        "name": "model.llm.layers.7.attn.wr_du.weight",
+        "shape": [
+          768,
+          4608
+        ],
+        "source_sha256": "993f555d650a7e35302e62a7044f35be15c0d5a8c6c187cfa29b03ba878bc955",
+        "raw_blocks": 212,
+        "packed_blocks": 13612,
+        "raw_fraction": 0.015335648148148149,
+        "representation_bytes": 5446144,
+        "original_bytes": 7077888,
+        "observed_gpu_ms": 0.607779
+      },
+      {
+        "layer": 8,
+        "name": "model.llm.layers.8.attn.wr_du.weight",
+        "shape": [
+          768,
+          4608
+        ],
+        "source_sha256": "7faffedfbf2b49585ade09dfe2e1cf5d1bea5430fa4b4bded4b5dbc280514633",
+        "raw_blocks": 229,
+        "packed_blocks": 13595,
+        "raw_fraction": 0.016565393518518517,
+        "representation_bytes": 5448320,
+        "original_bytes": 7077888,
+        "observed_gpu_ms": 0.606819
+      },
+      {
+        "layer": 9,
+        "name": "model.llm.layers.9.attn.wr_du.weight",
+        "shape": [
+          768,
+          4608
+        ],
+        "source_sha256": "75a2f73501a4f30b075e729d3dcedd4d6f68523049d9cfb716d0ba150803a573",
+        "raw_blocks": 245,
+        "packed_blocks": 13579,
+        "raw_fraction": 0.017722800925925927,
+        "representation_bytes": 5450368,
+        "original_bytes": 7077888,
+        "observed_gpu_ms": 0.610178
+      },
+      {
+        "layer": 10,
+        "name": "model.llm.layers.10.attn.wr_du.weight",
+        "shape": [
+          768,
+          4608
+        ],
+        "source_sha256": "a644550513b9db7c1cefe23dcfbbf91bcc1de5da2b643632f52b67ee070df92d",
+        "raw_blocks": 229,
+        "packed_blocks": 13595,
+        "raw_fraction": 0.016565393518518517,
+        "representation_bytes": 5448320,
+        "original_bytes": 7077888,
+        "observed_gpu_ms": 0.610498
+      },
+      {
+        "layer": 11,
+        "name": "model.llm.layers.11.attn.wr_du.weight",
+        "shape": [
+          768,
+          4608
+        ],
+        "source_sha256": "33e6b0ae348894ac9cf2210f6cc7ca67b9a77966fbe4e02f0af451fbd989e2ca",
+        "raw_blocks": 247,
+        "packed_blocks": 13577,
+        "raw_fraction": 0.017867476851851853,
+        "representation_bytes": 5450624,
+        "original_bytes": 7077888,
+        "observed_gpu_ms": 0.608963
+      },
+      {
+        "layer": 12,
+        "name": "model.llm.layers.12.attn.wr_du.weight",
+        "shape": [
+          768,
+          4608
+        ],
+        "source_sha256": "fa684b90ba1d647d06c0e7383164315ce2edb75fd890529a8549e0c0c48b657b",
+        "raw_blocks": 236,
+        "packed_blocks": 13588,
+        "raw_fraction": 0.01707175925925926,
+        "representation_bytes": 5449216,
+        "original_bytes": 7077888,
+        "observed_gpu_ms": 0.612739
+      },
+      {
+        "layer": 13,
+        "name": "model.llm.layers.13.attn.wr_du.weight",
+        "shape": [
+          768,
+          4608
+        ],
+        "source_sha256": "9466ba42c0cec38af7f2e6f91352009dfc0001d5d3b9b224f0b0f87d46168d48",
+        "raw_blocks": 221,
+        "packed_blocks": 13603,
+        "raw_fraction": 0.015986689814814815,
+        "representation_bytes": 5447296,
+        "original_bytes": 7077888,
+        "observed_gpu_ms": 0.608098
+      },
+      {
+        "layer": 14,
+        "name": "model.llm.layers.14.attn.wr_du.weight",
+        "shape": [
+          768,
+          4608
+        ],
+        "source_sha256": "92386f30d2f130c4649c5896ed186638dfa17247256facb328b84cf84fdd0f6c",
+        "raw_blocks": 236,
+        "packed_blocks": 13588,
+        "raw_fraction": 0.01707175925925926,
+        "representation_bytes": 5449216,
+        "original_bytes": 7077888,
+        "observed_gpu_ms": 0.60781
+      },
+      {
+        "layer": 15,
+        "name": "model.llm.layers.15.attn.wr_du.weight",
+        "shape": [
+          768,
+          4608
+        ],
+        "source_sha256": "e05f9e2ff8c48158a5c03102d1db8cc9f59821418dc7b144c9a4b33aea1930c6",
+        "raw_blocks": 228,
+        "packed_blocks": 13596,
+        "raw_fraction": 0.016493055555555556,
+        "representation_bytes": 5448192,
+        "original_bytes": 7077888,
+        "observed_gpu_ms": 0.608163
+      },
+      {
+        "layer": 16,
+        "name": "model.llm.layers.16.attn.wr_du.weight",
+        "shape": [
+          768,
+          4608
+        ],
+        "source_sha256": "0146399dc79deabecebe2a666d38e1600c14c83aeae5851c986bceffc5d66c1a",
+        "raw_blocks": 209,
+        "packed_blocks": 13615,
+        "raw_fraction": 0.015118634259259259,
+        "representation_bytes": 5445760,
+        "original_bytes": 7077888,
+        "observed_gpu_ms": 0.60989
+      },
+      {
+        "layer": 17,
+        "name": "model.llm.layers.17.attn.wr_du.weight",
+        "shape": [
+          768,
+          4608
+        ],
+        "source_sha256": "ceb32c4385b583c409a2305fbce2a1399d0f280f8c970e505b280f50f3583f6f",
+        "raw_blocks": 239,
+        "packed_blocks": 13585,
+        "raw_fraction": 0.017288773148148147,
+        "representation_bytes": 5449600,
+        "original_bytes": 7077888,
+        "observed_gpu_ms": 0.608259
+      },
+      {
+        "layer": 18,
+        "name": "model.llm.layers.18.attn.wr_du.weight",
+        "shape": [
+          768,
+          4608
+        ],
+        "source_sha256": "7138500be42fa921309e14c8812cf9784c97b826b0abf5cb3a2a4f6f1eb1a7c6",
+        "raw_blocks": 233,
+        "packed_blocks": 13591,
+        "raw_fraction": 0.01685474537037037,
+        "representation_bytes": 5448832,
+        "original_bytes": 7077888,
+        "observed_gpu_ms": 0.607011
+      },
+      {
+        "layer": 19,
+        "name": "model.llm.layers.19.attn.wr_du.weight",
+        "shape": [
+          768,
+          4608
+        ],
+        "source_sha256": "92b829f15ed574c1fb37ca757acc93aaec16c19c2759c34d2f9519ecca6badf5",
+        "raw_blocks": 251,
+        "packed_blocks": 13573,
+        "raw_fraction": 0.018156828703703703,
+        "representation_bytes": 5451136,
+        "original_bytes": 7077888,
+        "observed_gpu_ms": 0.608226
+      },
+      {
+        "layer": 20,
+        "name": "model.llm.layers.20.attn.wr_du.weight",
+        "shape": [
+          768,
+          4608
+        ],
+        "source_sha256": "172dd80ecb392379bfbb0ba1585d0a7e942a0d4a0a007ca692b309530a48a0bd",
+        "raw_blocks": 303,
+        "packed_blocks": 13521,
+        "raw_fraction": 0.021918402777777776,
+        "representation_bytes": 5457792,
+        "original_bytes": 7077888,
+        "observed_gpu_ms": 0.609187
+      },
+      {
+        "layer": 21,
+        "name": "model.llm.layers.21.attn.wr_du.weight",
+        "shape": [
+          768,
+          4608
+        ],
+        "source_sha256": "d8f8f3e4eea6193a30f747d1a173e4f180596ce996e47b4d056230dc045ab17f",
+        "raw_blocks": 248,
+        "packed_blocks": 13576,
+        "raw_fraction": 0.017939814814814815,
+        "representation_bytes": 5450752,
+        "original_bytes": 7077888,
+        "observed_gpu_ms": 0.606178
+      },
+      {
+        "layer": 22,
+        "name": "model.llm.layers.22.attn.wr_du.weight",
+        "shape": [
+          768,
+          4608
+        ],
+        "source_sha256": "fb20caa1882b9c351411a657cf605a081546242539e3e9c0a5ebbbdfb07533c8",
+        "raw_blocks": 285,
+        "packed_blocks": 13539,
+        "raw_fraction": 0.020616319444444444,
+        "representation_bytes": 5455488,
+        "original_bytes": 7077888,
+        "observed_gpu_ms": 0.606947
+      },
+      {
+        "layer": 23,
+        "name": "model.llm.layers.23.attn.wr_du.weight",
+        "shape": [
+          768,
+          4608
+        ],
+        "source_sha256": "bb27da37b74e1ebd25a5a799a450a18e102a1253921bb13e613c6b5d6b0b5fb3",
+        "raw_blocks": 293,
+        "packed_blocks": 13531,
+        "raw_fraction": 0.021195023148148147,
+        "representation_bytes": 5456512,
+        "original_bytes": 7077888,
+        "observed_gpu_ms": 0.609539
+      },
+      {
+        "layer": 24,
+        "name": "model.llm.layers.24.attn.wr_du.weight",
+        "shape": [
+          768,
+          4608
+        ],
+        "source_sha256": "e35b7e49176524ba57ddb529c119a2eaf6a7e29e4e693e95fcb27207449d0bbf",
+        "raw_blocks": 328,
+        "packed_blocks": 13496,
+        "raw_fraction": 0.023726851851851853,
+        "representation_bytes": 5460992,
+        "original_bytes": 7077888,
+        "observed_gpu_ms": 0.609506
+      },
+      {
+        "layer": 25,
+        "name": "model.llm.layers.25.attn.wr_du.weight",
+        "shape": [
+          768,
+          4608
+        ],
+        "source_sha256": "aa6640fe710e8c9bb58982082debae59cc494dfea5da170957b3f93b19b2cf99",
+        "raw_blocks": 289,
+        "packed_blocks": 13535,
+        "raw_fraction": 0.020905671296296297,
+        "representation_bytes": 5456000,
+        "original_bytes": 7077888,
+        "observed_gpu_ms": 0.606083
+      },
+      {
+        "layer": 26,
+        "name": "model.llm.layers.26.attn.wr_du.weight",
+        "shape": [
+          768,
+          4608
+        ],
+        "source_sha256": "f9e4cf3a3674a62585fbd568671600c81066e3da56a4bc7c51fd1fccbb2e0414",
+        "raw_blocks": 304,
+        "packed_blocks": 13520,
+        "raw_fraction": 0.02199074074074074,
+        "representation_bytes": 5457920,
+        "original_bytes": 7077888,
+        "observed_gpu_ms": 0.606562
+      },
+      {
+        "layer": 27,
+        "name": "model.llm.layers.27.attn.wr_du.weight",
+        "shape": [
+          768,
+          4608
+        ],
+        "source_sha256": "71d5bd0995164e60eb8dc8307385236c2f180638c22262fa20f9718e521e597a",
+        "raw_blocks": 330,
+        "packed_blocks": 13494,
+        "raw_fraction": 0.023871527777777776,
+        "representation_bytes": 5461248,
+        "original_bytes": 7077888,
+        "observed_gpu_ms": 0.605571
+      },
+      {
+        "layer": 28,
+        "name": "model.llm.layers.28.attn.wr_du.weight",
+        "shape": [
+          768,
+          4608
+        ],
+        "source_sha256": "fcedf501eca9a61a6abd36dbff319a56f01a2464f6d61ccf5770d88b1eee95bf",
+        "raw_blocks": 269,
+        "packed_blocks": 13555,
+        "raw_fraction": 0.01945891203703704,
+        "representation_bytes": 5453440,
+        "original_bytes": 7077888,
+        "observed_gpu_ms": 0.604098
+      },
+      {
+        "layer": 29,
+        "name": "model.llm.layers.29.attn.wr_du.weight",
+        "shape": [
+          768,
+          4608
+        ],
+        "source_sha256": "373ff02bdb502a3cb74f5f45f921197b1a4e1bba3aee40e379061b4db0b6186a",
+        "raw_blocks": 245,
+        "packed_blocks": 13579,
+        "raw_fraction": 0.017722800925925927,
+        "representation_bytes": 5450368,
+        "original_bytes": 7077888,
+        "observed_gpu_ms": 0.605187
+      },
+      {
+        "layer": 30,
+        "name": "model.llm.layers.30.attn.wr_du.weight",
+        "shape": [
+          768,
+          4608
+        ],
+        "source_sha256": "5dea138848d8f8f12d89b48a1c55006bab7a2452350d8a4f60322e88c81760a1",
+        "raw_blocks": 304,
+        "packed_blocks": 13520,
+        "raw_fraction": 0.02199074074074074,
+        "representation_bytes": 5457920,
+        "original_bytes": 7077888,
+        "observed_gpu_ms": 0.608834
+      },
+      {
+        "layer": 31,
+        "name": "model.llm.layers.31.attn.wr_du.weight",
+        "shape": [
+          768,
+          4608
+        ],
+        "source_sha256": "be851377bac4d33b6c862fa881d0eda311892759d86e423fa11b6882789540d8",
+        "raw_blocks": 320,
+        "packed_blocks": 13504,
+        "raw_fraction": 0.023148148148148147,
+        "representation_bytes": 5459968,
+        "original_bytes": 7077888,
+        "observed_gpu_ms": 0.608066
+      },
+      {
+        "layer": 32,
+        "name": "model.llm.layers.32.attn.wr_du.weight",
+        "shape": [
+          768,
+          4608
+        ],
+        "source_sha256": "ec92cb24354780aae37e05f84a6e1cfe90da3641ccd1a8097adceaf67dfc8abf",
+        "raw_blocks": 265,
+        "packed_blocks": 13559,
+        "raw_fraction": 0.019169560185185185,
+        "representation_bytes": 5452928,
+        "original_bytes": 7077888,
+        "observed_gpu_ms": 0.60685
+      },
+      {
+        "layer": 33,
+        "name": "model.llm.layers.33.attn.wr_du.weight",
+        "shape": [
+          768,
+          4608
+        ],
+        "source_sha256": "acf90e29f05a65e7b1e0b994ec7b4118fff712d346655240c41edb8d3a9060e5",
+        "raw_blocks": 326,
+        "packed_blocks": 13498,
+        "raw_fraction": 0.023582175925925927,
+        "representation_bytes": 5460736,
+        "original_bytes": 7077888,
+        "observed_gpu_ms": 0.606115
+      },
+      {
+        "layer": 34,
+        "name": "model.llm.layers.34.attn.wr_du.weight",
+        "shape": [
+          768,
+          4608
+        ],
+        "source_sha256": "50ebd86d441a6a114d3707e41729a1b36c0668cecbe2f3d870305b7b0836a44b",
+        "raw_blocks": 293,
+        "packed_blocks": 13531,
+        "raw_fraction": 0.021195023148148147,
+        "representation_bytes": 5456512,
+        "original_bytes": 7077888,
+        "observed_gpu_ms": 0.606658
+      },
+      {
+        "layer": 35,
+        "name": "model.llm.layers.35.attn.wr_du.weight",
+        "shape": [
+          768,
+          4608
+        ],
+        "source_sha256": "6c47cfc1bc070169c334f62877666a9260af92a443700e3c46fa13836feb807e",
+        "raw_blocks": 218,
+        "packed_blocks": 13606,
+        "raw_fraction": 0.015769675925925927,
+        "representation_bytes": 5446912,
+        "original_bytes": 7077888,
+        "observed_gpu_ms": 0.606723
+      },
+      {
+        "layer": 36,
+        "name": "model.llm.layers.36.attn.wr_du.weight",
+        "shape": [
+          768,
+          4608
+        ],
+        "source_sha256": "788c22d43059b3e74ebaab46af6a155d855848373fda3f34a72c82225fa99ec9",
+        "raw_blocks": 298,
+        "packed_blocks": 13526,
+        "raw_fraction": 0.02155671296296296,
+        "representation_bytes": 5457152,
+        "original_bytes": 7077888,
+        "observed_gpu_ms": 0.603523
+      },
+      {
+        "layer": 37,
+        "name": "model.llm.layers.37.attn.wr_du.weight",
+        "shape": [
+          768,
+          4608
+        ],
+        "source_sha256": "a3ddc6a7312e7ec4bd3164ed0bbd110af5fc3176d54d9914a5625d820de49141",
+        "raw_blocks": 321,
+        "packed_blocks": 13503,
+        "raw_fraction": 0.023220486111111112,
+        "representation_bytes": 5460096,
+        "original_bytes": 7077888,
+        "observed_gpu_ms": 0.606755
+      },
+      {
+        "layer": 38,
+        "name": "model.llm.layers.38.attn.wr_du.weight",
+        "shape": [
+          768,
+          4608
+        ],
+        "source_sha256": "7682c021eaf14cccc27d2b96a03eaaf8ca82eb1aeb3ad22240a15c267985ff3d",
+        "raw_blocks": 305,
+        "packed_blocks": 13519,
+        "raw_fraction": 0.022063078703703703,
+        "representation_bytes": 5458048,
+        "original_bytes": 7077888,
+        "observed_gpu_ms": 0.607363
+      },
+      {
+        "layer": 39,
+        "name": "model.llm.layers.39.attn.wr_du.weight",
+        "shape": [
+          768,
+          4608
+        ],
+        "source_sha256": "0e1e479362cd59c64b53ee1d48245c19898bbdeecc09c3e823cf8dd47a43cacc",
+        "raw_blocks": 247,
+        "packed_blocks": 13577,
+        "raw_fraction": 0.017867476851851853,
+        "representation_bytes": 5450624,
+        "original_bytes": 7077888,
+        "observed_gpu_ms": 0.607203
+      },
+      {
+        "layer": 40,
+        "name": "model.llm.layers.40.attn.wr_du.weight",
+        "shape": [
+          768,
+          4608
+        ],
+        "source_sha256": "4d32b82c6ab613814a0895a953ffebbe12d9cdcd8be8d9ea4012bde8bc845e0c",
+        "raw_blocks": 251,
+        "packed_blocks": 13573,
+        "raw_fraction": 0.018156828703703703,
+        "representation_bytes": 5451136,
+        "original_bytes": 7077888,
+        "observed_gpu_ms": 0.604163
+      },
+      {
+        "layer": 41,
+        "name": "model.llm.layers.41.attn.wr_du.weight",
+        "shape": [
+          768,
+          4608
+        ],
+        "source_sha256": "e131159a270b871475570dd143ee7fb30de9bf3f150ece46d9d434f5d3166b6f",
+        "raw_blocks": 236,
+        "packed_blocks": 13588,
+        "raw_fraction": 0.01707175925925926,
+        "representation_bytes": 5449216,
+        "original_bytes": 7077888,
+        "observed_gpu_ms": 0.605827
+      },
+      {
+        "layer": 42,
+        "name": "model.llm.layers.42.attn.wr_du.weight",
+        "shape": [
+          768,
+          4608
+        ],
+        "source_sha256": "e8f889b6634cf8c45fa8b3b4650634f2381bbd20ebc2a6b207136073e8c191ec",
+        "raw_blocks": 269,
+        "packed_blocks": 13555,
+        "raw_fraction": 0.01945891203703704,
+        "representation_bytes": 5453440,
+        "original_bytes": 7077888,
+        "observed_gpu_ms": 0.605251
+      },
+      {
+        "layer": 43,
+        "name": "model.llm.layers.43.attn.wr_du.weight",
+        "shape": [
+          768,
+          4608
+        ],
+        "source_sha256": "fb68dafc93f3a7709a0f0c020c8004ed75dca84325342686e014d02a6ac076b6",
+        "raw_blocks": 270,
+        "packed_blocks": 13554,
+        "raw_fraction": 0.01953125,
+        "representation_bytes": 5453568,
+        "original_bytes": 7077888,
+        "observed_gpu_ms": 0.604387
+      },
+      {
+        "layer": 44,
+        "name": "model.llm.layers.44.attn.wr_du.weight",
+        "shape": [
+          768,
+          4608
+        ],
+        "source_sha256": "e54df1058c98abd1bd00ef97b3ba4ee5fe9e4b3c1dbebe275f8b491ad70deb31",
+        "raw_blocks": 275,
+        "packed_blocks": 13549,
+        "raw_fraction": 0.019892939814814815,
+        "representation_bytes": 5454208,
+        "original_bytes": 7077888,
+        "observed_gpu_ms": 0.604323
+      },
+      {
+        "layer": 45,
+        "name": "model.llm.layers.45.attn.wr_du.weight",
+        "shape": [
+          768,
+          4608
+        ],
+        "source_sha256": "aad26a8f9c9c8bf4a9cb59db4711dcf7e9516e37c36e26e0bbfeaeffb3a857ed",
+        "raw_blocks": 276,
+        "packed_blocks": 13548,
+        "raw_fraction": 0.019965277777777776,
+        "representation_bytes": 5454336,
+        "original_bytes": 7077888,
+        "observed_gpu_ms": 0.607011
+      },
+      {
+        "layer": 46,
+        "name": "model.llm.layers.46.attn.wr_du.weight",
+        "shape": [
+          768,
+          4608
+        ],
+        "source_sha256": "3fb79a4a4e8635d42ebc37f34052435d4f51db47105024a033b115d94af1a07a",
+        "raw_blocks": 249,
+        "packed_blocks": 13575,
+        "raw_fraction": 0.018012152777777776,
+        "representation_bytes": 5450880,
+        "original_bytes": 7077888,
+        "observed_gpu_ms": 0.606179
+      },
+      {
+        "layer": 47,
+        "name": "model.llm.layers.47.attn.wr_du.weight",
+        "shape": [
+          768,
+          4608
+        ],
+        "source_sha256": "9e581920dfa092ca21daa6de5d79b5dbdbf179033ad64a54d3295072752adbda",
+        "raw_blocks": 214,
+        "packed_blocks": 13610,
+        "raw_fraction": 0.015480324074074073,
+        "representation_bytes": 5446400,
+        "original_bytes": 7077888,
+        "observed_gpu_ms": 0.604578
+      }
+    ],
+    "expert_router": [
+      {
+        "layer": 0,
+        "name": "model.llm.layers.0.mlp.gate.weight",
+        "shape": [
+          384,
+          4608
+        ],
+        "source_sha256": "46ee23864d43fdb1c53d0a943699bda240ead1ffe11161322cd23631a187ccb7",
+        "raw_blocks": 116,
+        "packed_blocks": 6796,
+        "raw_fraction": 0.01678240740740741,
+        "representation_bytes": 2724352,
+        "original_bytes": 3538944,
+        "observed_gpu_ms": 0.606274
+      },
+      {
+        "layer": 1,
+        "name": "model.llm.layers.1.mlp.gate.weight",
+        "shape": [
+          384,
+          4608
+        ],
+        "source_sha256": "7489d2d6491ef10c7abfc8ed6b7914f175f31965d986b4b05652b726eeafe283",
+        "raw_blocks": 104,
+        "packed_blocks": 6808,
+        "raw_fraction": 0.015046296296296295,
+        "representation_bytes": 2722816,
+        "original_bytes": 3538944,
+        "observed_gpu_ms": 0.606179
+      },
+      {
+        "layer": 2,
+        "name": "model.llm.layers.2.mlp.gate.weight",
+        "shape": [
+          384,
+          4608
+        ],
+        "source_sha256": "54c49b7c039a32dc39f3fbeab36d9d2ffbeb7cdf9b4c65790bb5827ada2e638e",
+        "raw_blocks": 109,
+        "packed_blocks": 6803,
+        "raw_fraction": 0.015769675925925927,
+        "representation_bytes": 2723456,
+        "original_bytes": 3538944,
+        "observed_gpu_ms": 0.605506
+      },
+      {
+        "layer": 3,
+        "name": "model.llm.layers.3.mlp.gate.weight",
+        "shape": [
+          384,
+          4608
+        ],
+        "source_sha256": "ad63b47c571b0e6b7df0d662c391b65b105005783144e07c2550d87522d7874f",
+        "raw_blocks": 123,
+        "packed_blocks": 6789,
+        "raw_fraction": 0.017795138888888888,
+        "representation_bytes": 2725248,
+        "original_bytes": 3538944,
+        "observed_gpu_ms": 0.606627
+      },
+      {
+        "layer": 4,
+        "name": "model.llm.layers.4.mlp.gate.weight",
+        "shape": [
+          384,
+          4608
+        ],
+        "source_sha256": "f65490d36854d2b2c62554ec54da60b612007007b0ebf4ffb3b44389d4650489",
+        "raw_blocks": 120,
+        "packed_blocks": 6792,
+        "raw_fraction": 0.017361111111111112,
+        "representation_bytes": 2724864,
+        "original_bytes": 3538944,
+        "observed_gpu_ms": 0.606723
+      },
+      {
+        "layer": 5,
+        "name": "model.llm.layers.5.mlp.gate.weight",
+        "shape": [
+          384,
+          4608
+        ],
+        "source_sha256": "399268f46f7d3b93299dfad9f698b208c5c47ee674366556008d4724973bfd71",
+        "raw_blocks": 85,
+        "packed_blocks": 6827,
+        "raw_fraction": 0.012297453703703705,
+        "representation_bytes": 2720384,
+        "original_bytes": 3538944,
+        "observed_gpu_ms": 0.599714
+      },
+      {
+        "layer": 6,
+        "name": "model.llm.layers.6.mlp.gate.weight",
+        "shape": [
+          384,
+          4608
+        ],
+        "source_sha256": "71995e9c63a1477bd7effefc2f3d3743c959a41594d092bec2e7a8bf17fbbb69",
+        "raw_blocks": 87,
+        "packed_blocks": 6825,
+        "raw_fraction": 0.012586805555555556,
+        "representation_bytes": 2720640,
+        "original_bytes": 3538944,
+        "observed_gpu_ms": 0.606851
+      },
+      {
+        "layer": 7,
+        "name": "model.llm.layers.7.mlp.gate.weight",
+        "shape": [
+          384,
+          4608
+        ],
+        "source_sha256": "8801713a5deeb0223f8bd351d029cbb857994ea1dd15306dd482625f8ee2e40a",
+        "raw_blocks": 88,
+        "packed_blocks": 6824,
+        "raw_fraction": 0.01273148148148148,
+        "representation_bytes": 2720768,
+        "original_bytes": 3538944,
+        "observed_gpu_ms": 0.605443
+      },
+      {
+        "layer": 8,
+        "name": "model.llm.layers.8.mlp.gate.weight",
+        "shape": [
+          384,
+          4608
+        ],
+        "source_sha256": "cc83997373b78b5fbaca092abdd6b4f3fd588305d9693ea0dff7119fad4c9dc1",
+        "raw_blocks": 116,
+        "packed_blocks": 6796,
+        "raw_fraction": 0.01678240740740741,
+        "representation_bytes": 2724352,
+        "original_bytes": 3538944,
+        "observed_gpu_ms": 0.605283
+      },
+      {
+        "layer": 9,
+        "name": "model.llm.layers.9.mlp.gate.weight",
+        "shape": [
+          384,
+          4608
+        ],
+        "source_sha256": "e68d3fb48722b5bfdd6d257195a5dde66d3673b6ff520798cbd706f4e1ace2a9",
+        "raw_blocks": 94,
+        "packed_blocks": 6818,
+        "raw_fraction": 0.013599537037037037,
+        "representation_bytes": 2721536,
+        "original_bytes": 3538944,
+        "observed_gpu_ms": 0.60477
+      },
+      {
+        "layer": 10,
+        "name": "model.llm.layers.10.mlp.gate.weight",
+        "shape": [
+          384,
+          4608
+        ],
+        "source_sha256": "6be579beca2241a8c5adeeacba136dced1c4d36f0a45d7e37c783766d25cac67",
+        "raw_blocks": 100,
+        "packed_blocks": 6812,
+        "raw_fraction": 0.014467592592592593,
+        "representation_bytes": 2722304,
+        "original_bytes": 3538944,
+        "observed_gpu_ms": 0.609602
+      },
+      {
+        "layer": 11,
+        "name": "model.llm.layers.11.mlp.gate.weight",
+        "shape": [
+          384,
+          4608
+        ],
+        "source_sha256": "87388578dc8e06f3735ccb6048f77eee40c0495e919d1a93493ac487c797b27d",
+        "raw_blocks": 93,
+        "packed_blocks": 6819,
+        "raw_fraction": 0.013454861111111112,
+        "representation_bytes": 2721408,
+        "original_bytes": 3538944,
+        "observed_gpu_ms": 0.609346
+      },
+      {
+        "layer": 12,
+        "name": "model.llm.layers.12.mlp.gate.weight",
+        "shape": [
+          384,
+          4608
+        ],
+        "source_sha256": "a4c14e8f618759f20b333068881adaf91a209f7db4095daf992b2f90031839ca",
+        "raw_blocks": 93,
+        "packed_blocks": 6819,
+        "raw_fraction": 0.013454861111111112,
+        "representation_bytes": 2721408,
+        "original_bytes": 3538944,
+        "observed_gpu_ms": 0.605443
+      },
+      {
+        "layer": 13,
+        "name": "model.llm.layers.13.mlp.gate.weight",
+        "shape": [
+          384,
+          4608
+        ],
+        "source_sha256": "9aa34c26d10da4a533a705a05a2f9d9e22f939aeb004ad2ebb43757572262564",
+        "raw_blocks": 97,
+        "packed_blocks": 6815,
+        "raw_fraction": 0.014033564814814815,
+        "representation_bytes": 2721920,
+        "original_bytes": 3538944,
+        "observed_gpu_ms": 0.604034
+      },
+      {
+        "layer": 14,
+        "name": "model.llm.layers.14.mlp.gate.weight",
+        "shape": [
+          384,
+          4608
+        ],
+        "source_sha256": "e46c7915ce34ac2a235e55594ee84071a9cfdbdec7d492c785591e8c8cdeaefe",
+        "raw_blocks": 99,
+        "packed_blocks": 6813,
+        "raw_fraction": 0.014322916666666666,
+        "representation_bytes": 2722176,
+        "original_bytes": 3538944,
+        "observed_gpu_ms": 0.609538
+      },
+      {
+        "layer": 15,
+        "name": "model.llm.layers.15.mlp.gate.weight",
+        "shape": [
+          384,
+          4608
+        ],
+        "source_sha256": "bd3e9a3c7c671d505bd9ac9f03d2d236dc53951a2819069f9fbee021ce9976ff",
+        "raw_blocks": 98,
+        "packed_blocks": 6814,
+        "raw_fraction": 0.014178240740740741,
+        "representation_bytes": 2722048,
+        "original_bytes": 3538944,
+        "observed_gpu_ms": 0.603235
+      },
+      {
+        "layer": 16,
+        "name": "model.llm.layers.16.mlp.gate.weight",
+        "shape": [
+          384,
+          4608
+        ],
+        "source_sha256": "18971fe96c4f69e3e8627ce326e8ebe775361b576a5530979ce8adc89b1389a3",
+        "raw_blocks": 109,
+        "packed_blocks": 6803,
+        "raw_fraction": 0.015769675925925927,
+        "representation_bytes": 2723456,
+        "original_bytes": 3538944,
+        "observed_gpu_ms": 0.605378
+      },
+      {
+        "layer": 17,
+        "name": "model.llm.layers.17.mlp.gate.weight",
+        "shape": [
+          384,
+          4608
+        ],
+        "source_sha256": "d6a40f0a1abda355aef60f0d253181ca7ba69238f7fc56add9eff52bb8d84ce7",
+        "raw_blocks": 103,
+        "packed_blocks": 6809,
+        "raw_fraction": 0.01490162037037037,
+        "representation_bytes": 2722688,
+        "original_bytes": 3538944,
+        "observed_gpu_ms": 0.604771
+      },
+      {
+        "layer": 18,
+        "name": "model.llm.layers.18.mlp.gate.weight",
+        "shape": [
+          384,
+          4608
+        ],
+        "source_sha256": "79c3a26bb0edd8b424495a2c7daaf0a08d5ce18dcb511e45893a44b199e9d062",
+        "raw_blocks": 81,
+        "packed_blocks": 6831,
+        "raw_fraction": 0.01171875,
+        "representation_bytes": 2719872,
+        "original_bytes": 3538944,
+        "observed_gpu_ms": 0.609667
+      },
+      {
+        "layer": 19,
+        "name": "model.llm.layers.19.mlp.gate.weight",
+        "shape": [
+          384,
+          4608
+        ],
+        "source_sha256": "dc48433446f38b63185969878f03d6bab03d294a2f6cf76d2d135d195cd85c9d",
+        "raw_blocks": 98,
+        "packed_blocks": 6814,
+        "raw_fraction": 0.014178240740740741,
+        "representation_bytes": 2722048,
+        "original_bytes": 3538944,
+        "observed_gpu_ms": 0.604995
+      },
+      {
+        "layer": 20,
+        "name": "model.llm.layers.20.mlp.gate.weight",
+        "shape": [
+          384,
+          4608
+        ],
+        "source_sha256": "d88944746b1873c153474db8f8d4a84691e434499716061fce99c7fcfed9c1eb",
+        "raw_blocks": 104,
+        "packed_blocks": 6808,
+        "raw_fraction": 0.015046296296296295,
+        "representation_bytes": 2722816,
+        "original_bytes": 3538944,
+        "observed_gpu_ms": 0.607683
+      },
+      {
+        "layer": 21,
+        "name": "model.llm.layers.21.mlp.gate.weight",
+        "shape": [
+          384,
+          4608
+        ],
+        "source_sha256": "3bc2a7f98ccb50a8b18ee13fa41d9d3a50cd93f7886bc184a8f517bb2878da26",
+        "raw_blocks": 86,
+        "packed_blocks": 6826,
+        "raw_fraction": 0.01244212962962963,
+        "representation_bytes": 2720512,
+        "original_bytes": 3538944,
+        "observed_gpu_ms": 0.604418
+      },
+      {
+        "layer": 22,
+        "name": "model.llm.layers.22.mlp.gate.weight",
+        "shape": [
+          384,
+          4608
+        ],
+        "source_sha256": "84fc168d631af59becef4a8c84ecc98e105cc1e04f49e8ed09eac2826560d6fb",
+        "raw_blocks": 102,
+        "packed_blocks": 6810,
+        "raw_fraction": 0.014756944444444444,
+        "representation_bytes": 2722560,
+        "original_bytes": 3538944,
+        "observed_gpu_ms": 0.606371
+      },
+      {
+        "layer": 23,
+        "name": "model.llm.layers.23.mlp.gate.weight",
+        "shape": [
+          384,
+          4608
+        ],
+        "source_sha256": "c22eecf1b177ee7c9e31853bda9e95e50e33e658eac4df97e8a9dc0659acf7fb",
+        "raw_blocks": 116,
+        "packed_blocks": 6796,
+        "raw_fraction": 0.01678240740740741,
+        "representation_bytes": 2724352,
+        "original_bytes": 3538944,
+        "observed_gpu_ms": 0.604099
+      },
+      {
+        "layer": 24,
+        "name": "model.llm.layers.24.mlp.gate.weight",
+        "shape": [
+          384,
+          4608
+        ],
+        "source_sha256": "71097b74aa8df79b28dc64ccd2f61fe5f08e7e393a4698314c473b28f08fbd6d",
+        "raw_blocks": 96,
+        "packed_blocks": 6816,
+        "raw_fraction": 0.013888888888888888,
+        "representation_bytes": 2721792,
+        "original_bytes": 3538944,
+        "observed_gpu_ms": 0.604355
+      },
+      {
+        "layer": 25,
+        "name": "model.llm.layers.25.mlp.gate.weight",
+        "shape": [
+          384,
+          4608
+        ],
+        "source_sha256": "c2debff5622c5f4b0bfb01b0ec1780830e3e59934af9be2387dc2646d6d61ab6",
+        "raw_blocks": 105,
+        "packed_blocks": 6807,
+        "raw_fraction": 0.015190972222222222,
+        "representation_bytes": 2722944,
+        "original_bytes": 3538944,
+        "observed_gpu_ms": 0.600802
+      },
+      {
+        "layer": 26,
+        "name": "model.llm.layers.26.mlp.gate.weight",
+        "shape": [
+          384,
+          4608
+        ],
+        "source_sha256": "66164b8131e40470621ba43c1e2ac35019c40281180feab1155af1fae34055f5",
+        "raw_blocks": 109,
+        "packed_blocks": 6803,
+        "raw_fraction": 0.015769675925925927,
+        "representation_bytes": 2723456,
+        "original_bytes": 3538944,
+        "observed_gpu_ms": 0.603363
+      },
+      {
+        "layer": 27,
+        "name": "model.llm.layers.27.mlp.gate.weight",
+        "shape": [
+          384,
+          4608
+        ],
+        "source_sha256": "a7b6e1b176ba73345c699d09c076e469cd6a1188c8de0d26a4bd4f7e467cd4d7",
+        "raw_blocks": 102,
+        "packed_blocks": 6810,
+        "raw_fraction": 0.014756944444444444,
+        "representation_bytes": 2722560,
+        "original_bytes": 3538944,
+        "observed_gpu_ms": 0.601795
+      },
+      {
+        "layer": 28,
+        "name": "model.llm.layers.28.mlp.gate.weight",
+        "shape": [
+          384,
+          4608
+        ],
+        "source_sha256": "b43cbb41e72c316556ad2be849e08287e87f6e0f6d552932c67091389e962db5",
+        "raw_blocks": 134,
+        "packed_blocks": 6778,
+        "raw_fraction": 0.019386574074074073,
+        "representation_bytes": 2726656,
+        "original_bytes": 3538944,
+        "observed_gpu_ms": 0.606563
+      },
+      {
+        "layer": 29,
+        "name": "model.llm.layers.29.mlp.gate.weight",
+        "shape": [
+          384,
+          4608
+        ],
+        "source_sha256": "beaac8873fc08f78f5606e850b63a80b217938f4f74d79e65d7efb13683ecf4d",
+        "raw_blocks": 141,
+        "packed_blocks": 6771,
+        "raw_fraction": 0.020399305555555556,
+        "representation_bytes": 2727552,
+        "original_bytes": 3538944,
+        "observed_gpu_ms": 0.605378
+      },
+      {
+        "layer": 30,
+        "name": "model.llm.layers.30.mlp.gate.weight",
+        "shape": [
+          384,
+          4608
+        ],
+        "source_sha256": "d1369982702cd91727ee102dfe6f6e5a63e11a266f429db0e8b717f198fb99e2",
+        "raw_blocks": 121,
+        "packed_blocks": 6791,
+        "raw_fraction": 0.01750578703703704,
+        "representation_bytes": 2724992,
+        "original_bytes": 3538944,
+        "observed_gpu_ms": 0.605763
+      },
+      {
+        "layer": 31,
+        "name": "model.llm.layers.31.mlp.gate.weight",
+        "shape": [
+          384,
+          4608
+        ],
+        "source_sha256": "8a2cb57e8ba6fd90cce4727d5358c2db0ee51c7a1fc8ecbd9fea4de1b533a619",
+        "raw_blocks": 122,
+        "packed_blocks": 6790,
+        "raw_fraction": 0.01765046296296296,
+        "representation_bytes": 2725120,
+        "original_bytes": 3538944,
+        "observed_gpu_ms": 0.605058
+      },
+      {
+        "layer": 32,
+        "name": "model.llm.layers.32.mlp.gate.weight",
+        "shape": [
+          384,
+          4608
+        ],
+        "source_sha256": "abb5745bf8e07fc08ce93d11ad86e84839cbb14255e16894a75b4df034280174",
+        "raw_blocks": 132,
+        "packed_blocks": 6780,
+        "raw_fraction": 0.019097222222222224,
+        "representation_bytes": 2726400,
+        "original_bytes": 3538944,
+        "observed_gpu_ms": 0.603875
+      },
+      {
+        "layer": 33,
+        "name": "model.llm.layers.33.mlp.gate.weight",
+        "shape": [
+          384,
+          4608
+        ],
+        "source_sha256": "415d3f6f31ecb8e248c97d56ef05a05461bc94f910991df60463002cf5ac37f9",
+        "raw_blocks": 124,
+        "packed_blocks": 6788,
+        "raw_fraction": 0.017939814814814815,
+        "representation_bytes": 2725376,
+        "original_bytes": 3538944,
+        "observed_gpu_ms": 0.603331
+      },
+      {
+        "layer": 34,
+        "name": "model.llm.layers.34.mlp.gate.weight",
+        "shape": [
+          384,
+          4608
+        ],
+        "source_sha256": "f9acc6eacee7c63e141e78a8b916ba866f29e41fb50d109805dcf6b84fb6af05",
+        "raw_blocks": 106,
+        "packed_blocks": 6806,
+        "raw_fraction": 0.015335648148148149,
+        "representation_bytes": 2723072,
+        "original_bytes": 3538944,
+        "observed_gpu_ms": 0.604451
+      },
+      {
+        "layer": 35,
+        "name": "model.llm.layers.35.mlp.gate.weight",
+        "shape": [
+          384,
+          4608
+        ],
+        "source_sha256": "018285aa03e9bb68fdeec04b9eb4590ae9e73e2717ac6e87970f494cad4b13fd",
+        "raw_blocks": 110,
+        "packed_blocks": 6802,
+        "raw_fraction": 0.015914351851851853,
+        "representation_bytes": 2723584,
+        "original_bytes": 3538944,
+        "observed_gpu_ms": 0.604547
+      },
+      {
+        "layer": 36,
+        "name": "model.llm.layers.36.mlp.gate.weight",
+        "shape": [
+          384,
+          4608
+        ],
+        "source_sha256": "3e4cd7645e5a78687297fe0002c7dceb5bf8f40e949019644c88e635b2541ff7",
+        "raw_blocks": 126,
+        "packed_blocks": 6786,
+        "raw_fraction": 0.018229166666666668,
+        "representation_bytes": 2725632,
+        "original_bytes": 3538944,
+        "observed_gpu_ms": 0.602499
+      },
+      {
+        "layer": 37,
+        "name": "model.llm.layers.37.mlp.gate.weight",
+        "shape": [
+          384,
+          4608
+        ],
+        "source_sha256": "78ec2abafb8853160bb930904387b53b850e451a6598f32962e64fc0bc68cade",
+        "raw_blocks": 102,
+        "packed_blocks": 6810,
+        "raw_fraction": 0.014756944444444444,
+        "representation_bytes": 2722560,
+        "original_bytes": 3538944,
+        "observed_gpu_ms": 0.604163
+      },
+      {
+        "layer": 38,
+        "name": "model.llm.layers.38.mlp.gate.weight",
+        "shape": [
+          384,
+          4608
+        ],
+        "source_sha256": "f06e1f5f2762252298e73cbc2c63585385c432e007f341ca087b4ba76f9b8d1f",
+        "raw_blocks": 131,
+        "packed_blocks": 6781,
+        "raw_fraction": 0.018952546296296297,
+        "representation_bytes": 2726272,
+        "original_bytes": 3538944,
+        "observed_gpu_ms": 0.60893
+      },
+      {
+        "layer": 39,
+        "name": "model.llm.layers.39.mlp.gate.weight",
+        "shape": [
+          384,
+          4608
+        ],
+        "source_sha256": "e55122f13765d877e0e367702ea9fec3bd17b2c55f6e2923066f876b84ef6d56",
+        "raw_blocks": 125,
+        "packed_blocks": 6787,
+        "raw_fraction": 0.01808449074074074,
+        "representation_bytes": 2725504,
+        "original_bytes": 3538944,
+        "observed_gpu_ms": 0.605187
+      },
+      {
+        "layer": 40,
+        "name": "model.llm.layers.40.mlp.gate.weight",
+        "shape": [
+          384,
+          4608
+        ],
+        "source_sha256": "9c449b78190dec039626fad9b0e6a80450c68cb419cf46b0c130f53aae46bf7c",
+        "raw_blocks": 104,
+        "packed_blocks": 6808,
+        "raw_fraction": 0.015046296296296295,
+        "representation_bytes": 2722816,
+        "original_bytes": 3538944,
+        "observed_gpu_ms": 0.604898
+      },
+      {
+        "layer": 41,
+        "name": "model.llm.layers.41.mlp.gate.weight",
+        "shape": [
+          384,
+          4608
+        ],
+        "source_sha256": "d95b21b05e2ef1651066f4a42289d924ab0035d2c03dd8d483bdac05b7108493",
+        "raw_blocks": 119,
+        "packed_blocks": 6793,
+        "raw_fraction": 0.017216435185185185,
+        "representation_bytes": 2724736,
+        "original_bytes": 3538944,
+        "observed_gpu_ms": 0.601571
+      },
+      {
+        "layer": 42,
+        "name": "model.llm.layers.42.mlp.gate.weight",
+        "shape": [
+          384,
+          4608
+        ],
+        "source_sha256": "02d07758f0afce3d2b85f7ed541de03e2f4423a32fe77a920e37f8be4d36ff50",
+        "raw_blocks": 77,
+        "packed_blocks": 6835,
+        "raw_fraction": 0.011140046296296295,
+        "representation_bytes": 2719360,
+        "original_bytes": 3538944,
+        "observed_gpu_ms": 0.599779
+      },
+      {
+        "layer": 43,
+        "name": "model.llm.layers.43.mlp.gate.weight",
+        "shape": [
+          384,
+          4608
+        ],
+        "source_sha256": "66791867515fd7dbc7524b738d332b6b6c8790628580b5f64f5a98c3bccdd801",
+        "raw_blocks": 108,
+        "packed_blocks": 6804,
+        "raw_fraction": 0.015625,
+        "representation_bytes": 2723328,
+        "original_bytes": 3538944,
+        "observed_gpu_ms": 0.602083
+      },
+      {
+        "layer": 44,
+        "name": "model.llm.layers.44.mlp.gate.weight",
+        "shape": [
+          384,
+          4608
+        ],
+        "source_sha256": "ae692026c233b37c7e4647b56e474f25350e79ae59fb84d707bdea5e9cc94433",
+        "raw_blocks": 101,
+        "packed_blocks": 6811,
+        "raw_fraction": 0.01461226851851852,
+        "representation_bytes": 2722432,
+        "original_bytes": 3538944,
+        "observed_gpu_ms": 0.605539
+      },
+      {
+        "layer": 45,
+        "name": "model.llm.layers.45.mlp.gate.weight",
+        "shape": [
+          384,
+          4608
+        ],
+        "source_sha256": "b8a71a331181373a7b43a42f5d1e0625ae492fa48f16a1536422ad895ecdd174",
+        "raw_blocks": 144,
+        "packed_blocks": 6768,
+        "raw_fraction": 0.020833333333333332,
+        "representation_bytes": 2727936,
+        "original_bytes": 3538944,
+        "observed_gpu_ms": 0.60701
+      },
+      {
+        "layer": 46,
+        "name": "model.llm.layers.46.mlp.gate.weight",
+        "shape": [
+          384,
+          4608
+        ],
+        "source_sha256": "37715ec9d3c09b4eb8f83df3ada1efc3637f90f7eac2961f4e6bf280e80119ef",
+        "raw_blocks": 121,
+        "packed_blocks": 6791,
+        "raw_fraction": 0.01750578703703704,
+        "representation_bytes": 2724992,
+        "original_bytes": 3538944,
+        "observed_gpu_ms": 0.601763
+      },
+      {
+        "layer": 47,
+        "name": "model.llm.layers.47.mlp.gate.weight",
+        "shape": [
+          384,
+          4608
+        ],
+        "source_sha256": "20e0134c5dee503f360e86c17d49e18987f5c9892d527f18de9b24e39819839a",
+        "raw_blocks": 105,
+        "packed_blocks": 6807,
+        "raw_fraction": 0.015190972222222222,
+        "representation_bytes": 2722944,
+        "original_bytes": 3538944,
+        "observed_gpu_ms": 0.605027
+      }
+    ]
+  },
+  "scope": "Observed control timings from one complete sponsor C8 step. Block counts from the fixed checkpoint. Only layer-zero query and output have paired GPU shared-weight timings."
+}

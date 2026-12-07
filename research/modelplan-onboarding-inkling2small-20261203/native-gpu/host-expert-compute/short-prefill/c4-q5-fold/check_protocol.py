@@ -179,6 +179,16 @@ def check(short, bench, base, shard, measured_path, output, projections=None):
                         "default",
                     ]
                     assert all(p["same_tokens"] and p["late_steps"] == 30 for p in study["pairs"])
+                    from serving_summary import summarize
+
+                    coverage = helpers.read(projections / "shape-coverage.json")
+                    summary = summarize(candidate, first, coverage)
+                    assert summary["full_dispatch_coverage"] and summary["measured_quality_preserved"] == (
+                        not corrupt
+                    )
+                    altered = copy.deepcopy(candidate)
+                    altered["projection_trial"]["rounds"][1]["late_dispatch_counts"] = [[335, 48]]
+                    assert not summarize(altered, first, coverage)["full_dispatch_coverage"]
             if projections:
                 assert selected_grants and pipe.clears == 16
             assert phases == ["q8", "k8v5", "k8v5", "k8v5"]

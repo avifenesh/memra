@@ -1,0 +1,83 @@
+{
+  "single_traced_C8_device_interval_ms": 506.011511,
+  "profile_sha256": "409207eed3ded7ef9212238ae439acafde63f0d97c82cb8a0667fdfd6deaf229",
+  "layer_shape_source": "Read all 29 fixed-revision safetensor headers. The listed dimensions hold across all 48 layers.",
+  "revision": "16555f40a5860090da898f1bafec667a271fc402",
+  "covered": [
+    {
+      "projection": "query",
+      "checkpoint_shape_outputs_inputs": [
+        6144,
+        4608
+      ],
+      "calls": 48,
+      "measured_gpu_ms": 29.670368
+    },
+    {
+      "projection": "gate",
+      "checkpoint_shape_outputs_inputs": [
+        6144,
+        4608
+      ],
+      "calls": 48,
+      "measured_gpu_ms": 29.630496
+    },
+    {
+      "projection": "relative",
+      "checkpoint_shape_outputs_inputs": [
+        768,
+        4608
+      ],
+      "calls": 48,
+      "measured_gpu_ms": 29.151967
+    },
+    {
+      "projection": "sink",
+      "checkpoint_shape_outputs_inputs": [
+        48,
+        4608
+      ],
+      "calls": 48,
+      "measured_gpu_ms": 23.230663
+    },
+    {
+      "projection": "key",
+      "checkpoint_shape_outputs_inputs": [
+        1024,
+        4608
+      ],
+      "calls": 48,
+      "measured_gpu_ms": 29.12378
+    },
+    {
+      "projection": "value",
+      "checkpoint_shape_outputs_inputs": [
+        1024,
+        4608
+      ],
+      "calls": 48,
+      "measured_gpu_ms": 29.115165
+    },
+    {
+      "projection": "attention_output",
+      "checkpoint_shape_outputs_inputs": [
+        4608,
+        6144
+      ],
+      "calls": 48,
+      "measured_gpu_ms": 39.355246
+    },
+    {
+      "projection": "expert_router",
+      "checkpoint_shape_outputs_inputs": [
+        384,
+        4608
+      ],
+      "calls": 48,
+      "measured_gpu_ms": 29.03968
+    }
+  ],
+  "covered_ms": 238.317365,
+  "covered_fraction": 0.47097222062997696,
+  "hypothetical_speedup_if_covered_cost_zero": 1.8902599050485027
+}

@@ -1,0 +1,85 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "gpu_activity_sha256": "409207eed3ded7ef9212238ae439acafde63f0d97c82cb8a0667fdfd6deaf229",
+  "inputs_sha256": {
+    "projection-plan.json": "058ee9b11d5b9caac948673f86fa53a739df4202097ae8920286034646584078",
+    "layer-profile.json": "1beee44ba6e8ae52d0086b56d86eb97616253bb1ba931e1beffeb19877f8e1aa",
+    "coverage.json": "08a2494f1d8360d6822d49ca6e7b6d034cdd5919ae6c57da3f69c7aa008178c8",
+    "report.json": "ed840319ff5e096a7d5b09c70fa61d586a1543fc2b7b09f6a98ea6b43c6564c5"
+  },
+  "families": {
+    "query": {
+      "calls": {
+        "shared_weights": 48
+      },
+      "observed_c8_gpu_ms": 29.670368
+    },
+    "gate": {
+      "calls": {
+        "shared_weights": 48
+      },
+      "observed_c8_gpu_ms": 29.630496
+    },
+    "attention_output": {
+      "calls": {
+        "shared_weights": 48
+      },
+      "observed_c8_gpu_ms": 39.355246
+    },
+    "key": {
+      "calls": {
+        "grouped_shared_rows": 48
+      },
+      "observed_c8_gpu_ms": 29.12378
+    },
+    "value": {
+      "calls": {
+        "grouped_shared_rows": 48
+      },
+      "observed_c8_gpu_ms": 29.115165
+    },
+    "sink": {
+      "calls": {
+        "grouped_shared_rows": 48
+      },
+      "observed_c8_gpu_ms": 23.230663
+    },
+    "relative": {
+      "calls": {
+        "grouped_shared_rows": 48
+      },
+      "observed_c8_gpu_ms": 29.151967
+    },
+    "expert_router": {
+      "calls": {
+        "default": 48
+      },
+      "observed_c8_gpu_ms": 29.03968
+    }
+  },
+  "selected_calls_per_full_decode": 336,
+  "grouped_launches_per_full_decode": 48,
+  "traced_c8_selected_gpu_ms": 209.277685,
+  "traced_c8_wall_ms": 506.011511,
+  "next_router_rule": {
+    "rows": 4,
+    "inputs": 4608,
+    "outputs": 384,
+    "method": "shared_weights"
+  },
+  "four_row_layer_zero_router": {
+    "warm": {
+      "trials": 20,
+      "default_median_us": 577.5359869003296,
+      "shared_rows_median_us": 24.57600086927414,
+      "median_paired_speedup": 23.583332600684848
+    },
+    "evicted": {
+      "trials": 20,
+      "default_median_us": 622.5919723510742,
+      "shared_rows_median_us": 30.719999223947525,
+      "median_paired_speedup": 20.266666278615585
+    }
+  },
+  "scope": "The archived full-step timing used eight users and Q8 values. The router microbenchmark used four rows. Checkpoint shape counts predict four-user native dispatch. Actual four-user service timing requires its own run."
+}
