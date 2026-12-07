@@ -1,0 +1,214 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "package_sha256": "7d95b3e8c43b7d45cc9991b212e4bff804a9bc7a1c61847a75b5b97b712c7451",
+  "report_sha256": "88499ecb27dafac4fdb589e951953a5abc36c5b3662a991cbbf729b09d3041a6",
+  "trace_sha256": "77ce5691f5e878c343b22b678c9a7f7b22f17b11c8a0eeae7692580b9e19e9ea",
+  "matched_native_grants_per_burst": 63,
+  "older_control_matched_width_layers": 96,
+  "mean_kernel_only_ms": 54.0357125,
+  "serial_kernel_only_aggregate_tok_s": 74.02511811054588,
+  "mean_late_host_bytes": 2826873907.2,
+  "registered_GB_s": 56.08636432562972,
+  "registered_copy_only_ms": 50.40215997577519,
+  "pairs": [
+    {
+      "position": 34,
+      "whole_ms_change": -4.36781000000002,
+      "other_regions_ms_change": -1.0011650000000145,
+      "timing_by_layer_group": {
+        "unchanged": {
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            26,
+            27,
+            28,
+            29,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            47
+          ],
+          "control": {
+            "expert_region_wall_ms": 105.37289899999999,
+            "kernel_ms": 19.443775000000002,
+            "exposed_h2d_ms": 47.720358000000004,
+            "idle_ms": 38.208766
+          },
+          "candidate": {
+            "expert_region_wall_ms": 104.14738099999998,
+            "kernel_ms": 19.446148,
+            "exposed_h2d_ms": 47.69943,
+            "idle_ms": 37.001803
+          },
+          "candidate_minus_control": {
+            "expert_region_wall_ms": -1.225518000000008,
+            "kernel_ms": 0.002372999999998626,
+            "exposed_h2d_ms": -0.020928000000004943,
+            "idle_ms": -1.2069629999999947
+          }
+        },
+        "split": {
+          "layers": [
+            23,
+            24,
+            25,
+            30,
+            31,
+            44,
+            45,
+            46
+          ],
+          "control": {
+            "expert_region_wall_ms": 11.546278000000001,
+            "kernel_ms": 3.274891,
+            "exposed_h2d_ms": 5.338448,
+            "idle_ms": 2.9329389999999997
+          },
+          "candidate": {
+            "expert_region_wall_ms": 9.405151,
+            "kernel_ms": 3.627854,
+            "exposed_h2d_ms": 3.5985389999999997,
+            "idle_ms": 2.178758
+          },
+          "candidate_minus_control": {
+            "expert_region_wall_ms": -2.141127000000001,
+            "kernel_ms": 0.3529629999999999,
+            "exposed_h2d_ms": -1.739909,
+            "idle_ms": -0.7541809999999995
+          }
+        }
+      }
+    },
+    {
+      "position": 36,
+      "whole_ms_change": 14.527710000000013,
+      "other_regions_ms_change": -0.22302199999998606,
+      "timing_by_layer_group": {
+        "unchanged": {
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            26,
+            27,
+            28,
+            29,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47
+          ],
+          "control": {
+            "expert_region_wall_ms": 118.31390199999998,
+            "kernel_ms": 22.103431999999994,
+            "exposed_h2d_ms": 56.207356999999995,
+            "idle_ms": 40.003113
+          },
+          "candidate": {
+            "expert_region_wall_ms": 134.17762900000005,
+            "kernel_ms": 22.082796000000002,
+            "exposed_h2d_ms": 57.027184,
+            "idle_ms": 55.067649000000024
+          },
+          "candidate_minus_control": {
+            "expert_region_wall_ms": 15.863727000000068,
+            "kernel_ms": -0.02063599999999255,
+            "exposed_h2d_ms": 0.8198270000000036,
+            "idle_ms": 15.064536000000025
+          }
+        },
+        "split": {
+          "layers": [
+            24,
+            25,
+            30
+          ],
+          "control": {
+            "expert_region_wall_ms": 6.727638000000001,
+            "kernel_ms": 1.335108,
+            "exposed_h2d_ms": 3.754573,
+            "idle_ms": 1.637957
+          },
+          "candidate": {
+            "expert_region_wall_ms": 5.614643,
+            "kernel_ms": 1.46794,
+            "exposed_h2d_ms": 3.0128760000000003,
+            "idle_ms": 1.133827
+          },
+          "candidate_minus_control": {
+            "expert_region_wall_ms": -1.1129950000000006,
+            "kernel_ms": 0.13283200000000006,
+            "exposed_h2d_ms": -0.7416969999999998,
+            "idle_ms": -0.5041300000000002
+          }
+        }
+      }
+    }
+  ],
+  "scope": "Two separate instrumented C4 grants. The sum of routed interval deltas and all remaining intervals reconstructs each measured wall delta. Different layers in a grant may interact. Timing differences record the particular run."
+}

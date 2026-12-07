@@ -93,7 +93,7 @@ def poll_ready_lanes(root):
         ("c4-q8-grouped-retained/cache-build.json", root / "c4-q8-grouped-retained/reconcile_grouped.py", 230, []),
         ("c4-q8-plane-uploads/job.json", root / "c4-q8-plane-uploads/reconcile.py", 180, []),
         ("expert-product-layout/job.json", root / "expert-product-layout/reconcile.py", 180, []),
-        ("expert-product-layout/routed-probe/native-check.json", root / "expert-product-layout/routed-probe/reconcile.py", 215, []),
+        ("expert-product-layout/serving-widths/sponsor-check.json", root / "expert-product-layout/serving-widths/reconcile.py", 245, []),
         ("c4-q8-joint-shortlist/native.commit", root / "c4-q8-joint-shortlist/collect_build.py", 130, []),
         ("c4-q8-joint-shortlist/protocol-check.json", root / "c4-q8-joint-shortlist/reconcile.py", 230, []),
         ("c4-q8-grouped-retained/job.json", root / "c4-q8-grouped-retained/collect_pairs.py", 150, []),

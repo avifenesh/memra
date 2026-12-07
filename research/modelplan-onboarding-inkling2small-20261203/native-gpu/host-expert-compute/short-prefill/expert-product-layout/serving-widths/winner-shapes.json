@@ -1,0 +1,2616 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "report_sha256": "88499ecb27dafac4fdb589e951953a5abc36c5b3662a991cbbf729b09d3041a6",
+  "trace_sha256": "77ce5691f5e878c343b22b678c9a7f7b22f17b11c8a0eeae7692580b9e19e9ea",
+  "archive_sha256": "67d3d66cba778b80da0e6ebf06a63f10a3cc77308d1b191a854a6ca6b28f653a",
+  "arm": "resident_first",
+  "steps": [
+    {
+      "position": 34,
+      "kernel_ns": 53795966,
+      "product_ns": 21115086,
+      "calls": 315,
+      "layers": [
+        {
+          "layer": 0,
+          "bits": 3,
+          "expert_bytes": 59927040,
+          "tiles": [
+            {
+              "pairs": 27,
+              "product_ns": {
+                "gate": 123456,
+                "up": 123136,
+                "down": 121568
+              }
+            },
+            {
+              "pairs": 5,
+              "product_ns": {
+                "gate": 27744,
+                "up": 28064,
+                "down": 26976
+              }
+            }
+          ]
+        },
+        {
+          "layer": 1,
+          "bits": 3,
+          "expert_bytes": 47941632,
+          "tiles": [
+            {
+              "pairs": 28,
+              "product_ns": {
+                "gate": 126081,
+                "up": 124192,
+                "down": 123521
+              }
+            },
+            {
+              "pairs": 4,
+              "product_ns": {
+                "gate": 26176,
+                "up": 26688,
+                "down": 25440
+              }
+            }
+          ]
+        },
+        {
+          "layer": 2,
+          "bits": 3,
+          "expert_bytes": 47941632,
+          "tiles": [
+            {
+              "pairs": 28,
+              "product_ns": {
+                "gate": 125120,
+                "up": 123137,
+                "down": 121984
+              }
+            },
+            {
+              "pairs": 4,
+              "product_ns": {
+                "gate": 26080,
+                "up": 27168,
+                "down": 26336
+              }
+            }
+          ]
+        },
+        {
+          "layer": 3,
+          "bits": 3,
+          "expert_bytes": 131839488,
+          "tiles": [
+            {
+              "pairs": 21,
+              "product_ns": {
+                "gate": 98528,
+                "up": 99617,
+                "down": 95072
+              }
+            },
+            {
+              "pairs": 6,
+              "product_ns": {
+                "gate": 32096,
+                "up": 32800,
+                "down": 31680
+              }
+            },
+            {
+              "pairs": 5,
+              "product_ns": {
+                "gate": 27168,
+                "up": 28096,
+                "down": 27392
+              }
+            }
+          ]
+        },
+        {
+          "layer": 4,
+          "bits": 3,
+          "expert_bytes": 47941632,
+          "tiles": [
+            {
+              "pairs": 28,
+              "product_ns": {
+                "gate": 126785,
+                "up": 125952,
+                "down": 127361
+              }
+            },
+            {
+              "pairs": 4,
+              "product_ns": {
+                "gate": 25856,
+                "up": 26560,
+                "down": 25184
+              }
+            }
+          ]
+        },
+        {
+          "layer": 5,
+          "bits": 3,
+          "expert_bytes": 59927040,
+          "tiles": [
+            {
+              "pairs": 26,
+              "product_ns": {
+                "gate": 120449,
+                "up": 128064,
+                "down": 117601
+              }
+            },
+            {
+              "pairs": 6,
+              "product_ns": {
+                "gate": 32608,
+                "up": 31936,
+                "down": 31713
+              }
+            }
+          ]
+        },
+        {
+          "layer": 6,
+          "bits": 3,
+          "expert_bytes": 11985408,
+          "tiles": [
+            {
+              "pairs": 31,
+              "product_ns": {
+                "gate": 134273,
+                "up": 131360,
+                "down": 130593
+              }
+            },
+            {
+              "pairs": 1,
+              "product_ns": {
+                "gate": 22208,
+                "up": 19040,
+                "down": 11552
+              }
+            }
+          ]
+        },
+        {
+          "layer": 7,
+          "bits": 3,
+          "expert_bytes": 47941632,
+          "tiles": [
+            {
+              "pairs": 28,
+              "product_ns": {
+                "gate": 127361,
+                "up": 127008,
+                "down": 125089
+              }
+            },
+            {
+              "pairs": 4,
+              "product_ns": {
+                "gate": 26080,
+                "up": 26752,
+                "down": 25376
+              }
+            }
+          ]
+        },
+        {
+          "layer": 8,
+          "bits": 3,
+          "expert_bytes": 59927040,
+          "tiles": [
+            {
+              "pairs": 27,
+              "product_ns": {
+                "gate": 116961,
+                "up": 115648,
+                "down": 115616
+              }
+            },
+            {
+              "pairs": 5,
+              "product_ns": {
+                "gate": 27008,
+                "up": 27616,
+                "down": 27072
+              }
+            }
+          ]
+        },
+        {
+          "layer": 9,
+          "bits": 3,
+          "expert_bytes": 47941632,
+          "tiles": [
+            {
+              "pairs": 28,
+              "product_ns": {
+                "gate": 125440,
+                "up": 123969,
+                "down": 124224
+              }
+            },
+            {
+              "pairs": 4,
+              "product_ns": {
+                "gate": 26688,
+                "up": 26848,
+                "down": 25184
+              }
+            }
+          ]
+        },
+        {
+          "layer": 10,
+          "bits": 3,
+          "expert_bytes": 59927040,
+          "tiles": [
+            {
+              "pairs": 27,
+              "product_ns": {
+                "gate": 117632,
+                "up": 116416,
+                "down": 117088
+              }
+            },
+            {
+              "pairs": 5,
+              "product_ns": {
+                "gate": 27296,
+                "up": 27776,
+                "down": 27360
+              }
+            }
+          ]
+        },
+        {
+          "layer": 11,
+          "bits": 3,
+          "expert_bytes": 71912448,
+          "tiles": [
+            {
+              "pairs": 26,
+              "product_ns": {
+                "gate": 118465,
+                "up": 119072,
+                "down": 113665
+              }
+            },
+            {
+              "pairs": 6,
+              "product_ns": {
+                "gate": 31392,
+                "up": 32512,
+                "down": 31264
+              }
+            }
+          ]
+        },
+        {
+          "layer": 12,
+          "bits": 3,
+          "expert_bytes": 155810304,
+          "tiles": [
+            {
+              "pairs": 19,
+              "product_ns": {
+                "gate": 82400,
+                "up": 81088,
+                "down": 83680
+              }
+            },
+            {
+              "pairs": 6,
+              "product_ns": {
+                "gate": 31776,
+                "up": 32320,
+                "down": 31680
+              }
+            },
+            {
+              "pairs": 5,
+              "product_ns": {
+                "gate": 27744,
+                "up": 28128,
+                "down": 27841
+              }
+            },
+            {
+              "pairs": 2,
+              "product_ns": {
+                "gate": 22624,
+                "up": 19424,
+                "down": 13440
+              }
+            }
+          ]
+        },
+        {
+          "layer": 13,
+          "bits": 3,
+          "expert_bytes": 83897856,
+          "tiles": [
+            {
+              "pairs": 24,
+              "product_ns": {
+                "gate": 111520,
+                "up": 109217,
+                "down": 107968
+              }
+            },
+            {
+              "pairs": 7,
+              "product_ns": {
+                "gate": 40064,
+                "up": 40288,
+                "down": 35616
+              }
+            },
+            {
+              "pairs": 1,
+              "product_ns": {
+                "gate": 22240,
+                "up": 17984,
+                "down": 13184
+              }
+            }
+          ]
+        },
+        {
+          "layer": 14,
+          "bits": 3,
+          "expert_bytes": 143824896,
+          "tiles": [
+            {
+              "pairs": 20,
+              "product_ns": {
+                "gate": 97537,
+                "up": 96896,
+                "down": 90465
+              }
+            },
+            {
+              "pairs": 8,
+              "product_ns": {
+                "gate": 47552,
+                "up": 48992,
+                "down": 40416
+              }
+            },
+            {
+              "pairs": 4,
+              "product_ns": {
+                "gate": 26400,
+                "up": 26688,
+                "down": 26784
+              }
+            }
+          ]
+        },
+        {
+          "layer": 15,
+          "bits": 3,
+          "expert_bytes": 71912448,
+          "tiles": [
+            {
+              "pairs": 26,
+              "product_ns": {
+                "gate": 117888,
+                "up": 116673,
+                "down": 114432
+              }
+            },
+            {
+              "pairs": 6,
+              "product_ns": {
+                "gate": 31521,
+                "up": 31936,
+                "down": 31136
+              }
+            }
+          ]
+        },
+        {
+          "layer": 16,
+          "bits": 3,
+          "expert_bytes": 83897856,
+          "tiles": [
+            {
+              "pairs": 25,
+              "product_ns": {
+                "gate": 111680,
+                "up": 110848,
+                "down": 110177
+              }
+            },
+            {
+              "pairs": 6,
+              "product_ns": {
+                "gate": 32256,
+                "up": 32673,
+                "down": 31872
+              }
+            },
+            {
+              "pairs": 1,
+              "product_ns": {
+                "gate": 22336,
+                "up": 17728,
+                "down": 13184
+              }
+            }
+          ]
+        },
+        {
+          "layer": 17,
+          "bits": 3,
+          "expert_bytes": 59927040,
+          "tiles": [
+            {
+              "pairs": 27,
+              "product_ns": {
+                "gate": 124545,
+                "up": 124288,
+                "down": 121249
+              }
+            },
+            {
+              "pairs": 5,
+              "product_ns": {
+                "gate": 27936,
+                "up": 27840,
+                "down": 27392
+              }
+            }
+          ]
+        },
+        {
+          "layer": 18,
+          "bits": 3,
+          "expert_bytes": 59927040,
+          "tiles": [
+            {
+              "pairs": 27,
+              "product_ns": {
+                "gate": 119872,
+                "up": 119873,
+                "down": 117856
+              }
+            },
+            {
+              "pairs": 5,
+              "product_ns": {
+                "gate": 27168,
+                "up": 27905,
+                "down": 27168
+              }
+            }
+          ]
+        },
+        {
+          "layer": 19,
+          "bits": 3,
+          "expert_bytes": 59927040,
+          "tiles": [
+            {
+              "pairs": 27,
+              "product_ns": {
+                "gate": 122369,
+                "up": 125600,
+                "down": 117121
+              }
+            },
+            {
+              "pairs": 5,
+              "product_ns": {
+                "gate": 26816,
+                "up": 27872,
+                "down": 27488
+              }
+            }
+          ]
+        },
+        {
+          "layer": 20,
+          "bits": 3,
+          "expert_bytes": 47941632,
+          "tiles": [
+            {
+              "pairs": 28,
+              "product_ns": {
+                "gate": 125889,
+                "up": 124000,
+                "down": 122977
+              }
+            },
+            {
+              "pairs": 4,
+              "product_ns": {
+                "gate": 26400,
+                "up": 26592,
+                "down": 25440
+              }
+            }
+          ]
+        },
+        {
+          "layer": 21,
+          "bits": 3,
+          "expert_bytes": 0,
+          "tiles": [
+            {
+              "pairs": 32,
+              "product_ns": {
+                "gate": 137664,
+                "up": 135841,
+                "down": 133888
+              }
+            }
+          ]
+        },
+        {
+          "layer": 22,
+          "bits": 3,
+          "expert_bytes": 83897856,
+          "tiles": [
+            {
+              "pairs": 25,
+              "product_ns": {
+                "gate": 115968,
+                "up": 116065,
+                "down": 110912
+              }
+            },
+            {
+              "pairs": 7,
+              "product_ns": {
+                "gate": 47200,
+                "up": 47296,
+                "down": 38976
+              }
+            }
+          ]
+        },
+        {
+          "layer": 23,
+          "bits": 3,
+          "expert_bytes": 11985408,
+          "tiles": [
+            {
+              "pairs": 31,
+              "product_ns": {
+                "gate": 133249,
+                "up": 131360,
+                "down": 129569
+              }
+            },
+            {
+              "pairs": 1,
+              "product_ns": {
+                "gate": 22304,
+                "up": 22240,
+                "down": 10464
+              }
+            }
+          ]
+        },
+        {
+          "layer": 24,
+          "bits": 3,
+          "expert_bytes": 23970816,
+          "tiles": [
+            {
+              "pairs": 30,
+              "product_ns": {
+                "gate": 128481,
+                "up": 126912,
+                "down": 125665
+              }
+            },
+            {
+              "pairs": 2,
+              "product_ns": {
+                "gate": 22560,
+                "up": 22880,
+                "down": 14304
+              }
+            }
+          ]
+        },
+        {
+          "layer": 25,
+          "bits": 3,
+          "expert_bytes": 23970816,
+          "tiles": [
+            {
+              "pairs": 30,
+              "product_ns": {
+                "gate": 134976,
+                "up": 134433,
+                "down": 129312
+              }
+            },
+            {
+              "pairs": 2,
+              "product_ns": {
+                "gate": 22880,
+                "up": 22784,
+                "down": 14496
+              }
+            }
+          ]
+        },
+        {
+          "layer": 26,
+          "bits": 3,
+          "expert_bytes": 35956224,
+          "tiles": [
+            {
+              "pairs": 29,
+              "product_ns": {
+                "gate": 124864,
+                "up": 123361,
+                "down": 122880
+              }
+            },
+            {
+              "pairs": 3,
+              "product_ns": {
+                "gate": 24128,
+                "up": 24416,
+                "down": 16512
+              }
+            }
+          ]
+        },
+        {
+          "layer": 27,
+          "bits": 3,
+          "expert_bytes": 35956224,
+          "tiles": [
+            {
+              "pairs": 29,
+              "product_ns": {
+                "gate": 124992,
+                "up": 122049,
+                "down": 121216
+              }
+            },
+            {
+              "pairs": 3,
+              "product_ns": {
+                "gate": 23968,
+                "up": 24384,
+                "down": 17312
+              }
+            }
+          ]
+        },
+        {
+          "layer": 28,
+          "bits": 3,
+          "expert_bytes": 107868672,
+          "tiles": [
+            {
+              "pairs": 23,
+              "product_ns": {
+                "gate": 100576,
+                "up": 100832,
+                "down": 98688
+              }
+            },
+            {
+              "pairs": 7,
+              "product_ns": {
+                "gate": 47040,
+                "up": 47873,
+                "down": 39776
+              }
+            },
+            {
+              "pairs": 2,
+              "product_ns": {
+                "gate": 22720,
+                "up": 22912,
+                "down": 14112
+              }
+            }
+          ]
+        },
+        {
+          "layer": 29,
+          "bits": 3,
+          "expert_bytes": 47941632,
+          "tiles": [
+            {
+              "pairs": 28,
+              "product_ns": {
+                "gate": 124832,
+                "up": 124737,
+                "down": 122336
+              }
+            },
+            {
+              "pairs": 4,
+              "product_ns": {
+                "gate": 26112,
+                "up": 26912,
+                "down": 25344
+              }
+            }
+          ]
+        },
+        {
+          "layer": 30,
+          "bits": 3,
+          "expert_bytes": 23970816,
+          "tiles": [
+            {
+              "pairs": 30,
+              "product_ns": {
+                "gate": 125728,
+                "up": 125953,
+                "down": 126624
+              }
+            },
+            {
+              "pairs": 2,
+              "product_ns": {
+                "gate": 22528,
+                "up": 22848,
+                "down": 14400
+              }
+            }
+          ]
+        },
+        {
+          "layer": 31,
+          "bits": 3,
+          "expert_bytes": 35956224,
+          "tiles": [
+            {
+              "pairs": 29,
+              "product_ns": {
+                "gate": 130593,
+                "up": 128864,
+                "down": 126785
+              }
+            },
+            {
+              "pairs": 3,
+              "product_ns": {
+                "gate": 24160,
+                "up": 24416,
+                "down": 16832
+              }
+            }
+          ]
+        },
+        {
+          "layer": 32,
+          "bits": 3,
+          "expert_bytes": 95883264,
+          "tiles": [
+            {
+              "pairs": 24,
+              "product_ns": {
+                "gate": 110144,
+                "up": 108544,
+                "down": 107329
+              }
+            },
+            {
+              "pairs": 8,
+              "product_ns": {
+                "gate": 48320,
+                "up": 48865,
+                "down": 40480
+              }
+            }
+          ]
+        },
+        {
+          "layer": 33,
+          "bits": 3,
+          "expert_bytes": 119854080,
+          "tiles": [
+            {
+              "pairs": 22,
+              "product_ns": {
+                "gate": 101440,
+                "up": 101184,
+                "down": 97761
+              }
+            },
+            {
+              "pairs": 5,
+              "product_ns": {
+                "gate": 27297,
+                "up": 27744,
+                "down": 27456
+              }
+            },
+            {
+              "pairs": 5,
+              "product_ns": {
+                "gate": 26880,
+                "up": 27776,
+                "down": 28160
+              }
+            }
+          ]
+        },
+        {
+          "layer": 34,
+          "bits": 3,
+          "expert_bytes": 83897856,
+          "tiles": [
+            {
+              "pairs": 25,
+              "product_ns": {
+                "gate": 115329,
+                "up": 115200,
+                "down": 111681
+              }
+            },
+            {
+              "pairs": 7,
+              "product_ns": {
+                "gate": 46304,
+                "up": 46560,
+                "down": 39329
+              }
+            }
+          ]
+        },
+        {
+          "layer": 35,
+          "bits": 3,
+          "expert_bytes": 59927040,
+          "tiles": [
+            {
+              "pairs": 27,
+              "product_ns": {
+                "gate": 122753,
+                "up": 123008,
+                "down": 117665
+              }
+            },
+            {
+              "pairs": 5,
+              "product_ns": {
+                "gate": 27296,
+                "up": 28256,
+                "down": 27200
+              }
+            }
+          ]
+        },
+        {
+          "layer": 36,
+          "bits": 3,
+          "expert_bytes": 71912448,
+          "tiles": [
+            {
+              "pairs": 26,
+              "product_ns": {
+                "gate": 118432,
+                "up": 117569,
+                "down": 113216
+              }
+            },
+            {
+              "pairs": 6,
+              "product_ns": {
+                "gate": 31712,
+                "up": 32320,
+                "down": 31169
+              }
+            }
+          ]
+        },
+        {
+          "layer": 37,
+          "bits": 3,
+          "expert_bytes": 47941632,
+          "tiles": [
+            {
+              "pairs": 27,
+              "product_ns": {
+                "gate": 124225,
+                "up": 122528,
+                "down": 118881
+              }
+            },
+            {
+              "pairs": 5,
+              "product_ns": {
+                "gate": 27424,
+                "up": 28000,
+                "down": 29376
+              }
+            }
+          ]
+        },
+        {
+          "layer": 38,
+          "bits": 3,
+          "expert_bytes": 131839488,
+          "tiles": [
+            {
+              "pairs": 21,
+              "product_ns": {
+                "gate": 97089,
+                "up": 97216,
+                "down": 92481
+              }
+            },
+            {
+              "pairs": 6,
+              "product_ns": {
+                "gate": 31936,
+                "up": 32448,
+                "down": 31232
+              }
+            },
+            {
+              "pairs": 5,
+              "product_ns": {
+                "gate": 27073,
+                "up": 28032,
+                "down": 27264
+              }
+            }
+          ]
+        },
+        {
+          "layer": 39,
+          "bits": 3,
+          "expert_bytes": 71912448,
+          "tiles": [
+            {
+              "pairs": 26,
+              "product_ns": {
+                "gate": 119200,
+                "up": 118913,
+                "down": 112640
+              }
+            },
+            {
+              "pairs": 6,
+              "product_ns": {
+                "gate": 31872,
+                "up": 32544,
+                "down": 31137
+              }
+            }
+          ]
+        },
+        {
+          "layer": 40,
+          "bits": 4,
+          "expert_bytes": 111767040,
+          "tiles": [
+            {
+              "pairs": 25,
+              "product_ns": {
+                "gate": 89121,
+                "up": 88448,
+                "down": 88800
+              }
+            },
+            {
+              "pairs": 5,
+              "product_ns": {
+                "gate": 22688,
+                "up": 23040,
+                "down": 24064
+              }
+            },
+            {
+              "pairs": 2,
+              "product_ns": {
+                "gate": 13504,
+                "up": 13664,
+                "down": 11584
+              }
+            }
+          ]
+        },
+        {
+          "layer": 41,
+          "bits": 4,
+          "expert_bytes": 31933440,
+          "tiles": [
+            {
+              "pairs": 30,
+              "product_ns": {
+                "gate": 108448,
+                "up": 106433,
+                "down": 106976
+              }
+            },
+            {
+              "pairs": 2,
+              "product_ns": {
+                "gate": 13568,
+                "up": 13792,
+                "down": 11616
+              }
+            }
+          ]
+        },
+        {
+          "layer": 42,
+          "bits": 4,
+          "expert_bytes": 95800320,
+          "tiles": [
+            {
+              "pairs": 26,
+              "product_ns": {
+                "gate": 92705,
+                "up": 91392,
+                "down": 92640
+              }
+            },
+            {
+              "pairs": 5,
+              "product_ns": {
+                "gate": 22432,
+                "up": 22497,
+                "down": 24032
+              }
+            },
+            {
+              "pairs": 1,
+              "product_ns": {
+                "gate": 11488,
+                "up": 10720,
+                "down": 7840
+              }
+            }
+          ]
+        },
+        {
+          "layer": 43,
+          "bits": 4,
+          "expert_bytes": 79833600,
+          "tiles": [
+            {
+              "pairs": 27,
+              "product_ns": {
+                "gate": 98593,
+                "up": 96832,
+                "down": 97665
+              }
+            },
+            {
+              "pairs": 5,
+              "product_ns": {
+                "gate": 21728,
+                "up": 22688,
+                "down": 23296
+              }
+            }
+          ]
+        },
+        {
+          "layer": 44,
+          "bits": 4,
+          "expert_bytes": 15966720,
+          "tiles": [
+            {
+              "pairs": 31,
+              "product_ns": {
+                "gate": 115904,
+                "up": 111969,
+                "down": 115616
+              }
+            },
+            {
+              "pairs": 1,
+              "product_ns": {
+                "gate": 11488,
+                "up": 11329,
+                "down": 8128
+              }
+            }
+          ]
+        },
+        {
+          "layer": 45,
+          "bits": 4,
+          "expert_bytes": 15966720,
+          "tiles": [
+            {
+              "pairs": 31,
+              "product_ns": {
+                "gate": 110817,
+                "up": 108704,
+                "down": 112193
+              }
+            },
+            {
+              "pairs": 1,
+              "product_ns": {
+                "gate": 11456,
+                "up": 11456,
+                "down": 8224
+              }
+            }
+          ]
+        },
+        {
+          "layer": 46,
+          "bits": 4,
+          "expert_bytes": 15966720,
+          "tiles": [
+            {
+              "pairs": 31,
+              "product_ns": {
+                "gate": 109889,
+                "up": 108064,
+                "down": 108769
+              }
+            },
+            {
+              "pairs": 1,
+              "product_ns": {
+                "gate": 11680,
+                "up": 11200,
+                "down": 8160
+              }
+            }
+          ]
+        },
+        {
+          "layer": 47,
+          "bits": 4,
+          "expert_bytes": 0,
+          "tiles": [
+            {
+              "pairs": 32,
+              "product_ns": {
+                "gate": 113825,
+                "up": 111936,
+                "down": 114560
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "position": 36,
+      "kernel_ns": 54275459,
+      "product_ns": 21468748,
+      "calls": 333,
+      "layers": [
+        {
+          "layer": 0,
+          "bits": 3,
+          "expert_bytes": 95883264,
+          "tiles": [
+            {
+              "pairs": 24,
+              "product_ns": {
+                "gate": 111137,
+                "up": 109184,
+                "down": 107297
+              }
+            },
+            {
+              "pairs": 5,
+              "product_ns": {
+                "gate": 28032,
+                "up": 28992,
+                "down": 27904
+              }
+            },
+            {
+              "pairs": 3,
+              "product_ns": {
+                "gate": 23520,
+                "up": 24000,
+                "down": 16320
+              }
+            }
+          ]
+        },
+        {
+          "layer": 1,
+          "bits": 3,
+          "expert_bytes": 131839488,
+          "tiles": [
+            {
+              "pairs": 21,
+              "product_ns": {
+                "gate": 99488,
+                "up": 99072,
+                "down": 94529
+              }
+            },
+            {
+              "pairs": 7,
+              "product_ns": {
+                "gate": 46369,
+                "up": 47104,
+                "down": 38048
+              }
+            },
+            {
+              "pairs": 4,
+              "product_ns": {
+                "gate": 26208,
+                "up": 26976,
+                "down": 25376
+              }
+            }
+          ]
+        },
+        {
+          "layer": 2,
+          "bits": 3,
+          "expert_bytes": 71912448,
+          "tiles": [
+            {
+              "pairs": 25,
+              "product_ns": {
+                "gate": 113760,
+                "up": 113088,
+                "down": 112833
+              }
+            },
+            {
+              "pairs": 7,
+              "product_ns": {
+                "gate": 47008,
+                "up": 46848,
+                "down": 40097
+              }
+            }
+          ]
+        },
+        {
+          "layer": 3,
+          "bits": 3,
+          "expert_bytes": 95883264,
+          "tiles": [
+            {
+              "pairs": 24,
+              "product_ns": {
+                "gate": 106881,
+                "up": 106432,
+                "down": 105569
+              }
+            },
+            {
+              "pairs": 7,
+              "product_ns": {
+                "gate": 47521,
+                "up": 48192,
+                "down": 38880
+              }
+            },
+            {
+              "pairs": 1,
+              "product_ns": {
+                "gate": 22400,
+                "up": 19456,
+                "down": 13312
+              }
+            }
+          ]
+        },
+        {
+          "layer": 4,
+          "bits": 3,
+          "expert_bytes": 119854080,
+          "tiles": [
+            {
+              "pairs": 22,
+              "product_ns": {
+                "gate": 102144,
+                "up": 103873,
+                "down": 100384
+              }
+            },
+            {
+              "pairs": 6,
+              "product_ns": {
+                "gate": 31680,
+                "up": 32992,
+                "down": 31488
+              }
+            },
+            {
+              "pairs": 4,
+              "product_ns": {
+                "gate": 26688,
+                "up": 25696,
+                "down": 25408
+              }
+            }
+          ]
+        },
+        {
+          "layer": 5,
+          "bits": 3,
+          "expert_bytes": 131839488,
+          "tiles": [
+            {
+              "pairs": 21,
+              "product_ns": {
+                "gate": 100737,
+                "up": 101472,
+                "down": 95745
+              }
+            },
+            {
+              "pairs": 7,
+              "product_ns": {
+                "gate": 46240,
+                "up": 46752,
+                "down": 38848
+              }
+            },
+            {
+              "pairs": 4,
+              "product_ns": {
+                "gate": 26208,
+                "up": 26752,
+                "down": 25440
+              }
+            }
+          ]
+        },
+        {
+          "layer": 6,
+          "bits": 3,
+          "expert_bytes": 83897856,
+          "tiles": [
+            {
+              "pairs": 25,
+              "product_ns": {
+                "gate": 113665,
+                "up": 112384,
+                "down": 109728
+              }
+            },
+            {
+              "pairs": 7,
+              "product_ns": {
+                "gate": 46080,
+                "up": 46624,
+                "down": 38240
+              }
+            }
+          ]
+        },
+        {
+          "layer": 7,
+          "bits": 3,
+          "expert_bytes": 35956224,
+          "tiles": [
+            {
+              "pairs": 29,
+              "product_ns": {
+                "gate": 130464,
+                "up": 127553,
+                "down": 123648
+              }
+            },
+            {
+              "pairs": 3,
+              "product_ns": {
+                "gate": 23776,
+                "up": 24576,
+                "down": 16704
+              }
+            }
+          ]
+        },
+        {
+          "layer": 8,
+          "bits": 3,
+          "expert_bytes": 83897856,
+          "tiles": [
+            {
+              "pairs": 25,
+              "product_ns": {
+                "gate": 108928,
+                "up": 108800,
+                "down": 108065
+              }
+            },
+            {
+              "pairs": 7,
+              "product_ns": {
+                "gate": 46336,
+                "up": 46849,
+                "down": 39008
+              }
+            }
+          ]
+        },
+        {
+          "layer": 9,
+          "bits": 3,
+          "expert_bytes": 107868672,
+          "tiles": [
+            {
+              "pairs": 23,
+              "product_ns": {
+                "gate": 104448,
+                "up": 104192,
+                "down": 102625
+              }
+            },
+            {
+              "pairs": 6,
+              "product_ns": {
+                "gate": 32481,
+                "up": 32224,
+                "down": 31456
+              }
+            },
+            {
+              "pairs": 3,
+              "product_ns": {
+                "gate": 23648,
+                "up": 24256,
+                "down": 16800
+              }
+            }
+          ]
+        },
+        {
+          "layer": 10,
+          "bits": 3,
+          "expert_bytes": 107868672,
+          "tiles": [
+            {
+              "pairs": 23,
+              "product_ns": {
+                "gate": 104448,
+                "up": 104129,
+                "down": 101728
+              }
+            },
+            {
+              "pairs": 7,
+              "product_ns": {
+                "gate": 47777,
+                "up": 48320,
+                "down": 40160
+              }
+            },
+            {
+              "pairs": 2,
+              "product_ns": {
+                "gate": 22688,
+                "up": 22912,
+                "down": 14176
+              }
+            }
+          ]
+        },
+        {
+          "layer": 11,
+          "bits": 3,
+          "expert_bytes": 59927040,
+          "tiles": [
+            {
+              "pairs": 26,
+              "product_ns": {
+                "gate": 119073,
+                "up": 119712,
+                "down": 115201
+              }
+            },
+            {
+              "pairs": 6,
+              "product_ns": {
+                "gate": 27936,
+                "up": 29056,
+                "down": 30144
+              }
+            }
+          ]
+        },
+        {
+          "layer": 12,
+          "bits": 3,
+          "expert_bytes": 95883264,
+          "tiles": [
+            {
+              "pairs": 24,
+              "product_ns": {
+                "gate": 110785,
+                "up": 109344,
+                "down": 104192
+              }
+            },
+            {
+              "pairs": 8,
+              "product_ns": {
+                "gate": 47808,
+                "up": 47776,
+                "down": 40609
+              }
+            }
+          ]
+        },
+        {
+          "layer": 13,
+          "bits": 3,
+          "expert_bytes": 47941632,
+          "tiles": [
+            {
+              "pairs": 27,
+              "product_ns": {
+                "gate": 124193,
+                "up": 126976,
+                "down": 119073
+              }
+            },
+            {
+              "pairs": 5,
+              "product_ns": {
+                "gate": 26080,
+                "up": 26624,
+                "down": 26240
+              }
+            }
+          ]
+        },
+        {
+          "layer": 14,
+          "bits": 3,
+          "expert_bytes": 47941632,
+          "tiles": [
+            {
+              "pairs": 28,
+              "product_ns": {
+                "gate": 126721,
+                "up": 124768,
+                "down": 123841
+              }
+            },
+            {
+              "pairs": 4,
+              "product_ns": {
+                "gate": 25984,
+                "up": 26625,
+                "down": 25600
+              }
+            }
+          ]
+        },
+        {
+          "layer": 15,
+          "bits": 3,
+          "expert_bytes": 95883264,
+          "tiles": [
+            {
+              "pairs": 24,
+              "product_ns": {
+                "gate": 109600,
+                "up": 108480,
+                "down": 106465
+              }
+            },
+            {
+              "pairs": 7,
+              "product_ns": {
+                "gate": 47873,
+                "up": 48128,
+                "down": 39232
+              }
+            },
+            {
+              "pairs": 1,
+              "product_ns": {
+                "gate": 22368,
+                "up": 19328,
+                "down": 13248
+              }
+            }
+          ]
+        },
+        {
+          "layer": 16,
+          "bits": 3,
+          "expert_bytes": 83897856,
+          "tiles": [
+            {
+              "pairs": 25,
+              "product_ns": {
+                "gate": 118657,
+                "up": 116704,
+                "down": 112961
+              }
+            },
+            {
+              "pairs": 7,
+              "product_ns": {
+                "gate": 46528,
+                "up": 46560,
+                "down": 39328
+              }
+            }
+          ]
+        },
+        {
+          "layer": 17,
+          "bits": 3,
+          "expert_bytes": 59927040,
+          "tiles": [
+            {
+              "pairs": 27,
+              "product_ns": {
+                "gate": 123137,
+                "up": 122976,
+                "down": 120929
+              }
+            },
+            {
+              "pairs": 5,
+              "product_ns": {
+                "gate": 27168,
+                "up": 27936,
+                "down": 27136
+              }
+            }
+          ]
+        },
+        {
+          "layer": 18,
+          "bits": 3,
+          "expert_bytes": 59927040,
+          "tiles": [
+            {
+              "pairs": 27,
+              "product_ns": {
+                "gate": 119296,
+                "up": 117377,
+                "down": 115872
+              }
+            },
+            {
+              "pairs": 5,
+              "product_ns": {
+                "gate": 26912,
+                "up": 27424,
+                "down": 27200
+              }
+            }
+          ]
+        },
+        {
+          "layer": 19,
+          "bits": 3,
+          "expert_bytes": 71912448,
+          "tiles": [
+            {
+              "pairs": 26,
+              "product_ns": {
+                "gate": 119872,
+                "up": 119521,
+                "down": 115552
+              }
+            },
+            {
+              "pairs": 6,
+              "product_ns": {
+                "gate": 32320,
+                "up": 32064,
+                "down": 31136
+              }
+            }
+          ]
+        },
+        {
+          "layer": 20,
+          "bits": 3,
+          "expert_bytes": 35956224,
+          "tiles": [
+            {
+              "pairs": 29,
+              "product_ns": {
+                "gate": 128576,
+                "up": 127329,
+                "down": 126176
+              }
+            },
+            {
+              "pairs": 3,
+              "product_ns": {
+                "gate": 23872,
+                "up": 24097,
+                "down": 16480
+              }
+            }
+          ]
+        },
+        {
+          "layer": 21,
+          "bits": 3,
+          "expert_bytes": 59927040,
+          "tiles": [
+            {
+              "pairs": 27,
+              "product_ns": {
+                "gate": 119265,
+                "up": 118784,
+                "down": 116161
+              }
+            },
+            {
+              "pairs": 5,
+              "product_ns": {
+                "gate": 27360,
+                "up": 27840,
+                "down": 27937
+              }
+            }
+          ]
+        },
+        {
+          "layer": 22,
+          "bits": 3,
+          "expert_bytes": 59927040,
+          "tiles": [
+            {
+              "pairs": 27,
+              "product_ns": {
+                "gate": 123361,
+                "up": 122656,
+                "down": 116545
+              }
+            },
+            {
+              "pairs": 5,
+              "product_ns": {
+                "gate": 26688,
+                "up": 27456,
+                "down": 27104
+              }
+            }
+          ]
+        },
+        {
+          "layer": 23,
+          "bits": 3,
+          "expert_bytes": 47941632,
+          "tiles": [
+            {
+              "pairs": 28,
+              "product_ns": {
+                "gate": 127297,
+                "up": 126848,
+                "down": 122401
+              }
+            },
+            {
+              "pairs": 4,
+              "product_ns": {
+                "gate": 26400,
+                "up": 26848,
+                "down": 25216
+              }
+            }
+          ]
+        },
+        {
+          "layer": 24,
+          "bits": 3,
+          "expert_bytes": 59927040,
+          "tiles": [
+            {
+              "pairs": 27,
+              "product_ns": {
+                "gate": 121600,
+                "up": 121089,
+                "down": 119936
+              }
+            },
+            {
+              "pairs": 5,
+              "product_ns": {
+                "gate": 27040,
+                "up": 28224,
+                "down": 27840
+              }
+            }
+          ]
+        },
+        {
+          "layer": 25,
+          "bits": 3,
+          "expert_bytes": 23970816,
+          "tiles": [
+            {
+              "pairs": 30,
+              "product_ns": {
+                "gate": 135712,
+                "up": 133345,
+                "down": 131904
+              }
+            },
+            {
+              "pairs": 2,
+              "product_ns": {
+                "gate": 22976,
+                "up": 22848,
+                "down": 14400
+              }
+            }
+          ]
+        },
+        {
+          "layer": 26,
+          "bits": 3,
+          "expert_bytes": 47941632,
+          "tiles": [
+            {
+              "pairs": 28,
+              "product_ns": {
+                "gate": 124896,
+                "up": 123649,
+                "down": 121664
+              }
+            },
+            {
+              "pairs": 4,
+              "product_ns": {
+                "gate": 26720,
+                "up": 26496,
+                "down": 25344
+              }
+            }
+          ]
+        },
+        {
+          "layer": 27,
+          "bits": 3,
+          "expert_bytes": 59927040,
+          "tiles": [
+            {
+              "pairs": 27,
+              "product_ns": {
+                "gate": 119872,
+                "up": 120065,
+                "down": 117440
+              }
+            },
+            {
+              "pairs": 5,
+              "product_ns": {
+                "gate": 27136,
+                "up": 28000,
+                "down": 27456
+              }
+            }
+          ]
+        },
+        {
+          "layer": 28,
+          "bits": 3,
+          "expert_bytes": 35956224,
+          "tiles": [
+            {
+              "pairs": 29,
+              "product_ns": {
+                "gate": 125920,
+                "up": 124737,
+                "down": 124768
+              }
+            },
+            {
+              "pairs": 3,
+              "product_ns": {
+                "gate": 23776,
+                "up": 25024,
+                "down": 16448
+              }
+            }
+          ]
+        },
+        {
+          "layer": 29,
+          "bits": 3,
+          "expert_bytes": 59927040,
+          "tiles": [
+            {
+              "pairs": 27,
+              "product_ns": {
+                "gate": 122912,
+                "up": 123297,
+                "down": 117952
+              }
+            },
+            {
+              "pairs": 5,
+              "product_ns": {
+                "gate": 27232,
+                "up": 27776,
+                "down": 27072
+              }
+            }
+          ]
+        },
+        {
+          "layer": 30,
+          "bits": 3,
+          "expert_bytes": 35956224,
+          "tiles": [
+            {
+              "pairs": 29,
+              "product_ns": {
+                "gate": 130528,
+                "up": 128193,
+                "down": 125824
+              }
+            },
+            {
+              "pairs": 3,
+              "product_ns": {
+                "gate": 23617,
+                "up": 24352,
+                "down": 16512
+              }
+            }
+          ]
+        },
+        {
+          "layer": 31,
+          "bits": 3,
+          "expert_bytes": 59927040,
+          "tiles": [
+            {
+              "pairs": 27,
+              "product_ns": {
+                "gate": 119105,
+                "up": 116800,
+                "down": 115425
+              }
+            },
+            {
+              "pairs": 5,
+              "product_ns": {
+                "gate": 26913,
+                "up": 27648,
+                "down": 27424
+              }
+            }
+          ]
+        },
+        {
+          "layer": 32,
+          "bits": 3,
+          "expert_bytes": 71912448,
+          "tiles": [
+            {
+              "pairs": 26,
+              "product_ns": {
+                "gate": 119136,
+                "up": 119296,
+                "down": 117632
+              }
+            },
+            {
+              "pairs": 6,
+              "product_ns": {
+                "gate": 31904,
+                "up": 32160,
+                "down": 31745
+              }
+            }
+          ]
+        },
+        {
+          "layer": 33,
+          "bits": 3,
+          "expert_bytes": 71912448,
+          "tiles": [
+            {
+              "pairs": 26,
+              "product_ns": {
+                "gate": 118529,
+                "up": 117504,
+                "down": 114753
+              }
+            },
+            {
+              "pairs": 6,
+              "product_ns": {
+                "gate": 32000,
+                "up": 32161,
+                "down": 31200
+              }
+            }
+          ]
+        },
+        {
+          "layer": 34,
+          "bits": 3,
+          "expert_bytes": 95883264,
+          "tiles": [
+            {
+              "pairs": 24,
+              "product_ns": {
+                "gate": 112224,
+                "up": 112192,
+                "down": 107265
+              }
+            },
+            {
+              "pairs": 5,
+              "product_ns": {
+                "gate": 27392,
+                "up": 27680,
+                "down": 28001
+              }
+            },
+            {
+              "pairs": 3,
+              "product_ns": {
+                "gate": 23584,
+                "up": 24544,
+                "down": 16224
+              }
+            }
+          ]
+        },
+        {
+          "layer": 35,
+          "bits": 3,
+          "expert_bytes": 35956224,
+          "tiles": [
+            {
+              "pairs": 28,
+              "product_ns": {
+                "gate": 126592,
+                "up": 133345,
+                "down": 122080
+              }
+            },
+            {
+              "pairs": 4,
+              "product_ns": {
+                "gate": 24768,
+                "up": 24992,
+                "down": 23552
+              }
+            }
+          ]
+        },
+        {
+          "layer": 36,
+          "bits": 3,
+          "expert_bytes": 83897856,
+          "tiles": [
+            {
+              "pairs": 25,
+              "product_ns": {
+                "gate": 110304,
+                "up": 110016,
+                "down": 107648
+              }
+            },
+            {
+              "pairs": 6,
+              "product_ns": {
+                "gate": 32384,
+                "up": 32512,
+                "down": 31488
+              }
+            },
+            {
+              "pairs": 1,
+              "product_ns": {
+                "gate": 22304,
+                "up": 17984,
+                "down": 13504
+              }
+            }
+          ]
+        },
+        {
+          "layer": 37,
+          "bits": 3,
+          "expert_bytes": 71912448,
+          "tiles": [
+            {
+              "pairs": 25,
+              "product_ns": {
+                "gate": 109792,
+                "up": 108577,
+                "down": 107936
+              }
+            },
+            {
+              "pairs": 7,
+              "product_ns": {
+                "gate": 45920,
+                "up": 45920,
+                "down": 39424
+              }
+            }
+          ]
+        },
+        {
+          "layer": 38,
+          "bits": 3,
+          "expert_bytes": 119854080,
+          "tiles": [
+            {
+              "pairs": 22,
+              "product_ns": {
+                "gate": 102144,
+                "up": 100993,
+                "down": 97216
+              }
+            },
+            {
+              "pairs": 6,
+              "product_ns": {
+                "gate": 31744,
+                "up": 32704,
+                "down": 31520
+              }
+            },
+            {
+              "pairs": 4,
+              "product_ns": {
+                "gate": 26208,
+                "up": 26112,
+                "down": 26880
+              }
+            }
+          ]
+        },
+        {
+          "layer": 39,
+          "bits": 3,
+          "expert_bytes": 71912448,
+          "tiles": [
+            {
+              "pairs": 26,
+              "product_ns": {
+                "gate": 118656,
+                "up": 117536,
+                "down": 115168
+              }
+            },
+            {
+              "pairs": 6,
+              "product_ns": {
+                "gate": 32480,
+                "up": 32576,
+                "down": 31264
+              }
+            }
+          ]
+        },
+        {
+          "layer": 40,
+          "bits": 4,
+          "expert_bytes": 79833600,
+          "tiles": [
+            {
+              "pairs": 27,
+              "product_ns": {
+                "gate": 97920,
+                "up": 96225,
+                "down": 98336
+              }
+            },
+            {
+              "pairs": 4,
+              "product_ns": {
+                "gate": 21024,
+                "up": 21536,
+                "down": 21664
+              }
+            },
+            {
+              "pairs": 1,
+              "product_ns": {
+                "gate": 11648,
+                "up": 10720,
+                "down": 7680
+              }
+            }
+          ]
+        },
+        {
+          "layer": 41,
+          "bits": 4,
+          "expert_bytes": 95800320,
+          "tiles": [
+            {
+              "pairs": 26,
+              "product_ns": {
+                "gate": 97728,
+                "up": 94593,
+                "down": 95872
+              }
+            },
+            {
+              "pairs": 4,
+              "product_ns": {
+                "gate": 21248,
+                "up": 21792,
+                "down": 21600
+              }
+            },
+            {
+              "pairs": 2,
+              "product_ns": {
+                "gate": 13536,
+                "up": 13568,
+                "down": 11712
+              }
+            }
+          ]
+        },
+        {
+          "layer": 42,
+          "bits": 4,
+          "expert_bytes": 31933440,
+          "tiles": [
+            {
+              "pairs": 30,
+              "product_ns": {
+                "gate": 108192,
+                "up": 105665,
+                "down": 108160
+              }
+            },
+            {
+              "pairs": 2,
+              "product_ns": {
+                "gate": 13472,
+                "up": 13632,
+                "down": 11552
+              }
+            }
+          ]
+        },
+        {
+          "layer": 43,
+          "bits": 4,
+          "expert_bytes": 95800320,
+          "tiles": [
+            {
+              "pairs": 24,
+              "product_ns": {
+                "gate": 87776,
+                "up": 86785,
+                "down": 86048
+              }
+            },
+            {
+              "pairs": 7,
+              "product_ns": {
+                "gate": 28192,
+                "up": 28512,
+                "down": 26464
+              }
+            },
+            {
+              "pairs": 1,
+              "product_ns": {
+                "gate": 11680,
+                "up": 10752,
+                "down": 7776
+              }
+            }
+          ]
+        },
+        {
+          "layer": 44,
+          "bits": 4,
+          "expert_bytes": 15966720,
+          "tiles": [
+            {
+              "pairs": 31,
+              "product_ns": {
+                "gate": 111009,
+                "up": 108512,
+                "down": 112256
+              }
+            },
+            {
+              "pairs": 1,
+              "product_ns": {
+                "gate": 11520,
+                "up": 10336,
+                "down": 7936
+              }
+            }
+          ]
+        },
+        {
+          "layer": 45,
+          "bits": 4,
+          "expert_bytes": 95800320,
+          "tiles": [
+            {
+              "pairs": 26,
+              "product_ns": {
+                "gate": 98016,
+                "up": 97121,
+                "down": 94464
+              }
+            },
+            {
+              "pairs": 5,
+              "product_ns": {
+                "gate": 22176,
+                "up": 22305,
+                "down": 24384
+              }
+            },
+            {
+              "pairs": 1,
+              "product_ns": {
+                "gate": 11520,
+                "up": 11072,
+                "down": 7808
+              }
+            }
+          ]
+        },
+        {
+          "layer": 46,
+          "bits": 4,
+          "expert_bytes": 47900160,
+          "tiles": [
+            {
+              "pairs": 28,
+              "product_ns": {
+                "gate": 101249,
+                "up": 99360,
+                "down": 101281
+              }
+            },
+            {
+              "pairs": 4,
+              "product_ns": {
+                "gate": 19072,
+                "up": 20128,
+                "down": 19296
+              }
+            }
+          ]
+        },
+        {
+          "layer": 47,
+          "bits": 4,
+          "expert_bytes": 63866880,
+          "tiles": [
+            {
+              "pairs": 28,
+              "product_ns": {
+                "gate": 104960,
+                "up": 101441,
+                "down": 101824
+              }
+            },
+            {
+              "pairs": 4,
+              "product_ns": {
+                "gate": 20928,
+                "up": 21888,
+                "down": 20928
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "calibration": {
+    "grid_sha256": "e55e6c05cebf1ecf5b0d126fe4563e3303ba6e3bc4e26e706f22e9ff7e22a3b8",
+    "independent_checked_kernel_calls": 516,
+    "independent_checked_layers": 96,
+    "matched_grid_widths_and_role_times": true
+  },
+  "widths": [
+    {
+      "pairs": 27,
+      "product_ms": 6.717019,
+      "product_share_percent": 15.773636070439313
+    },
+    {
+      "pairs": 28,
+      "product_ms": 4.736212,
+      "product_share_percent": 11.122089194692991
+    },
+    {
+      "pairs": 26,
+      "product_ms": 4.387951,
+      "product_share_percent": 10.304264759251128
+    },
+    {
+      "pairs": 25,
+      "product_ms": 3.288075,
+      "product_share_percent": 7.721416066012281
+    },
+    {
+      "pairs": 29,
+      "product_ms": 2.64932,
+      "product_share_percent": 6.221421960267833
+    },
+    {
+      "pairs": 24,
+      "product_ms": 2.542378,
+      "product_share_percent": 5.970289100788811
+    },
+    {
+      "pairs": 5,
+      "product_ms": 2.256297,
+      "product_share_percent": 5.298482518037244
+    },
+    {
+      "pairs": 30,
+      "product_ms": 2.202919,
+      "product_share_percent": 5.173134481033342
+    },
+    {
+      "pairs": 31,
+      "product_ms": 2.124106,
+      "product_share_percent": 4.988057204994741
+    },
+    {
+      "pairs": 7,
+      "product_ms": 1.929704,
+      "product_share_percent": 4.531541241683405
+    },
+    {
+      "pairs": 6,
+      "product_ms": 1.71636,
+      "product_share_percent": 4.030543609577287
+    },
+    {
+      "pairs": 4,
+      "product_ms": 1.502689,
+      "product_share_percent": 3.5287780804330584
+    },
+    {
+      "pairs": 21,
+      "product_ms": 1.171046,
+      "product_share_percent": 2.749977843704726
+    },
+    {
+      "pairs": 23,
+      "product_ms": 0.921666,
+      "product_share_percent": 2.164356549013412
+    },
+    {
+      "pairs": 22,
+      "product_ms": 0.907139,
+      "product_share_percent": 2.1302426643876173
+    },
+    {
+      "pairs": 32,
+      "product_ms": 0.747714,
+      "product_share_percent": 1.7558635044463118
+    },
+    {
+      "pairs": 3,
+      "product_ms": 0.648258,
+      "product_share_percent": 1.5223100860293604
+    },
+    {
+      "pairs": 1,
+      "product_ms": 0.621985,
+      "product_share_percent": 1.4606129640651897
+    },
+    {
+      "pairs": 2,
+      "product_ms": 0.570112,
+      "product_share_percent": 1.3387991320837855
+    },
+    {
+      "pairs": 8,
+      "product_ms": 0.410818,
+      "product_share_percent": 0.9647276006195215
+    },
+    {
+      "pairs": 20,
+      "product_ms": 0.284898,
+      "product_share_percent": 0.6690285332222552
+    },
+    {
+      "pairs": 19,
+      "product_ms": 0.247168,
+      "product_share_percent": 0.5804268352163875
+    }
+  ],
+  "covered_by_1_4_8_percent": 5.954118645117769,
+  "selected_cells": [
+    {
+      "bits": 3,
+      "width": 27,
+      "cell_product_ns": 6131448,
+      "position": 36,
+      "layer": 13,
+      "tile": 0,
+      "sample_product_ns": 370242
+    },
+    {
+      "bits": 3,
+      "width": 28,
+      "cell_product_ns": 4126097,
+      "position": 36,
+      "layer": 35,
+      "tile": 0,
+      "sample_product_ns": 382017
+    },
+    {
+      "bits": 3,
+      "width": 26,
+      "cell_product_ns": 3533420,
+      "position": 34,
+      "layer": 5,
+      "tile": 0,
+      "sample_product_ns": 366114
+    },
+    {
+      "bits": 3,
+      "width": 25,
+      "cell_product_ns": 3021706,
+      "position": 36,
+      "layer": 16,
+      "tile": 0,
+      "sample_product_ns": 348322
+    },
+    {
+      "bits": 3,
+      "width": 29,
+      "cell_product_ns": 2649320,
+      "position": 34,
+      "layer": 31,
+      "tile": 0,
+      "sample_product_ns": 386242
+    },
+    {
+      "bits": 3,
+      "width": 24,
+      "cell_product_ns": 2281769,
+      "position": 36,
+      "layer": 34,
+      "tile": 0,
+      "sample_product_ns": 331681
+    }
+  ],
+  "selected_work_percent": 51.06106697673112,
+  "conditional_time_budget": [
+    {
+      "position": 34,
+      "selected_work_ms": 10.075814,
+      "if_twice_as_fast_saved_ms": 5.037907,
+      "kernel_only_ms_if_twice_as_fast": 48.758059
+    },
+    {
+      "position": 36,
+      "selected_work_ms": 11.667946,
+      "if_twice_as_fast_saved_ms": 5.833973,
+      "kernel_only_ms_if_twice_as_fast": 48.441486
+    }
+  ],
+  "scope": "Two marked short-context four-user grants. Descriptor and rank-index H2D sizes identify tile width. The kernel-only scenarios assume the stated speedup at every selected location. Each chosen site is a representative for testing. Expert IDs and repeated-ID ordering require a matched route replay."
+}

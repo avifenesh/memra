@@ -1,7 +1,6 @@
 """Freeze physically authenticated 32-pair operator banks for the dominant marked shapes."""
 
 from collections import defaultdict
-import gzip
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -23,6 +22,22 @@ def sha(path):
 
 
 def plan(live=False):
+    if live:
+        parent = HERE.parent / "serving-widths"
+        proof = read(parent / "winner-routes.json")
+        source = SHORT / "c4-q8-host-packs/expert-routes.json.gz"
+        evidence = parent / "winner-shapes.json"
+        assert proof["archive_sha256"] == sha(source) and proof["shapes_sha256"] == sha(
+            evidence
+        )
+        assert len(proof["matched_tiers"]) == 1 and proof["cases"]
+        entries = [
+            (r["bits"], r["layer"], r["position"], r["ordered_experts"])
+            for r in proof["cases"]
+        ]
+        return assemble(
+            entries, evidence, source, "captured_joint_serving_native_wave_order"
+        )
     evidence = HERE.parent / "serving-shape-coverage.json"
     charts = read(evidence)["charts"]
     layers = {}
@@ -37,44 +52,26 @@ def plan(live=False):
         }
         layers[bits] = max(cost, key=cost.get)
     assert layers == {3: 17, 4: 44}
-    if live:
-        folder = SHORT / "c4-q8-host-packs"
-        source = folder / "expert-routes.json.gz"
-        cert = read(folder / "c4-host-packs.json")
-        assert (
-            cert["route_capture"]["archive_sha256"] == sha(source)
-            and cert["route_capture"]["grants"] == 63
-        )
-        records = json.loads(gzip.decompress(source.read_bytes()))
-        winner = read(SHORT / "c4-q8-joint-shortlist/c4-joint-shortlist.json")
-        marks = [
-            s
-            for s in winner["activity"]["steps"]
-            if s["arm"] == "joint_shortlist_decay"
-        ]
-        for marker in marks:
-            row = records[marker["position"] - 1]
-            assert (
-                row["tokens"] == marker["output"]
-                and row["batch"] == marker["input"]
-                and row["starting_positions"] == marker["starting_positions"]
-            )
-        routes = np.array(
-            [[ids for _, ids in sorted(r["expert_routes"])] for r in records]
-        ).reshape(63, 48, 4, 8)
-    else:
-        source = SHORT / "kv-c4-k8v5/cache-retention/c4-retention-routes.npz"
-        assert (
-            sha(source)
-            == read(SHORT / "c4-q8-host-packs/weight-layout.json")["sources"][
-                source.name
-            ]
-        )
-        with np.load(source, allow_pickle=False) as archive:
-            routes = archive["rows"][
-                archive["indexes"][archive["names"].tolist().index("synchronous")]
-            ].transpose(0, 2, 1, 3)
+    source = SHORT / "kv-c4-k8v5/cache-retention/c4-retention-routes.npz"
+    assert (
+        sha(source)
+        == read(SHORT / "c4-q8-host-packs/weight-layout.json")["sources"][source.name]
+    )
+    with np.load(source, allow_pickle=False) as archive:
+        routes = archive["rows"][
+            archive["indexes"][archive["names"].tolist().index("synchronous")]
+        ].transpose(0, 2, 1, 3)
     assert routes.shape == (63, 48, 4, 8)
+    entries = []
+    for bits, layer in layers.items():
+        for position in (34, 36):
+            picks = routes[position - 1, layer]
+            assert all(len(set(row.tolist())) == 8 for row in picks)
+            entries.append((bits, layer, position, picks.ravel().tolist()))
+    return assemble(entries, evidence, source, "archived_synchronous_four_user_routes")
+
+
+def assemble(entries, evidence, source, route_source):
     ledger_file = SHORT / "c4-shard-backing/control/range-ledger.json"
     ledger = read(ledger_file)
     headers = SHORT.parent / "pure-mel-q8/pure-mel-q8-package/header-bundle"
@@ -87,58 +84,56 @@ def plan(live=False):
     shards = {}
     sources = defaultdict(list)
     cases = []
-    for bits, layer in layers.items():
-        for position in (34, 36):
-            picks = routes[position - 1, layer]
-            assert (
-                all(len(set(row.tolist())) == 8 for row in picks)
-                and int(picks.max()) < 384
-            )
-            routed = picks.ravel().tolist()
-            experts = list(dict.fromkeys(routed))
-            fields = []
-            for expert in experts:
-                for role in ("w1", "w3", "w2"):
-                    for field in ("trellis", "suh", "svh"):
-                        key = f"model.llm.layers.{layer}.mlp.experts.{expert}.{role}.{field}"
-                        file = binding[key]
-                        if file not in shards:
-                            raw = (headers / (file + ".metadata")).read_bytes()
-                            assert (
-                                sha256(raw).hexdigest()
-                                == ledger["objects"][file]["metadata_sha256"]
-                            )
-                            start = 8 + int.from_bytes(raw[:8], "little")
-                            shards[file] = start, json.loads(raw[8:start])
-                        start, header = shards[file]
-                        lo, hi = header[key]["data_offsets"]
-                        if field == "trellis":
-                            assert hi - lo == 4608 * 2304 * bits // 8
-                        else:
-                            k, n = (2304, 4608) if role == "w2" else (4608, 2304)
-                            assert hi - lo == 2 * (k if field == "suh" else n)
-                        sources[file].append((lo + start, hi + start))
-                        fields.append(
-                            dict(
-                                expert=expert,
-                                role=role,
-                                field=field,
-                                file=file,
-                                lo=lo + start,
-                                hi=hi + start,
-                            )
+    assert len({(layer, pos) for _, layer, pos, _ in entries}) == len(entries)
+    for bits, layer, position, routed in entries:
+        assert 1 <= len(routed) <= 32 and all(0 <= id_ < 384 for id_ in routed)
+        assert bits == (3 if layer < 40 else 4)
+        experts = list(dict.fromkeys(routed))
+        fields = []
+        for expert in experts:
+            for role in ("w1", "w3", "w2"):
+                for field in ("trellis", "suh", "svh"):
+                    key = (
+                        f"model.llm.layers.{layer}.mlp.experts.{expert}.{role}.{field}"
+                    )
+                    file = binding[key]
+                    if file not in shards:
+                        raw = (headers / (file + ".metadata")).read_bytes()
+                        assert (
+                            sha256(raw).hexdigest()
+                            == ledger["objects"][file]["metadata_sha256"]
                         )
-            cases.append(
-                dict(
-                    layer=layer,
-                    bits=bits,
-                    position=position,
-                    expert_ids=experts,
-                    route_ids=routed,
-                    descriptors=[experts.index(e) for e in routed],
-                    fields=fields,
-                )
+                        start = 8 + int.from_bytes(raw[:8], "little")
+                        shards[file] = start, json.loads(raw[8:start])
+                    start, header = shards[file]
+                    lo, hi = header[key]["data_offsets"]
+                    if field == "trellis":
+                        assert hi - lo == 4608 * 2304 * bits // 8
+                    else:
+                        k, n = (2304, 4608) if role == "w2" else (4608, 2304)
+                        assert hi - lo == 2 * (k if field == "suh" else n)
+                    sources[file].append((lo + start, hi + start))
+                    fields.append(
+                        dict(
+                            expert=expert,
+                            role=role,
+                            field=field,
+                            file=file,
+                            lo=lo + start,
+                            hi=hi + start,
+                        )
+                    )
+        cases.append(
+            dict(
+                layer=layer,
+                bits=bits,
+                position=position,
+                expert_ids=experts,
+                route_ids=routed,
+                descriptors=[experts.index(e) for e in routed],
+                fields=fields,
             )
+        )
     objects = {}
     for name, spans in sources.items():
         oid = ledger["objects"][name]
@@ -149,9 +144,7 @@ def plan(live=False):
         shape_sha256=sha(evidence),
         route_sha256=sha(source),
         ledger_sha256=sha(ledger_file),
-        route_source="captured_joint_serving"
-        if live
-        else "archived_synchronous_four_user_routes",
+        route_source=route_source,
         cases=cases,
         objects=objects,
         signed_wire_bytes=sum(
