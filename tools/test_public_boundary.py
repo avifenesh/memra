@@ -624,13 +624,17 @@ class AllowlistTests(unittest.TestCase):
         # research/mtp-continuing-session-20260921/ and research/prompt-depth-router-20260922/, and
         # the three `joint-v8/*/native-data.tar.gz` there, through the `runtime-source-joint-v*`
         # tarball nested in each.
+        # 25 with the refs_only entry for `deploy/systemd/memra-server.service` as main carried it
+        # until 2026-11-18: its `provider_secret_assignment` match is the commented metrics-token
+        # `Environment=` line, whose value is a `replace-with-...` instruction, a
+        # placeholder main's version has too (memra#1369). No key material.
         snapshots = [
             i
             for i in granted
             if "runtime-source" in i["path"] or i["path"].endswith("/native-data.tar.gz")
         ]
         self.assertEqual(len(snapshots), 11)
-        self.assertEqual(len(granted), 24)
+        self.assertEqual(len(granted), 25)
         for item in granted:
             with self.subTest(path=item["path"]):
                 # `rules` is a whitelist, never a wildcard: a credential grant that did not
