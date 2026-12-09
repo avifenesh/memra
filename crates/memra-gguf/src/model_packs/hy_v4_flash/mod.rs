@@ -67,6 +67,7 @@ pub static PACK: ModelPack = ModelPack {
     tensor_consumption: TensorConsumption::Report,
     aliases: &["hy_v4_flash", "hy-v4-flash", "hy4-flash"],
     config_layout: ConfigLayout::FlatOrTextConfig,
+    auxiliary_files: &[],
     tokenizer_sources: &[TokenizerSource::TokenizerJson],
     // The artifact ships `chat_template.jinja`; memra-tokenizer reproduces it byte for byte
     // (`chat::apply_hy4_template`, gated in `tests/hy4_chat.rs` against transformers' own render)
@@ -282,6 +283,7 @@ fn plan_builder(config: &ModelConfig) -> Result<ModelPlan, PlanCompileError> {
         sampling_defaults: None,
         partition_boundaries: (1..hy.trunk_layers() as usize).collect(),
         deepseek_v41: None,
+        inkling2: None,
         hy_v4_flash: Some(HyV4FlashNumerics {
             streams: hy.hc_mult,
             exit_epsilon: hy.hc_eps,

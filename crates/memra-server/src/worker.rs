@@ -35236,44 +35236,7 @@ fn capture_piece_logits(
         .collect()
 }
 
-/// Return only the newly completed UTF-8 text. Tokenizer byte-fallback sequences may span token
-/// boundaries; retain an incomplete suffix until a later token completes it instead of emitting a
-/// permanent replacement character. Truly invalid bytes are consumed as U+FFFD so they cannot
-/// stall every later delta.
-pub(crate) fn utf8_delta(decoded: &[u8], emitted_bytes: &mut usize) -> String {
-    if *emitted_bytes > decoded.len() {
-        return String::new();
-    }
-    let mut cursor = *emitted_bytes;
-    let mut delta = String::new();
-    while cursor < decoded.len() {
-        match std::str::from_utf8(&decoded[cursor..]) {
-            Ok(text) => {
-                delta.push_str(text);
-                cursor = decoded.len();
-            }
-            Err(err) => {
-                let valid = err.valid_up_to();
-                if valid != 0 {
-                    // SAFETY: `valid_up_to` is the exact valid UTF-8 prefix certified by Rust.
-                    delta.push_str(unsafe {
-                        std::str::from_utf8_unchecked(&decoded[cursor..cursor + valid])
-                    });
-                    cursor += valid;
-                }
-                match err.error_len() {
-                    None => break,
-                    Some(invalid) => {
-                        delta.push('\u{fffd}');
-                        cursor += invalid;
-                    }
-                }
-            }
-        }
-    }
-    *emitted_bytes = cursor;
-    delta
-}
+pub(crate) use memra_tokenizer::detokenize::utf8_delta;
 
 fn contains_stop_string(decoded: &[u8], stop_strings: &[String]) -> bool {
     if stop_strings.is_empty() {
@@ -58641,7 +58604,7 @@ mod tests {
                 concat!(" prefix_restore", "_through_tail("),
             ),
         ];
-        let pinned: [(&str, &str, usize); 28] = [
+        let pinned: [(&str, &str, usize); 29] = [
             (
                 "memra-engine/src/bin/concat_prime_probe.rs",
                 "restore_cache_checkpoint",
@@ -58674,6 +58637,10 @@ mod tests {
             ("memra-engine/src/spec_cost.rs", "rollback", 3),
             ("memra-engine/src/tier_transfer.rs", "into_pooled", 1),
             ("memra-kv/src/lib.rs", "into_pooled", 1),
+            // Route::reset: the request is cleared (no decode in flight) and the device syncs before
+            // reap. Inkling's borrowed decode tiers are their own VMM owners, never plane pages, so no
+            // lend sits on these planes.
+            ("memra-engine/src/inkling2_gpu.rs", "release_beyond", 4),
             ("memra-kv/src/lib.rs", "release_beyond", 3),
             ("memra-kv/src/lib.rs", "rewind_recurrent_from", 1),
             ("memra-kv/src/lib.rs", "rollback", 3),

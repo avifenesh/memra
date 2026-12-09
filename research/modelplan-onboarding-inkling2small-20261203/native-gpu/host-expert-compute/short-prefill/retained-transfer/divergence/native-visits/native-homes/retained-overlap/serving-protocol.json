@@ -1,0 +1,22 @@
+{
+  "scope": "Layby HTTP/SSE with a position-checked native stand-in. Timings excluded.",
+  "serving_77_loads": 1,
+  "fixed_experts": 6614,
+  "rounds": [
+    "split-fields",
+    "deferred-fields",
+    "deferred-fields",
+    "split-fields"
+  ],
+  "ids_per_c8": 512,
+  "late_steps_per_c8": 30,
+  "head_vectors_per_arm": 56,
+  "candidate_logit_mismatch_detected": true,
+  "solo_145_token_bursts": 0,
+  "single_decode_wire_flags_checked": [
+    null,
+    false,
+    true
+  ],
+  "driver_sha256": "8b1e6bf0bd0fe3beef4bb6475e7e3b54d03a2cef7ebb84b9703d2a8d17327b32"
+}

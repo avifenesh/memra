@@ -1115,6 +1115,7 @@ dependencies = [
  "memra-tokenizer",
  "memra-validate",
  "memra-vocab",
+ "rayon-core",
  "serde_json",
  "sha2",
 ]
@@ -1268,6 +1269,7 @@ version = "0.141.1"
 dependencies = [
  "aho-corasick",
  "memra-gguf",
+ "regex",
  "regex-syntax",
  "serde_json",
  "sha2",
@@ -1602,6 +1604,29 @@ dependencies = [
  "parking_lot",
  "percent-encoding",
  "serde_json",
+]
+
+[[package]]
+name = "regex"
+version = "1.12.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e10754a14b9137dd7b1e3e5b0493cc9171fdd105e0ab477f51b72e7f3ac0e276"
+dependencies = [
+ "aho-corasick",
+ "memchr",
+ "regex-automata",
+ "regex-syntax",
+]
+
+[[package]]
+name = "regex-automata"
+version = "0.4.18"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ad8553b9b26413251cbf30e620595c7a41b3887f03da04579c0e6b0d6a06b4b2"
+dependencies = [
+ "aho-corasick",
+ "memchr",
+ "regex-syntax",
 ]
 
 [[package]]

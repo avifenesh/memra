@@ -1,0 +1,967 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "policy_sha256": "ab541a4cdeb0ccc6e5ce83128c5875d166c484fdb5ca823dc20433693f81e32c",
+  "prompt_sha256": "ebacbbd8aa94cb325fc27416e4fdab03691be33678854218d1803f33c814741c",
+  "route_profile_sha256": "f271decf24e24362d1779aa1d5a8c372162682ce82343b27a4fedaaefbcd4881",
+  "cpu": "",
+  "model_name": "Intel(R) Core(TM) Ultra 9 275HX",
+  "cpu_masks": {
+    "2": [
+      0,
+      1
+    ],
+    "4": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "8": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ]
+  },
+  "source_sha256": {
+    "wave_gather_copy.rs": "69d9ce09a2f74c69bc2a6819706e1e6a729236ebdef3e738fad7da4a8a771054",
+    "wave_gather_pool.rs": "4aa9adc35f7ad2a5154ff515f5512d609c7aa21c03010200f05aa52dca53f275"
+  },
+  "rustc": "rustc 1.97.1 (8bab26f4f 2026-07-14)",
+  "source_shards": {
+    "model-00003.safetensors": "b9959c4f12d30eedfe6d77141c4a9918bb8699a8cbe08fab5c0058f467cccbf1",
+    "model-00005.safetensors": "4567188cd205d007994ccd6ac113905c26013ea30b7fbc064aad7f9339fd0579",
+    "model-00007.safetensors": "72281a4e1ed55fd6c2601d49cb5f5bce6d74ee4907a5b07b6d5068d722fa62c5",
+    "model-00009.safetensors": "144bfd3fbf18de9b51035bd1afebf337477cdacde4440c1a804119b70c0ba8ff",
+    "model-00011.safetensors": "3dd5588f4d5fd290f11c5dcca10a9a168ee1a44c6484a4d1dfd8ae3a08ae04f4",
+    "model-00013.safetensors": "23d52d97352f36ac16b7822c043275bbfcc6d0396ae2b0614b05df719c0bf67c",
+    "model-00015.safetensors": "1976a73b17131f15f6c49a43e5e3b595a6d889207f1f3177bb6abcdb12377968",
+    "model-00018.safetensors": "82b1175f10254c36b2b72f1282621a6979a21fd0c005512483d811303b94d2fa",
+    "model-00021.safetensors": "23e5400e066cfbde58c189b5e120d80fc5b26fd907c240084947cb61c535dec0",
+    "model-00023.safetensors": "649284620bf4734beb4f1009479a50b791ff84420c0191a798e02ce2f928feb0",
+    "model-00025.safetensors": "119d9e319b536d916f9ce143a1f460ad590ac382d51f4a00fd74fe7f3c7918c4",
+    "model-00028.safetensors": "481dbe516740ee0c98d38df53f201db04be226b95f20bdf4bcdfc07fa43a0501"
+  },
+  "all_waves": 1345,
+  "all_prompt_bytes": 80237786112,
+  "sample_bytes": 703033344,
+  "sample": [
+    {
+      "layer": 1,
+      "experts": [
+        356,
+        359,
+        361,
+        362,
+        363
+      ],
+      "ranges": [
+        [
+          "model-00003.safetensors",
+          17502036,
+          17543508
+        ],
+        [
+          "model-00003.safetensors",
+          4796320596,
+          4808264532
+        ],
+        [
+          "model-00003.safetensors",
+          17626452,
+          17667924
+        ],
+        [
+          "model-00003.safetensors",
+          4832152404,
+          4844096340
+        ],
+        [
+          "model-00003.safetensors",
+          17750868,
+          17792340
+        ],
+        [
+          "model-00003.safetensors",
+          4867984212,
+          4879928148
+        ],
+        [
+          "model-00003.safetensors",
+          17792340,
+          17833812
+        ],
+        [
+          "model-00003.safetensors",
+          4879928148,
+          4891872084
+        ],
+        [
+          "model-00003.safetensors",
+          17833812,
+          17875284
+        ],
+        [
+          "model-00003.safetensors",
+          4891872084,
+          4903816020
+        ]
+      ],
+      "bytes": 59927040,
+      "sha256": "4e37aaa3d3e746636a0ca44530afae03e59c15df2c025925fd7979a1508a6f52"
+    },
+    {
+      "layer": 5,
+      "experts": [
+        36,
+        41,
+        45,
+        46,
+        48
+      ],
+      "ranges": [
+        [
+          "model-00005.safetensors",
+          21898044,
+          21939516
+        ],
+        [
+          "model-00005.safetensors",
+          6062377788,
+          6074321724
+        ],
+        [
+          "model-00005.safetensors",
+          23142204,
+          23183676
+        ],
+        [
+          "model-00005.safetensors",
+          6420695868,
+          6432639804
+        ],
+        [
+          "model-00005.safetensors",
+          23308092,
+          23349564
+        ],
+        [
+          "model-00005.safetensors",
+          6468471612,
+          6480415548
+        ],
+        [
+          "model-00005.safetensors",
+          23349564,
+          23391036
+        ],
+        [
+          "model-00005.safetensors",
+          6480415548,
+          6492359484
+        ],
+        [
+          "model-00005.safetensors",
+          23432508,
+          23473980
+        ],
+        [
+          "model-00005.safetensors",
+          6504303420,
+          6516247356
+        ]
+      ],
+      "bytes": 59927040,
+      "sha256": "b86a86ff444b653845158026f3e330a8f74943afdedae79bf736fddb331f8e8d"
+    },
+    {
+      "layer": 8,
+      "experts": [
+        356,
+        357,
+        359,
+        363,
+        365
+      ],
+      "ranges": [
+        [
+          "model-00007.safetensors",
+          10700780,
+          10742252
+        ],
+        [
+          "model-00007.safetensors",
+          2837515244,
+          2849459180
+        ],
+        [
+          "model-00007.safetensors",
+          10742252,
+          10783724
+        ],
+        [
+          "model-00007.safetensors",
+          2849459180,
+          2861403116
+        ],
+        [
+          "model-00007.safetensors",
+          10825196,
+          10866668
+        ],
+        [
+          "model-00007.safetensors",
+          2873347052,
+          2885290988
+        ],
+        [
+          "model-00007.safetensors",
+          11032556,
+          11074028
+        ],
+        [
+          "model-00007.safetensors",
+          2933066732,
+          2945010668
+        ],
+        [
+          "model-00007.safetensors",
+          11115500,
+          11156972
+        ],
+        [
+          "model-00007.safetensors",
+          2956954604,
+          2968898540
+        ]
+      ],
+      "bytes": 59927040,
+      "sha256": "0f94bc50099bf3a9c9ce6b65442012d8b17a4a7ea7554184cd0253063f0d157a"
+    },
+    {
+      "layer": 12,
+      "experts": [
+        349,
+        356,
+        357,
+        358,
+        359
+      ],
+      "ranges": [
+        [
+          "model-00009.safetensors",
+          13944404,
+          13985876
+        ],
+        [
+          "model-00009.safetensors",
+          3769151060,
+          3781094996
+        ],
+        [
+          "model-00009.safetensors",
+          14276180,
+          14317652
+        ],
+        [
+          "model-00009.safetensors",
+          3864702548,
+          3876646484
+        ],
+        [
+          "model-00009.safetensors",
+          14317652,
+          14359124
+        ],
+        [
+          "model-00009.safetensors",
+          3876646484,
+          3888590420
+        ],
+        [
+          "model-00009.safetensors",
+          14359124,
+          14400596
+        ],
+        [
+          "model-00009.safetensors",
+          3888590420,
+          3900534356
+        ],
+        [
+          "model-00009.safetensors",
+          14400596,
+          14442068
+        ],
+        [
+          "model-00009.safetensors",
+          3900534356,
+          3912478292
+        ]
+      ],
+      "bytes": 59927040,
+      "sha256": "f55fc9ee23f29a17970cbee24687ccbf2eaf110e3d07f294966b8477a795708f"
+    },
+    {
+      "layer": 16,
+      "experts": [
+        168,
+        169,
+        170,
+        172,
+        175
+      ],
+      "ranges": [
+        [
+          "model-00011.safetensors",
+          9838316,
+          9879788
+        ],
+        [
+          "model-00011.safetensors",
+          2586701036,
+          2598644972
+        ],
+        [
+          "model-00011.safetensors",
+          9879788,
+          9921260
+        ],
+        [
+          "model-00011.safetensors",
+          2598644972,
+          2610588908
+        ],
+        [
+          "model-00011.safetensors",
+          9962732,
+          10004204
+        ],
+        [
+          "model-00011.safetensors",
+          2622532844,
+          2634476780
+        ],
+        [
+          "model-00011.safetensors",
+          10045676,
+          10087148
+        ],
+        [
+          "model-00011.safetensors",
+          2646420716,
+          2658364652
+        ],
+        [
+          "model-00011.safetensors",
+          10170092,
+          10211564
+        ],
+        [
+          "model-00011.safetensors",
+          2682252524,
+          2694196460
+        ]
+      ],
+      "bytes": 59927040,
+      "sha256": "f93f676f575c4407559355bdb9bc203dcca962fdd7b978ebfcc4c036838e8f35"
+    },
+    {
+      "layer": 20,
+      "experts": [
+        113,
+        115,
+        120,
+        121,
+        126
+      ],
+      "ranges": [
+        [
+          "model-00013.safetensors",
+          11580132,
+          11621604
+        ],
+        [
+          "model-00013.safetensors",
+          3088346340,
+          3100290276
+        ],
+        [
+          "model-00013.safetensors",
+          11663076,
+          11704548
+        ],
+        [
+          "model-00013.safetensors",
+          3112234212,
+          3124178148
+        ],
+        [
+          "model-00013.safetensors",
+          11911908,
+          11953380
+        ],
+        [
+          "model-00013.safetensors",
+          3183897828,
+          3195841764
+        ],
+        [
+          "model-00013.safetensors",
+          11953380,
+          11994852
+        ],
+        [
+          "model-00013.safetensors",
+          3195841764,
+          3207785700
+        ],
+        [
+          "model-00013.safetensors",
+          12160740,
+          12202212
+        ],
+        [
+          "model-00013.safetensors",
+          3255561444,
+          3267505380
+        ]
+      ],
+      "bytes": 59927040,
+      "sha256": "51ea6e9ee18114f7be97fa0172fc4f91fac153dc62d60389a7d483bb59f59b61"
+    },
+    {
+      "layer": 24,
+      "experts": [
+        373,
+        380,
+        381
+      ],
+      "ranges": [
+        [
+          "model-00015.safetensors",
+          27754332,
+          27795804
+        ],
+        [
+          "model-00015.safetensors",
+          7746481500,
+          7758425436
+        ],
+        [
+          "model-00015.safetensors",
+          28086108,
+          28127580
+        ],
+        [
+          "model-00015.safetensors",
+          7842032988,
+          7853976924
+        ],
+        [
+          "model-00015.safetensors",
+          28127580,
+          28169052
+        ],
+        [
+          "model-00015.safetensors",
+          7853976924,
+          7865920860
+        ]
+      ],
+      "bytes": 35956224,
+      "sha256": "0d7df8accdd33d77704b7e18ada783197cb18bdd7db87ce8d8279c84df5da35a"
+    },
+    {
+      "layer": 29,
+      "experts": [
+        163,
+        166,
+        169,
+        170,
+        174
+      ],
+      "ranges": [
+        [
+          "model-00018.safetensors",
+          8511212,
+          8552684
+        ],
+        [
+          "model-00018.safetensors",
+          2204495084,
+          2216439020
+        ],
+        [
+          "model-00018.safetensors",
+          8635628,
+          8677100
+        ],
+        [
+          "model-00018.safetensors",
+          2240326892,
+          2252270828
+        ],
+        [
+          "model-00018.safetensors",
+          8760044,
+          8801516
+        ],
+        [
+          "model-00018.safetensors",
+          2276158700,
+          2288102636
+        ],
+        [
+          "model-00018.safetensors",
+          8842988,
+          8884460
+        ],
+        [
+          "model-00018.safetensors",
+          2300046572,
+          2311990508
+        ],
+        [
+          "model-00018.safetensors",
+          9008876,
+          9050348
+        ],
+        [
+          "model-00018.safetensors",
+          2347822316,
+          2359766252
+        ]
+      ],
+      "bytes": 59927040,
+      "sha256": "ccd46a1fa66d847473917da8107d7e2b153a91d2707502cadf64cdd527793385"
+    },
+    {
+      "layer": 34,
+      "experts": [
+        21,
+        22,
+        26,
+        28,
+        29
+      ],
+      "ranges": [
+        [
+          "model-00021.safetensors",
+          1087716,
+          1129188
+        ],
+        [
+          "model-00021.safetensors",
+          66530532,
+          78474468
+        ],
+        [
+          "model-00021.safetensors",
+          1543908,
+          1585380
+        ],
+        [
+          "model-00021.safetensors",
+          197913828,
+          209857764
+        ],
+        [
+          "model-00021.safetensors",
+          3368676,
+          3410148
+        ],
+        [
+          "model-00021.safetensors",
+          723447012,
+          735390948
+        ],
+        [
+          "model-00021.safetensors",
+          4281060,
+          4322532
+        ],
+        [
+          "model-00021.safetensors",
+          986213604,
+          998157540
+        ],
+        [
+          "model-00021.safetensors",
+          4737252,
+          4778724
+        ],
+        [
+          "model-00021.safetensors",
+          1117596900,
+          1129540836
+        ]
+      ],
+      "bytes": 59927040,
+      "sha256": "544910a7d5eb3f4d1b1c887e29aa5ce5415ca5a8d4406f7a201d5ca07831f8ad"
+    },
+    {
+      "layer": 38,
+      "experts": [
+        121,
+        125,
+        126,
+        136,
+        141
+      ],
+      "ranges": [
+        [
+          "model-00023.safetensors",
+          1254012,
+          1295484
+        ],
+        [
+          "model-00023.safetensors",
+          114306684,
+          126250620
+        ],
+        [
+          "model-00023.safetensors",
+          1419900,
+          1461372
+        ],
+        [
+          "model-00023.safetensors",
+          162082428,
+          174026364
+        ],
+        [
+          "model-00023.safetensors",
+          1461372,
+          1502844
+        ],
+        [
+          "model-00023.safetensors",
+          174026364,
+          185970300
+        ],
+        [
+          "model-00023.safetensors",
+          1917564,
+          1959036
+        ],
+        [
+          "model-00023.safetensors",
+          305409660,
+          317353596
+        ],
+        [
+          "model-00023.safetensors",
+          2166396,
+          2207868
+        ],
+        [
+          "model-00023.safetensors",
+          377073276,
+          389017212
+        ]
+      ],
+      "bytes": 59927040,
+      "sha256": "68d626d0e81c13b2a3c5229737a2b802833c3229e986ec0cad21f8d7f815efa1"
+    },
+    {
+      "layer": 41,
+      "experts": [
+        358,
+        363,
+        369,
+        370
+      ],
+      "ranges": [
+        [
+          "model-00025.safetensors",
+          7274864,
+          7316336
+        ],
+        [
+          "model-00025.safetensors",
+          2539223408,
+          2555148656
+        ],
+        [
+          "model-00025.safetensors",
+          7523696,
+          7565168
+        ],
+        [
+          "model-00025.safetensors",
+          2634774896,
+          2650700144
+        ],
+        [
+          "model-00025.safetensors",
+          7772528,
+          7814000
+        ],
+        [
+          "model-00025.safetensors",
+          2730326384,
+          2746251632
+        ],
+        [
+          "model-00025.safetensors",
+          7855472,
+          7896944
+        ],
+        [
+          "model-00025.safetensors",
+          2762176880,
+          2778102128
+        ]
+      ],
+      "bytes": 63866880,
+      "sha256": "1c1e19a5e7aab5837640b0579da0ae06ded019b01a75a19af5c8db6f474a642b"
+    },
+    {
+      "layer": 45,
+      "experts": [
+        311,
+        312,
+        321,
+        325
+      ],
+      "ranges": [
+        [
+          "model-00028.safetensors",
+          1924440,
+          1965912
+        ],
+        [
+          "model-00028.safetensors",
+          484865880,
+          500791128
+        ],
+        [
+          "model-00028.safetensors",
+          1965912,
+          2007384
+        ],
+        [
+          "model-00028.safetensors",
+          500791128,
+          516716376
+        ],
+        [
+          "model-00028.safetensors",
+          2380632,
+          2422104
+        ],
+        [
+          "model-00028.safetensors",
+          660043608,
+          675968856
+        ],
+        [
+          "model-00028.safetensors",
+          2546520,
+          2587992
+        ],
+        [
+          "model-00028.safetensors",
+          723744600,
+          739669848
+        ]
+      ],
+      "bytes": 63866880,
+      "sha256": "3144cb4bc4e1ada7cdcc36f51899b38f3ce9993574176f074f156ac854a7c6db"
+    }
+  ],
+  "payloads_verified_before_and_after": true,
+  "totals": {
+    "2": {
+      "median_GB_s": 26.30412190657549,
+      "median_cpu_ms": 48.663647499999996,
+      "median_wall_ms": 26.7306595,
+      "paired_speedups_vs_four": [
+        0.8705096636305041,
+        0.8406498953968473,
+        0.8835440710040247,
+        0.8628670514024487,
+        0.8349452079893117,
+        0.8801851330402831
+      ],
+      "median_paired_speedup": 0.8666883575164763,
+      "major_faults": 0
+    },
+    "4": {
+      "median_GB_s": 30.58422486123097,
+      "median_cpu_ms": 79.5198405,
+      "median_wall_ms": 22.986805500000003,
+      "paired_speedups_vs_four": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "median_paired_speedup": 1.0,
+      "major_faults": 0
+    },
+    "8": {
+      "median_GB_s": 32.617618148117224,
+      "median_cpu_ms": 121.90723249999999,
+      "median_wall_ms": 21.5538145,
+      "paired_speedups_vs_four": [
+        1.0682636313507075,
+        1.0607915072510572,
+        1.0684733681961427,
+        1.0815837685075735,
+        1.06939084745455,
+        1.0396337974007088
+      ],
+      "median_paired_speedup": 1.068368499773425,
+      "major_faults": 0
+    }
+  },
+  "blocks": [
+    {
+      "2": {
+        "wall_ns": 26422937,
+        "cpu_ns": 48557302,
+        "minor_faults": 0,
+        "major_faults": 0,
+        "involuntary_switches": 1
+      },
+      "4": {
+        "wall_ns": 23001422,
+        "cpu_ns": 79869824,
+        "minor_faults": 0,
+        "major_faults": 0,
+        "involuntary_switches": 1
+      },
+      "8": {
+        "wall_ns": 21531597,
+        "cpu_ns": 123218112,
+        "minor_faults": 0,
+        "major_faults": 0,
+        "involuntary_switches": 4
+      }
+    },
+    {
+      "8": {
+        "wall_ns": 21427220,
+        "cpu_ns": 120269217,
+        "minor_faults": 0,
+        "major_faults": 0,
+        "involuntary_switches": 9
+      },
+      "4": {
+        "wall_ns": 22729813,
+        "cpu_ns": 79368769,
+        "minor_faults": 0,
+        "major_faults": 0,
+        "involuntary_switches": 0
+      },
+      "2": {
+        "wall_ns": 27038382,
+        "cpu_ns": 49378904,
+        "minor_faults": 0,
+        "major_faults": 0,
+        "involuntary_switches": 0
+      }
+    },
+    {
+      "4": {
+        "wall_ns": 23204783,
+        "cpu_ns": 79441636,
+        "minor_faults": 0,
+        "major_faults": 0,
+        "involuntary_switches": 2
+      },
+      "8": {
+        "wall_ns": 21717699,
+        "cpu_ns": 120741754,
+        "minor_faults": 0,
+        "major_faults": 0,
+        "involuntary_switches": 15
+      },
+      "2": {
+        "wall_ns": 26263300,
+        "cpu_ns": 48716437,
+        "minor_faults": 0,
+        "major_faults": 0,
+        "involuntary_switches": 1
+      }
+    },
+    {
+      "2": {
+        "wall_ns": 27045054,
+        "cpu_ns": 48610858,
+        "minor_faults": 0,
+        "major_faults": 0,
+        "involuntary_switches": 0
+      },
+      "8": {
+        "wall_ns": 21576032,
+        "cpu_ns": 121483695,
+        "minor_faults": 0,
+        "major_faults": 0,
+        "involuntary_switches": 12
+      },
+      "4": {
+        "wall_ns": 23336286,
+        "cpu_ns": 75559283,
+        "minor_faults": 0,
+        "major_faults": 0,
+        "involuntary_switches": 69
+      }
+    },
+    {
+      "8": {
+        "wall_ns": 21481565,
+        "cpu_ns": 122330770,
+        "minor_faults": 0,
+        "major_faults": 0,
+        "involuntary_switches": 7
+      },
+      "2": {
+        "wall_ns": 27513409,
+        "cpu_ns": 49640730,
+        "minor_faults": 0,
+        "major_faults": 0,
+        "involuntary_switches": 0
+      },
+      "4": {
+        "wall_ns": 22972189,
+        "cpu_ns": 79621584,
+        "minor_faults": 0,
+        "major_faults": 0,
+        "involuntary_switches": 1
+      }
+    },
+    {
+      "4": {
+        "wall_ns": 22790587,
+        "cpu_ns": 79598045,
+        "minor_faults": 0,
+        "major_faults": 0,
+        "involuntary_switches": 2
+      },
+      "2": {
+        "wall_ns": 25892947,
+        "cpu_ns": 48512518,
+        "minor_faults": 0,
+        "major_faults": 0,
+        "involuntary_switches": 2
+      },
+      "8": {
+        "wall_ns": 21921745,
+        "cpu_ns": 124722541,
+        "minor_faults": 0,
+        "major_faults": 0,
+        "involuntary_switches": 7
+      }
+    }
+  ],
+  "scope": "Native four-user prompt gather on Linux, 12 systematic wave samples, mapped original checkpoint pages warmed before timing. Two alternating ordinary host destination buffers. CPU preparation only. DMA and sponsored hardware timing are separate."
+}

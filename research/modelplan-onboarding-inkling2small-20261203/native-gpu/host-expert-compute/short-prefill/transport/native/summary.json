@@ -1,0 +1,138 @@
+{
+  "package_sha256": "bda3e6208f4e077d92be1a29299c13c36cffa72ea9117345fe9463943ee3ff8c",
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "kv": "q8_group32_f16_scale",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, GPU-cd2a0fff-afa1-46fa-e79a-3051683784d1, 580.178.04",
+  "context": 262144,
+  "solo": {
+    "145": {
+      "case": "disambiguation_qa-074",
+      "paired_rounds": 4,
+      "same_ids": true,
+      "expert_upload_bytes": 53259835392,
+      "arms": {
+        "control": {
+          "warmup_ttft_ms": 4967.260212,
+          "warmup_decode_tok_s": 13.67631271092915,
+          "ttft_ms": 2460.2787465,
+          "decode_tok_s": 16.965461488584744,
+          "input_tok_s_to_first": 58.93641382363998
+        },
+        "gather": {
+          "warmup_ttft_ms": 1749.74095,
+          "warmup_decode_tok_s": 16.473533407072264,
+          "ttft_ms": 1549.3780585,
+          "decode_tok_s": 16.960190291802956,
+          "input_tok_s_to_first": 93.58594391369185
+        }
+      },
+      "paired_ttft_speedup": 1.5867652049361947,
+      "historical_stock16_ttft_ms": 10122.418532,
+      "ttft_speedup_vs_historical_stock16": 6.533214070295936
+    },
+    "1044": {
+      "case": "boolean_expressions-063",
+      "paired_rounds": 4,
+      "same_ids": true,
+      "expert_upload_bytes": 77463765504,
+      "arms": {
+        "control": {
+          "warmup_ttft_ms": 8378.056479,
+          "warmup_decode_tok_s": 14.281147823783323,
+          "ttft_ms": 6414.031993,
+          "decode_tok_s": 15.504798079772538,
+          "input_tok_s_to_first": 162.76813863701767
+        },
+        "gather": {
+          "warmup_ttft_ms": 5245.787326,
+          "warmup_decode_tok_s": 15.058817489134855,
+          "ttft_ms": 5132.6129525,
+          "decode_tok_s": 15.53452246452185,
+          "input_tok_s_to_first": 203.4054642852743
+        }
+      },
+      "paired_ttft_speedup": 1.2492585814478123
+    }
+  },
+  "bursts": {
+    "2": {
+      "arms": {
+        "control": {
+          "ttft_p50_s": 3.2276183730002685,
+          "ttft_p95_s": 3.2276363662502945,
+          "wall_to_last_s": 6.8461200265001025,
+          "per_user_decode_p50_tok_s": 3.039937570836483,
+          "aggregate_output_tok_s": 3.505635297727507,
+          "longest_first_gap_s": 0.33188282099945354,
+          "after_token_two_per_user_tok_s": 3.0426424986563223
+        },
+        "gather": {
+          "ttft_p50_s": 2.095372725499601,
+          "ttft_p95_s": 2.095390648999546,
+          "wall_to_last_s": 5.711851792499601,
+          "per_user_decode_p50_tok_s": 3.0416377221394364,
+          "aggregate_output_tok_s": 4.201790050070912,
+          "longest_first_gap_s": 0.3298973979999573,
+          "after_token_two_per_user_tok_s": 3.042672899104637
+        }
+      },
+      "same_ids": true,
+      "paired_rounds": 2
+    },
+    "8": {
+      "arms": {
+        "control": {
+          "ttft_p50_s": 10.344306034000283,
+          "ttft_p95_s": 16.40912318050014,
+          "wall_to_last_s": 21.102095409999947,
+          "per_user_decode_p50_tok_s": 1.0225196302788468,
+          "aggregate_output_tok_s": 4.549324575232905,
+          "longest_first_gap_s": 6.507047292499919,
+          "after_token_two_per_user_tok_s": 2.3525604639267264
+        },
+        "gather": {
+          "ttft_p50_s": 8.501008793499977,
+          "ttft_p95_s": 13.047871470250175,
+          "wall_to_last_s": 17.72808245100032,
+          "per_user_decode_p50_tok_s": 1.1921481751650873,
+          "aggregate_output_tok_s": 5.4151443568055235,
+          "longest_first_gap_s": 4.9894600779998655,
+          "after_token_two_per_user_tok_s": 2.3598255500300986
+        }
+      },
+      "same_ids": true,
+      "paired_rounds": 2
+    }
+  },
+  "sources": {
+    "solo": "fc0ce91d3499ca022089721b96a7de02001700db0c2ac2a695e8cd62991d690d",
+    "quality": "4c68e89cbb5b34f4d7bc266e36d23d65d2ba9610d515729f33f8871cfa1322fd",
+    "burst-2": "33b14bc319ac177229590d1c6c574bb4ebc86b60cd9218e13d34cea5dd820032",
+    "burst-8": "8658f18e3d09e9d41233a2f8fa010557a4081f6c7000ed193e453aa64e4b4047",
+    "activity": "0ac41bb14f2f5161e623f3c58a3e3371f6d77b53bbffeb2a61c84003739b1691",
+    "prefill-profile": "dec2ac058402e1d05abd1ae8b64d24e95666705a276c20a9316295c59f6ebdee"
+  },
+  "matched_first_logit_vectors_and_12_ids": 8,
+  "profile_145": {
+    "control": {
+      "wall_ms": 2614.150923,
+      "kernel_ms": 731.2600455,
+      "h2d_ms": 1865.0111769999999,
+      "overlap_ms": 204.8465645,
+      "idle_ms": 222.650729,
+      "h2d_bytes": 53265403972.0,
+      "main_cpu_ns": 2500000000.0,
+      "process_cpu_ns": 2520000000.0
+    },
+    "gather": {
+      "wall_ms": 1654.342836,
+      "kernel_ms": 723.988286,
+      "h2d_ms": 968.7278685,
+      "overlap_ms": 124.05688699999999,
+      "idle_ms": 85.60560050000001,
+      "h2d_bytes": 53265403972.0,
+      "main_cpu_ns": 705000000.0,
+      "process_cpu_ns": 4500000000.0
+    }
+  }
+}

@@ -313,6 +313,46 @@ only those entries launch. Nothing outside the TU looks the kernels up by name.
 | `memra_moe_kq_gemm_sk`, `memra_moe_kq_gemm_sk_gu`, `memra_moe_kq_gemm_sk_gu_half2`, `memra_moe_kq_gemm_sk_gu_half2_dispatches`, `memra_moe_kq_gemm_sk_gu_m1`, `memra_moe_kq_gemm_sk_gu_m1_half2`, `memra_moe_kq_gemm_sk_m1`, `memra_moe_kq_gemm_sk_m1_half2`, `memra_moe_kq_gemm_sk_m1_half2_dispatches` (`cu/moe_f16_grouped.cu`); kernels `moe_kq_sk128v_kernel<...>`, `moe_kq_sk32v_kernel<...>`, `moe_kq_sktail_gu_kernel<...>`, `moe_kq_sktail_kernel<...>` | DSV4 matrix expert program ([record](decisions/DSV4-MATRIX-MOE-PROGRAM.md)): ModelOpt NVFP4 split-K tensor-core visitors, fused gate/up, gate-only M=1 and half2 store candidates | ModelOpt NVFP4, f16, f32 | any | `MEMRA_DSV4_PREFILL_MOE`, `MEMRA_F16G_GU_FUSE`, `MEMRA_F16G_M1_TC`; others gate-only | `src/mmq_ffi.rs` | `dsv4_grouped_prefill_gate`, `dsv4_matrix_program_gate` |
 | `memra_moe_kq_m1_stream`, `memra_moe_kq_m1_stream_dequant_probe`, `memra_moe_kq_m1_stream_dispatches`, `memra_moe_kq_mrow_stream`, `memra_moe_kq_mrow_stream_dispatches` (`cu/moe_f16_grouped.cu`); kernels `kqs_dequant_probe_kernel`, `moe_kq_m1_stream_kernel<...>`, `moe_kq_mrow_stream_kernel<...>` | DSV4 matrix one-token and 2 to 16-row visitors streaming weight rows through a 4-stage cp.async ring; gate, up and down bit-identical to the sktail chain; the dequant probe is test-only | ModelOpt NVFP4, f16, f32 | any | default for those row counts with the deep tail on; `set_dsv4_moe_m1_stream_for_gate` | `src/mmq_ffi.rs` | `dsv4-gpu-dspark-gate` |
 
+### Inkling 2 native CUDA entries
+
+| Symbol | Computation | CUDA translation unit |
+| --- | --- | --- |
+| `product`, `grouped_product`, `memra_exl3_apply_rows`, `memra_exl3_mcg_apply`, `memra_exl3_mcg_apply_rows` | Apply an EXL3 projection to single or grouped activation rows. | `cu/exl3_mcg.cu` |
+| `selected_product`, `memra_exl3_selected`, `memra_exl3_mcg_selected` | Select expert weights and project indexed rows. | `cu/exl3_mcg.cu` |
+| `routed_group_product`, `routed_gate_up_product`, `memra_exl3_routed` | Group routed pairs and project gate and up activations. | `cu/exl3_mcg.cu` |
+| `routed_group_mma<...>`, `memra_exl3_set_mma` | Project grouped routed prefill pairs on tensor cores from EXL3 trellis states decoded into m16n8k16 fragments (`MEMRA_INKLING_EXL3_MMA`); 1.85e-4 relative RMS against `grouped_product` on a real expert plane ([research](../research/inkling2-small-rtx-256k/README.md)). | `cu/exl3_mcg.cu` |
+| `ink2_actq_kernel`, `ink2_cvt_probe_kernel`, `memra_ink2_actq`, `memra_ink2_actq_built`, `memra_ink2_cvt_probe` | Quantize expert activations and probe CUDA numerical conversions. | `cu/inkling2_actq.cu` |
+| `ink2_expert_gemm_kernel`, `memra_ink2_expert_gemm`, `memra_ink2_expert_gemm_x`, `memra_ink2_group_words` | Size expert-group descriptors and launch block-scaled expert matrix products. | `cu/inkling2_actq.cu` |
+| `ink2g_f16_matrix`, `ink2g_gemm_kernel`, `ink2g_gemv_kernel`, `memra_ink2g_f16_matrix`, `memra_ink2g_gemm`, `memra_ink2g_gemm_tile_v0`, `memra_ink2g_gemv_jobs` | Project dense matrices or batched matrix/vector jobs. | `cu/inkling2_gpu.cu` |
+| `ink2g_bf16_shared_rows_kernel`, `ink2g_grouped_bf16_tiles_kernel`, `ink2g_grouped_shared_rows_kernel`, `memra_ink2g_bf16_shared_rows`, `memra_ink2g_bf16_shared_rows_layout`, `memra_ink2g_grouped_bf16_jobs`, `memra_ink2g_grouped_bf16_tiles` | Reuse BF16 weights across rows and tiles for grouped projections. | `cu/inkling2_gpu.cu` |
+| `memra_ink2g_embed`, `ink2g_norm_kernel`, `memra_ink2g_norm`, `ink2g_heads_kernel`, `memra_ink2g_heads` | Read embeddings, normalize rows and prepare attention heads. | `cu/inkling2_gpu.cu` |
+| `ink2g_mix_dot_kernel`, `ink2g_mix_kernel`, `ink2g_mix_out_kernel`, `memra_ink2g_mix`, `memra_ink2g_mix_v0`, `ink2g_controller_kernel`, `ink2g_ctrl_down_kernel`, `ink2g_ctrl_up_kernel`, `memra_ink2g_controller`, `memra_ink2g_controller_v0` | Mix residual states and update the residual controller. | `cu/inkling2_gpu.cu` |
+| `ink2g_conv_kernel`, `memra_ink2g_conv`, `memra_ink2g_conv_prefix`, `memra_ink2g_conv_tiled` | Apply short convolution and carry state across a tile or prefix. | `cu/inkling2_gpu.cu` |
+| `ink2g_fa_q8_prefill`, `ink2g_fd_q8_partial`, `ink2g_fd_q8_partial_raw`, `ink2g_fd_q8_combine` | Tensor-core Q8 prefill attention and split-K Q8 decode attention with the relative-bias table, sink and window (`MEMRA_INKLING_FA_PREFILL`, `MEMRA_INKLING_FD_DECODE`); 4e-4 and 2e-7 against an f64 oracle ([research](../research/inkling2-small-rtx-256k/README.md)). | `cu/inkling2_gpu.cu` |
+| `ink2g_attn_kernel`, `memra_ink2g_attn`, `memra_ink2g_attn_ex`, `memra_ink2g_attn_workspace`, `memra_ink2g_attn_planned` | Dispatch dense attention using the supplied score workspace. | `cu/inkling2_gpu.cu` |
+| `memra_ink2g_pack_kv_planes`, `memra_ink2g_attn_kv_planes_scheduled` | Pack independent key and value planes and dispatch attention with their respective widths. | `cu/inkling2_gpu.cu` |
+| `memra_ink2g_attn_quant_kv_features`, `memra_ink2g_attn_quant_kv_mode`, `memra_ink2g_attn_quant_kv_options`, `memra_ink2g_attn_quant_kv_planned`, `memra_ink2g_attn_quant_kv_scheduled` | Dispatch packed attention with equal plane widths and selectable workspace and reductions. | `cu/inkling2_gpu.cu` |
+| `ink2g_attn_integer_scores_kernel`, `ink2g_attn_normalize_kernel`, `ink2g_attn_value_segments`, `ink2g_attn_join_segments` | Score integer keys, normalize scores and reduce value segments. | `cu/inkling2_gpu.cu` |
+| `ink2g_q8_online_partial`, `ink2g_q8_online_join` | Compute and join partial results over long full-attention Q8/Q8 caches. | `cu/inkling2_gpu.cu` |
+| `memra_ink2g_joint_q8`, `ragged_q8_scores`, `ragged_q8_fold` | Score and fold distinct Q8 session views in a joint decode grant. | `cu/inkling2_gpu.cu` |
+| `inkling_router_topk`, `ink2g_route_kernel`, `memra_ink2g_route`, `memra_ink2g_route_ex`, `ink2g_groups_kernel`, `memra_ink2g_groups`, `ink2g_tiles_kernel`, `memra_ink2g_tiles`, `memra_ink2g_tile_words` | Select weighted expert ranks and build group or tile descriptors. | `cu/inkling2_gpu.cu` |
+| `ink2g_gate_kernel`, `memra_ink2g_gate`, `memra_ink2g_swiglu` | Apply gates and SwiGLU to projected activations. | `cu/inkling2_gpu.cu` |
+| `ink2g_sum_kernel`, `ink2g_sum_indexed_kernel`, `ink2g_sum_bf16_kernel`, `memra_ink2g_sum`, `memra_ink2g_sum_indexed`, `memra_ink2g_sum_bf16` | Sum expert outputs with indexed or BF16 input layouts. | `cu/inkling2_gpu.cu` |
+| `ink2g_to_bf16_kernel`, `memra_ink2g_to_bf16`, `memra_ink2g_copy` | Convert output rows to BF16 and copy buffers on the supplied CUDA stream. | `cu/inkling2_gpu.cu` |
+| `ink2g_softcap_kernel`, `ink2g_argmax_kernel`, `memra_ink2g_head` | Apply the output soft cap and select the largest vocabulary logit per row. | `cu/inkling2_gpu.cu` |
+| `ink2g_bf16_shared_rows_small_kernel`, `ink2g_gemv_bf16_small_kernel`, `ink2g_gemv_f32_kernel` | Small-batch flat-BF16 shared-rows GEMM and GEMV projections for batched decode (`m=2..8`) and FP32 GEMV. | `cu/inkling2_gpu.cu` |
+| `selected_product_4x` | 4-row batched EXL3 selected expert matrix product. | `cu/exl3_mcg.cu` |
+
+### Inkling full-attention cache
+
+| Symbol | Computes | Types | Arch | Selected by | Caller | Gate |
+| --- | --- | --- | --- | --- | --- | --- |
+| `memra_ink2g_bf16_block_jobs`, `ink2g_gemv_bf16_kernel<...,true>` | Grouped single-row dense projections with flat or losslessly encoded weights. | FP32 activations, exact BF16, FP32 output | sm_120a target | `MEMRA_INKLING_EXL3_BF16_BLOCKS=1` | `inkling2_gpu::gemv_jobs` | Native grouped and matrix comparison in the Mel dense-block experiment |
+| `memra_ink2g_bf16_block_matrix`, `ink2g_sgemm_bf16_kernel<true>` | Dense decode and prefill read packed BF16 weights and retain the sixteen-input reduction order. | FP32 input, exact BF16, FP32 output | sm_120a target | `MEMRA_INKLING_EXL3_BF16_BLOCKS=1` | `inkling2_gpu::exl3::Matrix::apply` | Native grouped and matrix comparison in the Mel dense-block experiment |
+| `memra_ink2g_bf16_block_embed`, `ink2g_embed_kernel<true>` | Lookup from the packed embedding table and apply the existing RMS normalization. | token IDs, exact BF16, FP32 output | sm_120a target | `MEMRA_INKLING_EXL3_BF16_BLOCKS=1` | `inkling2_gpu::Route` | Native embedding comparison in the Mel dense-block experiment |
+| `memra_ink2g_pack_quant_kv`, `memra_ink2g_pack_full_kv`, `ink2g_pack_full_kv` | Encodes each 32-channel K or V group using a binary16 scale and four- or eight-bit indices. The primitive gate compares every stored byte against the CPU codec. | FP32 to packed Q4 or Q8 | any | `MEMRA_INKLING_FULL_KV=q4/q8` or `MEMRA_INKLING_WINDOW_KV=q8` | `inkling2_gpu::forward_body` | [Packed-cache operator protocol](../research/modelplan-onboarding-inkling2small-20261203/native-gpu/host-expert-compute/short-prefill/kv-c4-k8v5/kv8v5-operator/run.py) |
+| `memra_ink2g_attn_quant_kv`, `memra_ink2g_attn_q4_full`, `ink2g_attn_scores_kernel<...>`, `ink2g_attn_fold_kernel<...>` | Reads packed K and V directly. The parity gate compares the output bits with the FP32 attention path on the same decoded cache values. | FP32 Q, packed Q4 or Q8 K/V, FP64 scores, FP32 output | any | `MEMRA_INKLING_FULL_KV=q4/q8` or `MEMRA_INKLING_WINDOW_KV=q8` | `inkling2_gpu::forward_body` | [Packed-cache operator protocol](../research/modelplan-onboarding-inkling2small-20261203/native-gpu/host-expert-compute/short-prefill/kv-c4-k8v5/kv8v5-operator/run.py) |
+
 ### cu/mla_attn.cu
 
 glm-dsa and glm5_next MLA with DSA sparse attention. CUDA C plus one tensor-core kernel (the bf16
@@ -505,6 +545,13 @@ probe binaries under `src/bin/`.
 | `cu/mmq_nvfp4_w4a8_stub.cu` | the full W4A8 and F8F4 ABI (rc 2904 and 2905) | every family except `120a` and `100a` |
 | `cu/mmq_fp8_blk_stub.cu` | the block-FP8 ABI | every family except `120a` and `100a` |
 | `cu/dsv41_cutlass_stub.cu` | the DeepSeek-V4.1 CUTLASS GEMM ABI (its launchers refuse with 41049; the scale-layout helpers keep their arithmetic). The route does not run on these families: `Geo::from_config` refuses a load by name (`dsv41_gpu::require_built_arch`) | every family except `120a` |
+
+### Inkling 2 paged EXL3 prefill
+
+| Symbol | Computation and types | Selection and caller | Verification |
+| --- | --- | --- | --- |
+| `memra_exl3_selected_mapped`, `rotate<...>` | MUL1 or MCG EXL3 projection with FP32 activations. A device `u32` pair index gathers the original token for gate/up and scatters the down projection to its original router rank. | `inkling2_gpu/exl3.rs` uses the caller’s CUDA stream for expert-major prefill with a fixed expert bank and shared upload slab. | The sponsored SM120a trial compares the full logits at every tiny prefix and records same-checkpoint Mel TTFT. |
+| `memra_ink2g_swiglu_mapped`, `ink2g_swiglu_kernel<...>` | Softcapped SwiGLU on interleaved FP32 gate/up values. Before-down weighting uses the original rank from the device pair map. | Called between the mapped gate/up and down projections. The final FP64 accumulation uses the existing rank-ordered sum. | Same paired prefix trial. |
 
 ## Named numeric classes
 

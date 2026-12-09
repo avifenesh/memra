@@ -1,0 +1,44 @@
+{
+  "treatments": {
+    "all": {
+      "control": [
+        "common",
+        "original"
+      ],
+      "budget": [
+        "common",
+        "selected"
+      ]
+    },
+    "different_missing": {
+      "control": [
+        "common"
+      ],
+      "budget": [
+        "common"
+      ]
+    },
+    "common_corrupt": {
+      "control": [
+        "original"
+      ],
+      "budget": [
+        "selected"
+      ]
+    },
+    "different_corrupt": {
+      "control": [
+        "common"
+      ],
+      "budget": [
+        "common"
+      ]
+    },
+    "empty": {
+      "control": [],
+      "budget": []
+    }
+  },
+  "outputs_verified": true,
+  "scope": "Five paired warm, missing or corrupt pack states through the real serving pack adapter, with a publisher stand-in and byte-exact payloads. Legacy single-manifest fallback retained."
+}

@@ -38,6 +38,14 @@ Memra is in active development: model-specific correctness, per-device defaults,
 support and serving speed. Each claim lands with its gates and raw receipts. A tag ships only after
 the release battery passes; the installer takes the latest release, and `main` can run ahead of it.
 
+- **Work in progress — Inkling-2-Small (EXL3 2.35 bpw) on 1× RTX PRO 6000 Blackwell:** Native
+  EXL3 MoE engine for
+  [`Mia-AiLab/Inkling-2-Small-EXL3-2.35bpw`](https://huggingface.co/Mia-AiLab/Inkling-2-Small-EXL3-2.35bpw)
+  with 8-bit KV and two 256K sessions resident, every expert in VRAM or pinned host RAM. At 8K with
+  cache-aware routing (`residency_bonus` 0.3): **42.4 tok/s** at 1 session, **33.0 tok/s each** at 2 and
+  **87.6 tok/s total** at 4; exact routing 32.1 / 21.2 / 11.7. Two 256K sessions decode at 24.9 tok/s each;
+  see the [WIP recipe and numbers](docs/models/inkling2-small.md).
+
 ## Quick start
 
 Four steps from a Linux x86_64 host to a streamed reply, with no CUDA toolkit, `nvcc` or Python.

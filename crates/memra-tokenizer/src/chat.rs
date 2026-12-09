@@ -40,6 +40,8 @@ pub enum Val {
     Obj(Vec<(String, Val)>),
 }
 
+pub mod inkling;
+
 /// One tool call attached to a prior assistant turn.
 /// `params` values are pre-rendered strings for the qwen/step/HY3 arms (string arguments raw,
 /// everything else JSON-rendered by the caller). `args`/`id` carry the gemma4 arm's typed
@@ -200,6 +202,9 @@ pub fn apply_chat_template_enc(
     add_generation_prompt: bool,
     dsv4_encoding: Option<Dsv4Encoding>,
 ) -> Result<String, String> {
+    if template.is_some_and(inkling::is_template) {
+        return inkling::render_plain(messages);
+    }
     // A V4.1 census always renders V4.1: no template string can name its dialect, so a dsv4
     // marker template beside it would only pull the render onto the wrong encoding.
     if dsv4_encoding == Some(Dsv4Encoding::V41)
@@ -234,6 +239,9 @@ pub fn apply_chat_template_str(
     messages: &[(&str, &str)],
     add_generation_prompt: bool,
 ) -> String {
+    if template.is_some_and(inkling::is_template) {
+        return inkling::render_plain(messages).expect("unsupported Inkling message role");
+    }
     if template.is_some_and(template_is_mimo_v26) {
         let turns: Vec<Turn> = messages
             .iter()
@@ -577,6 +585,13 @@ pub fn apply_chat_template_tools_ex(
     let tools_branch = is_dsv4 || template.is_some_and(template_has_tools_branch);
     if has_tool_features && !tools_branch {
         return Err("model chat template has no tools branch".into());
+    }
+    if template.is_some_and(inkling::is_template) {
+        if !tools_json.is_empty() && tools_struct.is_empty() {
+            return Err("Inkling tool declarations require structured tool objects".into());
+        }
+        let effort = reasoning_effort.map(inkling::Effort::Named);
+        return inkling::render(turns, tools_struct, think, effort);
     }
     if template.is_some_and(template_is_mimo_v26) {
         if has_tool_features || !tools_struct.is_empty() {
@@ -2055,6 +2070,7 @@ fn apply_glm5_template(
 /// worker caps probe.
 pub fn template_has_tools_branch(t: &str) -> bool {
     template_is_dsv4(t)
+        || inkling::is_template(t)
         || template_is_glm5(t)
         || t.contains("<tools>")
         || (t.contains("<|turn>") && t.contains("<|tool>"))

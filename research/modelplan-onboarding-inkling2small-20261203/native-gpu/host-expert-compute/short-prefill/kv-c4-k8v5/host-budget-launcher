@@ -1,0 +1,26 @@
+#!/opt/venv/bin/python
+import os
+from pathlib import Path
+import sys
+
+root = Path(__file__).resolve().parent
+native = root / "visit-retention.native"
+cache = (root / "cache-format").read_text().strip()
+if cache not in ("q8", "k8v5"):
+    raise ValueError("unexpected paired cache format")
+env = dict(
+    os.environ,
+    MEMRA_INKLING_FULL_KV=cache,
+    MEMRA_INKLING_WINDOW_KV=cache,
+    MEMRA_INKLING_EXL3_HOST_RANKS="0",
+    MEMRA_INKLING_EXL3_HOST_SINGLE_DECODE_RANKS="0",
+    MEMRA_INKLING_ON_DEMAND_FULL_KV="1",
+    MEMRA_INKLING_EXL3_LAYER_CACHE_FILE=str(root / "policy.json"),
+    MEMRA_INKLING_EXL3_SHARE_EXPERT_MIX_TAIL="1",
+    MEMRA_INKLING_EXL3_EXPERT_PAIR_TILE="1024",
+    MEMRA_INKLING_EXL3_REUSE_STAGED_PREFILL="1",
+    MEMRA_INKLING_COMPACT_WINDOW_KV="1",
+    MEMRA_INKLING_PACKED_WINDOW_TILE="128",
+    MEMRA_INKLING_PACKED_SCORE_ROWS="1",
+)
+os.execve(native, [str(native), *sys.argv[1:]], env)

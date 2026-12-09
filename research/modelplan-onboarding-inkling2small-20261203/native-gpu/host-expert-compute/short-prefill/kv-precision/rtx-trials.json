@@ -1,0 +1,39 @@
+{
+  "native": {
+    "native_commit": "a41f82c608da5d4fcb8e0b5d9ffb9b12effc413e",
+    "binary_sha256": "b88027f779ceb545c0266872ef35eaf97c0a46216e3ca09e0899e73b57debd82",
+    "control_package_sha256": "93456bca3ede3bfd69cc7410b8aabeda319a964bc4c63647e7e0bec6a72318af",
+    "engine_tests": "test result: ok. 80 passed; 0 failed; 5 ignored; 0 measured; 845 filtered out; finished in 0.02s",
+    "test_log_sha256": "6045caacaf2cb82a0929d61f5d2faf50f15b1bfc378f061acbcacada82d10cd6"
+  },
+  "gpu_receipts": {
+    "operator": {
+      "job": "dadc2d39",
+      "package_sha256": "53c80c5b4191108cecfbb36bbd2501a23c16b1940286ec761fdb3391a0644efc",
+      "output": "/data/workspace/inkling-small/results/memra-mel-kv-operator-53c80c5b4191108c",
+      "files": {
+        "run.py": "3c5f7877b8fd2ee3718dcbc1bca4ed1f6d4befeb806410f8b920ba52d5cb8166",
+        "libkv.so": "47a3795075e721eeb6da5cd07baf5c1860c32659dd8339531e46e4d2591b247b",
+        "window.npz": "728a7d1152c160a7145630187031a3d938a71996b4402532caf18b1e7f23ef53",
+        "global.npz": "67e650987815f51340234f2ffea2b60abad2f496feb6db5296addbf6db9bed02",
+        "table.npy": "52c640426f47cf77d65c2121a86aebfd6156a43c5d36c0d9e7765d6786d309e4",
+        "replay.py": "752d21b910ff5740a123ac194572ce720b10c8cb2b762e29e14d32bc1a851d23"
+      },
+      "observed_job_status": "exited"
+    },
+    "serving": {
+      "job": "9ee2a41f",
+      "package_sha256": "d38406130311f04b7248da6411d4ddbc37ee3a76c95147b518c2d192dc60923c",
+      "output": "/data/workspace/inkling-small/results/memra-mel-kv-precision-d38406130311f04b",
+      "files": {
+        "run.py": "fc56e3394731e784dbe8738ec673544f885132b06de4ed4eb1c8b28dfd21e32c",
+        "focused_serving.py": "176a2fad6a2ef896f63a22945797740ca5fc45573d7d77fdca126641847f77be",
+        "visit-retention.native": "b88027f779ceb545c0266872ef35eaf97c0a46216e3ca09e0899e73b57debd82",
+        "cache-build.json": "9ef9dc348682a267b29b72873bf1d91efc096bcf952d1d82058a2f21f953601a",
+        "host-budget-launcher": "5ab16d2a8e74da7c5e4690e490c9b131d19e2f54564456c4783a73f015320609",
+        "trajectories.json": "34ec81bfb2e3bb55a4ecdd0febaae6062654783e4edd64cca63c18f9122ca18b"
+      },
+      "observed_job_status": "running"
+    }
+  }
+}

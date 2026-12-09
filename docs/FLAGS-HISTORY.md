@@ -4020,6 +4020,14 @@ The `MEMRA_FETCH_URLS_ALLOWED_HOSTS` row before the 2026-11-12 rewrite (FLAGS.md
 
 | `MEMRA_FETCH_URLS_ALLOWED_HOSTS` | **Unset (default), read only when `MEMRA_FETCH_URLS=1`.** Comma-separated exact hostnames or literal IPs (case-insensitive) exempted from the address-range refusal above: memra#533's "unless allowlisted." Bypasses the ADDRESS check only: scheme and redirect-hop limits still apply, and an entry for one host or IP does not cover any other. Rollback: unset. |
 
+## Removed doors, 2026-12-09 (`MEMRA_INKLING_PREGATE_PREFETCH`, `MEMRA_INKLING_PREGATE_K`: Inkling decode pre-gate prefetch)
+
+Landed default-off on research/inkling2-small-rtx-perf (448bb60e). Measured on Mia 2.35 bpw, RTX PRO 6000, 8K prose, PIN 113, decayed visit retention: with PREFETCH=24 and K=8 the demand misses per token fell from 69 to 29 but 68 experts were prefetched per step, so the copies in total rose and one session decoded at 37.2 ms per token against 33 ms without it (two sessions 48.2 against 47.0 ms, four 92.6 against 86.2 ms). Decode on this card is a chain of small dependent kernels, not copy bound. Removed with the prediction pass, `Cache::prefetch_ids`, the prefetch stream and buffers and the `prefetched_experts` counter; `MEMRA_INKLING_PREGATE_PROBE` (hit-rate diagnostic) stays.
+
+Row text before removal:
+
+| `MEMRA_INKLING_PREGATE_PREFETCH`, `MEMRA_INKLING_PREGATE_K` | 0, 8 | PREFETCH = most experts per layer to upload early for decode (up to 8 rows): the next layer's router runs on this layer's MLP input, its top-K (PREGATE_K, 1-16) per row that are not resident are copied into evictable decode slots on the copy stream before that layer's forward, which waits for them. | [Research](../research/inkling2-small-rtx-256k/README.md) |
+
 ## Removed doors, 2026-11-13 (`MEMRA_DSV4_CUTLASS`: the DSV4 dense split-K archive, its decide-by passed)
 
 `MEMRA_DSV4_CUTLASS` linked the DSV4 dense tensor-core path (memra #472): `cu/dsv4_dense_cutlass.cu`, a CUTLASS split-K

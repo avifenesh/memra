@@ -1,0 +1,835 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "placement_sha256": "912f72a22c738cf3de0aee5cba56ccec5ab065610359778e0ce06637fb9787ec",
+  "policy_sha256": "a9c8c1000a250e99a1f42f3cfdc70b70d43c006a7a15d9bf9b36d0a4a5176f48",
+  "calibration": {
+    "inference": "ad00d0a41a002946f8f807a72218c0237eaa1aac98eaad96e678bcaa00e9e4ab",
+    "code-0": "ec646f5208a456fde9991695213fe00fece0b086f8fa5d73d3d4c0a3ac8de5bf",
+    "ledger": "a16577f2e27e64528fce4bf818d7c5f562aab80e2fcf1d3661b7adc04304f61a",
+    "code-3": "964982645f7bcbbaed1d6b967fa43dd113939f7a1f9b6f913c48ea8c13d44bbc",
+    "language": "147f10037b85e625db4c273142a13307d1702ca41efb297bf7573b87ffde6038",
+    "code-1": "8a824a78e3fe558342302388bce873902e066c0136bd43ec6885040b2f9a417f",
+    "schedule": "67ca97532ff092e8cfbadab6e5253caa41604e42aa6ecd8db9d76749cc3ccbd7",
+    "code-2": "8a00343e980fb1f523468b56ea29324207482d5e41d0832b744aa072e8ed6499"
+  },
+  "capture": {
+    "case": "boardgame_qa-161",
+    "prompt_sha256": "ced8b97d9670defd52c1f3f4b1d02102a8716c7d624f9079c1142166ee417709",
+    "old_route_sha256": "0e2b753a82dae7f786d931f3fbb42fa109cf30dde3b690265606aad9ff589896",
+    "alternative_route_sha256": "3219dd050808c03958b804794000b5e5f70359b12e8ed0ed6d9638932390d081",
+    "boardgame_recorded_decode_grants": [
+      33,
+      1218
+    ],
+    "all_eight_live_from_start": 63,
+    "different_offsets": 33,
+    "offsets": {
+      "synchronous": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "staggered": [
+        0,
+        8,
+        16,
+        24,
+        32,
+        0,
+        48,
+        56
+      ],
+      "span4-0": [
+        0,
+        1,
+        3,
+        1,
+        0,
+        0,
+        2,
+        0
+      ],
+      "span4-1": [
+        0,
+        1,
+        4,
+        4,
+        1,
+        0,
+        2,
+        2
+      ],
+      "span4-2": [
+        0,
+        2,
+        2,
+        4,
+        1,
+        0,
+        0,
+        1
+      ],
+      "span4-3": [
+        0,
+        1,
+        1,
+        2,
+        3,
+        0,
+        1,
+        1
+      ],
+      "span4-4": [
+        0,
+        3,
+        0,
+        3,
+        0,
+        0,
+        0,
+        3
+      ],
+      "span4-5": [
+        0,
+        2,
+        2,
+        0,
+        2,
+        0,
+        3,
+        4
+      ],
+      "span12-0": [
+        0,
+        0,
+        5,
+        6,
+        1,
+        0,
+        12,
+        6
+      ],
+      "span12-1": [
+        0,
+        10,
+        5,
+        5,
+        6,
+        0,
+        4,
+        12
+      ],
+      "span12-2": [
+        0,
+        7,
+        5,
+        10,
+        7,
+        0,
+        3,
+        8
+      ],
+      "span12-3": [
+        0,
+        4,
+        5,
+        6,
+        10,
+        0,
+        7,
+        5
+      ],
+      "span12-4": [
+        0,
+        9,
+        10,
+        1,
+        4,
+        0,
+        2,
+        3
+      ],
+      "span12-5": [
+        0,
+        8,
+        6,
+        2,
+        10,
+        0,
+        5,
+        12
+      ],
+      "span32-0": [
+        0,
+        5,
+        14,
+        29,
+        8,
+        0,
+        20,
+        5
+      ],
+      "span32-1": [
+        0,
+        17,
+        6,
+        31,
+        7,
+        0,
+        21,
+        7
+      ],
+      "span32-2": [
+        0,
+        2,
+        32,
+        18,
+        20,
+        0,
+        30,
+        10
+      ],
+      "span32-3": [
+        0,
+        21,
+        30,
+        22,
+        21,
+        0,
+        6,
+        30
+      ],
+      "span32-4": [
+        0,
+        8,
+        2,
+        2,
+        0,
+        0,
+        16,
+        28
+      ],
+      "span32-5": [
+        0,
+        29,
+        26,
+        0,
+        2,
+        0,
+        9,
+        9
+      ],
+      "span64-0": [
+        0,
+        50,
+        39,
+        20,
+        5,
+        0,
+        16,
+        24
+      ],
+      "span64-1": [
+        0,
+        6,
+        29,
+        23,
+        49,
+        0,
+        60,
+        34
+      ],
+      "span64-2": [
+        0,
+        17,
+        40,
+        48,
+        57,
+        0,
+        42,
+        31
+      ],
+      "span64-3": [
+        0,
+        53,
+        8,
+        5,
+        41,
+        0,
+        54,
+        47
+      ],
+      "span64-4": [
+        0,
+        56,
+        53,
+        15,
+        6,
+        0,
+        54,
+        57
+      ],
+      "span64-5": [
+        0,
+        44,
+        28,
+        35,
+        55,
+        0,
+        54,
+        25
+      ],
+      "span128-0": [
+        0,
+        67,
+        64,
+        19,
+        61,
+        0,
+        31,
+        79
+      ],
+      "span128-1": [
+        0,
+        113,
+        114,
+        36,
+        1,
+        0,
+        40,
+        123
+      ],
+      "span128-2": [
+        0,
+        127,
+        36,
+        38,
+        63,
+        0,
+        66,
+        62
+      ],
+      "span128-3": [
+        0,
+        33,
+        28,
+        79,
+        54,
+        0,
+        36,
+        68
+      ],
+      "span128-4": [
+        0,
+        13,
+        30,
+        123,
+        61,
+        0,
+        78,
+        111
+      ],
+      "span128-5": [
+        0,
+        21,
+        73,
+        119,
+        29,
+        0,
+        23,
+        105
+      ],
+      "late-history": [
+        0,
+        95,
+        95,
+        95,
+        95,
+        0,
+        95,
+        95
+      ]
+    },
+    "scope": "Whole alternative capture from the same case and token-identical prompt, used from its own first route. Other seven trajectories unchanged. Duplicate bounded offset patterns removed. This is a separate stress replay of the same eight prompts."
+  },
+  "calibration_ranking": [
+    "model-00002.safetensors+model-00026.safetensors",
+    "model-00002.safetensors+model-00010.safetensors",
+    "model-00002.safetensors+model-00003.safetensors",
+    "model-00002.safetensors+model-00005.safetensors"
+  ],
+  "control": "model-00002.safetensors+model-00003.safetensors",
+  "selected": "model-00002.safetensors+model-00026.safetensors",
+  "host_headroom_bytes": {
+    "model-00002.safetensors+model-00003.safetensors": 3456069632,
+    "model-00002.safetensors+model-00005.safetensors": 3719798784,
+    "model-00002.safetensors+model-00010.safetensors": 4019351552,
+    "model-00002.safetensors+model-00026.safetensors": 4113928192
+  },
+  "device_wave_headroom_change_bytes": {
+    "model-00002.safetensors+model-00003.safetensors": 0,
+    "model-00002.safetensors+model-00005.safetensors": -263630848,
+    "model-00002.safetensors+model-00010.safetensors": -563335168,
+    "model-00002.safetensors+model-00026.safetensors": -662585344
+  },
+  "train": {
+    "model-00002.safetensors+model-00003.safetensors": {
+      "grants": 1721,
+      "cold_bytes": 159214159872,
+      "file_bytes": 546738356736,
+      "upload_bytes": 7444010294784,
+      "mean_cold_bytes": 92512585.63160953,
+      "mean_file_bytes": 317686436.22080183
+    },
+    "model-00002.safetensors+model-00005.safetensors": {
+      "grants": 1721,
+      "cold_bytes": 172338181632,
+      "file_bytes": 608019747840,
+      "upload_bytes": 7444010294784,
+      "mean_cold_bytes": 100138397.22951773,
+      "mean_file_bytes": 353294449.6455549
+    },
+    "model-00002.safetensors+model-00010.safetensors": {
+      "grants": 1721,
+      "cold_bytes": 149326198272,
+      "file_bytes": 519351699456,
+      "upload_bytes": 7444010294784,
+      "mean_cold_bytes": 86767111.14003487,
+      "mean_file_bytes": 301773212.93201625
+    },
+    "model-00002.safetensors+model-00026.safetensors": {
+      "grants": 1721,
+      "cold_bytes": 87721781760,
+      "file_bytes": 300982086144,
+      "upload_bytes": 7444010294784,
+      "mean_cold_bytes": 50971401.37129576,
+      "mean_file_bytes": 174887905.95235327
+    }
+  },
+  "heldout": {
+    "model-00002.safetensors+model-00026.safetensors": {
+      "grants": 990,
+      "cold_bytes": 30301475328,
+      "file_bytes": 239842985472,
+      "upload_bytes": 5193470960640,
+      "mean_cold_bytes": 30607550.836363636,
+      "mean_file_bytes": 242265641.8909091
+    },
+    "model-00002.safetensors+model-00003.safetensors": {
+      "grants": 990,
+      "cold_bytes": 78971853312,
+      "file_bytes": 421095324672,
+      "upload_bytes": 5193470960640,
+      "mean_cold_bytes": 79769548.8,
+      "mean_file_bytes": 425348812.8
+    }
+  },
+  "heldout_cases": {
+    "model-00002.safetensors+model-00026.safetensors": {
+      "synchronous": {
+        "grants": 30,
+        "cold_bytes": 1078064640,
+        "file_bytes": 7559018496,
+        "upload_bytes": 159865809408
+      },
+      "staggered": {
+        "grants": 30,
+        "cold_bytes": 726713856,
+        "file_bytes": 6776690688,
+        "upload_bytes": 154929148416
+      },
+      "span4-0": {
+        "grants": 30,
+        "cold_bytes": 1018179072,
+        "file_bytes": 7479101952,
+        "upload_bytes": 159222827520
+      },
+      "span4-1": {
+        "grants": 30,
+        "cold_bytes": 1050112512,
+        "file_bytes": 7451191296,
+        "upload_bytes": 158827557888
+      },
+      "span4-2": {
+        "grants": 30,
+        "cold_bytes": 1094031360,
+        "file_bytes": 7511118336,
+        "upload_bytes": 160572865536
+      },
+      "span4-3": {
+        "grants": 30,
+        "cold_bytes": 1109998080,
+        "file_bytes": 7383343104,
+        "upload_bytes": 159734094336
+      },
+      "span4-4": {
+        "grants": 30,
+        "cold_bytes": 1169883648,
+        "file_bytes": 7742656512,
+        "upload_bytes": 160257222144
+      },
+      "span4-5": {
+        "grants": 30,
+        "cold_bytes": 1050112512,
+        "file_bytes": 7411295232,
+        "upload_bytes": 159502597632
+      },
+      "span12-0": {
+        "grants": 30,
+        "cold_bytes": 962274816,
+        "file_bytes": 7495193088,
+        "upload_bytes": 160014279168
+      },
+      "span12-1": {
+        "grants": 30,
+        "cold_bytes": 1098054144,
+        "file_bytes": 7327438848,
+        "upload_bytes": 161727653376
+      },
+      "span12-2": {
+        "grants": 30,
+        "cold_bytes": 1042149888,
+        "file_bytes": 7435307520,
+        "upload_bytes": 161607799296
+      },
+      "span12-3": {
+        "grants": 30,
+        "cold_bytes": 1010216448,
+        "file_bytes": 7467323904,
+        "upload_bytes": 159638833152
+      },
+      "span12-4": {
+        "grants": 30,
+        "cold_bytes": 1026183168,
+        "file_bytes": 7227574272,
+        "upload_bytes": 157796854272
+      },
+      "span12-5": {
+        "grants": 30,
+        "cold_bytes": 1022201856,
+        "file_bytes": 7203810816,
+        "upload_bytes": 158939988480
+      },
+      "span32-0": {
+        "grants": 30,
+        "cold_bytes": 870455808,
+        "file_bytes": 7259715072,
+        "upload_bytes": 158333045760
+      },
+      "span32-1": {
+        "grants": 30,
+        "cold_bytes": 954270720,
+        "file_bytes": 7363478016,
+        "upload_bytes": 159938385408
+      },
+      "span32-2": {
+        "grants": 30,
+        "cold_bytes": 902389248,
+        "file_bytes": 6996243456,
+        "upload_bytes": 157737922560
+      },
+      "span32-3": {
+        "grants": 30,
+        "cold_bytes": 830559744,
+        "file_bytes": 6752844288,
+        "upload_bytes": 150400281600
+      },
+      "span32-4": {
+        "grants": 30,
+        "cold_bytes": 998189568,
+        "file_bytes": 7247688192,
+        "upload_bytes": 159993709056
+      },
+      "span32-5": {
+        "grants": 30,
+        "cold_bytes": 982264320,
+        "file_bytes": 7323540480,
+        "upload_bytes": 155129084928
+      },
+      "span64-0": {
+        "grants": 30,
+        "cold_bytes": 814510080,
+        "file_bytes": 7171960320,
+        "upload_bytes": 152480890368
+      },
+      "span64-1": {
+        "grants": 30,
+        "cold_bytes": 830518272,
+        "file_bytes": 6900609024,
+        "upload_bytes": 154058982912
+      },
+      "span64-2": {
+        "grants": 30,
+        "cold_bytes": 1026100224,
+        "file_bytes": 7184070144,
+        "upload_bytes": 157733982720
+      },
+      "span64-3": {
+        "grants": 30,
+        "cold_bytes": 710705664,
+        "file_bytes": 7179964416,
+        "upload_bytes": 150890273280
+      },
+      "span64-4": {
+        "grants": 30,
+        "cold_bytes": 818491392,
+        "file_bytes": 7738799616,
+        "upload_bytes": 156238751232
+      },
+      "span64-5": {
+        "grants": 30,
+        "cold_bytes": 810528768,
+        "file_bytes": 7020504576,
+        "upload_bytes": 147476298240
+      },
+      "span128-0": {
+        "grants": 30,
+        "cold_bytes": 818449920,
+        "file_bytes": 7419465216,
+        "upload_bytes": 160372846080
+      },
+      "span128-1": {
+        "grants": 30,
+        "cold_bytes": 678772224,
+        "file_bytes": 7072303104,
+        "upload_bytes": 159440306688
+      },
+      "span128-2": {
+        "grants": 30,
+        "cold_bytes": 882399744,
+        "file_bytes": 7300025856,
+        "upload_bytes": 160674679296
+      },
+      "span128-3": {
+        "grants": 30,
+        "cold_bytes": 786516480,
+        "file_bytes": 7359704064,
+        "upload_bytes": 152076496896
+      },
+      "span128-4": {
+        "grants": 30,
+        "cold_bytes": 706765824,
+        "file_bytes": 6836742144,
+        "upload_bytes": 153460666368
+      },
+      "span128-5": {
+        "grants": 30,
+        "cold_bytes": 642857472,
+        "file_bytes": 6497210880,
+        "upload_bytes": 149521199616
+      },
+      "late-history": {
+        "grants": 30,
+        "cold_bytes": 778553856,
+        "file_bytes": 7747052544,
+        "upload_bytes": 164875627008
+      }
+    },
+    "model-00002.safetensors+model-00003.safetensors": {
+      "synchronous": {
+        "grants": 30,
+        "cold_bytes": 2145388032,
+        "file_bytes": 12320999424,
+        "upload_bytes": 159865809408
+      },
+      "staggered": {
+        "grants": 30,
+        "cold_bytes": 2588848128,
+        "file_bytes": 13171963392,
+        "upload_bytes": 154929148416
+      },
+      "span4-0": {
+        "grants": 30,
+        "cold_bytes": 2253256704,
+        "file_bytes": 12225116160,
+        "upload_bytes": 159222827520
+      },
+      "span4-1": {
+        "grants": 30,
+        "cold_bytes": 2145388032,
+        "file_bytes": 12261072384,
+        "upload_bytes": 158827557888
+      },
+      "span4-2": {
+        "grants": 30,
+        "cold_bytes": 2097446400,
+        "file_bytes": 12249086976,
+        "upload_bytes": 160572865536
+      },
+      "span4-3": {
+        "grants": 30,
+        "cold_bytes": 2205315072,
+        "file_bytes": 12261072384,
+        "upload_bytes": 159734094336
+      },
+      "span4-4": {
+        "grants": 30,
+        "cold_bytes": 2157373440,
+        "file_bytes": 12320999424,
+        "upload_bytes": 160257222144
+      },
+      "span4-5": {
+        "grants": 30,
+        "cold_bytes": 2373110784,
+        "file_bytes": 12201145344,
+        "upload_bytes": 159502597632
+      },
+      "span12-0": {
+        "grants": 30,
+        "cold_bytes": 2373110784,
+        "file_bytes": 12428868096,
+        "upload_bytes": 160014279168
+      },
+      "span12-1": {
+        "grants": 30,
+        "cold_bytes": 2277227520,
+        "file_bytes": 12440853504,
+        "upload_bytes": 161727653376
+      },
+      "span12-2": {
+        "grants": 30,
+        "cold_bytes": 2277227520,
+        "file_bytes": 12620634624,
+        "upload_bytes": 161607799296
+      },
+      "span12-3": {
+        "grants": 30,
+        "cold_bytes": 2433037824,
+        "file_bytes": 12752474112,
+        "upload_bytes": 159638833152
+      },
+      "span12-4": {
+        "grants": 30,
+        "cold_bytes": 2193329664,
+        "file_bytes": 12129232896,
+        "upload_bytes": 157796854272
+      },
+      "span12-5": {
+        "grants": 30,
+        "cold_bytes": 2468994048,
+        "file_bytes": 12560707584,
+        "upload_bytes": 158939988480
+      },
+      "span32-0": {
+        "grants": 30,
+        "cold_bytes": 2277227520,
+        "file_bytes": 12836371968,
+        "upload_bytes": 158333045760
+      },
+      "span32-1": {
+        "grants": 30,
+        "cold_bytes": 2349139968,
+        "file_bytes": 12944240640,
+        "upload_bytes": 159938385408
+      },
+      "span32-2": {
+        "grants": 30,
+        "cold_bytes": 2313183744,
+        "file_bytes": 12812401152,
+        "upload_bytes": 157737922560
+      },
+      "span32-3": {
+        "grants": 30,
+        "cold_bytes": 2433037824,
+        "file_bytes": 12752474112,
+        "upload_bytes": 150400281600
+      },
+      "span32-4": {
+        "grants": 30,
+        "cold_bytes": 2504950272,
+        "file_bytes": 12632620032,
+        "upload_bytes": 159993709056
+      },
+      "span32-5": {
+        "grants": 30,
+        "cold_bytes": 2385096192,
+        "file_bytes": 12309014016,
+        "upload_bytes": 155129084928
+      },
+      "span64-0": {
+        "grants": 30,
+        "cold_bytes": 2421052416,
+        "file_bytes": 12716517888,
+        "upload_bytes": 152480890368
+      },
+      "span64-1": {
+        "grants": 30,
+        "cold_bytes": 2708702208,
+        "file_bytes": 13124021760,
+        "upload_bytes": 154058982912
+      },
+      "span64-2": {
+        "grants": 30,
+        "cold_bytes": 3056279040,
+        "file_bytes": 13675350528,
+        "upload_bytes": 157733982720
+      },
+      "span64-3": {
+        "grants": 30,
+        "cold_bytes": 2792600064,
+        "file_bytes": 12920269824,
+        "upload_bytes": 150890273280
+      },
+      "span64-4": {
+        "grants": 30,
+        "cold_bytes": 2361125376,
+        "file_bytes": 13052109312,
+        "upload_bytes": 156238751232
+      },
+      "span64-5": {
+        "grants": 30,
+        "cold_bytes": 2457008640,
+        "file_bytes": 12860342784,
+        "upload_bytes": 147476298240
+      },
+      "span128-0": {
+        "grants": 30,
+        "cold_bytes": 2265242112,
+        "file_bytes": 13375715328,
+        "upload_bytes": 160372846080
+      },
+      "span128-1": {
+        "grants": 30,
+        "cold_bytes": 2696716800,
+        "file_bytes": 12992182272,
+        "upload_bytes": 159440306688
+      },
+      "span128-2": {
+        "grants": 30,
+        "cold_bytes": 2780614656,
+        "file_bytes": 13843146240,
+        "upload_bytes": 160674679296
+      },
+      "span128-3": {
+        "grants": 30,
+        "cold_bytes": 2325169152,
+        "file_bytes": 13207919616,
+        "upload_bytes": 152076496896
+      },
+      "span128-4": {
+        "grants": 30,
+        "cold_bytes": 2289212928,
+        "file_bytes": 13004167680,
+        "upload_bytes": 153460666368
+      },
+      "span128-5": {
+        "grants": 30,
+        "cold_bytes": 2325169152,
+        "file_bytes": 12776444928,
+        "upload_bytes": 149521199616
+      },
+      "late-history": {
+        "grants": 30,
+        "cold_bytes": 2241271296,
+        "file_bytes": 13315788288,
+        "upload_bytes": 164875627008
+      }
+    }
+  },
+  "scope": "333 GPU slots and checkpoint fixed. Consider every two-shard combination that releases at least the current host RAM and at most 10% extra. Select by least modeled cold disk bytes on full-width calibration grants after grant 11, then file bytes. Historical per-arm headroom is the LRU capacity. Evaluate only winner versus current on all 990 late full-width grants. No page cache timing or GPU result for the alternative."
+}

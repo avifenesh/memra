@@ -18,6 +18,53 @@ use crate::tensor_contract::{
     CheckpointDialect, ExpertTensor, LayerTensor, StorageLayout, TensorCensusEntry, TensorContract,
     TensorContractError, TensorId, TensorMatch,
 };
+use crate::{GgmlType, GgufFile};
+
+/// A GGUF `[input, output, expert]` bank stores each expert as consecutive packed rows.
+#[derive(Clone, Copy)]
+pub struct PackedExpertMatrix<'a> {
+    pub ty: GgmlType,
+    pub width: usize,
+    pub height: usize,
+    pub row_bytes: usize,
+    pub data: &'a [u8],
+}
+
+impl GgufFile {
+    /// Borrow one expert from its owning shard, with row alignment and full bank
+    /// extent checked against the stored geometry.
+    pub fn expert_matrix(
+        &self,
+        name: &str,
+        expert: usize,
+    ) -> Result<PackedExpertMatrix<'_>, &'static str> {
+        let tensor = self.find(name).ok_or("missing GGUF expert bank")?;
+        let &[width, height, experts] = tensor.ne.as_slice() else {
+            return Err("expected a three-dimensional expert bank");
+        };
+        let row_bytes = tensor
+            .ggml_type
+            .checked_nbytes(&[width])
+            .ok_or("unaligned GGUF expert row")?;
+        let stride = row_bytes
+            .checked_mul(height)
+            .ok_or("expert size overflow")?;
+        let size = stride.checked_mul(experts).ok_or("bank size overflow")?;
+        if expert as u64 >= experts || stride == 0 || tensor.n_bytes != size {
+            return Err("invalid GGUF expert index or bank extent");
+        }
+        let convert = |n| usize::try_from(n).map_err(|_| "GGUF bank exceeds address space");
+        let start = convert(stride * expert as u64)?;
+        let end = convert(stride * (expert as u64 + 1))?;
+        Ok(PackedExpertMatrix {
+            ty: tensor.ggml_type,
+            width: convert(width)?,
+            height: convert(height)?,
+            row_bytes: convert(row_bytes)?,
+            data: &self.tensor_data(tensor)[start..end],
+        })
+    }
+}
 
 /// Which block of the plan a bank belongs to. `Trunk.position` indexes `plan.layers`;
 /// `Mtp.depth` is the NextN depth. The plan's own layer index travels beside it as
