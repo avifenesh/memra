@@ -13,6 +13,9 @@
 //! NOTE: this module hand-parses the small header JSON (no serde dependency in memra-gguf).
 //! The grammar we accept is exactly what `safetensors` emits: objects, arrays, strings, integers.
 
+pub mod exl3;
+mod exl3_overlay;
+
 use memmap2::Mmap;
 use std::collections::{HashMap, HashSet};
 use std::fs::File;
@@ -232,6 +235,7 @@ impl StInfo {
 pub struct StShard {
     mmap: Arc<Mmap>,
     file: Arc<File>,
+    byte_identical_expert_backing: bool,
     data_base: usize, // 8 + header_len
     infos: HashMap<String, StInfo>,
 }
@@ -311,6 +315,7 @@ impl StShard {
         Ok(Self {
             mmap,
             file,
+            byte_identical_expert_backing: false,
             data_base,
             infos,
         })
@@ -353,6 +358,24 @@ pub struct StModel {
 }
 
 impl StModel {
+    #[cfg(unix)]
+    pub fn advise_dontneed_all(&self) {
+        use std::os::unix::io::AsRawFd;
+        for sh in &self.shards {
+            unsafe {
+                let ptr = sh.mmap.as_ptr() as *mut libc::c_void;
+                let len = sh.mmap.len();
+                libc::madvise(ptr, len, libc::MADV_DONTNEED);
+                libc::madvise(ptr, len, libc::MADV_RANDOM);
+                libc::posix_fadvise(sh.file.as_raw_fd(), 0, 0, libc::POSIX_FADV_DONTNEED);
+                libc::posix_fadvise(sh.file.as_raw_fd(), 0, 0, libc::POSIX_FADV_RANDOM);
+            }
+        }
+    }
+
+    #[cfg(not(unix))]
+    pub fn advise_dontneed_all(&self) {}
+
     /// Open a model from a directory. Prefers `model.safetensors.index.json` (multi-shard);
     /// falls back to a single `model.safetensors`. Also accepts an explicit file path.
     pub fn open(path: &Path) -> std::io::Result<Self> {
@@ -1039,6 +1062,22 @@ mod tests {
         ));
         std::fs::write(&p, bytes).unwrap();
         p
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn verified_mapping_refaults_original_inode_across_handoff() {
+        let bytes = build_synthetic();
+        let path = write_temp("handoff", &bytes);
+        let mut model = StModel::open(&path).unwrap();
+        assert_eq!(model.release_verified_expert_pages().unwrap(), 0);
+        model.shards[0].byte_identical_expert_backing = true;
+        let retained = model.shards[0].mmap.clone();
+        assert_eq!(retained[..], bytes);
+        std::fs::remove_file(path).unwrap();
+        assert_eq!(model.release_verified_expert_pages().unwrap(), bytes.len());
+        assert_eq!(retained[..], bytes);
+        assert_eq!(model.raw("a.weight").unwrap().1.len(), 24);
     }
 
     #[test]

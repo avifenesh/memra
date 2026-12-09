@@ -1,0 +1,1200 @@
+{
+  "package_sha256": "ee79e3b0fece0f1d4516b824265c40733ff416e9872ba54ca41b858691f6d843",
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "policy_sha256": "ab541a4cdeb0ccc6e5ce83128c5875d166c484fdb5ca823dc20433693f81e32c",
+  "scope": "Warmed pageable file-backed host ranges, retained transfer only. GPU event intervals and host times per observed layer. No model math, TTFT or serving tok/s.",
+  "cases": [
+    {
+      "layer": 12,
+      "step": 49,
+      "fills": 1,
+      "modes": [
+        "fields",
+        "segments",
+        "bank-batch",
+        "layer-batch",
+        "resident-scales"
+      ],
+      "scales_setup_ms": 0.0719,
+      "scale_bytes": 41472,
+      "unsupported": {},
+      "copies": {
+        "fields": 9,
+        "segments": 2,
+        "bank-batch": 2,
+        "layer-batch": 2,
+        "resident-scales": 1
+      },
+      "submissions": {
+        "fields": 9,
+        "segments": 2,
+        "bank-batch": 1,
+        "layer-batch": 1,
+        "resident-scales": 1
+      },
+      "device_readback": {
+        "fields": "859a6f2bac31bde3e7b1b829ffcea654e50c8041c009975b7f683a026eb27fe5",
+        "segments": "7b5ae516f0847631ffde3577f981c029d5ef6da7100771f3d77f4c9944741ff0",
+        "bank-batch": "7b5ae516f0847631ffde3577f981c029d5ef6da7100771f3d77f4c9944741ff0",
+        "layer-batch": "7b5ae516f0847631ffde3577f981c029d5ef6da7100771f3d77f4c9944741ff0",
+        "resident-scales": "2f5d323c78a7284ce0ecf45532ad342a5d75e96719f9de5562be8facc5dda67f"
+      },
+      "orders": [
+        [
+          "fields",
+          "segments",
+          "bank-batch",
+          "layer-batch",
+          "resident-scales"
+        ],
+        [
+          "segments",
+          "bank-batch",
+          "layer-batch",
+          "resident-scales",
+          "fields"
+        ],
+        [
+          "bank-batch",
+          "layer-batch",
+          "resident-scales",
+          "fields",
+          "segments"
+        ],
+        [
+          "layer-batch",
+          "resident-scales",
+          "fields",
+          "segments",
+          "bank-batch"
+        ],
+        [
+          "resident-scales",
+          "fields",
+          "segments",
+          "bank-batch",
+          "layer-batch"
+        ],
+        [
+          "resident-scales",
+          "layer-batch",
+          "bank-batch",
+          "segments",
+          "fields"
+        ],
+        [
+          "fields",
+          "resident-scales",
+          "layer-batch",
+          "bank-batch",
+          "segments"
+        ],
+        [
+          "segments",
+          "fields",
+          "resident-scales",
+          "layer-batch",
+          "bank-batch"
+        ],
+        [
+          "bank-batch",
+          "segments",
+          "fields",
+          "resident-scales",
+          "layer-batch"
+        ],
+        [
+          "layer-batch",
+          "bank-batch",
+          "segments",
+          "fields",
+          "resident-scales"
+        ]
+      ],
+      "samples": {
+        "fields": [
+          {
+            "submit_ms": 0.36206,
+            "drained_ms": 0.38339,
+            "device_interval_ms": 0.381632000207901
+          },
+          {
+            "submit_ms": 0.31886,
+            "drained_ms": 0.33723,
+            "device_interval_ms": 0.33321601152420044
+          },
+          {
+            "submit_ms": 0.32508,
+            "drained_ms": 0.34606,
+            "device_interval_ms": 0.34038400650024414
+          },
+          {
+            "submit_ms": 0.32473,
+            "drained_ms": 0.34569,
+            "device_interval_ms": 0.3399679958820343
+          },
+          {
+            "submit_ms": 0.33042,
+            "drained_ms": 0.34996,
+            "device_interval_ms": 0.3442560136318207
+          },
+          {
+            "submit_ms": 0.32142,
+            "drained_ms": 0.34083,
+            "device_interval_ms": 0.3351680040359497
+          },
+          {
+            "submit_ms": 0.32064,
+            "drained_ms": 0.34227,
+            "device_interval_ms": 0.33638399839401245
+          },
+          {
+            "submit_ms": 0.32348,
+            "drained_ms": 0.34325,
+            "device_interval_ms": 0.3375999927520752
+          },
+          {
+            "submit_ms": 0.3297,
+            "drained_ms": 0.34929,
+            "device_interval_ms": 0.34358400106430054
+          },
+          {
+            "submit_ms": 0.32031,
+            "drained_ms": 0.33949,
+            "device_interval_ms": 0.3349120020866394
+          }
+        ],
+        "segments": [
+          {
+            "submit_ms": 0.34127,
+            "drained_ms": 0.36106,
+            "device_interval_ms": 0.35676801204681396
+          },
+          {
+            "submit_ms": 0.32034,
+            "drained_ms": 0.33465,
+            "device_interval_ms": 0.3298240005970001
+          },
+          {
+            "submit_ms": 0.31502,
+            "drained_ms": 0.33544,
+            "device_interval_ms": 0.33049601316452026
+          },
+          {
+            "submit_ms": 0.31331,
+            "drained_ms": 0.33418,
+            "device_interval_ms": 0.3286080062389374
+          },
+          {
+            "submit_ms": 0.31348,
+            "drained_ms": 0.33452,
+            "device_interval_ms": 0.3288640081882477
+          },
+          {
+            "submit_ms": 0.32449,
+            "drained_ms": 0.34529,
+            "device_interval_ms": 0.34060800075531006
+          },
+          {
+            "submit_ms": 0.3239,
+            "drained_ms": 0.34476,
+            "device_interval_ms": 0.3391039967536926
+          },
+          {
+            "submit_ms": 0.32434,
+            "drained_ms": 0.34541,
+            "device_interval_ms": 0.3396799862384796
+          },
+          {
+            "submit_ms": 0.31807,
+            "drained_ms": 0.33947,
+            "device_interval_ms": 0.3349440097808838
+          },
+          {
+            "submit_ms": 0.31489,
+            "drained_ms": 0.33621,
+            "device_interval_ms": 0.33161601424217224
+          }
+        ],
+        "bank-batch": [
+          {
+            "submit_ms": 0.36798,
+            "drained_ms": 0.77454,
+            "device_interval_ms": 0.7692480087280273
+          },
+          {
+            "submit_ms": 0.1565,
+            "drained_ms": 0.4965,
+            "device_interval_ms": 0.4912320077419281
+          },
+          {
+            "submit_ms": 0.32588,
+            "drained_ms": 0.72682,
+            "device_interval_ms": 0.7215039730072021
+          },
+          {
+            "submit_ms": 0.14212,
+            "drained_ms": 0.45404,
+            "device_interval_ms": 0.44892799854278564
+          },
+          {
+            "submit_ms": 0.13436,
+            "drained_ms": 0.50405,
+            "device_interval_ms": 0.4991680085659027
+          },
+          {
+            "submit_ms": 0.14497,
+            "drained_ms": 0.46363,
+            "device_interval_ms": 0.4585919976234436
+          },
+          {
+            "submit_ms": 0.29906,
+            "drained_ms": 0.59522,
+            "device_interval_ms": 0.5894079804420471
+          },
+          {
+            "submit_ms": 0.22763,
+            "drained_ms": 0.54561,
+            "device_interval_ms": 0.5400639772415161
+          },
+          {
+            "submit_ms": 0.1413,
+            "drained_ms": 0.43457,
+            "device_interval_ms": 0.4296320080757141
+          },
+          {
+            "submit_ms": 0.11388,
+            "drained_ms": 0.48131,
+            "device_interval_ms": 0.477183997631073
+          }
+        ],
+        "layer-batch": [
+          {
+            "submit_ms": 0.16193,
+            "drained_ms": 0.60839,
+            "device_interval_ms": 0.6036480069160461
+          },
+          {
+            "submit_ms": 0.17189,
+            "drained_ms": 0.55833,
+            "device_interval_ms": 0.5531839728355408
+          },
+          {
+            "submit_ms": 0.24782,
+            "drained_ms": 0.68429,
+            "device_interval_ms": 0.6780480146408081
+          },
+          {
+            "submit_ms": 0.2628,
+            "drained_ms": 0.62529,
+            "device_interval_ms": 0.6199679970741272
+          },
+          {
+            "submit_ms": 0.14844,
+            "drained_ms": 0.49478,
+            "device_interval_ms": 0.49081599712371826
+          },
+          {
+            "submit_ms": 0.12924,
+            "drained_ms": 0.48245,
+            "device_interval_ms": 0.47702398896217346
+          },
+          {
+            "submit_ms": 0.30475,
+            "drained_ms": 0.67873,
+            "device_interval_ms": 0.6729919910430908
+          },
+          {
+            "submit_ms": 0.27458,
+            "drained_ms": 0.64972,
+            "device_interval_ms": 0.6433600187301636
+          },
+          {
+            "submit_ms": 0.21303,
+            "drained_ms": 0.64028,
+            "device_interval_ms": 0.6340799927711487
+          },
+          {
+            "submit_ms": 0.25926,
+            "drained_ms": 0.5675,
+            "device_interval_ms": 0.5628160238265991
+          }
+        ],
+        "resident-scales": [
+          {
+            "submit_ms": 0.32546,
+            "drained_ms": 0.34514,
+            "device_interval_ms": 0.3405120074748993
+          },
+          {
+            "submit_ms": 0.3147,
+            "drained_ms": 0.33465,
+            "device_interval_ms": 0.3298879861831665
+          },
+          {
+            "submit_ms": 0.33354,
+            "drained_ms": 0.35461,
+            "device_interval_ms": 0.3491840064525604
+          },
+          {
+            "submit_ms": 0.32452,
+            "drained_ms": 0.34494,
+            "device_interval_ms": 0.34035199880599976
+          },
+          {
+            "submit_ms": 0.32343,
+            "drained_ms": 0.3446,
+            "device_interval_ms": 0.3389439880847931
+          },
+          {
+            "submit_ms": 0.31022,
+            "drained_ms": 0.33148,
+            "device_interval_ms": 0.326911985874176
+          },
+          {
+            "submit_ms": 0.3168,
+            "drained_ms": 0.33787,
+            "device_interval_ms": 0.3319360017776489
+          },
+          {
+            "submit_ms": 0.31048,
+            "drained_ms": 0.33162,
+            "device_interval_ms": 0.3259199857711792
+          },
+          {
+            "submit_ms": 0.30972,
+            "drained_ms": 0.33077,
+            "device_interval_ms": 0.32499200105667114
+          },
+          {
+            "submit_ms": 0.32156,
+            "drained_ms": 0.34143,
+            "device_interval_ms": 0.3365119993686676
+          }
+        ]
+      },
+      "medians": {
+        "fields": {
+          "submit_ms": 0.324105,
+          "drained_ms": 0.34447,
+          "device_interval_ms": 0.33878399431705475
+        },
+        "segments": {
+          "submit_ms": 0.319205,
+          "drained_ms": 0.33784000000000003,
+          "device_interval_ms": 0.333280012011528
+        },
+        "bank-batch": {
+          "submit_ms": 0.150735,
+          "drained_ms": 0.500275,
+          "device_interval_ms": 0.4952000081539154
+        },
+        "layer-batch": {
+          "submit_ms": 0.230425,
+          "drained_ms": 0.61684,
+          "device_interval_ms": 0.6118080019950867
+        },
+        "resident-scales": {
+          "submit_ms": 0.31918,
+          "drained_ms": 0.33965,
+          "device_interval_ms": 0.33422400057315826
+        }
+      }
+    },
+    {
+      "layer": 33,
+      "step": 38,
+      "fills": 3,
+      "modes": [
+        "fields",
+        "segments",
+        "bank-batch",
+        "layer-batch",
+        "resident-scales"
+      ],
+      "scales_setup_ms": 0.04826,
+      "scale_bytes": 124416,
+      "unsupported": {},
+      "copies": {
+        "fields": 27,
+        "segments": 6,
+        "bank-batch": 6,
+        "layer-batch": 6,
+        "resident-scales": 3
+      },
+      "submissions": {
+        "fields": 27,
+        "segments": 6,
+        "bank-batch": 3,
+        "layer-batch": 1,
+        "resident-scales": 3
+      },
+      "device_readback": {
+        "fields": "586e2575ef454e92936bdc4567560643494e275282eff65f9c03932c744de11c",
+        "segments": "595181b2591d5ac6d7ace67e95752cd6706ea5f9a21e81028d62c3936d2f840e",
+        "bank-batch": "595181b2591d5ac6d7ace67e95752cd6706ea5f9a21e81028d62c3936d2f840e",
+        "layer-batch": "595181b2591d5ac6d7ace67e95752cd6706ea5f9a21e81028d62c3936d2f840e",
+        "resident-scales": "d1ffbd0e0505486859e61e22e3cf3006591b13a67f63b8fc13119e908ad95a9a"
+      },
+      "orders": [
+        [
+          "fields",
+          "segments",
+          "bank-batch",
+          "layer-batch",
+          "resident-scales"
+        ],
+        [
+          "segments",
+          "bank-batch",
+          "layer-batch",
+          "resident-scales",
+          "fields"
+        ],
+        [
+          "bank-batch",
+          "layer-batch",
+          "resident-scales",
+          "fields",
+          "segments"
+        ],
+        [
+          "layer-batch",
+          "resident-scales",
+          "fields",
+          "segments",
+          "bank-batch"
+        ],
+        [
+          "resident-scales",
+          "fields",
+          "segments",
+          "bank-batch",
+          "layer-batch"
+        ],
+        [
+          "resident-scales",
+          "layer-batch",
+          "bank-batch",
+          "segments",
+          "fields"
+        ],
+        [
+          "fields",
+          "resident-scales",
+          "layer-batch",
+          "bank-batch",
+          "segments"
+        ],
+        [
+          "segments",
+          "fields",
+          "resident-scales",
+          "layer-batch",
+          "bank-batch"
+        ],
+        [
+          "bank-batch",
+          "segments",
+          "fields",
+          "resident-scales",
+          "layer-batch"
+        ],
+        [
+          "layer-batch",
+          "bank-batch",
+          "segments",
+          "fields",
+          "resident-scales"
+        ]
+      ],
+      "samples": {
+        "fields": [
+          {
+            "submit_ms": 1.55495,
+            "drained_ms": 1.57536,
+            "device_interval_ms": 1.5739519596099854
+          },
+          {
+            "submit_ms": 1.15563,
+            "drained_ms": 1.17612,
+            "device_interval_ms": 1.170143961906433
+          },
+          {
+            "submit_ms": 1.15705,
+            "drained_ms": 1.17777,
+            "device_interval_ms": 1.1721279621124268
+          },
+          {
+            "submit_ms": 1.18098,
+            "drained_ms": 1.2015,
+            "device_interval_ms": 1.1957440376281738
+          },
+          {
+            "submit_ms": 1.14646,
+            "drained_ms": 1.16609,
+            "device_interval_ms": 1.1602879762649536
+          },
+          {
+            "submit_ms": 1.14397,
+            "drained_ms": 1.16332,
+            "device_interval_ms": 1.1582720279693604
+          },
+          {
+            "submit_ms": 1.11678,
+            "drained_ms": 1.13599,
+            "device_interval_ms": 1.1319680213928223
+          },
+          {
+            "submit_ms": 1.13799,
+            "drained_ms": 1.15679,
+            "device_interval_ms": 1.1511039733886719
+          },
+          {
+            "submit_ms": 1.15291,
+            "drained_ms": 1.173,
+            "device_interval_ms": 1.1673280000686646
+          },
+          {
+            "submit_ms": 1.13701,
+            "drained_ms": 1.157,
+            "device_interval_ms": 1.1512960195541382
+          }
+        ],
+        "segments": [
+          {
+            "submit_ms": 1.2637,
+            "drained_ms": 1.2798,
+            "device_interval_ms": 1.273792028427124
+          },
+          {
+            "submit_ms": 1.18696,
+            "drained_ms": 1.20625,
+            "device_interval_ms": 1.2004480361938477
+          },
+          {
+            "submit_ms": 1.11744,
+            "drained_ms": 1.13694,
+            "device_interval_ms": 1.1312320232391357
+          },
+          {
+            "submit_ms": 1.16261,
+            "drained_ms": 1.17817,
+            "device_interval_ms": 1.1722559928894043
+          },
+          {
+            "submit_ms": 1.1318,
+            "drained_ms": 1.14843,
+            "device_interval_ms": 1.142624020576477
+          },
+          {
+            "submit_ms": 1.17049,
+            "drained_ms": 1.18806,
+            "device_interval_ms": 1.1822400093078613
+          },
+          {
+            "submit_ms": 1.13804,
+            "drained_ms": 1.15434,
+            "device_interval_ms": 1.1495360136032104
+          },
+          {
+            "submit_ms": 1.13951,
+            "drained_ms": 1.15764,
+            "device_interval_ms": 1.151968002319336
+          },
+          {
+            "submit_ms": 1.13291,
+            "drained_ms": 1.14992,
+            "device_interval_ms": 1.1443519592285156
+          },
+          {
+            "submit_ms": 1.164649,
+            "drained_ms": 1.183689,
+            "device_interval_ms": 1.178015947341919
+          }
+        ],
+        "bank-batch": [
+          {
+            "submit_ms": 0.94117,
+            "drained_ms": 1.88824,
+            "device_interval_ms": 1.8823039531707764
+          },
+          {
+            "submit_ms": 0.83615,
+            "drained_ms": 1.76733,
+            "device_interval_ms": 1.7613760232925415
+          },
+          {
+            "submit_ms": 0.79952,
+            "drained_ms": 1.76218,
+            "device_interval_ms": 1.7571840286254883
+          },
+          {
+            "submit_ms": 0.8186,
+            "drained_ms": 1.84051,
+            "device_interval_ms": 1.835103988647461
+          },
+          {
+            "submit_ms": 0.81608,
+            "drained_ms": 1.81962,
+            "device_interval_ms": 1.8142080307006836
+          },
+          {
+            "submit_ms": 0.38179,
+            "drained_ms": 1.5672,
+            "device_interval_ms": 1.5617599487304688
+          },
+          {
+            "submit_ms": 0.34894,
+            "drained_ms": 1.68078,
+            "device_interval_ms": 1.6756800413131714
+          },
+          {
+            "submit_ms": 0.3706,
+            "drained_ms": 1.55289,
+            "device_interval_ms": 1.547808051109314
+          },
+          {
+            "submit_ms": 0.37418,
+            "drained_ms": 1.68188,
+            "device_interval_ms": 1.6766400337219238
+          },
+          {
+            "submit_ms": 0.37994,
+            "drained_ms": 1.60086,
+            "device_interval_ms": 1.5958080291748047
+          }
+        ],
+        "layer-batch": [
+          {
+            "submit_ms": 0.36792,
+            "drained_ms": 1.64302,
+            "device_interval_ms": 1.6378560066223145
+          },
+          {
+            "submit_ms": 0.34655,
+            "drained_ms": 1.74673,
+            "device_interval_ms": 1.741536021232605
+          },
+          {
+            "submit_ms": 0.32005,
+            "drained_ms": 1.73269,
+            "device_interval_ms": 1.727295994758606
+          },
+          {
+            "submit_ms": 0.71202,
+            "drained_ms": 1.89057,
+            "device_interval_ms": 1.8850560188293457
+          },
+          {
+            "submit_ms": 0.38311,
+            "drained_ms": 1.60661,
+            "device_interval_ms": 1.600000023841858
+          },
+          {
+            "submit_ms": 0.36379,
+            "drained_ms": 1.68313,
+            "device_interval_ms": 1.6757760047912598
+          },
+          {
+            "submit_ms": 0.77515,
+            "drained_ms": 1.80457,
+            "device_interval_ms": 1.7987200021743774
+          },
+          {
+            "submit_ms": 0.75617,
+            "drained_ms": 1.81726,
+            "device_interval_ms": 1.8112319707870483
+          },
+          {
+            "submit_ms": 0.87725,
+            "drained_ms": 1.74445,
+            "device_interval_ms": 1.738976001739502
+          },
+          {
+            "submit_ms": 0.3503,
+            "drained_ms": 1.62837,
+            "device_interval_ms": 1.6228159666061401
+          }
+        ],
+        "resident-scales": [
+          {
+            "submit_ms": 1.19603,
+            "drained_ms": 1.215,
+            "device_interval_ms": 1.2101759910583496
+          },
+          {
+            "submit_ms": 1.15033,
+            "drained_ms": 1.17041,
+            "device_interval_ms": 1.1645760536193848
+          },
+          {
+            "submit_ms": 1.15148,
+            "drained_ms": 1.16955,
+            "device_interval_ms": 1.16486394405365
+          },
+          {
+            "submit_ms": 1.20545,
+            "drained_ms": 1.2184,
+            "device_interval_ms": 1.2135679721832275
+          },
+          {
+            "submit_ms": 1.16895,
+            "drained_ms": 1.18537,
+            "device_interval_ms": 1.1796799898147583
+          },
+          {
+            "submit_ms": 1.16228,
+            "drained_ms": 1.17832,
+            "device_interval_ms": 1.1724159717559814
+          },
+          {
+            "submit_ms": 1.11018,
+            "drained_ms": 1.12944,
+            "device_interval_ms": 1.1245440244674683
+          },
+          {
+            "submit_ms": 1.1232,
+            "drained_ms": 1.14211,
+            "device_interval_ms": 1.1364799737930298
+          },
+          {
+            "submit_ms": 1.12691,
+            "drained_ms": 1.14583,
+            "device_interval_ms": 1.1403520107269287
+          },
+          {
+            "submit_ms": 1.10992,
+            "drained_ms": 1.12948,
+            "device_interval_ms": 1.123744010925293
+          }
+        ]
+      },
+      "medians": {
+        "fields": {
+          "submit_ms": 1.149685,
+          "drained_ms": 1.169545,
+          "device_interval_ms": 1.163807988166809
+        },
+        "segments": {
+          "submit_ms": 1.15106,
+          "drained_ms": 1.167905,
+          "device_interval_ms": 1.1621119976043701
+        },
+        "bank-batch": {
+          "submit_ms": 0.590655,
+          "drained_ms": 1.7220300000000002,
+          "device_interval_ms": 1.716912031173706
+        },
+        "layer-batch": {
+          "submit_ms": 0.37551500000000004,
+          "drained_ms": 1.7385700000000002,
+          "device_interval_ms": 1.733135998249054
+        },
+        "resident-scales": {
+          "submit_ms": 1.150905,
+          "drained_ms": 1.16998,
+          "device_interval_ms": 1.1647199988365173
+        }
+      }
+    },
+    {
+      "layer": 35,
+      "step": 40,
+      "fills": 5,
+      "modes": [
+        "fields",
+        "segments",
+        "bank-batch",
+        "layer-batch",
+        "resident-scales"
+      ],
+      "scales_setup_ms": 0.04839,
+      "scale_bytes": 207360,
+      "unsupported": {},
+      "copies": {
+        "fields": 45,
+        "segments": 10,
+        "bank-batch": 10,
+        "layer-batch": 10,
+        "resident-scales": 5
+      },
+      "submissions": {
+        "fields": 45,
+        "segments": 10,
+        "bank-batch": 3,
+        "layer-batch": 1,
+        "resident-scales": 5
+      },
+      "device_readback": {
+        "fields": "d274bce49dddd5489913971e2a42ed133b8a482a371da4ec117172aed84aa1f8",
+        "segments": "1b1a815c850daf10b773344f14d7cc8c80652af65bdf2709caee01127d7508a2",
+        "bank-batch": "1b1a815c850daf10b773344f14d7cc8c80652af65bdf2709caee01127d7508a2",
+        "layer-batch": "1b1a815c850daf10b773344f14d7cc8c80652af65bdf2709caee01127d7508a2",
+        "resident-scales": "88467d7f4b877d95261b218062288a79210a1bf971f19073d493a0239025eb9b"
+      },
+      "orders": [
+        [
+          "fields",
+          "segments",
+          "bank-batch",
+          "layer-batch",
+          "resident-scales"
+        ],
+        [
+          "segments",
+          "bank-batch",
+          "layer-batch",
+          "resident-scales",
+          "fields"
+        ],
+        [
+          "bank-batch",
+          "layer-batch",
+          "resident-scales",
+          "fields",
+          "segments"
+        ],
+        [
+          "layer-batch",
+          "resident-scales",
+          "fields",
+          "segments",
+          "bank-batch"
+        ],
+        [
+          "resident-scales",
+          "fields",
+          "segments",
+          "bank-batch",
+          "layer-batch"
+        ],
+        [
+          "resident-scales",
+          "layer-batch",
+          "bank-batch",
+          "segments",
+          "fields"
+        ],
+        [
+          "fields",
+          "resident-scales",
+          "layer-batch",
+          "bank-batch",
+          "segments"
+        ],
+        [
+          "segments",
+          "fields",
+          "resident-scales",
+          "layer-batch",
+          "bank-batch"
+        ],
+        [
+          "bank-batch",
+          "segments",
+          "fields",
+          "resident-scales",
+          "layer-batch"
+        ],
+        [
+          "layer-batch",
+          "bank-batch",
+          "segments",
+          "fields",
+          "resident-scales"
+        ]
+      ],
+      "samples": {
+        "fields": [
+          {
+            "submit_ms": 2.26656,
+            "drained_ms": 2.29091,
+            "device_interval_ms": 2.2888638973236084
+          },
+          {
+            "submit_ms": 2.0331,
+            "drained_ms": 2.05462,
+            "device_interval_ms": 2.048896074295044
+          },
+          {
+            "submit_ms": 2.06067,
+            "drained_ms": 2.08118,
+            "device_interval_ms": 2.0753281116485596
+          },
+          {
+            "submit_ms": 2.07672,
+            "drained_ms": 2.0975,
+            "device_interval_ms": 2.0917439460754395
+          },
+          {
+            "submit_ms": 2.04878,
+            "drained_ms": 2.06856,
+            "device_interval_ms": 2.06278395652771
+          },
+          {
+            "submit_ms": 2.04652,
+            "drained_ms": 2.06701,
+            "device_interval_ms": 2.061311960220337
+          },
+          {
+            "submit_ms": 2.03527,
+            "drained_ms": 2.05637,
+            "device_interval_ms": 2.050623893737793
+          },
+          {
+            "submit_ms": 2.17397,
+            "drained_ms": 2.19495,
+            "device_interval_ms": 2.1889920234680176
+          },
+          {
+            "submit_ms": 2.12464,
+            "drained_ms": 2.14753,
+            "device_interval_ms": 2.1425280570983887
+          },
+          {
+            "submit_ms": 2.04218,
+            "drained_ms": 2.06577,
+            "device_interval_ms": 2.059904098510742
+          }
+        ],
+        "segments": [
+          {
+            "submit_ms": 2.15612,
+            "drained_ms": 2.17205,
+            "device_interval_ms": 2.166975975036621
+          },
+          {
+            "submit_ms": 2.02933,
+            "drained_ms": 2.0473,
+            "device_interval_ms": 2.041408061981201
+          },
+          {
+            "submit_ms": 2.01593,
+            "drained_ms": 2.0337,
+            "device_interval_ms": 2.0279040336608887
+          },
+          {
+            "submit_ms": 2.04195,
+            "drained_ms": 2.0591,
+            "device_interval_ms": 2.0531840324401855
+          },
+          {
+            "submit_ms": 2.02728,
+            "drained_ms": 2.04551,
+            "device_interval_ms": 2.039583921432495
+          },
+          {
+            "submit_ms": 2.02712,
+            "drained_ms": 2.04625,
+            "device_interval_ms": 2.040544033050537
+          },
+          {
+            "submit_ms": 2.27528,
+            "drained_ms": 2.29291,
+            "device_interval_ms": 2.2874560356140137
+          },
+          {
+            "submit_ms": 2.18485,
+            "drained_ms": 2.20311,
+            "device_interval_ms": 2.1974079608917236
+          },
+          {
+            "submit_ms": 2.1571,
+            "drained_ms": 2.17164,
+            "device_interval_ms": 2.166912078857422
+          },
+          {
+            "submit_ms": 2.03976,
+            "drained_ms": 2.0552,
+            "device_interval_ms": 2.049567937850952
+          }
+        ],
+        "bank-batch": [
+          {
+            "submit_ms": 1.20275,
+            "drained_ms": 3.50588,
+            "device_interval_ms": 3.5015358924865723
+          },
+          {
+            "submit_ms": 1.05481,
+            "drained_ms": 3.14412,
+            "device_interval_ms": 3.1372480392456055
+          },
+          {
+            "submit_ms": 1.15628,
+            "drained_ms": 3.15225,
+            "device_interval_ms": 3.1452159881591797
+          },
+          {
+            "submit_ms": 1.10664,
+            "drained_ms": 3.02523,
+            "device_interval_ms": 3.0199999809265137
+          },
+          {
+            "submit_ms": 0.78787,
+            "drained_ms": 2.84235,
+            "device_interval_ms": 2.836479902267456
+          },
+          {
+            "submit_ms": 0.49648,
+            "drained_ms": 2.72521,
+            "device_interval_ms": 2.721280097961426
+          },
+          {
+            "submit_ms": 0.52169,
+            "drained_ms": 2.76778,
+            "device_interval_ms": 2.759104013442993
+          },
+          {
+            "submit_ms": 0.53391,
+            "drained_ms": 2.77389,
+            "device_interval_ms": 2.7687039375305176
+          },
+          {
+            "submit_ms": 0.54069,
+            "drained_ms": 2.82482,
+            "device_interval_ms": 2.8187520503997803
+          },
+          {
+            "submit_ms": 0.55564,
+            "drained_ms": 2.827409,
+            "device_interval_ms": 2.822240114212036
+          }
+        ],
+        "layer-batch": [
+          {
+            "submit_ms": 0.45253,
+            "drained_ms": 2.9438,
+            "device_interval_ms": 2.9378559589385986
+          },
+          {
+            "submit_ms": 0.54003,
+            "drained_ms": 3.09829,
+            "device_interval_ms": 3.0930559635162354
+          },
+          {
+            "submit_ms": 0.49173,
+            "drained_ms": 2.76799,
+            "device_interval_ms": 2.762432098388672
+          },
+          {
+            "submit_ms": 1.232679,
+            "drained_ms": 3.280689,
+            "device_interval_ms": 3.274656057357788
+          },
+          {
+            "submit_ms": 0.55168,
+            "drained_ms": 2.8612,
+            "device_interval_ms": 2.856031894683838
+          },
+          {
+            "submit_ms": 1.12998,
+            "drained_ms": 3.11111,
+            "device_interval_ms": 3.1060800552368164
+          },
+          {
+            "submit_ms": 1.32172,
+            "drained_ms": 3.42102,
+            "device_interval_ms": 3.4151999950408936
+          },
+          {
+            "submit_ms": 1.08775,
+            "drained_ms": 3.06496,
+            "device_interval_ms": 3.059135913848877
+          },
+          {
+            "submit_ms": 1.13238,
+            "drained_ms": 3.03221,
+            "device_interval_ms": 3.0265278816223145
+          },
+          {
+            "submit_ms": 0.52841,
+            "drained_ms": 2.84563,
+            "device_interval_ms": 2.840320110321045
+          }
+        ],
+        "resident-scales": [
+          {
+            "submit_ms": 2.05534,
+            "drained_ms": 2.07229,
+            "device_interval_ms": 2.0666561126708984
+          },
+          {
+            "submit_ms": 1.99781,
+            "drained_ms": 2.01416,
+            "device_interval_ms": 2.009216070175171
+          },
+          {
+            "submit_ms": 2.04506,
+            "drained_ms": 2.06158,
+            "device_interval_ms": 2.0569279193878174
+          },
+          {
+            "submit_ms": 2.11128,
+            "drained_ms": 2.1268,
+            "device_interval_ms": 2.121151924133301
+          },
+          {
+            "submit_ms": 2.04152,
+            "drained_ms": 2.059,
+            "device_interval_ms": 2.053312063217163
+          },
+          {
+            "submit_ms": 2.12948,
+            "drained_ms": 2.14604,
+            "device_interval_ms": 2.142240047454834
+          },
+          {
+            "submit_ms": 2.021559,
+            "drained_ms": 2.038409,
+            "device_interval_ms": 2.032991886138916
+          },
+          {
+            "submit_ms": 2.11916,
+            "drained_ms": 2.13791,
+            "device_interval_ms": 2.131999969482422
+          },
+          {
+            "submit_ms": 2.09762,
+            "drained_ms": 2.10975,
+            "device_interval_ms": 2.103872060775757
+          },
+          {
+            "submit_ms": 2.01084,
+            "drained_ms": 2.02696,
+            "device_interval_ms": 2.022047996520996
+          }
+        ]
+      },
+      "medians": {
+        "fields": {
+          "submit_ms": 2.054725,
+          "drained_ms": 2.0748699999999998,
+          "device_interval_ms": 2.0690560340881348
+        },
+        "segments": {
+          "submit_ms": 2.0408549999999996,
+          "drained_ms": 2.05715,
+          "device_interval_ms": 2.051375985145569
+        },
+        "bank-batch": {
+          "submit_ms": 0.671755,
+          "drained_ms": 2.8348795,
+          "device_interval_ms": 2.829360008239746
+        },
+        "layer-batch": {
+          "submit_ms": 0.819715,
+          "drained_ms": 3.048585,
+          "device_interval_ms": 3.0428318977355957
+        },
+        "resident-scales": {
+          "submit_ms": 2.0502000000000002,
+          "drained_ms": 2.066935,
+          "device_interval_ms": 2.061792016029358
+        }
+      }
+    }
+  ],
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, GPU-cd2a0fff-afa1-46fa-e79a-3051683784d1"
+}

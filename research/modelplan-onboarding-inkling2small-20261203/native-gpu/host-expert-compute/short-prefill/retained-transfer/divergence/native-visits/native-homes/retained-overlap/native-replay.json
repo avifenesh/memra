@@ -1,0 +1,567 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "policy_sha256": "ab541a4cdeb0ccc6e5ce83128c5875d166c484fdb5ca823dc20433693f81e32c",
+  "bank_capacity": 127733760,
+  "native_sha256": {
+    "decode_slots.rs": "97a0f42f5837f68bf247917fc81549503aa75465192e4d9b3d6dfe6ceb70d4ee",
+    "decode_visits.rs": "d43d3d2129392d65d379275acb29ed7b5cd9220a52ea92029762e52234561b04",
+    "expert_waves.rs": "a266d1e3d91fc1ec7b6565b121122c2462dc605f521eaf8c3d8572309ccc6af8"
+  },
+  "cases": {
+    "synchronous": {
+      "route_sha256": "945a235b52d69b9fca3c58941e6b07850fd97ab918e44c6b7274d4be577fe20a",
+      "steps": [
+        {
+          "step": 33,
+          "eligible_layers": 43,
+          "ready_ranks": 2311,
+          "deferred_bytes": 1350203904,
+          "retained_bytes": 1477979136,
+          "bank_bytes": 3854780928,
+          "total_waves": 130
+        },
+        {
+          "step": 34,
+          "eligible_layers": 42,
+          "ready_ranks": 2171,
+          "deferred_bytes": 1434060288,
+          "retained_bytes": 1517958144,
+          "bank_bytes": 4821451776,
+          "total_waves": 145
+        },
+        {
+          "step": 35,
+          "eligible_layers": 43,
+          "ready_ranks": 2317,
+          "deferred_bytes": 1306202112,
+          "retained_bytes": 1354143744,
+          "bank_bytes": 4398064128,
+          "total_waves": 140
+        },
+        {
+          "step": 36,
+          "eligible_layers": 44,
+          "ready_ranks": 2326,
+          "deferred_bytes": 1210360320,
+          "retained_bytes": 1282272768,
+          "bank_bytes": 4825598976,
+          "total_waves": 148
+        },
+        {
+          "step": 37,
+          "eligible_layers": 45,
+          "ready_ranks": 2444,
+          "deferred_bytes": 1430078976,
+          "retained_bytes": 1501991424,
+          "bank_bytes": 3579282432,
+          "total_waves": 128
+        },
+        {
+          "step": 38,
+          "eligible_layers": 44,
+          "ready_ranks": 2397,
+          "deferred_bytes": 1434018816,
+          "retained_bytes": 1481960448,
+          "bank_bytes": 3375530496,
+          "total_waves": 120
+        },
+        {
+          "step": 39,
+          "eligible_layers": 46,
+          "ready_ranks": 2478,
+          "deferred_bytes": 1390099968,
+          "retained_bytes": 1438041600,
+          "bank_bytes": 4086277632,
+          "total_waves": 136
+        },
+        {
+          "step": 40,
+          "eligible_layers": 46,
+          "ready_ranks": 2405,
+          "deferred_bytes": 1481960448,
+          "retained_bytes": 1565858304,
+          "bank_bytes": 4773551616,
+          "total_waves": 147
+        },
+        {
+          "step": 41,
+          "eligible_layers": 47,
+          "ready_ranks": 2486,
+          "deferred_bytes": 1386118656,
+          "retained_bytes": 1386118656,
+          "bank_bytes": 4853551104,
+          "total_waves": 148
+        },
+        {
+          "step": 42,
+          "eligible_layers": 41,
+          "ready_ranks": 2224,
+          "deferred_bytes": 1314247680,
+          "retained_bytes": 1474039296,
+          "bank_bytes": 3579240960,
+          "total_waves": 126
+        },
+        {
+          "step": 43,
+          "eligible_layers": 44,
+          "ready_ranks": 2353,
+          "deferred_bytes": 1390182912,
+          "retained_bytes": 1557978624,
+          "bank_bytes": 4162503168,
+          "total_waves": 135
+        },
+        {
+          "step": 44,
+          "eligible_layers": 44,
+          "ready_ranks": 2283,
+          "deferred_bytes": 1561918464,
+          "retained_bytes": 1609860096,
+          "bank_bytes": 4889424384,
+          "total_waves": 149
+        },
+        {
+          "step": 45,
+          "eligible_layers": 45,
+          "ready_ranks": 2382,
+          "deferred_bytes": 1438041600,
+          "retained_bytes": 1485983232,
+          "bank_bytes": 4453885440,
+          "total_waves": 141
+        },
+        {
+          "step": 46,
+          "eligible_layers": 43,
+          "ready_ranks": 2182,
+          "deferred_bytes": 1462095360,
+          "retained_bytes": 1462095360,
+          "bank_bytes": 5871896064,
+          "total_waves": 165
+        },
+        {
+          "step": 47,
+          "eligible_layers": 45,
+          "ready_ranks": 2382,
+          "deferred_bytes": 1442022912,
+          "retained_bytes": 1442022912,
+          "bank_bytes": 4729674240,
+          "total_waves": 145
+        },
+        {
+          "step": 48,
+          "eligible_layers": 43,
+          "ready_ranks": 2312,
+          "deferred_bytes": 1386077184,
+          "retained_bytes": 1446004224,
+          "bank_bytes": 4445798400,
+          "total_waves": 140
+        },
+        {
+          "step": 49,
+          "eligible_layers": 45,
+          "ready_ranks": 2390,
+          "deferred_bytes": 1693633536,
+          "retained_bytes": 1693633536,
+          "bank_bytes": 4266141696,
+          "total_waves": 139
+        },
+        {
+          "step": 50,
+          "eligible_layers": 46,
+          "ready_ranks": 2421,
+          "deferred_bytes": 1745597952,
+          "retained_bytes": 1817510400,
+          "bank_bytes": 4126422528,
+          "total_waves": 134
+        },
+        {
+          "step": 51,
+          "eligible_layers": 43,
+          "ready_ranks": 2293,
+          "deferred_bytes": 1549808640,
+          "retained_bytes": 1717604352,
+          "bank_bytes": 3834874368,
+          "total_waves": 129
+        },
+        {
+          "step": 52,
+          "eligible_layers": 40,
+          "ready_ranks": 2170,
+          "deferred_bytes": 1362230784,
+          "retained_bytes": 1661824512,
+          "bank_bytes": 3319667712,
+          "total_waves": 119
+        },
+        {
+          "step": 53,
+          "eligible_layers": 43,
+          "ready_ranks": 2318,
+          "deferred_bytes": 1358249472,
+          "retained_bytes": 1466118144,
+          "bank_bytes": 3842754048,
+          "total_waves": 131
+        },
+        {
+          "step": 54,
+          "eligible_layers": 42,
+          "ready_ranks": 2209,
+          "deferred_bytes": 1661824512,
+          "retained_bytes": 1745722368,
+          "bank_bytes": 4218200064,
+          "total_waves": 135
+        },
+        {
+          "step": 55,
+          "eligible_layers": 43,
+          "ready_ranks": 2232,
+          "deferred_bytes": 1482084864,
+          "retained_bytes": 1542011904,
+          "bank_bytes": 5081066496,
+          "total_waves": 151
+        },
+        {
+          "step": 56,
+          "eligible_layers": 45,
+          "ready_ranks": 2369,
+          "deferred_bytes": 1593934848,
+          "retained_bytes": 1645857792,
+          "bank_bytes": 4130611200,
+          "total_waves": 134
+        },
+        {
+          "step": 57,
+          "eligible_layers": 43,
+          "ready_ranks": 2337,
+          "deferred_bytes": 1438041600,
+          "retained_bytes": 1557895680,
+          "bank_bytes": 3511102464,
+          "total_waves": 122
+        },
+        {
+          "step": 58,
+          "eligible_layers": 44,
+          "ready_ranks": 2315,
+          "deferred_bytes": 1553872896,
+          "retained_bytes": 1709683200,
+          "bank_bytes": 4338344448,
+          "total_waves": 141
+        },
+        {
+          "step": 59,
+          "eligible_layers": 43,
+          "ready_ranks": 2292,
+          "deferred_bytes": 1505972736,
+          "retained_bytes": 1685712384,
+          "bank_bytes": 4034686464,
+          "total_waves": 133
+        },
+        {
+          "step": 60,
+          "eligible_layers": 42,
+          "ready_ranks": 2255,
+          "deferred_bytes": 1553955840,
+          "retained_bytes": 1737718272,
+          "bank_bytes": 3771048960,
+          "total_waves": 130
+        },
+        {
+          "step": 61,
+          "eligible_layers": 43,
+          "ready_ranks": 2300,
+          "deferred_bytes": 1557895680,
+          "retained_bytes": 1821533184,
+          "bank_bytes": 3942660096,
+          "total_waves": 129
+        },
+        {
+          "step": 62,
+          "eligible_layers": 48,
+          "ready_ranks": 2565,
+          "deferred_bytes": 1825514496,
+          "retained_bytes": 1825514496,
+          "bank_bytes": 4110538752,
+          "total_waves": 135
+        }
+      ],
+      "verified_layer_grants": 4560,
+      "late_layer_grants": 1440
+    },
+    "staggered": {
+      "route_sha256": "08e77b9625d8cc9db61e7b778059e8d1852fd880bdb4bf83d68cfabf7f84f6c7",
+      "steps": [
+        {
+          "step": 33,
+          "eligible_layers": 48,
+          "ready_ranks": 2566,
+          "deferred_bytes": 1485983232,
+          "retained_bytes": 1485983232,
+          "bank_bytes": 4454009856,
+          "total_waves": 141
+        },
+        {
+          "step": 34,
+          "eligible_layers": 42,
+          "ready_ranks": 2275,
+          "deferred_bytes": 1462012416,
+          "retained_bytes": 1609777152,
+          "bank_bytes": 3119814144,
+          "total_waves": 120
+        },
+        {
+          "step": 35,
+          "eligible_layers": 43,
+          "ready_ranks": 2321,
+          "deferred_bytes": 1653778944,
+          "retained_bytes": 1845504000,
+          "bank_bytes": 3503222784,
+          "total_waves": 124
+        },
+        {
+          "step": 36,
+          "eligible_layers": 41,
+          "ready_ranks": 2183,
+          "deferred_bytes": 1486066176,
+          "retained_bytes": 1701762048,
+          "bank_bytes": 3827036160,
+          "total_waves": 130
+        },
+        {
+          "step": 37,
+          "eligible_layers": 40,
+          "ready_ranks": 2206,
+          "deferred_bytes": 1481960448,
+          "retained_bytes": 1733612544,
+          "bank_bytes": 2932070400,
+          "total_waves": 114
+        },
+        {
+          "step": 38,
+          "eligible_layers": 47,
+          "ready_ranks": 2488,
+          "deferred_bytes": 1841564160,
+          "retained_bytes": 1853549568,
+          "bank_bytes": 4266432000,
+          "total_waves": 141
+        },
+        {
+          "step": 39,
+          "eligible_layers": 48,
+          "ready_ranks": 2579,
+          "deferred_bytes": 1450068480,
+          "retained_bytes": 1450068480,
+          "bank_bytes": 4429956096,
+          "total_waves": 142
+        },
+        {
+          "step": 40,
+          "eligible_layers": 45,
+          "ready_ranks": 2424,
+          "deferred_bytes": 1506055680,
+          "retained_bytes": 1537989120,
+          "bank_bytes": 3966672384,
+          "total_waves": 131
+        },
+        {
+          "step": 41,
+          "eligible_layers": 46,
+          "ready_ranks": 2497,
+          "deferred_bytes": 1477979136,
+          "retained_bytes": 1537906176,
+          "bank_bytes": 3850924032,
+          "total_waves": 132
+        },
+        {
+          "step": 42,
+          "eligible_layers": 42,
+          "ready_ranks": 2317,
+          "deferred_bytes": 1557937152,
+          "retained_bytes": 1849568256,
+          "bank_bytes": 2880105984,
+          "total_waves": 114
+        },
+        {
+          "step": 43,
+          "eligible_layers": 42,
+          "ready_ranks": 2274,
+          "deferred_bytes": 1482043392,
+          "retained_bytes": 1789641216,
+          "bank_bytes": 3303618048,
+          "total_waves": 120
+        },
+        {
+          "step": 44,
+          "eligible_layers": 39,
+          "ready_ranks": 2169,
+          "deferred_bytes": 1230391296,
+          "retained_bytes": 1418135040,
+          "bank_bytes": 2760293376,
+          "total_waves": 110
+        },
+        {
+          "step": 45,
+          "eligible_layers": 47,
+          "ready_ranks": 2561,
+          "deferred_bytes": 1713623040,
+          "retained_bytes": 1761564672,
+          "bank_bytes": 3599106048,
+          "total_waves": 125
+        },
+        {
+          "step": 46,
+          "eligible_layers": 44,
+          "ready_ranks": 2331,
+          "deferred_bytes": 1653737472,
+          "retained_bytes": 1761606144,
+          "bank_bytes": 4226328576,
+          "total_waves": 137
+        },
+        {
+          "step": 47,
+          "eligible_layers": 43,
+          "ready_ranks": 2332,
+          "deferred_bytes": 1545951744,
+          "retained_bytes": 1641835008,
+          "bank_bytes": 3766735872,
+          "total_waves": 127
+        },
+        {
+          "step": 48,
+          "eligible_layers": 43,
+          "ready_ranks": 2369,
+          "deferred_bytes": 1450109952,
+          "retained_bytes": 1545993216,
+          "bank_bytes": 3251612160,
+          "total_waves": 118
+        },
+        {
+          "step": 49,
+          "eligible_layers": 41,
+          "ready_ranks": 2202,
+          "deferred_bytes": 1582032384,
+          "retained_bytes": 1625951232,
+          "bank_bytes": 3702993408,
+          "total_waves": 126
+        },
+        {
+          "step": 50,
+          "eligible_layers": 41,
+          "ready_ranks": 2200,
+          "deferred_bytes": 1573862400,
+          "retained_bytes": 1945368576,
+          "bank_bytes": 3435457536,
+          "total_waves": 120
+        },
+        {
+          "step": 51,
+          "eligible_layers": 40,
+          "ready_ranks": 2124,
+          "deferred_bytes": 1474080768,
+          "retained_bytes": 1817634816,
+          "bank_bytes": 3739032576,
+          "total_waves": 125
+        },
+        {
+          "step": 52,
+          "eligible_layers": 45,
+          "ready_ranks": 2276,
+          "deferred_bytes": 1825597440,
+          "retained_bytes": 1909495296,
+          "bank_bytes": 4561961472,
+          "total_waves": 142
+        },
+        {
+          "step": 53,
+          "eligible_layers": 46,
+          "ready_ranks": 2485,
+          "deferred_bytes": 1709724672,
+          "retained_bytes": 1769651712,
+          "bank_bytes": 3734926848,
+          "total_waves": 129
+        },
+        {
+          "step": 54,
+          "eligible_layers": 45,
+          "ready_ranks": 2429,
+          "deferred_bytes": 1585930752,
+          "retained_bytes": 1633872384,
+          "bank_bytes": 3878627328,
+          "total_waves": 136
+        },
+        {
+          "step": 55,
+          "eligible_layers": 47,
+          "ready_ranks": 2469,
+          "deferred_bytes": 1478020608,
+          "retained_bytes": 1478020608,
+          "bank_bytes": 5041004544,
+          "total_waves": 152
+        },
+        {
+          "step": 56,
+          "eligible_layers": 44,
+          "ready_ranks": 2306,
+          "deferred_bytes": 1370234880,
+          "retained_bytes": 1370234880,
+          "bank_bytes": 4981284864,
+          "total_waves": 147
+        },
+        {
+          "step": 57,
+          "eligible_layers": 42,
+          "ready_ranks": 2276,
+          "deferred_bytes": 1242376704,
+          "retained_bytes": 1326274560,
+          "bank_bytes": 3950622720,
+          "total_waves": 134
+        },
+        {
+          "step": 58,
+          "eligible_layers": 44,
+          "ready_ranks": 2370,
+          "deferred_bytes": 1290276864,
+          "retained_bytes": 1386160128,
+          "bank_bytes": 4090632192,
+          "total_waves": 136
+        },
+        {
+          "step": 59,
+          "eligible_layers": 44,
+          "ready_ranks": 2228,
+          "deferred_bytes": 1705743360,
+          "retained_bytes": 1885483008,
+          "bank_bytes": 5109267456,
+          "total_waves": 149
+        },
+        {
+          "step": 60,
+          "eligible_layers": 45,
+          "ready_ranks": 2452,
+          "deferred_bytes": 1398104064,
+          "retained_bytes": 1482001920,
+          "bank_bytes": 3738949632,
+          "total_waves": 127
+        },
+        {
+          "step": 61,
+          "eligible_layers": 44,
+          "ready_ranks": 2304,
+          "deferred_bytes": 1482001920,
+          "retained_bytes": 1517958144,
+          "bank_bytes": 4785619968,
+          "total_waves": 145
+        },
+        {
+          "step": 62,
+          "eligible_layers": 47,
+          "ready_ranks": 2486,
+          "deferred_bytes": 1394081280,
+          "retained_bytes": 1394081280,
+          "bank_bytes": 4901492736,
+          "total_waves": 147
+        }
+      ],
+      "verified_layer_grants": 4560,
+      "late_layer_grants": 1440
+    }
+  },
+  "scope": "Native visit ranking and production bank planner on archived 77-slot trajectories. Every routed rank, upload ID, bank offset and wave count checked. Deferral opportunity is measured in bytes and ready ranks; wall time requires a GPU serving run."
+}

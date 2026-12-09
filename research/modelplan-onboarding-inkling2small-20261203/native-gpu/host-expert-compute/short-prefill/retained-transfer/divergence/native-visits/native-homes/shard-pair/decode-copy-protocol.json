@@ -1,0 +1,136 @@
+{
+  "scope": "Real HTTP/SSE Layby client with position-checked native and transfer stand-ins, bound production control and candidate policy plus range ledgers. Simulated timing deliberately excluded.",
+  "driver_sha256": "9a66745072c9479eab162d7cb0d8c9a393310adf1579da7b6ce27ae254ba58e1",
+  "decode_copy_followup": {
+    "order": [
+      "fields",
+      "segments",
+      "segments",
+      "fields"
+    ],
+    "ids_per_round": 512,
+    "late_steps_per_round": 30,
+    "paired_calls_fixture": [
+      [
+        270,
+        60
+      ],
+      [
+        270,
+        60
+      ]
+    ],
+    "changed_token_64_head_rejected": true
+  },
+  "affinity_followup": {
+    "order": [
+      [
+        2304,
+        "warm"
+      ],
+      [
+        2304,
+        "inherited"
+      ],
+      [
+        2304,
+        "pinned"
+      ],
+      [
+        3023,
+        "inherited"
+      ],
+      [
+        3023,
+        "pinned"
+      ],
+      [
+        3023,
+        "pinned"
+      ],
+      [
+        3023,
+        "inherited"
+      ],
+      [
+        2304,
+        "pinned"
+      ],
+      [
+        2304,
+        "inherited"
+      ]
+    ],
+    "distinct_worker_masks": 4,
+    "matched_prompt_work": true,
+    "per_grant_process_and_four_worker_counters": true,
+    "32_joint_heads_checked": true,
+    "changed_joint_head_detected": true,
+    "generated_ids_checked_per_burst": 96
+  },
+  "fixed_experts": [
+    6691,
+    6606,
+    6691
+  ],
+  "long": {
+    "fixed_experts": [
+      6358,
+      6358,
+      6358
+    ],
+    "all_512_ids_per_round": true,
+    "exact_heads_by_load": [
+      56,
+      55,
+      56
+    ],
+    "late_steps_per_round": [
+      30,
+      30,
+      30,
+      30
+    ],
+    "corrupt_token_64_head_rejected": true
+  },
+  "disk_backed_files": [
+    [
+      "model-00002.safetensors",
+      "model-00003.safetensors"
+    ],
+    [
+      "model-00002.safetensors",
+      "model-00026.safetensors"
+    ],
+    [
+      "model-00002.safetensors",
+      "model-00003.safetensors"
+    ]
+  ],
+  "process_io_delta_captured_in_each_round": true,
+  "late_native_gather_verified_in_each_round": true,
+  "full_vocab_heads": 48,
+  "vocabulary": 200058,
+  "exact_heads_by_load": [
+    48,
+    47,
+    48
+  ],
+  "all_272_ids_per_round": true,
+  "order": [
+    "control",
+    "budget",
+    "budget",
+    "control"
+  ],
+  "late_steps_per_round": [
+    22,
+    22,
+    22,
+    22
+  ],
+  "ranked_admission_exercised": true,
+  "corrupt_late_head_rejected": true,
+  "lower_whole_request_rate_rejected": true,
+  "absent_native_counter_rejected": true
+}

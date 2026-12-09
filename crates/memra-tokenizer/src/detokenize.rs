@@ -149,6 +149,45 @@ impl Detokenizer {
     }
 }
 
+/// Return only the newly completed UTF-8 text. Tokenizer byte-fallback sequences may span token
+/// boundaries; retain an incomplete suffix until a later token completes it instead of emitting a
+/// permanent replacement character. Truly invalid bytes are consumed as U+FFFD so they cannot
+/// stall every later delta.
+pub fn utf8_delta(decoded: &[u8], emitted_bytes: &mut usize) -> String {
+    if *emitted_bytes > decoded.len() {
+        return String::new();
+    }
+    let mut cursor = *emitted_bytes;
+    let mut delta = String::new();
+    while cursor < decoded.len() {
+        match std::str::from_utf8(&decoded[cursor..]) {
+            Ok(text) => {
+                delta.push_str(text);
+                cursor = decoded.len();
+            }
+            Err(err) => {
+                let valid = err.valid_up_to();
+                if valid != 0 {
+                    // SAFETY: `valid_up_to` is the exact valid UTF-8 prefix certified by Rust.
+                    delta.push_str(unsafe {
+                        std::str::from_utf8_unchecked(&decoded[cursor..cursor + valid])
+                    });
+                    cursor += valid;
+                }
+                match err.error_len() {
+                    None => break,
+                    Some(invalid) => {
+                        delta.push('\u{fffd}');
+                        cursor += invalid;
+                    }
+                }
+            }
+        }
+    }
+    *emitted_bytes = cursor;
+    delta
+}
+
 #[cfg(test)]
 mod tests;
 

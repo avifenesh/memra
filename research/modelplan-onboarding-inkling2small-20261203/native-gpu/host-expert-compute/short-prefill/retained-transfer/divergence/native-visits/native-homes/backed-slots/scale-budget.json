@@ -1,0 +1,69 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "policy_sha256": "ab541a4cdeb0ccc6e5ce83128c5875d166c484fdb5ca823dc20433693f81e32c",
+  "bytes_per_expert": 41472,
+  "train_prompt_sha256": [
+    "a38f5a97e1de09ddcf179d056631b352afaa41e2625ec92d2ba3a5c3c30af86f",
+    "72166fb8709e8bb27639b53a43827f008d9a518ec9abe4ff6b97e35ada5e8f14",
+    "3c887b4917da04d1db08d5ccf00253575e1d9b766cb77205bd0b55b6e1a91275",
+    "861c094b60bd2ab282cf9e7925b8f7f6b9d9217456b010679509b5bc9727f443",
+    "80596e5278b5909c44763a3074c999417141dd4c43c4e33dfed6a0f08bb0e995",
+    "72cbd52e7ce956d89ce404326ad7f576f8ec30a07ce1594602bab6ef75496359",
+    "aacbc6267b00323d05eb0a19b181e8cd784509cb9714f906cdd7e734d8314602",
+    "e218538edc9ffd25c5e4f8cebf945e483dd512b4f793ce0147e19eae954805db"
+  ],
+  "train_wire_sha256": [
+    "3a5d821696e02ddbf35e22fab4b4c8cf8111ed833b5efdcf5fceb01b4e3777bd",
+    "47d2597c861900d2980d3e64591debe9b6665241281c39090ab30ffbd89ac53c"
+  ],
+  "selection_order_sha256": "6732bddc795b0da63755aad433843087993d36ab47976e52b4d0d0e17cd819e1",
+  "heldout": {
+    "synchronous": {
+      "32": {
+        "covered_fills": 467,
+        "fills": 3787,
+        "bytes": 33550848,
+        "experts": 809
+      },
+      "64": {
+        "covered_fills": 952,
+        "fills": 3787,
+        "bytes": 67101696,
+        "experts": 1618
+      },
+      "128": {
+        "covered_fills": 1734,
+        "fills": 3787,
+        "bytes": 134203392,
+        "experts": 3236
+      }
+    },
+    "staggered": {
+      "32": {
+        "covered_fills": 584,
+        "fills": 3960,
+        "bytes": 33550848,
+        "experts": 809
+      },
+      "64": {
+        "covered_fills": 1111,
+        "fills": 3960,
+        "bytes": 67101696,
+        "experts": 1618
+      },
+      "128": {
+        "covered_fills": 1913,
+        "fills": 3960,
+        "bytes": 134203392,
+        "experts": 3236
+      }
+    }
+  },
+  "post_load_free_bytes": 4550819840,
+  "later_borrowed_growth_bytes": 4324327424,
+  "later_kv_growth_bytes": 67108864,
+  "remaining_after_accounted_growth_bytes": 159383552,
+  "full_arena_bytes": 490116096,
+  "source_package": "94570147cbb38ce5ce15471916866d49baba65c922c0beb38f483bb634702a3b",
+  "scope": "Measured free VRAM minus growth in two named native allocations, not a post-burst free-memory sample. Scale subsets trained on separate calibration fills and evaluated on archived late held-out routes. Selected fills would save one call versus two-run transfer; this does not measure latency."
+}

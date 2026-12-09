@@ -1,0 +1,66 @@
+{
+  "checkpoint": "16555f40a5860090da898f1bafec667a271fc402",
+  "weights_sha256": "fb225264f0533c474c2c4c5c0a82adf8b2e697ed1ea77a33bb4dd7c094452665",
+  "runner_sha256": "cf35d88a91ea6187dcabffa7a24501849813b5c5160a1cf9719e0583a95b7d61",
+  "corruption_detected": true,
+  "cases": [
+    {
+      "fills": 1,
+      "layer": 12,
+      "step": 49,
+      "submissions": {
+        "fields": 9,
+        "segments": 2,
+        "bank-batch": 1,
+        "layer-batch": 1,
+        "resident-scales": 1
+      },
+      "device_readback": {
+        "fields": "859a6f2bac31bde3e7b1b829ffcea654e50c8041c009975b7f683a026eb27fe5",
+        "segments": "7b5ae516f0847631ffde3577f981c029d5ef6da7100771f3d77f4c9944741ff0",
+        "bank-batch": "7b5ae516f0847631ffde3577f981c029d5ef6da7100771f3d77f4c9944741ff0",
+        "layer-batch": "7b5ae516f0847631ffde3577f981c029d5ef6da7100771f3d77f4c9944741ff0",
+        "resident-scales": "2f5d323c78a7284ce0ecf45532ad342a5d75e96719f9de5562be8facc5dda67f"
+      }
+    },
+    {
+      "fills": 3,
+      "layer": 33,
+      "step": 38,
+      "submissions": {
+        "fields": 27,
+        "segments": 6,
+        "bank-batch": 3,
+        "layer-batch": 1,
+        "resident-scales": 3
+      },
+      "device_readback": {
+        "fields": "586e2575ef454e92936bdc4567560643494e275282eff65f9c03932c744de11c",
+        "segments": "595181b2591d5ac6d7ace67e95752cd6706ea5f9a21e81028d62c3936d2f840e",
+        "bank-batch": "595181b2591d5ac6d7ace67e95752cd6706ea5f9a21e81028d62c3936d2f840e",
+        "layer-batch": "595181b2591d5ac6d7ace67e95752cd6706ea5f9a21e81028d62c3936d2f840e",
+        "resident-scales": "d1ffbd0e0505486859e61e22e3cf3006591b13a67f63b8fc13119e908ad95a9a"
+      }
+    },
+    {
+      "fills": 5,
+      "layer": 35,
+      "step": 40,
+      "submissions": {
+        "fields": 45,
+        "segments": 10,
+        "bank-batch": 3,
+        "layer-batch": 1,
+        "resident-scales": 5
+      },
+      "device_readback": {
+        "fields": "d274bce49dddd5489913971e2a42ed133b8a482a371da4ec117172aed84aa1f8",
+        "segments": "1b1a815c850daf10b773344f14d7cc8c80652af65bdf2709caee01127d7508a2",
+        "bank-batch": "1b1a815c850daf10b773344f14d7cc8c80652af65bdf2709caee01127d7508a2",
+        "layer-batch": "1b1a815c850daf10b773344f14d7cc8c80652af65bdf2709caee01127d7508a2",
+        "resident-scales": "88467d7f4b877d95261b218062288a79210a1bf971f19073d493a0239025eb9b"
+      }
+    }
+  ],
+  "scope": "CPU pointer-copy fixture including reverse-order batch execution, all nine fields and poisoned slot gaps. No performance timings."
+}

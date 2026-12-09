@@ -1,0 +1,68 @@
+{
+ "en_prose": {
+  "prompt_tokens": 3558,
+  "ttft_s": 6.961073945,
+  "decode_tok_s": 16.505995654367485,
+  "message": {
+   "role": "assistant",
+   "content": "",
+   "reasoning_content": "The user wants a summary of the passage in five sentences and names of main characters. Need answer based on passage. Need be careful: passage is from War and Peace, Count Bezúkhov dying, Pierre, Anna Mikháylovna, Prince Vasíli, princesses (Catiche/eldest, Sophie youngest), Lorrain doctor, servants, priests. Need summarize events: Pierre is at dying father's house; confused, attends unction/last rites; father receives sacrament, is moved to bed; Pierre kisses hand, sits by bed; father turns to wall, smiles helplessly, dozes; Pierre leaves; in reception room Prince Vasíli and eldest princess whisper, tea in small drawing room; Anna Mikháylovna and princess argue about what is necessary. Need five sentences exactly. Name main characters. Could include list after five sentences",
+   "tool_calls": []
+  }
+ },
+ "fr": {
+  "prompt_tokens": 3788,
+  "ttft_s": 7.500471564,
+  "decode_tok_s": 15.926664765850077,
+  "message": {
+   "role": "assistant",
+   "content": "",
+   "reasoning_content": "The user wants a summary in French in five sentences and explanation of main character. Need answer in French. Need identify main character: l'évêque (Monseigneur Bienvenu / M. Myriel) in Les Misérables. Need summarize excerpt: he travels to brigands/shepherds despite danger, trusts God, receives stolen pontifical treasure, reflects on inner dangers, then debates with senator materialist philosopher, ironically praises materialism as convenient for irresponsible powerful people. Need five sentences exactly? User asks \"Résume cet extrait en français en cinq phrases et explique le caractère du personnage principal.\" We can provide five-sentence summary plus explanation. Need ensure summary is five phrases. Then explanation maybe separate. Need be accurate.\n\nLet's craft: \n1. L’évêque, malgré les avertissements du maire, part seul chez des bergers",
+   "tool_calls": []
+  }
+ },
+ "ru": {
+  "prompt_tokens": 4542,
+  "ttft_s": 8.576843806,
+  "decode_tok_s": 15.477118801377761,
+  "message": {
+   "role": "assistant",
+   "content": "",
+   "reasoning_content": "The user asks in Russian: summarize article briefly in five sentences and name main characters. Need answer based on article. Need be careful: article is about War and Peace. Need produce five sentences in Russian. Need name main heroes: Андрей Болконский, Пьер Безухов, Наташа Ростова, Николай Ростов, княжна Марья, maybe Кутузов/Наполеон historical. The article mentions \"Лучших своих героев ... князь Андрей, граф Николай, граф Пьер, графиня Наташа и княжна Марья.\" It also mentions Платон Каратаев as ideal. Need answer concise.\n\nNeed ensure exactly five sentences? User asks \"Кратко перескажи статью по-русски в пяти предложениях и назови главных героев романа.\" We can provide five",
+   "tool_calls": []
+  }
+ },
+ "he": {
+  "prompt_tokens": 5061,
+  "ttft_s": 9.334593472,
+  "decode_tok_s": 16.21798567992248,
+  "message": {
+   "role": "assistant",
+   "content": "",
+   "reasoning_content": "The user asks in Hebrew: \"הנה מאמר. [article] סכם את המאמר בעברית בחמישה משפטים ומנה שלוש עובדות חשובות על העיר.\" Need summarize article in Hebrew in five sentences and list three important facts. Need be careful: article is about Jerusalem. Need produce concise summary. Need not browse. Need ensure factual accuracy based on article. Need mention capital of Israel, largest city, holy to three Abrahamic religions, ancient history, UNESCO etc. Need exactly five sentences for summary? Then list three facts. We can structure: \"סיכום (חמישה משפטים):\" with five sentences. Then \"שלוש עובדות חשובות:\" bullet list. Need count sentences carefully.\n\nNeed note political sensitivity: article states Jerusalem is capital of Israel and seat of government; internationally disputed? The user asks summarize article, so",
+   "tool_calls": []
+  }
+ },
+ "code": {
+  "prompt_tokens": 5019,
+  "ttft_s": 8.924472491,
+  "decode_tok_s": 16.485734171869723,
+  "message": {
+   "role": "assistant",
+   "content": "",
+   "reasoning_content": "We need answer user asks explain modules and point out one possible bug with function name. Need inspect code carefully. Need produce final concise but enough.\n\nWe need analyze Rust source. Two modules? First BF16 lossless storage encode. Second decode slots. Need explain and identify one possible bug with function name.\n\nLet's deeply inspect for bugs.\n\nModule 1:\n- Lossless storage of published BF16 words grouped in 256-value blocks. CUDA descriptor little-endian (u32 offset, u16 count, u8 base, u8 raw). But code descriptors Vec<u64> packs length as u64 | WORDS<<32 | low<<48 | raw<<56. It doesn't include count? WORDS constant 256 as u64 <<32 gives bits 32-39? Actually u64 layout: bits 0-31 offset (length),",
+   "tool_calls": []
+  }
+ },
+ "agent": {
+  "prompt_tokens": 4727,
+  "ttft_s": 8.154213406,
+  "decode_tok_s": 16.585222400867035,
+  "message": {
+   "role": "assistant",
+   "content": "I'll start by exploring the repository to understand the codebase and find the prefill path, since the pasted",
+   "reasoning_content": "The user pasted a fragment of a file and asks \"What do you do next?\" This looks like a scenario where I'm a coding agent with tools read_file, grep, run. The user says \"Our prefill is slow on long prompts. Here is the file you asked for:\" and pasted a partial file. The question: what do you do next?\n\nI should probably explore the repo to understand context. The pasted content seems to be Rust code about expert slots, decode retention, etc. The task: prefill slow on long prompts. The file shown appears to be about decode-time expert caching, not prefill. I need to find the prefill code.\n\nLet me start by listing the repo / grepping for prefill.",
+   "tool_calls": []
+  }
+ }
+}

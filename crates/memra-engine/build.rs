@@ -325,6 +325,76 @@ fn main() {
         return;
     }
 
+    if std::env::var_os("CARGO_FEATURE_INKLING_HOST_EXPERTS").is_some()
+        && std::env::var("CARGO_CFG_TARGET_ARCH").as_deref() == Ok("x86_64")
+        && std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("linux")
+    {
+        let src = "cpu/inkling2_exl3_host.cpp";
+        println!("cargo:rerun-if-changed={src}");
+        println!("cargo:rerun-if-env-changed=CXX");
+        let obj = out.join("inkling2_exl3_host.o");
+        let cxx = std::env::var_os("CXX").unwrap_or_else(|| "g++".into());
+        assert!(
+            Command::new(&cxx)
+                .args([
+                    "-O3",
+                    "-std=c++17",
+                    "-fPIC",
+                    "-fopenmp",
+                    "-mavx512f",
+                    "-mavx512bw",
+                    "-mavx512dq",
+                    "-mavx512vl",
+                    "-mavx512vnni",
+                    "-mf16c",
+                    "-mfma",
+                    "-c",
+                    src,
+                    "-o"
+                ])
+                .arg(&obj)
+                .status()
+                .expect("compile Inkling CPU experts")
+                .success()
+        );
+        let router = "cpu/inkling2_router_avx2.cpp";
+        let router_obj = out.join("inkling2_router_avx2.o");
+        println!("cargo:rerun-if-changed={router}");
+        assert!(
+            Command::new(&cxx)
+                .args([
+                    "-O3",
+                    "-std=c++17",
+                    "-fPIC",
+                    "-fopenmp",
+                    "-mavx2",
+                    "-mfma",
+                    "-ffp-contract=off",
+                    "-fno-fast-math",
+                    "-c",
+                    router,
+                    "-o"
+                ])
+                .arg(&router_obj)
+                .status()
+                .expect("compile Inkling AVX2 router")
+                .success()
+        );
+        assert!(
+            Command::new("ar")
+                .arg("crs")
+                .arg(out.join("libinkling2_host.a"))
+                .arg(obj)
+                .arg(router_obj)
+                .status()
+                .expect("archive Inkling CPU experts")
+                .success()
+        );
+        println!("cargo:rustc-link-search=native={}", out.display());
+        println!("cargo:rustc-link-lib=static=inkling2_host");
+        println!("cargo:rustc-link-lib=dylib=gomp");
+        println!("cargo:rustc-link-lib=dylib=stdc++");
+    }
     let nvcc = resolve_nvcc();
     println!("cargo:rerun-if-env-changed=MEMRA_CUDA_ARCH");
     println!("cargo:rerun-if-env-changed=MEMRA_CUTLASS");
@@ -588,6 +658,12 @@ fn main() {
         // fp8_prefill.cu rides the same static-lib kind: a cuBLASLt host launcher + quantize
         // kernels for the MEMRA_PP_FP8 prefill path (runtime-gated; always built — no external
         // header deps beyond the CUDA toolkit, which ships cublasLt).
+        println!("cargo:rerun-if-changed=cu/inkling2_q8_integer_score.cuh");
+        println!("cargo:rerun-if-changed=cu/inkling2_bf16_shared_rows.cuh");
+        println!("cargo:rerun-if-changed=cu/inkling2_bf16_shared_rows.inc");
+        println!("cargo:rerun-if-changed=cu/inkling2_bf16_sgemm_tile.inc");
+        println!("cargo:rerun-if-changed=cu/inkling2_score_passes.cuh");
+        println!("cargo:rerun-if-changed=cu/inkling2_ragged_q8.cuh");
         for mmq_src in [
             "cu/mmq_fp4.cu",
             "cu/mmq_q45k.cu",
@@ -675,6 +751,9 @@ fn main() {
             // Portable CUDA C; peer stores plus a bounded flag wait, no oracle to match, so it
             // takes the default flags rather than dsv4_gpu.cu's -fmad=false.
             "cu/tp_ar.cu",
+            "cu/inkling2_gpu.cu",
+            "cu/exl3_mcg.cu",
+            "cu/inkling2_actq.cu",
         ] {
             println!("cargo:rerun-if-changed={mmq_src}");
             let compile_src =
@@ -812,6 +891,9 @@ fn main() {
             if mmq_src.ends_with("dsv41_gpu.cu") {
                 // The V4.1 kernels mirror the reference's separate fp32 products and sums.
                 args.push("-fmad=false".into());
+            }
+            if mmq_src.ends_with("inkling2_actq.cu") && cuda_arch == "120a" {
+                args.push("-DMEMRA_INK2_BLOCK_SCALED=1".into());
             }
             if compile_src == "cu/dsv41_cutlass.cu" {
                 args.extend([

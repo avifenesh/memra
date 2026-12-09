@@ -48,6 +48,7 @@ pub mod model_plan;
 pub mod nemo;
 pub mod op_registry;
 pub mod placement;
+pub mod quant_groups;
 pub mod safetensors;
 pub mod source;
 pub use memra_spec::oracle as spec_oracle;
