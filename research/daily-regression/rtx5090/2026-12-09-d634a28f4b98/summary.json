@@ -1,0 +1,27 @@
+{
+ "commit": "d634a28f4b98a84340948511a04346eba538ad2c",
+ "date": "2026-12-09",
+ "device": "rtx5090",
+ "failing": [
+  "binaries changed during serve-smoke; the tested bytes are not the hashed build",
+  "binaries changed during perf; the tested bytes are not the hashed build"
+ ],
+ "perf": {
+  "ornith-ai/ornith-1.5-35b-a3b": {
+   "base_median": 172.74,
+   "candidate_median": 172.91,
+   "delta_pct": 0.1,
+   "regressed": false
+  },
+  "qwen/qwen3.8-27b": {
+   "base_median": 27.67,
+   "candidate_median": 27.76,
+   "delta_pct": 0.33,
+   "regressed": false
+  }
+ },
+ "perf_base": "15d846d78e44cd61bad28dd995d289ea07399f4c",
+ "record": "2026-12-09-d634a28f4b98",
+ "status": "fail",
+ "target": "sm_120a"
+}
