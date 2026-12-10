@@ -1,0 +1,16 @@
+{
+ "commit": "c81d0c72beac44d667517ff883df4b955e522e44",
+ "date": "2026-12-10",
+ "device": "gb10",
+ "failing": [
+  "battery: kernel skip budget exceeded: 13 > 11",
+  "perf: perf run printed no decode rate",
+  "binaries changed during serve-smoke; the tested bytes are not the hashed build",
+  "binaries changed during perf; the tested bytes are not the hashed build"
+ ],
+ "perf": null,
+ "perf_base": "d93ba79072a0ba45aae4589ab40b3b7c8b94ff17",
+ "record": "2026-12-10-c81d0c72beac",
+ "status": "fail",
+ "target": "sm_121a"
+}
