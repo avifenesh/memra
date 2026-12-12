@@ -1034,6 +1034,10 @@ struct StepPool {
     dev_sel_ok: bool,
     /// `idxdec`: the device selection's position count; positions sit in `qsa.devpos`.
     dev_sel: Option<usize>,
+    /// Sampled spec verify: when > 0, `forward` returns no host logits and leaves each row's
+    /// top-`topk_k` (id, logit) pairs (value-descending) in `topk_out` instead.
+    topk_k: usize,
+    topk_out: Vec<(u32, f32)>,
 }
 
 /// Per-stream slot names (hc_count is 4 on the artifact, 2 on the tiny plan; the loader
@@ -2266,6 +2270,21 @@ pub fn idx_dec_take_stats() -> (u64, u64) {
         IDX_DEC_ROWS.swap(0, std::sync::atomic::Ordering::Relaxed),
         IDX_DEC_AUDITED.swap(0, std::sync::atomic::Ordering::Relaxed),
     )
+}
+
+/// `hcw` (default OFF pending its A/B): hyper-connection read-gate stage 1 runs one warp per
+/// row (`hc_diet_stage1w_f32`, 8 rows per block, warp-shuffle reduction only) instead of a
+/// block-wide reduction per row. Accumulation class against stage 1.
+pub const HC_WARP_ROWS_DEFAULT: bool = false;
+static HC_WARP_ROWS: std::sync::atomic::AtomicBool =
+    std::sync::atomic::AtomicBool::new(HC_WARP_ROWS_DEFAULT);
+
+pub fn set_hc_warp_rows(on: bool) {
+    HC_WARP_ROWS.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+fn hc_warp_rows_on() -> bool {
+    HC_WARP_ROWS.load(std::sync::atomic::Ordering::Relaxed)
 }
 
 static HOST_CACHE_ALLOC_WARNED: std::sync::atomic::AtomicBool =
@@ -3579,6 +3598,7 @@ pub fn seam_state(name: &str) -> Option<bool> {
         "hostcache" => host_cache_slots() > 0,
         "idxdec" => idx_dec_on(),
         "trunkw8" => trunk_w8_on(),
+        "hcw" => hc_warp_rows_on(),
         "vfuse" => verify_fused_on(),
         "idxdev" => idx_dev_on(),
         "idxsel" => idx_sel_on(),
@@ -3653,6 +3673,7 @@ pub fn seam_names() -> &'static [&'static str] {
         "hostcache",
         "idxdec",
         "trunkw8",
+        "hcw",
         "vfuse",
         "longatt",
         "idxdev",
@@ -3701,6 +3722,7 @@ fn seam_dispatch(name: &str, on: bool, value: Option<&str>, apply: bool) -> bool
         "kvv8" => seam!(set_kv_v8(on)),
         "idxdec" => seam!(set_idx_dec(on)),
         "trunkw8" => seam!(set_trunk_w8(on)),
+        "hcw" => seam!(set_hc_warp_rows(on)),
         // Count-valued: bare `hostcache` = HOST_CACHE_DEFAULT_SLOTS, `hostcache=0` off,
         // `hostcache=N` N slots per host layer; a non-number returns false.
         "hostcache" => {
@@ -6281,10 +6303,16 @@ fn launch_hc_diet_stage1(
     {
         return Err("hc_diet_stage1_f32: output buffers too short".into());
     }
-    let f = e.func("hc_diet_stage1_f32");
+    let warp_rows = hc_warp_rows_on();
+    let rows_pb = if warp_rows { 8 } else { ROWS_PB };
+    let f = e.func(if warp_rows {
+        "hc_diet_stage1w_f32"
+    } else {
+        "hc_diet_stage1_f32"
+    });
     let cfg = LaunchConfig {
         grid_dim: (
-            total_rows.div_ceil(ROWS_PB) as u32,
+            total_rows.div_ceil(rows_pb) as u32,
             t as u32,
             streams as u32,
         ),
@@ -6296,7 +6324,7 @@ fn launch_hc_diet_stage1(
         rank as i32,
         streams as i32,
         n_inj as i32,
-        ROWS_PB as i32,
+        rows_pb as i32,
     );
     let winj = winj_b16.unwrap_or(wdown_b16); // unread when n_inj == 0
     let stream = e.gpu.stream();
@@ -7276,6 +7304,30 @@ fn w8_matvec(
         };
         let (aq, ad) = e.quantize_q8_1_view(&xv, t, in_f)?;
         let (inf, outf) = (in_f as i32, out_f as i32);
+        if t == 1
+            && in_f % 1024 == 0
+            && matches!(in_f / 1024, 1 | 2 | 4)
+            && out_f.div_ceil(4) >= 4 * e.sm_count().max(1) as usize
+        {
+            let wpb: u32 = 4;
+            let f = e.func("q4e_w8_matvec_rp");
+            let cfg = LaunchConfig {
+                grid_dim: ((out_f as u32).div_ceil(wpb), 1, 1),
+                block_dim: (32, wpb, 1),
+                shared_mem_bytes: 0,
+            };
+            let mut b = stream.launch_builder(&f);
+            b.arg(mirror)
+                .arg(&aq)
+                .arg(&ad)
+                .arg(&y_ptr)
+                .arg(&inf)
+                .arg(&outf);
+            unsafe {
+                b.launch(cfg)?;
+            }
+            return Ok(true);
+        }
         if t == 1 {
             let g2 = out_f.div_ceil(4) < 4 * e.sm_count().max(1) as usize;
             let f = e.func(if g2 {
@@ -12683,9 +12735,19 @@ impl Qwen4ExpGpu {
             }
             return Ok(out);
         }
+        // Sampled verify: device top-k per row + a small dtoh instead of the [t, vocab] block.
+        let topk_k = ws.topk_k;
+        let out = if topk_k > 0 {
+            prof_section(e, "logits.topk", || {
+                let (vals, ids) = e.topk_rows(&logits, t, self.vocab, topk_k)?;
+                let hv = e.gpu.stream().clone_dtoh(&vals.slice(0..t * topk_k))?;
+                let hi = e.gpu.stream().clone_dtoh(&ids.slice(0..t * topk_k))?;
+                ws.topk_out = hi.into_iter().zip(hv).collect();
+                Ok(Vec::new())
+            })?
         // Verify fast path: per-row device argmax + a 4t-byte dtoh instead of the
         // [t, vocab] block (the spec loop reads target rows only).
-        let out = if let Some((argmax_rows, toks)) = argmax_sink {
+        } else if let Some((argmax_rows, toks)) = argmax_sink {
             prof_section(e, "logits.argmax", || {
                 for row in 0..t {
                     e.argmax_token_device_col(&logits, row, self.vocab, toks, row)?;
@@ -16697,6 +16759,39 @@ fn sample_row(cfg: &SpecSamplerCfg, rng: &mut SpecRng, row: &[f32]) -> u32 {
     top[cut - 1].0
 }
 
+/// `sample_row` over a row's device top-k list (value-descending, ties to the lower id):
+/// the same temperature / top_p / draw arithmetic on the same candidates.
+fn sample_from_topk(cfg: &SpecSamplerCfg, rng: &mut SpecRng, top: &[(u32, f32)]) -> u32 {
+    let k = (cfg.top_k.max(1) as usize).min(top.len());
+    let top = &top[..k];
+    let temp = cfg.temperature.max(1e-6);
+    let mx = top[0].1;
+    let mut probs: Vec<f32> = top.iter().map(|&(_, v)| ((v - mx) / temp).exp()).collect();
+    let sum: f32 = probs.iter().sum();
+    for p in &mut probs {
+        *p /= sum;
+    }
+    let mut cut = probs.len();
+    let mut acc = 0.0f32;
+    for (i, &p) in probs.iter().enumerate() {
+        acc += p;
+        if acc >= cfg.top_p {
+            cut = i + 1;
+            break;
+        }
+    }
+    let renorm: f32 = probs[..cut].iter().sum();
+    let draw = rng.next_f32() * renorm;
+    let mut acc = 0.0f32;
+    for (i, &p) in probs[..cut].iter().enumerate() {
+        acc += p;
+        if draw < acc {
+            return top[i].0;
+        }
+    }
+    top[cut - 1].0
+}
+
 /// Host argmax with the plain chain's tie rule (strictly-greater keeps the smallest
 /// index) — bit-identical to the device 2-pass argmax (argmax-gate contract), which is
 /// what lets the trace and plain-tail paths commit host argmaxes without moving a chain.
@@ -17735,7 +17830,17 @@ impl Qwen4ExpGpu {
             chunk.push(tip);
             chunk.extend_from_slice(&drafts);
             let tlen = chunk.len();
-            let host_logits = self.forward(e, &chunk, state, None)?;
+            let topk_k = match sampler.as_ref() {
+                Some(cfg) if !tracing && (1..=32).contains(&(cfg.top_k as usize)) => {
+                    cfg.top_k as usize
+                }
+                _ => 0,
+            };
+            state.ws.topk_k = topk_k;
+            let host_logits = self.forward(e, &chunk, state, None);
+            state.ws.topk_k = 0;
+            let host_logits = host_logits?;
+            let topk_rows = std::mem::take(&mut state.ws.topk_out);
             // Deferred seam: the t == 1 zero-draft verify also commits through the
             // device argmax (want_argmax_t1) — no [1, vocab] row + host scan.
             let targets: Vec<u32> = if greedy && !tracing && (tlen > 1 || deferred) {
@@ -17743,6 +17848,20 @@ impl Qwen4ExpGpu {
             } else if greedy {
                 (0..tlen)
                     .map(|row| host_argmax(&host_logits[row * vocab..(row + 1) * vocab]) as u32)
+                    .collect()
+            } else if topk_k > 0 {
+                let cfg = sampler.as_ref().expect("sampled mode");
+                if topk_rows.len() != tlen * topk_k {
+                    return Err("qwen4exp_gpu: sampled verify top-k rows missing".into());
+                }
+                (0..tlen)
+                    .map(|row| {
+                        sample_from_topk(
+                            cfg,
+                            &mut rng,
+                            &topk_rows[row * topk_k..(row + 1) * topk_k],
+                        )
+                    })
                     .collect()
             } else {
                 let cfg = sampler.as_ref().expect("sampled mode");

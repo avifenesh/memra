@@ -456,6 +456,15 @@ With W8 and all 40 expert layers on the card (reserve 2900, `layout/decprof4/`):
 moved decode by <=3% (`layout/memclock/`): decode is not bound by the memory clock. Expert-kernel shapes
 (`selgroup`, `layout/selgroup/`): no shape beats the default beyond run-to-run spread (~1 ms).
 
+Unlocked clocks (as the recipe measured; `layout/unlocked/`, `layout/sampled*/`, 600-token code prompt, 384-256
+new tokens, `trunkw8`, MTP head drafting): plain decode 82-85 tok/s; greedy spec k=1 114-118, k=2 100-107,
+k=3 90-92 (byte-identical to plain); SAMPLED spec (temp 1.0, top_p 0.95, top_k 20) k=1 89-97, k=2 83-91.
+The sampled verify now samples from a device top-k per row (`logits.topk`, `e.topk_rows`) instead of
+reading back [t, 248320] logits and partial-sorting them on the host. A 3-row verify costs ~1.5 plain
+steps, close to its byte ratio (dense weights once, routed experts per row). `hcw` (warp-per-row hyper
+gate stage 1) and a front-loaded W8 row kernel (`q4e_w8_matvec_rp`, bit-identical to `qmatvec_q8_0_mmvq_rp`,
+default) moved decode by <=0.3 ms.
+
 ## Next
 
 1. Decode is ~15.7-16.1 ms at 8K. Left: the bf16 trunk matvecs (~5.9 ms), the n-gram SSD reads at the

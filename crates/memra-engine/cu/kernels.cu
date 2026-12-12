@@ -6052,3 +6052,129 @@ extern "C" __global__ void q4e_q8rp_rows_to_bf16(const unsigned char* __restrict
         out[i] = __bfloat16_as_ushort(__float2bfloat16_rn(__fmul_rn(s, q)));
     }
 }
+
+// trunkw8 decode matvec over a planar q8_0 window (int8 plane rows*in_f, fp16 scale plane), t=1,
+// one warp per row. Every lane loads ALL of its weight blocks (NB = in_f/1024 per lane) before its
+// dp4a chain, so a short row (in_f 2048: two blocks per lane) has its loads in flight together.
+// The per-lane block order (blk = lane + 32j) and the warp reduction are qmatvec_q8_0_mmvq_rp's,
+// so outputs are bit-identical to it.
+template <int NB>
+__device__ __forceinline__ void q4e_w8_row(const unsigned char* __restrict__ W,
+                                           const signed char* __restrict__ aq,
+                                           const float* __restrict__ ad, float* __restrict__ y,
+                                           int in_f, int out_f, int o) {
+    const int lane = threadIdx.x;
+    const int nblk = in_f / 32;
+    const unsigned char* wq = W + (size_t)o * nblk * 32;
+    const unsigned short* wd = (const unsigned short*)(W + (size_t)out_f * nblk * 32) + (size_t)o * nblk;
+    int4 w0[NB], w1[NB];
+    float dw[NB];
+#pragma unroll
+    for (int j = 0; j < NB; ++j) {
+        const int blk = lane + 32 * j;
+        w0[j] = __ldcs((const int4*)(wq + (size_t)blk * 32));
+        w1[j] = __ldcs((const int4*)(wq + (size_t)blk * 32 + 16));
+        dw[j] = __half2float(__ushort_as_half(wd[blk]));
+    }
+    float acc = 0.0f;
+#pragma unroll
+    for (int j = 0; j < NB; ++j) {
+        const int blk = lane + 32 * j;
+        const int4* a16 = (const int4*)(aq + blk * 32);
+        const int4 a01 = a16[0], a23 = a16[1];
+        int s = 0;
+        s = __dp4a(w0[j].x, a01.x, s);
+        s = __dp4a(w0[j].y, a01.y, s);
+        s = __dp4a(w0[j].z, a01.z, s);
+        s = __dp4a(w0[j].w, a01.w, s);
+        s = __dp4a(w1[j].x, a23.x, s);
+        s = __dp4a(w1[j].y, a23.y, s);
+        s = __dp4a(w1[j].z, a23.z, s);
+        s = __dp4a(w1[j].w, a23.w, s);
+        acc += dw[j] * ad[blk] * (float)s;
+    }
+#pragma unroll
+    for (int off = 16; off > 0; off >>= 1) acc += __shfl_xor_sync(0xffffffffu, acc, off);
+    if (lane == 0) y[o] = acc;
+}
+
+extern "C" __global__ void q4e_w8_matvec_rp(const unsigned char* __restrict__ W,
+                                           const signed char* __restrict__ aq,
+                                           const float* __restrict__ ad, float* __restrict__ y,
+                                           int in_f, int out_f) {
+    const int o = blockIdx.x * blockDim.y + threadIdx.y;
+    if (o >= out_f) return;
+    switch (in_f / 1024) {
+        case 1: q4e_w8_row<1>(W, aq, ad, y, in_f, out_f, o); break;
+        case 2: q4e_w8_row<2>(W, aq, ad, y, in_f, out_f, o); break;
+        case 4: q4e_w8_row<4>(W, aq, ad, y, in_f, out_f, o); break;
+        default: break;
+    }
+}
+
+// hcw seam (accumulation class against hc_diet_stage1_f32): the stage-1 prologue verbatim (plane
+// copy, RMS, normalize into smem), then ONE WARP PER ROW over the block's rows (8 warps, rows_pb
+// rows) with a warp-shuffle reduction only: no block-wide barrier per row, and a block's plane
+// work amortized over rows_pb rows. Same outputs and layout as stage 1.
+extern "C" __global__ void hc_diet_stage1w_f32(
+        const unsigned long long* __restrict__ planes, const float* __restrict__ nw,
+        const unsigned short* __restrict__ wdown, const unsigned short* __restrict__ winj,
+        float* __restrict__ parts, float* __restrict__ inj_parts, float* __restrict__ inv_out,
+        int hidden, int rank, int streams, int n_inj, int rows_pb, float eps) {
+    extern __shared__ float sm[];
+    int s = blockIdx.z;
+    int tok = blockIdx.y;
+    int tid = threadIdx.x;
+    const float* x = reinterpret_cast<const float*>(planes[s]) + (size_t)tok * hidden;
+    float acc = 0.0f;
+    for (int i = tid; i < hidden; i += blockDim.x) {
+        float v = x[i];
+        sm[i] = v;
+        acc += v * v;
+    }
+    __shared__ float red[32];
+    for (int o = 16; o > 0; o >>= 1) acc += __shfl_down_sync(0xffffffff, acc, o);
+    if ((tid & 31) == 0) red[tid >> 5] = acc;
+    __syncthreads();
+    if (tid < 32) {
+        float v = (tid < (blockDim.x + 31) / 32) ? red[tid] : 0.0f;
+        for (int o = 16; o > 0; o >>= 1) v += __shfl_down_sync(0xffffffff, v, o);
+        if (tid == 0) red[0] = v;
+    }
+    __syncthreads();
+    float inv = rsqrtf(red[0] / (float)hidden + eps);
+    if (blockIdx.x == 0 && tid == 0) inv_out[(size_t)tok * streams + s] = inv;
+    const float* nwr = nw + (size_t)s * hidden;
+    for (int i = tid; i < hidden; i += blockDim.x) sm[i] = sm[i] * inv * nwr[i];
+    __syncthreads();
+    const int warp = tid >> 5, lane = tid & 31, nwarp = blockDim.x >> 5;
+    const int n8 = hidden >> 3;
+    for (int r_local = warp; r_local < rows_pb; r_local += nwarp) {
+        int row = blockIdx.x * rows_pb + r_local;
+        if (row >= rank + n_inj) break;
+        const unsigned short* wrow =
+            (row < rank) ? wdown + ((size_t)s * rank + row) * (size_t)hidden
+                         : winj + ((size_t)(row - rank) * streams + s) * (size_t)hidden;
+        const uint4* w4 = reinterpret_cast<const uint4*>(wrow);
+        float racc = 0.0f;
+        for (int g = lane; g < n8; g += 32) {
+            uint4 pk = w4[g];
+            const float4* xv = reinterpret_cast<const float4*>(sm + ((long)g << 3));
+            float4 xa = xv[0];
+            float4 xb = xv[1];
+            racc = fmaf(__uint_as_float(pk.x << 16), xa.x, racc);
+            racc = fmaf(__uint_as_float(pk.x & 0xffff0000u), xa.y, racc);
+            racc = fmaf(__uint_as_float(pk.y << 16), xa.z, racc);
+            racc = fmaf(__uint_as_float(pk.y & 0xffff0000u), xa.w, racc);
+            racc = fmaf(__uint_as_float(pk.z << 16), xb.x, racc);
+            racc = fmaf(__uint_as_float(pk.z & 0xffff0000u), xb.y, racc);
+            racc = fmaf(__uint_as_float(pk.w << 16), xb.z, racc);
+            racc = fmaf(__uint_as_float(pk.w & 0xffff0000u), xb.w, racc);
+        }
+        for (int o = 16; o > 0; o >>= 1) racc += __shfl_xor_sync(0xffffffff, racc, o);
+        if (lane == 0) {
+            if (row < rank) parts[((size_t)tok * streams + s) * rank + row] = racc;
+            else inj_parts[((size_t)tok * n_inj + (row - rank)) * streams + s] = racc;
+        }
+    }
+}
