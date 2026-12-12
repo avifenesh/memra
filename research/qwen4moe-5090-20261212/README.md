@@ -357,8 +357,8 @@ faster than the earlier K8/V5 runs at 2K (30 vs 34-35 ms): q8_0 decodes more che
 
 Decode profile at the locked 1.8 GHz clock (`layout/decprof/`): sync-bounded section shares over 16 steps per
 rung (`out/ladder-decprof-sect.tsv`) and an nsys window over one warm 21-step round at 8K
-(`qwen4exp_real_gate --profiler-window` now opens it on the ladder's deepest rung; `dec8k.nsys-rep`, stats in
-`st_*.csv`). Per step at 8K:
+(`qwen4exp_real_gate --profiler-window` now opens it on the ladder's deepest rung; stats in `st_*.csv`, the
+`.nsys-rep` stays local). Per step at 8K:
 - `moe.dequant` 25% of the attributed time, the largest section at every rung. The 3 MoE layers past the
   `--promote-experts 3000` budget keep their NVFP4 bank in host RAM, and each decode step uploaded all 8
   routed experts of each (72 uploads), dequantized them to bf16, widened to f32, scaled, and ran cuBLAS
@@ -397,6 +397,10 @@ with the same fork, decode 40.1 -> 19.3 ms. At reserve 3000 the 2,048 goldens re
 all 2,048 rows in one chunk while recording every layer, ran out of memory with the slots in place (the
 off arm peaks at 23.8 of 24.4 GB). The ladder's 2,048-row chunks to 8K fit. `qwen4exp_gpu_gate` passes
 with the new seam in its table (`layout/hostcache/gpu-gate.tsv`).
+
+With `hostcache` on (`layout/decprof2/`, same window): kernels ~13 ms of a 17.0 ms step under nsys
+(16.1 ms without). bf16 trunk matvecs 5.9 ms move ~3.9 GB per token (~660 GB/s; lm_head alone is 1 GB);
+grouped expert kernels 2.2 ms; hyper-connection stages 2.0 ms; 28 device-to-host waits per step remain.
 
 ## Next
 
