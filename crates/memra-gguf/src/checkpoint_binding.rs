@@ -229,13 +229,29 @@ pub fn bind_census(
     let dialect = census.dialect;
     let output_head = output_head_for(pack, cfg, census)?;
     let options = ContractOptions { output_head };
-    let contract = compile_contract(pack, cfg, plan, dialect, options).map_err(|error| {
+    let mut contract = compile_contract(pack, cfg, plan, dialect, options).map_err(|error| {
         CheckpointBindError::Contract {
             family,
             dialect,
             error: Box::new(error),
         }
     })?;
+    if dialect == CheckpointDialect::HfSafetensors {
+        // The census names tensors through `canonical_hf_name` (wrapper prefixes dropped); a
+        // contract that keeps the raw checkpoint path (the qwen4_exp program's packs, whose
+        // engines read tensors by those names) binds under the same canonical names here.
+        // Idempotent for contracts already written canonically.
+        for requirement in &mut contract.requirements {
+            for name in &mut requirement.names {
+                *name = canonical_hf_name(name);
+            }
+            if let Some(auxiliaries) = requirement.auxiliaries.as_mut() {
+                for name in auxiliaries {
+                    *name = canonical_hf_name(name);
+                }
+            }
+        }
+    }
     let entries: Vec<_> = census.tensors.iter().map(|row| row.entry.clone()).collect();
     let bound = contract
         .bind(&entries)

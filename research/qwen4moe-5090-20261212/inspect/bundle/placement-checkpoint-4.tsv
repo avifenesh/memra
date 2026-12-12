@@ -1,0 +1,14 @@
+basis	checkpoint_physical_bytes
+plan_sha256	77d93420d0c6b5ac4a347b9efc06e804b11022846b4c2edfa60af98d2ebc6866
+context_tokens	0
+warning	not exact HBM: loader expansions, repacks, mirrors, KV and workspaces require runtime planning
+status	passed
+MEMRA_PP_STAGES	4
+MEMRA_PP_DEVICES	0,1,2,3
+MEMRA_PP_SPLITS	1,2,5
+max_stage_bytes	21067226780
+stage	device	layers	weight_bytes	fixed_bytes	total_bytes
+0	0	0..1	544710016	1910261216	2454971232
+1	1	1..2	21067226780	0	21067226780
+2	2	2..5	1623842048	0	1623842048
+3	3	5..40	18972258560	1585148416	20557406976

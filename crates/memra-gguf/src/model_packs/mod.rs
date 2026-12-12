@@ -39,6 +39,7 @@ pub mod qwen3_moe;
 /// hosted CI against the pinned artifact's own headers with no weights and no GPU.
 pub mod qwen3_tts;
 pub mod qwen4_exp;
+pub mod qwen4_moe;
 pub mod step35;
 pub mod whisper;
 
@@ -290,6 +291,7 @@ pub const PACKS: &[&ModelPack] = &[
     &deepseek_v41::PACK,
     &inkling2::PACK,
     &qwen4_exp::PACK,
+    &qwen4_moe::PACK,
     &step35::PACK,
     &hy3::PACK,
     &hy_v4_flash::PACK,

@@ -102,6 +102,52 @@ pub enum ExpertDialect {
     PerExpertModelopt,
 }
 
+/// How a checkpoint stores the n-gram/PLE embedding table.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum NgramLayout {
+    /// `ngram_embedding.shard_S.weight` BF16, `split_ngram_parts` shards (the BF16 export).
+    ShardedBf16,
+    /// One `ngram_embedding.weight` BF16 tensor (the Qwen3.8-Flash-Next NVFP4 mint).
+    UnshardedBf16,
+    /// `ngram_embedding.shard_S.weight` F8_E4M3 plus ONE F32 `ngram_embedding.weight_scale`
+    /// of shape [1] for the whole table (Avifenesh/Qwen4-35B-A3B-NVFP4; census
+    /// research/qwen4moe-5090-20261212/raw/census-names.tsv).
+    ShardedFp8E4m3TensorScale,
+}
+
+/// Everything a `qwen4_exp`-program checkpoint can vary in, beyond config geometry. The
+/// math is shared; these choose names, dtypes and auxiliaries only.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ArtifactLayout {
+    /// Trunk routed experts.
+    pub experts: ExpertDialect,
+    /// MTP-block routed experts (the Flash-Next mint grafts them back as fused BF16).
+    pub mtp_experts: ExpertDialect,
+    /// Per-expert modelopt rows carry an `input_scale` sibling (absent on W4A16 exports).
+    pub input_scale: bool,
+    pub ngram: NgramLayout,
+}
+
+impl ArtifactLayout {
+    /// The two Qwen3.8-Flash-Next artifacts, keyed by their trunk expert dialect.
+    pub const fn for_expert_dialect(experts: ExpertDialect) -> Self {
+        match experts {
+            ExpertDialect::FusedBanks => Self {
+                experts,
+                mtp_experts: ExpertDialect::FusedBanks,
+                input_scale: true,
+                ngram: NgramLayout::ShardedBf16,
+            },
+            ExpertDialect::PerExpertModelopt => Self {
+                experts,
+                mtp_experts: ExpertDialect::FusedBanks,
+                input_scale: true,
+                ngram: NgramLayout::UnshardedBf16,
+            },
+        }
+    }
+}
+
 /// The tensor contract for an explicit expert dialect. `ModelPack::compile_tensor_contract`
 /// keeps the FusedBanks (BF16-census) default; loaders that probed the artifact call this.
 pub fn tensor_contract_for(
@@ -109,7 +155,22 @@ pub fn tensor_contract_for(
     plan: &ModelPlan,
     experts: ExpertDialect,
 ) -> Result<TensorContract, TensorContractError> {
-    schema_impl(config, plan, CheckpointDialect::HfSafetensors, experts)
+    schema_impl(
+        config,
+        plan,
+        CheckpointDialect::HfSafetensors,
+        ArtifactLayout::for_expert_dialect(experts),
+    )
+}
+
+/// The tensor contract for a full artifact layout (sibling packs that share this program).
+pub fn tensor_contract_for_layout(
+    config: &ModelConfig,
+    plan: &ModelPlan,
+    dialect: CheckpointDialect,
+    layout: ArtifactLayout,
+) -> Result<TensorContract, TensorContractError> {
+    schema_impl(config, plan, dialect, layout)
 }
 
 fn tensor_schema(
@@ -118,14 +179,26 @@ fn tensor_schema(
     dialect: CheckpointDialect,
     _options: ContractOptions,
 ) -> Result<TensorContract, TensorContractError> {
-    schema_impl(config, plan, dialect, ExpertDialect::FusedBanks)
+    schema_impl(
+        config,
+        plan,
+        dialect,
+        ArtifactLayout::for_expert_dialect(ExpertDialect::FusedBanks),
+    )
 }
 
-/// Trunk layer / expert / projection of a per-expert row (`model.language_model.layers.N.
-/// mlp.experts.E.{gate,up,down}_proj.weight`). MTP names never match (fused BF16 graft).
-fn per_expert_weight(name: &str) -> Option<(u32, u32, ExpertTensor)> {
-    let rest = name.strip_prefix("model.language_model.layers.")?;
-    let (layer, rest) = rest.split_once('.')?;
+/// Layer / expert / projection of a per-expert row: trunk
+/// `model.language_model.layers.N.mlp.experts.E.{gate,up,down}_proj.weight`, or the MTP block
+/// `mtp.layers.K.mlp.experts.E.*` at global layer `n_trunk + K` (the MtpBlockPlan index).
+fn per_expert_weight(name: &str, n_trunk: u32) -> Option<(u32, u32, ExpertTensor)> {
+    let (layer, rest) = if let Some(rest) = name.strip_prefix("model.language_model.layers.") {
+        let (layer, rest) = rest.split_once('.')?;
+        (layer.parse::<u32>().ok()?, rest)
+    } else {
+        let rest = name.strip_prefix("mtp.layers.")?;
+        let (depth, rest) = rest.split_once('.')?;
+        (n_trunk + depth.parse::<u32>().ok()?, rest)
+    };
     let rest = rest.strip_prefix("mlp.experts.")?;
     let (expert, rest) = rest.split_once('.')?;
     let tensor = match rest {
@@ -134,7 +207,7 @@ fn per_expert_weight(name: &str) -> Option<(u32, u32, ExpertTensor)> {
         "down_proj.weight" => ExpertTensor::Down,
         _ => return None,
     };
-    Some((layer.parse().ok()?, expert.parse().ok()?, tensor))
+    Some((layer, expert.parse().ok()?, tensor))
 }
 
 /// The dsv4 `quant_primary` twin: a modelopt scale sibling folds into its `.weight`
@@ -155,7 +228,7 @@ fn schema_impl(
     config: &ModelConfig,
     plan: &ModelPlan,
     dialect: CheckpointDialect,
-    experts: ExpertDialect,
+    layout: ArtifactLayout,
 ) -> Result<TensorContract, TensorContractError> {
     if dialect != CheckpointDialect::HfSafetensors {
         return Err(TensorContractError::UnsupportedPlanOperation {
@@ -163,7 +236,7 @@ fn schema_impl(
         });
     }
     let n_trunk = plan.layers.len() as u32;
-    let expected = expected_census_for(config, experts);
+    let expected = expected_census_layout(config, layout);
     let mut requirements = Vec::new();
     // The 128 ngram shards are ONE semantic bank (concat on dim 0, shard order = index
     // order — SEMANTICS.md §Loading notes); collect them into a single All-mode group.
@@ -211,7 +284,7 @@ fn schema_impl(
         }
         // Per-expert projections (PerExpertModelopt): TensorId::Expert rows, the dsv4
         // per-expert-requirement pattern (per-row auxiliaries cannot ride an All-group).
-        if let Some((layer, expert, tensor)) = per_expert_weight(name) {
+        if let Some((layer, expert, tensor)) = per_expert_weight(name, n_trunk) {
             let stem = name
                 .strip_suffix(".weight")
                 .expect("per-expert weight name");
@@ -247,7 +320,7 @@ fn schema_impl(
                 names: vec![name.clone()],
                 match_mode: TensorMatch::OneOf,
                 shape,
-                owner: TensorOwner::Layer(layer),
+                owner: tensor_owner(name),
                 transform: TensorTransform::Identity,
                 quant,
                 auxiliaries: Some(auxiliaries),
@@ -258,6 +331,11 @@ fn schema_impl(
         let quant = match spec.dtype {
             "BF16" => QuantConstraint::ExactFloat(FloatType::Bf16),
             "I64" => QuantConstraint::I64,
+            // Only the FP8 n-gram table's tensor-wide scale (NgramLayout::
+            // ShardedFp8E4m3TensorScale); modelopt F32 siblings fold into their primaries above.
+            "F32" if name.ends_with(".ngram_embedding.weight_scale") => {
+                QuantConstraint::ExactFloat(FloatType::F32)
+            }
             _ => {
                 return Err(TensorContractError::UnsupportedPlanOperation {
                     operation: "unknown qwen4_exp dtype",
@@ -280,6 +358,16 @@ fn schema_impl(
         shards.sort_by_key(|(index, _, _)| *index);
         let shape = shards[0].2.shape.clone();
         let bank = format!("{stem}.ngram_embedding");
+        // The FP8 table's tensor-wide F32 scale is its own Family row (its `.weight`
+        // primary does not exist in a sharded artifact, so it cannot ride as an auxiliary).
+        let quant = match layout.ngram {
+            NgramLayout::ShardedFp8E4m3TensorScale => {
+                QuantConstraint::ExactFloat(FloatType::Fp8E4m3)
+            }
+            NgramLayout::ShardedBf16 | NgramLayout::UnshardedBf16 => {
+                QuantConstraint::ExactFloat(FloatType::Bf16)
+            }
+        };
         requirements.push(TensorRequirement {
             id: TensorId::Family {
                 family: "qwen4_exp",
@@ -292,7 +380,7 @@ fn schema_impl(
             // Concatenate on dim 0 in shard order at load; HF skips device placement for
             // this table entirely (host-resident / TP-colwise is the loader's call).
             transform: TensorTransform::Identity,
-            quant: QuantConstraint::ExactFloat(FloatType::Bf16),
+            quant,
             auxiliaries: None,
             required: true,
         });
@@ -320,6 +408,14 @@ pub(crate) fn expected_census(config: &ModelConfig) -> BTreeMap<String, TensorSp
 pub fn expected_census_for(
     config: &ModelConfig,
     experts: ExpertDialect,
+) -> BTreeMap<String, TensorSpec> {
+    expected_census_layout(config, ArtifactLayout::for_expert_dialect(experts))
+}
+
+/// Complete expected tensor map for any artifact layout of the `qwen4_exp` program.
+pub fn expected_census_layout(
+    config: &ModelConfig,
+    layout: ArtifactLayout,
 ) -> BTreeMap<String, TensorSpec> {
     let q = config
         .qwen4exp
@@ -541,7 +637,9 @@ pub fn expected_census_for(
                         vec![out, input / 16],
                     );
                     t(m, format!("{stem}.weight_scale_2"), "F32", vec![]);
-                    t(m, format!("{stem}.input_scale"), "F32", vec![]);
+                    if layout.input_scale {
+                        t(m, format!("{stem}.input_scale"), "F32", vec![]);
+                    }
                 } else {
                     t(m, format!("{stem}.weight"), "BF16", vec![out, input]);
                 }
@@ -634,8 +732,13 @@ pub fn expected_census_for(
         // The BF16 export shards the table (config split_ngram_parts); the NVFP4 mint
         // re-exports it as ONE tensor with a `.weight` suffix (fixture receipt:
         // ngram_embedding.weight BF16 [320001536, 160]).
-        match experts {
-            ExpertDialect::FusedBanks => {
+        match layout.ngram {
+            NgramLayout::ShardedBf16 | NgramLayout::ShardedFp8E4m3TensorScale => {
+                let dtype = if layout.ngram == NgramLayout::ShardedBf16 {
+                    "BF16"
+                } else {
+                    "F8_E4M3"
+                };
                 assert!(
                     total % shards == 0,
                     "qwen4_exp ngram table rows {total} not divisible into {shards} shards"
@@ -645,12 +748,20 @@ pub fn expected_census_for(
                     t(
                         m,
                         format!("{p}ple.ple_embedding.ngram_embedding.shard_{shard}.weight"),
-                        "BF16",
+                        dtype,
                         vec![rows, head_dim],
                     );
                 }
+                if layout.ngram == NgramLayout::ShardedFp8E4m3TensorScale {
+                    t(
+                        m,
+                        format!("{p}ple.ple_embedding.ngram_embedding.weight_scale"),
+                        "F32",
+                        vec![1],
+                    );
+                }
             }
-            ExpertDialect::PerExpertModelopt => {
+            NgramLayout::UnshardedBf16 => {
                 t(
                     m,
                     format!("{p}ple.ple_embedding.ngram_embedding.weight"),
@@ -687,7 +798,7 @@ pub fn expected_census_for(
             gdn(&mut map, &p);
         }
         moe_common(&mut map, &p);
-        match experts {
+        match layout.experts {
             ExpertDialect::FusedBanks => experts_fused(&mut map, &p),
             ExpertDialect::PerExpertModelopt => experts_per_expert(&mut map, &p),
         }
@@ -724,9 +835,13 @@ pub fn expected_census_for(
             hyper(&mut map, format!("{p}attn_hyper_connection."));
             hyper(&mut map, format!("{p}mlp_hyper_connection."));
             qsa(&mut map, &p);
-            // The mint grafts mtp.* as a BF16 shard — fused experts in BOTH dialects.
+            // The Flash-Next mint grafts mtp.* as a BF16 shard (fused experts in both of its
+            // dialects); Qwen4-35B-A3B-NVFP4 quantizes the MTP experts per expert.
             moe_common(&mut map, &p);
-            experts_fused(&mut map, &p);
+            match layout.mtp_experts {
+                ExpertDialect::FusedBanks => experts_fused(&mut map, &p),
+                ExpertDialect::PerExpertModelopt => experts_per_expert(&mut map, &p),
+            }
         }
     }
 
