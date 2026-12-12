@@ -1391,6 +1391,17 @@ fn main() -> Res<()> {
             nvidia_smi()
         );
     }
+    // hostcache slot tables for the layers still in host RAM, allocated before any prefill.
+    {
+        let (layers, bytes) = model.alloc_host_caches(&engine)?;
+        if layers > 0 {
+            println!(
+                "# hostcache\tslots={}\tlayers={layers}\tbytes={:.1}MiB",
+                memra_engine::qwen4exp_gpu::host_cache_slots(),
+                bytes as f64 / (1024.0 * 1024.0)
+            );
+        }
+    }
     let vocab = model.plan.vocab_size as usize;
 
     // ---------------------------------------------------------------- own-gen rank corpus
@@ -4903,12 +4914,21 @@ fn main() -> Res<()> {
                     receipt.push_str(&l.receipt(&format!("rung-timing-{rung}")));
                     std::fs::write(&receipt_path, &receipt)?;
                 }
+                // Host-layer expert cache counters cover this rung's timed rounds only.
+                let _ = memra_engine::qwen4exp_gpu::host_cache_take_stats();
                 let mut round_medians: Vec<f64> = Vec::new();
                 let mut all_warm: Vec<f64> = Vec::new();
                 let mut total_rounds = 3usize;
                 let mut escalated = false;
                 let mut r = 0usize;
                 while r < total_rounds {
+                    // nsys window: round 1 (warm, no graph capture) of the DEEPEST rung only,
+                    // so `nsys profile --capture-range=cudaProfilerApi` sees one clean round.
+                    let window =
+                        args.profiler_window && r == 1 && args.ladder.last() == Some(&rung);
+                    if window {
+                        unsafe { cudarc::driver::sys::cuProfilerStart() };
+                    }
                     let mut step_ms = Vec::with_capacity(round_steps);
                     for step in 0..round_steps {
                         let t_step = Instant::now();
@@ -4925,6 +4945,13 @@ fn main() -> Res<()> {
                         pos += 1;
                         next = argmax(&row) as u32;
                         continuation.push(next);
+                    }
+                    if window {
+                        unsafe { cudarc::driver::sys::cuProfilerStop() };
+                        receipt.push_str(&format!(
+                            "# profiler_window\trung={rung}\tround=1\tsteps={}\n",
+                            step_ms.len()
+                        ));
                     }
                     all_warm.extend_from_slice(&step_ms);
                     let mut s = step_ms.clone();
@@ -4943,6 +4970,14 @@ fn main() -> Res<()> {
                     }
                 }
                 drop(rung_lock);
+                {
+                    let (h, m) = memra_engine::qwen4exp_gpu::host_cache_take_stats();
+                    receipt.push_str(&format!(
+                        "# hostcache\trung={rung}\tslots={}\thits={h}\tmisses={m}\thit_rate={:.4}\n",
+                        memra_engine::qwen4exp_gpu::host_cache_slots(),
+                        h as f64 / (h + m).max(1) as f64
+                    ));
+                }
                 let mut sorted = all_warm.clone();
                 sorted.sort_by(f64::total_cmp);
                 let mean = all_warm.iter().sum::<f64>() / all_warm.len().max(1) as f64;

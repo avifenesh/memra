@@ -353,8 +353,53 @@ Locked-clock ladder (`layout/fdec/`, defaults now K8/V8): decode at 2K-8K 30.0-3
 20.7-22.2 ms (~33 to ~47 tok/s); at 512 21.8-23.3 vs 19.1-21.2 ms. The K8/V8 defaults decode
 faster than the earlier K8/V5 runs at 2K (30 vs 34-35 ms): q8_0 decodes more cheaply than q5_1.
 
+## Decode profile and the host-layer expert cache (`hostcache`)
+
+Decode profile at the locked 1.8 GHz clock (`layout/decprof/`): sync-bounded section shares over 16 steps per
+rung (`out/ladder-decprof-sect.tsv`) and an nsys window over one warm 21-step round at 8K
+(`qwen4exp_real_gate --profiler-window` now opens it on the ladder's deepest rung; `dec8k.nsys-rep`, stats in
+`st_*.csv`). Per step at 8K:
+- `moe.dequant` 25% of the attributed time, the largest section at every rung. The 3 MoE layers past the
+  `--promote-experts 3000` budget keep their NVFP4 bank in host RAM, and each decode step uploaded all 8
+  routed experts of each (72 uploads), dequantized them to bf16, widened to f32, scaled, and ran cuBLAS
+  gemv per projection: ~2.3 ms of kernels plus ~2 ms of host-to-device copies and the allocations around them.
+- Kernels add up to ~15 ms of a 22-24 ms step under nsys: bf16 trunk matvecs ~5.9 ms (lm_head 1.45 ms
+  of it), hyper-connection stages ~2.2 ms, the device layers' grouped expert kernels ~2.0 ms (13.5 MiB
+  per layer in 55 us: ~250 GB/s, a quarter of the card), QSA indexer + split-K attention ~1.2 ms, GDN
+  step scan 0.4 ms.
+- Host side per step: 28 device-to-host waits (routes of the host layers, the host indexer at the QSA
+  layers, logits), ~290 uploads, ~600 pooled allocations, ~540 eager launches beside 67 graph launches.
+
+`hostcache` (default 64 slots): per host layer a device LRU of routed experts. A miss uploads that
+expert's codes and scales into a slot; hit or miss, the layer then runs the grouped NVFP4 kernels of
+the device layers on slot ids, so a host layer computes exactly what a promoted layer computes. Slot
+tables are allocated at load, right after promotion (324 MiB for 3 layers), out of the promote reserve.
+
+Locked-clock ladder (`layout/hostcache/`, two interleaved runs per arm, ms per token at 512 / 2K / 8K):
+
+| arm | run 1 | run 2 | 8K hit rate |
+|---|---|---|---|
+| `hostcache=0` | 20.8 / 22.6 / 21.9 | 20.9 / 22.5 / 21.7 | |
+| 64 slots | 14.6 / 16.0 / 16.1 | 14.5 / 16.2 / 16.1 | 0.73 |
+| 128 slots | 14.7 / 16.2 / 15.8 | 14.9 / 16.5 / 16.1 | 0.88 |
+| 256 slots | 14.7 / 15.8 / 15.5 | 14.3 / 15.4 / 14.9 | 0.97 |
+| `hostcache=0` (load-time build) | 21.0 / 22.3 / 21.5 | 20.7 / 22.6 / 21.5 | |
+| 64 slots (load-time build) | 14.6 / 16.0 / 16.2 | 14.6 / 16.0 / 16.2 | |
+
+About 45 to 62 tok/s at 8K. Most of the gain is the dropped dequant chain, not the hit rate: 64 slots
+take nearly all of it for a quarter of the 256-slot bytes. Every arm's greedy continuations (106
+tokens per rung) are identical to `hostcache=0`.
+
+Goldens: 2,048 with `--promote-experts 3400` (36 layers promoted, 4 cached) 59/64, greedy 32/32 in both arms,
+probe logits byte-identical (prefill does not take the cache), decode 22.0 -> 14.4 ms unlocked. 4,096
+(`--promote-experts 8000`: 25 layers promoted, 15 cached, 1.6 GiB of slots) 61/64, greedy 5/16 in both arms
+with the same fork, decode 40.1 -> 19.3 ms. At reserve 3000 the 2,048 goldens recorder, which prefills
+all 2,048 rows in one chunk while recording every layer, ran out of memory with the slots in place (the
+off arm peaks at 23.8 of 24.4 GB). The ladder's 2,048-row chunks to 8K fit. `qwen4exp_gpu_gate` passes
+with the new seam in its table (`layout/hostcache/gpu-gate.tsv`).
+
 ## Next
 
-1. Decode is ~21 ms at 2K-8K: profile what remains (host overhead per step, the 3 host-banked layers,
-   MoE routing) at the locked clock; per-expert hot residency (top-192 covers 99.1% of decode).
+1. Decode is ~16 ms at 2K-8K. What is left, by size: the bf16 trunk matvecs (~5.9 ms), the device layers' grouped expert kernels at ~250 GB/s (~2 ms), hyper-connection stages (~2.2
+   ms), and the host round trips per step (host indexer at the QSA layers, host-layer routes).
 2. Tether drafter path once the final checkpoint lands.

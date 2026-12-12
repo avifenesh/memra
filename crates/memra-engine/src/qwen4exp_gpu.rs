@@ -281,6 +281,8 @@ struct MoeW {
     /// row-stacked twin (proj-stack residency — see `GdnW::proj_b16`).
     shared_gu_b16: Option<CudaSlice<u8>>,
     shared_down_b16: Option<CudaSlice<u8>>,
+    /// Device LRU of routed experts when the bank is `BankHalf::HostNvfp4` (`hostcache`).
+    host_cache: std::sync::Mutex<Option<HostExpertCache>>,
 }
 
 /// The n-gram embedding table stays HOST-resident (pure gather source).
@@ -2206,6 +2208,187 @@ pub fn set_kv_v8(on: bool) {
 fn kv_v8_on() -> bool {
     KV_V8.load(std::sync::atomic::Ordering::Relaxed)
 }
+/// Device LRU of routed experts for HOST-resident NVFP4 layers at t == 1 (`hostcache` seam,
+/// qwen4moe-5090 lane, decode profile 2026-12-12). Without it every decode step uploads all
+/// routed experts of each host layer (codes + scales, ~1.7 MiB per expert) and runs the f32
+/// dequant chain plus a cuBLAS gemv per projection: about a quarter of the step. With it a
+/// hit costs nothing, a miss uploads into a slot, and both run the device layers' grouped
+/// NVFP4 kernels (`launch_nvfp4_sel_gu_silu` + `launch_nvfp4_sel_matvec`) on slot ids,
+/// i.e. the decode program of a device-resident layer (W4A16 accumulation class instead of
+/// the f32 dequant chain). Value = slots per host layer; 0 = off (per-expert upload path).
+pub const HOST_CACHE_DEFAULT_SLOTS: usize = 64;
+static HOST_CACHE_SLOTS: std::sync::atomic::AtomicUsize =
+    std::sync::atomic::AtomicUsize::new(HOST_CACHE_DEFAULT_SLOTS);
+static HOST_CACHE_HITS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+static HOST_CACHE_MISSES: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+pub fn set_host_cache_slots(n: usize) {
+    HOST_CACHE_SLOTS.store(n, std::sync::atomic::Ordering::Relaxed);
+}
+
+pub fn host_cache_slots() -> usize {
+    HOST_CACHE_SLOTS.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+static HOST_CACHE_ALLOC_WARNED: std::sync::atomic::AtomicBool =
+    std::sync::atomic::AtomicBool::new(false);
+
+/// Make `moe`'s slot table match the current slot count. Ok(false) when the card cannot hold
+/// it even after trimming the pool's cached blocks: that layer then keeps the per-expert upload
+/// path (one warning per process) instead of failing the step. Load-time callers allocate
+/// first (`Qwen4ExpGpuModel::alloc_host_caches`), so this path allocates only when the slot
+/// count changed mid-run.
+fn host_cache_ensure(e: &Engine, moe: &MoeW, hidden: usize) -> Res<bool> {
+    let experts = moe.plan.expert_count as usize;
+    let ff = moe.plan.expert_intermediate_size as usize;
+    let slots = host_cache_slots().min(experts);
+    let mut guard = moe
+        .host_cache
+        .lock()
+        .map_err(|_| "moe host cache lock poisoned")?;
+    if guard.as_ref().map(|c| c.slots) == Some(slots) {
+        return Ok(true);
+    }
+    *guard = None;
+    let made = match HostExpertCache::new(e, slots, experts, hidden, ff) {
+        Ok(c) => Ok(c),
+        Err(_) => {
+            e.gpu.stream().synchronize()?;
+            e.pool_trim_to_zero();
+            HostExpertCache::new(e, slots, experts, hidden, ff)
+        }
+    };
+    match made {
+        Ok(c) => {
+            *guard = Some(c);
+            Ok(true)
+        }
+        Err(err) => {
+            if !HOST_CACHE_ALLOC_WARNED.swap(true, std::sync::atomic::Ordering::Relaxed) {
+                eprintln!(
+                    "qwen4exp_gpu: hostcache slot table ({slots} slots) did not fit ({err}); \
+                     host layers keep the per-expert upload path"
+                );
+            }
+            Ok(false)
+        }
+    }
+}
+
+/// (hits, misses) of routed-expert lookups since the last call; resets both.
+pub fn host_cache_take_stats() -> (u64, u64) {
+    (
+        HOST_CACHE_HITS.swap(0, std::sync::atomic::Ordering::Relaxed),
+        HOST_CACHE_MISSES.swap(0, std::sync::atomic::Ordering::Relaxed),
+    )
+}
+
+/// One host layer's slot table: per projection, `slots` experts' codes and scales laid out
+/// exactly like a device bank (expert-major), so slot ids index them as expert ids would.
+struct HostExpertCache {
+    slots: usize,
+    wbytes: usize,
+    sbytes: usize,
+    codes: [CudaSlice<u8>; 3],
+    scales: [CudaSlice<u8>; 3],
+    macros_dev: [CudaSlice<f32>; 3],
+    macros_host: [Vec<f32>; 3],
+    slot_of: Vec<i32>,
+    owner: Vec<i32>,
+    stamp: Vec<u64>,
+    tick: u64,
+}
+
+impl HostExpertCache {
+    fn new(e: &Engine, slots: usize, experts: usize, hidden: usize, ff: usize) -> Res<Self> {
+        let wbytes = ff * hidden / 2;
+        let sbytes = ff * hidden / 16;
+        let zeros = vec![0.0f32; slots];
+        Ok(Self {
+            slots,
+            wbytes,
+            sbytes,
+            codes: [
+                e.alloc_u8(slots * wbytes)?,
+                e.alloc_u8(slots * wbytes)?,
+                e.alloc_u8(slots * wbytes)?,
+            ],
+            scales: [
+                e.alloc_u8(slots * sbytes)?,
+                e.alloc_u8(slots * sbytes)?,
+                e.alloc_u8(slots * sbytes)?,
+            ],
+            macros_dev: [e.htod(&zeros)?, e.htod(&zeros)?, e.htod(&zeros)?],
+            macros_host: [zeros.clone(), zeros.clone(), zeros],
+            slot_of: vec![-1; experts],
+            owner: vec![-1; slots],
+            stamp: vec![0; slots],
+            tick: 0,
+        })
+    }
+
+    /// Slot ids for `route` (same order), uploading misses into least-recently-used slots
+    /// that this route does not use. `halves` = (codes, scales, macros) of gate, up, down.
+    fn admit(
+        &mut self,
+        e: &Engine,
+        route: &[(usize, f32)],
+        halves: [(&[u8], &[u8], &[f32]); 3],
+    ) -> Res<Vec<i32>> {
+        use std::sync::atomic::Ordering::Relaxed;
+        self.tick += 1;
+        let mut out = vec![-1i32; route.len()];
+        for (i, &(x, _)) in route.iter().enumerate() {
+            let s = self.slot_of[x];
+            if s >= 0 {
+                self.stamp[s as usize] = self.tick;
+                out[i] = s;
+            }
+        }
+        let mut dirty = false;
+        let (mut hits, mut misses) = (0u64, 0u64);
+        for (i, &(x, _)) in route.iter().enumerate() {
+            if out[i] >= 0 {
+                hits += 1;
+                continue;
+            }
+            let victim = (0..self.slots)
+                .filter(|&s| self.stamp[s] != self.tick)
+                .min_by_key(|&s| self.stamp[s])
+                .ok_or("moe host cache: no evictable slot (slots < routed experts)")?;
+            if self.owner[victim] >= 0 {
+                self.slot_of[self.owner[victim] as usize] = -1;
+            }
+            self.owner[victim] = x as i32;
+            self.slot_of[x] = victim as i32;
+            self.stamp[victim] = self.tick;
+            let (w, sb) = (self.wbytes, self.sbytes);
+            for (h, (codes, scales, macros)) in halves.iter().enumerate() {
+                let mut cv = self.codes[h].slice_mut(victim * w..(victim + 1) * w);
+                e.gpu
+                    .stream()
+                    .memcpy_htod(&codes[x * w..(x + 1) * w], &mut cv)?;
+                let mut sv = self.scales[h].slice_mut(victim * sb..(victim + 1) * sb);
+                e.gpu
+                    .stream()
+                    .memcpy_htod(&scales[x * sb..(x + 1) * sb], &mut sv)?;
+                self.macros_host[h][victim] = macros[x];
+            }
+            out[i] = victim as i32;
+            misses += 1;
+            dirty = true;
+        }
+        if dirty {
+            for h in 0..3 {
+                e.htod_f32_into(&self.macros_host[h], &mut self.macros_dev[h])?;
+            }
+        }
+        HOST_CACHE_HITS.fetch_add(hits, Relaxed);
+        HOST_CACHE_MISSES.fetch_add(misses, Relaxed);
+        Ok(out)
+    }
+}
+
 static FDEC: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(FDEC_DEFAULT);
 
 pub fn set_fdec(on: bool) {
@@ -3347,6 +3530,7 @@ pub fn seam_state(name: &str) -> Option<bool> {
         "ngprefetch" => ngram_prefetch_on(),
         "fdec" => fdec_on(),
         "kvv8" => kv_v8_on(),
+        "hostcache" => host_cache_slots() > 0,
         "vfuse" => verify_fused_on(),
         "idxdev" => idx_dev_on(),
         "idxsel" => idx_sel_on(),
@@ -3418,6 +3602,7 @@ pub fn seam_names() -> &'static [&'static str] {
         "ngprefetch",
         "fdec",
         "kvv8",
+        "hostcache",
         "vfuse",
         "longatt",
         "idxdev",
@@ -3464,6 +3649,27 @@ fn seam_dispatch(name: &str, on: bool, value: Option<&str>, apply: bool) -> bool
         "ngprefetch" => seam!(set_ngram_prefetch(on)),
         "fdec" => seam!(set_fdec(on)),
         "kvv8" => seam!(set_kv_v8(on)),
+        // Count-valued: bare `hostcache` = HOST_CACHE_DEFAULT_SLOTS, `hostcache=0` off,
+        // `hostcache=N` N slots per host layer; a non-number returns false.
+        "hostcache" => {
+            let n = match value {
+                None => {
+                    if on {
+                        HOST_CACHE_DEFAULT_SLOTS
+                    } else {
+                        0
+                    }
+                }
+                Some(v) => match v.parse::<usize>() {
+                    Ok(n) => n,
+                    Err(_) => return false,
+                },
+            };
+            if apply {
+                set_host_cache_slots(n);
+            }
+            true
+        }
         // COST INSTRUMENT, no rewind (see VERIFY_FUSED_DEFAULT): a spec loop with this
         // armed refuses at the first `verify_rewind`. Timing probes only.
         "vfuse" => seam!(set_verify_fused(on)),
@@ -10539,6 +10745,7 @@ fn build_layer_w(
         bank,
         shared_gu_b16: bf16_stack_twin(e, &[&sh_gate_t.data, &sh_up_t.data], hidden)?,
         shared_down_b16: bf16_twin(e, &sh_down_t.data, sff)?,
+        host_cache: std::sync::Mutex::new(None),
         shared_gate: upload(e, &sh_gate_t)?,
         shared_up: upload(e, &sh_up_t)?,
         shared_down: upload(e, &sh_down_t)?,
@@ -11087,6 +11294,32 @@ impl Qwen4ExpGpu {
             layers += 1;
         }
         Ok((layers, used))
+    }
+
+    /// Allocate the `hostcache` slot tables of every host-resident NVFP4 layer now, at load,
+    /// instead of at the first decode step: the bytes then come out of the promote reserve
+    /// before a prefill's pooled transients hold the card (the lazy allocation after a 2,048-row
+    /// goldens prefill ran out of memory). Returns (layers, bytes).
+    pub fn alloc_host_caches(&self, e: &Engine) -> Res<(usize, usize)> {
+        if host_cache_slots() == 0 {
+            return Ok((0, 0));
+        }
+        let mut layers = 0usize;
+        let mut bytes = 0usize;
+        for layer in &self.layers {
+            let moe = &layer.moe;
+            if !matches!(&moe.bank.gate, BankHalf::HostNvfp4 { .. }) {
+                continue;
+            }
+            if !host_cache_ensure(e, moe, self.hidden)? {
+                return Err("alloc_host_caches: slot table does not fit".into());
+            }
+            let ff = moe.plan.expert_intermediate_size as usize;
+            let slots = host_cache_slots().min(moe.plan.expert_count as usize);
+            bytes += 3 * slots * (ff * self.hidden / 2 + ff * self.hidden / 16 + 4);
+            layers += 1;
+        }
+        Ok((layers, bytes))
     }
 
     pub fn trunk_f32_diet(&mut self, e: &Engine) -> Res<usize> {
@@ -13746,6 +13979,91 @@ impl Qwen4ExpGpu {
             return prof_section(e, "moe.pfmoe", || {
                 self.moe_prefill_tc(e, ws, moe, mixed, t, &routes)
             });
+        }
+        if t == 1
+            && moe_sel_path_on()
+            && sel_gufuse_on()
+            && hidden % 32 == 0
+            && ff % 4 == 0
+            && host_cache_slots() >= selected
+        {
+            if let (
+                BankHalf::HostNvfp4 {
+                    codes: gch,
+                    scales: gsh,
+                    macros: gmh,
+                },
+                BankHalf::HostNvfp4 {
+                    codes: uch,
+                    scales: ush,
+                    macros: umh,
+                },
+                BankHalf::HostNvfp4 {
+                    codes: dch,
+                    scales: dsh,
+                    macros: dmh,
+                },
+            ) = (&moe.bank.gate, &moe.bank.up, &moe.bank.down)
+                && host_cache_ensure(e, moe, hidden)?
+            {
+                let out = prof_section(e, "moe.hostcache", || {
+                    let mut guard = moe
+                        .host_cache
+                        .lock()
+                        .map_err(|_| "moe host cache lock poisoned")?;
+                    let cache = guard.as_mut().ok_or("moe host cache missing")?;
+                    let route = &routes[0];
+                    let n_sel = route.len();
+                    let sel_host = cache.admit(
+                        e,
+                        route,
+                        [
+                            (&gch[..], &gsh[..], &gmh[..]),
+                            (&uch[..], &ush[..], &umh[..]),
+                            (&dch[..], &dsh[..], &dmh[..]),
+                        ],
+                    )?;
+                    let w_host: Vec<f32> = route.iter().map(|&(_, w)| w).collect();
+                    let sel = ws.take_i32(e, "moe.sel", &sel_host, 0)?;
+                    let w_dev = ws.take_f32_h2d(e, "moe.w", &w_host, 0)?;
+                    let mut out = ws.take_f32(e, "moe.out", hidden, 0)?;
+                    let mut act = ws.take_f32(e, "moe.act", n_sel * ff, 0)?;
+                    launch_nvfp4_sel_gu_silu(
+                        e,
+                        (&cache.codes[0], &cache.scales[0], &cache.macros_dev[0]),
+                        (&cache.codes[1], &cache.scales[1], &cache.macros_dev[1]),
+                        Some(&sel),
+                        0,
+                        n_sel,
+                        mixed,
+                        &mut act,
+                        hidden,
+                        ff,
+                        None,
+                    )?;
+                    let mut partial = ws.take_f32(e, "moe.partial", n_sel * hidden, 0)?;
+                    launch_nvfp4_sel_matvec(
+                        e,
+                        &cache.codes[2],
+                        &cache.scales[2],
+                        &cache.macros_dev[2],
+                        &sel,
+                        &act,
+                        &mut partial,
+                        n_sel,
+                        ff,
+                        hidden,
+                        ff,
+                    )?;
+                    e.axpy_rows_seq_into(&partial, &w_dev, &mut out, hidden, n_sel)?;
+                    ws.put_i32("moe.sel", sel);
+                    ws.put_f32("moe.w", w_dev);
+                    ws.put_f32("moe.act", act);
+                    ws.put_f32("moe.partial", partial);
+                    Ok(out)
+                })?;
+                return self.moe_shared_tail(e, ws, moe, mixed, out, t);
+            }
         }
         if (t == 1 || rows_grouped) && moe_sel_path_on() {
             if let (
