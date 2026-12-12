@@ -1,0 +1,16 @@
+{
+ "transformers": "5.27.0",
+ "torch": "2.11.0+cu130",
+ "model_dir": "/home/avifenesh/models/qwen4-35b-a3b-nvfp4",
+ "tokenizer": "tokenizer-compat",
+ "threads": 12,
+ "probe": "The quick brown fox jumps over the lazy dog.",
+ "prompts": [
+  "Write a Python function to merge two sorted linked lists.",
+  "The capital of Australia is",
+  "def fib(n):\n    ",
+  "Translate to French: the weather is nice today."
+ ],
+ "new_tokens": 64,
+ "seconds": 446.2
+}

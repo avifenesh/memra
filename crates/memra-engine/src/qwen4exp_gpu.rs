@@ -241,6 +241,16 @@ enum BankHalf {
     /// value chain equals the device-resident F32 arm. Gate-mode residency only —
     /// never a serving configuration.
     HostBf16(Vec<u8>),
+    /// HOST-resident modelopt NVFP4 bank (codes [E, out, in/2], e4m3 scales [E, out, in/16],
+    /// per-expert macros) — the 24 GB-card gate residency (`LoadOptions::host_nvfp4_banks`,
+    /// qwen4_moe on the RTX 5090 Laptop). Each routed expert's codes and scales upload per
+    /// forward call and go through the same `dequant_nvfp4_expert_f32` chain as the
+    /// device-resident `Nvfp4` arm, so values are identical. Gate-mode residency only.
+    HostNvfp4 {
+        codes: Vec<u8>,
+        scales: Vec<u8>,
+        macros: Vec<f32>,
+    },
     /// DEVICE-resident raw bf16 bank (logical [E, out, in], row-major bf16 bytes) — the
     /// MTP draft bank residency (mtp-spec lane): the graft ships the 512-expert bank
     /// BF16 (~5 GB device) and the decode path runs per-selected-expert
@@ -277,6 +287,13 @@ struct MoeW {
 enum NgramTable {
     F32(Vec<f32>),
     Bf16(Vec<u8>),
+    /// modelopt FP8 table with ONE tensor-wide F32 scale (qwen4_moe
+    /// `NgramLayout::ShardedFp8E4m3TensorScale`): row value = e4m3(byte) * scale, the
+    /// product rounded once in f32.
+    Fp8E4m3 {
+        bytes: Vec<u8>,
+        scale: f32,
+    },
 }
 
 impl NgramTable {
@@ -284,6 +301,7 @@ impl NgramTable {
         match self {
             Self::F32(data) => data.len() / head_dim,
             Self::Bf16(bytes) => bytes.len() / 2 / head_dim,
+            Self::Fp8E4m3 { bytes, .. } => bytes.len() / head_dim,
         }
     }
 
@@ -297,6 +315,12 @@ impl NgramTable {
                 for (i, out) in dst.iter_mut().enumerate() {
                     let b = u16::from_le_bytes([bytes[start + 2 * i], bytes[start + 2 * i + 1]]);
                     *out = f32::from_bits(u32::from(b) << 16);
+                }
+            }
+            Self::Fp8E4m3 { bytes, scale } => {
+                let row_bytes = &bytes[row * head_dim..(row + 1) * head_dim];
+                for (out, &b) in dst.iter_mut().zip(row_bytes) {
+                    *out = memra_gguf::dsv41_forward::e4m3(b) * *scale;
                 }
             }
         }
@@ -13083,6 +13107,32 @@ impl Qwen4ExpGpu {
                         )?),
                         0,
                     )),
+                    // Host-resident NVFP4 bank: upload THIS expert's codes and scales,
+                    // then the device arm's own dequant chain (identical values).
+                    BankHalf::HostNvfp4 {
+                        codes,
+                        scales,
+                        macros,
+                    } => {
+                        let wbytes = out_f * in_f / 2;
+                        let sbytes = out_f * in_f / 16;
+                        let codes_dev =
+                            e.htod_bytes(&codes[expert * wbytes..(expert + 1) * wbytes])?;
+                        let scales_dev =
+                            e.htod_bytes(&scales[expert * sbytes..(expert + 1) * sbytes])?;
+                        Ok((
+                            Some(dequant_nvfp4_expert_f32(
+                                e,
+                                &codes_dev,
+                                &scales_dev,
+                                macros[expert],
+                                0,
+                                out_f,
+                                in_f,
+                            )?),
+                            0,
+                        ))
+                    }
                     // Host-resident bf16 bank: upload THIS expert's rows and upcast
                     // (exact) — the per-routed-expert twin of the load-time dequant.
                     BankHalf::HostBf16(bytes) => {
@@ -13116,7 +13166,10 @@ impl Qwen4ExpGpu {
                 (_, Some(owned)) => owned.slice(0..ff * hidden),
                 (BankHalf::F32(bank), None) => bank.slice(gate_base..gate_base + ff * hidden),
                 (
-                    BankHalf::Nvfp4 { .. } | BankHalf::HostBf16(_) | BankHalf::DeviceBf16(_),
+                    BankHalf::Nvfp4 { .. }
+                    | BankHalf::HostNvfp4 { .. }
+                    | BankHalf::HostBf16(_)
+                    | BankHalf::DeviceBf16(_),
                     None,
                 ) => {
                     unreachable!("quantized/host/device-bf16 halves always resolve owned")
@@ -13126,7 +13179,10 @@ impl Qwen4ExpGpu {
                 (_, Some(owned)) => owned.slice(0..ff * hidden),
                 (BankHalf::F32(bank), None) => bank.slice(up_base..up_base + ff * hidden),
                 (
-                    BankHalf::Nvfp4 { .. } | BankHalf::HostBf16(_) | BankHalf::DeviceBf16(_),
+                    BankHalf::Nvfp4 { .. }
+                    | BankHalf::HostNvfp4 { .. }
+                    | BankHalf::HostBf16(_)
+                    | BankHalf::DeviceBf16(_),
                     None,
                 ) => {
                     unreachable!("quantized/host/device-bf16 halves always resolve owned")
@@ -13136,7 +13192,10 @@ impl Qwen4ExpGpu {
                 (_, Some(owned)) => owned.slice(0..hidden * ff),
                 (BankHalf::F32(bank), None) => bank.slice(down_base..down_base + hidden * ff),
                 (
-                    BankHalf::Nvfp4 { .. } | BankHalf::HostBf16(_) | BankHalf::DeviceBf16(_),
+                    BankHalf::Nvfp4 { .. }
+                    | BankHalf::HostNvfp4 { .. }
+                    | BankHalf::HostBf16(_)
+                    | BankHalf::DeviceBf16(_),
                     None,
                 ) => {
                     unreachable!("quantized/host/device-bf16 halves always resolve owned")
@@ -13355,6 +13414,11 @@ impl Qwen4ExpGpu {
                 let source = match table {
                     NgramTable::F32(v) => crate::ple_rows_tier::HostTable::F32(v),
                     NgramTable::Bf16(v) => crate::ple_rows_tier::HostTable::Bf16(v),
+                    NgramTable::Fp8E4m3 { .. } => {
+                        return Err(
+                            "PLE tier: the FP8 n-gram table has no tier encoding yet".into()
+                        );
+                    }
                 };
                 return Ok(tier.gather(source, layer.index, head_dim, chunk_ids)?);
             }
@@ -15562,7 +15626,9 @@ pub struct LoadedCheckpoint {
     pub weights: ReferenceWeights,
     model: memra_gguf::safetensors::StModel,
     bank_plans: std::collections::BTreeMap<u32, BankPlan>,
-    tables: std::collections::BTreeMap<u32, Vec<u8>>, // bf16 bytes, [rows, head_dim]
+    tables: std::collections::BTreeMap<u32, NgramTable>, // host rows, [rows, head_dim]
+    /// `LoadOptions::host_nvfp4_banks` carried to the consuming constructor.
+    host_nvfp4_banks: bool,
 }
 
 /// (1+w) fold rule for checkpoint norm rows — the qwen35 receipt (hf_mapping.rs,
@@ -15598,6 +15664,10 @@ pub struct LoadOptions {
     /// bf16-resident at build (`BankHalf::DeviceBf16`, ~5 GB beside the NVFP4 trunk).
     /// Default OFF: the plain eager arm executes no draft.
     pub load_mtp: bool,
+    /// Keep the trunk's NVFP4 expert banks HOST-resident and upload each routed expert per
+    /// forward call (`BankHalf::HostNvfp4`) — the 24 GB-card gate residency. Never a
+    /// serving configuration.
+    pub host_nvfp4_banks: bool,
 }
 
 fn bridge_transform(
@@ -16010,7 +16080,9 @@ pub fn read_checkpoint(dir: &std::path::Path) -> Res<LoadedCheckpoint> {
 
 /// `read_checkpoint` with real-checkpoint loader knobs (`LoadOptions`).
 pub fn read_checkpoint_with(dir: &std::path::Path, opts: LoadOptions) -> Res<LoadedCheckpoint> {
-    use memra_gguf::model_packs::qwen4_exp::{ExpertDialect, tensor_contract_for};
+    use memra_gguf::model_packs::qwen4_exp::{
+        ExpertDialect, tensor_contract_for, tensor_contract_for_layout,
+    };
     use memra_gguf::tensor_contract::{TensorMatch, TensorOwner};
     let config = std::fs::read_to_string(dir.join("config.json"))?;
     let cfg = memra_gguf::config::ModelConfig::from_hf(&memra_gguf::config::HfConfig::try_parse(
@@ -16018,21 +16090,32 @@ pub fn read_checkpoint_with(dir: &std::path::Path, opts: LoadOptions) -> Res<Loa
     )?);
     let pack = memra_gguf::model_packs::for_config(&cfg)
         .ok_or("qwen4exp_gpu: no model pack matches this config")?;
-    if pack.family != "qwen4_exp" {
+    // qwen4_moe (Qwen4-35B-A3B) runs this program on its own config; its pack owns the
+    // artifact layout (research/qwen4moe-5090-20261212).
+    if !matches!(pack.family, "qwen4_exp" | "qwen4_moe") {
         return Err(format!("qwen4exp_gpu: config resolves to pack {}", pack.family).into());
     }
     let plan = pack.compile_plan(&cfg)?;
     let model = memra_gguf::safetensors::StModel::open(dir)?;
-    // Dialect probe: layer 0 is always MoE; the mint un-fuses its experts.
-    let dialect = if model
-        .raw("model.language_model.layers.0.mlp.experts.0.gate_proj.weight")
-        .is_some()
-    {
-        ExpertDialect::PerExpertModelopt
+    let contract = if pack.family == "qwen4_moe" {
+        tensor_contract_for_layout(
+            &cfg,
+            &plan,
+            memra_gguf::tensor_contract::CheckpointDialect::HfSafetensors,
+            memra_gguf::model_packs::qwen4_moe::ARTIFACT_LAYOUT,
+        )?
     } else {
-        ExpertDialect::FusedBanks
+        // Dialect probe: layer 0 is always MoE; the mint un-fuses its experts.
+        let dialect = if model
+            .raw("model.language_model.layers.0.mlp.experts.0.gate_proj.weight")
+            .is_some()
+        {
+            ExpertDialect::PerExpertModelopt
+        } else {
+            ExpertDialect::FusedBanks
+        };
+        tensor_contract_for(&cfg, &plan, dialect)?
     };
-    let contract = tensor_contract_for(&cfg, &plan, dialect)?;
 
     let mut weights = ReferenceWeights::new();
     let mut gate_up_banks: std::collections::BTreeMap<u32, FusedTensorPlan> = Default::default();
@@ -16052,7 +16135,10 @@ pub fn read_checkpoint_with(dir: &std::path::Path, opts: LoadOptions) -> Res<Loa
         >,
     > = Default::default();
     let mut down_banks: std::collections::BTreeMap<u32, FusedTensorPlan> = Default::default();
-    let mut tables: std::collections::BTreeMap<u32, Vec<u8>> = Default::default();
+    let mut tables: std::collections::BTreeMap<u32, NgramTable> = Default::default();
+    // FP8 shard banks wait for their tensor-wide scale row (a separate Family requirement).
+    let mut fp8_tables: std::collections::BTreeMap<u32, Vec<u8>> = Default::default();
+    let mut table_scales: std::collections::BTreeMap<u32, f32> = Default::default();
     let n_trunk = plan.layers.len() as u32;
 
     for requirement in &contract.requirements {
@@ -16071,17 +16157,26 @@ pub fn read_checkpoint_with(dir: &std::path::Path, opts: LoadOptions) -> Res<Loa
             };
             let layer =
                 family_layer_index(key).ok_or("qwen4exp_gpu: n-gram bank outside a trunk layer")?;
+            let fp8 = requirement.quant
+                == memra_gguf::tensor_contract::QuantConstraint::ExactFloat(
+                    memra_gguf::tensor_contract::FloatType::Fp8E4m3,
+                );
+            let dtype = if fp8 { "F8_E4M3" } else { "BF16" };
             let mut bytes = Vec::new();
             for name in &requirement.names {
                 let (info, shard) = model
                     .raw(name)
                     .ok_or_else(|| format!("qwen4exp_gpu: checkpoint is missing {name}"))?;
-                if info.dtype != "BF16" || info.shape != requirement.shape {
+                if info.dtype != dtype || info.shape != requirement.shape {
                     return Err(format!("qwen4exp_gpu: {name} shard shape/dtype mismatch").into());
                 }
                 bytes.extend_from_slice(shard);
             }
-            tables.insert(layer, bytes);
+            if fp8 {
+                fp8_tables.insert(layer, bytes);
+            } else {
+                tables.insert(layer, NgramTable::Bf16(bytes));
+            }
             continue;
         }
         let name = &requirement.names[0];
@@ -16097,7 +16192,26 @@ pub fn read_checkpoint_with(dir: &std::path::Path, opts: LoadOptions) -> Res<Loa
                 if info.dtype != "BF16" || info.shape != requirement.shape {
                     return Err(format!("qwen4exp_gpu: {name} table shape/dtype mismatch").into());
                 }
-                tables.insert(layer, bytes.to_vec());
+                tables.insert(layer, NgramTable::Bf16(bytes.to_vec()));
+                continue;
+            }
+            // The FP8 table's tensor-wide scale: F32 [1], one positive finite value.
+            if key.ends_with(".ple_embedding.ngram_embedding.weight_scale") {
+                let layer = family_layer_index(key)
+                    .ok_or("qwen4exp_gpu: n-gram scale outside a trunk layer")?;
+                let (info, bytes) = model
+                    .raw(name)
+                    .ok_or_else(|| format!("qwen4exp_gpu: checkpoint is missing {name}"))?;
+                if info.dtype != "F32" || bytes.len() != 4 {
+                    return Err(format!("qwen4exp_gpu: {name} must be one F32 value").into());
+                }
+                let scale = f32::from_le_bytes(bytes.try_into().unwrap());
+                if !(scale.is_finite() && scale > 0.0) {
+                    return Err(
+                        format!("qwen4exp_gpu: {name} = {scale} is not a usable scale").into(),
+                    );
+                }
+                table_scales.insert(layer, scale);
                 continue;
             }
         }
@@ -16194,6 +16308,18 @@ pub fn read_checkpoint_with(dir: &std::path::Path, opts: LoadOptions) -> Res<Loa
             shape = vec![shape[1]];
         }
         weights.insert(requirement.id.clone(), ReferenceTensor::new(shape, data)?);
+    }
+
+    for (layer, bytes) in fp8_tables {
+        let scale = table_scales.remove(&layer).ok_or_else(|| {
+            format!("qwen4exp_gpu: FP8 n-gram table on layer {layer} has no scale")
+        })?;
+        tables.insert(layer, NgramTable::Fp8E4m3 { bytes, scale });
+    }
+    if let Some(layer) = table_scales.keys().next() {
+        return Err(
+            format!("qwen4exp_gpu: n-gram scale on layer {layer} without an FP8 table").into(),
+        );
     }
 
     let mut bank_plans = std::collections::BTreeMap::new();
@@ -16305,6 +16431,7 @@ pub fn read_checkpoint_with(dir: &std::path::Path, opts: LoadOptions) -> Res<Loa
         model,
         bank_plans,
         tables,
+        host_nvfp4_banks: opts.host_nvfp4_banks,
     })
 }
 
@@ -16412,13 +16539,12 @@ impl LoadedCheckpoint {
                 ReferenceTensor::new(vec![bank.n_expert, bank.hidden, bank.ff], down)?,
             );
         }
-        for (index, bytes) in self.tables {
+        for (index, table) in self.tables {
             let ple = self.plan.layers[index as usize]
                 .ple
                 .as_ref()
                 .ok_or("qwen4exp_gpu: table on a non-PLE layer")?;
             let head_dim = ple.head_embed_dim as usize;
-            let table = NgramTable::Bf16(bytes);
             let rows = table.rows(head_dim);
             let mut data = vec![0.0f32; rows * head_dim];
             for row in 0..rows {
@@ -16552,12 +16678,24 @@ impl Qwen4ExpGpu {
             model,
             bank_plans,
             tables,
+            host_nvfp4_banks,
         } = checkpoint;
         let mut parts = ExternalParts::default();
         let n_trunk = plan.layers.len() as u32;
         let upload_half = |e: &Engine, src: BankTensorSrc, device_bf16: bool| -> Res<BankHalf> {
             Ok(match src {
                 BankTensorSrc::F32(data) => BankHalf::F32(e.htod(&data)?),
+                // Trunk banks only (device_bf16 marks the MTP bank, which stays on device).
+                BankTensorSrc::Nvfp4 {
+                    codes,
+                    scales,
+                    macros,
+                    ..
+                } if host_nvfp4_banks && !device_bf16 => BankHalf::HostNvfp4 {
+                    codes,
+                    scales,
+                    macros,
+                },
                 BankTensorSrc::Nvfp4 {
                     codes,
                     scales,
@@ -16601,8 +16739,8 @@ impl Qwen4ExpGpu {
         // The mmap has no more readers; the model's weights are device-resident and the
         // table below is host-owned bytes.
         drop(model);
-        for (index, bytes) in tables {
-            parts.ngram_tables.insert(index, NgramTable::Bf16(bytes));
+        for (index, table) in tables {
+            parts.ngram_tables.insert(index, table);
         }
         Self::from_reference_weights_with(e, draft_e, &plan, &weights, parts)
     }
@@ -20642,7 +20780,9 @@ impl Qwen4ExpGpu {
         let ple = self.layers[index].ple.as_ref().unwrap();
         let table = match &ple.table {
             NgramTable::F32(v) => v.clone(),
-            NgramTable::Bf16(_) => return Err("PLE rows gate requires the F32 tiny fixture".into()),
+            NgramTable::Bf16(_) | NgramTable::Fp8E4m3 { .. } => {
+                return Err("PLE rows gate requires the F32 tiny fixture".into());
+            }
         };
         // Independent representation fixtures: each compares OFF/ON on identical
         // source bytes. BF16 is NOT substituted for F32 in a scored model run.

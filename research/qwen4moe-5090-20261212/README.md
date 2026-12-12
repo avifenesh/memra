@@ -56,6 +56,35 @@ The artifact ships no top-level `tokenizer.json`. Its native tokenizer is tiktok
 `tokenizer-compat/` directory carries `tokenizer.json` and a Jinja template "for backward
 compatibility only" (README-tokenizer.md). Which one memra serves is phase-4 work.
 
+
+## Engine: first checkpoint parity on the RTX 5090 Laptop (2026-12-12)
+
+`Qwen4ExpGpu` loads the `qwen4_moe` pack: `tensor_contract_for_layout` with `ARTIFACT_LAYOUT`, the
+FP8 n-gram table as `NgramTable::Fp8E4m3` (row = e4m3 x tensor scale, one f32 rounding), and a new
+gate residency `LoadOptions::host_nvfp4_banks` / `--host-nvfp4-banks` (`BankHalf::HostNvfp4`:
+trunk NVFP4 banks in host RAM, each routed expert's codes and scales uploaded per call into the
+device arm's own `dequant_nvfp4_expert_f32`, so values equal the device-resident arm).
+
+Goldens (`goldens/make-goldens-nvfp4.py`, log and meta in `goldens/`): transformers 5.27.0
+`Qwen4MoeForConditionalGeneration` on CPU (bf16) over the SAME weights: the experts module
+dequantizes this checkpoint's NVFP4 per routed expert (memra's host decoder chain, then bf16) and
+the n-gram embedding gathers the FP8 rows x scale (then bf16); every other tensor loads from the
+checkpoint, and an unbound parameter aborts. Tokenizer: `tokenizer-compat/`. 446 s on 12 threads.
+
+Gate (`qwen4exp_real_gate --host-nvfp4-banks --goldens --prompts`, receipts `goldens/gate-out/`):
+load 119.6 s, 13.5 GiB VRAM after load (24 GB card), f32 cache arm (golden pin).
+
+- Final-logits argmax 10/10 on the probe. Per-layer wide-stream envelope grows smoothly with no
+  layer-class step: max_abs 1.5e-2 at layer 0, 1.0 at layer 30, 2.2 at layer 39, exit mixer 4.0
+  (ref absmax 85.5), logits 1.3 (ref absmax 20.3). The Flash-Next NVFP4 receipt for scale: logits
+  6.4 against 19.5.
+- Greedy 64-token chains: prompt 2 (`def fib`) 64/64; prompts 0, 1, 3 fork at steps 32, 5, 11,
+  each into a paraphrase ("efficiently, we use" vs ", we can use"; "despite Sydney being the
+  country's largest city" vs "which is the largest city"; a different note after the same
+  translation). Near-ties between a bf16 forward and the f32 eager arm, not a semantic break.
+- Prompts are at most 11 tokens, so the QSA indexer (budget 2048) selects every block: the
+  transformers 5.27 indexer rewrite is not exercised yet. Long-context parity is open.
+
 ## Next
 
 1. Engine: `Qwen4ExpGpu` loads through `tensor_contract_for` with an `ExpertDialect`; it needs
