@@ -1,0 +1,210 @@
+{
+ "build": {
+  "binaries": {
+   "argmax-margin-probe": {
+    "bytes": 54649000,
+    "sha256": "e4f5e03df371648674360ed38cc8531b84643cd0bf1311d4f9485d7851a474cb"
+   },
+   "kernel-check": {
+    "bytes": 46841288,
+    "sha256": "1bc848e42dc78e20aa38fbcaad07c8987a86ff84584eabb1c722b4f055fef84c"
+   },
+   "memra-server": {
+    "bytes": 76488248,
+    "sha256": "b9325e5bc057ef280d631c82ceed20909716a60d910f3fcb880e7d7542305ba2"
+   },
+   "run-gen": {
+    "bytes": 56735344,
+    "sha256": "8221a10716e00f6241a3d44a87d76be2835ea9f6d5f606197f2bb06652c99ba7"
+   },
+   "run-spec": {
+    "bytes": 56696568,
+    "sha256": "aa91edc52bf5d5dcc7d824ce8d0420ea183e557c6c5993679bc1c9cd6c9fa604"
+   },
+   "tok-parity": {
+    "bytes": 2733824,
+    "sha256": "3c2de8b97dc3a41c35d44ade75681d64e8cc1a490b297a30b0e9e4c019709eea"
+   }
+  },
+  "env": {
+   "CARGO_BUILD_JOBS": "2",
+   "CARGO_PROFILE_RELEASE_CODEGEN_UNITS": "1",
+   "CARGO_PROFILE_RELEASE_LTO": "fat"
+  },
+  "target": "120a",
+  "toolchain": {
+   "nvcc": "Build cuda_13.5.r13.5/compiler.39514324_0",
+   "rustc": "rustc 1.97.1 (8bab26f4f 2026-07-14)"
+  }
+ },
+ "device": {
+  "class": "rtx5090",
+  "compute_cap": "12.0",
+  "driver": "620.73.04",
+  "name": "NVIDIA GeForce RTX 5090 Laptop GPU",
+  "uuid_sha256": "c196c02e3db86b6730538a53b5b28e4db96deca41d4bfde3f97b9a682da5a1c8"
+ },
+ "failures": [],
+ "finished": "2026-12-12T12:44:52.070897+00:00",
+ "inputs_sha256": "e16385d473f1865b1efac42ba7f7ada48e41f0c45c95698b7c47d3e434e5c6ab",
+ "kinds": {
+  "battery": {
+   "exit_code": 0,
+   "roster": "roster.tsv",
+   "runs": "battery/runs.tsv",
+   "verdicts": [
+    {
+     "kind": "kernel",
+     "model": "kernel",
+     "verdict": "ALL GREEN (134 cells, 127 executed, 10 required, 7 skipped; budget 11)\nSKIP f16g-kq-direct-ornith (missing model ornith-1.0-35b-Q4_K_M.gguf; 3 candidates tried; set MEMRA_KC_MODELS_DIR)\nSKIP iq4xs-mmq-real (missing model Kwaipilot_KAT-Coder-V2.5-Dev-IQ4_XS.gguf or Step-3.7-flash-IQ4_XS-00001-of-00003.gguf; 6 candidates tried; set MEMRA_KC_MODELS_DIR)\nSKIP mmq-f8f4-v2-q38 (missing model Qwen3.8-27B-NVFP4-Q5K-mtp.gguf; 3 candidates tried; set MEMRA_KC_MODELS_DIR)\nSKIP nvfp4-27b-shape (missing model Qwen3.6-27B-NVFP4-Q4_K_M-mtp.gguf; 3 candidates tried; set MEMRA_KC_MODELS_DIR)\nSKIP q4_0-mmq (missing model gemma-4-12b-it-qat-q4_0.gguf; 3 candidates tried; set MEMRA_KC_MODELS_DIR)\nSKIP q4_0-sk-arm (missing model gemma-4-26B_q4_0-it.gguf; 3 candidates tried; set MEMRA_KC_MODELS_DIR)\nSKIP sigrouter-served-replay (MEMRA_SIG_ROUTER_REPLAY is not set to a run-gen capture)"
+    },
+    {
+     "kind": "argmax",
+     "model": "ornith-ai/ornith-1.5-35b-a3b",
+     "verdict": "calibrated argmax PASS"
+    },
+    {
+     "kind": "argmax-batch",
+     "model": "ornith-ai/ornith-1.5-35b-a3b",
+     "verdict": "calibrated served-batch argmax PASS"
+    },
+    {
+     "kind": "spec",
+     "model": "ornith-ai/ornith-1.5-35b-a3b",
+     "verdict": "K=1..8 self-consistency, identical to plain target (8/8)"
+    },
+    {
+     "kind": "argmax",
+     "model": "qwen/qwen3.8-27b",
+     "verdict": "calibrated argmax PASS"
+    },
+    {
+     "kind": "argmax-batch",
+     "model": "qwen/qwen3.8-27b",
+     "verdict": "calibrated served-batch argmax PASS"
+    },
+    {
+     "kind": "spec",
+     "model": "qwen/qwen3.8-27b",
+     "verdict": "K=1..8 self-consistency, identical to plain target (8/8)"
+    }
+   ]
+  },
+  "perf": {
+   "accepted_regression": null,
+   "base_commit": "c81d0c72beac44d667517ff883df4b955e522e44",
+   "baseline": "interleaved",
+   "runs": [
+    {
+     "arm": "A",
+     "log": "perf/01-A-ornith-ai_ornith-1.5-35b-a3b.log",
+     "model": "ornith-ai/ornith-1.5-35b-a3b"
+    },
+    {
+     "arm": "B",
+     "log": "perf/02-B-ornith-ai_ornith-1.5-35b-a3b.log",
+     "model": "ornith-ai/ornith-1.5-35b-a3b"
+    },
+    {
+     "arm": "B",
+     "log": "perf/03-B-ornith-ai_ornith-1.5-35b-a3b.log",
+     "model": "ornith-ai/ornith-1.5-35b-a3b"
+    },
+    {
+     "arm": "A",
+     "log": "perf/04-A-ornith-ai_ornith-1.5-35b-a3b.log",
+     "model": "ornith-ai/ornith-1.5-35b-a3b"
+    },
+    {
+     "arm": "A",
+     "log": "perf/05-A-ornith-ai_ornith-1.5-35b-a3b.log",
+     "model": "ornith-ai/ornith-1.5-35b-a3b"
+    },
+    {
+     "arm": "B",
+     "log": "perf/06-B-ornith-ai_ornith-1.5-35b-a3b.log",
+     "model": "ornith-ai/ornith-1.5-35b-a3b"
+    },
+    {
+     "arm": "A",
+     "log": "perf/07-A-qwen_qwen3.8-27b.log",
+     "model": "qwen/qwen3.8-27b"
+    },
+    {
+     "arm": "B",
+     "log": "perf/08-B-qwen_qwen3.8-27b.log",
+     "model": "qwen/qwen3.8-27b"
+    },
+    {
+     "arm": "B",
+     "log": "perf/09-B-qwen_qwen3.8-27b.log",
+     "model": "qwen/qwen3.8-27b"
+    },
+    {
+     "arm": "A",
+     "log": "perf/10-A-qwen_qwen3.8-27b.log",
+     "model": "qwen/qwen3.8-27b"
+    },
+    {
+     "arm": "A",
+     "log": "perf/11-A-qwen_qwen3.8-27b.log",
+     "model": "qwen/qwen3.8-27b"
+    },
+    {
+     "arm": "B",
+     "log": "perf/12-B-qwen_qwen3.8-27b.log",
+     "model": "qwen/qwen3.8-27b"
+    }
+   ],
+   "verdicts": {
+    "ornith-ai/ornith-1.5-35b-a3b": {
+     "base_median": 221.65,
+     "candidate_median": 221.88,
+     "delta_pct": 0.1,
+     "regressed": false
+    },
+    "qwen/qwen3.8-27b": {
+     "base_median": 46.58,
+     "candidate_median": 46.5,
+     "delta_pct": -0.17,
+     "regressed": false
+    }
+   }
+  }
+ },
+ "payloads": {
+  "battery.log": "440885215cd85467ef5078438c97dc2fad5906133c8e8d732245af0c40a9641e",
+  "battery/1-kernel.log": "a08cdcdb6d516d956077c26fa9e79a64f589dc4a6b423b14afe8d051ebc7ad62",
+  "battery/2-argmax.log": "c6b9f4e48a7fba24cf66cc673b64009daba532be1bf22cc71ce0afbe2d8ae4ed",
+  "battery/3-argmax-batch.log": "642be33c01d2126913b15c5f2a9faca0335debc6713fc15a33ea811eb6c782cc",
+  "battery/4-spec.log": "7b635528324b4d118a46be98d9fe11056029d5853aa78cadd7f11fed61cb5cb4",
+  "battery/5-argmax.log": "f67d49625eb0f10378608dcb90f4ac2868259fe3e5b3c014333ddd885f1bb9d8",
+  "battery/6-argmax-batch.log": "6c2f73f7361e6e0d92549aa4e5e606f8f4be0f9ae3915deb502d75907048cf26",
+  "battery/7-spec.log": "85410ed76333581e8dba2c0f840e2091f3fb7312a7363c6ab78c352e38e49d7b",
+  "battery/argmax-1/gate-Ornith-1.5-35B-A3B-NVFP4-Q5K-mtp-board-2048.log": "8d26cd42c3065f2c511d2749ea23c7193781ad299a6a6476650537704a7fd5f3",
+  "battery/argmax-4/gate-Qwen3.8-27B-NVFP4-Q5K-mtp-board-2048.log": "ad49952703b0a39cc6f8e2a6b71755f5be83d5569cd3024ce9123ccad95d0770",
+  "battery/argmax-batch-2/gate-Ornith-1.5-35B-A3B-NVFP4-Q5K-mtp-board-2048.batch.log": "906e175ab66f5da80bebf3621b85b660261d12b3d60bd055a5b6c82dad2fa310",
+  "battery/argmax-batch-5/gate-Qwen3.8-27B-NVFP4-Q5K-mtp-board-2048.batch.log": "82b71ae5d1d126f99a0fbbd6bae032ad753bfb4937212e638244fbfecfc96bc0",
+  "battery/runs.tsv": "55ea5db0aea32016b59cd49a306fd169b122265a8a6cd426242f322dff88741f",
+  "build.log": "b23a5f3a7fa1a0840782ba2ec26ee84cab7f12285caeb4895bee6692a02c1432",
+  "perf/01-A-ornith-ai_ornith-1.5-35b-a3b.log": "f93dcd2688c83e673d568c4441d51c0499584d672748a5d2228832d87985067b",
+  "perf/02-B-ornith-ai_ornith-1.5-35b-a3b.log": "a2228a4f31134c6d0b71984d1df38e071cb773f59a0a4bc5f09fba13ee7ae1e1",
+  "perf/03-B-ornith-ai_ornith-1.5-35b-a3b.log": "ca8467ef1f7d1f1e1a305ab170393114a10d342694ec005ede0ebc4ebfe6fd79",
+  "perf/04-A-ornith-ai_ornith-1.5-35b-a3b.log": "8fc94bb4e3ee4f591527643c62d2c4742d363117039aa6045e6ae0dbd474ce0e",
+  "perf/05-A-ornith-ai_ornith-1.5-35b-a3b.log": "875fd92b389bd9ee61ab9d0b72310da11d514fe058b20c5dea954688e6dbd14b",
+  "perf/06-B-ornith-ai_ornith-1.5-35b-a3b.log": "6a3882b36e4216028f5a547ec636ffb4573a8090200ea6f27a478a77932ec706",
+  "perf/07-A-qwen_qwen3.8-27b.log": "200c4e1f7341e692190da125b55c6916a61017b6ae64c0febfac0b6577fe06c8",
+  "perf/08-B-qwen_qwen3.8-27b.log": "b4e2c8758e6642dec7fe67602e91b6c5e55d9a7f7cb3ff23ada08710d4b10a50",
+  "perf/09-B-qwen_qwen3.8-27b.log": "854c5b3f28c0d40256a94fcf4154fd4bfde9555f7e83994ca91f757d3d4255be",
+  "perf/10-A-qwen_qwen3.8-27b.log": "6daad8b42ce112c59f2dcad5f1732a6a7b46763144bc9a84c05ac39355520963",
+  "perf/11-A-qwen_qwen3.8-27b.log": "c6ddfb75fb9aa95abe408eb34bc645f379e5f6275954613c9ed1894b4cd364ef",
+  "perf/12-B-qwen_qwen3.8-27b.log": "2ac912d568f7d0f3fc491bf04a095752bcd228be15282b7bd7fa284b5273529e",
+  "perf/prompt.txt": "a56691ecf645da1b1f582426fde6a81d7655b0a00d789bc619c233e26499438c",
+  "roster.tsv": "c61fd59845e5ee4e67fb10300e22268e441c610151f84651a35dbf0fc04a135f"
+ },
+ "schema": "memra-cell-evidence-v1",
+ "started": "2026-12-12T12:27:44.051457+00:00",
+ "status": "pass",
+ "target": "120a",
+ "tested_commit": "c5220d58d182c68c6e70a57dc2955a7b9411ffb4"
+}
