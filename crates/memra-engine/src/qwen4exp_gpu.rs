@@ -2132,9 +2132,11 @@ pub const PFFA_DEFAULT: bool = true;
 /// fused post-conv rows: q/k/v planes split out (`q4e_gdn_split_qkv`), q/k L2-normalized with the
 /// naive kernel's 1/sqrt(sum + eps) form, beta = sigmoid(beta_raw), g_log as given. State layout
 /// [nv, hv, hk] is the same on both sides; the final state lands in scratch and is copied back.
-/// A numeric class against the sequential scan (chunk accumulation order). Default OFF until the
-/// long-context golden gates it; `MEMRA_Q4E_SEAMS=gdnchunk`.
-pub const GDN_CHUNK_DEFAULT: bool = false;
+/// A numeric class against the sequential scan (chunk accumulation order), default ON after the
+/// 4,096-token golden (argmax 62/64, KL 0.0105); `MEMRA_Q4E_SEAMS=gdnchunk=0` restores the scan.
+pub const GDN_CHUNK_DEFAULT: bool = true;
+/// Chunk size of the gdnchunk route (f32; see `gdn_chunk_prefill`).
+const GDN_CHUNK_C: usize = 64;
 static GDN_CHUNK: std::sync::atomic::AtomicBool =
     std::sync::atomic::AtomicBool::new(GDN_CHUNK_DEFAULT);
 
@@ -2195,8 +2197,37 @@ fn gdn_chunk_prefill(
     e.l2_norm_pp(&k, &mut k_l2, None, hk, nk * t, eps)?;
     let mut beta = e.uninit(t * nv)?;
     e.sigmoid_v(&beta_raw.slice(0..t * nv), &mut beta, t * nv)?;
+    // f32 chunk route at C = GDN_CHUNK_C: the chunk size is passed here rather than read from
+    // MEMRA_GDN_CHUNK, and C != 32 keeps the shared dispatch off its bf16 MMA K2-K5 forms
+    // (4,096-token golden: bf16 MMA at C = 32 KL 0.0166, f32 at C = 32 0.0114, f32 at C = 64
+    // 0.0105 against the sequential scan's 0.0081-0.0099; same locked-clock speed). The f32
+    // K4/K5 kernels index q/k by value head (no hk parameter), so the K heads are expanded to
+    // one per value head with the scans' h % nk map: an exact equivalence.
+    let (q_l2, k_l2) = if nk == nv {
+        (q_l2, k_l2)
+    } else {
+        let mut qe = e.uninit(t * nv * hk)?;
+        let mut ke = e.uninit(t * nv * hk)?;
+        let f = e.func("q4e_gdn_expand_heads");
+        let n = t * nv * hk;
+        let (nki, nvi, ti) = (nk as i32, nv as i32, t as i32);
+        for (src, dst) in [(&q_l2, &mut qe), (&k_l2, &mut ke)] {
+            let cfg = LaunchConfig {
+                grid_dim: (n.div_ceil(256).min(65_535) as u32, 1, 1),
+                block_dim: (256, 1, 1),
+                shared_mem_bytes: 0,
+            };
+            let stream = e.gpu.stream();
+            let mut b = stream.launch_builder(&f);
+            b.arg(src).arg(dst).arg(&nki).arg(&nvi).arg(&ti);
+            unsafe {
+                b.launch(cfg)?;
+            }
+        }
+        (qe, ke)
+    };
     let mut state_out = e.uninit(nv * hv * hk)?;
-    e.gdn_scan_prefill(
+    e.gdn_scan_chunked(
         &q_l2,
         &k_l2,
         &v,
@@ -2210,7 +2241,8 @@ fn gdn_chunk_prefill(
         nv,
         t,
         scale,
-        nk,
+        GDN_CHUNK_C,
+        nv,
     )?;
     e.copy_range_into(state, 0, &state_out, 0, nv * hv * hk)?;
     Ok(())

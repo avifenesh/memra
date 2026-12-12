@@ -267,6 +267,32 @@ nsys at 8K with the earlier defaults (`layout/prof3/`, before masked FA): q4e_sd
 kernel time, gdn_scan_naive 15%, the pfmoe dequant/scale launches ~7%; 928k kernel launches and 296
 GiB of memset traffic in the window (zero-filled scratch), GPU busy 66%.
 
+## gdnchunk on by default: f32 chunk route at C = 64 (2026-12-12)
+
+The 4,096-token drift of the first gdnchunk cut came from the shared chunked dispatch's bf16 MMA
+K2-K5 forms (C = 32), not from chunking. With `MEMRA_GDN_MMA=0` the f32 chunk kernels crashed
+(illegal address): their K4/K5 index q/k by value head and take no hk, so 16 K heads under 32
+value heads ran off the planes. `q4e_gdn_expand_heads` expands the K heads with the scans' h % nk
+map (exact), and the adapter calls `Engine::gdn_scan_chunked` with its own C = 64, so the route no
+longer depends on the global `MEMRA_GDN_MMA` / `MEMRA_GDN_CHUNK` values other families read.
+
+| route (4,096-token golden, last 64 rows) | argmax | mean KL | p90 | max |
+|---|---|---|---|---|
+| sequential scan, block-list attention | 63/64 | 0.0099 | 0.0286 | 0.108 |
+| sequential scan, masked FA (previous defaults) | 63/64 | 0.0081 | 0.0351 | 0.090 |
+| chunked, bf16 MMA, C = 32 | 60/64 | 0.0166 | 0.0596 | 0.282 |
+| chunked, f32, C = 32 | 61/64 | 0.0114 | 0.0476 | 0.149 |
+| chunked, f32, C = 64 (new defaults) | 62/64 | 0.0105 | 0.0537 | 0.100 |
+
+2,048-token golden, new defaults: 59/64, KL 0.0405 (the earlier arms span 0.0328-0.0394; every miss
+a near-tie). Greedy 16/16 at 4K.
+
+Locked-clock A/B (`layout/ab-gdnf32/`, prefill seconds to 8K, fast-mode runs): sequential 13.4-13.5
+(previous A/B), bf16 MMA C = 32 9.8, f32 C = 32 9.8, f32 C = 64 9.7-9.8: the f32 route costs nothing.
+The slow mode hit 5 of the 8 runs in this A/B (defaults 19.1-19.2, MMA 15.3-15.5, f32 C = 32 15.7):
+it adds ~0.8 s at 512 and scales with prefill length in every arm, which points at a run-level state
+rather than any seam; it is the next item.
+
 ## Next
 
 1. Engine: `Qwen4ExpGpu` loads through `tensor_contract_for` with an `ExpertDialect`; it needs

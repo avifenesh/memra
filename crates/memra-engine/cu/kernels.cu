@@ -4069,6 +4069,20 @@ extern "C" __global__ void q4e_gdn_split_qkv(
     }
 }
 
+// qwen4_exp gdnchunk seam, off the bf16 MMA route: the f32 chunk kernels K4/K5 index q/k by
+// value head, so K heads [t, nk, 128] expand to [t, nv, 128] with the scans' h % nk map.
+extern "C" __global__ void q4e_gdn_expand_heads(
+        const float* __restrict__ src, float* __restrict__ dst, int nk, int nv, int t) {
+    const long n = (long)t * nv * 128;
+    for (long i = blockIdx.x * (long)blockDim.x + threadIdx.x; i < n;
+         i += (long)gridDim.x * blockDim.x) {
+        long d = i % 128;
+        long h = (i / 128) % nv;
+        long tok = i / (128L * nv);
+        dst[i] = src[(tok * nk + (h % nk)) * 128 + d];
+    }
+}
+
 // Device-SELECTED expert twin of qmatvec_bf16w_f32 (devtwin lane, the DeviceBf16 draft
 // bank): one launch covers every routed expert of one projection — grid (out_f, 1,
 // n_sel), block 128; slot s reads its expert id from the DEVICE sel array (the route
