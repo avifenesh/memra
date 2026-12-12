@@ -1,0 +1,16 @@
+# qwen4exp_real_gate	label=k2d-1	binary_sha256=2d04a13e09ee1a23f500fdf955e28467e206d6d3f5a23e6491489c419668f8ad	ckpt=/home/avifenesh/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=true	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: true, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
+# cache	kv_quant=q8_0/q8_0	idxq=q8	golden_pin=true	seams_env=kvq,idxq=q8,trunkw8
+# vram	post-engine	0, 333 MiB, 24463 MiB
+# load	41.0s
+# vram	post-load	0, 5581 MiB, 24463 MiB
+# trunk-w8-diet	freed=1733.2MiB
+# vram	post-w8-diet	0, 6669 MiB, 24463 MiB	pool_used=3539MiB pool_reserved=6368MiB
+# pool	pre-promote	pool_used=3539MiB pool_reserved=6368MiB
+# promote-experts	reserve=3200MiB	budget=15908.8MiB	layers=36	bytes=15552.1MiB
+# vram	post-promote	0, 19693 MiB, 24463 MiB
+# hostcache	slots=64	layers=4	bytes=432.0MiB
+[qwen4exp-spec] deferred-chain embed table armed: 248320 rows x 2048 (bf16 bit-clean, 970.0 MiB, dev 0)
+# spec-defer	default_defer=true	guard_sync=false	arm_s=0.5	vram	0, 21037 MiB, 24463 MiB
+Error: DriverError(CUDA_ERROR_OUT_OF_MEMORY, "out of memory")
+EXIT 1

@@ -476,6 +476,13 @@ bf16-in/f32-out form). `moe.pfmoe` 877 -> 641 ms per 2,048-token chunk, 8K prefi
 (split-bf16 0.0382), argmax 57/64. What is left of it is mostly materializing dequantized experts (~3 GB of f32 writes per
 layer); a fused NVFP4 grouped kernel would remove that.
 
+Cooled measurements (`layout/cooled/`; each rep starts with the GPU at or below 60 C; unlocked, balanced profile, AC; GPU
+drew ~145 W with memory at 14 GHz in these reps, where the recipe reports ~94 W for its runs and earlier warm suites here ran
+~113 W with memory held at 9 GHz by thermal slowdown): `trunkw8` + MTP k=1, 600-token code prompt, 384 new tokens:
+SAMPLED 115.0-116.3 tok/s (3 reps), plain decode 95.4-96.1, greedy spec 125.6-126.4. Warm back-to-back suites read 15-20%
+lower. The laptop's charger dropped AC under load several times this session; reps taken on battery are discarded.
+A k=1 round: 2-row verify 14.8 ms (1.36 plain steps; verify rows run eager, decode steps graph-captured), MTP draft 0.76 ms.
+
 ## Next
 
 1. Decode is ~15.7-16.1 ms at 8K. Left: the bf16 trunk matvecs (~5.9 ms), the n-gram SSD reads at the
