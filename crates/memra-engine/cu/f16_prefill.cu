@@ -413,7 +413,7 @@ std::map<std::tuple<int, int, int, int>, F16Plan>* g_plansbf = nullptr;  // leak
 // f32 accumulate/output. Col-major view: D[n,m] = A^T(W as k x n, opT) * B(xb as k x m, opN).
 static int bf16_pp_gemm_pre_impl(
     const void* w_bf16, const void* xb_bf16, float* y_f32,
-    int m, int n, int k, void* ws, size_t ws_bytes, void* stream_v, float beta) {
+    int m, int n, int k, void* ws, size_t ws_bytes, void* stream_v, float alpha, float beta) {
     cudaStream_t stream = (cudaStream_t)stream_v;
     std::lock_guard<std::mutex> lk(g_mubf);
     const int dev = memra_lt_current_device();
@@ -448,7 +448,6 @@ static int bf16_pp_gemm_pre_impl(
         it = g_plansbf->emplace(key, p).first;
     }
     F16Plan& plan = it->second;
-    float alpha = 1.f;
     cublasStatus_t s = cublasLtMatmul(g_ltbf, plan.op, &alpha, w_bf16, plan.la, xb_bf16, plan.lb,
                                       &beta, y_f32, plan.ld, y_f32, plan.ld, &plan.algo,
                                       ws, ws_bytes, stream);
@@ -459,17 +458,19 @@ static int bf16_pp_gemm_pre_impl(
 extern "C" int memra_bf16_pp_gemm_pre(
     const void* w_bf16, const void* xb_bf16, float* y_f32,
     int m, int n, int k, void* ws, size_t ws_bytes, void* stream_v) {
-    return bf16_pp_gemm_pre_impl(w_bf16, xb_bf16, y_f32, m, n, k, ws, ws_bytes, stream_v, 0.f);
+    return bf16_pp_gemm_pre_impl(w_bf16, xb_bf16, y_f32, m, n, k, ws, ws_bytes, stream_v, 1.f, 0.f);
 }
 
-// The same plan with a caller-chosen beta: y = x @ W^T + beta * y. qwen4_exp's split-activation
-// prefill GEMM (x = hi + lo, two bf16 planes) runs hi with beta = 0 and lo with beta = 1, so the
-// second product accumulates in place with no extra add kernel. The heuristic's algo was picked
-// for beta = 0; cuBLASLt applies beta in its epilogue, so the same algo serves both calls.
+// The same plan with caller-chosen alpha and beta: y = alpha * (x @ W^T) + beta * y. qwen4_exp's
+// split-activation prefill GEMM (x = hi + lo, two bf16 planes) runs hi with beta = 0 and lo with
+// beta = 1, so the second product accumulates in place with no extra add kernel; alpha carries an
+// NVFP4 expert's per-expert scale (weight_scale_2) so no separate scale pass runs. The heuristic's
+// algo was picked for alpha = 1, beta = 0; cuBLASLt applies both in its epilogue.
 extern "C" int memra_bf16_pp_gemm_pre_beta(
     const void* w_bf16, const void* xb_bf16, float* y_f32,
-    int m, int n, int k, void* ws, size_t ws_bytes, void* stream_v, float beta) {
-    return bf16_pp_gemm_pre_impl(w_bf16, xb_bf16, y_f32, m, n, k, ws, ws_bytes, stream_v, beta);
+    int m, int n, int k, void* ws, size_t ws_bytes, void* stream_v, float alpha, float beta) {
+    return bf16_pp_gemm_pre_impl(w_bf16, xb_bf16, y_f32, m, n, k, ws, ws_bytes, stream_v, alpha,
+                                 beta);
 }
 
 // ---- MLA absorb / decompress: STRIDED-BATCHED BF16 tensor-core GEMM -------------------------

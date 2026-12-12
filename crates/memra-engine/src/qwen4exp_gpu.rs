@@ -2011,6 +2011,7 @@ fn gemm_split_bf16(
     in_f: usize,
     out_f: usize,
     t: usize,
+    alpha: f32,
 ) -> Res<bool> {
     if (w_byte_off % 16) != 0 || (y_off % 4) != 0 || in_f % 8 != 0 {
         return Ok(false);
@@ -2043,6 +2044,7 @@ fn gemm_split_bf16(
                     ws_p,
                     PFGEMM_WS_BYTES,
                     s,
+                    alpha,
                     0.0,
                 )
             };
@@ -2060,6 +2062,7 @@ fn gemm_split_bf16(
                         ws_p,
                         PFGEMM_WS_BYTES,
                         s,
+                        alpha,
                         1.0,
                     )
                 }
@@ -2100,7 +2103,7 @@ fn try_prefill_gemm(
         return Ok(false);
     }
     let (hi, lo) = split_rows_bf16(e, x, x_off, x_tstride, in_f, t)?;
-    gemm_split_bf16(e, w, w_byte_off, &hi, &lo, y, y_off, in_f, out_f, t)
+    gemm_split_bf16(e, w, w_byte_off, &hi, &lo, y, y_off, in_f, out_f, t, 1.0)
 }
 
 /// Prefill tensor-core MoE (pfmoe seam): at t >= PFGEMM_MIN_T on NVFP4 banks, each routed
@@ -2120,8 +2123,99 @@ pub const PFMOE_DEFAULT: bool = true;
 /// (receipts: goldens/long-2048/out/pffa: argmax 59/64, KL 0.0394 against transformers, the
 /// block-list arm's class (0.0367); locked-clock A/B layout/ab-locked3/: the 512->2K rung 2.4-2.5 s
 /// against 4.2 s, prefill to 8K 25.3/25.5 s against 27.2/27.4 s). Chunks whose rows drop blocks
-/// (past ~2,051 positions) keep the block-list kernel. `MEMRA_Q4E_SEAMS=pffa=0` restores it.
+/// (past ~2,051 positions) run the masked FA twin with a keep bitmap from the same selection
+/// (4,096-token golden, goldens/long-4096/out: argmax 63/64, KL 0.0081 against transformers vs the
+/// block-list kernel's 63/64, 0.0099). `MEMRA_Q4E_SEAMS=pffa=0` restores the block-list kernel.
 pub const PFFA_DEFAULT: bool = true;
+/// Chunked-WY GDN prefill (gdnchunk seam): `Engine::gdn_scan_prefill` (the Qwen3.5 A4 kernels,
+/// default ON on that family since 2026-07-04 with f64-truth chunk gates) fed from this family's
+/// fused post-conv rows: q/k/v planes split out (`q4e_gdn_split_qkv`), q/k L2-normalized with the
+/// naive kernel's 1/sqrt(sum + eps) form, beta = sigmoid(beta_raw), g_log as given. State layout
+/// [nv, hv, hk] is the same on both sides; the final state lands in scratch and is copied back.
+/// A numeric class against the sequential scan (chunk accumulation order). Default OFF until the
+/// long-context golden gates it; `MEMRA_Q4E_SEAMS=gdnchunk`.
+pub const GDN_CHUNK_DEFAULT: bool = false;
+static GDN_CHUNK: std::sync::atomic::AtomicBool =
+    std::sync::atomic::AtomicBool::new(GDN_CHUNK_DEFAULT);
+
+pub fn set_gdn_chunk(on: bool) {
+    GDN_CHUNK.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+fn gdn_chunk_on() -> bool {
+    GDN_CHUNK.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+#[allow(clippy::too_many_arguments)]
+fn gdn_chunk_prefill(
+    e: &Engine,
+    conv_out: &CudaSlice<f32>,
+    g_log: &CudaSlice<f32>,
+    beta_raw: &CudaSlice<f32>,
+    state: &mut CudaSlice<f32>,
+    o: &mut CudaSlice<f32>,
+    nk: usize,
+    nv: usize,
+    hk: usize,
+    hv: usize,
+    t: usize,
+    scale: f32,
+    eps: f32,
+) -> Res<()> {
+    let kdim = nk * hk;
+    let vdim = nv * hv;
+    let mut q = e.uninit(t * kdim)?;
+    let mut k = e.uninit(t * kdim)?;
+    let mut v = e.uninit(t * vdim)?;
+    {
+        let f = e.func("q4e_gdn_split_qkv");
+        let n = t * (2 * kdim + vdim);
+        let cfg = LaunchConfig {
+            grid_dim: (n.div_ceil(256).min(65_535) as u32, 1, 1),
+            block_dim: (256, 1, 1),
+            shared_mem_bytes: 0,
+        };
+        let (kd, vd, ti) = (kdim as i32, vdim as i32, t as i32);
+        let stream = e.gpu.stream();
+        let mut b = stream.launch_builder(&f);
+        b.arg(conv_out)
+            .arg(&mut q)
+            .arg(&mut k)
+            .arg(&mut v)
+            .arg(&kd)
+            .arg(&vd)
+            .arg(&ti);
+        unsafe {
+            b.launch(cfg)?;
+        }
+    }
+    let mut q_l2 = e.uninit(t * kdim)?;
+    let mut k_l2 = e.uninit(t * kdim)?;
+    e.l2_norm_pp(&q, &mut q_l2, None, hk, nk * t, eps)?;
+    e.l2_norm_pp(&k, &mut k_l2, None, hk, nk * t, eps)?;
+    let mut beta = e.uninit(t * nv)?;
+    e.sigmoid_v(&beta_raw.slice(0..t * nv), &mut beta, t * nv)?;
+    let mut state_out = e.uninit(nv * hv * hk)?;
+    e.gdn_scan_prefill(
+        &q_l2,
+        &k_l2,
+        &v,
+        g_log,
+        &beta,
+        None,
+        None,
+        state,
+        &mut state_out,
+        o,
+        nv,
+        t,
+        scale,
+        nk,
+    )?;
+    e.copy_range_into(state, 0, &state_out, 0, nv * hv * hk)?;
+    Ok(())
+}
+
 static PFFA: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(PFFA_DEFAULT);
 
 pub fn set_prefill_fa(on: bool) {
@@ -3114,6 +3208,7 @@ pub fn seam_state(name: &str) -> Option<bool> {
         "pfgemm" => prefill_gemm_on(),
         "pfmoe" => prefill_moe_on(),
         "pffa" => prefill_fa_on(),
+        "gdnchunk" => gdn_chunk_on(),
         "vfuse" => verify_fused_on(),
         "idxdev" => idx_dev_on(),
         "idxsel" => idx_sel_on(),
@@ -3181,6 +3276,7 @@ pub fn seam_names() -> &'static [&'static str] {
         "pfgemm",
         "pfmoe",
         "pffa",
+        "gdnchunk",
         "vfuse",
         "longatt",
         "idxdev",
@@ -3223,6 +3319,7 @@ fn seam_dispatch(name: &str, on: bool, value: Option<&str>, apply: bool) -> bool
         "pfgemm" => seam!(set_prefill_gemm(on)),
         "pfmoe" => seam!(set_prefill_moe(on)),
         "pffa" => seam!(set_prefill_fa(on)),
+        "gdnchunk" => seam!(set_gdn_chunk(on)),
         // COST INSTRUMENT, no rewind (see VERIFY_FUSED_DEFAULT): a spec loop with this
         // armed refuses at the first `verify_rewind`. Timing probes only.
         "vfuse" => seam!(set_verify_fused(on)),
@@ -12466,7 +12563,61 @@ impl Qwen4ExpGpu {
             && prefill_fa_on()
             && (hd == 256 || hd == 128)
             && sels.iter().all(|s| s.full);
-        let attended = if pffa {
+        // pffa past the indexer budget: rows drop blocks, so the FA runs with a per-row keep
+        // bitmap built from the same selection the block-list kernel reads (full rows: [0,
+        // visible); else each selected block plus the incomplete tail block).
+        let pffa_mask =
+            !pffa && t >= PFGEMM_MIN_T && prefill_fa_on() && hd == 256 && sels.len() == t;
+        let attended = if pffa_mask {
+            prof_section(e, "qsa.fa_mask", || {
+                let words = t_kv.div_ceil(32);
+                let mut keep = vec![0u32; t * words];
+                for (r, sel) in sels.iter().enumerate() {
+                    let row = &mut keep[r * words..(r + 1) * words];
+                    let mut set = |p: usize| row[p >> 5] |= 1u32 << (p & 31);
+                    if sel.full {
+                        (0..sel.visible).for_each(&mut set);
+                    } else {
+                        for &block in &sel.blocks {
+                            let first = block as usize * block_size;
+                            (first..first + block_size).for_each(&mut set);
+                        }
+                        let complete = sel.visible / block_size;
+                        (complete * block_size..sel.visible).for_each(&mut set);
+                    }
+                }
+                let keep_i: Vec<i32> = keep.iter().map(|&w| w as i32).collect();
+                let keep_dev = e.htod_i32(&keep_i)?;
+                let n_kv = t_kv * nkv * hd;
+                let mut kf = e.uninit(n_kv)?;
+                let mut vf = e.uninit(n_kv)?;
+                match &*kv {
+                    QsaKvStore::F32 { k, v } => {
+                        e.copy_range_into(&mut kf, 0, k, 0, n_kv)?;
+                        e.copy_range_into(&mut vf, 0, v, 0, n_kv)?;
+                    }
+                    QsaKvStore::Q8Q5 { k, v } => {
+                        launch_q4e_kv_dequant_rows(e, k, v, &mut kf, &mut vf, 0, t_kv, nkv * hd)?;
+                    }
+                }
+                let mut attended = ws.take_f32(e, "qsa.att", t * nh * hd, 0)?;
+                e.fa_prefill_masked(
+                    &q,
+                    &kf,
+                    &vf,
+                    &mut attended,
+                    hd,
+                    nh,
+                    nkv,
+                    t,
+                    t_kv,
+                    scale,
+                    &keep_dev,
+                    words,
+                )?;
+                Ok(attended)
+            })?
+        } else if pffa {
             prof_section(e, "qsa.fa", || {
                 let n_kv = t_kv * nkv * hd;
                 let mut kf = e.uninit(n_kv)?;
@@ -12796,6 +12947,17 @@ impl Qwen4ExpGpu {
                     None if t == 1 && step_ok => {
                         launch_gdn_scan_step(
                             eng, conv_out, &g_log, &beta_raw, state, o, nk, nv, hk, hv, scale, eps,
+                        )?;
+                    }
+                    None if t >= PFGEMM_MIN_T
+                        && gdn_chunk_on()
+                        && hk == 128
+                        && hv == 128
+                        && nv % nk == 0 =>
+                    {
+                        gdn_chunk_prefill(
+                            eng, conv_out, &g_log, &beta_raw, state, o, nk, nv, hk, hv, t, scale,
+                            eps,
                         )?;
                     }
                     None => {
@@ -13741,27 +13903,19 @@ impl Qwen4ExpGpu {
             let wu = dequant_nvfp4_expert_bf16(e, uc, us, expert, ff, hidden)?;
             let mut yg = e.uninit(m_e * ff)?;
             let mut yu = e.uninit(m_e * ff)?;
-            if !gemm_split_bf16(e, &wg, 0, &xh, &xl, &mut yg, 0, hidden, ff, m_e)?
-                || !gemm_split_bf16(e, &wu, 0, &xh, &xl, &mut yu, 0, hidden, ff, m_e)?
+            // The expert macro rides the GEMM's alpha (no separate scale pass).
+            if !gemm_split_bf16(e, &wg, 0, &xh, &xl, &mut yg, 0, hidden, ff, m_e, gm[expert])?
+                || !gemm_split_bf16(e, &wu, 0, &xh, &xl, &mut yu, 0, hidden, ff, m_e, um[expert])?
             {
                 return decline();
-            }
-            if gm[expert] != 1.0 {
-                e.scale_inplace(&mut yg, gm[expert], m_e * ff)?;
-            }
-            if um[expert] != 1.0 {
-                e.scale_inplace(&mut yu, um[expert], m_e * ff)?;
             }
             let mut act = e.uninit(m_e * ff)?;
             e.silu_mul(&yg, &yu, &mut act, m_e * ff)?;
             let (ah, al) = split_rows_bf16(e, &act, 0, ff, ff, m_e)?;
             let wd = dequant_nvfp4_expert_bf16(e, dc, ds, expert, hidden, ff)?;
             let mut yd = e.uninit(m_e * hidden)?;
-            if !gemm_split_bf16(e, &wd, 0, &ah, &al, &mut yd, 0, ff, hidden, m_e)? {
+            if !gemm_split_bf16(e, &wd, 0, &ah, &al, &mut yd, 0, ff, hidden, m_e, dm[expert])? {
                 return decline();
-            }
-            if dm[expert] != 1.0 {
-                e.scale_inplace(&mut yd, dm[expert], m_e * hidden)?;
             }
             e.scatter_slot(
                 &yd, &tok_dev, &slot_dev, &w_dev, &mut slots, &mut wbuf, hidden, selected, m_e_rows,

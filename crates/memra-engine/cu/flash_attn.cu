@@ -1044,12 +1044,17 @@ static __device__ __forceinline__ void fa_cp_wait() { asm volatile("cp.async.wai
 // unchanged per-warp math: each query row still walks the same KV tiles in the same
 // order, so outputs are BIT-IDENTICAL to NW=4 — a pure coverage/occupancy trade
 // (K/V staging traffic doubles; mem SOL was 9.2%, plenty of headroom).
-template<int HD, int NW = N_WARPS, bool BF16KV = false>
+// MASK (qwen4_exp QSA prefill, 2026-12-12): `keep` is a per-query-row bitmap over key positions
+// ([T, keep_words] u32, bit p of row r = query r may attend key p); an unset bit scores -inf
+// exactly like the causal mask, so a masked key contributes 0 to l and O. MASK = false compiles the
+// historical body unchanged (every other instantiation keeps its bits).
+template<int HD, int NW = N_WARPS, bool BF16KV = false, bool MASK = false>
 static __device__ __forceinline__ void fa_prefill_f32_pp_body(
         const float* __restrict__ Q, const float* __restrict__ K,
         const float* __restrict__ V, float* __restrict__ O,
         int head_dim, int n_head, int n_head_kv, int T, int T_kv,
-        float scale, int causal, int window = 0)
+        float scale, int causal, int window = 0,
+        const unsigned* __restrict__ keep = nullptr, int keep_words = 0)
 {
     constexpr int HEAD_DIM  = HD;
     constexpr int HD_KTILES = HD / K_STEP;
@@ -1199,6 +1204,13 @@ static __device__ __forceinline__ void fa_prefill_f32_pp_body(
                     if (col >= nk) s = NEG_INF;
                     if (causal_i && (k0 + col) > q_pos) s = NEG_INF;
                     if (window > 0 && (k0 + col) < q_pos - (window - 1)) s = NEG_INF;
+                    if constexpr (MASK) {
+                        const int qi = qrow_base + row;
+                        const int key = k0 + col;
+                        if (qi < T && key < T_kv
+                            && !((keep[(size_t)qi * keep_words + (key >> 5)] >> (key & 31)) & 1u))
+                            s = NEG_INF;
+                    }
                     Sc[g].x[l] = s;
                     if (l < 2) s_tile_max_lo = fmaxf(s_tile_max_lo, s);
                     else       s_tile_max_hi = fmaxf(s_tile_max_hi, s);
@@ -3630,6 +3642,16 @@ extern "C" __global__ void __launch_bounds__(N_WARPS*WARP_SZ, FA_PP_MINBLOCKS) f
         float scale, int causal)
 {
     fa_prefill_f32_pp_body<128, N_WARPS, true>(Q, K, V, O, head_dim, n_head, n_head_kv, T, T_kv, scale, causal);
+}
+// Keep-bitmap twin (qwen4_exp QSA prefill past the indexer budget, `Engine::fa_prefill_masked`).
+extern "C" __global__ void __launch_bounds__(N_WARPS*WARP_SZ, FA_PP_MINBLOCKS) fa_prefill_bf16kv_pp_mask(
+        const float* __restrict__ Q, const float* __restrict__ K,
+        const float* __restrict__ V, float* __restrict__ O,
+        int head_dim, int n_head, int n_head_kv, int T, int T_kv,
+        float scale, int causal, const unsigned* __restrict__ keep, int keep_words)
+{
+    fa_prefill_f32_pp_body<256, N_WARPS, true, true>(Q, K, V, O, head_dim, n_head, n_head_kv, T, T_kv,
+                                                    scale, causal, 0, keep, keep_words);
 }
 
 // ===================================================================== //

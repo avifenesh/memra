@@ -75,6 +75,7 @@ unsafe extern "C" {
         ws: *mut core::ffi::c_void,
         ws_bytes: usize,
         stream: *mut core::ffi::c_void,
+        alpha: f32,
         beta: f32,
     ) -> i32;
     /// GGUF Q8_0 34B blocks -> row-major fp16 mirror (load-time).
@@ -1048,7 +1049,7 @@ impl crate::Engine {
 }
 
 /// One bf16 x bf16 -> f32 cuBLASLt GEMM on raw device pointers, row-major:
-/// `y[m, n] = xb[m, k] @ W[n, k]^T + beta * y`. Returns the C entry's code: 0 is ok, anything
+/// `y[m, n] = alpha * (xb[m, k] @ W[n, k]^T) + beta * y`. Returns the C entry's code: 0 is ok, anything
 /// else means cuBLASLt declined or failed and the caller falls back. Used by qwen4_exp's
 /// split-activation prefill GEMM.
 ///
@@ -1066,6 +1067,7 @@ pub(crate) unsafe fn bf16_pp_gemm_pre_beta(
     ws: u64,
     ws_bytes: usize,
     stream: *mut core::ffi::c_void,
+    alpha: f32,
     beta: f32,
 ) -> i32 {
     unsafe {
@@ -1079,6 +1081,7 @@ pub(crate) unsafe fn bf16_pp_gemm_pre_beta(
             ws as *mut core::ffi::c_void,
             ws_bytes,
             stream,
+            alpha,
             beta,
         )
     }

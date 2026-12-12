@@ -4051,6 +4051,24 @@ extern "C" __global__ void q4e_bf16_split_rows(
     }
 }
 
+// qwen4_exp gdnchunk seam: split the fused post-conv GDN rows [t, 2*kdim + vdim] (q | k | v) into
+// packed q [t, kdim], k [t, kdim], v [t, vdim] planes for the chunked-WY prefill kernels.
+extern "C" __global__ void q4e_gdn_split_qkv(
+        const float* __restrict__ qkv, float* __restrict__ q, float* __restrict__ k,
+        float* __restrict__ v, int kdim, int vdim, int t) {
+    const long conv = 2L * kdim + vdim;
+    const long n = (long)t * conv;
+    for (long i = blockIdx.x * (long)blockDim.x + threadIdx.x; i < n;
+         i += (long)gridDim.x * blockDim.x) {
+        long tok = i / conv;
+        long c = i - tok * conv;
+        float x = qkv[i];
+        if (c < kdim) q[tok * kdim + c] = x;
+        else if (c < 2L * kdim) k[tok * kdim + (c - kdim)] = x;
+        else v[tok * vdim + (c - 2L * kdim)] = x;
+    }
+}
+
 // Device-SELECTED expert twin of qmatvec_bf16w_f32 (devtwin lane, the DeviceBf16 draft
 // bank): one launch covers every routed expert of one projection — grid (out_f, 1,
 // n_sel), block 128; slot s reads its expert id from the DEVICE sel array (the route

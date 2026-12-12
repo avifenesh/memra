@@ -231,6 +231,42 @@ at 512 / 2K; 8K 32-34 s instead of 25-27 s). Not the seams, not core placement, 
 (P0 14,001 MHz throughout), not the promoted layer count (36 in every run). Candidate: device page
 size of the promoted banks after the load-time diet churn.
 
+## Masked FlashAttention past the indexer budget, the GDN chunked scan, and a 4,096-token golden (2026-12-12)
+
+- `pfmoe` folds each expert's per-expert scale into the GEMM alpha (`memra_bf16_pp_gemm_pre_beta` now
+  takes alpha and beta): the 128k `scale_f32` launches per 8K prefill are gone.
+- Masked FlashAttention: `fa_prefill_f32_pp_body` gains a `MASK` template flag (default false: every
+  existing instantiation compiles unchanged) and `fa_prefill_bf16kv_pp_mask` reads a per-query keep
+  bitmap over key positions. `Engine::fa_prefill_masked` launches it; `qsa_forward` builds the
+  bitmap from the same `RowSel` the block-list kernel reads when a prefill chunk's rows drop blocks.
+  It rides the `pffa` seam (default ON).
+- `gdnchunk` seam (default OFF): `q4e_gdn_split_qkv` + `l2_norm_pp` + `sigmoid_v` feed
+  `Engine::gdn_scan_prefill` (the Qwen3.5 chunked WY kernels); same [nv, hv, hk] state layout.
+
+4,096-token golden (`goldens/long-4096/`, 559 s on CPU with nothing else running; the first attempt
+ran beside a GPU gate and the kernel OOM-killed the reference after the laptop swapped hard - CPU
+references run alone from now on). The indexer drops blocks past ~2,051 positions, so this is the
+first check of memra's QSA selection against transformers 5.27's rewritten indexer. The gate ran with
+--promote-experts 8000 (one 4,096-token chunk with the f32 golden cache OOMs at a 3 GiB reserve):
+
+| arm | argmax, last 64 rows | mean KL | greedy 16 |
+|---|---|---|---|
+| block-list attention (`pffa=0`) | 63/64 | 0.0099 | 16/16 |
+| defaults (masked FA) | 63/64 | 0.0081 | 16/16 |
+| defaults + gdnchunk | 60/64 | 0.0166 | 16/16 |
+
+The single miss in the first two rows is an exact tie in the bf16 golden. gdnchunk's misses include a
+0.625-logit golden margin, and its KL doubles at 4K while it was slightly better at 2K (0.0366 vs
+0.0394, and 32/32 greedy): it stays opt-in until chunk size or accumulation precision is examined.
+
+Locked-clock A/B (`layout/ab-gdnchunk/`, 1.8 GHz, prefill seconds to 8K; the binary already carried
+masked FA under the defaults): defaults 20.5 / 13.6 / 13.4; + gdnchunk 9.9 / 9.8 / 9.8. Against the
+matvec engine on the same clock (56.1 / 49.3) the defaults are ~3.7x and gdnchunk ~5.3x.
+
+nsys at 8K with the earlier defaults (`layout/prof3/`, before masked FA): q4e_sdpa_blocklist 58% of
+kernel time, gdn_scan_naive 15%, the pfmoe dequant/scale launches ~7%; 928k kernel launches and 296
+GiB of memset traffic in the window (zero-filled scratch), GPU busy 66%.
+
 ## Next
 
 1. Engine: `Qwen4ExpGpu` loads through `tensor_contract_for` with an `ExpertDialect`; it needs

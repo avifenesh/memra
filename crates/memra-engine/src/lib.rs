@@ -29199,6 +29199,101 @@ impl Engine {
         Ok(())
     }
 
+    /// FlashAttention prefill with a per-query keep bitmap (qwen4_exp QSA prefill past the indexer
+    /// budget): `fa_prefill`'s default BF16-KV pp arm (same staging, tile and softmax) plus
+    /// `keep` ([t, keep_words] u32; bit p of row r = query r may attend key p), which masks
+    /// unselected keys to -inf on top of the causal mask. head_dim 256. Q/K/V/O [head_dim,
+    /// n_head(_kv), T] like `fa_prefill`.
+    #[allow(clippy::too_many_arguments)]
+    pub fn fa_prefill_masked(
+        &self,
+        q: &CudaSlice<f32>,
+        k: &CudaSlice<f32>,
+        v: &CudaSlice<f32>,
+        o: &mut CudaSlice<f32>,
+        head_dim: usize,
+        n_head: usize,
+        n_head_kv: usize,
+        t: usize,
+        t_kv: usize,
+        scale: f32,
+        keep: &CudaSlice<i32>,
+        keep_words: usize,
+    ) -> Result<(), Box<dyn std::error::Error>> {
+        if head_dim != 256 || portable_mma_gated() {
+            return Err("fa_prefill_masked: head_dim 256 on the mma build only".into());
+        }
+        if keep.len() < t * keep_words || keep_words * 32 < t_kv {
+            return Err("fa_prefill_masked: keep bitmap shorter than [t, ceil(t_kv/32)]".into());
+        }
+        const BK: usize = 32;
+        let (block_q, warps) = (64usize, 4u32);
+        let n = t_kv * n_head_kv * head_dim;
+        let mut kb = self.alloc_u8_uninit(n * 2)?;
+        let mut vb = self.alloc_u8_uninit(n * 2)?;
+        let fcv = self.func("f32_to_bf16_bulk");
+        let ni = n as i64;
+        let cfgc = LaunchConfig::for_num_elems((n as u32).div_ceil(4));
+        {
+            let s = self.gpu.stream();
+            let mut b = s.launch_builder(&fcv);
+            b.arg(k).arg(&mut kb).arg(&ni);
+            unsafe {
+                b.launch(cfgc)?;
+            }
+        }
+        {
+            let s = self.gpu.stream();
+            let mut b = s.launch_builder(&fcv);
+            b.arg(v).arg(&mut vb).arg(&ni);
+            unsafe {
+                b.launch(cfgc)?;
+            }
+        }
+        let f = self.func("fa_prefill_bf16kv_pp_mask");
+        let kv_stages = 2;
+        let shmem = (2 * (kv_stages * 2 * BK * head_dim + block_q * BK)
+            + 4 * (block_q * BK + 2 * block_q)) as u32;
+        use cudarc::driver::sys::CUfunction_attribute_enum as A;
+        f.set_attribute(
+            A::CU_FUNC_ATTRIBUTE_MAX_DYNAMIC_SHARED_SIZE_BYTES,
+            shmem as i32,
+        )?;
+        let cfg = LaunchConfig {
+            grid_dim: (t.div_ceil(block_q) as u32, n_head as u32, 1),
+            block_dim: (32, warps, 1),
+            shared_mem_bytes: shmem,
+        };
+        let (hd, nh, nhkv, ti, tkvi, cz, kw) = (
+            head_dim as i32,
+            n_head as i32,
+            n_head_kv as i32,
+            t as i32,
+            t_kv as i32,
+            1i32,
+            keep_words as i32,
+        );
+        let s = self.gpu.stream();
+        let mut b = s.launch_builder(&f);
+        b.arg(q)
+            .arg(&kb)
+            .arg(&vb)
+            .arg(o)
+            .arg(&hd)
+            .arg(&nh)
+            .arg(&nhkv)
+            .arg(&ti)
+            .arg(&tkvi)
+            .arg(&scale)
+            .arg(&cz)
+            .arg(keep)
+            .arg(&kw);
+        unsafe {
+            b.launch(cfg)?;
+        }
+        Ok(())
+    }
+
     /// Windowed FA prefill (gemma4 SWA layers past the sliding window, hd256): fa_prefill's
     /// exact dispatch (pp default, MEMRA_FA_FLOOR seam) with the sliding-window mask + tile
     /// skip in-kernel. Replaces the O(T*T_kv) scalar sdpa_naive_w on the prime path.
