@@ -465,6 +465,12 @@ steps, close to its byte ratio (dense weights once, routed experts per row). `hc
 gate stage 1) and a front-loaded W8 row kernel (`q4e_w8_matvec_rp`, bit-identical to `qmatvec_q8_0_mmvq_rp`,
 default) moved decode by <=0.3 ms.
 
+Prefill (`layout/prefillprof/`, `trunkw8`, 2,048-token chunks): per chunk `moe.pfmoe` 38-46% (~23 ms per layer: a
+per-expert dequant + GEMM chain, ~1,500 launches per layer), the host router 16-18% (full [t, 256] logits read back,
+host softmax/top-k), `hyper.read` 7-15%, the SSD n-gram gather 7-9%. Prefill chunks now route on the device and read
+back only ids and weights (`route_topk_device`, the decode path's program): 2K->8K 6.3 -> 5.2 s. Router audit over 79,344
+routed rows: identical expert sets, weights within 5 ulp of the host twin; 2K golden mean KL 0.0382 (host-routed 0.0378).
+
 ## Next
 
 1. Decode is ~15.7-16.1 ms at 8K. Left: the bf16 trunk matvecs (~5.9 ms), the n-gram SSD reads at the

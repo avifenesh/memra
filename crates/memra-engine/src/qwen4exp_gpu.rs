@@ -14842,6 +14842,43 @@ impl Qwen4ExpGpu {
                     ws.put_f32("moe.router", router_out);
                     return Ok((Vec::new(), Some((sel, w, tokm))));
                 }
+                // Prefill chunks (pfmoe groups routes by expert on the host): the device top-k
+                // (the host twin's program, bit-identical) and a readback of the routed ids and
+                // weights only, instead of [t, experts] logits plus a host softmax/top-k per row.
+                if pfmoe && router_dev_on() && route_dev_geometry(experts, selected) {
+                    let mut sel = ws.take_i32_slot(e, "moe.psel", t * selected, 0)?;
+                    let mut w = ws.take_f32(e, "moe.pw", t * selected, 0)?;
+                    route_topk_device(
+                        e,
+                        &router_out,
+                        &mut sel,
+                        &mut w,
+                        None,
+                        experts,
+                        selected,
+                        t,
+                        layer,
+                    )?;
+                    let hs = e.gpu.stream().clone_dtoh(&sel.slice(0..t * selected))?;
+                    let hw = e.dtoh_view(&w.slice(0..t * selected))?;
+                    ws.put_i32("moe.psel", sel);
+                    ws.put_f32("moe.pw", w);
+                    ws.put_f32("moe.router", router_out);
+                    let routes: Vec<Vec<(usize, f32)>> = (0..t)
+                        .map(|tok| {
+                            (0..selected)
+                                .map(|j| {
+                                    (
+                                        hs[tok * selected + j].max(0) as usize,
+                                        hw[tok * selected + j],
+                                    )
+                                })
+                                .collect()
+                        })
+                        .collect();
+                    trace_moe_routes(layer, t, &routes);
+                    return Ok((routes, None));
+                }
                 let logits = e.dtoh_view(&router_out.slice(0..t * experts))?;
                 ws.put_f32("moe.router", router_out);
                 let mut routes: Vec<Vec<(usize, f32)>> = Vec::with_capacity(t);
