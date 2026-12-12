@@ -7,3 +7,4 @@
 2026-12-02	15d846d78e44cd61bad28dd995d289ea07399f4c	pass	-
 2026-12-04	d634a28f4b98a84340948511a04346eba538ad2c	fail	battery: battery cell kernel/kernel exited 1; serving: serve-smoke skipped itself; perf: perf run printed no decode rate
 2026-12-09	d634a28f4b98a84340948511a04346eba538ad2c	fail	binaries changed during serve-smoke; the tested bytes are not the hashed build; binaries changed during perf; the tested bytes are not the hashed build
+2026-12-12	c81d0c72beac44d667517ff883df4b955e522e44	fail	battery: battery cells missing: argmax/qwen/qwen3.8-27b, argmax-batch/qwen/qwen3.8-27b, spec/qwen/qwen3.8-27b; perf: perf run printed no decode rate; binaries changed during serve-smoke; the tested bytes are not the hashed build; binaries changed during perf; the tested bytes are not the hashed build

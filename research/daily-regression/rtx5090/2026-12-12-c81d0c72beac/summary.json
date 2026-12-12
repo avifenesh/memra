@@ -1,0 +1,16 @@
+{
+ "commit": "c81d0c72beac44d667517ff883df4b955e522e44",
+ "date": "2026-12-12",
+ "device": "rtx5090",
+ "failing": [
+  "battery: battery cells missing: argmax/qwen/qwen3.8-27b, argmax-batch/qwen/qwen3.8-27b, spec/qwen/qwen3.8-27b",
+  "perf: perf run printed no decode rate",
+  "binaries changed during serve-smoke; the tested bytes are not the hashed build",
+  "binaries changed during perf; the tested bytes are not the hashed build"
+ ],
+ "perf": null,
+ "perf_base": "15d846d78e44cd61bad28dd995d289ea07399f4c",
+ "record": "2026-12-12-c81d0c72beac",
+ "status": "fail",
+ "target": "sm_120a"
+}
