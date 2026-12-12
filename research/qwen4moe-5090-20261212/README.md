@@ -318,10 +318,43 @@ One thing stays unexplained: an off run right after an on run still takes the co
 ngprefetch-faults, 73k major faults) while a second off run is warm (837). With the seam on, every
 run lands on the fast side whatever the cache history.
 
+## K and V both 8-bit, and split-K decode attention (fdec) (2026-12-12)
+
+Owner: "i think we want kv both 8". The quantized QSA cache gains a V q8_0 form (`kvv8`, default
+ON; `kvv8=0` keeps K q8_0 / V q5_1): `q4e_kv_append_q8q8_rows`, `q4e_kv_dequant_rows_q8q8`,
+`q4e_sdpa_blocklist_q8q8`, all twins of the q8q5 kernels with the V decoder swapped.
+
+Decode attention was the largest decode cost: decode grew from ~23 ms at 512 to ~35 ms at 2K and
+stayed there (the indexer caps a row at ~2,048 entries), ~1.1 ms per QSA layer for ~2 MB of K/V
+reads. The per-head kernels run 16 blocks per decode step, with serial per-thread dots, a
+single-thread softmax and every GQA head re-reading the same rows. `fdec` (default ON) runs
+decode/verify rows (t <= 64) as split-K: a block per (kv head, row, 64-entry split) serving the 8
+heads of its group from one K/V read, warp-parallel dots and softmax, and a max-rescaled combine.
+
+`gate_sdpa_fd` (qwen4exp_gpu_gate, `goldens/kv8-fdec/gpu-gate.tsv`): f32 split-K vs the block-list
+kernel worst rel 2.2e-6; split-K and block-list q8q5 and q8q8 vs f32 on the dequantized rows
+BIT-IDENTICAL over 65,536 values.
+
+Goldens (last 64 rows; `kvq` in the seams keeps the quantized cache under --goldens):
+
+| arm | 2,048: argmax, KL, greedy 32 | 4,096: argmax, KL, greedy 16 |
+|---|---|---|
+| f32 cache | 59/64, 0.0405, 5/32 | 62/64, 0.0105, 16/16 |
+| f32 cache + fdec | 59/64, 0.0405, 5/32 | 62/64, 0.0105, 16/16 |
+| K q8_0 / V q5_1 | 57/64, 0.0455, 0/32 | 63/64, 0.0091, 16/16 |
+| K q8_0 / V q8_0 | 59/64, 0.0395, 32/32 | 61/64, 0.0132, 5/16 |
+| K q8_0 / V q8_0 + fdec | 59/64, 0.0395, 32/32 | 61/64, 0.0132, 5/16 |
+
+fdec leaves prefill logits unchanged (it only takes decode rows) and every greedy chain matches its
+non-fdec arm. V8 against V5 is mixed on these single prompts (better at 2K, worse at 4K), all
+inside the f32 cache's own band.
+
+Locked-clock ladder (`layout/fdec/`, defaults now K8/V8): decode at 2K-8K 30.0-30.7 ms, with fdec
+20.7-22.2 ms (~33 to ~47 tok/s); at 512 21.8-23.3 vs 19.1-21.2 ms. The K8/V8 defaults decode
+faster than the earlier K8/V5 runs at 2K (30 vs 34-35 ms): q8_0 decodes more cheaply than q5_1.
+
 ## Next
 
-1. Engine: `Qwen4ExpGpu` loads through `tensor_contract_for` with an `ExpertDialect`; it needs
-   the layout API, the FP8 n-gram table with its tensor scale, and per-expert MTP experts.
-2. Goldens from transformers 5.27 on this checkpoint, then checkpoint parity on the laptop.
-3. n-gram table on SSD with a RAM cache; experts split VRAM/RAM to fit 24 GB.
-4. Tether draft path once the final checkpoint lands.
+1. Decode is ~21 ms at 2K-8K: profile what remains (host overhead per step, the 3 host-banked layers,
+   MoE routing) at the locked clock; per-expert hot residency (top-192 covers 99.1% of decode).
+2. Tether drafter path once the final checkpoint lands.

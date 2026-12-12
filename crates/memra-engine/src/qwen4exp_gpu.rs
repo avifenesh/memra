@@ -611,6 +611,15 @@ fn q8_row_bytes(dim: usize) -> usize {
     dim.div_ceil(32) * 34
 }
 /// q5_1 row bytes (24 B per 32-elem block).
+/// Bytes of one quantized V row: q8_0 under `kvv8`, else q5_1.
+fn v_row_bytes(v8: bool, dim: usize) -> usize {
+    if v8 {
+        q8_row_bytes(dim)
+    } else {
+        q5_row_bytes(dim)
+    }
+}
+
 fn q5_row_bytes(dim: usize) -> usize {
     dim.div_ceil(32) * 24
 }
@@ -626,7 +635,9 @@ enum QsaKvStore {
     },
     Q8Q5 {
         k: CudaSlice<u8>, // [cap * q8_row_bytes(nkv*hd)]
-        v: CudaSlice<u8>, // [cap * q5_row_bytes(nkv*hd)]
+        v: CudaSlice<u8>, // [cap * v_row_bytes(v8, nkv*hd)]
+        /// V rows are q8_0 (`kvv8`, the owner's 8/8 KV) instead of q5_1; latched per state.
+        v8: bool,
     },
 }
 
@@ -2177,6 +2188,33 @@ pub const PFFA_DEFAULT: bool = true;
 /// ngprefetch seam (default ON): WILLNEED the SSD-mapped n-gram rows of a chunk before its
 /// gather (`NgramTable::prefetch_rows`). `MEMRA_Q4E_SEAMS=ngprefetch=0` turns it off.
 pub const NGRAM_PREFETCH_DEFAULT: bool = true;
+/// fdec seam (default ON): split-K block-list attention for up to `FDEC_MAX_T` query rows
+/// (decode and verify) in `qsa_forward`, either cache form. Locked-clock decode at 2K-8K on
+/// the RTX 5090 Laptop 20.7-22.2 ms against 30.0-30.7 ms (layout/fdec/); prefill logits
+/// unchanged, oracle `gate_sdpa_fd`. `MEMRA_Q4E_SEAMS=fdec=0` restores the per-head kernels.
+pub const FDEC_DEFAULT: bool = true;
+/// kvv8 seam (default ON, owner 2026-12-12: "i think we want kv both 8"): the quantized QSA
+/// cache stores V as q8_0 like K instead of q5_1; latched per state at alloc.
+/// `MEMRA_Q4E_SEAMS=kvv8=0` allocates the K q8_0 / V q5_1 form.
+pub const KV_V8_DEFAULT: bool = true;
+static KV_V8: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(KV_V8_DEFAULT);
+
+pub fn set_kv_v8(on: bool) {
+    KV_V8.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+fn kv_v8_on() -> bool {
+    KV_V8.load(std::sync::atomic::Ordering::Relaxed)
+}
+static FDEC: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(FDEC_DEFAULT);
+
+pub fn set_fdec(on: bool) {
+    FDEC.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+fn fdec_on() -> bool {
+    FDEC.load(std::sync::atomic::Ordering::Relaxed)
+}
 static NGRAM_PREFETCH: std::sync::atomic::AtomicBool =
     std::sync::atomic::AtomicBool::new(NGRAM_PREFETCH_DEFAULT);
 
@@ -2728,6 +2766,11 @@ pub fn set_kv_quant(on: bool) {
 /// could have contradicted that. Reported, not inferred.
 pub fn kv_quant_is_on() -> bool {
     kv_quant_on()
+}
+
+/// Whether newly allocated quantized caches store V as q8_0 (`kvv8`), for receipt headers.
+pub fn kv_v8_is_on() -> bool {
+    kv_v8_on()
 }
 
 /// Indexer raw-key cache precision (idxq lane). The 128-dim raw keys are cached
@@ -3302,6 +3345,8 @@ pub fn seam_state(name: &str) -> Option<bool> {
         "pffa" => prefill_fa_on(),
         "gdnchunk" => gdn_chunk_on(),
         "ngprefetch" => ngram_prefetch_on(),
+        "fdec" => fdec_on(),
+        "kvv8" => kv_v8_on(),
         "vfuse" => verify_fused_on(),
         "idxdev" => idx_dev_on(),
         "idxsel" => idx_sel_on(),
@@ -3371,6 +3416,8 @@ pub fn seam_names() -> &'static [&'static str] {
         "pffa",
         "gdnchunk",
         "ngprefetch",
+        "fdec",
+        "kvv8",
         "vfuse",
         "longatt",
         "idxdev",
@@ -3415,6 +3462,8 @@ fn seam_dispatch(name: &str, on: bool, value: Option<&str>, apply: bool) -> bool
         "pffa" => seam!(set_prefill_fa(on)),
         "gdnchunk" => seam!(set_gdn_chunk(on)),
         "ngprefetch" => seam!(set_ngram_prefetch(on)),
+        "fdec" => seam!(set_fdec(on)),
+        "kvv8" => seam!(set_kv_v8(on)),
         // COST INSTRUMENT, no rewind (see VERIFY_FUSED_DEFAULT): a spec loop with this
         // armed refuses at the first `verify_rewind`. Timing probes only.
         "vfuse" => seam!(set_verify_fused(on)),
@@ -4754,8 +4803,13 @@ fn launch_q4e_kv_append(
     base_pos: usize,
     t: usize,
     kv_dim: usize,
+    v8: bool,
 ) -> Res<()> {
-    let f = e.func("q4e_kv_append_q8q5_rows");
+    let f = e.func(if v8 {
+        "q4e_kv_append_q8q8_rows"
+    } else {
+        "q4e_kv_append_q8q5_rows"
+    });
     let blocks = kv_dim.div_ceil(32);
     let cfg = LaunchConfig {
         grid_dim: (blocks as u32, t as u32, 1),
@@ -4763,7 +4817,7 @@ fn launch_q4e_kv_append(
         shared_mem_bytes: 0,
     };
     let (t0, dk, dv) = (base_pos as i32, kv_dim as i32, kv_dim as i32);
-    let (ktb, vtb) = (q8_row_bytes(kv_dim) as i64, q5_row_bytes(kv_dim) as i64);
+    let (ktb, vtb) = (q8_row_bytes(kv_dim) as i64, v_row_bytes(v8, kv_dim) as i64);
     let stream = e.gpu.stream();
     let mut b = stream.launch_builder(&f);
     b.arg(k_rows)
@@ -4792,8 +4846,13 @@ fn launch_q4e_kv_dequant_rows(
     r0: usize,
     rows: usize,
     kv_dim: usize,
+    v8: bool,
 ) -> Res<()> {
-    let f = e.func("q4e_kv_dequant_rows");
+    let f = e.func(if v8 {
+        "q4e_kv_dequant_rows_q8q8"
+    } else {
+        "q4e_kv_dequant_rows"
+    });
     let blocks = kv_dim.div_ceil(32);
     let cfg = LaunchConfig {
         grid_dim: (blocks as u32, rows as u32, 1),
@@ -4801,7 +4860,7 @@ fn launch_q4e_kv_dequant_rows(
         shared_mem_bytes: 0,
     };
     let (r0i, dk, dv) = (r0 as i32, kv_dim as i32, kv_dim as i32);
-    let (ktb, vtb) = (q8_row_bytes(kv_dim) as i64, q5_row_bytes(kv_dim) as i64);
+    let (ktb, vtb) = (q8_row_bytes(kv_dim) as i64, v_row_bytes(v8, kv_dim) as i64);
     let stream = e.gpu.stream();
     let mut b = stream.launch_builder(&f);
     b.arg(k)
@@ -4822,6 +4881,143 @@ fn launch_q4e_kv_dequant_rows(
 /// Block-list QSA attention over the QUANTIZED cache (kvq lane) — the f32 launcher's
 /// twin with byte-cache K/V and their row strides.
 #[allow(clippy::too_many_arguments)]
+/// fdec seam: query rows up to this many take the split-K block-list kernels.
+const FDEC_MAX_T: usize = 64;
+/// Selected entries per split; `Q4E_FD_CH` in kernels.cu.
+const FDEC_CH: usize = 64;
+
+/// K/V source of the fdec kernels: the f32 row caches or the q8_0/q5_1 byte caches.
+enum FdKv<'a> {
+    F32(CudaView<'a, f32>, CudaView<'a, f32>),
+    Q8Q5(&'a CudaSlice<u8>, &'a CudaSlice<u8>, bool),
+}
+
+/// fdec: split-K block-list attention (`q4e_sdpa_fd_partial_*` + `q4e_sdpa_fd_combine`), the
+/// few-row twin of `launch_sdpa_blocklist` / `launch_q4e_sdpa_blocklist_q8q5` over the same
+/// position lists. Shapes outside the kernels' bounds (head_dim > 256 or not a multiple of 32,
+/// a GQA group over 8, more than 64 splits) fall back to those launchers.
+#[allow(clippy::too_many_arguments)]
+fn launch_q4e_sdpa_fd(
+    e: &Engine,
+    q: &CudaSlice<f32>,
+    kv: FdKv<'_>,
+    o: &mut CudaSlice<f32>,
+    pos: &CudaSlice<i32>,
+    meta: &CudaSlice<i32>,
+    head_dim: usize,
+    n_head: usize,
+    n_head_kv: usize,
+    t: usize,
+    max_count: usize,
+    scale: f32,
+) -> Res<()> {
+    let n_split = max_count.div_ceil(FDEC_CH).max(1);
+    let fits = n_split <= 64
+        && head_dim <= 256
+        && head_dim % 32 == 0
+        && n_head_kv > 0
+        && n_head % n_head_kv == 0
+        && n_head / n_head_kv <= 8;
+    if !fits {
+        return match kv {
+            FdKv::F32(k, v) => launch_sdpa_blocklist(
+                e, q, &k, &v, o, pos, meta, head_dim, n_head, n_head_kv, t, max_count, scale,
+            ),
+            FdKv::Q8Q5(k, v, v8) => launch_q4e_sdpa_blocklist_q8q5(
+                e, q, k, v, o, pos, meta, head_dim, n_head, n_head_kv, t, max_count, scale, v8,
+            ),
+        };
+    }
+    let rows = t * n_head * n_split;
+    let mut o_part = e.uninit(rows * head_dim)?;
+    let mut m_part = e.uninit(rows)?;
+    let mut l_part = e.uninit(rows)?;
+    let kv_dim = n_head_kv * head_dim;
+    let (hd, nh, nkv, ti, ns) = (
+        head_dim as i32,
+        n_head as i32,
+        n_head_kv as i32,
+        t as i32,
+        n_split as i32,
+    );
+    let cfg = LaunchConfig {
+        grid_dim: (n_head_kv as u32, t as u32, n_split as u32),
+        block_dim: (256, 1, 1),
+        shared_mem_bytes: 0,
+    };
+    let stream = e.gpu.stream();
+    match kv {
+        FdKv::F32(k, v) => {
+            let f = e.func("q4e_sdpa_fd_partial_f32");
+            let mut b = stream.launch_builder(&f);
+            b.arg(q)
+                .arg(&k)
+                .arg(&v)
+                .arg(&mut o_part)
+                .arg(&mut m_part)
+                .arg(&mut l_part)
+                .arg(pos)
+                .arg(meta)
+                .arg(&hd)
+                .arg(&nh)
+                .arg(&nkv)
+                .arg(&ti)
+                .arg(&ns)
+                .arg(&scale);
+            unsafe {
+                b.launch(cfg)?;
+            }
+        }
+        FdKv::Q8Q5(k, v, v8) => {
+            let (ktb, vtb) = (q8_row_bytes(kv_dim) as i64, v_row_bytes(v8, kv_dim) as i64);
+            let f = e.func(if v8 {
+                "q4e_sdpa_fd_partial_q8q8"
+            } else {
+                "q4e_sdpa_fd_partial_q8q5"
+            });
+            let mut b = stream.launch_builder(&f);
+            b.arg(q)
+                .arg(k)
+                .arg(v)
+                .arg(&mut o_part)
+                .arg(&mut m_part)
+                .arg(&mut l_part)
+                .arg(pos)
+                .arg(meta)
+                .arg(&hd)
+                .arg(&nh)
+                .arg(&nkv)
+                .arg(&ti)
+                .arg(&ns)
+                .arg(&scale)
+                .arg(&ktb)
+                .arg(&vtb);
+            unsafe {
+                b.launch(cfg)?;
+            }
+        }
+    }
+    let f = e.func("q4e_sdpa_fd_combine");
+    let cfg = LaunchConfig {
+        grid_dim: (n_head as u32, t as u32, 1),
+        block_dim: (256, 1, 1),
+        shared_mem_bytes: 0,
+    };
+    let mut b = stream.launch_builder(&f);
+    b.arg(&o_part)
+        .arg(&m_part)
+        .arg(&l_part)
+        .arg(o)
+        .arg(&hd)
+        .arg(&nh)
+        .arg(&ti)
+        .arg(&ns);
+    unsafe {
+        b.launch(cfg)?;
+    }
+    Ok(())
+}
+
 fn launch_q4e_sdpa_blocklist_q8q5(
     e: &Engine,
     q: &CudaSlice<f32>,
@@ -4836,12 +5032,17 @@ fn launch_q4e_sdpa_blocklist_q8q5(
     t: usize,
     max_count: usize,
     scale: f32,
+    v8: bool,
 ) -> Res<()> {
     let smem = (max_count * 8) as u32;
     if smem > 48 * 1024 {
         return Err("q4e_sdpa_blocklist_q8q5: selection exceeds the smem budget".into());
     }
-    let f = e.func("q4e_sdpa_blocklist_q8q5");
+    let f = e.func(if v8 {
+        "q4e_sdpa_blocklist_q8q8"
+    } else {
+        "q4e_sdpa_blocklist_q8q5"
+    });
     let cfg = LaunchConfig {
         grid_dim: (n_head as u32, t as u32, 1),
         block_dim: (128, 1, 1),
@@ -4855,7 +5056,7 @@ fn launch_q4e_sdpa_blocklist_q8q5(
         t as i32,
         max_count as i32,
     );
-    let (ktb, vtb) = (q8_row_bytes(kv_dim) as i64, q5_row_bytes(kv_dim) as i64);
+    let (ktb, vtb) = (q8_row_bytes(kv_dim) as i64, v_row_bytes(v8, kv_dim) as i64);
     let stream = e.gpu.stream();
     let mut b = stream.launch_builder(&f);
     b.arg(q)
@@ -8518,6 +8719,213 @@ pub fn gate_sdpa_blocklist(e: &Engine) -> Res<String> {
 ///     host/device interleave contract).
 /// Caveat, stated: blocks mixing +0.0 and -0.0 are outside the pin (fminf/fmaxf zero
 /// sign order is unspecified); projection outputs do not produce signed-zero ties.
+/// fdec oracle (real QSA geometry: hd 256, 16/2 heads, t_kv 4096; rows 1 and 3 of the
+/// gate_kvq_kernels selection shapes). (a) f32 split-K vs `sdpa_blocklist_f32` on the same
+/// positions: f32 reassociation class, worst |diff| / max |ref| per row <= 1e-5. (b) q8q5 split-K
+/// vs f32 split-K on the dequantized rows: BIT-IDENTICAL (shared arithmetic, element decoders
+/// identical to `q4e_kv_dequant_rows`).
+pub fn gate_sdpa_fd(e: &Engine) -> Res<String> {
+    let mut lcg = 0x0fd_ec0d_e5ee_u64;
+    let mut next_f32 = move || -> f32 {
+        lcg = lcg
+            .wrapping_mul(6364136223846793005)
+            .wrapping_add(1442695040888963407);
+        (((lcg >> 33) as u32) % 2000) as f32 / 1000.0 - 1.0
+    };
+    let (hd, nh, nkv) = (256usize, 16usize, 2usize);
+    let kv_dim = nkv * hd;
+    let block_size = 4usize;
+    let scale = 1.0 / (hd as f32).sqrt();
+    let t_kv = 4096usize;
+    let k_host: Vec<f32> = (0..t_kv * kv_dim).map(|_| next_f32()).collect();
+    let v_host: Vec<f32> = (0..t_kv * kv_dim).map(|_| next_f32()).collect();
+    let k = e.htod(&k_host)?;
+    let v = e.htod(&v_host)?;
+    // Both quantized V forms: q5_1 and q8_0 (kvv8).
+    let mut caches = Vec::new();
+    for v8 in [false, true] {
+        let mut kq = e.alloc_u8(t_kv * q8_row_bytes(kv_dim))?;
+        let mut vq = e.alloc_u8(t_kv * v_row_bytes(v8, kv_dim))?;
+        launch_q4e_kv_append(e, &k, &v, &mut kq, &mut vq, 0, t_kv, kv_dim, v8)?;
+        let mut k_deq = e.zeros(t_kv * kv_dim)?;
+        let mut v_deq = e.zeros(t_kv * kv_dim)?;
+        launch_q4e_kv_dequant_rows(e, &kq, &vq, &mut k_deq, &mut v_deq, 0, t_kv, kv_dim, v8)?;
+        caches.push((v8, kq, vq, k_deq, v_deq));
+    }
+    let mut worst = 0.0f32;
+    let mut bit_values = 0usize;
+    for t in [1usize, 3] {
+        let sels: Vec<RowSel> = (0..t)
+            .map(|qt| {
+                let visible = t_kv - t + qt + 1;
+                if qt == 0 {
+                    return RowSel {
+                        full: true,
+                        blocks: Vec::new(),
+                        visible: visible.min(2052),
+                    };
+                }
+                let stride = if qt == 1 { 3 } else { 7 };
+                let blocks: Vec<u32> = (0..(visible / block_size) as u32)
+                    .rev()
+                    .step_by(stride)
+                    .take(512)
+                    .collect::<Vec<_>>()
+                    .into_iter()
+                    .rev()
+                    .collect();
+                RowSel {
+                    full: false,
+                    blocks,
+                    visible,
+                }
+            })
+            .collect();
+        let (pos_flat, meta, max_count) = rowsel_positions(&sels, block_size);
+        let q_host: Vec<f32> = (0..t * nh * hd).map(|_| next_f32()).collect();
+        let q = e.htod(&q_host)?;
+        let pos = e.htod_i32(&pos_flat)?;
+        let meta_dev = e.htod_i32(&meta)?;
+        let mut o_ref = e.zeros(t * nh * hd)?;
+        launch_sdpa_blocklist(
+            e,
+            &q,
+            &k.slice(0..t_kv * kv_dim),
+            &v.slice(0..t_kv * kv_dim),
+            &mut o_ref,
+            &pos,
+            &meta_dev,
+            hd,
+            nh,
+            nkv,
+            t,
+            max_count,
+            scale,
+        )?;
+        let mut o_fd = e.zeros(t * nh * hd)?;
+        launch_q4e_sdpa_fd(
+            e,
+            &q,
+            FdKv::F32(k.slice(0..t_kv * kv_dim), v.slice(0..t_kv * kv_dim)),
+            &mut o_fd,
+            &pos,
+            &meta_dev,
+            hd,
+            nh,
+            nkv,
+            t,
+            max_count,
+            scale,
+        )?;
+        let reference = e.dtoh(&o_ref)?;
+        let ours = e.dtoh(&o_fd)?;
+        for (row_ref, row_ours) in reference.chunks(hd).zip(ours.chunks(hd)) {
+            let amax = row_ref.iter().fold(0.0f32, |m, x| m.max(x.abs())).max(1e-6);
+            for (a, b) in row_ref.iter().zip(row_ours) {
+                if !b.is_finite() {
+                    return Err("fdec f32: non-finite output".into());
+                }
+                worst = worst.max((a - b).abs() / amax);
+            }
+        }
+        for (v8, kq, vq, k_deq, v_deq) in &caches {
+            let v8 = *v8;
+            let deq_k = k_deq.slice(0..t_kv * kv_dim);
+            let deq_v = v_deq.slice(0..t_kv * kv_dim);
+            // split-K: quantized vs f32 on the dequantized rows.
+            let mut o_deq = e.zeros(t * nh * hd)?;
+            launch_q4e_sdpa_fd(
+                e,
+                &q,
+                FdKv::F32(k_deq.slice(0..t_kv * kv_dim), v_deq.slice(0..t_kv * kv_dim)),
+                &mut o_deq,
+                &pos,
+                &meta_dev,
+                hd,
+                nh,
+                nkv,
+                t,
+                max_count,
+                scale,
+            )?;
+            let mut o_q = e.zeros(t * nh * hd)?;
+            launch_q4e_sdpa_fd(
+                e,
+                &q,
+                FdKv::Q8Q5(kq, vq, v8),
+                &mut o_q,
+                &pos,
+                &meta_dev,
+                hd,
+                nh,
+                nkv,
+                t,
+                max_count,
+                scale,
+            )?;
+            // block-list: quantized vs f32 on the dequantized rows (the q8q8 twin of the
+            // gate_kvq_kernels composition check).
+            let mut o_bl_deq = e.zeros(t * nh * hd)?;
+            launch_sdpa_blocklist(
+                e,
+                &q,
+                &deq_k,
+                &deq_v,
+                &mut o_bl_deq,
+                &pos,
+                &meta_dev,
+                hd,
+                nh,
+                nkv,
+                t,
+                max_count,
+                scale,
+            )?;
+            let mut o_bl_q = e.zeros(t * nh * hd)?;
+            launch_q4e_sdpa_blocklist_q8q5(
+                e,
+                &q,
+                kq,
+                vq,
+                &mut o_bl_q,
+                &pos,
+                &meta_dev,
+                hd,
+                nh,
+                nkv,
+                t,
+                max_count,
+                scale,
+                v8,
+            )?;
+            for (what, a_dev, b_dev) in [
+                ("split-K", &o_deq, &o_q),
+                ("block-list", &o_bl_deq, &o_bl_q),
+            ] {
+                let a_host = e.dtoh(a_dev)?;
+                let b_host = e.dtoh(b_dev)?;
+                for (i, (a, b)) in a_host.iter().zip(&b_host).enumerate() {
+                    if a.to_bits() != b.to_bits() {
+                        return Err(format!(
+                            "{what} quantized (v8 {v8}) vs f32 on dequantized rows: bit \
+                             mismatch at {i}: {a} vs {b} (t {t})"
+                        )
+                        .into());
+                    }
+                }
+                bit_values += t * nh * hd;
+            }
+        }
+    }
+    if worst > 1e-5 {
+        return Err(format!("fdec f32 vs sdpa_blocklist_f32: worst rel {worst:e} > 1e-5").into());
+    }
+    Ok(format!(
+        "sdpa fdec: f32 split-K vs blocklist worst rel {worst:.2e}; split-K and block-list \
+         q8q5/q8q8 vs f32-on-dequant BIT-IDENTICAL over {bit_values} values"
+    ))
+}
+
 pub fn gate_kvq_kernels(e: &Engine) -> Res<String> {
     let mut lcg = 0x6b_7671_5eed_u64; // "kvq"-seeded LCG
     let mut next_f32 = move || -> f32 {
@@ -8555,7 +8963,9 @@ pub fn gate_kvq_kernels(e: &Engine) -> Res<String> {
         let dev_rows = e.htod(&host_rows_f)?;
         let mut kq = e.alloc_u8(rows * q8_row_bytes(dim))?;
         let mut vq = e.alloc_u8(rows * q5_row_bytes(dim))?;
-        launch_q4e_kv_append(e, &dev_rows, &dev_rows, &mut kq, &mut vq, 0, rows, dim)?;
+        launch_q4e_kv_append(
+            e, &dev_rows, &dev_rows, &mut kq, &mut vq, 0, rows, dim, false,
+        )?;
         let kq_host = e.dtoh_u8(&kq)?;
         let vq_host = e.dtoh_u8(&vq)?;
         let mut k_twin = Vec::new();
@@ -8575,7 +8985,7 @@ pub fn gate_kvq_kernels(e: &Engine) -> Res<String> {
         // Dequant twin.
         let mut kf = e.zeros(rows * dim)?;
         let mut vf = e.zeros(rows * dim)?;
-        launch_q4e_kv_dequant_rows(e, &kq, &vq, &mut kf, &mut vf, 0, rows, dim)?;
+        launch_q4e_kv_dequant_rows(e, &kq, &vq, &mut kf, &mut vf, 0, rows, dim, false)?;
         let kf_host = e.dtoh(&kf)?;
         let vf_host = e.dtoh(&vf)?;
         let mut kf_twin = Vec::new();
@@ -8609,7 +9019,9 @@ pub fn gate_kvq_kernels(e: &Engine) -> Res<String> {
         let v_rows = e.htod(&v_host)?;
         let mut kq = e.alloc_u8(t_kv * q8_row_bytes(kv_dim))?;
         let mut vq = e.alloc_u8(t_kv * q5_row_bytes(kv_dim))?;
-        launch_q4e_kv_append(e, &k_rows, &v_rows, &mut kq, &mut vq, 0, t_kv, kv_dim)?;
+        launch_q4e_kv_append(
+            e, &k_rows, &v_rows, &mut kq, &mut vq, 0, t_kv, kv_dim, false,
+        )?;
         // Selections: one full-prefix row + two scored stride rows (the
         // gate_sdpa_blocklist shapes, bounded to the production smem class).
         let sels: Vec<RowSel> = (0..t)
@@ -8658,10 +9070,11 @@ pub fn gate_kvq_kernels(e: &Engine) -> Res<String> {
             t,
             max_count,
             scale,
+            false,
         )?;
         let mut k_deq = e.zeros(t_kv * kv_dim)?;
         let mut v_deq = e.zeros(t_kv * kv_dim)?;
-        launch_q4e_kv_dequant_rows(e, &kq, &vq, &mut k_deq, &mut v_deq, 0, t_kv, kv_dim)?;
+        launch_q4e_kv_dequant_rows(e, &kq, &vq, &mut k_deq, &mut v_deq, 0, t_kv, kv_dim, false)?;
         let mut o_comp = e.zeros(t * nh * hd)?;
         launch_sdpa_blocklist(
             e,
@@ -10749,7 +11162,8 @@ impl Qwen4ExpGpu {
                     let kv = if kv_quant_on() {
                         QsaKvStore::Q8Q5 {
                             k: kv_e.alloc_u8(capacity * q8_row_bytes(kv_width))?,
-                            v: kv_e.alloc_u8(capacity * q5_row_bytes(v_width))?,
+                            v: kv_e.alloc_u8(capacity * v_row_bytes(kv_v8_on(), v_width))?,
+                            v8: kv_v8_on(),
                         }
                     } else {
                         QsaKvStore::F32 {
@@ -12572,8 +12986,8 @@ impl Qwen4ExpGpu {
                 }
                 // kvq lane: append-quantize the post-RoPE rows in place (K=q8_0,
                 // V=q5_1) — same slot addressing, no host round trip.
-                QsaKvStore::Q8Q5 { k, v } => {
-                    launch_q4e_kv_append(e, &k_new, &v_new, k, v, base_pos, t, nkv * hd)?;
+                QsaKvStore::Q8Q5 { k, v, v8 } => {
+                    launch_q4e_kv_append(e, &k_new, &v_new, k, v, base_pos, t, nkv * hd, *v8)?;
                 }
             }
             ws.put_f32(
@@ -12663,6 +13077,9 @@ impl Qwen4ExpGpu {
         // visible); else each selected block plus the incomplete tail block).
         let pffa_mask =
             !pffa && t >= PFGEMM_MIN_T && prefill_fa_on() && hd == 256 && sels.len() == t;
+        // fdec: decode / verify rows on the split-K block-list kernels (either cache form; the
+        // f32 cache's masked path reads the same positions).
+        let fdec = !pffa && !pffa_mask && fdec_on() && t <= FDEC_MAX_T && sels.len() == t;
         let attended = if pffa_mask {
             prof_section(e, "qsa.fa_mask", || {
                 let words = t_kv.div_ceil(32);
@@ -12691,8 +13108,18 @@ impl Qwen4ExpGpu {
                         e.copy_range_into(&mut kf, 0, k, 0, n_kv)?;
                         e.copy_range_into(&mut vf, 0, v, 0, n_kv)?;
                     }
-                    QsaKvStore::Q8Q5 { k, v } => {
-                        launch_q4e_kv_dequant_rows(e, k, v, &mut kf, &mut vf, 0, t_kv, nkv * hd)?;
+                    QsaKvStore::Q8Q5 { k, v, v8 } => {
+                        launch_q4e_kv_dequant_rows(
+                            e,
+                            k,
+                            v,
+                            &mut kf,
+                            &mut vf,
+                            0,
+                            t_kv,
+                            nkv * hd,
+                            *v8,
+                        )?;
                     }
                 }
                 let mut attended = ws.take_f32(e, "qsa.att", t * nh * hd, 0)?;
@@ -12722,8 +13149,18 @@ impl Qwen4ExpGpu {
                         e.copy_range_into(&mut kf, 0, k, 0, n_kv)?;
                         e.copy_range_into(&mut vf, 0, v, 0, n_kv)?;
                     }
-                    QsaKvStore::Q8Q5 { k, v } => {
-                        launch_q4e_kv_dequant_rows(e, k, v, &mut kf, &mut vf, 0, t_kv, nkv * hd)?;
+                    QsaKvStore::Q8Q5 { k, v, v8 } => {
+                        launch_q4e_kv_dequant_rows(
+                            e,
+                            k,
+                            v,
+                            &mut kf,
+                            &mut vf,
+                            0,
+                            t_kv,
+                            nkv * hd,
+                            *v8,
+                        )?;
                     }
                 }
                 let mut attended = ws.take_f32(e, "qsa.att", t * nh * hd, 0)?;
@@ -12742,6 +13179,39 @@ impl Qwen4ExpGpu {
                 )?;
                 Ok(attended)
             })?
+        } else if fdec {
+            let (pos_flat, meta, max_count) = rowsel_positions(&sels, block_size);
+            let pos_dev = prof_section(e, "qsa.mask_h2d", || {
+                ws.take_i32(e, "qsa.selpos", &pos_flat, 0)
+            })?;
+            let meta_dev = ws.take_i32(e, "qsa.selmeta", &meta, 0)?;
+            let attended = prof_section(e, "qsa.sdpa_fd", || {
+                let mut attended = ws.take_f32(e, "qsa.att", t * nh * hd, 0)?;
+                let kv_in = match kv {
+                    QsaKvStore::F32 { k, v } => {
+                        FdKv::F32(k.slice(0..t_kv * nkv * hd), v.slice(0..t_kv * nkv * hd))
+                    }
+                    QsaKvStore::Q8Q5 { k, v, v8 } => FdKv::Q8Q5(k, v, *v8),
+                };
+                launch_q4e_sdpa_fd(
+                    e,
+                    &q,
+                    kv_in,
+                    &mut attended,
+                    &pos_dev,
+                    &meta_dev,
+                    hd,
+                    nh,
+                    nkv,
+                    t,
+                    max_count,
+                    scale,
+                )?;
+                Ok(attended)
+            })?;
+            ws.put_i32("qsa.selpos", pos_dev);
+            ws.put_i32("qsa.selmeta", meta_dev);
+            attended
         } else if long_att {
             let (pos_flat, meta, max_count) = rowsel_positions(&sels, block_size);
             let pos_dev = prof_section(e, "qsa.mask_h2d", || {
@@ -12770,7 +13240,7 @@ impl Qwen4ExpGpu {
                             scale,
                         )?;
                     }
-                    QsaKvStore::Q8Q5 { k, v } => {
+                    QsaKvStore::Q8Q5 { k, v, v8 } => {
                         launch_q4e_sdpa_blocklist_q8q5(
                             e,
                             &q,
@@ -12785,6 +13255,7 @@ impl Qwen4ExpGpu {
                             t,
                             max_count,
                             scale,
+                            *v8,
                         )?;
                     }
                 }
@@ -14430,7 +14901,8 @@ impl Qwen4ExpGpu {
         let kv = if kv_quant_on() {
             QsaKvStore::Q8Q5 {
                 k: e.alloc_u8(capacity * q8_row_bytes(kv_width))?,
-                v: e.alloc_u8(capacity * q5_row_bytes(v_width))?,
+                v: e.alloc_u8(capacity * v_row_bytes(kv_v8_on(), v_width))?,
+                v8: kv_v8_on(),
             }
         } else {
             QsaKvStore::F32 {
@@ -18480,7 +18952,8 @@ impl Qwen4ExpGpu {
                                 });
                             }
                         }
-                        QsaKvStore::Q8Q5 { k, v } => {
+                        QsaKvStore::Q8Q5 { k, v, v8 } => {
+                            let v8 = *v8;
                             // Quantized halves: each head's hd elems are whole q8/q5
                             // 32-blocks (hd % 32 == 0 on real geometry), so the half
                             // rows gather BYTES verbatim — no dequant, no requant, the
@@ -18490,9 +18963,9 @@ impl Qwen4ExpGpu {
                                             hd % 32 == 0 (byte-aligned head blocks)"
                                     .into());
                             }
-                            let (krb, vrb) = (q8_row_bytes(nkv * hd), q5_row_bytes(nkv * hd));
+                            let (krb, vrb) = (q8_row_bytes(nkv * hd), v_row_bytes(v8, nkv * hd));
                             let (krb_h, vrb_h) =
-                                (q8_row_bytes(nkv_h * hd), q5_row_bytes(nkv_h * hd));
+                                (q8_row_bytes(nkv_h * hd), v_row_bytes(v8, nkv_h * hd));
                             let (k_host, v_host) = {
                                 let _g = e0.gpu.enter_main()?;
                                 (
@@ -18520,7 +18993,11 @@ impl Qwen4ExpGpu {
                                     e.gpu.stream().memcpy_htod(&v_c, &mut vv_view)?;
                                 }
                                 halves.push(MixerHalfState::Qsa {
-                                    kv: QsaKvStore::Q8Q5 { k: k_dev, v: v_dev },
+                                    kv: QsaKvStore::Q8Q5 {
+                                        k: k_dev,
+                                        v: v_dev,
+                                        v8,
+                                    },
                                 });
                             }
                         }
@@ -18535,9 +19012,10 @@ impl Qwen4ExpGpu {
                                 k: e0.zeros(1)?,
                                 v: e0.zeros(1)?,
                             },
-                            QsaKvStore::Q8Q5 { .. } => QsaKvStore::Q8Q5 {
+                            QsaKvStore::Q8Q5 { v8, .. } => QsaKvStore::Q8Q5 {
                                 k: e0.alloc_u8(34)?,
-                                v: e0.alloc_u8(24)?,
+                                v: e0.alloc_u8(v_row_bytes(*v8, 32))?,
+                                v8: *v8,
                             },
                         };
                     }
@@ -18861,8 +19339,8 @@ impl Qwen4ExpGpu {
                 e.copy_range_into(k, base_pos * nkv * hd, &k_new, 0, t * nkv * hd)?;
                 e.copy_range_into(v, base_pos * nkv * hd, &v_new, 0, t * nkv * hd)?;
             }
-            QsaKvStore::Q8Q5 { k, v } => {
-                launch_q4e_kv_append(e, &k_new, &v_new, k, v, base_pos, t, nkv * hd)?;
+            QsaKvStore::Q8Q5 { k, v, v8 } => {
+                launch_q4e_kv_append(e, &k_new, &v_new, k, v, base_pos, t, nkv * hd, *v8)?;
             }
         }
         ws.put_f32(
@@ -18922,7 +19400,7 @@ impl Qwen4ExpGpu {
                     h.scale,
                 )?;
             }
-            QsaKvStore::Q8Q5 { k, v } => {
+            QsaKvStore::Q8Q5 { k, v, v8 } => {
                 launch_q4e_sdpa_blocklist_q8q5(
                     e,
                     &q,
@@ -18937,6 +19415,7 @@ impl Qwen4ExpGpu {
                     t,
                     max_count,
                     h.scale,
+                    *v8,
                 )?;
             }
         }
@@ -19839,7 +20318,8 @@ impl Qwen4ExpGpu {
                         let kv = if kv_quant_on() {
                             QsaKvStore::Q8Q5 {
                                 k: e.alloc_u8(capacity * q8_row_bytes(kv_dim))?,
-                                v: e.alloc_u8(capacity * q5_row_bytes(kv_dim))?,
+                                v: e.alloc_u8(capacity * v_row_bytes(kv_v8_on(), kv_dim))?,
+                                v8: kv_v8_on(),
                             }
                         } else {
                             QsaKvStore::F32 {

@@ -1848,6 +1848,7 @@ fn main() -> Res<()> {
     // Arm 0f: the block-list attention kernel oracle at real QSA geometry (long-context
     // lane) — bit identity vs the masked kernel + the past-the-bound host-twin case.
     summaries.push(memra_engine::qwen4exp_gpu::gate_sdpa_blocklist(&engine)?);
+    summaries.push(memra_engine::qwen4exp_gpu::gate_sdpa_fd(&engine)?);
 
     // Arm 0g: the device QSA index scorer vs the host twin — BIT identity per score plus
     // top-k set equality (what the selection actually consumes).

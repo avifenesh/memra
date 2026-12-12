@@ -1288,10 +1288,12 @@ fn main() -> Res<()> {
     // than as a bug.
     header.push_str(&format!(
         "# cache\tkv_quant={}\tidxq={}\tgolden_pin={}\tseams_env={}\n",
-        if memra_engine::qwen4exp_gpu::kv_quant_is_on() {
-            "q8_0/q5_1"
-        } else {
+        if !memra_engine::qwen4exp_gpu::kv_quant_is_on() {
             "f32"
+        } else if memra_engine::qwen4exp_gpu::kv_v8_is_on() {
+            "q8_0/q8_0"
+        } else {
+            "q8_0/q5_1"
         },
         memra_engine::qwen4exp_gpu::idxq_mode_name(),
         golden_comparison,

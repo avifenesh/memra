@@ -5582,6 +5582,28 @@ extern "C" __global__ void q4e_kv_append_q8q5_rows(
     }
 }
 
+// kvv8 twin: V rows quantized q8_0 (34-byte blocks, the K quantizer) instead of q5_1.
+extern "C" __global__ void q4e_kv_append_q8q8_rows(
+        const float* __restrict__ k_rows,  // [T, kv_dim_k] token-major
+        const float* __restrict__ v_rows,  // [T, kv_dim_v]
+        uint8_t* __restrict__ K, uint8_t* __restrict__ V,
+        int t0, int kv_dim_k, int kv_dim_v,
+        long k_tok_bytes, long v_tok_bytes) {
+    const int b = blockIdx.x;
+    const int tt = blockIdx.y;
+    const int lane = threadIdx.x;
+    const int eidx = b * 32 + lane;
+    const int t = t0 + tt;
+    if (b * 32 < kv_dim_k) {
+        float x = (eidx < kv_dim_k) ? k_rows[(size_t)tt * kv_dim_k + eidx] : 0.0f;
+        q4e_quant_q8_block(x, lane, K + (size_t)t * k_tok_bytes + (size_t)b * 34);
+    }
+    if (b * 32 < kv_dim_v) {
+        float x = (eidx < kv_dim_v) ? v_rows[(size_t)tt * kv_dim_v + eidx] : 0.0f;
+        q4e_quant_q8_block(x, lane, V + (size_t)t * v_tok_bytes + (size_t)b * 34);
+    }
+}
+
 // Dequant cache rows [r0, r0+rows) into f32 buffers (buffer row i = cache row r0+i).
 // The exactness seam for gates and the TP2 migration path; grid = (max_blocks, rows).
 extern "C" __global__ void q4e_kv_dequant_rows(
@@ -5598,6 +5620,23 @@ extern "C" __global__ void q4e_kv_dequant_rows(
         k_out[(size_t)rr * kv_dim_k + eidx] = q4e_deq_q8(K + (size_t)r * k_tok_bytes, eidx);
     if (eidx < kv_dim_v)
         v_out[(size_t)rr * kv_dim_v + eidx] = q4e_deq_q5(V + (size_t)r * v_tok_bytes, eidx);
+}
+
+// kvv8 twin of q4e_kv_dequant_rows: V rows decoded as q8_0.
+extern "C" __global__ void q4e_kv_dequant_rows_q8q8(
+        const uint8_t* __restrict__ K, const uint8_t* __restrict__ V,
+        float* __restrict__ k_out, float* __restrict__ v_out,
+        int r0, int kv_dim_k, int kv_dim_v,
+        long k_tok_bytes, long v_tok_bytes) {
+    const int b = blockIdx.x;
+    const int rr = blockIdx.y;
+    const int lane = threadIdx.x;
+    const int eidx = b * 32 + lane;
+    const int r = r0 + rr;
+    if (eidx < kv_dim_k)
+        k_out[(size_t)rr * kv_dim_k + eidx] = q4e_deq_q8(K + (size_t)r * k_tok_bytes, eidx);
+    if (eidx < kv_dim_v)
+        v_out[(size_t)rr * kv_dim_v + eidx] = q4e_deq_q8(V + (size_t)r * v_tok_bytes, eidx);
 }
 
 // Block-list QSA attention over the QUANTIZED cache: sdpa_blocklist_f32's program with
@@ -5653,6 +5692,212 @@ extern "C" __global__ void q4e_sdpa_blocklist_q8q5(
         for (int i = 0; i < count; i++)
             acc += scores[i] * q4e_deq_q5(V + (size_t)spos[i] * v_tok_bytes, e);
         o[d] = acc;
+    }
+}
+
+// kvv8 twin of q4e_sdpa_blocklist_q8q5: V rows q8_0; gated BIT-IDENTICAL to
+// "q4e_kv_dequant_rows_q8q8 then sdpa_blocklist_f32" (gate_sdpa_fd).
+extern "C" __global__ void q4e_sdpa_blocklist_q8q8(
+        const float* __restrict__ Q,
+        const uint8_t* __restrict__ K, const uint8_t* __restrict__ V,
+        float* __restrict__ O,
+        const int* __restrict__ pos_list, const int* __restrict__ row_meta,
+        int head_dim, int n_head, int n_head_kv, int T, int max_count, float scale,
+        long k_tok_bytes, long v_tok_bytes) {
+    int head = blockIdx.x;
+    int qt = blockIdx.y;
+    if (head >= n_head || qt >= T) return;
+    int kv_head = head / (n_head / n_head_kv);
+    int tid = threadIdx.x;
+    extern __shared__ float smem_raw[];
+    int* spos = (int*)smem_raw;            // [max_count]
+    float* scores = smem_raw + max_count;  // [max_count]
+
+    int off = row_meta[2 * qt];
+    int count = row_meta[2 * qt + 1];
+    const float* q = Q + ((size_t)qt * n_head + head) * head_dim;
+
+    for (int i = tid; i < count; i += blockDim.x) {
+        int t = pos_list[off + i];
+        spos[i] = t;
+        const uint8_t* krow = K + (size_t)t * k_tok_bytes;
+        const int e0 = kv_head * head_dim;
+        float acc = 0.0f;
+        for (int d = 0; d < head_dim; d++) acc += q[d] * q4e_deq_q8(krow, e0 + d);
+        scores[i] = acc * scale;
+    }
+    __syncthreads();
+    if (tid == 0) {
+        float mx = -1e30f;
+        for (int i = 0; i < count; i++) mx = fmaxf(mx, scores[i]);
+        float sum = 0.0f;
+        for (int i = 0; i < count; i++) { float e = expf(scores[i] - mx); scores[i] = e; sum += e; }
+        float inv = 1.0f / sum;
+        for (int i = 0; i < count; i++) scores[i] *= inv;
+    }
+    __syncthreads();
+    float* o = O + ((size_t)qt * n_head + head) * head_dim;
+    for (int d = tid; d < head_dim; d += blockDim.x) {
+        const int e = kv_head * head_dim + d;
+        float acc = 0.0f;
+        for (int i = 0; i < count; i++)
+            acc += scores[i] * q4e_deq_q8(V + (size_t)spos[i] * v_tok_bytes, e);
+        o[d] = acc;
+    }
+}
+
+// ---- qwen4_exp fdec seam: split-K ("flash-decoding") block-list attention for few query rows ----
+// q4e_sdpa_blocklist_q8q5 / sdpa_blocklist_f32 run one block per (q head, row): at decode that is
+// 16 blocks on the whole GPU, each with per-thread serial dots, a single-thread softmax and a serial
+// weighted V, and the 8 q heads of a GQA group each re-read the same K/V rows (~1.1 ms per QSA layer
+// at a 2,048-entry selection on the RTX 5090 Laptop). Here a block owns (kv head, row, 64-entry
+// split): the group's q rows sit in smem, one warp per selected entry computes all G <= 8 dots from
+// one K read (lanes over head_dim), one warp per head does that split's max/exp/sum, and each thread
+// owns one output dim for all G heads; q4e_sdpa_fd_combine merges the splits (max-rescaled).
+// QUANT reads the q8_0 K / q5_1 V caches with the q4e_deq_q8/q5 element decoders; the f32 and
+// quantized instantiations share every arithmetic step, so on dequantized rows they are
+// BIT-IDENTICAL (gate_sdpa_fd). Against the single-block kernels: f32 reassociation class.
+#define Q4E_FD_CH 64
+template <bool QUANT>
+static __device__ __forceinline__ float q4e_fd_k(const void* __restrict__ K, int t, int kvh, int d,
+                                                 int hd, int nkv, long ktb) {
+    if (QUANT) return q4e_deq_q8((const uint8_t*)K + (size_t)t * ktb, kvh * hd + d);
+    return ((const float*)K)[((size_t)t * nkv + kvh) * hd + d];
+}
+template <bool QUANT, bool V8>
+static __device__ __forceinline__ float q4e_fd_v(const void* __restrict__ V, int t, int kvh, int d,
+                                                 int hd, int nkv, long vtb) {
+    if (QUANT && V8) return q4e_deq_q8((const uint8_t*)V + (size_t)t * vtb, kvh * hd + d);
+    if (QUANT) return q4e_deq_q5((const uint8_t*)V + (size_t)t * vtb, kvh * hd + d);
+    return ((const float*)V)[((size_t)t * nkv + kvh) * hd + d];
+}
+template <bool QUANT, bool V8>
+static __device__ void q4e_sdpa_fd_partial_body(
+        const float* __restrict__ Q, const void* __restrict__ K, const void* __restrict__ V,
+        float* __restrict__ Op, float* __restrict__ Mp, float* __restrict__ Lp,
+        const int* __restrict__ pos_list, const int* __restrict__ row_meta,
+        int hd, int nh, int nkv, int T, int ns, float scale, long ktb, long vtb) {
+    __shared__ float sq[8][256];
+    __shared__ float sc[8][Q4E_FD_CH];
+    __shared__ int spos[Q4E_FD_CH];
+    __shared__ float sm[8], sl[8];
+    const int kvh = blockIdx.x, qt = blockIdx.y, s = blockIdx.z;
+    if (qt >= T) return;
+    const int G = nh / nkv;
+    const int warp = threadIdx.x >> 5, lane = threadIdx.x & 31, nw = blockDim.x >> 5;
+    const int off = row_meta[2 * qt], count = row_meta[2 * qt + 1];
+    const int i0 = s * Q4E_FD_CH;
+    const int n = max(0, min(Q4E_FD_CH, count - i0));
+    for (int idx = threadIdx.x; idx < G * hd; idx += blockDim.x) {
+        const int g = idx / hd, d = idx - g * hd;
+        sq[g][d] = Q[((size_t)qt * nh + kvh * G + g) * hd + d];
+    }
+    for (int i = threadIdx.x; i < n; i += blockDim.x) spos[i] = pos_list[off + i0 + i];
+    __syncthreads();
+    for (int i = warp; i < n; i += nw) {
+        const int t = spos[i];
+        float acc[8];
+#pragma unroll
+        for (int g = 0; g < 8; g++) acc[g] = 0.0f;
+        for (int d = lane; d < hd; d += 32) {
+            const float kd = q4e_fd_k<QUANT>(K, t, kvh, d, hd, nkv, ktb);
+#pragma unroll
+            for (int g = 0; g < 8; g++)
+                if (g < G) acc[g] = fmaf(sq[g][d], kd, acc[g]);
+        }
+#pragma unroll
+        for (int g = 0; g < 8; g++) {
+            float a = acc[g];
+            for (int o = 16; o > 0; o >>= 1) a += __shfl_xor_sync(0xffffffffu, a, o);
+            if (lane == 0 && g < G) sc[g][i] = __fmul_rn(a, scale);
+        }
+    }
+    __syncthreads();
+    if (warp < G) {
+        float m = -INFINITY;
+        for (int i = lane; i < n; i += 32) m = fmaxf(m, sc[warp][i]);
+        for (int o = 16; o > 0; o >>= 1) m = fmaxf(m, __shfl_xor_sync(0xffffffffu, m, o));
+        float l = 0.0f;
+        for (int i = lane; i < n; i += 32) {
+            const float p = expf(sc[warp][i] - m);
+            sc[warp][i] = p;
+            l += p;
+        }
+        for (int o = 16; o > 0; o >>= 1) l += __shfl_xor_sync(0xffffffffu, l, o);
+        if (lane == 0) { sm[warp] = m; sl[warp] = l; }
+    }
+    __syncthreads();
+    for (int d = threadIdx.x; d < hd; d += blockDim.x) {
+        float o[8];
+#pragma unroll
+        for (int g = 0; g < 8; g++) o[g] = 0.0f;
+        for (int i = 0; i < n; i++) {
+            const float vd = q4e_fd_v<QUANT, V8>(V, spos[i], kvh, d, hd, nkv, vtb);
+#pragma unroll
+            for (int g = 0; g < 8; g++)
+                if (g < G) o[g] = fmaf(sc[g][i], vd, o[g]);
+        }
+#pragma unroll
+        for (int g = 0; g < 8; g++)
+            if (g < G) Op[(((size_t)qt * nh + kvh * G + g) * ns + s) * hd + d] = o[g];
+    }
+    if ((int)threadIdx.x < G) {
+        const size_t r = ((size_t)qt * nh + kvh * G + threadIdx.x) * ns + s;
+        Mp[r] = n > 0 ? sm[threadIdx.x] : -INFINITY;
+        Lp[r] = n > 0 ? sl[threadIdx.x] : 0.0f;
+    }
+}
+extern "C" __global__ void __launch_bounds__(256) q4e_sdpa_fd_partial_f32(
+        const float* __restrict__ Q, const float* __restrict__ K, const float* __restrict__ V,
+        float* __restrict__ Op, float* __restrict__ Mp, float* __restrict__ Lp,
+        const int* __restrict__ pos_list, const int* __restrict__ row_meta,
+        int hd, int nh, int nkv, int T, int ns, float scale) {
+    q4e_sdpa_fd_partial_body<false, false>(Q, K, V, Op, Mp, Lp, pos_list, row_meta, hd, nh, nkv, T, ns,
+                                    scale, 0, 0);
+}
+extern "C" __global__ void __launch_bounds__(256) q4e_sdpa_fd_partial_q8q5(
+        const float* __restrict__ Q, const uint8_t* __restrict__ K, const uint8_t* __restrict__ V,
+        float* __restrict__ Op, float* __restrict__ Mp, float* __restrict__ Lp,
+        const int* __restrict__ pos_list, const int* __restrict__ row_meta,
+        int hd, int nh, int nkv, int T, int ns, float scale, long ktb, long vtb) {
+    q4e_sdpa_fd_partial_body<true, false>(Q, K, V, Op, Mp, Lp, pos_list, row_meta, hd, nh, nkv, T,
+                                          ns, scale, ktb, vtb);
+}
+// kvv8: V q8_0 rows (the owner's 8/8 KV), same program.
+extern "C" __global__ void __launch_bounds__(256) q4e_sdpa_fd_partial_q8q8(
+        const float* __restrict__ Q, const uint8_t* __restrict__ K, const uint8_t* __restrict__ V,
+        float* __restrict__ Op, float* __restrict__ Mp, float* __restrict__ Lp,
+        const int* __restrict__ pos_list, const int* __restrict__ row_meta,
+        int hd, int nh, int nkv, int T, int ns, float scale, long ktb, long vtb) {
+    q4e_sdpa_fd_partial_body<true, true>(Q, K, V, Op, Mp, Lp, pos_list, row_meta, hd, nh, nkv, T,
+                                         ns, scale, ktb, vtb);
+}
+// Merge the splits of one (head, row): M = max m_s, w_s = exp(m_s - M) (0 for empty splits),
+// O = sum_s w_s * O_s / sum_s w_s * l_s, splits ascending.
+extern "C" __global__ void q4e_sdpa_fd_combine(
+        const float* __restrict__ Op, const float* __restrict__ Mp, const float* __restrict__ Lp,
+        float* __restrict__ O, int hd, int nh, int T, int ns) {
+    const int head = blockIdx.x, qt = blockIdx.y;
+    if (head >= nh || qt >= T) return;
+    const size_t r0 = ((size_t)qt * nh + head) * ns;
+    __shared__ float w[64];
+    __shared__ float inv_l;
+    if (threadIdx.x == 0) {
+        float M = -INFINITY;
+        for (int s = 0; s < ns; s++) M = fmaxf(M, Mp[r0 + s]);
+        float L = 0.0f;
+        for (int s = 0; s < ns; s++) {
+            const float ws = Lp[r0 + s] > 0.0f ? expf(Mp[r0 + s] - M) : 0.0f;
+            w[s] = ws;
+            L = fmaf(ws, Lp[r0 + s], L);
+        }
+        inv_l = 1.0f / L;
+    }
+    __syncthreads();
+    for (int d = threadIdx.x; d < hd; d += blockDim.x) {
+        float acc = 0.0f;
+        for (int s = 0; s < ns; s++) acc = fmaf(w[s], Op[(r0 + s) * hd + d], acc);
+        O[((size_t)qt * nh + head) * hd + d] = __fmul_rn(acc, inv_l);
     }
 }
 
