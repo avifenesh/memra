@@ -6178,3 +6178,40 @@ extern "C" __global__ void hc_diet_stage1w_f32(
         }
     }
 }
+
+// pfgroup: modelopt NVFP4 experts (ids[g]) -> f32 (exact: <= 5 significant bits), out[g, r, c] = E2M1[code] * e4m3(scale[r, c/16])
+// (dsv4_nvfp4_deq_bf16_kernel's arithmetic with scale_2 = 1; the expert macro rides the GEMM
+// alpha). One thread per code byte; grid.y = position in the expert list.
+__device__ __constant__ float Q4E_E2M1[16] = {0.0f,  0.5f,  1.0f,  1.5f,  2.0f,  3.0f,
+                                              4.0f,  6.0f,  -0.0f, -0.5f, -1.0f, -1.5f,
+                                              -2.0f, -3.0f, -4.0f, -6.0f};
+__device__ __forceinline__ float q4e_e4m3(unsigned char x) {
+    unsigned char mag = x & 0x7F;
+    if (mag == 0x7F) return 0.0f;
+    float sign = (x & 0x80) ? -1.0f : 1.0f;
+    int ex = (mag >> 3) & 0xF;
+    float man = (float)(mag & 0x7);
+    float raw = (ex == 0) ? (man / 8.0f) * exp2f(-6.0f) : (1.0f + man / 8.0f) * exp2f((float)(ex - 7));
+    return sign * raw;
+}
+extern "C" __global__ void q4e_nvfp4_deq_f32_experts(const unsigned char* __restrict__ codes,
+                                                    const unsigned char* __restrict__ scales,
+                                                    const int* __restrict__ ids, int rows, int cols,
+                                                    float* __restrict__ out) {
+    const long nbytes = (long)rows * (cols / 2);
+    const long e = ids[blockIdx.y];
+    const unsigned char* w = codes + e * nbytes;
+    const unsigned char* sc = scales + e * ((long)rows * (cols / 16));
+    float* o = out + (long)blockIdx.y * rows * cols;
+    for (long i = (long)blockIdx.x * blockDim.x + threadIdx.x; i < nbytes; i += (long)gridDim.x * blockDim.x) {
+        const int cb = cols / 2;
+        const int r = (int)(i / cb);
+        const int c0 = 2 * (int)(i % cb);
+        const unsigned char byte = w[i];
+        const unsigned char* srow = sc + (long)r * (cols / 16);
+        const float s0 = q4e_e4m3(srow[c0 / 16]);
+        const float s1 = q4e_e4m3(srow[(c0 + 1) / 16]);
+        o[(long)r * cols + c0] = Q4E_E2M1[byte & 0x0F] * s0;
+        o[(long)r * cols + c0 + 1] = Q4E_E2M1[byte >> 4] * s1;
+    }
+}

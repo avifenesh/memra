@@ -471,6 +471,11 @@ host softmax/top-k), `hyper.read` 7-15%, the SSD n-gram gather 7-9%. Prefill chu
 back only ids and weights (`route_topk_device`, the decode path's program): 2K->8K 6.3 -> 5.2 s. Router audit over 79,344
 routed rows: identical expert sets, weights within 5 ulp of the host twin; 2K golden mean KL 0.0382 (host-routed 0.0378).
 
+`pfgroup` (default ON): prefill MoE through cuBLAS grouped GEMMs (TF32 inputs, f32 accumulate; cuBLAS has no grouped
+bf16-in/f32-out form). `moe.pfmoe` 877 -> 641 ms per 2,048-token chunk, 8K prefill 7.1 -> 6.4 s; 2K golden mean KL 0.0367
+(split-bf16 0.0382), argmax 57/64. What is left of it is mostly materializing dequantized experts (~3 GB of f32 writes per
+layer); a fused NVFP4 grouped kernel would remove that.
+
 ## Next
 
 1. Decode is ~15.7-16.1 ms at 8K. Left: the bf16 trunk matvecs (~5.9 ms), the n-gram SSD reads at the

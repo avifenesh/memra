@@ -2287,6 +2287,137 @@ fn hc_warp_rows_on() -> bool {
     HC_WARP_ROWS.load(std::sync::atomic::Ordering::Relaxed)
 }
 
+/// `pfgroup` (default ON): prefill MoE through cuBLAS grouped GEMMs. One
+/// gather of all routed rows in expert order, a batched exact f32 dequant per group of experts
+/// (`q4e_nvfp4_deq_f32_experts`), and per projection one `cublasGemmGroupedBatchedEx` call (TF32
+/// tensor cores, f32 accumulate) over every expert of the group, each expert its own problem
+/// with its token count as n and its macro as alpha; silu, scatter and reduce once. cuBLAS has
+/// no grouped bf16-in/f32-out form, so this is pfmoe's split-bf16 class moved to TF32 inputs.
+pub const PF_GROUP_DEFAULT: bool = true;
+static PF_GROUP: std::sync::atomic::AtomicBool =
+    std::sync::atomic::AtomicBool::new(PF_GROUP_DEFAULT);
+
+pub fn set_prefill_moe_grouped(on: bool) {
+    PF_GROUP.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+fn prefill_moe_grouped_on() -> bool {
+    PF_GROUP.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+fn pfgroup_blas(
+    e: &Engine,
+) -> Res<std::sync::MutexGuard<'static, Option<cudarc::cublas::CudaBlas>>> {
+    static B: std::sync::Mutex<Option<cudarc::cublas::CudaBlas>> = std::sync::Mutex::new(None);
+    let mut g = B.lock().map_err(|_| "pfgroup blas lock poisoned")?;
+    if g.is_none() {
+        *g = Some(cudarc::cublas::CudaBlas::new(e.gpu.stream().clone())?);
+    }
+    Ok(g)
+}
+
+/// One grouped call: for each problem p, Y_p[n_p, out_f] (row-major, at y_ptrs[p]) =
+/// alpha_p * W_p[out_f, in_f] (f32 row-major at w_ptrs[p]) @ X_p[n_p, in_f]^T (f32 at x_ptrs[p]),
+/// TF32 tensor cores with f32 accumulate
+/// + beta * Y_p. Column-major view: C(out_f x n) = op_T(A: in_f x out_f) * B(in_f x n).
+#[allow(clippy::too_many_arguments)]
+fn pfgroup_gemm(
+    e: &Engine,
+    w_ptrs: &[u64],
+    x_ptrs: &[u64],
+    y_ptrs: &[u64],
+    ns: &[i32],
+    alphas: &[f32],
+    beta: f32,
+    in_f: usize,
+    out_f: usize,
+) -> Res<()> {
+    use cudarc::cublas::sys;
+    let g = w_ptrs.len();
+    if g == 0 {
+        return Ok(());
+    }
+    let a_dev = e.htod_u64(w_ptrs)?;
+    let b_dev = e.htod_u64(x_ptrs)?;
+    let c_dev = e.htod_u64(y_ptrs)?;
+    let transa = vec![sys::cublasOperation_t::CUBLAS_OP_T; g];
+    let transb = vec![sys::cublasOperation_t::CUBLAS_OP_N; g];
+    let ms = vec![out_f as i32; g];
+    let ks = vec![in_f as i32; g];
+    let lda = vec![in_f as i32; g];
+    let ldb = vec![in_f as i32; g];
+    let ldc = vec![out_f as i32; g];
+    let betas = vec![beta; g];
+    let sizes = vec![1i32; g];
+    let blas = pfgroup_blas(e)?;
+    let blas = blas.as_ref().ok_or("pfgroup blas missing")?;
+    let stream = e.gpu.stream();
+    let (ap, _ga) = a_dev.device_ptr(&stream);
+    let (bp, _gb) = b_dev.device_ptr(&stream);
+    let (cp, _gc) = c_dev.device_ptr(&stream);
+    let st = unsafe {
+        sys::cublasGemmGroupedBatchedEx(
+            *blas.handle(),
+            transa.as_ptr(),
+            transb.as_ptr(),
+            ms.as_ptr(),
+            ns.as_ptr(),
+            ks.as_ptr(),
+            alphas.as_ptr() as *const c_void,
+            ap as *const *const c_void,
+            sys::cudaDataType_t::CUDA_R_32F,
+            lda.as_ptr(),
+            bp as *const *const c_void,
+            sys::cudaDataType_t::CUDA_R_32F,
+            ldb.as_ptr(),
+            betas.as_ptr() as *const c_void,
+            cp as *const *mut c_void,
+            sys::cudaDataType_t::CUDA_R_32F,
+            ldc.as_ptr(),
+            g as i32,
+            sizes.as_ptr(),
+            sys::cublasComputeType_t::CUBLAS_COMPUTE_32F_FAST_TF32,
+        )
+    };
+    if st != sys::cublasStatus_t::CUBLAS_STATUS_SUCCESS {
+        return Err(format!("pfgroup: cublasGemmGroupedBatchedEx {st:?}").into());
+    }
+    Ok(())
+}
+
+/// Batched NVFP4 -> f32 dequant (exact) of `ids` experts into one slab [ids.len(), rows, cols].
+fn pfgroup_deq(
+    e: &Engine,
+    codes: &CudaSlice<u8>,
+    scales: &CudaSlice<u8>,
+    ids: &CudaSlice<i32>,
+    n: usize,
+    rows: usize,
+    cols: usize,
+) -> Res<CudaSlice<u8>> {
+    let mut out = e.alloc_u8_uninit(n * rows * cols * 4)?;
+    let f = e.func("q4e_nvfp4_deq_f32_experts");
+    let nbytes = (rows * cols / 2) as u32;
+    let cfg = LaunchConfig {
+        grid_dim: (nbytes.div_ceil(256).min(1024), n as u32, 1),
+        block_dim: (256, 1, 1),
+        shared_mem_bytes: 0,
+    };
+    let (ri, ci) = (rows as i32, cols as i32);
+    let stream = e.gpu.stream();
+    let mut b = stream.launch_builder(&f);
+    b.arg(codes)
+        .arg(scales)
+        .arg(ids)
+        .arg(&ri)
+        .arg(&ci)
+        .arg(&mut out);
+    unsafe {
+        b.launch(cfg)?;
+    }
+    Ok(out)
+}
+
 static HOST_CACHE_ALLOC_WARNED: std::sync::atomic::AtomicBool =
     std::sync::atomic::AtomicBool::new(false);
 
@@ -3599,6 +3730,7 @@ pub fn seam_state(name: &str) -> Option<bool> {
         "idxdec" => idx_dec_on(),
         "trunkw8" => trunk_w8_on(),
         "hcw" => hc_warp_rows_on(),
+        "pfgroup" => prefill_moe_grouped_on(),
         "vfuse" => verify_fused_on(),
         "idxdev" => idx_dev_on(),
         "idxsel" => idx_sel_on(),
@@ -3674,6 +3806,7 @@ pub fn seam_names() -> &'static [&'static str] {
         "idxdec",
         "trunkw8",
         "hcw",
+        "pfgroup",
         "vfuse",
         "longatt",
         "idxdev",
@@ -3723,6 +3856,7 @@ fn seam_dispatch(name: &str, on: bool, value: Option<&str>, apply: bool) -> bool
         "idxdec" => seam!(set_idx_dec(on)),
         "trunkw8" => seam!(set_trunk_w8(on)),
         "hcw" => seam!(set_hc_warp_rows(on)),
+        "pfgroup" => seam!(set_prefill_moe_grouped(on)),
         // Count-valued: bare `hostcache` = HOST_CACHE_DEFAULT_SLOTS, `hostcache=0` off,
         // `hostcache=N` N slots per host layer; a non-number returns false.
         "hostcache" => {
@@ -14904,7 +15038,11 @@ impl Qwen4ExpGpu {
         // (accumulation class, kernel doc), gated by the tiny four-arm + real gates.
         if pfmoe {
             return prof_section(e, "moe.pfmoe", || {
-                self.moe_prefill_tc(e, ws, moe, mixed, t, &routes)
+                if prefill_moe_grouped_on() {
+                    self.moe_prefill_grouped(e, ws, moe, mixed, t, &routes)
+                } else {
+                    self.moe_prefill_tc(e, ws, moe, mixed, t, &routes)
+                }
             });
         }
         // Multi-row (verify / draft rows mode) takes the merged slot program: every row's
@@ -15705,6 +15843,135 @@ impl Qwen4ExpGpu {
     /// expert, gather its rows, dequantize gate/up/down to bf16, split-activation tensor-core
     /// GEMMs with the expert macro on the outputs, silu_mul, scatter into the shared slot
     /// buffers; then the same reduce + shared-expert tail as the per-expert executor.
+    /// `pfgroup` executor (see `PF_GROUP_DEFAULT`): pfmoe's math through grouped GEMMs.
+    fn moe_prefill_grouped(
+        &self,
+        e: &Engine,
+        ws: &mut StepPool,
+        moe: &MoeW,
+        mixed: &CudaSlice<f32>,
+        t: usize,
+        routes: &[Vec<(usize, f32)>],
+    ) -> Res<CudaSlice<f32>> {
+        const GRP: usize = 32;
+        let hidden = self.hidden;
+        let experts = moe.plan.expert_count as usize;
+        let selected = moe.plan.experts_per_token as usize;
+        let ff = moe.plan.expert_intermediate_size as usize;
+        let (
+            BankHalf::Nvfp4 {
+                codes: gc,
+                scales: gs,
+                macros: gm,
+                ..
+            },
+            BankHalf::Nvfp4 {
+                codes: uc,
+                scales: us,
+                macros: um,
+                ..
+            },
+            BankHalf::Nvfp4 {
+                codes: dc,
+                scales: ds,
+                macros: dm,
+                ..
+            },
+        ) = (&moe.bank.gate, &moe.bank.up, &moe.bank.down)
+        else {
+            return Err("pfgroup: needs device-resident NVFP4 banks".into());
+        };
+        if routes.len() != t {
+            return Err("pfgroup: host routes missing".into());
+        }
+        let mut by_expert: Vec<Vec<(i32, i32, f32)>> = vec![Vec::new(); experts];
+        for (token, token_routes) in routes.iter().enumerate() {
+            for (slot, &(expert, weight)) in token_routes.iter().enumerate() {
+                by_expert[expert].push((token as i32, slot as i32, weight));
+            }
+        }
+        // (expert, first row, rows) in expert order; the rows' token/slot/weight in that order.
+        let mut segs: Vec<(usize, usize, usize)> = Vec::new();
+        let (mut tok_all, mut slot_all, mut w_all) = (Vec::new(), Vec::new(), Vec::new());
+        for (expert, entries) in by_expert.iter().enumerate() {
+            if entries.is_empty() {
+                continue;
+            }
+            segs.push((expert, tok_all.len(), entries.len()));
+            for &(tok, slot, w) in entries {
+                tok_all.push(tok);
+                slot_all.push(slot);
+                w_all.push(w);
+            }
+        }
+        let n = tok_all.len();
+        let tok_dev = e.htod_i32(&tok_all)?;
+        let slot_dev = e.htod_i32(&slot_all)?;
+        let w_dev = e.htod(&w_all)?;
+        let mut xg = e.uninit(n * hidden)?;
+        e.gather_rows(mixed, &tok_dev, &mut xg, hidden, n)?;
+        let stream = e.gpu.stream();
+        let mut yg = e.uninit(n * ff)?;
+        let mut yu = e.uninit(n * ff)?;
+        let x_p = xg.device_ptr(&stream).0;
+        let yg_p = yg.device_ptr_mut(&stream).0;
+        let yu_p = yu.device_ptr_mut(&stream).0;
+        for grp in segs.chunks(GRP) {
+            let ids: Vec<i32> = grp.iter().map(|s| s.0 as i32).collect();
+            let ids_dev = e.htod_i32(&ids)?;
+            let wg = pfgroup_deq(e, gc, gs, &ids_dev, grp.len(), ff, hidden)?;
+            let wu = pfgroup_deq(e, uc, us, &ids_dev, grp.len(), ff, hidden)?;
+            let wg_p = wg.device_ptr(&stream).0;
+            let wu_p = wu.device_ptr(&stream).0;
+            let wstride = (ff * hidden * 4) as u64;
+            let ns: Vec<i32> = grp.iter().map(|s| s.2 as i32).collect();
+            let xp: Vec<u64> = grp
+                .iter()
+                .map(|s| x_p + (s.1 * hidden * 4) as u64)
+                .collect();
+            for (wbase, ybase, macros) in [(wg_p, yg_p, gm), (wu_p, yu_p, um)] {
+                let wp: Vec<u64> = (0..grp.len()).map(|i| wbase + i as u64 * wstride).collect();
+                let yp: Vec<u64> = grp.iter().map(|s| ybase + (s.1 * ff * 4) as u64).collect();
+                let al: Vec<f32> = grp.iter().map(|s| macros[s.0]).collect();
+                pfgroup_gemm(e, &wp, &xp, &yp, &ns, &al, 0.0, hidden, ff)?;
+            }
+            drop((wg, wu));
+        }
+        drop(xg);
+        let mut act = e.uninit(n * ff)?;
+        e.silu_mul(&yg, &yu, &mut act, n * ff)?;
+        drop((yg, yu));
+        let mut yd = e.uninit(n * hidden)?;
+        let a_p = act.device_ptr(&stream).0;
+        let yd_p = yd.device_ptr_mut(&stream).0;
+        for grp in segs.chunks(GRP) {
+            let ids: Vec<i32> = grp.iter().map(|s| s.0 as i32).collect();
+            let ids_dev = e.htod_i32(&ids)?;
+            let wd = pfgroup_deq(e, dc, ds, &ids_dev, grp.len(), hidden, ff)?;
+            let wd_p = wd.device_ptr(&stream).0;
+            let wstride = (hidden * ff * 4) as u64;
+            let ns: Vec<i32> = grp.iter().map(|s| s.2 as i32).collect();
+            let wp: Vec<u64> = (0..grp.len()).map(|i| wd_p + i as u64 * wstride).collect();
+            let yp: Vec<u64> = grp
+                .iter()
+                .map(|s| yd_p + (s.1 * hidden * 4) as u64)
+                .collect();
+            let alv: Vec<f32> = grp.iter().map(|s| dm[s.0]).collect();
+            let ap: Vec<u64> = grp.iter().map(|s| a_p + (s.1 * ff * 4) as u64).collect();
+            pfgroup_gemm(e, &wp, &ap, &yp, &ns, &alv, 0.0, ff, hidden)?;
+            drop(wd);
+        }
+        drop(act);
+        let mut slots = e.zeros(t * selected * hidden)?;
+        let mut wbuf = e.zeros(t * selected)?;
+        e.scatter_slot(
+            &yd, &tok_dev, &slot_dev, &w_dev, &mut slots, &mut wbuf, hidden, selected, n,
+        )?;
+        let mut out = e.zeros(t * hidden)?;
+        e.reduce_slots(&slots, &wbuf, &mut out, hidden, selected, t)?;
+        self.moe_shared_tail(e, ws, moe, mixed, out, t)
+    }
+
     fn moe_prefill_tc(
         &self,
         e: &Engine,

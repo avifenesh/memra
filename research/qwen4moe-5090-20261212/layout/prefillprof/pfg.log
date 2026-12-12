@@ -1,0 +1,23 @@
+# qwen4exp_real_gate	label=pp-pfg	binary_sha256=01b0cf2c001313523720069ccac83b60fdf4c0891ca252bfa90ca50be7bdb580	ckpt=/home/avifenesh/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=true	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
+# cache	kv_quant=q8_0/q8_0	idxq=q8	golden_pin=false	seams_env=trunkw8,pfgroup
+# vram	post-engine	0, 335 MiB, 24463 MiB
+# load	44.7s
+# vram	post-load	0, 4975 MiB, 24463 MiB
+# trunk-w8-diet	freed=1733.2MiB
+# vram	post-w8-diet	0, 6031 MiB, 24463 MiB	pool_used=2805MiB pool_reserved=5728MiB
+# pool	pre-promote	pool_used=2805MiB pool_reserved=5728MiB
+# promote-experts	reserve=2900MiB	budget=16846.8MiB	layers=38	bytes=16416.1MiB
+# vram	post-promote	0, 19855 MiB, 24463 MiB
+# hostcache	slots=64	layers=2	bytes=216.0MiB
+# ladder	state-allocated	0, 20047 MiB, 24463 MiB
+# ladder-progress	fill=2048	elapsed_s=1.7	0, 21423 MiB, 24463 MiB
+# ladder-rung	2048	1.7	1.7	1	12.6	12.3	13.6	79.27	rounds=5x8 medians=[13.6, 12.0, 12.4, 12.6, 12.1] spread=12.60% (escalated x5)	false	7350	0, 21463 MiB, 24463 MiB	57475,681,469,2662,52,91613,11,198,262,1013,19110,2195,1687,1901,478,3074,2468,20952,318,40819,20,10930,2902,553,198,262,27530,12054,1753,213903,19860,681,198,262,1013,93630,10970,7455,22927,25,5508
+
+# ladder-jitter	rung=2048	arm=rung-default	n=38 mean=12.62 med=12.29 sd=1.744 cv=13.83% p99=22.68 max=22.68 outliers_1.5x=1
+# ladder-progress	fill=8192	elapsed_s=4.7	0, 21463 MiB, 24463 MiB
+# ladder-rung	8192	4.7	6.4	3	12.3	12.3	12.9	81.05	rounds=5x8 medians=[12.4, 12.4, 12.0, 12.4, 12.3] spread=3.71% (escalated x5)	false	7548	0, 21463 MiB, 24463 MiB	41203,11,27007,11,14122,11,53190,11,32023,7025,198,9299,7376,1737,3231,58901,313,198,262,11429,11,198,262,1013,2715,16451,19,13808,25,279,36076,31088,369,264,2297,12,19,16568,12,7496,4129
+
+# ladder-jitter	rung=8192	arm=rung-default	n=38 mean=12.34 med=12.26 sd=0.567 cv=4.60% p99=14.68 max=14.68 outliers_1.5x=0
+# ladder receipt: out/ladder-pp-pfg.tsv
+EXIT 0
