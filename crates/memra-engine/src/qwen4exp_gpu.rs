@@ -16295,13 +16295,38 @@ impl Qwen4ExpGpu {
                     if id < 0 || id as usize >= table_rows {
                         return Err("qwen4exp_gpu: n-gram id outside the embedding table".into());
                     }
-                    table.gather_into(
-                        id as usize,
-                        head_dim,
-                        &mut gathered[token * embed_dim + head * head_dim
-                            ..token * embed_dim + (head + 1) * head_dim],
-                    );
                 }
+            }
+            let gather_tokens = |tok0: usize, out: &mut [f32]| {
+                for (i, row) in out.chunks_exact_mut(embed_dim).enumerate() {
+                    let token = tok0 + i;
+                    for head in 0..heads {
+                        let id = chunk_ids[token * total_heads + head] as usize;
+                        table.gather_into(
+                            id,
+                            head_dim,
+                            &mut row[head * head_dim..(head + 1) * head_dim],
+                        );
+                    }
+                }
+            };
+            // Prefill-sized chunks fault their SSD rows from several threads at once (the rows
+            // are independent; the values are the same copies), so the reads overlap.
+            const PAR_MIN_T: usize = 64;
+            if t >= PAR_MIN_T {
+                let threads = std::thread::available_parallelism()
+                    .map(|n| n.get())
+                    .unwrap_or(1)
+                    .clamp(1, 16);
+                let per = t.div_ceil(threads);
+                std::thread::scope(|scope| {
+                    for (k, part) in gathered.chunks_mut(per * embed_dim).enumerate() {
+                        let gather_tokens = &gather_tokens;
+                        scope.spawn(move || gather_tokens(k * per, part));
+                    }
+                });
+            } else {
+                gather_tokens(0, &mut gathered);
             }
             Ok(crate::ple_rows_tier::GatheredRows::legacy(gathered))
         })?;
