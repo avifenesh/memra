@@ -93,6 +93,42 @@ from the page cache or the SSD instead of a 19 GB anonymous copy. Same gate, sam
 (`goldens/gate-out/*-ngram-mapped.*`): probe logits, every hidden record and all four greedy
 chains are byte-identical to the in-RAM run; load 46.5 s instead of 119.6 s; 13.5 GiB VRAM.
 
+## 24 GB serving layout (RTX 5090 Laptop, 2026-12-12)
+
+Loading every expert onto the card OOMs: the loader uploads the f32 dense trunk and its bf16 twins
+before `trunk_f32_diet` can free the f32 copies (13.5 GiB with no experts). Running the diet after
+load does free 8.7 GiB, but the pool keeps it as holes between the twins (pool used 4.5 GiB,
+reserved 13.2 GiB), and a layer's 134 MB expert-code block cannot reuse them, so promoting experts
+afterwards OOMs too.
+
+Two engine changes:
+- `LoadOptions::diet_at_load` / `--diet-at-load`: `diet_layer` runs right after each trunk layer is
+  built, so the next layer's f32 uploads reuse the freed blocks. VRAM after load 5.0 GiB (was 13.5).
+  Same end state as `trunk_f32_diet` (now shared code).
+- `Qwen4ExpGpu::promote_host_banks` / `--promote-experts <reserve MiB>`: host NVFP4 banks move to
+  the card as `BankHalf::Nvfp4`, whole layers in layer order, while the budget allows; the rest keep
+  the per-routed-expert upload. Same bytes, so values do not change.
+- `qwen4exp_real_gate` prints default-mempool used/reserved around the diet and the promotion.
+
+Ladder (`layout/`, real text ids from memra sources, serving cache defaults kvq q8_0/q5_1, idxq q8,
+n-gram table mapped from the SSD, 2048-token prefill chunks, 64 decode steps per rung; untuned eager
+wall clocks):
+
+| experts on card | VRAM | decode 512 | decode 2K | decode 8K | prefill 2K->8K |
+|---|---|---|---|---|---|
+| 37/40 layers (reserve 3000 MiB) | 22.2 GiB | 51.9 tok/s | 35.4 tok/s | 37.2 tok/s | 37.5 s |
+| 33/40 layers (reserve 4500 MiB) | 20.5 GiB | 44.0 tok/s | 31.6 tok/s | 31.1 tok/s | 33.2 s |
+| 0/40 (host, per-expert upload) | 13.6 GiB | 14.0 tok/s | | | |
+
+A host-resident layer costs about 0.85 ms per decoded token. An 8192-token prefill chunk OOMs beside
+37 resident layers; 2048-token chunks fit.
+
+Prefill is the gap: about 165 tok/s. nsys on the 2K rung (`layout/prefill-2k_*.csv`): 9.5 s of GPU
+time, of which dense projections as bf16 matvecs `qmatvec_bf16w_f32` 41.5% (3,280 launches), QSA
+attention `q4e_sdpa_blocklist_q8q5` 22.6%, routed experts as NVFP4 matvecs
+`qmatvec_nvfp4_modelopt_sel_*` 20.5%, `gdn_scan_naive_f32` 10.4%. The eager arm runs prefill through
+its decode kernels; none of it reaches tensor-core GEMMs yet.
+
 ## Next
 
 1. Engine: `Qwen4ExpGpu` loads through `tensor_contract_for` with an `ExpertDialect`; it needs

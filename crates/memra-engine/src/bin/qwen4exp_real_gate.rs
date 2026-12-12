@@ -42,6 +42,32 @@ use std::time::Instant;
 
 type Res<T> = Result<T, Box<dyn std::error::Error>>;
 
+/// Default-mempool (used, reserved) MiB: the driver's free count cannot see freed blocks the
+/// pool keeps, so layout receipts read the pool itself.
+fn pool_mib(engine: &Engine) -> String {
+    use cudarc::driver::sys;
+    unsafe {
+        let mut pool: sys::CUmemoryPool = std::ptr::null_mut();
+        if sys::cuDeviceGetDefaultMemPool(&mut pool, engine.ctx().cu_device())
+            != sys::CUresult::CUDA_SUCCESS
+        {
+            return "pool=?".into();
+        }
+        let read = |attr: sys::CUmemPool_attribute| -> u64 {
+            let mut v: u64 = 0;
+            sys::cuMemPoolGetAttribute(pool, attr, &mut v as *mut u64 as *mut _);
+            v
+        };
+        let used = read(sys::CUmemPool_attribute::CU_MEMPOOL_ATTR_USED_MEM_CURRENT);
+        let reserved = read(sys::CUmemPool_attribute::CU_MEMPOOL_ATTR_RESERVED_MEM_CURRENT);
+        format!(
+            "pool_used={:.0}MiB pool_reserved={:.0}MiB",
+            used as f64 / 1048576.0,
+            reserved as f64 / 1048576.0
+        )
+    }
+}
+
 fn argmax(row: &[f32]) -> usize {
     let mut best = 0;
     for (index, &value) in row.iter().enumerate() {
@@ -609,6 +635,8 @@ struct Args {
     tp2: bool,
     /// Free the trunk f32 originals whose bf16 twins serve (yarn follow-up 3).
     trunk_diet: bool,
+    /// After the diet, promote host NVFP4 banks to the card keeping this many MiB free.
+    promote_experts: Option<usize>,
     /// TP2-vs-single-card per-step logits gate over n decode steps (requires --tp2 +
     /// --goldens): tolerance class (split-GEMV/expert-half/join reduction reorders).
     tp2_gate: usize,
@@ -814,6 +842,7 @@ fn parse_args() -> Res<Args> {
         opts: LoadOptions::default(),
         tp2: false,
         trunk_diet: false,
+        promote_experts: None,
         tp2_gate: 0,
         tp2_prefill_gate: 0,
         tp2_class_calibrate: false,
@@ -897,6 +926,9 @@ fn parse_args() -> Res<Args> {
             "--max-new" => args.max_new = value("--max-new")?.parse()?,
             "--tp2" => args.tp2 = true,
             "--trunk-diet" => args.trunk_diet = true,
+            "--promote-experts" => {
+                args.promote_experts = Some(value("--promote-experts")?.parse()?);
+            }
             "--tp2-prefill-gate" => {
                 args.tp2_prefill_gate = value("--tp2-prefill-gate")?.parse()?;
             }
@@ -908,6 +940,7 @@ fn parse_args() -> Res<Args> {
             "--host-bf16-banks" => args.opts.host_bf16_banks = true,
             "--host-nvfp4-banks" => args.opts.host_nvfp4_banks = true,
             "--ngram-mapped" => args.opts.ngram_mapped = true,
+            "--diet-at-load" => args.opts.diet_at_load = true,
             "--indexer-norm-raw" => args.opts.indexer_norm_raw = true,
             "--mtp" => args.opts.load_mtp = true,
             "--draft-gate" => {
@@ -1295,11 +1328,30 @@ fn main() -> Res<()> {
     println!("# load\t{load_s:.1}s\n# vram\tpost-load\t{vram_load}");
     // Trunk f32 diet (yarn follow-up 3): free the f32 originals whose bf16 twins serve
     // under the ship seams; the receipt is the before/after VRAM pair above/below.
+    let mut diet_freed = 0usize;
     if args.trunk_diet {
         let freed = model.trunk_f32_diet(&engine)?;
+        diet_freed = freed;
         println!(
-            "# trunk-diet\tfreed={:.1}MiB\n# vram\tpost-diet\t{}",
+            "# trunk-diet\tfreed={:.1}MiB\n# vram\tpost-diet\t{}\t{}",
             freed as f64 / (1024.0 * 1024.0),
+            nvidia_smi(),
+            pool_mib(&engine)
+        );
+    }
+    // 24 GB-card layout: after the diet, move host-resident NVFP4 banks (--host-nvfp4-banks)
+    // onto the card, whole layers in layer order, keeping `reserve` MiB free. The diet's
+    // freed bytes stay in the stream-ordered pool (driver free does not show them), so they
+    // count toward the budget explicitly.
+    if let Some(reserve_mib) = args.promote_experts {
+        println!("# pool\tpre-promote\t{}", pool_mib(&engine));
+        let (free, _total) = engine.ctx().mem_get_info()?;
+        let budget = (free + diet_freed).saturating_sub(reserve_mib * 1024 * 1024);
+        let (layers, bytes) = model.promote_host_banks(&engine, budget)?;
+        println!(
+            "# promote-experts\treserve={reserve_mib}MiB\tbudget={:.1}MiB\tlayers={layers}\tbytes={:.1}MiB\n# vram\tpost-promote\t{}",
+            budget as f64 / (1024.0 * 1024.0),
+            bytes as f64 / (1024.0 * 1024.0),
             nvidia_smi()
         );
     }

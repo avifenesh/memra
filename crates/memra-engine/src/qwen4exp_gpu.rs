@@ -9357,6 +9357,78 @@ fn load_gate(
     })
 }
 
+/// Trunk f32 diet helpers (see `Qwen4ExpGpu::trunk_f32_diet`): replace an f32 original whose
+/// bf16 twin serves with a 1-element stub that every f32 fallback refuses to read.
+fn diet_stub(e: &Engine, s: &mut CudaSlice<f32>, freed: &mut usize) -> Res<()> {
+    if s.len() > 1 {
+        *freed += s.len() * 4;
+        *s = e.zeros(1)?;
+    }
+    Ok(())
+}
+
+fn diet_gate(e: &Engine, g: &mut GateW, freed: &mut usize) -> Res<()> {
+    if g.down_b16.is_none() || g.up_b16.is_none() || (g.inject.is_some() && g.inject_b16.is_none())
+    {
+        return Ok(()); // partial twins: keep the f32 arm whole
+    }
+    for s in g.down.iter_mut() {
+        diet_stub(e, s, freed)?;
+    }
+    for s in g.up.iter_mut() {
+        diet_stub(e, s, freed)?;
+    }
+    if let Some(inj) = g.inject.as_mut() {
+        diet_stub(e, inj, freed)?;
+    }
+    Ok(())
+}
+
+/// One decoder layer's share of the diet. Also run per layer at LOAD time
+/// (`LoadOptions::diet_at_load`), right after the layer's twins exist, so the next layer's f32
+/// uploads reuse the freed blocks: the pool peaks at the bf16 trunk plus ONE layer of f32
+/// instead of the whole f32 trunk, and the freed f32 is not left as holes between twins that
+/// a later large allocation (a promoted expert bank) cannot use.
+fn diet_layer(e: &Engine, layer: &mut LayerW, freed: &mut usize) -> Res<()> {
+    diet_gate(e, &mut layer.attn_gate, freed)?;
+    diet_gate(e, &mut layer.mlp_gate, freed)?;
+    match &mut layer.mixer {
+        MixerW::Qsa(q) => {
+            if q.proj_b16.is_some() {
+                diet_stub(e, &mut q.wq, freed)?;
+                diet_stub(e, &mut q.wk, freed)?;
+                diet_stub(e, &mut q.wv, freed)?;
+            }
+            if q.wo_b16.is_some() {
+                diet_stub(e, &mut q.wo, freed)?;
+            }
+        }
+        MixerW::Gdn(g) => {
+            if g.proj_b16.is_some() {
+                diet_stub(e, &mut g.qkv, freed)?;
+                diet_stub(e, &mut g.z, freed)?;
+                diet_stub(e, &mut g.beta, freed)?;
+                diet_stub(e, &mut g.alpha, freed)?;
+            }
+            if g.out_b16.is_some() {
+                diet_stub(e, &mut g.out, freed)?;
+            }
+        }
+    }
+    let moe = &mut layer.moe;
+    if moe.router_b16.is_some() {
+        diet_stub(e, &mut moe.router, freed)?;
+    }
+    if moe.shared_gu_b16.is_some() {
+        diet_stub(e, &mut moe.shared_gate, freed)?;
+        diet_stub(e, &mut moe.shared_up, freed)?;
+    }
+    if moe.shared_down_b16.is_some() {
+        diet_stub(e, &mut moe.shared_down, freed)?;
+    }
+    Ok(())
+}
+
 /// Loader-side carriers that bypass `ReferenceWeights` (the real artifact cannot
 /// materialize them host-f32): device-bound expert banks and host n-gram tables,
 /// keyed by trunk layer index.
@@ -9364,6 +9436,8 @@ fn load_gate(
 pub struct ExternalParts {
     expert_banks: std::collections::BTreeMap<u32, ExpertBank>,
     ngram_tables: std::collections::BTreeMap<u32, NgramTable>,
+    /// `LoadOptions::diet_at_load`: diet each trunk layer as soon as it is built.
+    diet_at_load: bool,
 }
 
 /// Build one decoder layer's engine-resident weights from TensorId-keyed reference
@@ -9779,10 +9853,21 @@ impl Qwen4ExpGpu {
             None => (e.htod(&embed.data)?, bf16_twin(e, &embed.data, hidden)?),
         };
 
+        let diet_now = parts.diet_at_load && trunk_bf16_on() && hc_fused_gate_on();
+        if parts.diet_at_load && !diet_now {
+            return Err(
+                "qwen4exp_gpu: diet_at_load requires the trunk-bf16 + fused-gate seams ON".into(),
+            );
+        }
+        let mut output = output;
+        let mut load_diet_freed = 0usize;
+        if diet_now && output_b16.is_some() {
+            diet_stub(e, &mut output, &mut load_diet_freed)?;
+        }
         let mut layers = Vec::with_capacity(plan.layers.len());
         for layer in &plan.layers {
             let prefix = format!("trunk.layers.{}.", layer.index);
-            layers.push(build_layer_w(
+            let mut built = build_layer_w(
                 e,
                 weights,
                 layer,
@@ -9792,7 +9877,11 @@ impl Qwen4ExpGpu {
                 rank,
                 parts.expert_banks.remove(&layer.index),
                 parts.ngram_tables.remove(&layer.index),
-            )?);
+            )?;
+            if diet_now {
+                diet_layer(e, &mut built, &mut load_diet_freed)?;
+            }
+            layers.push(built);
         }
         // The MTP draft block (mtp-spec lane): built when its rows are present in the
         // materialized weights — presence-driven, so the deterministic fixture carries
@@ -10062,6 +10151,54 @@ impl Qwen4ExpGpu {
     /// stub and errs loudly instead of reading it (flipping the trunk seams OFF after
     /// the diet refuses rather than corrupting). Returns bytes freed. NOT applied to
     /// the MTP draft weights (card-1 slack; the reference-parity gates read them).
+    /// 24 GB-card layout: move host-resident NVFP4 trunk banks (`BankHalf::HostNvfp4`) onto
+    /// the card as `BankHalf::Nvfp4`, whole layers in layer order, while `budget` bytes
+    /// allow. Same codes, scales and macros, so values do not change; layers past the budget
+    /// keep the per-routed-expert upload. Returns (layers promoted, bytes uploaded).
+    pub fn promote_host_banks(&mut self, e: &Engine, budget: usize) -> Res<(usize, usize)> {
+        fn host_bytes(half: &BankHalf) -> usize {
+            match half {
+                BankHalf::HostNvfp4 {
+                    codes,
+                    scales,
+                    macros,
+                } => codes.len() + scales.len() + macros.len() * 4,
+                _ => 0,
+            }
+        }
+        let mut used = 0usize;
+        let mut layers = 0usize;
+        for layer in self.layers.iter_mut() {
+            let bank = &mut layer.moe.bank;
+            let need = host_bytes(&bank.gate) + host_bytes(&bank.up) + host_bytes(&bank.down);
+            if need == 0 {
+                continue;
+            }
+            if used + need > budget {
+                break;
+            }
+            for half in [&mut bank.gate, &mut bank.up, &mut bank.down] {
+                if let BankHalf::HostNvfp4 {
+                    codes,
+                    scales,
+                    macros,
+                } = half
+                {
+                    let promoted = BankHalf::Nvfp4 {
+                        codes: e.htod_bytes(codes)?,
+                        scales: e.htod_bytes(scales)?,
+                        macros_dev: e.htod(macros)?,
+                        macros: std::mem::take(macros),
+                    };
+                    *half = promoted;
+                }
+            }
+            used += need;
+            layers += 1;
+        }
+        Ok((layers, used))
+    }
+
     pub fn trunk_f32_diet(&mut self, e: &Engine) -> Res<usize> {
         if !trunk_bf16_on() || !hc_fused_gate_on() {
             return Err(
@@ -10071,72 +10208,12 @@ impl Qwen4ExpGpu {
             );
         }
         let mut freed = 0usize;
-        fn stub(e: &Engine, s: &mut CudaSlice<f32>, freed: &mut usize) -> Res<()> {
-            if s.len() > 1 {
-                *freed += s.len() * 4;
-                *s = e.zeros(1)?;
-            }
-            Ok(())
-        }
-        fn diet_gate(e: &Engine, g: &mut GateW, freed: &mut usize) -> Res<()> {
-            if g.down_b16.is_none()
-                || g.up_b16.is_none()
-                || (g.inject.is_some() && g.inject_b16.is_none())
-            {
-                return Ok(()); // partial twins: keep the f32 arm whole
-            }
-            for s in g.down.iter_mut() {
-                stub(e, s, freed)?;
-            }
-            for s in g.up.iter_mut() {
-                stub(e, s, freed)?;
-            }
-            if let Some(inj) = g.inject.as_mut() {
-                stub(e, inj, freed)?;
-            }
-            Ok(())
-        }
         for layer in self.layers.iter_mut() {
-            diet_gate(e, &mut layer.attn_gate, &mut freed)?;
-            diet_gate(e, &mut layer.mlp_gate, &mut freed)?;
-            match &mut layer.mixer {
-                MixerW::Qsa(q) => {
-                    if q.proj_b16.is_some() {
-                        stub(e, &mut q.wq, &mut freed)?;
-                        stub(e, &mut q.wk, &mut freed)?;
-                        stub(e, &mut q.wv, &mut freed)?;
-                    }
-                    if q.wo_b16.is_some() {
-                        stub(e, &mut q.wo, &mut freed)?;
-                    }
-                }
-                MixerW::Gdn(g) => {
-                    if g.proj_b16.is_some() {
-                        stub(e, &mut g.qkv, &mut freed)?;
-                        stub(e, &mut g.z, &mut freed)?;
-                        stub(e, &mut g.beta, &mut freed)?;
-                        stub(e, &mut g.alpha, &mut freed)?;
-                    }
-                    if g.out_b16.is_some() {
-                        stub(e, &mut g.out, &mut freed)?;
-                    }
-                }
-            }
-            let moe = &mut layer.moe;
-            if moe.router_b16.is_some() {
-                stub(e, &mut moe.router, &mut freed)?;
-            }
-            if moe.shared_gu_b16.is_some() {
-                stub(e, &mut moe.shared_gate, &mut freed)?;
-                stub(e, &mut moe.shared_up, &mut freed)?;
-            }
-            if moe.shared_down_b16.is_some() {
-                stub(e, &mut moe.shared_down, &mut freed)?;
-            }
+            diet_layer(e, layer, &mut freed)?;
         }
         diet_gate(e, &mut self.exit_mixer, &mut freed)?;
         if self.output_b16.is_some() {
-            stub(e, &mut self.output, &mut freed)?;
+            diet_stub(e, &mut self.output, &mut freed)?;
         }
         Ok(freed)
     }
@@ -15656,6 +15733,8 @@ pub struct LoadedCheckpoint {
     tables: std::collections::BTreeMap<u32, NgramTable>, // host rows, [rows, head_dim]
     /// `LoadOptions::host_nvfp4_banks` carried to the consuming constructor.
     host_nvfp4_banks: bool,
+    /// `LoadOptions::diet_at_load` carried to the consuming constructor.
+    diet_at_load: bool,
 }
 
 /// (1+w) fold rule for checkpoint norm rows — the qwen35 receipt (hf_mapping.rs,
@@ -15698,6 +15777,10 @@ pub struct LoadOptions {
     /// Read an FP8 n-gram table in place from the checkpoint files (`NgramTable::
     /// Fp8E4m3Mapped`) instead of copying it into RAM.
     pub ngram_mapped: bool,
+    /// Run the trunk f32 diet per layer while loading (`diet_layer`) instead of after the
+    /// whole trunk is resident: same end state as `trunk_f32_diet`, a lower and unfragmented
+    /// pool. Requires the trunk-bf16 + fused-gate seams (defaults ON).
+    pub diet_at_load: bool,
 }
 
 fn bridge_transform(
@@ -16508,6 +16591,7 @@ pub fn read_checkpoint_with(dir: &std::path::Path, opts: LoadOptions) -> Res<Loa
         bank_plans,
         tables,
         host_nvfp4_banks: opts.host_nvfp4_banks,
+        diet_at_load: opts.diet_at_load,
     })
 }
 
@@ -16755,8 +16839,12 @@ impl Qwen4ExpGpu {
             bank_plans,
             tables,
             host_nvfp4_banks,
+            diet_at_load,
         } = checkpoint;
-        let mut parts = ExternalParts::default();
+        let mut parts = ExternalParts {
+            diet_at_load,
+            ..Default::default()
+        };
         let n_trunk = plan.layers.len() as u32;
         let upload_half = |e: &Engine, src: BankTensorSrc, device_bf16: bool| -> Res<BankHalf> {
             Ok(match src {
