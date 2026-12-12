@@ -1,0 +1,25 @@
+# qwen4exp_real_gate	label=w8-on-2	binary_sha256=bfabe42fdee8f11d905fa2fcce7c041e057ff8d0e698f7deca48d05dd3b3cafa	ckpt=/home/avifenesh/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=true	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
+# cache	kv_quant=q8_0/q8_0	idxq=q8	golden_pin=false	seams_env=trunkw8
+# vram	post-engine	0, 333 MiB, 24463 MiB
+# load	46.5s
+# vram	post-load	0, 4973 MiB, 24463 MiB
+# pool	pre-promote	pool_used=4538MiB pool_reserved=4672MiB
+# promote-experts	reserve=5200MiB	budget=13871.1MiB	layers=32	bytes=13824.1MiB
+# vram	post-promote	0, 18701 MiB, 24463 MiB
+# hostcache	slots=64	layers=8	bytes=864.0MiB
+# ladder	state-allocated	0, 19693 MiB, 24463 MiB
+# ladder-progress	fill=512	elapsed_s=1.4	0, 20619 MiB, 24463 MiB
+# ladder-rung	512	1.5	1.5	1	15.8	15.4	19.1	63.19	rounds=5x21 medians=[17.3, 15.5, 15.4, 14.6, 15.0] spread=18.01% (escalated x5)	false	9701	0, 22035 MiB, 24463 MiB	198,262,6466,1414,25,6743,36776,19860,7813,198,92,271,12966,26227,63091,11,53190,7025,198,9299,1968,2824,19860,313,198,262,6466,5157,25,9214,11,198,262,6466,23075,2291,25,21609,11,198,262,6466,7920,2291,25,21609,11,198,262,6466,6000,3079,25,21609,11,198,262,6466,1901,3079,25,21609,11,198,262,6466,1901,10474,25,21609,11,198,262,6466,15702,12756,3079,25,21609,11,198,262,6466,2193,4956,25,21609,11,198,262,6466,32313,38061,25,281,18,17,11,198,262,6466,77237,72444,25,281,18
+
+# ladder-jitter	rung=512	arm=rung-default	n=103 mean=15.83 med=15.42 sd=2.179 cv=13.77% p99=23.27 max=23.34 outliers_1.5x=2
+# ladder-progress	fill=2048	elapsed_s=2.0	0, 22739 MiB, 24463 MiB
+# ladder-rung	2048	2.0	3.5	1	17.7	17.1	20.6	56.39	rounds=5x21 medians=[19.8, 17.7, 15.8, 17.1, 16.0] spread=25.08% (escalated x5)	false	9771	0, 22739 MiB, 24463 MiB	26,279,3019,4874,864,799,264,28336,48113,13,198,12966,26227,41203,11,27007,11,53190,7025,198,9299,7376,29449,19860,313,198,262,1013,18184,1667,12,19,10806,20618,25,10582,11246,11069,220,17,35,11491,1679,11073,51,11069,220,17,87,17,10582,10562,11069,65690,13,198,262,30125,1667,19,313,198,285,10582,2291,25,560,18,17,11,198,285,7920,2291,25,560,18,17,11,198,285,27510,2291,25,560,18,17,11,198,285,1572,25885,25257,25,560,18,17,11,198,285,1572,73234,73709,25,560,18
+
+# ladder-jitter	rung=2048	arm=rung-default	n=103 mean=17.73 med=17.05 sd=3.126 cv=17.63% p99=26.72 max=38.29 outliers_1.5x=2
+# ladder-progress	fill=8192	elapsed_s=7.8	0, 23157 MiB, 24463 MiB
+# ladder-rung	8192	7.9	11.3	3	17.8	17.2	20.6	56.31	rounds=5x21 medians=[18.8, 18.2, 16.5, 17.3, 16.6] spread=14.12% (escalated x5)	false	9954	0, 23157 MiB, 24463 MiB	70,4165,63,14,63,70,853,63,478,1510,7794,35178,57208,198,12966,26227,41203,11,27007,11,14122,11,53190,11,32023,7025,198,9299,1968,13120,72,19661,6738,19860,313,198,262,6466,1572,73709,25,560,18,17,11,198,262,6466,1328,12756,10474,25,560,18,17,11,198,262,6466,869,12756,10474,25,560,18,17,11,198,262,6466,5508,26014,25,560,18,17,11,198,262,6466,4570,18857,25,281,18,17,11,198,262,6466,7230,72444,25,281,18,17,11,198,92,271,12966,26227,41203,11,27007,11
+
+# ladder-jitter	rung=8192	arm=rung-default	n=103 mean=17.76 med=17.23 sd=2.598 cv=14.63% p99=26.58 max=30.12 outliers_1.5x=3
+# ladder receipt: out/ladder-w8-on-2.tsv
+EXIT 0

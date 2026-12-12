@@ -431,6 +431,31 @@ help and were not kept: advising at step entry (no change), faulting rows on a h
 entry (+0.2-0.4 ms), and faulting the 16 pages concurrently on a 16-thread pool (faults took ~810 us
 against ~570 us serial).
 
+## Toward the engine bar: MTP spec, multi-row host cache, W8 dense trunk
+
+The bar on this laptop (avifenesh/qwen4-flare-recipe README, same RTX 5090 Laptop, `engine_probe.py`,
+sampled, 384 new tokens): short prompt 1 session 94 tok/s (Flare, BF16 dense) / 126 (Flare, MXFP8 dense)
+/ 99-102 (llama.cpp, Q8 dense + MTP); 4 sessions 175 / 209 / 196-204, 224 for Flare W4A4.
+
+MTP spec (`layout/spec/`, `--mtp --spec-ab 2x192`, 600-token code prompt, unlocked clocks): spec output
+byte-identical to plain; acceptance 2.56-2.63 tokens per round at k=3. Verify of 4 rows cost ~2 plain
+steps; the host-resident layers ran the per-expert dequant path for verify rows (`moe.dequant` 125 ms
+per round, sync-bounded). `hostcache` now takes rows mode too (all rows' routed experts admitted at once,
+the merged slot program), verify 53 -> 30 ms per round.
+
+`trunkw8` (opt-in, `layout/trunkw8*`): the dense trunk's bf16 twins become planar q8_0 mirrors per row
+window (1.73 GB freed), read by memra's q8_0 kernels with q8_1 activations; prefill rebuilds bf16 rows.
+Locked 1.8 GHz, interleaved pairs (`layout/trunkw8p/`): 8K decode 17.4-17.6 -> 14.5-14.6 ms, 512 16.5 ->
+13.6 ms (39 expert layers on the card instead of 37). Accuracy: decode rows vs bf16 mean KL 0.00042 over
+256 steps, argmax 256/256 (`seamgate.log`; the kvv8 arm on the same instrument 0.00028); 2K golden vs
+transformers mean KL 0.0378 (bf16 0.0395), argmax 57/64 (59/64). Off by default: bf16 dense is the
+shipped format.
+
+With W8 and all 40 expert layers on the card (reserve 2900, `layout/decprof4/`): kernels ~12.8 ms of a
+15.6 ms step under nsys at 1.8 GHz; GPU idle ~2 ms per step. A memory-clock lock (`nvidia-smi -lmc 14001`)
+moved decode by <=3% (`layout/memclock/`): decode is not bound by the memory clock. Expert-kernel shapes
+(`selgroup`, `layout/selgroup/`): no shape beats the default beyond run-to-run spread (~1 ms).
+
 ## Next
 
 1. Decode is ~15.7-16.1 ms at 8K. Left: the bf16 trunk matvecs (~5.9 ms), the n-gram SSD reads at the

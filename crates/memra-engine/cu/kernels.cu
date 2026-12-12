@@ -6034,3 +6034,21 @@ extern "C" __global__ void q4e_idx_dec_positions(const int* __restrict__ sel, in
     for (int i = blockIdx.x * blockDim.x + threadIdx.x; i < count; i += gridDim.x * blockDim.x)
         pos[i] = (i < n_sel) ? sel[i / bs] * bs + (i % bs) : complete * bs + (i - n_sel);
 }
+
+// trunkw8 resident form: planar q8_0 window (int8 plane rows*in_f, then fp16 scale plane
+// rows*(in_f/32)) -> bf16 rows [row0, row0+n) for the prefill GEMM chunks (round to nearest even).
+extern "C" __global__ void q4e_q8rp_rows_to_bf16(const unsigned char* __restrict__ w,
+                                                unsigned short* __restrict__ out, int in_f,
+                                                long long wrows, long long row0, long long n) {
+    const long long total = n * (long long)in_f;
+    const int nblk = in_f / 32;
+    const unsigned short* d = (const unsigned short*)(w + wrows * (long long)in_f);
+    for (long long i = (long long)blockIdx.x * blockDim.x + threadIdx.x; i < total;
+         i += (long long)gridDim.x * blockDim.x) {
+        const long long r = row0 + i / in_f;
+        const int c = (int)(i % in_f);
+        const float q = (float)(signed char)w[r * in_f + c];
+        const float s = __half2float(__ushort_as_half(d[r * nblk + c / 32]));
+        out[i] = __bfloat16_as_ushort(__float2bfloat16_rn(__fmul_rn(s, q)));
+    }
+}

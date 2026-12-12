@@ -2390,6 +2390,14 @@ impl HostExpertCache {
                 hits += 1;
                 continue;
             }
+            // Multi-row routes repeat experts across tokens: a second occurrence takes the
+            // slot its first occurrence just filled.
+            let s = self.slot_of[x];
+            if s >= 0 && self.stamp[s as usize] == self.tick {
+                out[i] = s;
+                hits += 1;
+                continue;
+            }
             let victim = (0..self.slots)
                 .filter(|&s| self.stamp[s] != self.tick)
                 .min_by_key(|&s| self.stamp[s])
@@ -3570,6 +3578,7 @@ pub fn seam_state(name: &str) -> Option<bool> {
         "kvv8" => kv_v8_on(),
         "hostcache" => host_cache_slots() > 0,
         "idxdec" => idx_dec_on(),
+        "trunkw8" => trunk_w8_on(),
         "vfuse" => verify_fused_on(),
         "idxdev" => idx_dev_on(),
         "idxsel" => idx_sel_on(),
@@ -3643,6 +3652,7 @@ pub fn seam_names() -> &'static [&'static str] {
         "kvv8",
         "hostcache",
         "idxdec",
+        "trunkw8",
         "vfuse",
         "longatt",
         "idxdev",
@@ -3690,6 +3700,7 @@ fn seam_dispatch(name: &str, on: bool, value: Option<&str>, apply: bool) -> bool
         "fdec" => seam!(set_fdec(on)),
         "kvv8" => seam!(set_kv_v8(on)),
         "idxdec" => seam!(set_idx_dec(on)),
+        "trunkw8" => seam!(set_trunk_w8(on)),
         // Count-valued: bare `hostcache` = HOST_CACHE_DEFAULT_SLOTS, `hostcache=0` off,
         // `hostcache=N` N slots per host layer; a non-number returns false.
         "hostcache" => {
@@ -6655,11 +6666,32 @@ fn launch_qmatvec_bf16w(
     x_tstride: usize,
     y_bstride: usize,
 ) -> Res<()> {
+    if let Some((rin, _)) = w8_resident(e, w) {
+        if rin != in_f || batch != 1 {
+            return Err("trunkw8: resident q8_0 slab with a mismatched in_f or batch".into());
+        }
+        if t <= 12 && x_tstride == in_f {
+            let yp = y.device_ptr_mut(&e.gpu.stream()).0;
+            if w8_matvec(e, w, in_f, 0, x, 0, yp, out_f, t)? {
+                return Ok(());
+            }
+        }
+        let bf = w8_rows_bf16(e, w, in_f, 0, out_f)?;
+        return launch_qmatvec_bf16w(
+            e, &bf, x, y, in_f, out_f, t, batch, w_bstride, x_bstride, x_tstride, y_bstride,
+        );
+    }
     if in_f % 8 != 0 || x_bstride % 8 != 0 || x_tstride % 8 != 0 {
         return Err("qmatvec_bf16w_f32: stride breaks the uint4/float4 vector width".into());
     }
     if y.len() < (batch - 1) * y_bstride + t * out_f {
         return Err("qmatvec_bf16w_f32: output buffer too short".into());
+    }
+    if batch == 1 && x_tstride == in_f && trunk_w8_on() {
+        let yp = y.device_ptr_mut(&e.gpu.stream()).0;
+        if w8_matvec(e, w, in_f, 0, x, 0, yp, out_f, t)? {
+            return Ok(());
+        }
     }
     if t >= PFGEMM_MIN_T && prefill_gemm_on() {
         let mut all = true;
@@ -6750,6 +6782,19 @@ fn launch_qmatvec_bf16w_off(
     out_f: usize,
     t: usize,
 ) -> Res<()> {
+    if let Some((rin, _)) = w8_resident(e, w_stack) {
+        if rin != in_f {
+            return Err("trunkw8: resident q8_0 slab with a mismatched in_f".into());
+        }
+        if t <= 12 {
+            let yp = y.device_ptr_mut(&e.gpu.stream()).0;
+            if w8_matvec(e, w_stack, in_f, row_off, x, 0, yp, out_f, t)? {
+                return Ok(());
+            }
+        }
+        let bf = w8_rows_bf16(e, w_stack, in_f, row_off, out_f)?;
+        return launch_qmatvec_bf16w_off(e, &bf, 0, x, y, in_f, out_f, t);
+    }
     if in_f % 8 != 0 {
         return Err("qmatvec_bf16w_f32: stride breaks the uint4/float4 vector width".into());
     }
@@ -6759,6 +6804,12 @@ fn launch_qmatvec_bf16w_off(
     let byte_off = row_off * in_f * 2;
     if w_stack.len() < byte_off + out_f * in_f * 2 {
         return Err("qmatvec_bf16w_f32: stacked twin shorter than the row window".into());
+    }
+    if trunk_w8_on() {
+        let yp = y.device_ptr_mut(&e.gpu.stream()).0;
+        if w8_matvec(e, w_stack, in_f, row_off, x, 0, yp, out_f, t)? {
+            return Ok(());
+        }
     }
     if t >= PFGEMM_MIN_T
         && prefill_gemm_on()
@@ -6810,6 +6861,16 @@ fn launch_qmatvec_bf16w_off_into(
     in_f: usize,
     out_f: usize,
 ) -> Res<()> {
+    if w8_resident(e, w_stack).is_some() {
+        if x.len() < x_off + in_f || y.len() < y_off + out_f {
+            return Err("qmatvec_bf16w_f32: operand views out of range".into());
+        }
+        let yp = y.device_ptr_mut(&e.gpu.stream()).0 + (y_off * 4) as u64;
+        if w8_matvec(e, w_stack, in_f, w_row_off, x, x_off, yp, out_f, 1)? {
+            return Ok(());
+        }
+        return Err("trunkw8: resident slab row did not qualify".into());
+    }
     if in_f % 8 != 0 {
         return Err("qmatvec_bf16w_f32: stride breaks the uint4/float4 vector width".into());
     }
@@ -6819,6 +6880,12 @@ fn launch_qmatvec_bf16w_off_into(
     }
     if x.len() < x_off + in_f || y.len() < y_off + out_f {
         return Err("qmatvec_bf16w_f32: operand views out of range".into());
+    }
+    if trunk_w8_on() {
+        let yp = y.device_ptr_mut(&e.gpu.stream()).0 + (y_off * 4) as u64;
+        if w8_matvec(e, w_stack, in_f, w_row_off, x, x_off, yp, out_f, 1)? {
+            return Ok(());
+        }
     }
     let wv = w_stack.slice(byte_off..w_stack.len());
     let xv = x.slice(x_off..x_off + in_f);
@@ -6921,6 +6988,13 @@ fn launch_qmatvec_bf16w_mt(
     out_f: usize,
     t: usize,
 ) -> Res<()> {
+    if w8_resident(e, w_stack).is_some() {
+        let yp = y.device_ptr_mut(&e.gpu.stream()).0;
+        if w8_matvec(e, w_stack, in_f, w_row_off, x, 0, yp, out_f, t)? {
+            return Ok(());
+        }
+        return Err("trunkw8: resident slab rows did not qualify (mt)".into());
+    }
     if in_f % 8 != 0 {
         return Err("qmatvec_bf16w_mt_f32: in_f % 8 != 0".into());
     }
@@ -6930,6 +7004,12 @@ fn launch_qmatvec_bf16w_mt(
     let byte_off = w_row_off * in_f * 2;
     if w_stack.len() < byte_off + out_f * in_f * 2 || y.len() < t * out_f || x.len() < t * in_f {
         return Err("qmatvec_bf16w_mt_f32: operands out of range".into());
+    }
+    if trunk_w8_on() {
+        let yp = y.device_ptr_mut(&e.gpu.stream()).0;
+        if w8_matvec(e, w_stack, in_f, w_row_off, x, 0, yp, out_f, t)? {
+            return Ok(());
+        }
     }
     let wv = w_stack.slice(byte_off..w_stack.len());
     let f = e.func("qmatvec_bf16w_mt_f32");
@@ -6991,6 +7071,303 @@ fn linear_trunk_stacked_into(
     e.linear_device_into(x, w_f32, y, t, in_f, out_f)
 }
 
+/// `trunkw8` (goal lane 2026-12-12, opt-in, default OFF): dense trunk matvecs of decode and
+/// verify rows (t <= 12) read a q8_0 twin of the bf16 twin, encoded on the device on first use
+/// (`Engine::encode_q8_0_from_bf16`), with the activation quantized to q8_1 per 32-block and
+/// the dp4a `qmatvec_q8_0_mmvq` program: the W8A8 form llama.cpp serves Q8 dense layers with.
+/// Half the dense bytes per token. An accuracy-class change against bf16 (not bit-identical),
+/// judged on the goldens. Prefill chunks keep the bf16 GEMMs.
+pub const TRUNK_W8_DEFAULT: bool = false;
+static TRUNK_W8: std::sync::atomic::AtomicBool =
+    std::sync::atomic::AtomicBool::new(TRUNK_W8_DEFAULT);
+
+pub fn set_trunk_w8(on: bool) {
+    TRUNK_W8.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+fn trunk_w8_on() -> bool {
+    TRUNK_W8.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+/// Registry entry: a lazily encoded interleaved q8_0 twin of a bf16 slab (keyed by the bf16
+/// slab; the experiment arm without the diet), or a RESIDENT slab that replaced its bf16 twin at
+/// load (`trunk_w8_diet`): the field then holds a 256-byte placeholder (the key) and the
+/// weights live as one planar q8_0 mirror (int8 plane, then fp16 scale plane; the `rp`
+/// layout memra's tuned q8_0 kernels read) per row WINDOW — the windows the forward reads
+/// (a stacked projection's parts), since a planar mirror cannot be sliced by rows.
+enum W8Entry {
+    Twin(usize, CudaSlice<u8>),
+    Resident {
+        in_f: usize,
+        rows: usize,
+        windows: Vec<(usize, usize, CudaSlice<u8>)>,
+    },
+}
+
+type W8Twins = std::collections::HashMap<u64, W8Entry>;
+
+fn w8_twins() -> &'static std::sync::Mutex<W8Twins> {
+    static T: std::sync::OnceLock<std::sync::Mutex<W8Twins>> = std::sync::OnceLock::new();
+    T.get_or_init(|| std::sync::Mutex::new(std::collections::HashMap::new()))
+}
+
+/// Bytes of lazily built q8_0 twins (receipt line; resident slabs are counted by the diet).
+pub fn trunk_w8_bytes() -> usize {
+    w8_twins()
+        .lock()
+        .map(|g| {
+            g.values()
+                .map(|v| match v {
+                    W8Entry::Twin(_, q) => q.len(),
+                    W8Entry::Resident { .. } => 0,
+                })
+                .sum()
+        })
+        .unwrap_or(0)
+}
+
+/// (in_f, rows) when `w` is a resident slab's placeholder.
+fn w8_resident(e: &Engine, w: &CudaSlice<u8>) -> Option<(usize, usize)> {
+    let key = w.device_ptr(&e.gpu.stream()).0;
+    match w8_twins().lock().ok()?.get(&key) {
+        Some(W8Entry::Resident { in_f, rows, .. }) => Some((*in_f, *rows)),
+        _ => None,
+    }
+}
+
+/// Replace a bf16 twin by planar q8_0 mirrors of its row `windows` (empty = one window over all
+/// rows) and free the bf16 bytes. Returns bytes freed.
+fn w8_make_resident(
+    e: &Engine,
+    slot: &mut Option<CudaSlice<u8>>,
+    in_f: usize,
+    windows: &[usize],
+) -> Res<usize> {
+    let Some(bf) = slot.as_ref() else {
+        return Ok(0);
+    };
+    if in_f == 0 || in_f % 32 != 0 || bf.len() % (2 * in_f) != 0 || w8_resident(e, bf).is_some() {
+        return Ok(0);
+    }
+    let rows = bf.len() / (2 * in_f);
+    let plan: Vec<usize> = if windows.is_empty() {
+        vec![rows]
+    } else {
+        windows.to_vec()
+    };
+    if plan.iter().sum::<usize>() != rows {
+        return Err(format!("trunk_w8_diet: windows {plan:?} do not cover {rows} rows").into());
+    }
+    let rb = Engine::q8_0_row_bytes(in_f);
+    let mut built = Vec::with_capacity(plan.len());
+    let mut off = 0usize;
+    let mut kept = 0usize;
+    for &n in &plan {
+        let view = bf.slice(off * in_f * 2..(off + n) * in_f * 2);
+        let mut inter = e.alloc_u8_uninit(n * rb)?;
+        e.encode_q8_0_from_bf16_view(&view, &mut inter, in_f, n)?;
+        let planar = e.build_q8_rp4_raw(&inter, in_f, n)?;
+        kept += planar.len();
+        built.push((off, n, planar));
+        off += n;
+    }
+    let placeholder = e.alloc_u8(256)?;
+    let key = placeholder.device_ptr(&e.gpu.stream()).0;
+    let freed = bf.len().saturating_sub(kept + 256);
+    w8_twins()
+        .lock()
+        .map_err(|_| "trunkw8 twin lock poisoned")?
+        .insert(
+            key,
+            W8Entry::Resident {
+                in_f,
+                rows,
+                windows: built,
+            },
+        );
+    *slot = Some(placeholder);
+    Ok(freed)
+}
+
+/// Transient bf16 rows [row_off, row_off + n) of a resident slab (prefill GEMM chunks),
+/// dequantized window by window from the planar mirrors.
+fn w8_rows_bf16(
+    e: &Engine,
+    w: &CudaSlice<u8>,
+    in_f: usize,
+    row_off: usize,
+    n: usize,
+) -> Res<CudaSlice<u8>> {
+    let key = w.device_ptr(&e.gpu.stream()).0;
+    let guard = w8_twins()
+        .lock()
+        .map_err(|_| "trunkw8 twin lock poisoned")?;
+    let Some(W8Entry::Resident { windows, .. }) = guard.get(&key) else {
+        return Err("trunkw8: bf16 rows requested from a non-resident slab".into());
+    };
+    let mut out = e.alloc_u8_uninit(n * in_f * 2)?;
+    let f = e.func("q4e_q8rp_rows_to_bf16");
+    let stream = e.gpu.stream();
+    let end = row_off + n;
+    for (woff, wn, mirror) in windows {
+        let (lo, hi) = (row_off.max(*woff), end.min(woff + wn));
+        if lo >= hi {
+            continue;
+        }
+        let cnt = hi - lo;
+        let mut dst = out.slice_mut((lo - row_off) * in_f * 2..(hi - row_off) * in_f * 2);
+        let total = (cnt * in_f) as u64;
+        let cfg = LaunchConfig {
+            grid_dim: (total.div_ceil(256).min(65535 * 16) as u32, 1, 1),
+            block_dim: (256, 1, 1),
+            shared_mem_bytes: 0,
+        };
+        let (inf, wr, r0, nn) = (in_f as i32, *wn as i64, (lo - woff) as i64, cnt as i64);
+        let mut b = stream.launch_builder(&f);
+        b.arg(mirror)
+            .arg(&mut dst)
+            .arg(&inf)
+            .arg(&wr)
+            .arg(&r0)
+            .arg(&nn);
+        unsafe {
+            b.launch(cfg)?;
+        }
+    }
+    Ok(out)
+}
+
+/// y[t, out_f] = W8(rows row_off..) . x rows (at `y_ptr`, row-major [t, out_f]). `w` is a
+/// resident slab's placeholder (one of its windows must match exactly) or, under the
+/// `trunkw8` seam without the diet, a bf16 slab whose interleaved q8_0 twin is built on first
+/// use. Returns false (nothing launched) when the shape does not qualify.
+#[allow(clippy::too_many_arguments)]
+fn w8_matvec(
+    e: &Engine,
+    w: &CudaSlice<u8>,
+    in_f: usize,
+    row_off: usize,
+    x: &CudaSlice<f32>,
+    x_off: usize,
+    y_ptr: u64,
+    out_f: usize,
+    t: usize,
+) -> Res<bool> {
+    if in_f % 32 != 0 || t == 0 || t > 32 || out_f == 0 || x.len() < x_off + t * in_f {
+        return Ok(false);
+    }
+    let stream = e.gpu.stream();
+    let key = w.device_ptr(&stream).0;
+    let rb = Engine::q8_0_row_bytes(in_f);
+    let mut guard = w8_twins()
+        .lock()
+        .map_err(|_| "trunkw8 twin lock poisoned")?;
+    let xv = x.slice(x_off..x_off + t * in_f);
+    if let Some(W8Entry::Resident { windows, .. }) = guard.get(&key) {
+        let Some((_, _, mirror)) = windows
+            .iter()
+            .find(|(off, n, _)| *off == row_off && *n == out_f)
+        else {
+            return Err(format!(
+                "trunkw8: no resident window at rows {row_off}+{out_f} (windows {:?})",
+                windows.iter().map(|(o, n, _)| (*o, *n)).collect::<Vec<_>>()
+            )
+            .into());
+        };
+        let (aq, ad) = e.quantize_q8_1_view(&xv, t, in_f)?;
+        let (inf, outf) = (in_f as i32, out_f as i32);
+        if t == 1 {
+            let g2 = out_f.div_ceil(4) < 4 * e.sm_count().max(1) as usize;
+            let f = e.func(if g2 {
+                "qmatvec_q8_0_mmvq_rp_g2"
+            } else {
+                "qmatvec_q8_0_mmvq_rp"
+            });
+            let per = if g2 { 2u32 } else { 4u32 };
+            let cfg = LaunchConfig {
+                grid_dim: ((out_f as u32).div_ceil(per), 1, 1),
+                block_dim: (32, per, 1),
+                shared_mem_bytes: 0,
+            };
+            let (mi, rbi) = (1i32, rb as i64);
+            let mut b = stream.launch_builder(&f);
+            b.arg(mirror)
+                .arg(&aq)
+                .arg(&ad)
+                .arg(&y_ptr)
+                .arg(&inf)
+                .arg(&outf)
+                .arg(&mi)
+                .arg(&rbi);
+            unsafe {
+                b.launch(cfg)?;
+            }
+        } else {
+            let f = e.func(if t <= 8 {
+                "qmatvec_q8_0_rows_tw"
+            } else {
+                "qmatvec_q8_0_rows_tw32"
+            });
+            let cfg = LaunchConfig {
+                grid_dim: ((out_f as u32).div_ceil(4), 1, 1),
+                block_dim: (32, 4, 1),
+                shared_mem_bytes: 0,
+            };
+            let ti = t as i32;
+            let mut b = stream.launch_builder(&f);
+            b.arg(mirror)
+                .arg(&aq)
+                .arg(&ad)
+                .arg(&y_ptr)
+                .arg(&inf)
+                .arg(&outf)
+                .arg(&ti);
+            unsafe {
+                b.launch(cfg)?;
+            }
+        }
+        return Ok(true);
+    }
+    if !trunk_w8_on() || t > 12 {
+        return Ok(false);
+    }
+    let rows = w.len() / (2 * in_f);
+    if row_off + out_f > rows {
+        return Ok(false);
+    }
+    let fresh = !matches!(guard.get(&key), Some(W8Entry::Twin(len, _)) if *len == w.len());
+    if fresh {
+        let mut q = e.alloc_u8_uninit(rows * rb)?;
+        e.encode_q8_0_from_bf16(w, &mut q, in_f, rows)?;
+        guard.insert(key, W8Entry::Twin(w.len(), q));
+    }
+    let Some(W8Entry::Twin(_, q8)) = guard.get(&key) else {
+        return Err("trunkw8 twin missing".into());
+    };
+    let (aq, ad) = e.quantize_q8_1_view(&xv, t, in_f)?;
+    let wv = q8.slice(row_off * rb..(row_off + out_f) * rb);
+    let f = e.func("qmatvec_q8_0_mmvq");
+    let cfg = LaunchConfig {
+        grid_dim: ((out_f as u32).div_ceil(4), t as u32, 1),
+        block_dim: (32, 4, 1),
+        shared_mem_bytes: 0,
+    };
+    let (inf, outf, mi, rbi) = (in_f as i32, out_f as i32, t as i32, rb as i64);
+    let mut b = stream.launch_builder(&f);
+    b.arg(&wv)
+        .arg(&aq)
+        .arg(&ad)
+        .arg(&y_ptr)
+        .arg(&inf)
+        .arg(&outf)
+        .arg(&mi)
+        .arg(&rbi);
+    unsafe {
+        b.launch(cfg)?;
+    }
+    Ok(true)
+}
+
 /// One launch of `qmatvec_bf16w_multi4_f32`: the row-stacked twin against ONE t==1
 /// activation, each output row routed into its original destination buffer by row range
 /// (raw device pointers — no copies). Per-row math is qmatvec_bf16w_f32 VERBATIM, so
@@ -7009,6 +7386,21 @@ fn launch_qmatvec_bf16w_multi4(
         return Err("qmatvec_bf16w_multi4_f32: 1..=4 parts".into());
     }
     let total: usize = parts.iter().map(|&(_, r)| r).sum();
+    if (trunk_w8_on() || w8_resident(e, w_stack).is_some()) && in_f % 32 == 0 {
+        let stream = e.gpu.stream();
+        let mut off = 0usize;
+        for &(buf, r) in parts {
+            if buf.len() < r {
+                return Err("qmatvec_bf16w_multi4_f32: destination shorter than its rows".into());
+            }
+            let yp = buf.device_ptr(&stream).0;
+            if !w8_matvec(e, w_stack, in_f, off, x, 0, yp, r, 1)? {
+                return Err("trunkw8: multi4 part did not qualify".into());
+            }
+            off += r;
+        }
+        return Ok(());
+    }
     if w_stack.len() < total * in_f * 2 {
         return Err("qmatvec_bf16w_multi4_f32: stacked twin shorter than the row plan".into());
     }
@@ -11646,6 +12038,57 @@ impl Qwen4ExpGpu {
         Ok((layers, bytes))
     }
 
+    /// `trunkw8` resident form: replace the dense trunk's bf16 twins (GDN and QSA projections,
+    /// router, shared experts, output head) by q8_0 slabs, freeing their bf16 bytes (~1.8 GB on
+    /// qwen4_moe). Decode and verify rows read them through `qmatvec_q8_0_mmvq`; prefill
+    /// chunks rebuild bf16 rows per matrix for the tensor-core GEMMs. Hyper-connection and MTP
+    /// twins stay bf16. Returns bytes freed.
+    pub fn trunk_w8_diet(&mut self, e: &Engine) -> Res<usize> {
+        if self.draft_trim.is_some() {
+            return Err("trunk_w8_diet: the FR-Spec draft trim gathers bf16 head rows".into());
+        }
+        let h = self.hidden;
+        let in_of = |w: &Option<CudaSlice<u8>>| w.as_ref().map_or(0, |w| w.len() / 2 / h);
+        let mut freed = 0usize;
+        for layer in self.layers.iter_mut() {
+            match &mut layer.mixer {
+                MixerW::Qsa(q) => {
+                    let a = &q.attn;
+                    let (nh, nkv) = (a.query_heads as usize, a.kv_heads as usize);
+                    let (hk, hv) = (a.key_head_dim as usize, a.value_head_dim as usize);
+                    let win = [2 * nh * hk, nkv * hk, nkv * hv];
+                    freed += w8_make_resident(e, &mut q.proj_b16, h, &win)?;
+                    let inf = in_of(&q.wo_b16);
+                    freed += w8_make_resident(e, &mut q.wo_b16, inf, &[])?;
+                }
+                MixerW::Gdn(g) => {
+                    let p = &g.plan;
+                    let (nk, nv) = (p.key_heads as usize, p.value_heads as usize);
+                    let (hk, hv) = (p.key_head_dim as usize, p.value_head_dim as usize);
+                    let win = [2 * nk * hk + nv * hv, nv * hv, nv, nv];
+                    freed += w8_make_resident(e, &mut g.proj_b16, h, &win)?;
+                    let inf = in_of(&g.out_b16);
+                    freed += w8_make_resident(e, &mut g.out_b16, inf, &[])?;
+                }
+            }
+            let moe = &mut layer.moe;
+            freed += w8_make_resident(e, &mut moe.router_b16, h, &[])?;
+            let sff2 = in_of(&moe.shared_gu_b16);
+            if sff2 % 2 == 0 && sff2 > 0 {
+                let half = moe
+                    .shared_gu_b16
+                    .as_ref()
+                    .map_or(0, |w| w.len() / 2 / h / 2);
+                freed += w8_make_resident(e, &mut moe.shared_gu_b16, h, &[half, half])?;
+            }
+            let inf = in_of(&moe.shared_down_b16);
+            freed += w8_make_resident(e, &mut moe.shared_down_b16, inf, &[])?;
+        }
+        freed += w8_make_resident(e, &mut self.output_b16, h, &[])?;
+        e.gpu.stream().synchronize()?;
+        Ok(freed)
+    }
+
     pub fn trunk_f32_diet(&mut self, e: &Engine) -> Res<usize> {
         if !trunk_bf16_on() || !hc_fused_gate_on() {
             return Err(
@@ -14365,7 +14808,12 @@ impl Qwen4ExpGpu {
                 self.moe_prefill_tc(e, ws, moe, mixed, t, &routes)
             });
         }
-        if t == 1
+        // Multi-row (verify / draft rows mode) takes the merged slot program: every row's
+        // routed experts admitted at once (t * selected <= slots), one gate+up launch over all
+        // slots with the slot->token map, one down launch, per-token combines in the decode
+        // order — the device layers' merged verify program, per-slot bit-identical to decode.
+        if (t == 1
+            || (rows_grouped && verify_mt_on() && t * selected <= host_cache_slots().min(experts)))
             && moe_sel_path_on()
             && sel_gufuse_on()
             && hidden % 32 == 0
@@ -14397,6 +14845,70 @@ impl Qwen4ExpGpu {
                         .lock()
                         .map_err(|_| "moe host cache lock poisoned")?;
                     let cache = guard.as_mut().ok_or("moe host cache missing")?;
+                    if t > 1 {
+                        let flat: Vec<(usize, f32)> =
+                            routes.iter().flat_map(|r| r.iter().copied()).collect();
+                        let sel_host = cache.admit(
+                            e,
+                            &flat,
+                            [
+                                (&gch[..], &gsh[..], &gmh[..]),
+                                (&uch[..], &ush[..], &umh[..]),
+                                (&dch[..], &dsh[..], &dmh[..]),
+                            ],
+                        )?;
+                        let w_host: Vec<f32> = flat.iter().map(|&(_, w)| w).collect();
+                        let mut tok_host: Vec<i32> = Vec::with_capacity(flat.len());
+                        let mut ranges: Vec<(usize, usize)> = Vec::with_capacity(t);
+                        for (tok, r) in routes.iter().enumerate() {
+                            ranges.push((tok_host.len(), r.len()));
+                            tok_host.extend(std::iter::repeat_n(tok as i32, r.len()));
+                        }
+                        let s_total = flat.len();
+                        let sel = ws.take_i32(e, "moe.sel", &sel_host, 0)?;
+                        let w_dev = ws.take_f32_h2d(e, "moe.w", &w_host, 0)?;
+                        let tokm = ws.take_i32(e, "moe.tok", &tok_host, 0)?;
+                        let mut out = ws.take_f32(e, "moe.out", t * hidden, 0)?;
+                        let mut act = ws.take_f32(e, "moe.act", s_total * ff, 0)?;
+                        launch_nvfp4_sel_gu_silu(
+                            e,
+                            (&cache.codes[0], &cache.scales[0], &cache.macros_dev[0]),
+                            (&cache.codes[1], &cache.scales[1], &cache.macros_dev[1]),
+                            Some(&sel),
+                            0,
+                            s_total,
+                            mixed,
+                            &mut act,
+                            hidden,
+                            ff,
+                            Some((&tokm, hidden)),
+                        )?;
+                        let mut partial = ws.take_f32(e, "moe.partial", s_total * hidden, 0)?;
+                        launch_nvfp4_sel_matvec(
+                            e,
+                            &cache.codes[2],
+                            &cache.scales[2],
+                            &cache.macros_dev[2],
+                            &sel,
+                            &act,
+                            &mut partial,
+                            s_total,
+                            ff,
+                            hidden,
+                            ff,
+                        )?;
+                        for (tok, &(start, len)) in ranges.iter().enumerate() {
+                            launch_axpy_rows_seq_at(
+                                e, &partial, start, &w_dev, start, &mut out, tok, hidden, len,
+                            )?;
+                        }
+                        ws.put_i32("moe.sel", sel);
+                        ws.put_i32("moe.tok", tokm);
+                        ws.put_f32("moe.w", w_dev);
+                        ws.put_f32("moe.act", act);
+                        ws.put_f32("moe.partial", partial);
+                        return Ok(out);
+                    }
                     let route = &routes[0];
                     let n_sel = route.len();
                     let sel_host = cache.admit(

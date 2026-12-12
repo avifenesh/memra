@@ -1375,6 +1375,17 @@ fn main() -> Res<()> {
             pool_mib(&engine)
         );
     }
+    // trunkw8 resident form: the dense trunk's bf16 twins become q8_0 slabs (opt-in seam).
+    if memra_engine::qwen4exp_gpu::seam_state("trunkw8") == Some(true) {
+        let freed = model.trunk_w8_diet(&engine)?;
+        diet_freed += freed;
+        println!(
+            "# trunk-w8-diet\tfreed={:.1}MiB\n# vram\tpost-w8-diet\t{}\t{}",
+            freed as f64 / (1024.0 * 1024.0),
+            nvidia_smi(),
+            pool_mib(&engine)
+        );
+    }
     // 24 GB-card layout: after the diet, move host-resident NVFP4 banks (--host-nvfp4-banks)
     // onto the card, whole layers in layer order, keeping `reserve` MiB free. The diet's
     // freed bytes stay in the stream-ordered pool (driver free does not show them), so they
@@ -2305,7 +2316,11 @@ fn main() -> Res<()> {
                     "idxq" => {
                         memra_engine::qwen4exp_gpu::set_idxq(if on { "q8" } else { "f32" });
                     }
-                    other => return Err(format!("--seam-gate: seam {other} unsupported").into()),
+                    other => {
+                        if !memra_engine::qwen4exp_gpu::set_seam(other, on, None) {
+                            return Err(format!("--seam-gate: seam {other} unsupported").into());
+                        }
+                    }
                 }
                 Ok(())
             };
@@ -2324,6 +2339,7 @@ fn main() -> Res<()> {
             let mut next = argmax(&la[(t - 1) * vocab..]) as u32;
             let mut worst = (0.0f32, 0.0f32);
             let mut worst_kl = 0.0f64;
+            let mut sum_kl = 0.0f64;
             let mut matches = 0usize;
             for step in 0..args.seam_gate {
                 set_seam(false)?;
@@ -2337,6 +2353,7 @@ fn main() -> Res<()> {
                 worst.0 = worst.0.max(s.max_abs);
                 worst.1 = worst.1.max(s.max_rel);
                 worst_kl = worst_kl.max(kl);
+                sum_kl += kl;
                 receipt.push_str(&format!(
                     "{step}\t{next}\t{:.3e}\t{:.3e}\t{:.3e}\t{kl:.5}\t{ta}\t{tb}\t{}\n",
                     s.max_abs,
@@ -2348,8 +2365,8 @@ fn main() -> Res<()> {
             }
             set_seam(false)?;
             receipt.push_str(&format!(
-                "# verdict\tsteps={}\targmax_matches={matches}\tworst_abs={:.3e}\tworst_rel={:.3e}\tworst_kl={worst_kl:.5}\n",
-                args.seam_gate, worst.0, worst.1
+                "# verdict\tsteps={}\targmax_matches={matches}\tworst_abs={:.3e}\tworst_rel={:.3e}\tworst_kl={worst_kl:.5}\tmean_kl={:.5}\n",
+                args.seam_gate, worst.0, worst.1, sum_kl / args.seam_gate.max(1) as f64
             ));
             let path = args
                 .out
