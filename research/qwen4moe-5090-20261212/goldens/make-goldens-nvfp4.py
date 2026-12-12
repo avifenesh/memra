@@ -29,6 +29,10 @@ ap.add_argument("outdir")
 ap.add_argument("--threads", type=int, default=12)
 ap.add_argument("--new-tokens", type=int, default=64)
 ap.add_argument("--skip-greedy", action="store_true")
+ap.add_argument("--long-ids", help="space/comma separated token ids file: long-context mode")
+ap.add_argument("--long-n", type=int, default=2048)
+ap.add_argument("--tail", type=int, default=64, help="long mode: rows kept per record")
+ap.add_argument("--long-new", type=int, default=32, help="long mode: greedy continuation tokens")
 args = ap.parse_args()
 
 import torch
@@ -208,6 +212,47 @@ missing_buf = [n for n, b in model.named_buffers()
 if missing or missing_buf:
     sys.exit(f"uninitialized: params {missing[:10]} ({len(missing)}), meta buffers {missing_buf[:10]}")
 log("all parameters bound")
+
+if args.long_ids:
+    # Long-context golden (t >= 64 exercises pfgemm; t > 2048/4 blocks exercises the QSA indexer):
+    # the first --long-n ids of a real-text file, records cut to the last --tail rows, and the
+    # gate-input files written directly (manifest.tsv, *.bin, input-ids.txt, prompts.tsv).
+    import re
+    raw = open(args.long_ids).read()
+    ids_all = [int(x) for x in re.split(r"[\s,]+", raw.strip()) if x]
+    ids = torch.tensor([ids_all[:args.long_n]])
+    K = args.tail
+    caps = {}
+    lm = model.model.language_model
+    hooks = [layer.register_forward_hook(
+        lambda mod, a, o, i=i: caps.__setitem__(f"layer{i}", (o[0] if isinstance(o, tuple) else o)[:, -K:].detach().float().cpu()))
+        for i, layer in enumerate(lm.layers)]
+    hooks.append(lm.hyper_connection_mixer.register_forward_hook(
+        lambda mod, a, o: caps.__setitem__("exit_mixer", (o[0] if isinstance(o, tuple) else o)[:, -K:].detach().float().cpu())))
+    out = model(ids, logits_to_keep=K)
+    for h in hooks:
+        h.remove()
+    caps["logits"] = out.logits[:, -K:].detach().float().cpu()
+    log(f"long forward T={ids.shape[1]} tail={K}; last-row argmax {caps['logits'][0, -1].argmax().item()}")
+    rows = []
+    for name, t in sorted(caps.items()):
+        t = t.squeeze(0).contiguous()
+        fn = f"{name}.bin"
+        t.numpy().astype("<f4").tofile(os.path.join(args.outdir, fn))
+        rows.append(f"{name}\t{t.shape[0]}\t{t.shape[1]}\t{fn}")
+    open(os.path.join(args.outdir, "manifest.tsv"), "w").write("\n".join(rows) + "\n")
+    open(os.path.join(args.outdir, "input-ids.txt"), "w").write(" ".join(map(str, ids[0].tolist())))
+    seq = model.generate(ids, max_new_tokens=args.long_new, do_sample=False, pad_token_id=248044)
+    cont = seq[0, ids.shape[1]:].tolist()
+    open(os.path.join(args.outdir, "prompts.tsv"), "w").write(
+        f"0\t{','.join(map(str, ids[0].tolist()))}\t{','.join(map(str, cont))}\n")
+    json.dump({"transformers": transformers.__version__, "torch": torch.__version__, "long_n": args.long_n,
+               "tail": K, "long_new": args.long_new, "ids_file": args.long_ids,
+               "seconds": round(time.time() - t0, 1)},
+              open(os.path.join(args.outdir, "meta.json"), "w"), indent=1)
+    log(f"long greedy {args.long_new}: {cont}")
+    log("done")
+    sys.exit(0)
 
 tok = AutoTokenizer.from_pretrained(os.path.join(args.model_dir, "tokenizer-compat"))
 PROMPTS = [

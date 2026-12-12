@@ -1937,9 +1937,12 @@ fn router_bf16_on() -> bool {
 /// A NAMED NUMERIC CLASS, not a bit-identical twin: the activation keeps ~16 of its 24
 /// mantissa bits and the K reduction order is cuBLASLt's. Decode (t == 1) and every t below
 /// the threshold keep the matvec chain byte-for-byte. A cuBLASLt refusal falls back to the
-/// matvec for that call. Default OFF until a long-context (t >= 64) golden gates it: the short
-/// golden prompts never reach the threshold. Opt in with `MEMRA_Q4E_SEAMS=pfgemm`.
-pub const PFGEMM_DEFAULT: bool = false;
+/// matvec for that call. Default ON (qwen4moe-5090 lane receipts): the 2,048-token golden
+/// (goldens/long-2048/) keeps argmax 59/64 and KL 0.0365 against transformers, the same class as
+/// the matvec arm (59/64, 0.0367; every miss a near-tie of the bf16 golden), and the locked-clock
+/// ladder A/B (layout/ab-locked/) prefills to 8K in 32.6/32.5 s against 56.1/49.3 s.
+/// `MEMRA_Q4E_SEAMS=pfgemm=0` restores the matvec arm.
+pub const PFGEMM_DEFAULT: bool = true;
 /// Smallest chunk width that takes the GEMM.
 pub const PFGEMM_MIN_T: usize = 64;
 static PFGEMM: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(PFGEMM_DEFAULT);
@@ -1955,17 +1958,54 @@ fn prefill_gemm_on() -> bool {
 /// cuBLASLt workspace for one prefill GEMM call.
 const PFGEMM_WS_BYTES: usize = 32 << 20;
 
-/// The pfgemm arm of a bf16-twin projection: y[t, out_f] (at `y_off`) = W[out_f, in_f] (at
-/// `w_byte_off`) @ x rows (at `x_off`, row stride `x_tstride`). Ok(false) declines (alignment
-/// or a cuBLASLt refusal) and leaves the caller to run the matvec.
-#[allow(clippy::too_many_arguments)]
-fn try_prefill_gemm(
+/// Split f32 activation rows (at `x_off`, row stride `x_tstride`) into packed bf16 hi/lo planes
+/// [t, in_f] (`q4e_bf16_split_rows`): the operand of every pfgemm/pfmoe GEMM.
+fn split_rows_bf16(
     e: &Engine,
-    w: &CudaSlice<u8>,
-    w_byte_off: usize,
     x: &CudaSlice<f32>,
     x_off: usize,
     x_tstride: usize,
+    in_f: usize,
+    t: usize,
+) -> Res<(CudaSlice<u8>, CudaSlice<u8>)> {
+    if x.len() < x_off + (t - 1) * x_tstride + in_f {
+        return Err("pfgemm: activation view out of range".into());
+    }
+    let mut hi = e.alloc_u8_uninit(t * in_f * 2)?;
+    let mut lo = e.alloc_u8_uninit(t * in_f * 2)?;
+    let xv = x.slice(x_off..x.len());
+    let f = e.func("q4e_bf16_split_rows");
+    let n = t * in_f;
+    let cfg = LaunchConfig {
+        grid_dim: (n.div_ceil(256).min(65_535) as u32, 1, 1),
+        block_dim: (256, 1, 1),
+        shared_mem_bytes: 0,
+    };
+    let (xt, inf, ti) = (x_tstride as i64, in_f as i32, t as i32);
+    let stream = e.gpu.stream();
+    let mut b = stream.launch_builder(&f);
+    b.arg(&xv)
+        .arg(&xt)
+        .arg(&inf)
+        .arg(&ti)
+        .arg(&mut hi)
+        .arg(&mut lo);
+    unsafe {
+        b.launch(cfg)?;
+    }
+    Ok((hi, lo))
+}
+
+/// y[t, out_f] (at `y_off`) = W[out_f, in_f] (bf16 at `w_byte_off`) @ (hi + lo): two cuBLASLt
+/// bf16 GEMMs, the second accumulating (beta = 1). Ok(false) declines (alignment or a cuBLASLt
+/// refusal, announced once per shape) and leaves the caller to choose its fallback.
+#[allow(clippy::too_many_arguments)]
+fn gemm_split_bf16(
+    e: &Engine,
+    w: &CudaSlice<u8>,
+    w_byte_off: usize,
+    hi: &CudaSlice<u8>,
+    lo: &CudaSlice<u8>,
     y: &mut CudaSlice<f32>,
     y_off: usize,
     in_f: usize,
@@ -1975,34 +2015,10 @@ fn try_prefill_gemm(
     if (w_byte_off % 16) != 0 || (y_off % 4) != 0 || in_f % 8 != 0 {
         return Ok(false);
     }
-    if x.len() < x_off + (t - 1) * x_tstride + in_f || y.len() < y_off + t * out_f {
+    if y.len() < y_off + t * out_f || w.len() < w_byte_off + out_f * in_f * 2 {
         return Err("pfgemm: operand views out of range".into());
     }
-    let mut hi = e.alloc_u8_uninit(t * in_f * 2)?;
-    let mut lo = e.alloc_u8_uninit(t * in_f * 2)?;
     let mut ws = e.alloc_u8_uninit(PFGEMM_WS_BYTES)?;
-    {
-        let xv = x.slice(x_off..x.len());
-        let f = e.func("q4e_bf16_split_rows");
-        let n = t * in_f;
-        let cfg = LaunchConfig {
-            grid_dim: (n.div_ceil(256).min(65_535) as u32, 1, 1),
-            block_dim: (256, 1, 1),
-            shared_mem_bytes: 0,
-        };
-        let (xt, inf, ti) = (x_tstride as i64, in_f as i32, t as i32);
-        let stream = e.gpu.stream();
-        let mut b = stream.launch_builder(&f);
-        b.arg(&xv)
-            .arg(&xt)
-            .arg(&inf)
-            .arg(&ti)
-            .arg(&mut hi)
-            .arg(&mut lo);
-        unsafe {
-            b.launch(cfg)?;
-        }
-    }
     let stream = e.gpu.stream();
     let rc = {
         let (w_p, _gw) = w.device_ptr(&stream);
@@ -2057,11 +2073,106 @@ fn try_prefill_gemm(
         if g.get_or_insert_with(std::collections::HashSet::new)
             .insert((t, out_f, in_f))
         {
-            eprintln!("pfgemm: declined t={t} out_f={out_f} in_f={in_f} rc={rc}; matvec arm");
+            eprintln!("pfgemm: declined t={t} out_f={out_f} in_f={in_f} rc={rc}; fallback arm");
         }
         return Ok(false);
     }
     Ok(true)
+}
+
+/// The pfgemm arm of a bf16-twin projection: split the activation, then `gemm_split_bf16`.
+/// Ok(false) declines and leaves the caller to run the matvec.
+#[allow(clippy::too_many_arguments)]
+fn try_prefill_gemm(
+    e: &Engine,
+    w: &CudaSlice<u8>,
+    w_byte_off: usize,
+    x: &CudaSlice<f32>,
+    x_off: usize,
+    x_tstride: usize,
+    y: &mut CudaSlice<f32>,
+    y_off: usize,
+    in_f: usize,
+    out_f: usize,
+    t: usize,
+) -> Res<bool> {
+    if (w_byte_off % 16) != 0 || (y_off % 4) != 0 || in_f % 8 != 0 {
+        return Ok(false);
+    }
+    let (hi, lo) = split_rows_bf16(e, x, x_off, x_tstride, in_f, t)?;
+    gemm_split_bf16(e, w, w_byte_off, &hi, &lo, y, y_off, in_f, out_f, t)
+}
+
+/// Prefill tensor-core MoE (pfmoe seam): at t >= PFGEMM_MIN_T on NVFP4 banks, each routed
+/// expert's gathered rows go through bf16 tensor-core GEMMs against its weights dequantized to
+/// bf16 (code x block scale, exact in bf16), the per-expert macro applied to the GEMM output,
+/// instead of the per-token grouped decode program, which re-reads the expert's bytes once per
+/// (token, expert) slot. Same numeric class as pfgemm (split activation, cuBLASLt reduction
+/// order); expert sharing receipt: 72 tokens per hit expert on a 2,048-token chunk. Default ON
+/// (receipts: goldens/long-2048/out both, both-bucket: argmax 60/64, KL 0.0359 against
+/// transformers, the matvec arm's class; locked-clock A/B layout/ab-locked2/: prefill to 8K in
+/// 27.2/27.3/27.2 s against 32.8-39.5 s with pfgemm alone). GEMM rows pad to a bucket so the
+/// cuBLASLt plan set stays small. `MEMRA_Q4E_SEAMS=pfmoe=0` restores the grouped decode program.
+pub const PFMOE_DEFAULT: bool = true;
+
+/// Prefill FlashAttention for QSA (pffa seam): see `qsa_forward`. Online softmax with the FA-2
+/// kernel's mma operand class, a numeric class against the block-list program. Default ON
+/// (receipts: goldens/long-2048/out/pffa: argmax 59/64, KL 0.0394 against transformers, the
+/// block-list arm's class (0.0367); locked-clock A/B layout/ab-locked3/: the 512->2K rung 2.4-2.5 s
+/// against 4.2 s, prefill to 8K 25.3/25.5 s against 27.2/27.4 s). Chunks whose rows drop blocks
+/// (past ~2,051 positions) keep the block-list kernel. `MEMRA_Q4E_SEAMS=pffa=0` restores it.
+pub const PFFA_DEFAULT: bool = true;
+static PFFA: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(PFFA_DEFAULT);
+
+pub fn set_prefill_fa(on: bool) {
+    PFFA.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+fn prefill_fa_on() -> bool {
+    PFFA.load(std::sync::atomic::Ordering::Relaxed)
+}
+static PFMOE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(PFMOE_DEFAULT);
+
+pub fn set_prefill_moe(on: bool) {
+    PFMOE.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+fn prefill_moe_on() -> bool {
+    PFMOE.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+/// One expert's NVFP4 projection dequantized to packed bf16 [rows, cols] with macro 1.0
+/// (e2m1 x e4m3 products are exact in bf16); the caller applies the macro to the GEMM output.
+fn dequant_nvfp4_expert_bf16(
+    e: &Engine,
+    codes: &CudaSlice<u8>,
+    scales: &CudaSlice<u8>,
+    expert: usize,
+    rows: usize,
+    cols: usize,
+) -> Res<CudaSlice<u8>> {
+    let wbytes = rows * cols / 2;
+    let sbytes = rows * cols / 16;
+    let bf = e.alloc_u8(rows * cols * 2)?;
+    let stream = e.gpu.stream();
+    let wp = (codes.device_ptr(&stream).0 as usize + expert * wbytes) as *const c_void;
+    let scp = (scales.device_ptr(&stream).0 as usize + expert * sbytes) as *const c_void;
+    let dst = bf.device_ptr(&stream).0 as usize as *mut c_void;
+    let rc = unsafe {
+        crate::dsv4_ffi::memra_dsv4_nvfp4_deq_bf16(
+            wp,
+            scp,
+            1.0,
+            rows as i32,
+            cols as i32,
+            dst,
+            stream.cu_stream() as *mut c_void,
+        )
+    };
+    if rc != 0 {
+        return Err(format!("memra_dsv4_nvfp4_deq_bf16 rc={rc}").into());
+    }
+    Ok(bf)
 }
 
 /// Gate/battery instrumentation: apply `MEMRA_Q4E_SEAMS` ("name" or "name=0", comma
@@ -3001,6 +3112,8 @@ pub fn seam_state(name: &str) -> Option<bool> {
         "gufuse" => sel_gufuse_on(),
         "routerb16" => router_bf16_on(),
         "pfgemm" => prefill_gemm_on(),
+        "pfmoe" => prefill_moe_on(),
+        "pffa" => prefill_fa_on(),
         "vfuse" => verify_fused_on(),
         "idxdev" => idx_dev_on(),
         "idxsel" => idx_sel_on(),
@@ -3066,6 +3179,8 @@ pub fn seam_names() -> &'static [&'static str] {
         "gufuse",
         "routerb16",
         "pfgemm",
+        "pfmoe",
+        "pffa",
         "vfuse",
         "longatt",
         "idxdev",
@@ -3106,6 +3221,8 @@ fn seam_dispatch(name: &str, on: bool, value: Option<&str>, apply: bool) -> bool
         "gufuse" => seam!(set_sel_gufuse(on)),
         "routerb16" => seam!(set_router_bf16(on)),
         "pfgemm" => seam!(set_prefill_gemm(on)),
+        "pfmoe" => seam!(set_prefill_moe(on)),
+        "pffa" => seam!(set_prefill_fa(on)),
         // COST INSTRUMENT, no rewind (see VERIFY_FUSED_DEFAULT): a spec loop with this
         // armed refuses at the first `verify_rewind`. Timing probes only.
         "vfuse" => seam!(set_verify_fused(on)),
@@ -12341,7 +12458,45 @@ impl Qwen4ExpGpu {
             }
         };
         let block_size = overlay.block_size as usize;
-        let attended = if long_att {
+        // pffa: a prefill chunk whose every row selects the full prefix (all of [0, t_kv), the
+        // case up to the indexer budget) is plain causal GQA attention; run it as the
+        // FlashAttention-2 prefill (mma.sync, online softmax) over f32 K/V rows instead of one
+        // block per query re-reading the prefix from L2.
+        let pffa = t >= PFGEMM_MIN_T
+            && prefill_fa_on()
+            && (hd == 256 || hd == 128)
+            && sels.iter().all(|s| s.full);
+        let attended = if pffa {
+            prof_section(e, "qsa.fa", || {
+                let n_kv = t_kv * nkv * hd;
+                let mut kf = e.uninit(n_kv)?;
+                let mut vf = e.uninit(n_kv)?;
+                match &*kv {
+                    QsaKvStore::F32 { k, v } => {
+                        e.copy_range_into(&mut kf, 0, k, 0, n_kv)?;
+                        e.copy_range_into(&mut vf, 0, v, 0, n_kv)?;
+                    }
+                    QsaKvStore::Q8Q5 { k, v } => {
+                        launch_q4e_kv_dequant_rows(e, k, v, &mut kf, &mut vf, 0, t_kv, nkv * hd)?;
+                    }
+                }
+                let mut attended = ws.take_f32(e, "qsa.att", t * nh * hd, 0)?;
+                e.fa_prefill(
+                    &q,
+                    &kf,
+                    &vf,
+                    &mut attended,
+                    hd,
+                    nh,
+                    nkv,
+                    t,
+                    t_kv,
+                    scale,
+                    true,
+                )?;
+                Ok(attended)
+            })?
+        } else if long_att {
             let (pos_flat, meta, max_count) = rowsel_positions(&sels, block_size);
             let pos_dev = prof_section(e, "qsa.mask_h2d", || {
                 ws.take_i32(e, "qsa.selpos", &pos_flat, 0)
@@ -12776,7 +12931,11 @@ impl Qwen4ExpGpu {
                 BankHalf::DeviceBf16(_)
             )
         );
-        let use_dev_router = router_dev_on()
+        // pfmoe takes prefill chunks on device NVFP4 banks; it groups by expert on the host.
+        let pfmoe =
+            t >= PFGEMM_MIN_T && prefill_moe_on() && nvfp4_bank && hidden % 16 == 0 && ff % 16 == 0;
+        let use_dev_router = !pfmoe
+            && router_dev_on()
             && moe_sel_path_on()
             && route_dev_geometry(experts, selected)
             && ((nvfp4_bank
@@ -12855,6 +13014,11 @@ impl Qwen4ExpGpu {
         // only (prefill keeps the gathered per-expert path); W4A16 — the kernel computes
         // the eager dequant chain's per-element products with a different summation order
         // (accumulation class, kernel doc), gated by the tiny four-arm + real gates.
+        if pfmoe {
+            return prof_section(e, "moe.pfmoe", || {
+                self.moe_prefill_tc(e, ws, moe, mixed, t, &routes)
+            });
+        }
         if (t == 1 || rows_grouped) && moe_sel_path_on() {
             if let (
                 BankHalf::Nvfp4 {
@@ -13492,6 +13656,119 @@ impl Qwen4ExpGpu {
             e.reduce_slots(&slots, &wbuf, &mut out, hidden, selected, t)?;
             Ok(out)
         })?;
+        self.moe_shared_tail(e, ws, moe, mixed, out, t)
+    }
+
+    /// pfmoe executor (see `PFMOE_DEFAULT`): host routes grouped per expert; for each hit
+    /// expert, gather its rows, dequantize gate/up/down to bf16, split-activation tensor-core
+    /// GEMMs with the expert macro on the outputs, silu_mul, scatter into the shared slot
+    /// buffers; then the same reduce + shared-expert tail as the per-expert executor.
+    fn moe_prefill_tc(
+        &self,
+        e: &Engine,
+        ws: &mut StepPool,
+        moe: &MoeW,
+        mixed: &CudaSlice<f32>,
+        t: usize,
+        routes: &[Vec<(usize, f32)>],
+    ) -> Res<CudaSlice<f32>> {
+        let hidden = self.hidden;
+        let experts = moe.plan.expert_count as usize;
+        let selected = moe.plan.experts_per_token as usize;
+        let ff = moe.plan.expert_intermediate_size as usize;
+        let (
+            BankHalf::Nvfp4 {
+                codes: gc,
+                scales: gs,
+                macros: gm,
+                ..
+            },
+            BankHalf::Nvfp4 {
+                codes: uc,
+                scales: us,
+                macros: um,
+                ..
+            },
+            BankHalf::Nvfp4 {
+                codes: dc,
+                scales: ds,
+                macros: dm,
+                ..
+            },
+        ) = (&moe.bank.gate, &moe.bank.up, &moe.bank.down)
+        else {
+            return Err("pfmoe: needs device-resident NVFP4 banks".into());
+        };
+        if routes.len() != t {
+            return Err("pfmoe: host routes missing".into());
+        }
+        let mut by_expert: Vec<Vec<(i32, i32, f32)>> = vec![Vec::new(); experts];
+        for (token, token_routes) in routes.iter().enumerate() {
+            for (slot, &(expert, weight)) in token_routes.iter().enumerate() {
+                by_expert[expert].push((token as i32, slot as i32, weight));
+            }
+        }
+        let mut slots = e.zeros(t * selected * hidden)?;
+        let mut wbuf = e.zeros(t * selected)?;
+        let decline = || -> Res<CudaSlice<f32>> {
+            Err("pfmoe: cuBLASLt declined an expert GEMM; disable the pfmoe seam".into())
+        };
+        for (expert, entries) in by_expert.iter().enumerate() {
+            if entries.is_empty() {
+                continue;
+            }
+            let m_e = entries.len();
+            // GEMM rows padded to a bucket (16/32/64, then multiples of 64): cuBLASLt plans are
+            // cached per (m, n, k), and a chunk's per-expert token counts are hundreds of
+            // distinct m; zero pad rows cost little and keep the plan set small.
+            let m_pad = if m_e <= 64 {
+                m_e.next_power_of_two().max(16)
+            } else {
+                m_e.div_ceil(64) * 64
+            };
+            let tok_idx: Vec<i32> = entries.iter().map(|&(tok, _, _)| tok).collect();
+            let slot_idx: Vec<i32> = entries.iter().map(|&(_, slot, _)| slot).collect();
+            let weights: Vec<f32> = entries.iter().map(|&(_, _, w)| w).collect();
+            let tok_dev = e.htod_i32(&tok_idx)?;
+            let slot_dev = e.htod_i32(&slot_idx)?;
+            let w_dev = e.htod(&weights)?;
+            let mut xg = e.zeros(m_pad * hidden)?;
+            e.gather_rows(mixed, &tok_dev, &mut xg, hidden, m_e)?;
+            let m_e_rows = m_e;
+            let m_e = m_pad;
+            let (xh, xl) = split_rows_bf16(e, &xg, 0, hidden, hidden, m_e)?;
+            let wg = dequant_nvfp4_expert_bf16(e, gc, gs, expert, ff, hidden)?;
+            let wu = dequant_nvfp4_expert_bf16(e, uc, us, expert, ff, hidden)?;
+            let mut yg = e.uninit(m_e * ff)?;
+            let mut yu = e.uninit(m_e * ff)?;
+            if !gemm_split_bf16(e, &wg, 0, &xh, &xl, &mut yg, 0, hidden, ff, m_e)?
+                || !gemm_split_bf16(e, &wu, 0, &xh, &xl, &mut yu, 0, hidden, ff, m_e)?
+            {
+                return decline();
+            }
+            if gm[expert] != 1.0 {
+                e.scale_inplace(&mut yg, gm[expert], m_e * ff)?;
+            }
+            if um[expert] != 1.0 {
+                e.scale_inplace(&mut yu, um[expert], m_e * ff)?;
+            }
+            let mut act = e.uninit(m_e * ff)?;
+            e.silu_mul(&yg, &yu, &mut act, m_e * ff)?;
+            let (ah, al) = split_rows_bf16(e, &act, 0, ff, ff, m_e)?;
+            let wd = dequant_nvfp4_expert_bf16(e, dc, ds, expert, hidden, ff)?;
+            let mut yd = e.uninit(m_e * hidden)?;
+            if !gemm_split_bf16(e, &wd, 0, &ah, &al, &mut yd, 0, ff, hidden, m_e)? {
+                return decline();
+            }
+            if dm[expert] != 1.0 {
+                e.scale_inplace(&mut yd, dm[expert], m_e * hidden)?;
+            }
+            e.scatter_slot(
+                &yd, &tok_dev, &slot_dev, &w_dev, &mut slots, &mut wbuf, hidden, selected, m_e_rows,
+            )?;
+        }
+        let mut out = e.zeros(t * hidden)?;
+        e.reduce_slots(&slots, &wbuf, &mut out, hidden, selected, t)?;
         self.moe_shared_tail(e, ws, moe, mixed, out, t)
     }
 

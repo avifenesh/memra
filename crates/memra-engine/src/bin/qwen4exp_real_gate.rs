@@ -1814,7 +1814,16 @@ fn main() -> Res<()> {
                 .records
                 .get(name)
                 .ok_or_else(|| format!("goldens dump is missing record {name}"))?;
-            if golden.data.len() != ours.len() {
+            // Long-context goldens keep only the last rows of each record (the 2,048-token
+            // golden's tail); compare against the same tail of ours.
+            let ours = if golden.data.len() == ours.len() {
+                ours
+            } else if golden.cols > 0
+                && ours.len() % golden.cols == 0
+                && ours.len() > golden.data.len()
+            {
+                &ours[ours.len() - golden.data.len()..]
+            } else {
                 return Err(format!(
                     "{name}: golden {}x{} vs ours {} values",
                     golden.rows,
@@ -1822,7 +1831,7 @@ fn main() -> Res<()> {
                     ours.len()
                 )
                 .into());
-            }
+            };
             let s = compare(&golden.data, ours);
             receipt.push_str(&format!(
                 "{name}\t{}\t{}\t{:.3e}\t{:.3e}\t{:.3e}\t{:.3e}\n",
@@ -1843,8 +1852,13 @@ fn main() -> Res<()> {
         let mut argmax_matches = 0usize;
         receipt
             .push_str("logits_row\tmax_abs\tmax_rel\tref_absmax\tgolden_top1\tour_top1\tmatch\n");
-        for row in 0..t {
-            let g = &golden_logits.data[row * vocab..(row + 1) * vocab];
+        // A tail golden carries the last `golden_rows` positions; rows print at their absolute
+        // position in the probe.
+        let golden_rows = golden_logits.data.len() / vocab;
+        let first = t - golden_rows;
+        for grow in 0..golden_rows {
+            let row = first + grow;
+            let g = &golden_logits.data[grow * vocab..(grow + 1) * vocab];
             let o = &logits[row * vocab..(row + 1) * vocab];
             let s = compare(g, o);
             let (gt, ot) = (argmax(g), argmax(o));
@@ -1858,7 +1872,7 @@ fn main() -> Res<()> {
             ));
         }
         receipt.push_str(&format!(
-            "# logits_argmax_agreement\t{argmax_matches}/{t}\n"
+            "# logits_argmax_agreement\t{argmax_matches}/{golden_rows}\n"
         ));
         let logits_path = args.out.join(format!("probe-logits-{}.bin", args.label));
         write_f32_bin(&logits_path, &logits)?;

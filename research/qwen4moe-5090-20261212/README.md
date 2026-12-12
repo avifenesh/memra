@@ -190,6 +190,47 @@ golden gate with pfgemm is byte-identical and says nothing about it: a 2,048-tok
 Remaining prefill split after pfgemm: QSA attention, routed experts (per-slot matvec), the serial
 GDN scan.
 
+## Prefill tensor cores: pfgemm + pfmoe + pffa, gated by a 2,048-token golden (2026-12-12)
+
+Long-context golden (`goldens/long-2048/`, `make-goldens-nvfp4.py --long-ids`): transformers 5.27 on
+CPU over the same NVFP4/FP8 weights, the first 2,048 ids of `layout/ladder-ids.txt` (memra sources),
+records cut to the last 64 rows (`logits_to_keep`), plus a 32-token greedy continuation; 376 s on 20
+threads. `qwen4exp_real_gate` now compares a golden whose records hold fewer rows than the probe
+against the same tail of ours (`out/`, the four arms and their probe logits).
+
+| arm (all on the 24 GB layout) | argmax, last 64 rows | mean KL vs transformers | greedy fork | 2K prefill, greedy pass |
+|---|---|---|---|---|
+| matvec arms (all seams off) | 59/64 | 0.0367 | step 5 | 10.65 s |
+| pfgemm | 59/64 | 0.0365 | step 5 | 6.33 s |
+| pfmoe | 58/64 | 0.0328 | step 5 | 12.48 s |
+| pfgemm + pfmoe | 60/64 | 0.0359 | step 5 | 3.76 s |
+| pfgemm + pfmoe (bucketed) | 60/64 | | step 5 | 5.27 s (1.8 GHz locked) |
+| pfgemm + pfmoe + pffa | 59/64 | 0.0394 | step 5 | 3.26 s (1.8 GHz locked) |
+
+Every argmax miss is a near-tie of the bf16 golden: its top-1 margin is 0.000-0.375 logits (the bf16
+logits move in 0.125 steps; one row is an exact tie). The seams keep the matvec arms' class.
+
+Locked-clock A/Bs (`nvidia-smi -lgc 1800,1800`, `layout/ab-locked*/`, prefill seconds to 8K, 2048-token
+chunks; decode 23.5 ms at 512 and 35 ms at 2K in every arm at this clock):
+- matvec 56.1 / 49.3; pfgemm 32.6 / 32.5 (`ab-locked/`).
+- pfgemm 39.5 / 32.8 / 39.5; pfgemm + pfmoe with bucketed GEMM rows 27.2 / 27.3 / 27.2 (`ab-locked2/`).
+  Before bucketing pfmoe varied (33.9 / 27.2): one cuBLASLt plan per distinct expert row count.
+- defaults (pfgemm + pfmoe) 34.1 / 27.4 / 27.2; + pffa 25.3 / 32.1 / 25.5 (`ab-locked3/`); pffa
+  takes the 512->2K rung from 4.2 s to 2.4-2.5 s. Chunks whose rows drop blocks (past ~2,051
+  positions) keep the block-list kernel, so the 2K->8K rung does not move.
+
+Defaults now ON for all three seams (`MEMRA_Q4E_SEAMS=<name>=0` restores each). The short golden with the
+defaults is byte-identical to the layout run (`goldens/gate-out/*defaults*`): below t = 64 nothing engages.
+
+Core placement (`layout/ab-cores/`): pinned to P-cores, pinned to E-cores, unpinned - 27.3-34.1 s,
+27.8-28.3 s, 27.3-34.1 s. Prefill is GPU-bound; E-cores cost ~2%.
+
+Open: a bimodal slow mode, about one run in three in every arm and placement, always the same
+signature (512 rung 2.1-2.3 s instead of 1.3-1.5 s; decode 25.2 / 36.8 ms instead of 23.5 / 35.0 ms
+at 512 / 2K; 8K 32-34 s instead of 25-27 s). Not the seams, not core placement, not the memory clock
+(P0 14,001 MHz throughout), not the promoted layer count (36 in every run). Candidate: device page
+size of the promoted banks after the load-time diet churn.
+
 ## Next
 
 1. Engine: `Qwen4ExpGpu` loads through `tensor_contract_for` with an `ExpertDialect`; it needs
