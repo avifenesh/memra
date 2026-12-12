@@ -308,6 +308,53 @@ enum NgramTable {
 }
 
 impl NgramTable {
+    /// ngprefetch seam: before a gather from the SSD-mapped table, advise WILLNEED on every
+    /// distinct page the rows touch, so the kernel queues those reads together (async
+    /// readahead) instead of the gather faulting them in one at a time. Without it a cold
+    /// table cost +5.7 s per 8,192-token prefill and +2.5 ms per decoded token on the RTX 5090
+    /// Laptop (layout/slowmode-compact/). A no-op for the in-RAM forms; ids outside the table
+    /// are skipped here and refused by the gather.
+    fn prefetch_rows(&self, ids: impl Iterator<Item = i64>, head_dim: usize) {
+        let Self::Fp8E4m3Mapped {
+            shards,
+            rows_per_shard,
+            ..
+        } = self
+        else {
+            return;
+        };
+        const PAGE: usize = 4096;
+        let n_rows = shards.len() * rows_per_shard;
+        let mut pages: Vec<(usize, usize)> = ids
+            .filter(|&id| id >= 0 && (id as usize) < n_rows)
+            .flat_map(|id| {
+                let row = id as usize;
+                let shard = row / rows_per_shard;
+                let at = shards[shard].1 + (row % rows_per_shard) * head_dim;
+                let first = at / PAGE;
+                let last = (at + head_dim - 1) / PAGE;
+                (first..=last).map(move |page| (shard, page))
+            })
+            .collect();
+        pages.sort_unstable();
+        pages.dedup();
+        let mut i = 0;
+        while i < pages.len() {
+            let (shard, first) = pages[i];
+            let mut last = first;
+            while i + 1 < pages.len() && pages[i + 1] == (shard, last + 1) {
+                i += 1;
+                last += 1;
+            }
+            let map = &shards[shard].0;
+            let start = first * PAGE;
+            let len = ((last + 1) * PAGE).min(map.len()) - start;
+            // Advisory only: a refusal leaves the gather to fault the page in as before.
+            let _ = map.advise_range(memmap2::Advice::WillNeed, start, len);
+            i += 1;
+        }
+    }
+
     fn rows(&self, head_dim: usize) -> usize {
         match self {
             Self::F32(data) => data.len() / head_dim,
@@ -2127,6 +2174,19 @@ pub const PFMOE_DEFAULT: bool = true;
 /// (4,096-token golden, goldens/long-4096/out: argmax 63/64, KL 0.0081 against transformers vs the
 /// block-list kernel's 63/64, 0.0099). `MEMRA_Q4E_SEAMS=pffa=0` restores the block-list kernel.
 pub const PFFA_DEFAULT: bool = true;
+/// ngprefetch seam (default ON): WILLNEED the SSD-mapped n-gram rows of a chunk before its
+/// gather (`NgramTable::prefetch_rows`). `MEMRA_Q4E_SEAMS=ngprefetch=0` turns it off.
+pub const NGRAM_PREFETCH_DEFAULT: bool = true;
+static NGRAM_PREFETCH: std::sync::atomic::AtomicBool =
+    std::sync::atomic::AtomicBool::new(NGRAM_PREFETCH_DEFAULT);
+
+pub fn set_ngram_prefetch(on: bool) {
+    NGRAM_PREFETCH.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+fn ngram_prefetch_on() -> bool {
+    NGRAM_PREFETCH.load(std::sync::atomic::Ordering::Relaxed)
+}
 /// Chunked-WY GDN prefill (gdnchunk seam): `Engine::gdn_scan_prefill` (the Qwen3.5 A4 kernels,
 /// default ON on that family since 2026-07-04 with f64-truth chunk gates) fed from this family's
 /// fused post-conv rows: q/k/v planes split out (`q4e_gdn_split_qkv`), q/k L2-normalized with the
@@ -3241,6 +3301,7 @@ pub fn seam_state(name: &str) -> Option<bool> {
         "pfmoe" => prefill_moe_on(),
         "pffa" => prefill_fa_on(),
         "gdnchunk" => gdn_chunk_on(),
+        "ngprefetch" => ngram_prefetch_on(),
         "vfuse" => verify_fused_on(),
         "idxdev" => idx_dev_on(),
         "idxsel" => idx_sel_on(),
@@ -3309,6 +3370,7 @@ pub fn seam_names() -> &'static [&'static str] {
         "pfmoe",
         "pffa",
         "gdnchunk",
+        "ngprefetch",
         "vfuse",
         "longatt",
         "idxdev",
@@ -3352,6 +3414,7 @@ fn seam_dispatch(name: &str, on: bool, value: Option<&str>, apply: bool) -> bool
         "pfmoe" => seam!(set_prefill_moe(on)),
         "pffa" => seam!(set_prefill_fa(on)),
         "gdnchunk" => seam!(set_gdn_chunk(on)),
+        "ngprefetch" => seam!(set_ngram_prefetch(on)),
         // COST INSTRUMENT, no rewind (see VERIFY_FUSED_DEFAULT): a spec loop with this
         // armed refuses at the first `verify_rewind`. Timing probes only.
         "vfuse" => seam!(set_verify_fused(on)),
@@ -14163,6 +14226,16 @@ impl Qwen4ExpGpu {
                 return Ok(tier.gather(source, layer.index, head_dim, chunk_ids)?);
             }
             let table_rows = table.rows(head_dim);
+            if ngram_prefetch_on() {
+                table.prefetch_rows(
+                    (0..t).flat_map(|token| {
+                        chunk_ids[token * total_heads..token * total_heads + heads]
+                            .iter()
+                            .copied()
+                    }),
+                    head_dim,
+                );
+            }
             let mut gathered = vec![0.0f32; t * embed_dim];
             for token in 0..t {
                 for head in 0..heads {

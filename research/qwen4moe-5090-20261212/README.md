@@ -293,6 +293,31 @@ The slow mode hit 5 of the 8 runs in this A/B (defaults 19.1-19.2, MMA 15.3-15.5
 it adds ~0.8 s at 512 and scales with prefill length in every arm, which points at a run-level state
 rather than any seam; it is the next item.
 
+## The slow mode was the SSD-mapped n-gram table: ngprefetch (2026-12-12)
+
+The bimodal "slow mode" (about +0.9 s at a 512-token rung, +5.7 s to 8K, +2.5 ms per decoded token,
+in every seam arm) tracked the page cache, not the GPU: PCIe held Gen5 x8 in slow and fast runs alike
+(`layout/slowmode/`, nvidia-smi dmon), and the GPU drew less power in slow runs (waiting). Memory
+compaction did not change it; drop_caches + compaction made the next run slow (`layout/slowmode-compact/`).
+Fault counts settle it (`layout/ngprefetch-faults/`, /usr/bin/time -v): a slow run takes ~73k major
+faults, a fast one under 1k. Layer 2's PLE gathers 16 FP8 rows of 128 B per token from the mapped
+table on one thread, so a cold row is a 4 KiB SSD read at queue depth 1. The run peaks at 52.6 GB RSS
+on a 60 GB machine, so which rows survive in the page cache depends on what ran before - hence the
+history-dependent bimodality (the earlier "cold vs warm prefill equal" note did not cover the n-gram rows).
+
+`ngprefetch` (default ON): before the gather, `NgramTable::prefetch_rows` advises WILLNEED on the
+chunk's distinct row pages (coalesced runs), so the kernel queues the reads together. Logits are
+byte-identical (long-2048, `cmp`).
+
+| prefill to 8K (s), decode at 512 (ms), locked 1.8 GHz | ngprefetch on | off |
+|---|---|---|
+| cold cache (drop_caches before each run, 3 pairs, `layout/ngprefetch/`) | 7.6-7.8, 23.5-24.0 | 12.7-12.9, 24.9-25.4 |
+| warm, alternating (`layout/ngprefetch-warm/`) | 7.1-7.7, 22.9-23.7 | 12.7-12.9, 25.1-25.4 |
+
+One thing stays unexplained: an off run right after an on run still takes the cold path (off-1 in
+ngprefetch-faults, 73k major faults) while a second off run is warm (837). With the seam on, every
+run lands on the fast side whatever the cache history.
+
 ## Next
 
 1. Engine: `Qwen4ExpGpu` loads through `tensor_contract_for` with an `ExpertDialect`; it needs
