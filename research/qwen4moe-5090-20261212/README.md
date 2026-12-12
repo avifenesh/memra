@@ -85,6 +85,14 @@ load 119.6 s, 13.5 GiB VRAM after load (24 GB card), f32 cache arm (golden pin).
 - Prompts are at most 11 tokens, so the QSA indexer (budget 2048) selects every block: the
   transformers 5.27 indexer rewrite is not exercised yet. Long-context parity is open.
 
+### N-gram table on the SSD (`--ngram-mapped`)
+
+`LoadOptions::ngram_mapped` keeps the FP8 table in place in the checkpoint's shard files
+(`NgramTable::Fp8E4m3Mapped`: the loader's `Arc<Mmap>` extents, advised RANDOM), so rows come
+from the page cache or the SSD instead of a 19 GB anonymous copy. Same gate, same goldens
+(`goldens/gate-out/*-ngram-mapped.*`): probe logits, every hidden record and all four greedy
+chains are byte-identical to the in-RAM run; load 46.5 s instead of 119.6 s; 13.5 GiB VRAM.
+
 ## Next
 
 1. Engine: `Qwen4ExpGpu` loads through `tensor_contract_for` with an `ExpertDialect`; it needs

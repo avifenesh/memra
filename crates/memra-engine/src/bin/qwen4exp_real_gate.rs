@@ -22,7 +22,8 @@
 //! Loader knobs: `--host-bf16-banks` (BF16 expert banks host-resident, per-routed-expert
 //! upload — the 360 GB export's f32 banks ≈ 483 GB and cannot be device-resident),
 //! `--host-nvfp4-banks` (NVFP4 trunk banks host-resident, the 24 GB-card residency for
-//! qwen4_moe on the RTX 5090 Laptop) and
+//! qwen4_moe on the RTX 5090 Laptop), `--ngram-mapped` (an FP8 n-gram table read in place from
+//! the checkpoint files, so it sits on the SSD and in the page cache) and
 //! `--indexer-norm-raw` (the (1+w)-fold two-arm probe for the SEMANTICS.md VERIFY on the
 //! indexer layernorms).
 //!
@@ -906,6 +907,7 @@ fn parse_args() -> Res<Args> {
             "--seam-gate" => args.seam_gate = value("--seam-gate")?.parse()?,
             "--host-bf16-banks" => args.opts.host_bf16_banks = true,
             "--host-nvfp4-banks" => args.opts.host_nvfp4_banks = true,
+            "--ngram-mapped" => args.opts.ngram_mapped = true,
             "--indexer-norm-raw" => args.opts.indexer_norm_raw = true,
             "--mtp" => args.opts.load_mtp = true,
             "--draft-gate" => {
@@ -1186,12 +1188,13 @@ fn main() -> Res<()> {
         .map(|byte| format!("{byte:02x}"))
         .collect::<String>();
     let mut header = format!(
-        "# qwen4exp_real_gate\tlabel={}\tbinary_sha256={sha256}\tckpt={}\thost_bf16_banks={}\thost_nvfp4_banks={}\tindexer_norm_raw={}\tmtp_dev1={}\tspec_opts={:?}\n\
+        "# qwen4exp_real_gate\tlabel={}\tbinary_sha256={sha256}\tckpt={}\thost_bf16_banks={}\thost_nvfp4_banks={}\tngram_mapped={}\tindexer_norm_raw={}\tmtp_dev1={}\tspec_opts={:?}\n\
          # timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims\n",
         args.label,
         args.ckpt.display(),
         args.opts.host_bf16_banks,
         args.opts.host_nvfp4_banks,
+        args.opts.ngram_mapped,
         args.opts.indexer_norm_raw,
         args.mtp_dev1,
         args.spec_opts,

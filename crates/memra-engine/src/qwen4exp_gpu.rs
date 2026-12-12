@@ -294,6 +294,17 @@ enum NgramTable {
         bytes: Vec<u8>,
         scale: f32,
     },
+    /// The same FP8 table read in place from the checkpoint's shard files (`LoadOptions::
+    /// ngram_mapped`): file-backed pages, so the table lives on the SSD and in the page cache
+    /// instead of anonymous RAM. Rows decode exactly like `Fp8E4m3`. A cold row costs an SSD
+    /// read on the gather path; the ranges are advised RANDOM so a 128-byte row does not pull
+    /// a readahead window.
+    Fp8E4m3Mapped {
+        /// (mapping, byte offset of the shard tensor) in shard order.
+        shards: Vec<(std::sync::Arc<memmap2::Mmap>, usize)>,
+        rows_per_shard: usize,
+        scale: f32,
+    },
 }
 
 impl NgramTable {
@@ -302,6 +313,11 @@ impl NgramTable {
             Self::F32(data) => data.len() / head_dim,
             Self::Bf16(bytes) => bytes.len() / 2 / head_dim,
             Self::Fp8E4m3 { bytes, .. } => bytes.len() / head_dim,
+            Self::Fp8E4m3Mapped {
+                shards,
+                rows_per_shard,
+                ..
+            } => shards.len() * rows_per_shard,
         }
     }
 
@@ -320,6 +336,17 @@ impl NgramTable {
             Self::Fp8E4m3 { bytes, scale } => {
                 let row_bytes = &bytes[row * head_dim..(row + 1) * head_dim];
                 for (out, &b) in dst.iter_mut().zip(row_bytes) {
+                    *out = memra_gguf::dsv41_forward::e4m3(b) * *scale;
+                }
+            }
+            Self::Fp8E4m3Mapped {
+                shards,
+                rows_per_shard,
+                scale,
+            } => {
+                let (map, start) = &shards[row / rows_per_shard];
+                let at = start + (row % rows_per_shard) * head_dim;
+                for (out, &b) in dst.iter_mut().zip(&map[at..at + head_dim]) {
                     *out = memra_gguf::dsv41_forward::e4m3(b) * *scale;
                 }
             }
@@ -13414,7 +13441,7 @@ impl Qwen4ExpGpu {
                 let source = match table {
                     NgramTable::F32(v) => crate::ple_rows_tier::HostTable::F32(v),
                     NgramTable::Bf16(v) => crate::ple_rows_tier::HostTable::Bf16(v),
-                    NgramTable::Fp8E4m3 { .. } => {
+                    NgramTable::Fp8E4m3 { .. } | NgramTable::Fp8E4m3Mapped { .. } => {
                         return Err(
                             "PLE tier: the FP8 n-gram table has no tier encoding yet".into()
                         );
@@ -15668,6 +15695,9 @@ pub struct LoadOptions {
     /// forward call (`BankHalf::HostNvfp4`) — the 24 GB-card gate residency. Never a
     /// serving configuration.
     pub host_nvfp4_banks: bool,
+    /// Read an FP8 n-gram table in place from the checkpoint files (`NgramTable::
+    /// Fp8E4m3Mapped`) instead of copying it into RAM.
+    pub ngram_mapped: bool,
 }
 
 fn bridge_transform(
@@ -16138,6 +16168,11 @@ pub fn read_checkpoint_with(dir: &std::path::Path, opts: LoadOptions) -> Res<Loa
     let mut tables: std::collections::BTreeMap<u32, NgramTable> = Default::default();
     // FP8 shard banks wait for their tensor-wide scale row (a separate Family requirement).
     let mut fp8_tables: std::collections::BTreeMap<u32, Vec<u8>> = Default::default();
+    #[allow(clippy::type_complexity)]
+    let mut fp8_mapped: std::collections::BTreeMap<
+        u32,
+        (Vec<(std::sync::Arc<memmap2::Mmap>, usize)>, usize),
+    > = Default::default();
     let mut table_scales: std::collections::BTreeMap<u32, f32> = Default::default();
     let n_trunk = plan.layers.len() as u32;
 
@@ -16162,6 +16197,34 @@ pub fn read_checkpoint_with(dir: &std::path::Path, opts: LoadOptions) -> Res<Loa
                     memra_gguf::tensor_contract::FloatType::Fp8E4m3,
                 );
             let dtype = if fp8 { "F8_E4M3" } else { "BF16" };
+            if fp8 && opts.ngram_mapped {
+                let rows = requirement.shape[0] as usize;
+                let row_bytes = requirement.shape[1] as usize;
+                let mut shards = Vec::with_capacity(requirement.names.len());
+                for name in &requirement.names {
+                    let info = model
+                        .info(name)
+                        .ok_or_else(|| format!("qwen4exp_gpu: checkpoint is missing {name}"))?;
+                    if info.dtype != dtype || info.shape != requirement.shape {
+                        return Err(
+                            format!("qwen4exp_gpu: {name} shard shape/dtype mismatch").into()
+                        );
+                    }
+                    let (map, _file, start, len) = model
+                        .raw_extent(name)
+                        .ok_or_else(|| format!("qwen4exp_gpu: {name} has no file extent"))?;
+                    if len != rows * row_bytes {
+                        return Err(format!("qwen4exp_gpu: {name} extent {len} bytes").into());
+                    }
+                    #[cfg(unix)]
+                    {
+                        let _ = map.advise_range(memmap2::Advice::Random, start, len);
+                    }
+                    shards.push((map, start));
+                }
+                fp8_mapped.insert(layer, (shards, rows));
+                continue;
+            }
             let mut bytes = Vec::new();
             for name in &requirement.names {
                 let (info, shard) = model
@@ -16315,6 +16378,19 @@ pub fn read_checkpoint_with(dir: &std::path::Path, opts: LoadOptions) -> Res<Loa
             format!("qwen4exp_gpu: FP8 n-gram table on layer {layer} has no scale")
         })?;
         tables.insert(layer, NgramTable::Fp8E4m3 { bytes, scale });
+    }
+    for (layer, (shards, rows_per_shard)) in fp8_mapped {
+        let scale = table_scales.remove(&layer).ok_or_else(|| {
+            format!("qwen4exp_gpu: FP8 n-gram table on layer {layer} has no scale")
+        })?;
+        tables.insert(
+            layer,
+            NgramTable::Fp8E4m3Mapped {
+                shards,
+                rows_per_shard,
+                scale,
+            },
+        );
     }
     if let Some(layer) = table_scales.keys().next() {
         return Err(
@@ -20780,7 +20856,7 @@ impl Qwen4ExpGpu {
         let ple = self.layers[index].ple.as_ref().unwrap();
         let table = match &ple.table {
             NgramTable::F32(v) => v.clone(),
-            NgramTable::Bf16(_) | NgramTable::Fp8E4m3 { .. } => {
+            NgramTable::Bf16(_) | NgramTable::Fp8E4m3 { .. } | NgramTable::Fp8E4m3Mapped { .. } => {
                 return Err("PLE rows gate requires the F32 tiny fixture".into());
             }
         };
