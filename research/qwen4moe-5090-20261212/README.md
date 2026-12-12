@@ -402,8 +402,40 @@ With `hostcache` on (`layout/decprof2/`, same window): kernels ~13 ms of a 17.0 
 (16.1 ms without). bf16 trunk matvecs 5.9 ms move ~3.9 GB per token (~660 GB/s; lm_head alone is 1 GB);
 grouped expert kernels 2.2 ms; hyper-connection stages 2.0 ms; 28 device-to-host waits per step remain.
 
+## Host gaps: device indexer selection (`idxdec`), and three n-gram attempts that did not pay
+
+GPU idle per step under nsys with `hostcache` on (`layout/decprof2/`, `gaps.py` over the sqlite
+export): ~5 ms, mostly host work after 25 blocking readbacks. 20 of them were the QSA indexer: past the
+2,051-token horizon each of the 10 QSA layers read back the index projection (host query norm + rope,
+host pooled keys) and the top-k blocks (host position list).
+
+`idxdec` (default ON) keeps decode rows on the device: `q4e_idx_dec_prep_q8`/`_f32` build the query
+and the newly completed pooled key in the host twins' op order (rope cos/sin computed on the host by
+its own arithmetic), the existing scorer and top-k select, and `q4e_idx_dec_positions` writes the
+positions `fdec` reads. The host caches catch up lazily at the next host-path chunk.
+`MEMRA_Q4E_IDXDEC_AUDIT=1` re-derives query, pooled key, blocks and positions on the host every row:
+2,050 real-checkpoint rows at 2K and 8K bit-identical (`layout/idxdec/audit*.log`), the gate fixture
+too once the q8 row stride matched the host's `div_ceil` (the audit caught a dim < 32 stride bug the
+real geometry does not hit). Goldens with the audit on unchanged: 2K quantized cache 32/32, 2K f32
+cache 5/32, 4K 5/16 (`goldens/long-*/out/*idxdec*`).
+
+Locked clock (`layout/idxdec/`, 3 interleaved pairs, ms at 512 / 2K / 8K): off 14.6-14.7 / 16.1-16.4 /
+16.1-16.4, on 14.6-15.3 / 15.6-16.4 / 15.7-16.1. 512 never engages the seam (its spread is run noise,
+~0.6 ms); 8K is faster in every pair by 0.3-0.4 ms. Under nsys GPU idle drops from 5.0 to 2.5 ms per step
+and readbacks from 28 to 8 (`layout/decprof3/`); nsys inflates each sync, so the plain-run gain is smaller.
+
+The n-gram gather at the PLE layer is the largest gap left (~0.5-0.8 ms per step). Temporary timers
+put it on the SSD reads: hashing ~8 us, advise ~100 us, gather ~50 us when rows are resident and
+460-710 us when not. Three cold-cache A/Bs (`layout/ngearly`, `layout/ngtouch`, `layout/ngpar`) did not
+help and were not kept: advising at step entry (no change), faulting rows on a helper thread at step
+entry (+0.2-0.4 ms), and faulting the 16 pages concurrently on a 16-thread pool (faults took ~810 us
+against ~570 us serial).
+
 ## Next
 
-1. Decode is ~16 ms at 2K-8K. What is left, by size: the bf16 trunk matvecs (~5.9 ms), the device layers' grouped expert kernels at ~250 GB/s (~2 ms), hyper-connection stages (~2.2
-   ms), and the host round trips per step (host indexer at the QSA layers, host-layer routes).
+1. Decode is ~15.7-16.1 ms at 8K. Left: the bf16 trunk matvecs (~5.9 ms), the n-gram SSD reads at the
+   PLE layer (~0.5-0.8 ms of GPU idle per step; concurrent faults on the mapping do not overlap, so the
+   next attempt is reads that do not go through the page fault path, e.g. pread or io_uring on the shard
+   files), the device layers' grouped expert kernels at ~250 GB/s (~2 ms), hyper-connection stages
+   (~2 ms), and the host-layer route readbacks (3 per step).
 2. Tether drafter path once the final checkpoint lands.

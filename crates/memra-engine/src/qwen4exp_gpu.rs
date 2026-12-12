@@ -1030,6 +1030,10 @@ struct StepPool {
     i32s: std::collections::BTreeMap<&'static str, CudaSlice<i32>>,
     u8s: std::collections::BTreeMap<&'static str, CudaSlice<u8>>,
     u64s: std::collections::BTreeMap<&'static str, CudaSlice<u64>>,
+    /// `idxdec`: set by `qsa_forward` around its indexer call (the TP2 routes never set it).
+    dev_sel_ok: bool,
+    /// `idxdec`: the device selection's position count; positions sit in `qsa.devpos`.
+    dev_sel: Option<usize>,
 }
 
 /// Per-stream slot names (hc_count is 4 on the artifact, 2 on the tiny plan; the loader
@@ -2228,6 +2232,40 @@ pub fn set_host_cache_slots(n: usize) {
 
 pub fn host_cache_slots() -> usize {
     HOST_CACHE_SLOTS.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+/// `idxdec` (qwen4moe-5090 lane, decode profile 2026-12-12): decode rows past the indexer
+/// horizon select on the device end to end — query prep and the newly completed pooled key
+/// (`q4e_idx_dec_prep_*`, bit-identical to the host twins), the existing block scorer and top-k,
+/// and the block-list position list (`q4e_idx_dec_positions`) fed straight to `fdec`. The host
+/// raw-key and pooled caches lag and catch up lazily (`idx_materialize_host` +
+/// `extend_pooled_keys`) at the next host-path chunk. Removes two blocking readbacks per QSA
+/// layer per token. `MEMRA_Q4E_IDXDEC_AUDIT=1` re-derives every device selection on the host
+/// and errs on any bit difference (instrument: it restores the readbacks).
+pub const IDX_DEC_DEFAULT: bool = true;
+static IDX_DEC: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(IDX_DEC_DEFAULT);
+static IDX_DEC_ROWS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+static IDX_DEC_AUDITED: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+pub fn set_idx_dec(on: bool) {
+    IDX_DEC.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+fn idx_dec_on() -> bool {
+    IDX_DEC.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+fn idx_dec_audit_on() -> bool {
+    static C: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *C.get_or_init(|| std::env::var("MEMRA_Q4E_IDXDEC_AUDIT").as_deref() == Ok("1"))
+}
+
+/// (device-selected rows, audited rows) since the last call; resets both.
+pub fn idx_dec_take_stats() -> (u64, u64) {
+    (
+        IDX_DEC_ROWS.swap(0, std::sync::atomic::Ordering::Relaxed),
+        IDX_DEC_AUDITED.swap(0, std::sync::atomic::Ordering::Relaxed),
+    )
 }
 
 static HOST_CACHE_ALLOC_WARNED: std::sync::atomic::AtomicBool =
@@ -3531,6 +3569,7 @@ pub fn seam_state(name: &str) -> Option<bool> {
         "fdec" => fdec_on(),
         "kvv8" => kv_v8_on(),
         "hostcache" => host_cache_slots() > 0,
+        "idxdec" => idx_dec_on(),
         "vfuse" => verify_fused_on(),
         "idxdev" => idx_dev_on(),
         "idxsel" => idx_sel_on(),
@@ -3603,6 +3642,7 @@ pub fn seam_names() -> &'static [&'static str] {
         "fdec",
         "kvv8",
         "hostcache",
+        "idxdec",
         "vfuse",
         "longatt",
         "idxdev",
@@ -3649,6 +3689,7 @@ fn seam_dispatch(name: &str, on: bool, value: Option<&str>, apply: bool) -> bool
         "ngprefetch" => seam!(set_ngram_prefetch(on)),
         "fdec" => seam!(set_fdec(on)),
         "kvv8" => seam!(set_kv_v8(on)),
+        "idxdec" => seam!(set_idx_dec(on)),
         // Count-valued: bare `hostcache` = HOST_CACHE_DEFAULT_SLOTS, `hostcache=0` off,
         // `hostcache=N` N slots per host layer; a non-number returns false.
         "hostcache" => {
@@ -3852,6 +3893,289 @@ fn host_rope_at(
             head[index + half] = first * sin + second * cos;
         }
     }
+}
+
+/// (cos | sin) values `host_rope_at` uses at `position`, by its own arithmetic, for device
+/// kernels that rotate bit-identically to it (`idxdec`). Length 2 * half.
+fn host_rope_table(
+    head_dim: usize,
+    dimensions: usize,
+    base: f32,
+    yarn: Option<(&[f32], f32)>,
+    position: usize,
+) -> Vec<f32> {
+    let dimensions = dimensions.min(head_dim) / 2 * 2;
+    let half = dimensions / 2;
+    let mut out = vec![0.0f32; 2 * half];
+    for index in 0..half {
+        let frequency = base.powf(-2.0 * index as f32 / dimensions as f32);
+        let frequency = match yarn {
+            Some((ff, _)) => frequency / ff[index],
+            None => frequency,
+        };
+        let angle = position as f32 * frequency;
+        let (sin, cos) = angle.sin_cos();
+        let (sin, cos) = match yarn {
+            Some((_, mscale)) => (sin * mscale, cos * mscale),
+            None => (sin, cos),
+        };
+        out[index] = cos;
+        out[half + index] = sin;
+    }
+    out
+}
+
+/// `idxdec` decode-row selection (see `IDX_DEC_DEFAULT`): leaves the block-list positions in
+/// the `qsa.devpos` slot and returns their count. Caller guarantees t == 1, a row past the
+/// horizon, a device raw cache holding the row, and a pooled mirror at most one block behind.
+#[allow(clippy::too_many_arguments)]
+fn idx_dec_select_dev(
+    e: &Engine,
+    ws: &mut StepPool,
+    qsa: &QsaW,
+    eps: f32,
+    idx_proj: &CudaSlice<f32>,
+    raw_dev: &Option<IdxRawDev>,
+    raw_dev_rows: usize,
+    pooled_dev: &mut Option<CudaSlice<f32>>,
+    pooled_dev_rows: &mut usize,
+    raw_keys: &mut IdxRawCache,
+    pooled_keys: &mut Vec<f32>,
+    base_pos: usize,
+    pos_off: usize,
+) -> Res<usize> {
+    let overlay = &qsa.overlay;
+    let heads = overlay.query_heads as usize;
+    let dim = overlay.head_dim as usize;
+    let bs = overlay.block_size as usize;
+    let budget = overlay.budget_blocks as usize;
+    let rope_dims = overlay.rope_dimensions as usize;
+    let base = qsa.attn.rope.base;
+    let yarn = qsa.yarn.as_ref().map(|y| (y.ff_host.as_slice(), y.mscale));
+    let visible = base_pos + 1;
+    let complete = visible / bs;
+    let half = rope_dims.min(dim) / 2;
+    let new_block = (*pooled_dev_rows < complete).then_some(*pooled_dev_rows);
+    let mut tab = Vec::with_capacity(2 * dim + 4 * half);
+    tab.extend_from_slice(&qsa.idx_q_norm);
+    tab.extend_from_slice(&qsa.idx_k_norm);
+    tab.extend(host_rope_table(
+        dim,
+        rope_dims,
+        base,
+        yarn,
+        base_pos + pos_off,
+    ));
+    match new_block {
+        Some(b) => tab.extend(host_rope_table(
+            dim,
+            rope_dims,
+            base,
+            yarn,
+            b * bs + pos_off,
+        )),
+        None => tab.extend(std::iter::repeat_n(0.0f32, 2 * half)),
+    }
+    let tab_dev = ws.take_f32_h2d(e, "idxdec.tab", &tab, 0)?;
+    let mut q_dev = ws.take_f32(e, "idxdec.q", heads * dim, 0)?;
+    let block_start: i32 = new_block.map(|b| (b * bs) as i32).unwrap_or(-1);
+    let row = new_block.unwrap_or(0);
+    {
+        let mirror = pooled_dev.as_mut().ok_or("idxdec: no pooled-key mirror")?;
+        let mut pooled_view = mirror.slice_mut(row * dim..(row + 1) * dim);
+        let cfg = LaunchConfig {
+            grid_dim: ((heads + usize::from(new_block.is_some())) as u32, 1, 1),
+            block_dim: (128, 1, 1),
+            shared_mem_bytes: 0,
+        };
+        let (hi, di, hf, bsi) = (heads as i32, dim as i32, half as i32, bs as i32);
+        let stream = e.gpu.stream();
+        match raw_dev {
+            Some(IdxRawDev::Q8(raw)) => {
+                let f = e.func("q4e_idx_dec_prep_q8");
+                let mut b = stream.launch_builder(&f);
+                b.arg(idx_proj)
+                    .arg(&hi)
+                    .arg(&di)
+                    .arg(&tab_dev)
+                    .arg(&eps)
+                    .arg(&hf)
+                    .arg(raw)
+                    .arg(&block_start)
+                    .arg(&bsi)
+                    .arg(&mut q_dev)
+                    .arg(&mut pooled_view);
+                unsafe {
+                    b.launch(cfg)?;
+                }
+            }
+            Some(IdxRawDev::F32(raw)) => {
+                let f = e.func("q4e_idx_dec_prep_f32");
+                let mut b = stream.launch_builder(&f);
+                b.arg(idx_proj)
+                    .arg(&hi)
+                    .arg(&di)
+                    .arg(&tab_dev)
+                    .arg(&eps)
+                    .arg(&hf)
+                    .arg(raw)
+                    .arg(&block_start)
+                    .arg(&bsi)
+                    .arg(&mut q_dev)
+                    .arg(&mut pooled_view);
+                unsafe {
+                    b.launch(cfg)?;
+                }
+            }
+            _ => return Err("idxdec: raw-key device cache is not q8_0 or f32".into()),
+        }
+    }
+    let mut scores = ws.take_f32(e, "idxdec.sc", complete, complete.next_power_of_two())?;
+    {
+        let mirror = pooled_dev.as_ref().ok_or("idxdec: no pooled-key mirror")?;
+        launch_qsa_index_score(
+            e,
+            &q_dev,
+            mirror,
+            &mut scores,
+            heads,
+            dim,
+            complete,
+            1,
+            (dim as f32).sqrt(),
+        )?;
+    }
+    let cnt = ws.take_i32(e, "idxdec.cnt", &[complete as i32], 0)?;
+    let mut sel = ws.take_i32_slot(e, "idxdec.sel", budget, 0)?;
+    {
+        let f = e.func("qsa_index_topk_u32");
+        let cfg = LaunchConfig {
+            grid_dim: (1, 1, 1),
+            block_dim: (256, 1, 1),
+            shared_mem_bytes: 0,
+        };
+        let (st, bu, ro) = (complete as i32, budget as i32, 1i32);
+        let stream = e.gpu.stream();
+        let mut b = stream.launch_builder(&f);
+        b.arg(&scores)
+            .arg(&cnt)
+            .arg(&mut sel)
+            .arg(&st)
+            .arg(&bu)
+            .arg(&ro);
+        unsafe {
+            b.launch(cfg)?;
+        }
+    }
+    let count = budget * bs + (visible - complete * bs);
+    let mut pos = ws.take_i32_slot(e, "qsa.devpos", count, budget * bs + bs)?;
+    {
+        let f = e.func("q4e_idx_dec_positions");
+        let cfg = LaunchConfig {
+            grid_dim: (count.div_ceil(256) as u32, 1, 1),
+            block_dim: (256, 1, 1),
+            shared_mem_bytes: 0,
+        };
+        let (bu, bsi, co, vi) = (budget as i32, bs as i32, complete as i32, visible as i32);
+        let stream = e.gpu.stream();
+        let mut b = stream.launch_builder(&f);
+        b.arg(&sel)
+            .arg(&bu)
+            .arg(&bsi)
+            .arg(&co)
+            .arg(&vi)
+            .arg(&mut pos);
+        unsafe {
+            b.launch(cfg)?;
+        }
+    }
+    if let Some(b) = new_block {
+        *pooled_dev_rows = b + 1;
+    }
+    if idx_dec_audit_on() {
+        let threads = std::thread::available_parallelism()
+            .map(|n| n.get())
+            .unwrap_or(1);
+        idx_materialize_host(e, raw_keys, raw_dev, raw_dev_rows, dim)?;
+        extend_pooled_keys(
+            pooled_keys,
+            raw_keys,
+            dim,
+            bs,
+            &qsa.idx_k_norm,
+            eps,
+            rope_dims,
+            base,
+            yarn,
+            pos_off,
+        );
+        let mut bad = 0u32;
+        if let Some(b) = new_block {
+            let mirror = pooled_dev.as_ref().ok_or("idxdec: no pooled-key mirror")?;
+            let dev_row = e.dtoh_view(&mirror.slice(b * dim..(b + 1) * dim))?;
+            let host_row = &pooled_keys[b * dim..(b + 1) * dim];
+            if dev_row
+                .iter()
+                .zip(host_row)
+                .any(|(a, c)| a.to_bits() != c.to_bits())
+            {
+                bad |= 1;
+            }
+        }
+        let mut query = e.dtoh_view(&idx_proj.slice(0..heads * dim))?.to_vec();
+        host_rms_norm(&mut query, dim, &qsa.idx_q_norm, eps);
+        host_rope_at(&mut query, dim, rope_dims, base, yarn, base_pos + pos_off);
+        let q_back = e.dtoh_view(&q_dev.slice(0..heads * dim))?;
+        if q_back
+            .iter()
+            .zip(&query)
+            .any(|(a, c)| a.to_bits() != c.to_bits())
+        {
+            bad |= 2;
+        }
+        let scores_h = score_blocks(
+            &query,
+            pooled_keys,
+            heads,
+            dim,
+            complete,
+            (dim as f32).sqrt(),
+            threads,
+        );
+        let twin = top_blocks_ascending(&scores_h, budget, threads);
+        let sel_back = e.gpu.stream().clone_dtoh(&sel.slice(0..budget))?;
+        if sel_back.iter().map(|&v| v as u32).ne(twin.iter().copied()) {
+            bad |= 4;
+        }
+        let pos_back = e.gpu.stream().clone_dtoh(&pos.slice(0..count))?;
+        let (flat, _, _) = rowsel_positions(
+            &[RowSel {
+                full: false,
+                blocks: twin,
+                visible,
+            }],
+            bs,
+        );
+        if pos_back != flat {
+            bad |= 8;
+        }
+        IDX_DEC_AUDITED.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        if bad != 0 {
+            return Err(format!(
+                "idxdec audit: device selection differs from the host twin at row {base_pos} \
+                 (mask {bad}: 1 pooled, 2 query, 4 blocks, 8 positions)"
+            )
+            .into());
+        }
+    }
+    ws.put_i32("qsa.devpos", pos);
+    ws.put_i32("idxdec.sel", sel);
+    ws.put_i32("idxdec.cnt", cnt);
+    ws.put_f32("idxdec.sc", scores);
+    ws.put_f32("idxdec.q", q_dev);
+    ws.put_f32("idxdec.tab", tab_dev);
+    IDX_DEC_ROWS.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    Ok(count)
 }
 
 /// What the forward's exit computes (chunked long-context prefill skips the head: the
@@ -12806,7 +13130,25 @@ impl Qwen4ExpGpu {
         let block_size = overlay.block_size as usize;
         let all_full = (base_pos + t) / block_size <= overlay.budget_blocks as usize;
         let host_rows = raw_keys.rows(idx_dim);
-        if *raw_dev_rows > host_rows && !(dev_cache && all_full) {
+        let dec_complete = (base_pos + 1) / block_size;
+        let dev_dec = ws.dev_sel_ok
+            && idx_dec_on()
+            && t == 1
+            && dev_cache
+            && !all_full
+            && step_ws_on()
+            && fdec_on()
+            && idx_dev_on()
+            && idx_sel_on()
+            && !idx_sel_audit_on()
+            && idx_audit.is_none()
+            && idx_dim <= 512
+            && matches!(&*raw_keys, IdxRawCache::Q8(_) | IdxRawCache::F32(_))
+            && pooled_dev
+                .as_ref()
+                .is_some_and(|m| m.len() >= dec_complete * idx_dim)
+            && *pooled_dev_rows + 1 >= dec_complete;
+        if *raw_dev_rows > host_rows && !(dev_cache && all_full) && !dev_dec {
             // Lazy host materialization (or an ON->OFF flip's debt): dtoh the delta
             // VERBATIM — quantized formats materialize their own bytes, no re-quant,
             // so the seam's bit-identity contract is preserved per format.
@@ -12957,6 +13299,30 @@ impl Qwen4ExpGpu {
             for row in 0..t {
                 twin.extend_from_slice(&rows_f[row * qk_width + q_off..(row + 1) * qk_width]);
             }
+        }
+        if dev_dec {
+            let count = idx_dec_select_dev(
+                e,
+                ws,
+                qsa,
+                eps,
+                &idx_proj,
+                raw_dev,
+                *raw_dev_rows,
+                pooled_dev,
+                pooled_dev_rows,
+                raw_keys,
+                pooled_keys,
+                base_pos,
+                pos_off,
+            )?;
+            ws.put_f32("qsa.idxp", idx_proj);
+            ws.dev_sel = Some(count);
+            return Ok(vec![RowSel {
+                full: false,
+                blocks: Vec::new(),
+                visible: base_pos + 1,
+            }]);
         }
         let sels: Vec<RowSel> = if dev_cache && all_full {
             ws.put_f32("qsa.idxp", idx_proj);
@@ -13235,6 +13601,8 @@ impl Qwen4ExpGpu {
             Ok((q, gate))
         })?;
         let t_kv = base_pos + t;
+        ws.dev_sel = None;
+        ws.dev_sel_ok = true;
         let sels = self.qsa_update_select(
             e,
             ws,
@@ -13253,6 +13621,7 @@ impl Qwen4ExpGpu {
             pos_off,
             exact,
         )?;
+        ws.dev_sel_ok = false;
         let overlay = &qsa.overlay;
 
         let scale = match qsa.attn.scale {
@@ -13413,10 +13782,26 @@ impl Qwen4ExpGpu {
                 Ok(attended)
             })?
         } else if fdec {
-            let (pos_flat, meta, max_count) = rowsel_positions(&sels, block_size);
-            let pos_dev = prof_section(e, "qsa.mask_h2d", || {
-                ws.take_i32(e, "qsa.selpos", &pos_flat, 0)
-            })?;
+            let dev_count = ws.dev_sel.take();
+            let pos_name: &'static str = if dev_count.is_some() {
+                "qsa.devpos"
+            } else {
+                "qsa.selpos"
+            };
+            let (pos_dev, meta, max_count) = match dev_count {
+                Some(count) => (
+                    ws.take_i32_slot(e, "qsa.devpos", count, 0)?,
+                    vec![0i32, count as i32],
+                    count,
+                ),
+                None => {
+                    let (pos_flat, meta, max_count) = rowsel_positions(&sels, block_size);
+                    let pos_dev = prof_section(e, "qsa.mask_h2d", || {
+                        ws.take_i32(e, "qsa.selpos", &pos_flat, 0)
+                    })?;
+                    (pos_dev, meta, max_count)
+                }
+            };
             let meta_dev = ws.take_i32(e, "qsa.selmeta", &meta, 0)?;
             let attended = prof_section(e, "qsa.sdpa_fd", || {
                 let mut attended = ws.take_f32(e, "qsa.att", t * nh * hd, 0)?;
@@ -13442,7 +13827,7 @@ impl Qwen4ExpGpu {
                 )?;
                 Ok(attended)
             })?;
-            ws.put_i32("qsa.selpos", pos_dev);
+            ws.put_i32(pos_name, pos_dev);
             ws.put_i32("qsa.selmeta", meta_dev);
             attended
         } else if long_att {

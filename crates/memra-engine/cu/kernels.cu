@@ -5931,3 +5931,106 @@ extern "C" __global__ void q4e_idx_append_bf16(
     float x = src[r * src_stride + src_col + c];
     dst[(dst_row + r) * (long)width + c] = __bfloat16_as_ushort(__float2bfloat16(x));
 }
+
+// ===================================================================== //
+//  qwen4_exp `idxdec`: device indexer selection for decode rows        //
+// ===================================================================== //
+// Device twins of the indexer's host query prep (host_rms_norm + host_rope_at per head)
+// and, when a block completes, of extend_pooled_keys for that block (raw rows dequantized,
+// fp32 mean pool, rms norm, rope). Every op is the host twin's op in the same order with
+// explicit IEEE intrinsics (no FMA contraction); one thread folds the sums sequentially, so
+// q and pooled rows are bit-identical to the host twins. The rope (cos, sin) values come
+// from the host (`host_rope_table`, the host twin's own arithmetic), so no device libm.
+// tab = [qnorm(dim) | knorm(dim) | qcos(half) qsin(half) | kcos(half) ksin(half)].
+// grid.x = heads (+1 when block_start >= 0: the pooled row), block 128.
+template <typename RawRow>
+__device__ __forceinline__ void q4e_idx_dec_prep_body(
+        const float* __restrict__ proj, int heads, int dim, const float* __restrict__ tab,
+        float eps, int half, int block_start, int bs, float* __restrict__ q_out,
+        float* __restrict__ pooled_out, RawRow raw) {
+    __shared__ float v[512];
+    __shared__ float inv;
+    const int h = blockIdx.x;
+    const float* w;
+    const float* rope;
+    if (h < heads) {
+        for (int i = threadIdx.x; i < dim; i += blockDim.x) v[i] = proj[h * dim + i];
+        w = tab;
+        rope = tab + 2 * dim;
+    } else {
+        for (int i = threadIdx.x; i < dim; i += blockDim.x) {
+            float acc = 0.0f;
+            for (int o = 0; o < bs; ++o) acc = __fadd_rn(acc, raw(block_start + o, i));
+            v[i] = __fdiv_rn(acc, (float)bs);
+        }
+        w = tab + dim;
+        rope = tab + 2 * dim + 2 * half;
+    }
+    __syncthreads();
+    if (threadIdx.x == 0) {
+        float s = 0.0f;
+        for (int i = 0; i < dim; ++i) s = __fadd_rn(s, __fmul_rn(v[i], v[i]));
+        const float ms = __fdiv_rn(s, (float)dim);
+        inv = __fdiv_rn(1.0f, __fsqrt_rn(__fadd_rn(ms, eps)));
+    }
+    __syncthreads();
+    for (int i = threadIdx.x; i < dim; i += blockDim.x) v[i] = __fmul_rn(__fmul_rn(v[i], inv), w[i]);
+    __syncthreads();
+    for (int i = threadIdx.x; i < half; i += blockDim.x) {
+        const float c = rope[i], sn = rope[half + i];
+        const float f = v[i], s2 = v[i + half];
+        v[i] = __fsub_rn(__fmul_rn(f, c), __fmul_rn(s2, sn));
+        v[i + half] = __fadd_rn(__fmul_rn(f, sn), __fmul_rn(s2, c));
+    }
+    __syncthreads();
+    float* out = (h < heads) ? q_out + (size_t)h * dim : pooled_out;
+    for (int i = threadIdx.x; i < dim; i += blockDim.x) out[i] = v[i];
+}
+
+struct Q4eIdxRawQ8 {
+    const unsigned char* raw;
+    int dim;
+    __device__ __forceinline__ float operator()(int r, int i) const {
+        const unsigned char* blk = raw + (size_t)r * ((dim + 31) / 32 * 34) + (i >> 5) * 34;
+        const unsigned short hb = (unsigned short)blk[0] | ((unsigned short)blk[1] << 8);
+        const float d = __half2float(__ushort_as_half(hb));
+        const float q = (float)(signed char)blk[2 + (i & 31)];
+        return __fmul_rn(d, q);
+    }
+};
+
+struct Q4eIdxRawF32 {
+    const float* raw;
+    int dim;
+    __device__ __forceinline__ float operator()(int r, int i) const {
+        return raw[(size_t)r * dim + i];
+    }
+};
+
+extern "C" __global__ void q4e_idx_dec_prep_q8(
+        const float* __restrict__ proj, int heads, int dim, const float* __restrict__ tab,
+        float eps, int half, const unsigned char* __restrict__ raw, int block_start, int bs,
+        float* __restrict__ q_out, float* __restrict__ pooled_out) {
+    q4e_idx_dec_prep_body(proj, heads, dim, tab, eps, half, block_start, bs, q_out, pooled_out,
+                          Q4eIdxRawQ8{raw, dim});
+}
+
+extern "C" __global__ void q4e_idx_dec_prep_f32(
+        const float* __restrict__ proj, int heads, int dim, const float* __restrict__ tab,
+        float eps, int half, const float* __restrict__ raw, int block_start, int bs,
+        float* __restrict__ q_out, float* __restrict__ pooled_out) {
+    q4e_idx_dec_prep_body(proj, heads, dim, tab, eps, half, block_start, bs, q_out, pooled_out,
+                          Q4eIdxRawF32{raw, dim});
+}
+
+// Selected blocks (ascending, from qsa_index_topk_u32) -> the block-list position list
+// `rowsel_positions` builds on the host: every position of each selected block, then the
+// incomplete tail [complete*bs, visible).
+extern "C" __global__ void q4e_idx_dec_positions(const int* __restrict__ sel, int budget, int bs,
+                                                 int complete, int visible,
+                                                 int* __restrict__ pos) {
+    const int n_sel = budget * bs;
+    const int count = n_sel + (visible - complete * bs);
+    for (int i = blockIdx.x * blockDim.x + threadIdx.x; i < count; i += gridDim.x * blockDim.x)
+        pos[i] = (i < n_sel) ? sel[i / bs] * bs + (i % bs) : complete * bs + (i - n_sel);
+}

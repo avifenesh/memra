@@ -4916,6 +4916,7 @@ fn main() -> Res<()> {
                 }
                 // Host-layer expert cache counters cover this rung's timed rounds only.
                 let _ = memra_engine::qwen4exp_gpu::host_cache_take_stats();
+                let _ = memra_engine::qwen4exp_gpu::idx_dec_take_stats();
                 let mut round_medians: Vec<f64> = Vec::new();
                 let mut all_warm: Vec<f64> = Vec::new();
                 let mut total_rounds = 3usize;
@@ -4976,6 +4977,10 @@ fn main() -> Res<()> {
                         "# hostcache\trung={rung}\tslots={}\thits={h}\tmisses={m}\thit_rate={:.4}\n",
                         memra_engine::qwen4exp_gpu::host_cache_slots(),
                         h as f64 / (h + m).max(1) as f64
+                    ));
+                    let (rows, audited) = memra_engine::qwen4exp_gpu::idx_dec_take_stats();
+                    receipt.push_str(&format!(
+                        "# idxdec\trung={rung}\tdevice_rows={rows}\taudited_rows={audited}\n"
                     ));
                 }
                 let mut sorted = all_warm.clone();
