@@ -1,0 +1,16 @@
+# qwen4exp_real_gate	label=pf-trace	binary_sha256=77997e2c14e8e19c9121810f5db820ba89a7ce7f96693716e34db1199f987450	ckpt=/home/avifenesh/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=true	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
+# cache	kv_quant=q8_0/q5_1	idxq=q8	golden_pin=false	seams_env=routerdev=0
+# vram	post-engine	0, 451 MiB, 24463 MiB
+# load	33.8s
+# vram	post-load	0, 5091 MiB, 24463 MiB
+# pool	pre-promote	pool_used=4538MiB pool_reserved=4672MiB
+# promote-experts	reserve=3000MiB	budget=15953.1MiB	layers=36	bytes=15552.1MiB
+# vram	post-promote	0, 20547 MiB, 24463 MiB
+# ladder	state-allocated	0, 20611 MiB, 24463 MiB
+# ladder-progress	fill=2048	elapsed_s=7.4	0, 21761 MiB, 24463 MiB
+# ladder-rung	2048	7.4	7.4	1	30.5	31.0	32.2	32.81	rounds=5x21 medians=[28.1, 29.9, 31.6, 31.0, 30.8] spread=11.11% (escalated x5)	false	8244	0, 21767 MiB, 24463 MiB	21119,82,681,469,2662,52,91613,11,198,262,1013,19110,2195,1687,1901,478,3074,2468,20952,318,40819,20,10930,2902,553,198,262,426,2506,48,41973,12054,1753,19314,19860,681,198,262,1013,40186,43,3191,17,10970,20618,25,220,17,19,87,17,19,27724,11,9218,10424,2234,37794,11,198,262,1013,469,2662,52,12,2581,47,11,2977,2195,43568,2468,20952,318,40506,24797,19025,17,13,20,2902,553,198,262,40186,32016,17,12054,1753,19314,19860,681,198,262,1013,1167,16451,18,19025,43,9575,11073,51,25,3136
+
+# ladder-jitter	rung=2048	arm=rung-default	n=103 mean=30.48 med=31.01 sd=2.504 cv=8.22% p99=40.04 max=41.55 outliers_1.5x=0
+# ladder receipt: out/ladder-pf-trace.tsv
+EXIT 0

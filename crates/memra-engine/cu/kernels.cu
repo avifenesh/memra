@@ -4021,6 +4021,36 @@ extern "C" __global__ void qmatvec_bf16w_f32(
     }
 }
 
+// ---- qwen4_exp prefill GEMM operand (pfgemm seam) -------------------------------------
+// Split f32 activation rows (row stride x_tstride, in_f columns, t rows) into two packed bf16
+// planes [t, in_f]: hi = bf16_rn(x), lo = bf16_rn(x - hi). hi + lo carries ~16 mantissa bits of
+// x, so two bf16 tensor-core GEMMs (hi, then lo accumulated with beta = 1) stand in for the
+// f32-activation matvec at prefill widths; the weight bytes are the resident bf16 twin either
+// way. Round-to-nearest-even by bits (NaN kept quiet), no cuda_bf16.h dependency.
+__device__ __forceinline__ unsigned short q4e_bf16_rn(float f) {
+    unsigned int u = __float_as_uint(f);
+    if ((u & 0x7f800000u) == 0x7f800000u) {
+        return (unsigned short)((u >> 16) | ((u & 0xffffu) ? 0x40u : 0u));
+    }
+    u += 0x7fffu + ((u >> 16) & 1u);
+    return (unsigned short)(u >> 16);
+}
+
+extern "C" __global__ void q4e_bf16_split_rows(
+        const float* __restrict__ x, long x_tstride, int in_f, int t,
+        unsigned short* __restrict__ hi, unsigned short* __restrict__ lo) {
+    long n = (long)t * in_f;
+    for (long i = blockIdx.x * (long)blockDim.x + threadIdx.x; i < n;
+         i += (long)gridDim.x * blockDim.x) {
+        long tok = i / in_f;
+        long c = i - tok * in_f;
+        float v = x[tok * x_tstride + c];
+        unsigned short h = q4e_bf16_rn(v);
+        hi[i] = h;
+        lo[i] = q4e_bf16_rn(v - __uint_as_float(((unsigned int)h) << 16));
+    }
+}
+
 // Device-SELECTED expert twin of qmatvec_bf16w_f32 (devtwin lane, the DeviceBf16 draft
 // bank): one launch covers every routed expert of one projection — grid (out_f, 1,
 // n_sel), block 128; slot s reads its expert id from the DEVICE sel array (the route

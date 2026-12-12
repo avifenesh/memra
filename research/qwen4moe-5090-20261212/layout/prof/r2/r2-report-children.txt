@@ -1,0 +1,250 @@
+# To display the perf.data header info, please use --header/--header-only options.
+#
+#
+# Total Lost Samples: 0
+#
+# Samples: 25K of event 'cpu_core/cycles/'
+# Event count (approx.): 63901181920
+#
+# Children      Self  Symbol                                                                                                                                                                                                                                                                                                                                                                                                                                                       
+# ........  ........  .............................................................................................................................................................................................................................................................................................................................................................................................................................................................
+#
+    74.91%     0.00%  [.] 0x00007c0c6486aa5d
+            |          
+            |--65.51%--0x7c0c6486c9e9
+            |          0x7c0c64a51114
+            |          cuMemcpyDtoHAsync_v2
+            |          |          
+            |           --64.61%--<cudarc::driver::safe::core::CudaStream>::clone_dtoh::<f32, cudarc::driver::safe::core::CudaView<f32>>
+            |                     0x300000003
+            |          
+             --9.38%--0x7c0c6486c089
+                       0x7c0c64a50ea4
+                       cuMemcpyHtoDAsync_v2
+                       |          
+                       |--4.82%--<cudarc::driver::safe::core::CudaStream>::memcpy_htod::<u8, [u8], cudarc::driver::safe::core::CudaSlice<u8>>
+                       |          0x5f89032e2ef0
+                       |          0x1
+                       |          
+                        --4.41%--<cudarc::driver::safe::core::CudaStream>::memcpy_htod::<f32, [f32], cudarc::driver::safe::core::CudaViewMut<f32>>
+
+    69.93%     0.00%  [.] 0x00007c0c64aa3915
+            |          
+            |--65.34%--0x7c0c64aa6987
+            |          |          
+            |           --65.12%--0x7c0c64aa6a9d
+            |                     0x7c0c65ea71e4
+            |                     0x7c0c6486aa5d
+            |                     0x7c0c6486c9e9
+            |                     0x7c0c64a51114
+            |                     cuMemcpyDtoHAsync_v2
+            |                     |          
+            |                      --64.48%--<cudarc::driver::safe::core::CudaStream>::clone_dtoh::<f32, cudarc::driver::safe::core::CudaView<f32>>
+            |                                0x300000003
+            |          
+             --4.59%--0x7c0c64aa59eb
+                       0x7c0c65ea6fa6
+                       0x7c0c6486aa5d
+                       0x7c0c6486c089
+                       0x7c0c64a50ea4
+                       cuMemcpyHtoDAsync_v2
+                       |          
+                        --4.30%--<cudarc::driver::safe::core::CudaStream>::memcpy_htod::<f32, [f32], cudarc::driver::safe::core::CudaViewMut<f32>>
+
+    65.51%     0.00%  [.] cuMemcpyDtoHAsync_v2
+            |          
+             --64.61%--<cudarc::driver::safe::core::CudaStream>::clone_dtoh::<f32, cudarc::driver::safe::core::CudaView<f32>>
+                       0x300000003
+
+    65.51%     0.00%  [.] 0x00007c0c64a51114
+            |
+            ---cuMemcpyDtoHAsync_v2
+               |          
+                --64.61%--<cudarc::driver::safe::core::CudaStream>::clone_dtoh::<f32, cudarc::driver::safe::core::CudaView<f32>>
+                          0x300000003
+
+    65.51%     0.00%  [.] 0x00007c0c6486c9e9
+            |
+            ---0x7c0c64a51114
+               cuMemcpyDtoHAsync_v2
+               |          
+                --64.61%--<cudarc::driver::safe::core::CudaStream>::clone_dtoh::<f32, cudarc::driver::safe::core::CudaView<f32>>
+                          0x300000003
+
+    65.50%     0.00%  [.] 0x00007c0c65ea71e4
+            |
+            ---0x7c0c6486aa5d
+               0x7c0c6486c9e9
+               0x7c0c64a51114
+               cuMemcpyDtoHAsync_v2
+               |          
+                --64.60%--<cudarc::driver::safe::core::CudaStream>::clone_dtoh::<f32, cudarc::driver::safe::core::CudaView<f32>>
+                          0x300000003
+
+    65.47%     0.00%  [.] 0x00007c0c64aa6987
+            |          
+             --65.25%--0x7c0c64aa6a9d
+                       0x7c0c65ea71e4
+                       0x7c0c6486aa5d
+                       0x7c0c6486c9e9
+                       0x7c0c64a51114
+                       cuMemcpyDtoHAsync_v2
+                       |          
+                        --64.59%--<cudarc::driver::safe::core::CudaStream>::clone_dtoh::<f32, cudarc::driver::safe::core::CudaView<f32>>
+                                  0x300000003
+
+    65.28%     0.00%  [.] 0x00007c0c64aa6a9d
+            |
+            ---0x7c0c65ea71e4
+               0x7c0c6486aa5d
+               0x7c0c6486c9e9
+               0x7c0c64a51114
+               cuMemcpyDtoHAsync_v2
+               |          
+                --64.60%--<cudarc::driver::safe::core::CudaStream>::clone_dtoh::<f32, cudarc::driver::safe::core::CudaView<f32>>
+                          0x300000003
+
+    64.61%     0.00%  [.] 0x0000000300000003
+    64.61%     0.00%  [.] <cudarc::driver::safe::core::CudaStream>::clone_dtoh::<f32, cudarc::driver::safe::core::CudaView<f32>>
+            |
+            ---0x300000003
+
+    35.15%     0.00%  [.] 0x00007c0c648e007d
+            |          
+             --34.82%--0x7c0c64aa3915
+                       |          
+                       |--32.57%--0x7c0c64aa6987
+                       |          |          
+                       |           --32.47%--0x7c0c64aa6a9d
+                       |                     0x7c0c65ea71e4
+                       |                     0x7c0c6486aa5d
+                       |                     0x7c0c6486c9e9
+                       |                     0x7c0c64a51114
+                       |                     cuMemcpyDtoHAsync_v2
+                       |                     |          
+                       |                      --32.16%--<cudarc::driver::safe::core::CudaStream>::clone_dtoh::<f32, cudarc::driver::safe::core::CudaView<f32>>
+                       |                                0x300000003
+                       |          
+                        --2.25%--0x7c0c64aa59eb
+                                  0x7c0c65ea6fa6
+                                  0x7c0c6486aa5d
+                                  0x7c0c6486c089
+                                  0x7c0c64a50ea4
+                                  cuMemcpyHtoDAsync_v2
+                                  |          
+                                   --2.12%--<cudarc::driver::safe::core::CudaStream>::memcpy_htod::<f32, [f32], cudarc::driver::safe::core::CudaViewMut<f32>>
+
+    28.09%     0.00%  [.] 0x00007c0c65e7a258
+            |          
+            |--25.34%--0x7c0c65e7a66b
+            |          0x7c0c648e007d
+            |          |          
+            |           --25.11%--0x7c0c64aa3915
+            |                     |          
+            |                      --23.49%--0x7c0c64aa6987
+            |                                |          
+            |                                 --23.41%--0x7c0c64aa6a9d
+            |                                           0x7c0c65ea71e4
+            |                                           0x7c0c6486aa5d
+            |                                           0x7c0c6486c9e9
+            |                                           0x7c0c64a51114
+            |                                           cuMemcpyDtoHAsync_v2
+            |                                           |          
+            |                                            --23.19%--<cudarc::driver::safe::core::CudaStream>::clone_dtoh::<f32, cudarc::driver::safe::core::CudaView<f32>>
+            |                                                      0x300000003
+            |          
+             --2.74%--0x7c0c648addfe
+                       0x7c0c65e7a225
+                       |          
+                        --2.73%--0x7c0c64b5cc82
+                                  0x7c0c65e767e3
+                                  0x7c0c65eb1ec6
+                                  0x7c0c648468d9
+                                  0x7c0c64847b18
+                                  0x7c0c64848468
+                                  0x7c0c64a58d3b
+                                  cuLaunchKernel
+
+    26.92%     0.00%  [.] 0x00007c0c648fb5c0
+            |          
+             --26.91%--0x7c0c65e7a258
+                       |          
+                       |--24.31%--0x7c0c65e7a66b
+                       |          0x7c0c648e007d
+                       |          |          
+                       |           --24.08%--0x7c0c64aa3915
+                       |                     |          
+                       |                      --22.52%--0x7c0c64aa6987
+                       |                                |          
+                       |                                 --22.45%--0x7c0c64aa6a9d
+                       |                                           0x7c0c65ea71e4
+                       |                                           0x7c0c6486aa5d
+                       |                                           0x7c0c6486c9e9
+                       |                                           0x7c0c64a51114
+                       |                                           cuMemcpyDtoHAsync_v2
+                       |                                           |          
+                       |                                            --22.22%--<cudarc::driver::safe::core::CudaStream>::clone_dtoh::<f32, cudarc::driver::safe::core::CudaView<f32>>
+                       |                                                      0x300000003
+                       |          
+                        --2.59%--0x7c0c648addfe
+                                  0x7c0c65e7a225
+                                  |          
+                                   --2.58%--0x7c0c64b5cc82
+                                             0x7c0c65e767e3
+                                             0x7c0c65eb1ec6
+                                             0x7c0c648468d9
+                                             0x7c0c64847b18
+                                             0x7c0c64848468
+                                             0x7c0c64a58d3b
+                                             cuLaunchKernel
+
+    26.29%     0.00%  [.] 0x00007c0c648a7f79
+            |
+            ---0x7c0c648fb5c0
+               |          
+                --26.27%--0x7c0c65e7a258
+                          |          
+                          |--23.72%--0x7c0c65e7a66b
+                          |          0x7c0c648e007d
+                          |          |          
+                          |           --23.49%--0x7c0c64aa3915
+                          |                     |          
+                          |                      --21.96%--0x7c0c64aa6987
+                          |                                |          
+                          |                                 --21.89%--0x7c0c64aa6a9d
+                          |                                           0x7c0c65ea71e4
+                          |                                           0x7c0c6486aa5d
+                          |                                           0x7c0c6486c9e9
+                          |                                           0x7c0c64a51114
+                          |                                           cuMemcpyDtoHAsync_v2
+                          |                                           |          
+                          |                                            --21.67%--<cudarc::driver::safe::core::CudaStream>::clone_dtoh::<f32, cudarc::driver::safe::core::CudaView<f32>>
+                          |                                                      0x300000003
+                          |          
+                           --2.55%--0x7c0c648addfe
+                                     0x7c0c65e7a225
+                                     |          
+                                      --2.55%--0x7c0c64b5cc82
+                                                0x7c0c65e767e3
+                                                0x7c0c65eb1ec6
+                                                0x7c0c648468d9
+                                                0x7c0c64847b18
+                                                0x7c0c64848468
+                                                0x7c0c64a58d3b
+                                                cuLaunchKernel
+
+    25.89%     0.00%  [.] 0x00007c0c65e7a66b
+            |
+            ---0x7c0c648e007d
+               |          
+                --25.65%--0x7c0c64aa3915
+                          |          
+                           --24.01%--0x7c0c64aa6987
+                                     |          
+                                      --23.94%--0x7c0c64aa6a9d
+                                                0x7c0c65ea71e4
+                                                0x7c0c6486aa5d
+                                                0x7c0c6486c9e9
+                                                0x7c0c64a51114
+                                                cuMemcpyDtoHAsync_v2
+                                                |          

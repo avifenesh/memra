@@ -637,6 +637,10 @@ struct Args {
     trunk_diet: bool,
     /// After the diet, promote host NVFP4 banks to the card keeping this many MiB free.
     promote_experts: Option<usize>,
+    /// Create the primary context with CU_CTX_SCHED_BLOCKING_SYNC (host sleeps on syncs).
+    blocking_sync: bool,
+    /// perf control fifos (`<ctl>:<ack>`): enable an external perf right before the ladder.
+    perf_ctl: Option<(String, String)>,
     /// TP2-vs-single-card per-step logits gate over n decode steps (requires --tp2 +
     /// --goldens): tolerance class (split-GEMV/expert-half/join reduction reorders).
     tp2_gate: usize,
@@ -843,6 +847,8 @@ fn parse_args() -> Res<Args> {
         tp2: false,
         trunk_diet: false,
         promote_experts: None,
+        blocking_sync: false,
+        perf_ctl: None,
         tp2_gate: 0,
         tp2_prefill_gate: 0,
         tp2_class_calibrate: false,
@@ -926,6 +932,14 @@ fn parse_args() -> Res<Args> {
             "--max-new" => args.max_new = value("--max-new")?.parse()?,
             "--tp2" => args.tp2 = true,
             "--trunk-diet" => args.trunk_diet = true,
+            "--blocking-sync" => args.blocking_sync = true,
+            "--perf-ctl" => {
+                let spec = value("--perf-ctl")?;
+                let (ctl, ack) = spec
+                    .split_once(':')
+                    .ok_or("--perf-ctl takes <ctl-fifo>:<ack-fifo>")?;
+                args.perf_ctl = Some((ctl.to_string(), ack.to_string()));
+            }
             "--promote-experts" => {
                 args.promote_experts = Some(value("--promote-experts")?.parse()?);
             }
@@ -1288,6 +1302,26 @@ fn main() -> Res<()> {
         },
     ));
     print!("{header}");
+    // Laptop power-sharing probe: the default context spin-waits on syncs (one P-core pinned
+    // in libcuda for the whole ladder, research/qwen4moe-5090-20261212/layout/prof/r2). With
+    // --blocking-sync the primary context is created with CU_CTX_SCHED_BLOCKING_SYNC so the
+    // host thread sleeps on syncs instead; set before the context exists.
+    if args.blocking_sync {
+        use cudarc::driver::sys;
+        unsafe {
+            let mut dev: sys::CUdevice = 0;
+            if sys::cuInit(0) != sys::CUresult::CUDA_SUCCESS
+                || sys::cuDeviceGet(&mut dev, 0) != sys::CUresult::CUDA_SUCCESS
+                || sys::cuDevicePrimaryCtxSetFlags_v2(
+                    dev,
+                    sys::CUctx_flags::CU_CTX_SCHED_BLOCKING_SYNC as u32,
+                ) != sys::CUresult::CUDA_SUCCESS
+            {
+                return Err("--blocking-sync: cuDevicePrimaryCtxSetFlags failed".into());
+            }
+        }
+        println!("# sched\tblocking-sync");
+    }
     let engine = Engine::new(0)?;
     // Card-1 draft placement (mtp10): a second engine + P2P for the wide-row crossings.
     let draft_engine: Option<Engine> = if args.mtp_dev1 {
@@ -4740,6 +4774,18 @@ fn main() -> Res<()> {
                 )?,
             };
             println!("# ladder\tstate-allocated\t{}", nvidia_smi());
+            // Scope an external `perf {stat,record,c2c} --control fifo:<ctl>,<ack> --delay=-1`
+            // to the ladder (prefill + decode): the counters enable here, after load,
+            // promotion and state allocation, and stay on until the process exits.
+            if let Some((ctl, ack)) = args.perf_ctl.as_ref() {
+                use std::io::{BufRead as _, Write as _};
+                let mut c = std::fs::OpenOptions::new().write(true).open(ctl)?;
+                c.write_all(b"enable\n")?;
+                c.flush()?;
+                let mut line = String::new();
+                std::io::BufReader::new(std::fs::File::open(ack)?).read_line(&mut line)?;
+                println!("# perf-ctl\tenabled\tack={}", line.trim());
+            }
             let mut pos = 0usize;
             let mut consumed = 0usize;
             let mut cum_prefill = 0f64;

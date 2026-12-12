@@ -1,0 +1,28 @@
+window 11.82s after last >=100MB HtoD
+GPU busy 9.89s of 11.82s = 83.6%; idle gaps n=169026 total 1.94s
+  gaps <5us        0.086s
+  gaps 5-20us      0.070s
+  gaps 20-100us    0.101s
+  gaps 0.1-1ms     0.415s
+  gaps >1ms        1.266s
+per-second GPU busy% (window):
+  40 95 94 95 95 95 95 94 95 79 55 50
+memset in window: n=7559 bytes=13.54GiB time=0.010s
+HtoD in window: n=24505 bytes=3878.2MiB time=0.172s
+DtoH in window: n=1759 bytes=146.1MiB time=0.011s
+DtoD in window: n=1333 bytes=119.6MiB time=0.001s
+kernels in window: n=135882 time=9.69s
+    3.995s  41.2% n=  3982 avg=  1003.2us qmatvec_bf16w_f32
+    2.273s  23.5% n=   640 avg=  3551.8us q4e_sdpa_blocklist_q8q5
+    1.289s  13.3% n=   111 avg= 11611.3us qmatvec_nvfp4_modelopt_sel_gu_silu_g_f32
+    0.964s   9.9% n=    30 avg= 32119.8us gdn_scan_naive_f32
+    0.645s   6.7% n=   111 avg=  5808.6us qmatvec_nvfp4_modelopt_sel_g_f32
+    0.118s   1.2% n= 75813 avg=     1.6us axpy_rows_seq_f32
+    0.044s   0.5% n=  6633 avg=     6.7us dsv4_nvfp4_deq_bf16_kernel
+    0.042s   0.4% n=    80 avg=   523.9us hc_inject_partials_bf16w_f32
+    0.037s   0.4% n=  6633 avg=     5.5us scale_f32
+    0.037s   0.4% n=   948 avg=    38.7us qmatvec_bf16w_multi4_f32
+    0.036s   0.4% n=  6633 avg=     5.4us bf16_to_f32
+    0.022s   0.2% n=  4027 avg=     5.5us std::enable_if<!T7, void>::type internal::gemvx::kernel<int, int, floa
+    0.018s   0.2% n=   600 avg=    29.2us qsa_index_score_f32
+    0.016s   0.2% n=  1445 avg=    11.3us hc_diet_stage1_f32

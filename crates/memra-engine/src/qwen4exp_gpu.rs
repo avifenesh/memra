@@ -1929,6 +1929,141 @@ fn router_bf16_on() -> bool {
     ROUTER_B16.load(std::sync::atomic::Ordering::Relaxed)
 }
 
+/// Prefill tensor-core GEMM (pfgemm seam, qwen4moe-5090 lane): at prefill widths
+/// (t >= PFGEMM_MIN_T) the bf16-twin trunk projections run as two cuBLASLt bf16 GEMMs on a
+/// split activation (hi = bf16_rn(x), lo = bf16_rn(x - hi); y = W hi + W lo, f32 accumulate)
+/// instead of one `qmatvec_bf16w_f32` block per (row, token), which re-reads every weight row
+/// from L2 once per token (nsys/ncu receipts: research/qwen4moe-5090-20261212/layout/prof/).
+/// A NAMED NUMERIC CLASS, not a bit-identical twin: the activation keeps ~16 of its 24
+/// mantissa bits and the K reduction order is cuBLASLt's. Decode (t == 1) and every t below
+/// the threshold keep the matvec chain byte-for-byte. A cuBLASLt refusal falls back to the
+/// matvec for that call. Default OFF until a long-context (t >= 64) golden gates it: the short
+/// golden prompts never reach the threshold. Opt in with `MEMRA_Q4E_SEAMS=pfgemm`.
+pub const PFGEMM_DEFAULT: bool = false;
+/// Smallest chunk width that takes the GEMM.
+pub const PFGEMM_MIN_T: usize = 64;
+static PFGEMM: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(PFGEMM_DEFAULT);
+
+pub fn set_prefill_gemm(on: bool) {
+    PFGEMM.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+fn prefill_gemm_on() -> bool {
+    PFGEMM.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+/// cuBLASLt workspace for one prefill GEMM call.
+const PFGEMM_WS_BYTES: usize = 32 << 20;
+
+/// The pfgemm arm of a bf16-twin projection: y[t, out_f] (at `y_off`) = W[out_f, in_f] (at
+/// `w_byte_off`) @ x rows (at `x_off`, row stride `x_tstride`). Ok(false) declines (alignment
+/// or a cuBLASLt refusal) and leaves the caller to run the matvec.
+#[allow(clippy::too_many_arguments)]
+fn try_prefill_gemm(
+    e: &Engine,
+    w: &CudaSlice<u8>,
+    w_byte_off: usize,
+    x: &CudaSlice<f32>,
+    x_off: usize,
+    x_tstride: usize,
+    y: &mut CudaSlice<f32>,
+    y_off: usize,
+    in_f: usize,
+    out_f: usize,
+    t: usize,
+) -> Res<bool> {
+    if (w_byte_off % 16) != 0 || (y_off % 4) != 0 || in_f % 8 != 0 {
+        return Ok(false);
+    }
+    if x.len() < x_off + (t - 1) * x_tstride + in_f || y.len() < y_off + t * out_f {
+        return Err("pfgemm: operand views out of range".into());
+    }
+    let mut hi = e.alloc_u8_uninit(t * in_f * 2)?;
+    let mut lo = e.alloc_u8_uninit(t * in_f * 2)?;
+    let mut ws = e.alloc_u8_uninit(PFGEMM_WS_BYTES)?;
+    {
+        let xv = x.slice(x_off..x.len());
+        let f = e.func("q4e_bf16_split_rows");
+        let n = t * in_f;
+        let cfg = LaunchConfig {
+            grid_dim: (n.div_ceil(256).min(65_535) as u32, 1, 1),
+            block_dim: (256, 1, 1),
+            shared_mem_bytes: 0,
+        };
+        let (xt, inf, ti) = (x_tstride as i64, in_f as i32, t as i32);
+        let stream = e.gpu.stream();
+        let mut b = stream.launch_builder(&f);
+        b.arg(&xv)
+            .arg(&xt)
+            .arg(&inf)
+            .arg(&ti)
+            .arg(&mut hi)
+            .arg(&mut lo);
+        unsafe {
+            b.launch(cfg)?;
+        }
+    }
+    let stream = e.gpu.stream();
+    let rc = {
+        let (w_p, _gw) = w.device_ptr(&stream);
+        let (h_p, _gh) = hi.device_ptr(&stream);
+        let (l_p, _gl) = lo.device_ptr(&stream);
+        let (y_p, _gy) = y.device_ptr_mut(&stream);
+        let (ws_p, _gws) = ws.device_ptr_mut(&stream);
+        let w_at = w_p + w_byte_off as u64;
+        let y_at = y_p + (y_off * 4) as u64;
+        if w_at % 16 != 0 || y_at % 16 != 0 {
+            -1
+        } else {
+            let s = stream.cu_stream() as *mut c_void;
+            let r0 = unsafe {
+                crate::f16_ffi::bf16_pp_gemm_pre_beta(
+                    w_at,
+                    h_p,
+                    y_at,
+                    t,
+                    out_f,
+                    in_f,
+                    ws_p,
+                    PFGEMM_WS_BYTES,
+                    s,
+                    0.0,
+                )
+            };
+            if r0 != 0 {
+                r0
+            } else {
+                unsafe {
+                    crate::f16_ffi::bf16_pp_gemm_pre_beta(
+                        w_at,
+                        l_p,
+                        y_at,
+                        t,
+                        out_f,
+                        in_f,
+                        ws_p,
+                        PFGEMM_WS_BYTES,
+                        s,
+                        1.0,
+                    )
+                }
+            }
+        }
+    };
+    if rc != 0 {
+        static SAID: std::sync::Mutex<Option<std::collections::HashSet<(usize, usize, usize)>>> =
+            std::sync::Mutex::new(None);
+        let mut g = SAID.lock().unwrap();
+        if g.get_or_insert_with(std::collections::HashSet::new)
+            .insert((t, out_f, in_f))
+        {
+            eprintln!("pfgemm: declined t={t} out_f={out_f} in_f={in_f} rc={rc}; matvec arm");
+        }
+        return Ok(false);
+    }
+    Ok(true)
+}
+
 /// Gate/battery instrumentation: apply `MEMRA_Q4E_SEAMS` ("name" or "name=0", comma
 /// separated) to the seam setters, so the tiny + real gates can prove a NEW seam green
 /// while its shipped default is still OFF (flags law: correctness receipts precede the
@@ -2865,6 +3000,7 @@ pub fn seam_state(name: &str) -> Option<bool> {
         "hcdiet" => hc_diet_on(),
         "gufuse" => sel_gufuse_on(),
         "routerb16" => router_bf16_on(),
+        "pfgemm" => prefill_gemm_on(),
         "vfuse" => verify_fused_on(),
         "idxdev" => idx_dev_on(),
         "idxsel" => idx_sel_on(),
@@ -2929,6 +3065,7 @@ pub fn seam_names() -> &'static [&'static str] {
         "hcdiet",
         "gufuse",
         "routerb16",
+        "pfgemm",
         "vfuse",
         "longatt",
         "idxdev",
@@ -2968,6 +3105,7 @@ fn seam_dispatch(name: &str, on: bool, value: Option<&str>, apply: bool) -> bool
         "hcdiet" => seam!(set_hc_diet(on)),
         "gufuse" => seam!(set_sel_gufuse(on)),
         "routerb16" => seam!(set_router_bf16(on)),
+        "pfgemm" => seam!(set_prefill_gemm(on)),
         // COST INSTRUMENT, no rewind (see VERIFY_FUSED_DEFAULT): a spec loop with this
         // armed refuses at the first `verify_rewind`. Timing probes only.
         "vfuse" => seam!(set_verify_fused(on)),
@@ -5483,6 +5621,30 @@ fn launch_qmatvec_bf16w(
     if y.len() < (batch - 1) * y_bstride + t * out_f {
         return Err("qmatvec_bf16w_f32: output buffer too short".into());
     }
+    if t >= PFGEMM_MIN_T && prefill_gemm_on() {
+        let mut all = true;
+        for bi in 0..batch {
+            if !try_prefill_gemm(
+                e,
+                w,
+                bi * w_bstride * 2,
+                x,
+                bi * x_bstride,
+                x_tstride,
+                y,
+                bi * y_bstride,
+                in_f,
+                out_f,
+                t,
+            )? {
+                all = false;
+                break;
+            }
+        }
+        if all {
+            return Ok(());
+        }
+    }
     let f = e.func("qmatvec_bf16w_f32");
     let cfg = LaunchConfig {
         grid_dim: (out_f as u32, t as u32, batch as u32),
@@ -5557,6 +5719,12 @@ fn launch_qmatvec_bf16w_off(
     let byte_off = row_off * in_f * 2;
     if w_stack.len() < byte_off + out_f * in_f * 2 {
         return Err("qmatvec_bf16w_f32: stacked twin shorter than the row window".into());
+    }
+    if t >= PFGEMM_MIN_T
+        && prefill_gemm_on()
+        && try_prefill_gemm(e, w_stack, byte_off, x, 0, in_f, y, 0, in_f, out_f, t)?
+    {
+        return Ok(());
     }
     let wv = w_stack.slice(byte_off..w_stack.len());
     let f = e.func("qmatvec_bf16w_f32");
@@ -12673,6 +12841,11 @@ impl Qwen4ExpGpu {
                         selected,
                     ));
                 }
+                // The single-card HOST route (prefill chunks, and decode with routerdev off):
+                // the trace doc above names this executor, but only the TP2 paths and the
+                // device-route audit called the tracer, so a host-routed single-card run
+                // traced nothing (qwen4moe-5090 lane, 2026-12-12). Rides the readback above.
+                trace_moe_routes(layer, t, &routes);
                 Ok((routes, None))
             })?;
         // Grouped decode path (perf-lane attack (a)): one kernel launch per PROJECTION

@@ -1,0 +1,101 @@
+=================================================
+            Trace Event Information              
+=================================================
+  Total records                     :     104320
+  Locked Load/Store Operations      :       1743
+  Load Operations                   :      49217
+  Loads - uncacheable               :          1
+  Loads - IO                        :          0
+  Loads - Miss                      :          8
+  Loads - no mapping                :          0
+  Load Fill Buffer Hit              :       4025
+  Load L1D hit                      :      44266
+  Load L2D hit                      :        139
+  Load LLC hit                      :         96
+  Load Local HITM                   :          5
+  Load Remote HITM                  :          0
+  Load Remote HIT                   :          0
+  Load Local DRAM                   :        192
+  Load Remote DRAM                  :          0
+  Load MESI State Exclusive         :        192
+  Load MESI State Shared            :          0
+  Load LLC Misses                   :        192
+  Load access blocked by data       :       2439
+  Load access blocked by address    :      33311
+  Load HIT Local Peer               :          0
+  Load HIT Remote Peer              :          0
+  LLC Misses to Local DRAM          :      100.0%
+  LLC Misses to Remote DRAM         :        0.0%
+  LLC Misses to Remote cache (HIT)  :        0.0%
+  LLC Misses to Remote cache (HITM) :        0.0%
+  Store Operations                  :      55103
+  Store - uncacheable               :          3
+  Store - no mapping                :         12
+  Store L1D Hit                     :      50305
+  Store L1D Miss                    :          0
+  Store No available memory level   :          0
+  No Page Map Rejects               :      19607
+  Unable to parse data source       :          0
+
+=================================================
+    Global Shared Cache Line Event Information   
+=================================================
+  Total Shared Cache Lines          :          3
+  Load HITs on shared lines         :          7
+  Fill Buffer Hits on shared lines  :          0
+  L1D hits on shared lines          :          2
+  L2D hits on shared lines          :          0
+  LLC hits on shared lines          :          5
+  Load hits on peer cache or nodes  :          0
+  Locked Access on shared lines     :          0
+  Blocked Access on shared lines    :          2
+  Store HITs on shared lines        :          0
+  Store L1D hits on shared lines    :          0
+  Store No available memory level   :          0
+  Total Merged records              :          5
+
+=================================================
+                 c2c details                     
+=================================================
+  Events                            : cpu_atom/mem-loads,ldlat=30/P
+                                    : cpu_atom/mem-stores/P
+                                    : cpu_core/mem-loads,ldlat=30/P
+                                    : cpu_core/mem-stores/P
+                                    : dummy:u
+  Cachelines sort on                : Total HITMs
+  Cacheline data grouping           : offset,iaddr
+
+=================================================
+           Shared Data Cache Line Table          
+=================================================
+#
+#        ----------- Cacheline ----------      Tot  ------- Load Hitm -------    Total    Total    Total  --------- Stores --------  ----- Core Load Hit -----  - LLC Load Hit --  - RMT Load Hit --  --- Load Dram ----
+# Index             Address  Node  PA cnt     Hitm    Total  LclHitm  RmtHitm  records    Loads   Stores    L1Hit   L1Miss      N/A       FB       L1       L2    LclHit  LclHitm    RmtHit  RmtHitm       Lcl       Rmt
+# .....  ..................  ....  ......  .......  .......  .......  .......  .......  .......  .......  .......  .......  .......  .......  .......  .......  ........  .......  ........  .......  ........  ........
+#
+      0         0x206a0ffc0     0       1   60.00%        3        3        0        3        3        0        0        0        0        0        0        0         0        3         0        0         0         0
+      1  0xffff8e2cd69df500     0       3   20.00%        1        1        0        3        3        0        0        0        0        0        2        0         0        1         0        0         0         0
+      2  0xfffff94f2de5d740   N/A       0   20.00%        1        1        0        1        1        0        0        0        0        0        0        0         0        1         0        0         0         0
+
+=================================================
+      Shared Cache Line Distribution Pareto      
+=================================================
+#
+#        ----- HITM -----  ------- Store Refs ------  --------- Data address ---------                      ---------- cycles ----------    Total       cpu                                        Shared                                    
+#   Num  RmtHitm  LclHitm   L1 Hit  L1 Miss      N/A              Offset  Node  PA cnt        Code address  rmt hitm  lcl hitm      load  records       cnt                  Symbol                Object                   Source:Line  Node{cpu list}
+# .....  .......  .......  .......  .......  .......  ..................  ....  ......  ..................  ........  ........  ........  .......  ........  ......................  ....................  ............................  ....
+#
+  ----------------------------------------------------------------------
+      0        0        3        0        0        0         0x206a0ffc0
+  ----------------------------------------------------------------------
+           0.00%  100.00%    0.00%    0.00%    0.00%                0x20     0       1      0x713cc107270d         0      1105         0        3         1  [.] 0x000000000047270d  libcuda.so.620.73.04  libcuda.so.620.73.04[47270d]   0{2}
+
+  ----------------------------------------------------------------------
+      1        0        1        0        0        0  0xffff8e2cd69df500
+  ----------------------------------------------------------------------
+           0.00%  100.00%    0.00%    0.00%    0.00%                0x10     0       1  0xffffffff9666308c         0       242         0        1         1  [k] bio_associate_blkg_from_css  [kernel.kallsyms]  bio_associate_blkg_from_css+92   0{6}
+
+  ----------------------------------------------------------------------
+      2        0        1        0        0        0  0xfffff94f2de5d740
+  ----------------------------------------------------------------------
+           0.00%  100.00%    0.00%    0.00%    0.00%                 0x0   N/A       0  0xffffffff9618c0f0         0        92         0        1         1  [k] filemap_read_folio  [kernel.kallsyms]  filemap_read_folio+80   0{6}

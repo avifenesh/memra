@@ -1,0 +1,39 @@
+# qwen4exp_real_gate	label=p5	binary_sha256=eeb2fcd7cccd74e6ab07bc281ccab4d46d2c63d5413a529cc8d831a33e31bba2	ckpt=/home/avifenesh/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=true	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
+# cache	kv_quant=q8_0/q5_1	idxq=q8	golden_pin=false	seams_env=(unset)
+# vram	post-engine	0, 327 MiB, 24463 MiB
+# load	32.2s
+# vram	post-load	0, 4967 MiB, 24463 MiB
+# pool	pre-promote	pool_used=4538MiB pool_reserved=4672MiB
+# promote-experts	reserve=3000MiB	budget=16077.1MiB	layers=37	bytes=15984.1MiB
+# vram	post-promote	0, 20871 MiB, 24463 MiB
+# ladder	state-allocated	0, 20903 MiB, 24463 MiB
+# ladder-progress	fill=2048	elapsed_s=11.2	0, 22051 MiB, 24463 MiB
+# ladder-rung	2048	11.2	11.2	1	28.3	28.4	29.8	35.40	rounds=5x21 medians=[26.2, 27.9, 29.4, 27.5, 28.7] spread=10.63% (escalated x5)	false	7852	0, 22057 MiB, 24463 MiB	21119,82,681,469,2662,52,91613,11,198,262,1013,19110,2195,1687,1901,478,3074,2468,20952,318,40819,20,10930,2902,553,198,262,426,2506,48,41973,12054,1753,19314,19860,681,198,262,1013,40186,43,3191,17,16683,20618,25,220,17,19,87,17,19,19868,11,9218,65269,37794,11,469,2662,52,12,2581,47,11,198,262,1013,220,17,87,17,19110,2195,1687,1901,478,3074,2468,20952,318,40506,24797,19025,17,13,20,2902,553,198,262,40186,43,558,17,12054,1753,19314,19860,681,198,262,1013,1167,16451,18
+
+# ladder-jitter	rung=2048	arm=rung-default	n=103 mean=28.25 med=28.39 sd=2.450 cv=8.67% p99=37.38 max=38.71 outliers_1.5x=0
+# ladder receipt: out/ladder-p5.tsv
+	Command being timed: "/home/avifenesh/projects/inference/memra-qwen4/target/release/qwen4exp_real_gate /home/avifenesh/models/qwen4-35b-a3b-nvfp4 out --label p5 --ngram-mapped --host-nvfp4-banks --diet-at-load --promote-experts 3000 --ladder 2048 --ladder-chunk 2048 --ladder-ids ladder-ids.txt --ladder-decode 64"
+	User time (seconds): 25.73
+	System time (seconds): 22.40
+	Percent of CPU this job got: 95%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:50.35
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 52626728
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 23434
+	Minor (reclaiming a frame) page faults: 16474186
+	Voluntary context switches: 24647
+	Involuntary context switches: 879
+	Swaps: 0
+	File system inputs: 194184
+	File system outputs: 48
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+EXIT 0

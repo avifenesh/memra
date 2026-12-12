@@ -129,6 +129,67 @@ attention `q4e_sdpa_blocklist_q8q5` 22.6%, routed experts as NVFP4 matvecs
 `qmatvec_nvfp4_modelopt_sel_*` 20.5%, `gdn_scan_naive_f32` 10.4%. The eager arm runs prefill through
 its decode kernels; none of it reaches tensor-core GEMMs yet.
 
+## Profiling the 24 GB layout, and the first tensor-core prefill path (2026-12-12)
+
+Instruments (`layout/prof/`, `layout/prof/r2/`, `layout/pfgemm/`): one gpulock lease per suite,
+ComfyUI stopped. `qwen4exp_real_gate --perf-ctl <ctl>:<ack>` enables an external
+`perf {stat,record,c2c} --control ... --delay=-1` right after the ladder's state allocation, so
+CPU counters cover prefill + decode only (the first suite's P1-P3 enabled before the load by
+mistake; `r2/` are the scoped re-runs). nsys windows: `prof/nsys-window.py` (everything after
+the last >= 100 MB HtoD). GPU clocks/power every 500 ms and turbostat beside each suite.
+
+GPU (2K rung, nsys window 11.8 s, ncu on the hot kernels):
+- Prefill seconds are 94-95% GPU-busy: kernel-bound, not launch-bound. Decode seconds are 50-55%
+  busy: host-bound (24.5k HtoD = the 3 host-resident layers' per-expert uploads, 1,759 DtoH
+  syncs, 75.8k tiny `axpy_rows_seq_f32` launches). 13.5 GiB of memsets in the window cost 10 ms.
+- `qmatvec_bf16w_f32` at prefill shapes: L2 hit 99.4-99.7%, DRAM 0.3-2% - every weight row
+  re-read from L2 once per token on CUDA-core FMA. `gdn_scan_naive_f32`: 32 blocks, occupancy 8%,
+  IPC 0.26 (serial scan). `qmatvec_nvfp4_modelopt_sel_gu_silu_g_f32`: one block row per
+  (token, expert) slot, L2 hit 75%, DRAM 28% - expert bytes re-read per slot.
+
+CPU (scoped `r2/`): one P-core pinned at IPC 3.3 in libcuda + vdso clock_gettime (the driver
+spin-waiting on syncs); E-cores idle; `host_route_softmax_topk`'s full sort ~2%; 25k major
+faults (~100 MB, mapped n-gram rows), 25.7k context switches, 213 migrations. TopdownL1 on the
+P-core: 55% backend-bound, 37% retiring. `perf c2c`: 5 local HITM loads in 104,320 records, no
+remote - no false sharing on the host. `--blocking-sync` (CU_CTX_SCHED_BLOCKING_SYNC) gave no
+prefill gain and decode 30.4 vs 28.5 ms: the spin stays.
+
+Power and clocks: under load the GPU reports SW power cap (0x4) most of the time; SM clocks
+1.9-2.65 GHz. Identical runs differ by ~20% in prefill seconds (9.1 vs 11.2 s at 2K) - future A/Bs
+lock GPU clocks.
+
+I/O, page cache: cold (drop_caches) vs warm changes the load (44 s vs 32 s, 24 GB read cold) and
+not the 2K prefill (11.2 s both): with the table mapped, prefill is not I/O-bound.
+
+Expert sharing (`pfgemm/expert-sharing.txt`, host-routed prefill trace of a 2,048-token chunk;
+the single-card host route now calls `trace_moe_routes` - before this lane only TP2 and the
+device-route audit did):
+- 229/256 experts hit per layer on average, 72 tokens per hit expert (median ~27, max 1,903);
+  the 16 hottest experts take 43% of slots, the 32 hottest 60%. A grouped per-expert GEMM has
+  hundreds of tokens to amortize the hot experts' bytes over.
+- Decode slots covered by the prompt's hottest experts per layer: top-64 79%, top-128 93.5%,
+  top-192 99.1%. Per-expert residency (the hot 192 of every layer, ~13 GB) would serve ~99% of
+  decode lookups across all 40 layers, where whole-layer promotion covers 37 layers.
+- Decode reuse between consecutive steps 13-55% per layer; working set over 64 steps ~90 of 256.
+
+`pfgemm` seam (`MEMRA_Q4E_SEAMS=pfgemm`, default OFF until a long-context golden): bf16-twin
+projections at t >= 64 run as two cuBLASLt bf16 GEMMs on a split activation
+(`q4e_bf16_split_rows`: hi = bf16_rn(x), lo = bf16_rn(x - hi); `memra_bf16_pp_gemm_pre_beta` with
+beta 0 then 1). Interleaved off/on ladder (`pfgemm/`, 2048-token chunks; prefill seconds per rung):
+
+| arm | 0->512 | 512->2K | 2K->8K | to 8K | prefill tok/s at 8K |
+|---|---|---|---|---|---|
+| off rep 1 | 2.8 | 8.3 | 37.9 | 49.0 s | 167 |
+| off rep 2 | 2.0 | 6.9 | 33.8 | 42.8 s | 191 |
+| on rep 1 | 1.1 | 4.1 | 21.3 | 26.6 s | 308 |
+| on rep 2 | 2.2 | 5.6 | 25.9 | 33.7 s | 243 |
+
+Decode unchanged (27-29 ms). The short golden prompts (<= 11 tokens) never reach t >= 64, so the
+golden gate with pfgemm is byte-identical and says nothing about it: a 2,048-token golden is next.
+
+Remaining prefill split after pfgemm: QSA attention, routed experts (per-slot matvec), the serial
+GDN scan.
+
 ## Next
 
 1. Engine: `Qwen4ExpGpu` loads through `tensor_contract_for` with an `ExpertDialect`; it needs

@@ -1,0 +1,120 @@
+# To display the perf.data header info, please use --header/--header-only options.
+#
+#
+# Total Lost Samples: 0
+#
+# Samples: 1K of event 'cpu_atom/cycles/P'
+# Event count (approx.): 3151820598
+#
+# Overhead  Shared Object              Symbol                                                               
+# ........  .........................  .....................................................................
+#
+    21.08%  libc.so.6                  [.] __memmove_avx_unaligned_erms
+            |          
+            |--17.68%--asm_exc_page_fault
+            |          |          
+            |           --17.55%--__memmove_avx_unaligned_erms
+            |                     |          
+            |                     |--8.11%--0x6ffec5237220fa83
+            |                     |          
+            |                      --2.13%--realloc
+            |                                <alloc::raw_vec::RawVecInner>::finish_grow
+            |          
+             --3.25%--__memmove_avx_unaligned_erms
+                       |          
+                        --1.75%--0x6ffec5237220fa83
+
+    16.43%  [kernel.kallsyms]          [k] kernel_init_pages
+            |
+            ---kernel_init_pages
+               post_alloc_hook
+               get_page_from_freelist
+               __alloc_frozen_pages_noprof
+               alloc_pages_mpol
+               |          
+               |--8.47%--vma_alloc_folio_noprof
+               |          |          
+               |           --8.45%--alloc_anon_folio
+               |                     do_anonymous_page
+               |                     handle_pte_fault
+               |                     __handle_mm_fault
+               |                     handle_mm_fault
+               |                     do_user_addr_fault
+               |                     exc_page_fault
+               |                     asm_exc_page_fault
+               |                     |          
+               |                     |--6.70%--__memmove_avx_unaligned_erms
+               |                     |          |          
+               |                     |           --1.28%--realloc
+               |                     |                     <alloc::raw_vec::RawVecInner>::finish_grow
+               |                     |          
+               |                      --1.60%--__memset_avx2_unaligned_erms
+               |                                |          
+               |                                 --0.43%--0x7aa81a224a4a
+               |                                           0x57f35b04cb60
+               |                                           0x57f35b01fa43
+               |                                           __libc_start_call_main
+               |                                           call_init (inlined)
+               |                                           __libc_start_main@@GLIBC_2.34
+               |                                           0x57f35b0201cd
+               |          
+                --7.75%--folio_alloc_noprof
+                          filemap_alloc_folio_noprof
+                          |          
+                          |--4.02%--page_cache_ra_unbounded
+                          |          do_page_cache_ra
+                          |          page_cache_ra_order
+                          |          |          
+                          |          |--2.34%--do_sync_mmap_readahead
+                          |          |          filemap_fault
+                          |          |          __do_fault
+                          |          |          do_read_fault
+                          |          |          do_fault
+                          |          |          handle_pte_fault
+                          |          |          __handle_mm_fault
+                          |          |          handle_mm_fault
+                          |          |          do_user_addr_fault
+                          |          |          exc_page_fault
+                          |          |          asm_exc_page_fault
+                          |          |          |          
+                          |          |          |--1.22%--__memmove_avx_unaligned_erms
+                          |          |          |          0x6ffec5237220fa83
+                          |          |          |          
+                          |          |           --1.02%--memra_engine::qwen4exp_gpu::read_per_expert_bank
+                          |          |                     0x6ffec5237220fa83
+                          |          |          
+                          |           --1.67%--page_cache_async_ra
+                          |                     filemap_fault
+                          |                     __do_fault
+                          |                     do_read_fault
+                          |                     do_fault
+                          |                     handle_pte_fault
+                          |                     __handle_mm_fault
+                          |                     handle_mm_fault
+                          |                     do_user_addr_fault
+                          |                     exc_page_fault
+                          |                     asm_exc_page_fault
+                          |                     __memmove_avx_unaligned_erms
+                          |                     0x6ffec5237220fa83
+                          |          
+                          |--3.21%--page_cache_ra_order
+                          |          |          
+                          |          |--2.37%--do_sync_mmap_readahead
+                          |          |          filemap_fault
+                          |          |          __do_fault
+                          |          |          do_read_fault
+                          |          |          do_fault
+                          |          |          handle_pte_fault
+                          |          |          __handle_mm_fault
+                          |          |          handle_mm_fault
+                          |          |          do_user_addr_fault
+                          |          |          exc_page_fault
+                          |          |          asm_exc_page_fault
+                          |          |          |          
+                          |          |          |--1.24%--memra_engine::qwen4exp_gpu::read_per_expert_bank
+                          |          |          |          0x6ffec5237220fa83
+                          |          |          |          
+                          |          |           --1.13%--__memmove_avx_unaligned_erms
+                          |          |                     0x6ffec5237220fa83
+                          |          |          
+                          |           --0.84%--page_cache_async_ra

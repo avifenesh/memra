@@ -64,6 +64,19 @@ unsafe extern "C" {
         ws_bytes: usize,
         stream: *mut core::ffi::c_void,
     ) -> i32;
+    /// `memra_bf16_pp_gemm_pre` with a caller beta (y = x @ W^T + beta * y).
+    fn memra_bf16_pp_gemm_pre_beta(
+        w_bf16: *const core::ffi::c_void,
+        xb_bf16: *const core::ffi::c_void,
+        y_f32: *mut f32,
+        m: i32,
+        n: i32,
+        k: i32,
+        ws: *mut core::ffi::c_void,
+        ws_bytes: usize,
+        stream: *mut core::ffi::c_void,
+        beta: f32,
+    ) -> i32;
     /// GGUF Q8_0 34B blocks -> row-major fp16 mirror (load-time).
     fn memra_q8_0_dequant_f16(
         w_q8: *const core::ffi::c_void,
@@ -1031,6 +1044,43 @@ impl crate::Engine {
             return Err(format!("memra_q6_K_dequant_f16 rc={rc}").into());
         }
         Ok(dst)
+    }
+}
+
+/// One bf16 x bf16 -> f32 cuBLASLt GEMM on raw device pointers, row-major:
+/// `y[m, n] = xb[m, k] @ W[n, k]^T + beta * y`. Returns the C entry's code: 0 is ok, anything
+/// else means cuBLASLt declined or failed and the caller falls back. Used by qwen4_exp's
+/// split-activation prefill GEMM.
+///
+/// # Safety
+/// Every pointer must address live device memory of the stated extents on the current device,
+/// 16-byte aligned, and `stream` must be the stream those buffers are ordered on.
+#[allow(clippy::too_many_arguments)]
+pub(crate) unsafe fn bf16_pp_gemm_pre_beta(
+    w_bf16: u64,
+    xb_bf16: u64,
+    y_f32: u64,
+    m: usize,
+    n: usize,
+    k: usize,
+    ws: u64,
+    ws_bytes: usize,
+    stream: *mut core::ffi::c_void,
+    beta: f32,
+) -> i32 {
+    unsafe {
+        memra_bf16_pp_gemm_pre_beta(
+            w_bf16 as *const core::ffi::c_void,
+            xb_bf16 as *const core::ffi::c_void,
+            y_f32 as *mut f32,
+            m as i32,
+            n as i32,
+            k as i32,
+            ws as *mut core::ffi::c_void,
+            ws_bytes,
+            stream,
+            beta,
+        )
     }
 }
 

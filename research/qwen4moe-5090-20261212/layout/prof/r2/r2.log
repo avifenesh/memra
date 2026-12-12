@@ -1,0 +1,21 @@
+Events disabled
+# qwen4exp_real_gate	label=r2	binary_sha256=9b42d842a620752f7998d38121ea5aecf94319e720bbe980f0a315fc13cab81a	ckpt=/home/avifenesh/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=true	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
+# cache	kv_quant=q8_0/q5_1	idxq=q8	golden_pin=false	seams_env=(unset)
+# vram	post-engine	0, 453 MiB, 24463 MiB
+# load	34.8s
+# vram	post-load	0, 5093 MiB, 24463 MiB
+# pool	pre-promote	pool_used=4538MiB pool_reserved=4672MiB
+# promote-experts	reserve=3000MiB	budget=15951.1MiB	layers=36	bytes=15552.1MiB
+# vram	post-promote	0, 20549 MiB, 24463 MiB
+# ladder	state-allocated	0, 20613 MiB, 24463 MiB
+Events enabled
+# perf-ctl	enabled	ack=ack
+# ladder-progress	fill=2048	elapsed_s=11.3	0, 21729 MiB, 24463 MiB
+# ladder-rung	2048	11.3	11.3	1	29.8	29.9	31.5	33.52	rounds=5x21 medians=[27.5, 29.9, 30.7, 28.9, 30.0] spread=10.41% (escalated x5)	false	8203	0, 21735 MiB, 24463 MiB	21119,82,681,469,2662,52,91613,11,198,262,1013,19110,2195,1687,1901,478,3074,2468,20952,318,40819,20,10930,2902,553,198,262,426,2506,48,41973,12054,1753,19314,19860,681,198,262,1013,40186,43,3191,17,16683,20618,25,220,17,19,87,17,19,19868,11,9218,65269,37794,11,469,2662,52,12,2581,47,11,198,262,1013,220,17,87,17,19110,2195,1687,1901,478,3074,2468,20952,318,40506,24797,19025,17,13,20,2902,553,198,262,40186,43,558,17,12054,1753,19314,19860,681,198,262,1013,1167,16451,18
+
+# ladder-jitter	rung=2048	arm=rung-default	n=103 mean=29.83 med=29.85 sd=2.655 cv=8.90% p99=39.46 max=40.63 outliers_1.5x=0
+# ladder receipt: out/ladder-r2.tsv
+[ perf record: Woken up 17 times to write data ]
+[ perf record: Captured and wrote 4.451 MB /home/avifenesh/projects/inference/memra-qwen4/research/qwen4moe-5090-20261212/layout/prof/r2/r2.perf.data (26566 samples) ]
+EXIT 0
