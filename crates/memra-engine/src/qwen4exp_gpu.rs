@@ -6763,7 +6763,12 @@ fn launch_hc_diet_stage3_mt(
     if smem > 96 * 1024 {
         return Err("hc_diet_stage3_mt_f32: smem over budget".into());
     }
-    let f = e.func("hc_diet_stage3_mt_f32");
+    let bw = BATCH_GATE.load(std::sync::atomic::Ordering::Relaxed) && rank % 8 == 0;
+    let f = e.func(if bw {
+        "hc_diet_stage3_bw_f32"
+    } else {
+        "hc_diet_stage3_mt_f32"
+    });
     let cfg = LaunchConfig {
         grid_dim: (hidden.div_ceil(DIMS_PB) as u32, 1, 1),
         block_dim: (256, 1, 1),
@@ -17077,6 +17082,10 @@ impl Qwen4ExpGpu {
     }
 }
 
+thread_local! {
+    static BATCH_FULL: std::cell::RefCell<Vec<f32>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
 /// Report of `batch_sampled_bench`: per-session token ids and the decode wall clock.
 pub struct BatchBenchReport {
     pub tokens: Vec<Vec<u32>>,
@@ -17317,6 +17326,20 @@ impl Qwen4ExpGpu {
             self.vocab,
         )?;
         ws.put_f32("hc.mixed", x);
+        if top_k == 0 {
+            // Full-logits mode (the batch KL instrument): [t, vocab] host rows as (index, value)
+            // pairs would be wasteful, so they ride `BATCH_FULL` and the pair list stays empty.
+            let host = e.dtoh_view(&logits.slice(0..t * self.vocab))?;
+            BATCH_FULL.with(|b| *b.borrow_mut() = host);
+            ws.put_f32("logits", logits);
+            for (s, plane) in planes.into_iter().enumerate() {
+                ws.put_f32(PLANE_SLOTS[s], plane);
+            }
+            for st in states.iter_mut() {
+                st.pos += 1;
+            }
+            return Ok((Vec::new(), 0));
+        }
         let bucket = [8usize, 16, 32].into_iter().find(|&k| k >= top_k);
         let warp = match bucket {
             Some(k) => e.topk_rows_warp(&logits, t, self.vocab, k)?.map(|r| (r, k)),
@@ -17336,6 +17359,90 @@ impl Qwen4ExpGpu {
             st.pos += 1;
         }
         Ok((hi.into_iter().zip(hv).collect(), kk))
+    }
+
+    /// Batch-decode KL instrument: per session, greedy single-session decode (`decode_step`)
+    /// of `toks` tokens records the reference logits; fresh states then replay the SAME token
+    /// streams through `decode_batch_topk` in full-logits mode. Returns (mean KL(ref || batch)
+    /// over all rows, worst row KL, argmax matches, rows).
+    pub fn batch_kl(
+        &self,
+        e: &Engine,
+        prompts: &[Vec<u32>],
+        toks: usize,
+    ) -> Res<(f64, f64, usize, usize)> {
+        let b = prompts.len();
+        let vocab = self.vocab;
+        let mut streams: Vec<Vec<u32>> = Vec::with_capacity(b);
+        let mut refs: Vec<Vec<f32>> = Vec::with_capacity(b);
+        for p in prompts {
+            let mut st = self.alloc_state_reserve(e, p.len() + toks + 4, 512, None)?;
+            let mut row = self.prefill_extend(e, p, &mut st, 512)?;
+            let mut s = Vec::with_capacity(toks);
+            let mut r = Vec::with_capacity(toks * vocab);
+            for _ in 0..toks {
+                let next = row
+                    .iter()
+                    .enumerate()
+                    .fold((0usize, f32::NEG_INFINITY), |a, (i, &v)| {
+                        if v > a.1 { (i, v) } else { a }
+                    })
+                    .0 as u32;
+                s.push(next);
+                row = self.decode_step(e, next, &mut st)?;
+                r.extend_from_slice(&row);
+            }
+            streams.push(s);
+            refs.push(r);
+        }
+        let mut states: Vec<Qwen4ExpState> = Vec::with_capacity(b);
+        for (i, p) in prompts.iter().enumerate() {
+            let mut st = self.alloc_state_reserve(e, p.len() + toks + 4, 512, None)?;
+            self.prefill_extend(e, p, &mut st, 512)?;
+            if i > 0 {
+                st.ws = StepPool::default();
+            }
+            states.push(st);
+        }
+        let (mut sum, mut worst, mut am, mut rows) = (0.0f64, 0.0f64, 0usize, 0usize);
+        for step in 0..toks {
+            let ids: Vec<u32> = streams.iter().map(|s| s[step]).collect();
+            let mut refs_m: Vec<&mut Qwen4ExpState> = states.iter_mut().collect();
+            self.decode_batch_topk(e, &ids, &mut refs_m, 0)?;
+            let full = BATCH_FULL.with(|f| std::mem::take(&mut *f.borrow_mut()));
+            for i in 0..b {
+                let p = &refs[i][step * vocab..(step + 1) * vocab];
+                let q = &full[i * vocab..(i + 1) * vocab];
+                let lse = |x: &[f32]| {
+                    let m = x.iter().cloned().fold(f32::NEG_INFINITY, f32::max) as f64;
+                    m + x.iter().map(|&v| ((v as f64) - m).exp()).sum::<f64>().ln()
+                };
+                let (lp, lq) = (lse(p), lse(q));
+                let kl: f64 = p
+                    .iter()
+                    .zip(q)
+                    .map(|(&a, &c)| {
+                        let la = a as f64 - lp;
+                        la.exp() * (la - (c as f64 - lq))
+                    })
+                    .sum();
+                let amax = |x: &[f32]| {
+                    x.iter()
+                        .enumerate()
+                        .fold((0usize, f32::NEG_INFINITY), |a, (i, &v)| {
+                            if v > a.1 { (i, v) } else { a }
+                        })
+                        .0
+                };
+                if amax(p) == amax(q) {
+                    am += 1;
+                }
+                sum += kl;
+                worst = worst.max(kl);
+                rows += 1;
+            }
+        }
+        Ok((sum / rows.max(1) as f64, worst, am, rows))
     }
 
     /// Multi-session sampled decode bench: prefill each prompt on its own state, then

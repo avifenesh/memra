@@ -690,6 +690,7 @@ struct Args {
     /// Multi-session batched sampled decode bench: number of sessions (0 = off).
     batch_sessions: usize,
     batch_tokens: usize,
+    batch_kl: bool,
     /// Section-profile ONE spec run at this K (prof_section timers over the whole spec
     /// loop — draft + verify sections mixed; sync-bounded, shares are the signal).
     spec_profile: usize,
@@ -872,6 +873,7 @@ fn parse_args() -> Res<Args> {
         spec_sampled_tokens: None,
         batch_sessions: 0,
         batch_tokens: 128,
+        batch_kl: false,
         spec_profile: 0,
         owngen: None,
         owngen_greedy: 256,
@@ -1007,6 +1009,10 @@ fn parse_args() -> Res<Args> {
             "--batch-sessions" => {
                 args.opts.load_mtp = true;
                 args.batch_sessions = value("--batch-sessions")?.parse()?;
+            }
+            "--batch-kl" => {
+                args.opts.load_mtp = true;
+                args.batch_kl = true;
             }
             "--batch-tokens" => {
                 args.batch_tokens = value("--batch-tokens")?.parse()?;
@@ -3299,6 +3305,19 @@ fn main() -> Res<()> {
             let prompts: Vec<Vec<u32>> = (0..args.batch_sessions)
                 .map(|i| spec_prompt[(37 * i).min(spec_prompt.len() / 2)..].to_vec())
                 .collect();
+            if args.batch_kl {
+                let (mean, worst, am, rows) = model.batch_kl(&engine, &prompts, toks)?;
+                let line = format!(
+                    "# batch-kl\tsessions={}\ttokens={toks}\tmean_kl={mean:.5}\tworst_kl={worst:.5}\targmax={am}/{rows}\n",
+                    args.batch_sessions
+                );
+                let path = args.out.join(format!(
+                    "batch-kl-b{}-{}.tsv",
+                    args.batch_sessions, args.label
+                ));
+                std::fs::write(&path, format!("{header}{line}"))?;
+                println!("{line}# batch-kl receipt: {}", path.display());
+            }
             let rep = model.batch_sampled_bench(&engine, &prompts, toks, cfg)?;
             let total: usize = rep.tokens.iter().map(|v| v.len() - 1).sum();
             let mut receipt = header.clone();

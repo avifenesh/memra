@@ -6495,7 +6495,9 @@ extern "C" __global__ void dwconv_step_batch_f32(
 }
 
 // PLE gate on device (multi-session decode): g = sigmoid(signed_sqrt(dot / sqrt(hidden))),
-// signed_sqrt(v) = sign(v) * sqrt(max(|v|, 1e-6)), sign(0) = 0 (the host gate's form).
+// signed_sqrt(v) = sign(v) * sqrt(max(|v|, 1e-6)), sign(0) = 0 (the host gate's form). The
+// exponential runs in double and rounds once to f32, matching the host's correctly rounded
+// expf: CUDA's f32 expf (2 ulp) alone moved the batch path by mean KL 0.002 (teacher-forced).
 extern "C" __global__ void ple_gate_f32(const float* __restrict__ dots, float* __restrict__ g,
                                         int n, float sqrt_hidden) {
     int i = blockIdx.x * blockDim.x + threadIdx.x;
@@ -6503,7 +6505,8 @@ extern "C" __global__ void ple_gate_f32(const float* __restrict__ dots, float* _
     float gate = dots[i] / sqrt_hidden;
     float m = sqrtf(fmaxf(fabsf(gate), 1e-6f));
     float s = gate > 0.0f ? m : (gate < 0.0f ? -m : 0.0f);
-    g[i] = 1.0f / (1.0f + expf(-s));
+    float ex = (float)exp(-(double)s);
+    g[i] = 1.0f / (1.0f + ex);
 }
 
 // Multi-session batch rows: hyper-gate stage 1 (down + inject rows) with the T tokens'
@@ -6590,4 +6593,102 @@ extern "C" __global__ void hc_diet_stage1_bw_f32(
         default: break;
     }
 #undef HC_BW
+}
+
+// Multi-session batch rows (bgw seam): hyper-gate stage 3 with 8-lane groups per up-weight dot
+// (each lane 1/8 of the rank, 3-step shfl tree per token) instead of a full warp per dot (5-step
+// tree per token): 4 dots per warp in flight. Same epilogue as hc_diet_stage3_mt_f32.
+// Accumulation class (different sum tree). grid (ceil(hidden/dims_pb)), block 256,
+// smem (T*rank + dims_pb*streams*T) floats. rank % 8 == 0.
+template <int T>
+__device__ __forceinline__ void hc_diet_stage3_bw_body(
+        const unsigned long long* __restrict__ planes, const float* __restrict__ nw,
+        const float* __restrict__ inv_in, const unsigned short* __restrict__ wup,
+        const float* __restrict__ low_act, float* __restrict__ mixed,
+        int hidden, int rank, int streams, int dims_pb, float inv_streams) {
+    extern __shared__ float sm[];
+    float* gdots = sm + (size_t)T * rank;
+    int tid = threadIdx.x;
+    int d0 = blockIdx.x * dims_pb;
+    for (int i = tid; i < T * rank; i += blockDim.x) sm[i] = low_act[i];
+    __syncthreads();
+    int grp = tid >> 3;          // dot slot within the block's pass
+    int sub = tid & 7;
+    int n_grp = blockDim.x >> 3;
+    int n_dots = dims_pb * streams;
+    int n8 = rank >> 3;
+    for (int k = grp; k < n_dots; k += n_grp) {
+        int i = k / streams;
+        int s = k - i * streams;
+        int d = d0 + i;
+        float acc[T];
+        #pragma unroll
+        for (int j = 0; j < T; j++) acc[j] = 0.0f;
+        if (d < hidden) {
+            const uint4* w4 = reinterpret_cast<const uint4*>(wup + ((size_t)s * hidden + d) * (size_t)rank);
+            for (int g = sub; g < n8; g += 8) {
+                uint4 pk = w4[g];
+                float w0 = __uint_as_float(pk.x << 16);
+                float w1 = __uint_as_float(pk.x & 0xffff0000u);
+                float w2 = __uint_as_float(pk.y << 16);
+                float w3 = __uint_as_float(pk.y & 0xffff0000u);
+                float w4v = __uint_as_float(pk.z << 16);
+                float w5 = __uint_as_float(pk.z & 0xffff0000u);
+                float w6 = __uint_as_float(pk.w << 16);
+                float w7 = __uint_as_float(pk.w & 0xffff0000u);
+                #pragma unroll
+                for (int j = 0; j < T; j++) {
+                    const float4* xv = reinterpret_cast<const float4*>(sm + (size_t)j * rank + ((long)g << 3));
+                    float4 xa = xv[0], xb = xv[1];
+                    float a = acc[j];
+                    a = fmaf(w0, xa.x, a); a = fmaf(w1, xa.y, a);
+                    a = fmaf(w2, xa.z, a); a = fmaf(w3, xa.w, a);
+                    a = fmaf(w4v, xb.x, a); a = fmaf(w5, xb.y, a);
+                    a = fmaf(w6, xb.z, a); a = fmaf(w7, xb.w, a);
+                    acc[j] = a;
+                }
+            }
+        }
+        #pragma unroll
+        for (int j = 0; j < T; j++) {
+            float a = acc[j];
+            a += __shfl_xor_sync(0xffffffff, a, 4);
+            a += __shfl_xor_sync(0xffffffff, a, 2);
+            a += __shfl_xor_sync(0xffffffff, a, 1);
+            if (sub == 0 && d < hidden) gdots[(size_t)k * T + j] = a;
+        }
+    }
+    __syncthreads();
+    if (tid < dims_pb) {
+        int d = d0 + tid;
+        if (d < hidden) {
+            for (int j = 0; j < T; j++) {
+                float acc = 0.0f;
+                for (int s = 0; s < streams; s++) {
+                    float g = gdots[(size_t)(tid * streams + s) * T + j];
+                    float sig = 1.0f / (1.0f + expf(-g));
+                    const float* x =
+                        reinterpret_cast<const float*>(planes[s]) + (size_t)j * hidden;
+                    float normed =
+                        x[d] * inv_in[(size_t)j * streams + s] * nw[(size_t)s * hidden + d];
+                    acc += sig * normed;
+                }
+                mixed[(size_t)j * hidden + d] = acc * inv_streams;
+            }
+        }
+    }
+}
+
+extern "C" __global__ void hc_diet_stage3_bw_f32(
+        const unsigned long long* __restrict__ planes, const float* __restrict__ nw,
+        const float* __restrict__ inv_in, const unsigned short* __restrict__ wup,
+        const float* __restrict__ low_act, float* __restrict__ mixed,
+        int hidden, int rank, int streams, int dims_pb, int t, float inv_streams) {
+#define HC_B3(N) case N: hc_diet_stage3_bw_body<N>(planes, nw, inv_in, wup, low_act, mixed, hidden, rank, streams, dims_pb, inv_streams); break;
+    switch (t) {
+        HC_B3(1) HC_B3(2) HC_B3(3) HC_B3(4) HC_B3(5) HC_B3(6)
+        HC_B3(7) HC_B3(8) HC_B3(9) HC_B3(10) HC_B3(11) HC_B3(12)
+        default: break;
+    }
+#undef HC_B3
 }
