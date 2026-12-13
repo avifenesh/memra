@@ -685,6 +685,8 @@ struct Args {
     /// seed) with the spec-engagement receipt (rounds with accepts > 0). Requires
     /// --goldens.
     spec_sampled: bool,
+    /// Tokens for the sampled spec run when no --spec-ab is given.
+    spec_sampled_tokens: Option<usize>,
     /// Section-profile ONE spec run at this K (prof_section timers over the whole spec
     /// loop — draft + verify sections mixed; sync-bounded, shares are the signal).
     spec_profile: usize,
@@ -864,6 +866,7 @@ fn parse_args() -> Res<Args> {
         spec_k: 4,
         spec_ladder: Vec::new(),
         spec_sampled: false,
+        spec_sampled_tokens: None,
         spec_profile: 0,
         owngen: None,
         owngen_greedy: 256,
@@ -995,6 +998,11 @@ fn parse_args() -> Res<Args> {
                     .split(',')
                     .map(|s| s.parse::<usize>())
                     .collect::<Result<_, _>>()?;
+            }
+            "--spec-sampled-tokens" => {
+                args.opts.load_mtp = true;
+                args.spec_sampled = true;
+                args.spec_sampled_tokens = Some(value("--spec-sampled-tokens")?.parse()?);
             }
             "--spec-sampled" => {
                 args.opts.load_mtp = true;
@@ -3268,7 +3276,10 @@ fn main() -> Res<()> {
         // ---- vendor-default SAMPLED spec run (the serving law's probe shape) with the
         // spec-engagement receipt.
         if args.spec_sampled {
-            let toks = args.spec_ab.map(|(_, t)| t).unwrap_or(128);
+            let toks = args
+                .spec_sampled_tokens
+                .or(args.spec_ab.map(|(_, t)| t))
+                .unwrap_or(128);
             let k = args.spec_k;
             let cfg = memra_engine::qwen4exp_gpu::SpecSamplerCfg {
                 temperature: 1.0,

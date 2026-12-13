@@ -483,6 +483,15 @@ SAMPLED 115.0-116.3 tok/s (3 reps), plain decode 95.4-96.1, greedy spec 125.6-12
 lower. The laptop's charger dropped AC under load several times this session; reps taken on battery are discarded.
 A k=1 round: 2-row verify 14.8 ms (1.36 plain steps; verify rows run eager, decode steps graph-captured), MTP draft 0.76 ms.
 
+## Sampled single session past 126 (2026-12-13)
+
+- FP4 decode table in shared memory (`q4e_sel_g_body`, `q4e_gu_g_body`): Nsight showed the gate+up kernel at 23% achieved occupancy, 30% DRAM, 11.75 cycles/issue; the per-thread e2m1 table indexed by nibble lived in local memory. Bit-identical (`qwen4exp_gpu_gate` byte compares pass, `layout/smemtab/gpu-gate.tsv`). Locked decode 512/2K/8K 11.9-12.2 / 13.0-13.1 / 12.9-13.0 -> 11.6 / 12.4-12.6 / 12.2-12.3 ms.
+- Sampled verify top-k through `topk_rows_warp` (k bucket 32 for top_k 20). Same drafted/accepted counts as the old path (207 rounds, accept_hist 30,177).
+- `hcsplit` (stage-1 hyper-gate split into a norm+inject kernel plus a batched matvec): 0.3-0.5 ms slower, KL 0.00020; not kept (`layout/hcsplit`).
+- New gate flag `--spec-sampled-tokens N`: the sampled run alone, no plain/greedy arms before it.
+- Cooled sampled reps (card at or under 60-62 C before each, AC online, MTP k=1, trunkw8, hostcache=192, 600-token code prompt, 384 tokens, temp 1.0 / top_p 0.95 / top_k 20): **136.4, 135.0, 136.0 tok/s** (`layout/cooled/s1{a,b,c}.log`). Flare speed (MXFP8) on the same laptop: 126; Flare quality (BF16 dense): 94.
+- Earlier sampled figures (108-120) were the third arm of a plain/sampled/greedy run, on a card already warmed by the first two.
+
 ## Next
 
 1. Decode is ~15.7-16.1 ms at 8K. Left: the bf16 trunk matvecs (~5.9 ms), the n-gram SSD reads at the

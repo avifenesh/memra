@@ -1038,6 +1038,8 @@ struct StepPool {
     /// top-`topk_k` (id, logit) pairs (value-descending) in `topk_out` instead.
     topk_k: usize,
     topk_out: Vec<(u32, f32)>,
+    /// Row stride of `topk_out` (>= topk_k: the warp-sharded kernel's k bucket).
+    topk_stride: usize,
 }
 
 /// Per-stream slot names (hc_count is 4 on the artifact, 2 on the tiny plan; the loader
@@ -12889,10 +12891,21 @@ impl Qwen4ExpGpu {
         let topk_k = ws.topk_k;
         let out = if topk_k > 0 {
             prof_section(e, "logits.topk", || {
-                let (vals, ids) = e.topk_rows(&logits, t, self.vocab, topk_k)?;
-                let hv = e.gpu.stream().clone_dtoh(&vals.slice(0..t * topk_k))?;
-                let hi = e.gpu.stream().clone_dtoh(&ids.slice(0..t * topk_k))?;
+                // Warp-sharded top-k at the next k bucket (8/16/32): the first topk_k of a
+                // value-descending, lower-index-first list are the exact top-topk_k set.
+                let bucket = [8usize, 16, 32].into_iter().find(|&b| b >= topk_k);
+                let warp = match bucket {
+                    Some(b) => e.topk_rows_warp(&logits, t, self.vocab, b)?.map(|r| (r, b)),
+                    None => None,
+                };
+                let ((vals, ids), kk) = match warp {
+                    Some(x) => x,
+                    None => (e.topk_rows(&logits, t, self.vocab, topk_k)?, topk_k),
+                };
+                let hv = e.gpu.stream().clone_dtoh(&vals.slice(0..t * kk))?;
+                let hi = e.gpu.stream().clone_dtoh(&ids.slice(0..t * kk))?;
                 ws.topk_out = hi.into_iter().zip(hv).collect();
+                ws.topk_stride = kk;
                 Ok(Vec::new())
             })?
         // Verify fast path: per-row device argmax + a 4t-byte dtoh instead of the
@@ -18186,6 +18199,7 @@ impl Qwen4ExpGpu {
             state.ws.topk_k = 0;
             let host_logits = host_logits?;
             let topk_rows = std::mem::take(&mut state.ws.topk_out);
+            let topk_stride = state.ws.topk_stride.max(topk_k);
             // Deferred seam: the t == 1 zero-draft verify also commits through the
             // device argmax (want_argmax_t1) — no [1, vocab] row + host scan.
             let targets: Vec<u32> = if greedy && !tracing && (tlen > 1 || deferred) {
@@ -18196,7 +18210,7 @@ impl Qwen4ExpGpu {
                     .collect()
             } else if topk_k > 0 {
                 let cfg = sampler.as_ref().expect("sampled mode");
-                if topk_rows.len() != tlen * topk_k {
+                if topk_rows.len() != tlen * topk_stride {
                     return Err("qwen4exp_gpu: sampled verify top-k rows missing".into());
                 }
                 (0..tlen)
@@ -18204,7 +18218,7 @@ impl Qwen4ExpGpu {
                         sample_from_topk(
                             cfg,
                             &mut rng,
-                            &topk_rows[row * topk_k..(row + 1) * topk_k],
+                            &topk_rows[row * topk_stride..row * topk_stride + topk_k],
                         )
                     })
                     .collect()
