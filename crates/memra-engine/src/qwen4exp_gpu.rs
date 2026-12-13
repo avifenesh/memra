@@ -6530,6 +6530,34 @@ fn launch_hc_inject_two_stage(
     hidden: usize,
     chunks: usize,
 ) -> Res<()> {
+    if let (Some(w), true) = (
+        w_b16,
+        t >= PFGEMM_MIN_T && (streams == 4 || streams == 2) && hidden % 128 == 0,
+    ) {
+        let f = e.func("hc_inject_rows_bf16w_f32");
+        let cfg = LaunchConfig::for_num_elems((t * 32) as u32);
+        let cfg = LaunchConfig {
+            grid_dim: ((t * 32).div_ceil(256) as u32, 1, 1),
+            block_dim: (256, 1, 1),
+            shared_mem_bytes: cfg.shared_mem_bytes,
+        };
+        let (si, ti, hi) = (streams as i32, t as i32, hidden as i32);
+        let inv = 1.0f32 / streams as f32;
+        let stream = e.gpu.stream();
+        let mut b = stream.launch_builder(&f);
+        b.arg(normed)
+            .arg(w)
+            .arg(out)
+            .arg(&si)
+            .arg(&ti)
+            .arg(&hi)
+            .arg(&inv);
+        unsafe {
+            b.launch(cfg)?;
+        }
+        let _ = partials;
+        return Ok(());
+    }
     let cfg = LaunchConfig {
         grid_dim: (streams as u32, t as u32, chunks as u32),
         block_dim: (256, 1, 1),

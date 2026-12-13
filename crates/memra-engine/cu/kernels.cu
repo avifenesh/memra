@@ -6845,3 +6845,50 @@ extern "C" __global__ void qsa_idx_relu_sum_f32(const float* __restrict__ s, flo
     for (int h = 0; h < heads; h++) acc += fmaxf(s[((size_t)r * heads + h) * n_blocks + b], 0.0f);
     out[(size_t)r * n_blocks + b] = acc / scale;
 }
+
+// Prefill (t >= 64) inject gate: one warp per token computes all S stream scalars
+// out[s*t + tok] = 2*sigmoid(inv_streams * sum_j w[s][j] * x_tok[j]) over the wide row
+// x_tok = concat_s2 normed[s2][tok] (float4 loads, each read once), instead of one block per
+// (s, tok, chunk) + a reduce launch. Accumulation class. grid ceil(t*32/256), block 256.
+template <int S>
+__device__ __forceinline__ void hc_inject_rows_body(const float* __restrict__ normed,
+                                                    const unsigned short* __restrict__ w,
+                                                    float* __restrict__ out, int t, int hidden,
+                                                    float inv_streams) {
+    int gw = (blockIdx.x * blockDim.x + threadIdx.x) >> 5;
+    int lane = threadIdx.x & 31;
+    if (gw >= t) return;
+    int tok = gw;
+    long wide = (long)S * hidden;
+    float acc[S];
+    #pragma unroll
+    for (int s = 0; s < S; s++) acc[s] = 0.0f;
+    #pragma unroll
+    for (int s2 = 0; s2 < S; s2++) {
+        const float* x = normed + ((long)s2 * t + tok) * hidden;
+        for (int d = lane * 4; d < hidden; d += 128) {
+            float4 xv = *reinterpret_cast<const float4*>(x + d);
+            #pragma unroll
+            for (int s = 0; s < S; s++) {
+                uint2 wv = *reinterpret_cast<const uint2*>(w + s * wide + (long)s2 * hidden + d);
+                acc[s] += __uint_as_float(wv.x << 16) * xv.x
+                        + __uint_as_float(wv.x & 0xffff0000u) * xv.y
+                        + __uint_as_float(wv.y << 16) * xv.z
+                        + __uint_as_float(wv.y & 0xffff0000u) * xv.w;
+            }
+        }
+    }
+    #pragma unroll
+    for (int s = 0; s < S; s++) {
+        float a = acc[s];
+        for (int o = 16; o > 0; o >>= 1) a += __shfl_xor_sync(0xffffffff, a, o);
+        if (lane == 0) out[(long)s * t + tok] = 2.0f / (1.0f + expf(-(a * inv_streams)));
+    }
+}
+extern "C" __global__ void hc_inject_rows_bf16w_f32(const float* __restrict__ normed,
+                                                    const unsigned short* __restrict__ w,
+                                                    float* __restrict__ out, int streams, int t,
+                                                    int hidden, float inv_streams) {
+    if (streams == 4) hc_inject_rows_body<4>(normed, w, out, t, hidden, inv_streams);
+    else if (streams == 2) hc_inject_rows_body<2>(normed, w, out, t, hidden, inv_streams);
+}
