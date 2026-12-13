@@ -597,6 +597,39 @@ Estimate (greedy acceptance, the optimistic case): block 8 -> 3.56 / (~34 ms ver
 Short context (same probe, p600, no depth pad): t=1 7.8 ms, t=4 16.0 ms, t=8 25.9 ms (a verify row costs ~2.6 ms more each: routed experts are read per row). Tether block 8 at its validation acceptance (4.04 tokens per cycle, greedy): 4.04 / (25.9 + ~2.5 ms draft: 1 GB drafter + an 8-row lm_head) ~ 142 tok/s; block 4 ~ 2.5 / 18.5 ~ 137 tok/s. The existing MTP head already does 142.5 tok/s greedy (k=1, same prompt) and 129 sampled. A Tether port does not beat the in-engine MTP on this engine at any measured depth while multi-row verify scales with the row count; port not started.
 Side finding: `--spec-ab` / greedy-prompt gates prefill the whole prompt un-chunked (t=30720 GDN slabs ~1 GB) and OOM at 30k; 30k spec runs must use the ladder path (`--ladder-spec`).
 
+## Multi-row verify at 30k and MTP decode (2026-12-13, later)
+
+Instrument: `--ladder-vcost t1,t2,..` prices verify chunks on the ladder's own state after the 30k prefill (decode residency: promote reserve 3200, hostcache 192), exact and vfuse arms (`MEMRA_VCOST_ARMS`), 12 timed chunks per t plus a sync-bounded section split. The standalone `--verify-cost-probe` above ran a worse residency (hostcache 0, reserve 4800): t=8 66 ms there against 29 ms here, so the Tether estimates above were too pessimistic.
+
+Verify chunk at 30k, exact arm (ms, median of 12):
+
+| build | t=1 | t=2 | t=3 | t=4 | t=8 |
+|---|---|---|---|---|---|
+| start (a9e4b8d70c) | 8.41 | 13.29 | | 18.03 | 29.05 |
+| gdnmt + hyper-gate stage 1 one barrier per row | 8.43 | 12.76 | | 16.45 | 26.38 |
+| stage-1 rows per block 4 | 8.40 | 12.48 | | 16.27 | 25.83 |
+| q8twt (compile-time-T rows_tw) | 8.43 | 12.25 | | 15.96 | 24.74 |
+| w8t (q4e_w8_row over T columns) + stacked multi_t + stage-1 prefetch | 8.42 | 11.49 | 13.36 | 14.98 | 24.88 |
+
+What the t=2 chunk costs on top of t=1 (nsys, 4K rung, kernel deltas per chunk before w8t): dense trunk W8 +0.5 ms plus 351 extra launches, hyper-gate MT stages +0.63, routed experts +1.0 (the union of two tokens' experts, bandwidth-bound), GDN +0.3; GPU busy 81% of the wall. Every change is bit-identical per column to the t == 1 decode program (gpu gate: gdnmt and w8t oracles, hc-diet MT oracle; 40 PASS).
+
+MTP k=1 at 30k (`--ladder-spec 1 --ladder-spec-sampled S`, 1024-token co-prefill chunks, hostcache 128, 384 tokens, balanced profile, temp 1.0 / top_p 0.95 / top_k 20):
+
+| build | seed 7 | seed 11 | seed 13 | mean |
+|---|---|---|---|---|
+| q8twt | 130.8 | 132.7 | 127.4 | 130.3 |
+| + hcwarm 128 | 132.0 | 134.9 | 129.8 | 132.2 |
+| + w8t, multi_t, stage-1 prefetch (687dc15f0d) | **137.1** | **140.8** | **135.0** | **137.6** |
+
+| + FR-Spec draft trim (`--draft-trim q4e-ranks-ogblend-32768.txt`) | **140.8** | **152.2** | **138.6** | **143.9** |
+| + trim + `--spec-defer` | 141.6 | 149.3 | 141.5 | 144.1 (neutral) |
+
+Published 30k decode: Flare W4A4 117, MXFP8 128. Acceptance 0.76-0.87 (sampled). The trim fix: with `trunkw8` the lm-head bf16 twin is a resident placeholder, so `build_draft_trim` gathered rows out of a 256-byte slab (cudarc unwrap panic); it now dequantizes the trimmed rows from the q8 mirror and makes the trimmed head resident q8 (draft-only; the verify chunk stays full-vocab). Greedy k=1 at 30k: 149.2 tok/s, acceptance 0.91. Greedy spec k=1 and k=3 = plain greedy for all 128 tokens at 30k.
+Negative: MTP k=2 (122.8 / 132.8, acceptance 0.51-0.59) and k=3 (106.2, 0.40) lose to k=1; `--spec-defer` OOMs at 30k (full-vocab chain table beside hostcache 128); stage-1 rows per block 8 = 4.
+hcwarm: the slow stretches in a 384-token run move with the seed (seed 7 slow first ~100 tokens, seed 13 around 100-200), so most of the spread is the sampled text, not warm-up; warming the hostcache from the last prefill chunk is worth ~1.5%.
+
+Tether v4 with these costs (sampled acceptance not measured; greedy validation 3.56 tokens per cycle at 4K+): block 4 needs ~2.3 accepted tokens per cycle at t=4 (15.0 ms) + ~2.5 ms draft just to match MTP k=1; block 8 at t=8 (24.9 ms) needs ~3.6. The in-engine MTP head is the better drafter on this engine at 30k; a Tether port is not justified on these numbers.
+
 ## Next
 
 1. Decode is ~15.7-16.1 ms at 8K. Left: the bf16 trunk matvecs (~5.9 ms), the n-gram SSD reads at the

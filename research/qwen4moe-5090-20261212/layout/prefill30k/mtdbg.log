@@ -1,0 +1,24 @@
+# qwen4exp_real_gate	label=mtdbg	binary_sha256=b1590f7fcbd1d7506aba6716d46718378cc2649db8cfd26df1b9d5940f790ac6	ckpt=/home/avifenesh/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=true	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
+# cache	kv_quant=q8_0/q8_0	idxq=q8	golden_pin=false	seams_env=kvq,idxq=q8,trunkw8,hostcache=128
+# vram	post-engine	0, 329 MiB, 24463 MiB
+# load	39.6s
+# vram	post-load	0, 5577 MiB, 24463 MiB
+# trunk-w8-diet	freed=1733.2MiB
+# vram	post-w8-diet	0, 6665 MiB, 24463 MiB	pool_used=3539MiB pool_reserved=6368MiB
+# pool	pre-promote	pool_used=3539MiB pool_reserved=6368MiB
+# promote-experts	reserve=3200MiB	budget=15912.8MiB	layers=36	bytes=15552.1MiB
+# vram	post-promote	0, 19689 MiB, 24463 MiB
+# hostcache	slots=128	layers=4	bytes=864.0MiB
+
+thread 'main' (3765452) panicked at /home/avifenesh/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cudarc-0.19.8/src/driver/safe/core.rs:1917:32:
+called `Option::unwrap()` on a `None` value
+stack backtrace:
+   0: __rustc::rust_begin_unwind
+   1: core::panicking::panic_fmt
+   2: core::panicking::panic
+   3: core::option::unwrap_failed
+   4: <memra_engine::qwen4exp_gpu::Qwen4ExpGpu>::build_draft_trim
+   5: qwen4exp_real_gate::main
+note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.
+EXIT 101

@@ -12838,6 +12838,29 @@ impl Qwen4ExpGpu {
         // Gather the bf16 twin when it exists (the arm the trunk seam runs) and SKIP the
         // f32 gather entirely — at N=32768 that is 168 MB instead of 503 MB, and the f32
         // arm would be dead residency. No twin => gather f32, the only arm available.
+        // trunkw8 diet: the head's bf16 twin is a resident placeholder keying planar q8_0
+        // mirrors. Gather the trimmed rows dequantized from the mirror, then make the trimmed
+        // head resident q8 again (draft-side only: the verify chunk stays full-vocab).
+        if let Some(full) = src_b16
+            && w8_resident(e, full).is_some()
+        {
+            let mut trim = e.alloc_u8_uninit(n * hidden * 2)?;
+            for (row, &id) in ids.iter().enumerate() {
+                let one = w8_rows_bf16(e, full, hidden, id as usize, 1)?;
+                e.copy_u8_range_into(&mut trim, row * hidden * 2, &one, 0, hidden * 2)?;
+            }
+            let mut slot = Some(trim);
+            w8_make_resident(e, &mut slot, hidden, &[])?;
+            e.gpu.stream().synchronize()?;
+            self.draft_trim = Some(DraftTrim {
+                n,
+                d2t: ids.to_vec(),
+                head: None,
+                head_b16: slot,
+            });
+            self.draft_trim_parked = None;
+            return Ok(());
+        }
         let (head_b16, head) = match src_b16 {
             Some(full) => {
                 let mut trim = e.alloc_u8_uninit(n * hidden * 2)?;
