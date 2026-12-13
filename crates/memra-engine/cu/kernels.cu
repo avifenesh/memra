@@ -6892,3 +6892,18 @@ extern "C" __global__ void hc_inject_rows_bf16w_f32(const float* __restrict__ no
     if (streams == 4) hc_inject_rows_body<4>(normed, w, out, t, hidden, inv_streams);
     else if (streams == 2) hc_inject_rows_body<2>(normed, w, out, t, hidden, inv_streams);
 }
+
+// Multi-session batched decode: q4e_sdpa_fd_partial_q8q8 over rows that belong to different
+// sessions — row qt (grid.y) reads its own session's quantized K/V cache through the pointer
+// tables. Same per-row program as the single-session kernel.
+extern "C" __global__ void __launch_bounds__(256) q4e_sdpa_fd_partial_q8q8_tab(
+        const float* __restrict__ Q, const unsigned long long* __restrict__ Kt,
+        const unsigned long long* __restrict__ Vt,
+        float* __restrict__ Op, float* __restrict__ Mp, float* __restrict__ Lp,
+        const int* __restrict__ pos_list, const int* __restrict__ row_meta,
+        int hd, int nh, int nkv, int T, int ns, float scale, long ktb, long vtb) {
+    const uint8_t* K = reinterpret_cast<const uint8_t*>(Kt[blockIdx.y]);
+    const uint8_t* V = reinterpret_cast<const uint8_t*>(Vt[blockIdx.y]);
+    q4e_sdpa_fd_partial_body<true, true>(Q, K, V, Op, Mp, Lp, pos_list, row_meta, hd, nh, nkv, T,
+                                         ns, scale, ktb, vtb);
+}

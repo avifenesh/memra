@@ -15436,7 +15436,16 @@ impl Qwen4ExpGpu {
         let mut krow = ws.take_f32(e, "qsa.b.k", nkv * hd, 0)?;
         let mut vrow = ws.take_f32(e, "qsa.b.v", nkv * hd, 0)?;
         let mut mrow = ws.take_f32(e, "qsa.b.m", hidden, 0)?;
-        let mut qrow = ws.take_f32(e, "qsa.b.q", nh * hd, 0)?;
+        let budget = qsa.overlay.budget_blocks as usize;
+        let per_row = budget * block_size + block_size;
+        let mut all_pos = ws.take_i32_slot(e, "qsa.b.pos", t * per_row, 0)?;
+        let mut meta: Vec<i32> = Vec::with_capacity(2 * t);
+        let mut kptr: Vec<u64> = Vec::with_capacity(t);
+        let mut vptr: Vec<u64> = Vec::with_capacity(t);
+        let mut v8_all = true;
+        let mut off = 0usize;
+        let mut max_count = 0usize;
+        let mut batched = true;
         for (b, st) in states.iter_mut().enumerate() {
             let MixerState::Qsa {
                 kv,
@@ -15480,44 +15489,122 @@ impl Qwen4ExpGpu {
                 false,
             )?;
             ws.dev_sel_ok = false;
-            let dev_count = ws.dev_sel.take();
-            let pos_name: &'static str = if dev_count.is_some() {
-                "qsa.devpos"
-            } else {
-                "qsa.selpos"
-            };
-            let (pos_dev, meta, max_count) = match dev_count {
-                Some(count) => (
-                    ws.take_i32_slot(e, "qsa.devpos", count, 0)?,
-                    vec![0i32, count as i32],
-                    count,
-                ),
+            let (c, from_dev) = match ws.dev_sel.take() {
+                Some(c) => (c, true),
                 None => {
                     if sels.len() != 1 {
                         return Err("qwen4exp_gpu: batched QSA wants one selection row".into());
                     }
-                    let (pos_flat, meta, max_count) = rowsel_positions(&sels, block_size);
-                    (ws.take_i32(e, "qsa.selpos", &pos_flat, 0)?, meta, max_count)
+                    let (pos_flat, _, c) = rowsel_positions(&sels, block_size);
+                    let p = ws.take_i32(e, "qsa.selpos", &pos_flat, 0)?;
+                    ws.put_i32("qsa.selpos", p);
+                    (c, false)
                 }
             };
-            let meta_dev = ws.take_i32(e, "qsa.selmeta", &meta, 0)?;
-            e.copy_range_into(&mut qrow, 0, &q, b * nh * hd, nh * hd)?;
-            let mut att1 = ws.take_f32(e, "qsa.att", nh * hd, 0)?;
-            let kv_in = match kv {
-                QsaKvStore::Q8Q5 { k, v, v8 } => FdKv::Q8Q5(k, v, *v8),
+            if c > per_row {
+                batched = false;
+            }
+            {
+                let name = if from_dev { "qsa.devpos" } else { "qsa.selpos" };
+                let p = ws.take_i32_slot(e, name, c, 0)?;
+                if batched {
+                    let mut dst = all_pos.slice_mut(off..off + c);
+                    e.gpu.stream().memcpy_dtod(&p.slice(0..c), &mut dst)?;
+                }
+                ws.put_i32(name, p);
+            }
+            meta.push(off as i32);
+            meta.push(c as i32);
+            off += c;
+            max_count = max_count.max(c);
+            match kv {
+                QsaKvStore::Q8Q5 { k, v, v8 } => {
+                    let stream = e.gpu.stream();
+                    kptr.push(k.device_ptr(&stream).0);
+                    vptr.push(v.device_ptr(&stream).0);
+                    v8_all &= *v8;
+                }
                 QsaKvStore::F32 { .. } => {
                     return Err("qwen4exp_gpu: batched QSA reached an f32 cache".into());
                 }
-            };
-            launch_q4e_sdpa_fd(
-                e, &qrow, kv_in, &mut att1, &pos_dev, &meta_dev, hd, nh, nkv, 1, max_count, scale,
-            )?;
-            e.copy_range_into(&mut attended, b * nh * hd, &att1, 0, nh * hd)?;
-            ws.put_f32("qsa.att", att1);
-            ws.put_i32(pos_name, pos_dev);
-            ws.put_i32("qsa.selmeta", meta_dev);
+            }
         }
-        ws.put_f32("qsa.b.q", qrow);
+        let n_split = max_count.div_ceil(FDEC_CH).max(1);
+        if !batched || !v8_all || n_split > 64 || hd > 256 || hd % 32 != 0 || nh / nkv > 8 {
+            return Err(
+                "qwen4exp_gpu: batched QSA attention outside the table kernel's geometry".into(),
+            );
+        }
+        {
+            let mut tab = kptr.clone();
+            tab.extend_from_slice(&vptr);
+            let tab_dev = ws.take_u64_h2d(e, "qsa.b.kvtab", &tab, 0)?;
+            let meta_dev = ws.take_i32(e, "qsa.b.meta", &meta, 0)?;
+            let rows = t * nh * n_split;
+            let mut o_part = ws.take_f32(e, "qsa.b.op", rows * hd, 0)?;
+            let mut m_part = ws.take_f32(e, "qsa.b.mp", rows, 0)?;
+            let mut l_part = ws.take_f32(e, "qsa.b.lp", rows, 0)?;
+            let kv_dim = nkv * hd;
+            let (ktb, vtb) = (
+                q8_row_bytes(kv_dim) as i64,
+                v_row_bytes(true, kv_dim) as i64,
+            );
+            let (hdi, nhi, nkvi, ti, nsi) =
+                (hd as i32, nh as i32, nkv as i32, t as i32, n_split as i32);
+            let stream = e.gpu.stream();
+            let kt = tab_dev.slice(0..t);
+            let vt = tab_dev.slice(t..2 * t);
+            let f = e.func("q4e_sdpa_fd_partial_q8q8_tab");
+            let cfg = LaunchConfig {
+                grid_dim: (nkv as u32, t as u32, n_split as u32),
+                block_dim: (256, 1, 1),
+                shared_mem_bytes: 0,
+            };
+            let mut lb = stream.launch_builder(&f);
+            lb.arg(&q)
+                .arg(&kt)
+                .arg(&vt)
+                .arg(&mut o_part)
+                .arg(&mut m_part)
+                .arg(&mut l_part)
+                .arg(&all_pos)
+                .arg(&meta_dev)
+                .arg(&hdi)
+                .arg(&nhi)
+                .arg(&nkvi)
+                .arg(&ti)
+                .arg(&nsi)
+                .arg(&scale)
+                .arg(&ktb)
+                .arg(&vtb);
+            unsafe {
+                lb.launch(cfg)?;
+            }
+            let f = e.func("q4e_sdpa_fd_combine");
+            let cfg = LaunchConfig {
+                grid_dim: (nh as u32, t as u32, 1),
+                block_dim: (256, 1, 1),
+                shared_mem_bytes: 0,
+            };
+            let mut lb = stream.launch_builder(&f);
+            lb.arg(&o_part)
+                .arg(&m_part)
+                .arg(&l_part)
+                .arg(&mut attended)
+                .arg(&hdi)
+                .arg(&nhi)
+                .arg(&ti)
+                .arg(&nsi);
+            unsafe {
+                lb.launch(cfg)?;
+            }
+            ws.put_f32("qsa.b.op", o_part);
+            ws.put_f32("qsa.b.mp", m_part);
+            ws.put_f32("qsa.b.lp", l_part);
+            ws.put_i32("qsa.b.meta", meta_dev);
+            ws.put_u64("qsa.b.kvtab", tab_dev);
+        }
+        ws.put_i32("qsa.b.pos", all_pos);
         ws.put_f32("qsa.b.m", mrow);
         ws.put_f32("qsa.b.v", vrow);
         ws.put_f32("qsa.b.k", krow);

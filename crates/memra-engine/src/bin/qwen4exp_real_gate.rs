@@ -3311,11 +3311,32 @@ fn main() -> Res<()> {
                 .take(n)
                 .map(|s| s.parse::<u32>())
                 .collect::<Result<_, _>>()?;
-            let mut st = model.alloc_state_reserve(&engine, ids.len() + 64, chunk, None)?;
+            let turn: usize = std::env::var("MEMRA_GATE_TURN_TOKENS")
+                .ok()
+                .and_then(|v| v.parse().ok())
+                .unwrap_or(0);
+            let all: Vec<u32> = std::fs::read_to_string(&path)?
+                .split(|c: char| c.is_whitespace() || c == ',')
+                .filter(|s| !s.is_empty())
+                .take(n + turn)
+                .map(|s| s.parse::<u32>())
+                .collect::<Result<_, _>>()?;
+            let mut st = model.alloc_state_reserve(&engine, ids.len() + turn + 64, chunk, None)?;
             memra_engine::qwen4exp_gpu::prof::enable();
             let t0 = Instant::now();
             model.prefill_extend(&engine, &ids, &mut st, chunk)?;
             let wall = ms(t0);
+            if turn > 0 && all.len() == n + turn {
+                // Later turn: the next user turn appended to the live state (prefix reused),
+                // timed to its last row's logits.
+                let t1 = Instant::now();
+                let row = model.prefill_extend(&engine, &all[n..], &mut st, chunk)?;
+                let tm = ms(t1);
+                println!(
+                    "# later-turn\tcontext={n}\tturn_tokens={turn}\tttft_ms={tm:.1}\tlogits={}",
+                    row.len()
+                );
+            }
             let mut rows = memra_engine::qwen4exp_gpu::prof::take();
             rows.sort_by(|a, b| b.1.total_cmp(&a.1));
             let mut out = format!(
