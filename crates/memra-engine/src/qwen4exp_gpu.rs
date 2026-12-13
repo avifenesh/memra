@@ -5857,26 +5857,37 @@ fn launch_q4e_kv_dequant_rows(
         "q4e_kv_dequant_rows"
     });
     let blocks = kv_dim.div_ceil(32);
-    let cfg = LaunchConfig {
-        grid_dim: (blocks as u32, rows as u32, 1),
-        block_dim: (32, 1, 1),
-        shared_mem_bytes: 0,
-    };
-    let (r0i, dk, dv) = (r0 as i32, kv_dim as i32, kv_dim as i32);
+    let (dk, dv) = (kv_dim as i32, kv_dim as i32);
     let (ktb, vtb) = (q8_row_bytes(kv_dim) as i64, v_row_bytes(v8, kv_dim) as i64);
     let stream = e.gpu.stream();
-    let mut b = stream.launch_builder(&f);
-    b.arg(k)
-        .arg(v)
-        .arg(k_out)
-        .arg(v_out)
-        .arg(&r0i)
-        .arg(&dk)
-        .arg(&dv)
-        .arg(&ktb)
-        .arg(&vtb);
-    unsafe {
-        b.launch(cfg)?;
+    // grid.y caps at 65,535 rows: contexts past 64K (the 120k cell) launch in row ranges
+    // (each range reads rows r0 + c0.. and writes its own output slice — same bytes).
+    const ROWS_MAX: usize = 65535;
+    let mut c0 = 0usize;
+    while c0 < rows {
+        let n = ROWS_MAX.min(rows - c0);
+        let cfg = LaunchConfig {
+            grid_dim: (blocks as u32, n as u32, 1),
+            block_dim: (32, 1, 1),
+            shared_mem_bytes: 0,
+        };
+        let r0i = (r0 + c0) as i32;
+        let mut ko = k_out.slice_mut(c0 * kv_dim..(c0 + n) * kv_dim);
+        let mut vo = v_out.slice_mut(c0 * kv_dim..(c0 + n) * kv_dim);
+        let mut b = stream.launch_builder(&f);
+        b.arg(k)
+            .arg(v)
+            .arg(&mut ko)
+            .arg(&mut vo)
+            .arg(&r0i)
+            .arg(&dk)
+            .arg(&dv)
+            .arg(&ktb)
+            .arg(&vtb);
+        unsafe {
+            b.launch(cfg)?;
+        }
+        c0 += n;
     }
     Ok(())
 }
@@ -15388,22 +15399,61 @@ impl Qwen4ExpGpu {
             prof_section(e, "qsa.fa_mask", || {
                 let words = t_kv.div_ceil(32);
                 let mut keep = vec![0u32; t * words];
-                for (r, sel) in sels.iter().enumerate() {
-                    let row = &mut keep[r * words..(r + 1) * words];
-                    let mut set = |p: usize| row[p >> 5] |= 1u32 << (p & 31);
+                // Same bits as the per-position loop: a block whose positions stay inside one
+                // 32-bit word (block_size divides 32, block-aligned starts) is one mask OR; rows
+                // fill on host threads (independent rows), then the words upload as-is.
+                let fill_row = |row: &mut [u32], sel: &RowSel| {
+                    fn setb(row: &mut [u32], p: usize) {
+                        row[p >> 5] |= 1u32 << (p & 31);
+                    }
                     if sel.full {
-                        (0..sel.visible).for_each(&mut set);
+                        (0..sel.visible).for_each(|p| setb(row, p));
                     } else {
+                        let word_block = block_size > 0 && 32 % block_size == 0;
+                        let bmask: u32 = if word_block && block_size < 32 {
+                            (1u32 << block_size) - 1
+                        } else {
+                            u32::MAX
+                        };
                         for &block in &sel.blocks {
                             let first = block as usize * block_size;
-                            (first..first + block_size).for_each(&mut set);
+                            if word_block {
+                                row[first >> 5] |= bmask << (first & 31);
+                            } else {
+                                (first..first + block_size).for_each(|p| setb(row, p));
+                            }
                         }
                         let complete = sel.visible / block_size;
-                        (complete * block_size..sel.visible).for_each(&mut set);
+                        (complete * block_size..sel.visible).for_each(|p| setb(row, p));
+                    }
+                };
+                const KEEP_PAR_MIN: usize = 256;
+                if t >= KEEP_PAR_MIN {
+                    let threads = std::thread::available_parallelism()
+                        .map(|n| n.get())
+                        .unwrap_or(1)
+                        .clamp(1, 16);
+                    let per = t.div_ceil(threads);
+                    std::thread::scope(|scope| {
+                        for (ci, part) in keep.chunks_mut(per * words).enumerate() {
+                            let sels = &sels;
+                            let fill_row = &fill_row;
+                            scope.spawn(move || {
+                                for (j, row) in part.chunks_mut(words).enumerate() {
+                                    fill_row(row, &sels[ci * per + j]);
+                                }
+                            });
+                        }
+                    });
+                } else {
+                    for (r, sel) in sels.iter().enumerate() {
+                        fill_row(&mut keep[r * words..(r + 1) * words], sel);
                     }
                 }
-                let keep_i: Vec<i32> = keep.iter().map(|&w| w as i32).collect();
-                let keep_dev = e.htod_i32(&keep_i)?;
+                // u32 -> i32 is a bit-preserving reinterpretation of the same words.
+                let keep_i: &[i32] =
+                    unsafe { std::slice::from_raw_parts(keep.as_ptr() as *const i32, keep.len()) };
+                let keep_dev = e.htod_i32(keep_i)?;
                 let n_kv = t_kv * nkv * hd;
                 let mut kf = e.uninit(n_kv)?;
                 let mut vf = e.uninit(n_kv)?;

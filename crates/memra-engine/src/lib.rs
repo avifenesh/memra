@@ -29250,17 +29250,30 @@ impl Engine {
                 b.launch(cfgc)?;
             }
         }
-        let f = self.func("fa_prefill_bf16kv_pp_mask");
+        // fah2 (default ON, MEMRA_FA_H2=0 off): two query heads of one KV group per CTA share each
+        // staged K/V tile (8 warps); bit-identical per output to the single-head kernel.
+        let h2 = {
+            static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+            *ON.get_or_init(|| std::env::var("MEMRA_FA_H2").as_deref() != Ok("0"))
+        } && n_head_kv > 0
+            && (n_head / n_head_kv) % 2 == 0;
+        let hpb: usize = if h2 { 2 } else { 1 };
+        let f = self.func(if h2 {
+            "fa_prefill_bf16kv_pp_mask_h2"
+        } else {
+            "fa_prefill_bf16kv_pp_mask"
+        });
+        let warps = warps * hpb as u32;
         let kv_stages = 2;
-        let shmem = (2 * (kv_stages * 2 * BK * head_dim + block_q * BK)
-            + 4 * (block_q * BK + 2 * block_q)) as u32;
+        let shmem = (2 * (kv_stages * 2 * BK * head_dim + hpb * block_q * BK)
+            + 4 * (hpb * block_q * BK + 2 * hpb * block_q)) as u32;
         use cudarc::driver::sys::CUfunction_attribute_enum as A;
         f.set_attribute(
             A::CU_FUNC_ATTRIBUTE_MAX_DYNAMIC_SHARED_SIZE_BYTES,
             shmem as i32,
         )?;
         let cfg = LaunchConfig {
-            grid_dim: (t.div_ceil(block_q) as u32, n_head as u32, 1),
+            grid_dim: (t.div_ceil(block_q) as u32, (n_head / hpb) as u32, 1),
             block_dim: (32, warps, 1),
             shared_mem_bytes: shmem,
         };

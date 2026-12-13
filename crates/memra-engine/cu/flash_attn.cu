@@ -1067,7 +1067,7 @@ static __device__ __forceinline__ int fa_next_live(const unsigned* __restrict__ 
         k += BK;
     return k;
 }
-template<int HD, int NW = N_WARPS, bool BF16KV = false, bool MASK = false>
+template<int HD, int NW = N_WARPS, bool BF16KV = false, bool MASK = false, int HPB = 1>
 static __device__ __forceinline__ void fa_prefill_f32_pp_body(
         const float* __restrict__ Q, const float* __restrict__ K,
         const float* __restrict__ V, float* __restrict__ O,
@@ -1081,13 +1081,18 @@ static __device__ __forceinline__ void fa_prefill_f32_pp_body(
     constexpr int BQ        = M_ROWS * NW;   // CTA query-row tile (BQ at NW=4)
     const int warp = threadIdx.y;
     const int lane = threadIdx.x;
-    const int head    = blockIdx.y;
+    // HPB heads per CTA (GQA packing): warps [h*NW, (h+1)*NW) serve head blockIdx.y*HPB + h over
+    // the SAME query rows and the SAME K/V tiles (heads of one KV group) — each warp's math is
+    // the HPB == 1 program verbatim, only the K/V staging is shared.
+    const int hsub = warp / NW;
+    const int wq   = warp - hsub * NW;
+    const int head    = blockIdx.y * HPB + hsub;
     const int kv_head = head / (n_head / n_head_kv);
     // (FA4-class reversed-x causal swizzle probed FLAT here 2026-07-30: −0.2% pp1736
     // 31B / +0.1% pp512 9B x3 interleaved — the grid is fully waved at prefill shapes
     // on 82 SMs, no tail to pack. Seam removed per flags doctrine.)
     const int q_base  = blockIdx.x * BQ;
-    const int qrow_base = q_base + warp*M_ROWS;
+    const int qrow_base = q_base + wq*M_ROWS;
     if (head >= n_head || q_base >= T) return;
     const int nqw = min(M_ROWS, T - qrow_base);
 
@@ -1097,12 +1102,12 @@ static __device__ __forceinline__ void fa_prefill_f32_pp_body(
     constexpr int KV_STAGES = BF16KV ? 2 : 1;
     __nv_bfloat16* sK = (__nv_bfloat16*)smem_raw;                 // KV_STAGES*BK*HEAD_DIM
     __nv_bfloat16* sV = sK + KV_STAGES*BK*HEAD_DIM;               // KV_STAGES*BK*HEAD_DIM
-    __nv_bfloat16* sP = sV + KV_STAGES*BK*HEAD_DIM;               // BQ*BK
+    __nv_bfloat16* sP = sV + KV_STAGES*BK*HEAD_DIM;               // HPB*BQ*BK
     // sS retained ONLY as the alpha broadcast slot (BQ f32 is enough but
     // keep the same layout offsets so the launcher smem calc is unchanged).
-    float* sS = (float*)(sP + BQ*BK);                        // BQ*BK f32
-    float* sM = sS + BQ*BK;                                  // BQ f32
-    float* sL = sM + BQ;                                     // BQ f32
+    float* sS = (float*)(sP + HPB*BQ*BK);                    // HPB*BQ*BK f32
+    float* sM = sS + HPB*BQ*BK;                              // HPB*BQ f32
+    float* sL = sM + HPB*BQ;                                 // HPB*BQ f32
     __nv_bfloat16* sPw = sP + warp*M_ROWS*BK;
     float* sMw = sM + warp*M_ROWS;
     float* sLw = sL + warp*M_ROWS;
@@ -1126,7 +1131,7 @@ static __device__ __forceinline__ void fa_prefill_f32_pp_body(
             const int bt0 = warp*WARP_SZ + lane;
             const __nv_bfloat16* Kb = (const __nv_bfloat16*)K;
             const __nv_bfloat16* Vb = (const __nv_bfloat16*)V;
-            for (int i8 = bt0; i8 < BK*HEAD_DIM/8; i8 += NW*WARP_SZ) {
+            for (int i8 = bt0; i8 < BK*HEAD_DIM/8; i8 += NW*HPB*WARP_SZ) {
                 int kk = (i8 * 8) / HEAD_DIM, d = (i8 * 8) % HEAD_DIM;
                 int ok = (kk < nk0) ? 16 : 0;
                 unsigned dk = (unsigned)__cvta_generic_to_shared(sK + i8*8);
@@ -1170,7 +1175,7 @@ static __device__ __forceinline__ void fa_prefill_f32_pp_body(
                     __nv_bfloat16* nV = sV + (((MASK ? (stage_ ^ 1) : (k0 / BK + 1))) & 1) * BK*HEAD_DIM;
                     const __nv_bfloat16* Kb = (const __nv_bfloat16*)K;
                     const __nv_bfloat16* Vb = (const __nv_bfloat16*)V;
-                    for (int i8 = bt; i8 < BK*HEAD_DIM/8; i8 += NW*WARP_SZ) {
+                    for (int i8 = bt; i8 < BK*HEAD_DIM/8; i8 += NW*HPB*WARP_SZ) {
                         int kk = (i8 * 8) / HEAD_DIM, d = (i8 * 8) % HEAD_DIM;
                         int ok = (kk < nnk) ? 16 : 0;
                         unsigned dk = (unsigned)__cvta_generic_to_shared(nK + i8*8);
@@ -1219,6 +1224,15 @@ static __device__ __forceinline__ void fa_prefill_f32_pp_body(
             // ---- SOFTMAX on registers: scale + causal mask, then 4-lane reduce ----
             // Sc[g].x[l]: row (l<2?r_lo:r_hi), col g*8 + c0 + (l&1).
             float s_tile_max_lo = NEG_INF, s_tile_max_hi = NEG_INF;
+            // MASK: a BK == 32 tile at a 32-aligned k0 is ONE keep word per query row, so each lane
+            // loads its two rows' words once per tile instead of one global read per score (same
+            // bit tested, same predicate — bit-identical).
+            unsigned kw_lo = 0xffffffffu, kw_hi = 0xffffffffu;
+            if constexpr (MASK) {
+                const int qlo = qrow_base + r_lo, qhi = qrow_base + r_hi;
+                if (qlo < T) kw_lo = keep[(size_t)qlo * keep_words + (k0 >> 5)];
+                if (qhi < T) kw_hi = keep[(size_t)qhi * keep_words + (k0 >> 5)];
+            }
             #pragma unroll
             for (int g = 0; g < BK/N_KEYS; ++g) {
                 #pragma unroll
@@ -1231,10 +1245,9 @@ static __device__ __forceinline__ void fa_prefill_f32_pp_body(
                     if (causal_i && (k0 + col) > q_pos) s = NEG_INF;
                     if (window > 0 && (k0 + col) < q_pos - (window - 1)) s = NEG_INF;
                     if constexpr (MASK) {
-                        const int qi = qrow_base + row;
                         const int key = k0 + col;
-                        if (qi < T && key < T_kv
-                            && !((keep[(size_t)qi * keep_words + (key >> 5)] >> (key & 31)) & 1u))
+                        const unsigned kw = (l < 2) ? kw_lo : kw_hi;
+                        if (key < T_kv && !((kw >> (key & 31)) & 1u))
                             s = NEG_INF;
                     }
                     Sc[g].x[l] = s;
@@ -3678,6 +3691,17 @@ extern "C" __global__ void __launch_bounds__(N_WARPS*WARP_SZ, FA_PP_MINBLOCKS) f
         float scale, int causal, const unsigned* __restrict__ keep, int keep_words)
 {
     fa_prefill_f32_pp_body<256, N_WARPS, true, true>(Q, K, V, O, head_dim, n_head, n_head_kv, T, T_kv,
+                                                    scale, causal, 0, keep, keep_words);
+}
+// GQA-packed twin (fah2): two query heads of one KV group per CTA (8 warps) share every staged
+// K/V tile; per-warp math is the single-head kernel's, so outputs are bit-identical to it.
+extern "C" __global__ void __launch_bounds__(2*N_WARPS*WARP_SZ, 1) fa_prefill_bf16kv_pp_mask_h2(
+        const float* __restrict__ Q, const float* __restrict__ K,
+        const float* __restrict__ V, float* __restrict__ O,
+        int head_dim, int n_head, int n_head_kv, int T, int T_kv,
+        float scale, int causal, const unsigned* __restrict__ keep, int keep_words)
+{
+    fa_prefill_f32_pp_body<256, N_WARPS, true, true, 2>(Q, K, V, O, head_dim, n_head, n_head_kv, T, T_kv,
                                                     scale, causal, 0, keep, keep_words);
 }
 
