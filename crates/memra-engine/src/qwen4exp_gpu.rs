@@ -4353,7 +4353,7 @@ fn idx_dec_select_dev(
         let f = e.func("qsa_index_topk_u32");
         let cfg = LaunchConfig {
             grid_dim: (1, 1, 1),
-            block_dim: (256, 1, 1),
+            block_dim: (1024, 1, 1),
             shared_mem_bytes: 0,
         };
         let (st, bu, ro) = (complete as i32, budget as i32, 1i32);
