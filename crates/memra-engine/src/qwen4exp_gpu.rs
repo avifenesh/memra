@@ -6630,7 +6630,9 @@ fn launch_hc_diet_stage1_mt(
         return Err("hc_diet_stage1_mt_f32: geometry".into());
     }
     let n_inj = if winj_b16.is_some() { streams } else { 0 };
-    const ROWS_PB: usize = 4;
+    // One row per block: the per-row math is unchanged (bit-identical), and the grid is 4x
+    // wider (rank 256: 260 -> 1040 blocks) for the latency-bound per-token block reductions.
+    const ROWS_PB: usize = 1;
     let total_rows = rank + n_inj;
     if parts.len() < t * streams * rank || (n_inj > 0 && inj_parts.len() < t * n_inj * streams) {
         return Err("hc_diet_stage1_mt_f32: output buffers too short".into());
@@ -6686,7 +6688,8 @@ fn launch_hc_diet_stage3_mt(
     streams: usize,
     t: usize,
 ) -> Res<()> {
-    const DIMS_PB: usize = 8;
+    // 4 dims per block (was 8): same per-dot math, twice the blocks.
+    const DIMS_PB: usize = 4;
     if !(2..=12).contains(&t) || mixed.len() < t * hidden {
         return Err("hc_diet_stage3_mt_f32: geometry".into());
     }
@@ -14897,6 +14900,279 @@ impl Qwen4ExpGpu {
         Ok(out)
     }
 
+    /// Multi-session PLE (`decode_batch_topk`): each session's n-gram rows gathered on the host,
+    /// ONE upload, the value/key projections and per-stream gates over the B rows with the
+    /// gate computed on device (no read-back), and the dilated causal conv per session through
+    /// `dwconv_step_batch_f32` (history pointer table at `poff`: [stream][session]).
+    #[allow(clippy::too_many_arguments)]
+    fn ple_block_batch(
+        &self,
+        e: &Engine,
+        layer: &LayerW,
+        ple: &PleW,
+        states: &mut [&mut Qwen4ExpState],
+        li: usize,
+        planes: &mut [CudaSlice<f32>],
+        ptab: &CudaSlice<u64>,
+        poff: usize,
+    ) -> Res<()> {
+        let t = states.len();
+        let hidden = self.hidden;
+        let streams = self.streams;
+        let plan = &ple.plan;
+        let embed_dim = plan.embed_dim as usize;
+        let kernel = plan.conv_kernel as usize;
+        let dilation = plan.max_ngram as usize;
+        let eps = layer.eps_attn;
+        let mut flat: Vec<f32> = Vec::with_capacity(t * embed_dim);
+        for st in states.iter_mut() {
+            let st: &mut Qwen4ExpState = st;
+            let toks = &st.tokens;
+            let ps = st.layers[li]
+                .ple
+                .as_mut()
+                .ok_or("qwen4exp_gpu: PLE layer without PLE state")?;
+            let rows = self.ple_gather(layer, ple, &ple.table, ps, toks, 1)?;
+            flat.extend_from_slice(&rows);
+        }
+        let emb = e.htod(&flat)?;
+        let mut value = e.uninit(t * hidden)?;
+        e.linear_device_into(&emb, &ple.value_proj, &mut value, t, embed_dim, hidden)?;
+        let ones = e.htod(&vec![1.0f32; hidden])?;
+        let mut dots = e.uninit(streams * t)?;
+        for s in 0..streams {
+            let mut key = e.uninit(t * hidden)?;
+            e.linear_device_into(&emb, &ple.key_proj[s], &mut key, t, embed_dim, hidden)?;
+            let mut key_normed = e.uninit(t * hidden)?;
+            e.rms_norm(&key, &ple.norm_key[s], &mut key_normed, hidden, t, eps)?;
+            let mut query = e.uninit(t * hidden)?;
+            e.rms_norm(&planes[s], &ple.norm_query[s], &mut query, hidden, t, eps)?;
+            let mut prod = e.uninit(t * hidden)?;
+            e.mul(&key_normed, &query, &mut prod, t * hidden)?;
+            let mut dv = dots.slice_mut(s * t..(s + 1) * t);
+            e.linear_device_into(&prod, &ones, &mut dv, t, hidden, 1)?;
+        }
+        let mut g = e.uninit(streams * t)?;
+        {
+            let f = e.func("ple_gate_f32");
+            let n = (streams * t) as i32;
+            let sq = (hidden as f32).sqrt();
+            let cfg = LaunchConfig::for_num_elems(n as u32);
+            let stream = e.gpu.stream();
+            let mut lb = stream.launch_builder(&f);
+            lb.arg(&dots).arg(&mut g).arg(&n).arg(&sq);
+            unsafe {
+                lb.launch(cfg)?;
+            }
+        }
+        let mut gs = e.uninit(t)?;
+        for s in 0..streams {
+            e.copy_range_into(&mut gs, 0, &g, s * t, t)?;
+            let mut gated = e.zeros(t * hidden)?;
+            e.add_scaled_rows(&value, &gs, &mut gated, hidden, t)?;
+            let mut normed = e.uninit(t * hidden)?;
+            e.rms_norm(&gated, &ple.norm_conv[s], &mut normed, hidden, t, eps)?;
+            {
+                let f = e.func("dwconv_step_batch_f32");
+                let cfg = LaunchConfig::for_num_elems((t * hidden) as u32);
+                let (bi, ci, ki, di, mode) = (
+                    t as i32,
+                    hidden as i32,
+                    kernel as i32,
+                    dilation as i32,
+                    2i32,
+                );
+                let tab = ptab.slice(poff + s * t..poff + (s + 1) * t);
+                let stream = e.gpu.stream();
+                let mut lb = stream.launch_builder(&f);
+                lb.arg(&normed)
+                    .arg(&tab)
+                    .arg(&ple.conv_w[s])
+                    .arg(&mut gated)
+                    .arg(&bi)
+                    .arg(&ci)
+                    .arg(&ki)
+                    .arg(&di)
+                    .arg(&mode);
+                unsafe {
+                    lb.launch(cfg)?;
+                }
+            }
+            let mut view = planes[s].slice_mut(0..t * hidden);
+            e.axpy_into(&gated, 1.0, &mut view, t * hidden)?;
+        }
+        Ok(())
+    }
+
+    /// Batched multi-session GDN (`decode_batch_topk`): projections, gate log, norm/gate and
+    /// the output projection run once over the B rows; the causal conv, the recurrent scan
+    /// step and the conv-history roll run per session on its own state (row b of the batch).
+    #[allow(clippy::too_many_arguments)]
+    fn gdn_forward_batch(
+        &self,
+        e: &Engine,
+        ws: &mut StepPool,
+        layer: &LayerW,
+        gdn: &GdnW,
+        mixed: &CudaSlice<f32>,
+        t: usize,
+        // [conv hist ptrs (t), state ptrs (t)] at tab_off: the sessions' GDN buffers.
+        tables: &CudaSlice<u64>,
+        tab_off: usize,
+    ) -> Res<CudaSlice<f32>> {
+        let hidden = self.hidden;
+        let p = &gdn.plan;
+        let (nk, nv) = (p.key_heads as usize, p.value_heads as usize);
+        let (hk, hv) = (p.key_head_dim as usize, p.value_head_dim as usize);
+        let kernel = p.conv_kernel as usize;
+        let pad = kernel - 1;
+        let conv_dim = 2 * nk * hk + nv * hv;
+        let eps = layer.eps_attn;
+        if !(gdn_step_on() && hk % 32 == 0 && hk <= 1024) || pad < 1 {
+            return Err("qwen4exp_gpu: batched GDN wants the decode step kernel geometry".into());
+        }
+        let mut qkv = ws.take_f32(e, "gdn.qkv", t * conv_dim, 0)?;
+        let mut z = ws.take_f32(e, "gdn.z", t * nv * hv, 0)?;
+        let mut beta_raw = ws.take_f32(e, "gdn.beta", t * nv, 0)?;
+        let mut alpha = ws.take_f32(e, "gdn.alpha", t * nv, 0)?;
+        linear_trunk_stacked_into(
+            e,
+            &gdn.qkv,
+            &gdn.proj_b16,
+            0,
+            mixed,
+            &mut qkv,
+            t,
+            hidden,
+            conv_dim,
+        )?;
+        linear_trunk_stacked_into(
+            e,
+            &gdn.z,
+            &gdn.proj_b16,
+            conv_dim,
+            mixed,
+            &mut z,
+            t,
+            hidden,
+            nv * hv,
+        )?;
+        linear_trunk_stacked_into(
+            e,
+            &gdn.beta,
+            &gdn.proj_b16,
+            conv_dim + nv * hv,
+            mixed,
+            &mut beta_raw,
+            t,
+            hidden,
+            nv,
+        )?;
+        linear_trunk_stacked_into(
+            e,
+            &gdn.alpha,
+            &gdn.proj_b16,
+            conv_dim + nv * hv + nv,
+            mixed,
+            &mut alpha,
+            t,
+            hidden,
+            nv,
+        )?;
+        let mut g_log = ws.take_f32(e, "gdn.glog", t * nv, 0)?;
+        e.gdn_glog_v(&alpha.slice(0..t * nv), &gdn.dt, &gdn.a, &mut g_log, nv, t)?;
+        ws.put_f32("gdn.alpha", alpha);
+
+        let mut conv_out = ws.take_f32(e, "gdn.conv_out", t * conv_dim, 0)?;
+        let mut o = ws.take_f32(e, "gdn.o", t * nv * hv, 0)?;
+        let scale = 1.0 / (hk as f32).sqrt();
+        {
+            let f = e.func("gdn_conv_step_batch_f32");
+            let cfg = LaunchConfig::for_num_elems((t * conv_dim) as u32);
+            let (bi, ci, ki) = (t as i32, conv_dim as i32, kernel as i32);
+            let hv_tab = tables.slice(tab_off..tab_off + t);
+            let stream = e.gpu.stream();
+            let mut lb = stream.launch_builder(&f);
+            lb.arg(&qkv)
+                .arg(&hv_tab)
+                .arg(&gdn.conv_w)
+                .arg(&mut conv_out)
+                .arg(&bi)
+                .arg(&ci)
+                .arg(&ki);
+            unsafe {
+                lb.launch(cfg)?;
+            }
+        }
+        {
+            let f = e.func("gdn_scan_step_batch_f32");
+            let cfg = LaunchConfig {
+                grid_dim: (nv as u32, hv as u32, t as u32),
+                block_dim: (hk as u32, 1, 1),
+                shared_mem_bytes: 0,
+            };
+            let (nki, nvi, hki, hvi) = (nk as i32, nv as i32, hk as i32, hv as i32);
+            let st_tab = tables.slice(tab_off + t..tab_off + 2 * t);
+            let stream = e.gpu.stream();
+            let mut lb = stream.launch_builder(&f);
+            lb.arg(&conv_out)
+                .arg(&g_log)
+                .arg(&beta_raw)
+                .arg(&st_tab)
+                .arg(&mut o)
+                .arg(&nki)
+                .arg(&nvi)
+                .arg(&hki)
+                .arg(&hvi)
+                .arg(&scale)
+                .arg(&eps);
+            unsafe {
+                lb.launch(cfg)?;
+            }
+        }
+        ws.put_f32("gdn.conv_out", conv_out);
+        ws.put_f32("gdn.qkv", qkv);
+        ws.put_f32("gdn.beta", beta_raw);
+        ws.put_f32("gdn.glog", g_log);
+
+        let mut gated = ws.take_f32(e, "gdn.gated", t * nv * hv, 0)?;
+        match p.gate_activation {
+            GdnGateActivation::Sigmoid if gdn_fuse_on() => {
+                launch_rms_sigmul(e, &o, &gdn.norm, &z, &mut gated, hv, t * nv, eps)?;
+            }
+            GdnGateActivation::Sigmoid => {
+                let mut normed = ws.take_f32(e, "gdn.normed", t * nv * hv, 0)?;
+                e.rms_norm(&o, &gdn.norm, &mut normed, hv, t * nv, eps)?;
+                let mut sg = ws.take_f32(e, "gdn.sg", t * nv * hv, 0)?;
+                e.sigmoid(&z, &mut sg, t * nv * hv)?;
+                e.mul(&normed, &sg, &mut gated, t * nv * hv)?;
+                ws.put_f32("gdn.sg", sg);
+                ws.put_f32("gdn.normed", normed);
+            }
+            GdnGateActivation::Silu => {
+                let mut normed = ws.take_f32(e, "gdn.normed", t * nv * hv, 0)?;
+                e.rms_norm(&o, &gdn.norm, &mut normed, hv, t * nv, eps)?;
+                e.silu_mul(&z, &normed, &mut gated, t * nv * hv)?;
+                ws.put_f32("gdn.normed", normed);
+            }
+        }
+        let mut out = ws.take_f32(e, "mixer.out", t * hidden, 0)?;
+        linear_trunk_into(
+            e,
+            &gdn.out,
+            &gdn.out_b16,
+            &gated,
+            &mut out,
+            t,
+            nv * hv,
+            hidden,
+        )?;
+        ws.put_f32("gdn.gated", gated);
+        ws.put_f32("gdn.z", z);
+        ws.put_f32("gdn.o", o);
+        Ok(out)
+    }
+
     /// MoE (`moe_mlp` twin): device router GEMM, HOST softmax-top-k routing (reference
     /// tie rule + renorm floor), per-expert gathered GEMMs, slot scatter/FMA-reduce, and
     /// the sigmoid-gated shared expert.
@@ -16197,6 +16473,154 @@ impl Qwen4ExpGpu {
     /// host-resident table, H2D of the gathered rows, device projections / grouped norms /
     /// dilated depthwise conv, host signed-sqrt sigmoid gate scalars.
     #[allow(clippy::too_many_arguments)]
+    /// The PLE host half: n-gram ids over the session's full history (plecache-aware) and the
+    /// gathered embedding rows for the chunk's last `t` tokens.
+    #[allow(clippy::too_many_arguments)]
+    fn ple_gather(
+        &self,
+        layer: &LayerW,
+        ple: &PleW,
+        table: &NgramTable,
+        ple_state: &mut PleState,
+        tokens: &[u32],
+        t: usize,
+    ) -> Res<crate::ple_rows_tier::GatheredRows> {
+        let plan = &ple.plan;
+        let heads = plan.ngram_heads as usize;
+        let head_dim = plan.head_embed_dim as usize;
+        let embed_dim = plan.embed_dim as usize;
+        let max_ngram = plan.max_ngram as usize;
+        let total_heads = heads;
+        // `plecache`: extend the state's id cache instead of rebuilding the whole
+        // history's hashes. `ids` owns the vector only on the OFF arm; on the ON arm the
+        // chunk rows are read in place out of the state (no O(context) clone).
+        let mut ids: Vec<i64> = Vec::new();
+        if ple_cache_on() {
+            host_ngram_ids_cached(
+                &mut ple_state.ngram_ids,
+                &mut ple_state.ngram_history,
+                &mut ple_state.ngram_last_eos,
+                tokens,
+                &ple.multipliers,
+                &ple.sizes,
+                &ple.offsets,
+                max_ngram,
+                heads / (max_ngram - 1),
+                plan.eos_token_id,
+            );
+            if ple_cache_audit_on() {
+                let twin = host_ngram_ids(
+                    tokens,
+                    &ple.multipliers,
+                    &ple.sizes,
+                    &ple.offsets,
+                    max_ngram,
+                    heads / (max_ngram - 1),
+                    plan.eos_token_id,
+                );
+                let from = (tokens.len() - t) * total_heads;
+                let mism = twin[from..]
+                    .iter()
+                    .zip(&ple_state.ngram_ids[from..])
+                    .filter(|(a, b)| a != b)
+                    .count() as u64;
+                PLE_CACHE_AUDIT_ROWS.fetch_add(t as u64, std::sync::atomic::Ordering::Relaxed);
+                PLE_CACHE_AUDIT_MISMATCH.fetch_add(mism, std::sync::atomic::Ordering::Relaxed);
+                PLE_CACHE_AUDIT_MAX_FILL
+                    .fetch_max(tokens.len() as u64, std::sync::atomic::Ordering::Relaxed);
+                if mism > 0 {
+                    return Err(format!(
+                        "plecache audit: {mism} cached n-gram ids differ from the full twin \
+                             at history {} (t={t})",
+                        tokens.len()
+                    )
+                    .into());
+                }
+            }
+        } else {
+            ids = host_ngram_ids(
+                tokens,
+                &ple.multipliers,
+                &ple.sizes,
+                &ple.offsets,
+                max_ngram,
+                heads / (max_ngram - 1),
+                plan.eos_token_id,
+            );
+        }
+        let all_ids: &[i64] = if ple_cache_on() {
+            &ple_state.ngram_ids
+        } else {
+            &ids
+        };
+        let chunk_ids = &all_ids[(tokens.len() - t) * total_heads..];
+        if let Some(tier) = &self.rows_tier {
+            if heads.checked_mul(head_dim) != Some(embed_dim) {
+                return Err("PLE tier: invalid embedding geometry".into());
+            }
+            let source = match table {
+                NgramTable::F32(v) => crate::ple_rows_tier::HostTable::F32(v),
+                NgramTable::Bf16(v) => crate::ple_rows_tier::HostTable::Bf16(v),
+                NgramTable::Fp8E4m3 { .. } | NgramTable::Fp8E4m3Mapped { .. } => {
+                    return Err("PLE tier: the FP8 n-gram table has no tier encoding yet".into());
+                }
+            };
+            return Ok(tier.gather(source, layer.index, head_dim, chunk_ids)?);
+        }
+        let table_rows = table.rows(head_dim);
+        if ngram_prefetch_on() {
+            table.prefetch_rows(
+                (0..t).flat_map(|token| {
+                    chunk_ids[token * total_heads..token * total_heads + heads]
+                        .iter()
+                        .copied()
+                }),
+                head_dim,
+            );
+        }
+        let mut gathered = vec![0.0f32; t * embed_dim];
+        for token in 0..t {
+            for head in 0..heads {
+                let id = chunk_ids[token * total_heads + head];
+                if id < 0 || id as usize >= table_rows {
+                    return Err("qwen4exp_gpu: n-gram id outside the embedding table".into());
+                }
+            }
+        }
+        let gather_tokens = |tok0: usize, out: &mut [f32]| {
+            for (i, row) in out.chunks_exact_mut(embed_dim).enumerate() {
+                let token = tok0 + i;
+                for head in 0..heads {
+                    let id = chunk_ids[token * total_heads + head] as usize;
+                    table.gather_into(
+                        id,
+                        head_dim,
+                        &mut row[head * head_dim..(head + 1) * head_dim],
+                    );
+                }
+            }
+        };
+        // Prefill-sized chunks fault their SSD rows from several threads at once (the rows
+        // are independent; the values are the same copies), so the reads overlap.
+        const PAR_MIN_T: usize = 64;
+        if t >= PAR_MIN_T {
+            let threads = std::thread::available_parallelism()
+                .map(|n| n.get())
+                .unwrap_or(1)
+                .clamp(1, 16);
+            let per = t.div_ceil(threads);
+            std::thread::scope(|scope| {
+                for (k, part) in gathered.chunks_mut(per * embed_dim).enumerate() {
+                    let gather_tokens = &gather_tokens;
+                    scope.spawn(move || gather_tokens(k * per, part));
+                }
+            });
+        } else {
+            gather_tokens(0, &mut gathered);
+        }
+        Ok(crate::ple_rows_tier::GatheredRows::legacy(gathered))
+    }
+
     fn ple_block(
         &self,
         e: &Engine,
@@ -16216,8 +16640,6 @@ impl Qwen4ExpGpu {
         let hidden = self.hidden;
         let streams = self.streams;
         let plan = &ple.plan;
-        let heads = plan.ngram_heads as usize;
-        let head_dim = plan.head_embed_dim as usize;
         let embed_dim = plan.embed_dim as usize;
         let kernel = plan.conv_kernel as usize;
         let max_ngram = plan.max_ngram as usize;
@@ -16227,137 +16649,7 @@ impl Qwen4ExpGpu {
 
         // Host n-gram ids over the FULL history (exact segment semantics), last t rows.
         let gathered = prof_section(e, "ple.host_ngram_gather", || {
-            let total_heads = heads;
-            // `plecache`: extend the state's id cache instead of rebuilding the whole
-            // history's hashes. `ids` owns the vector only on the OFF arm; on the ON arm the
-            // chunk rows are read in place out of the state (no O(context) clone).
-            let mut ids: Vec<i64> = Vec::new();
-            if ple_cache_on() {
-                host_ngram_ids_cached(
-                    &mut ple_state.ngram_ids,
-                    &mut ple_state.ngram_history,
-                    &mut ple_state.ngram_last_eos,
-                    tokens,
-                    &ple.multipliers,
-                    &ple.sizes,
-                    &ple.offsets,
-                    max_ngram,
-                    heads / (max_ngram - 1),
-                    plan.eos_token_id,
-                );
-                if ple_cache_audit_on() {
-                    let twin = host_ngram_ids(
-                        tokens,
-                        &ple.multipliers,
-                        &ple.sizes,
-                        &ple.offsets,
-                        max_ngram,
-                        heads / (max_ngram - 1),
-                        plan.eos_token_id,
-                    );
-                    let from = (tokens.len() - t) * total_heads;
-                    let mism = twin[from..]
-                        .iter()
-                        .zip(&ple_state.ngram_ids[from..])
-                        .filter(|(a, b)| a != b)
-                        .count() as u64;
-                    PLE_CACHE_AUDIT_ROWS.fetch_add(t as u64, std::sync::atomic::Ordering::Relaxed);
-                    PLE_CACHE_AUDIT_MISMATCH.fetch_add(mism, std::sync::atomic::Ordering::Relaxed);
-                    PLE_CACHE_AUDIT_MAX_FILL
-                        .fetch_max(tokens.len() as u64, std::sync::atomic::Ordering::Relaxed);
-                    if mism > 0 {
-                        return Err(format!(
-                            "plecache audit: {mism} cached n-gram ids differ from the full twin \
-                             at history {} (t={t})",
-                            tokens.len()
-                        )
-                        .into());
-                    }
-                }
-            } else {
-                ids = host_ngram_ids(
-                    tokens,
-                    &ple.multipliers,
-                    &ple.sizes,
-                    &ple.offsets,
-                    max_ngram,
-                    heads / (max_ngram - 1),
-                    plan.eos_token_id,
-                );
-            }
-            let all_ids: &[i64] = if ple_cache_on() {
-                &ple_state.ngram_ids
-            } else {
-                &ids
-            };
-            let chunk_ids = &all_ids[(tokens.len() - t) * total_heads..];
-            if let Some(tier) = &self.rows_tier {
-                if heads.checked_mul(head_dim) != Some(embed_dim) {
-                    return Err("PLE tier: invalid embedding geometry".into());
-                }
-                let source = match table {
-                    NgramTable::F32(v) => crate::ple_rows_tier::HostTable::F32(v),
-                    NgramTable::Bf16(v) => crate::ple_rows_tier::HostTable::Bf16(v),
-                    NgramTable::Fp8E4m3 { .. } | NgramTable::Fp8E4m3Mapped { .. } => {
-                        return Err(
-                            "PLE tier: the FP8 n-gram table has no tier encoding yet".into()
-                        );
-                    }
-                };
-                return Ok(tier.gather(source, layer.index, head_dim, chunk_ids)?);
-            }
-            let table_rows = table.rows(head_dim);
-            if ngram_prefetch_on() {
-                table.prefetch_rows(
-                    (0..t).flat_map(|token| {
-                        chunk_ids[token * total_heads..token * total_heads + heads]
-                            .iter()
-                            .copied()
-                    }),
-                    head_dim,
-                );
-            }
-            let mut gathered = vec![0.0f32; t * embed_dim];
-            for token in 0..t {
-                for head in 0..heads {
-                    let id = chunk_ids[token * total_heads + head];
-                    if id < 0 || id as usize >= table_rows {
-                        return Err("qwen4exp_gpu: n-gram id outside the embedding table".into());
-                    }
-                }
-            }
-            let gather_tokens = |tok0: usize, out: &mut [f32]| {
-                for (i, row) in out.chunks_exact_mut(embed_dim).enumerate() {
-                    let token = tok0 + i;
-                    for head in 0..heads {
-                        let id = chunk_ids[token * total_heads + head] as usize;
-                        table.gather_into(
-                            id,
-                            head_dim,
-                            &mut row[head * head_dim..(head + 1) * head_dim],
-                        );
-                    }
-                }
-            };
-            // Prefill-sized chunks fault their SSD rows from several threads at once (the rows
-            // are independent; the values are the same copies), so the reads overlap.
-            const PAR_MIN_T: usize = 64;
-            if t >= PAR_MIN_T {
-                let threads = std::thread::available_parallelism()
-                    .map(|n| n.get())
-                    .unwrap_or(1)
-                    .clamp(1, 16);
-                let per = t.div_ceil(threads);
-                std::thread::scope(|scope| {
-                    for (k, part) in gathered.chunks_mut(per * embed_dim).enumerate() {
-                        let gather_tokens = &gather_tokens;
-                        scope.spawn(move || gather_tokens(k * per, part));
-                    }
-                });
-            } else {
-                gather_tokens(0, &mut gathered);
-            }
-            Ok(crate::ple_rows_tier::GatheredRows::legacy(gathered))
+            self.ple_gather(layer, ple, table, ple_state, tokens, t)
         })?;
         let emb = prof_section(e, "ple.h2d", || e.htod(&gathered))?;
 
@@ -16461,6 +16753,318 @@ impl Qwen4ExpGpu {
                 e.axpy_into(&gated, 1.0, &mut view, t * hidden)?;
             }
             Ok(())
+        })
+    }
+}
+
+/// Report of `batch_sampled_bench`: per-session token ids and the decode wall clock.
+pub struct BatchBenchReport {
+    pub tokens: Vec<Vec<u32>>,
+    pub prefill_ms: f64,
+    pub decode_ms: f64,
+    pub steps: usize,
+}
+
+const BATCH_ROW_SLOTS: [&str; 8] = [
+    "brow.0", "brow.1", "brow.2", "brow.3", "brow.4", "brow.5", "brow.6", "brow.7",
+];
+
+impl Qwen4ExpGpu {
+    /// Multi-session batched decode: one token per session, the B rows ride every
+    /// row-wise op together (hyper gates, the MoE rows program, exit mixer, lm_head) while
+    /// PLE and the mixer (QSA cache / GDN recurrence) run per session on its own state.
+    /// Returns each row's top-`top_k` (id, logit) list at stride `stride` (the warp
+    /// top-k bucket). Sessions share `states[0]`'s step workspace.
+    pub fn decode_batch_topk(
+        &self,
+        e: &Engine,
+        ids: &[u32],
+        states: &mut [&mut Qwen4ExpState],
+        top_k: usize,
+    ) -> Res<(Vec<(u32, f32)>, usize)> {
+        let b = states.len();
+        if b == 0 || ids.len() != b {
+            return Err("qwen4exp_gpu: batch decode wants one token per session".into());
+        }
+        for st in states.iter() {
+            if st.pos + 1 > st.capacity {
+                return Err("qwen4exp_gpu: state capacity exceeded".into());
+            }
+            if st.tp2.is_some() || st.verify.is_some() {
+                return Err("qwen4exp_gpu: batch decode takes plain single-card states".into());
+            }
+        }
+        let mut ws = std::mem::take(&mut states[0].ws);
+        let out = self.decode_batch_inner(e, &mut ws, ids, states, top_k);
+        states[0].ws = ws;
+        out
+    }
+
+    fn decode_batch_inner(
+        &self,
+        e: &Engine,
+        ws: &mut StepPool,
+        ids: &[u32],
+        states: &mut [&mut Qwen4ExpState],
+        top_k: usize,
+    ) -> Res<(Vec<(u32, f32)>, usize)> {
+        let t = ids.len();
+        let hidden = self.hidden;
+        let streams = self.streams;
+        let cap = states[0].reserve.max(t);
+        let base: Vec<usize> = states.iter().map(|s| s.pos).collect();
+        for (st, &id) in states.iter_mut().zip(ids) {
+            st.tokens.push(id);
+            st.graphs = StepGraphs::default();
+        }
+        let mut embedded = vec![0.0f32; t * hidden];
+        for (row, &token) in ids.iter().enumerate() {
+            let token = token as usize;
+            if token >= self.vocab {
+                return Err(format!("qwen4exp_gpu: token {token} out of range").into());
+            }
+            embedded[row * hidden..(row + 1) * hidden]
+                .copy_from_slice(&self.embed_host[token * hidden..(token + 1) * hidden]);
+        }
+        let embedded_dev = ws.take_f32_h2d(e, "entry.embed", &embedded, cap * hidden)?;
+        let mut planes: Vec<CudaSlice<f32>> = Vec::with_capacity(streams);
+        for s in 0..streams {
+            let mut plane = ws.take_f32(e, PLANE_SLOTS[s], t * hidden, cap * hidden)?;
+            e.copy_into(&mut plane, 0, &embedded_dev, t * hidden)?;
+            planes.push(plane);
+        }
+        ws.put_f32("entry.embed", embedded_dev);
+        let ptr_vals: Vec<u64> = {
+            let stream = e.gpu.stream();
+            planes.iter().map(|p| p.device_ptr(&stream).0).collect()
+        };
+        let ptrs = ws.take_u64_h2d(e, "hc.ptrs", &ptr_vals, 0)?;
+        let mut row_planes: Vec<CudaSlice<f32>> = Vec::with_capacity(streams);
+        for s in 0..streams {
+            row_planes.push(ws.take_f32(e, BATCH_ROW_SLOTS[s], hidden, hidden)?);
+        }
+        // GDN pointer tables, one upload per step: per GDN layer [conv hist x t, state x t].
+        let mut gdn_off = vec![0usize; self.layers.len()];
+        let mut tab: Vec<u64> = Vec::new();
+        {
+            let stream = e.gpu.stream();
+            for (li, layer) in self.layers.iter().enumerate() {
+                if !matches!(layer.mixer, MixerW::Gdn(_)) {
+                    continue;
+                }
+                gdn_off[li] = tab.len();
+                let mut convs = Vec::with_capacity(t);
+                let mut sts = Vec::with_capacity(t);
+                for st in states.iter() {
+                    match &st.layers[li].mixer {
+                        MixerState::Gdn { conv, state } => {
+                            convs.push(conv.device_ptr(&stream).0);
+                            sts.push(state.device_ptr(&stream).0);
+                        }
+                        _ => return Err("qwen4exp_gpu: GDN layer bound to non-GDN state".into()),
+                    }
+                }
+                tab.extend(convs);
+                tab.extend(sts);
+            }
+        }
+        // PLE conv history pointers per PLE layer: [stream][session].
+        let mut ple_off = vec![0usize; self.layers.len()];
+        {
+            let stream = e.gpu.stream();
+            for (li, layer) in self.layers.iter().enumerate() {
+                if layer.ple.is_none() {
+                    continue;
+                }
+                ple_off[li] = tab.len();
+                for s in 0..streams {
+                    for st in states.iter() {
+                        let ps = st.layers[li]
+                            .ple
+                            .as_ref()
+                            .ok_or("qwen4exp_gpu: PLE layer without PLE state")?;
+                        tab.push(ps.conv_hist[s].device_ptr(&stream).0);
+                    }
+                }
+            }
+        }
+        if tab.is_empty() {
+            tab.push(0);
+        }
+        let gdn_tab = ws.take_u64_h2d(e, "batch.gdn.tab", &tab, 0)?;
+
+        for (li, layer) in self.layers.iter().enumerate() {
+            if let Some(ple) = layer.ple.as_ref() {
+                self.ple_block_batch(
+                    e,
+                    layer,
+                    ple,
+                    states,
+                    li,
+                    &mut planes,
+                    &gdn_tab,
+                    ple_off[li],
+                )?;
+            }
+            let (mixed, inject) = self.gate_read(
+                e,
+                ws,
+                &ptrs,
+                &layer.attn_gate,
+                &planes,
+                t,
+                layer.eps_attn,
+                true,
+            )?;
+            if let MixerW::Gdn(gdn) = &layer.mixer {
+                let out =
+                    self.gdn_forward_batch(e, ws, layer, gdn, &mixed, t, &gdn_tab, gdn_off[li])?;
+                ws.put_f32("hc.mixed", mixed);
+                self.gate_write(e, &mut planes, &ptrs, &out, &inject, t)?;
+                ws.put_f32("mixer.out", out);
+                put_inject(ws, inject);
+            } else {
+                let mut block_out = ws.take_f32(e, "batch.mix.out", t * hidden, cap * hidden)?;
+                let mut mrow = ws.take_f32(e, "batch.mix.in", hidden, hidden)?;
+                for (bi, st) in states.iter_mut().enumerate() {
+                    e.copy_range_into(&mut mrow, 0, &mixed, bi * hidden, hidden)?;
+                    let mstate = &mut st.layers[li].mixer;
+                    let out = match &layer.mixer {
+                        MixerW::Qsa(qsa) => self
+                            .qsa_forward(e, ws, layer, qsa, &mrow, mstate, base[bi], 1, 0, false)?,
+                        MixerW::Gdn(gdn) => {
+                            self.gdn_forward(e, ws, layer, gdn, &mrow, mstate, 1, None)?
+                        }
+                    };
+                    e.copy_range_into(&mut block_out, bi * hidden, &out, 0, hidden)?;
+                    ws.put_f32("mixer.out", out);
+                }
+                ws.put_f32("batch.mix.in", mrow);
+                ws.put_f32("hc.mixed", mixed);
+                self.gate_write(e, &mut planes, &ptrs, &block_out, &inject, t)?;
+                ws.put_f32("batch.mix.out", block_out);
+                put_inject(ws, inject);
+            }
+            let (mixed, inject) = self.gate_read(
+                e,
+                ws,
+                &ptrs,
+                &layer.mlp_gate,
+                &planes,
+                t,
+                layer.eps_mlp,
+                true,
+            )?;
+            let mlp = self.moe_forward(e, ws, &layer.moe, &mixed, t, true, layer.index)?;
+            ws.put_f32("hc.mixed", mixed);
+            self.gate_write(e, &mut planes, &ptrs, &mlp, &inject, t)?;
+            ws.put_f32("moe.out", mlp);
+            put_inject(ws, inject);
+        }
+        for (s, rp) in row_planes.into_iter().enumerate() {
+            ws.put_f32(BATCH_ROW_SLOTS[s], rp);
+        }
+        ws.put_u64("batch.gdn.tab", gdn_tab);
+
+        let x = self
+            .gate_read_inner(
+                e,
+                ws,
+                &ptrs,
+                &self.exit_mixer,
+                &planes,
+                t,
+                self.exit_eps,
+                false,
+                true,
+            )?
+            .0;
+        ws.put_u64("hc.ptrs", ptrs);
+        let mut logits = ws.take_f32(e, "logits", t * self.vocab, t * self.vocab)?;
+        linear_trunk_into(
+            e,
+            &self.output,
+            &self.output_b16,
+            &x,
+            &mut logits,
+            t,
+            hidden,
+            self.vocab,
+        )?;
+        ws.put_f32("hc.mixed", x);
+        let bucket = [8usize, 16, 32].into_iter().find(|&k| k >= top_k);
+        let warp = match bucket {
+            Some(k) => e.topk_rows_warp(&logits, t, self.vocab, k)?.map(|r| (r, k)),
+            None => None,
+        };
+        let ((vals, tids), kk) = match warp {
+            Some(x) => x,
+            None => (e.topk_rows(&logits, t, self.vocab, top_k)?, top_k),
+        };
+        let hv = e.gpu.stream().clone_dtoh(&vals.slice(0..t * kk))?;
+        let hi = e.gpu.stream().clone_dtoh(&tids.slice(0..t * kk))?;
+        ws.put_f32("logits", logits);
+        for (s, plane) in planes.into_iter().enumerate() {
+            ws.put_f32(PLANE_SLOTS[s], plane);
+        }
+        for st in states.iter_mut() {
+            st.pos += 1;
+        }
+        Ok((hi.into_iter().zip(hv).collect(), kk))
+    }
+
+    /// Multi-session sampled decode bench: prefill each prompt on its own state, then
+    /// `toks` batched steps (`decode_batch_topk`), sampling every session with its own
+    /// seeded stream (vendor sampler arithmetic, `sample_from_topk`).
+    pub fn batch_sampled_bench(
+        &self,
+        e: &Engine,
+        prompts: &[Vec<u32>],
+        toks: usize,
+        cfg: SpecSamplerCfg,
+    ) -> Res<BatchBenchReport> {
+        let b = prompts.len();
+        let mut states: Vec<Qwen4ExpState> = Vec::with_capacity(b);
+        let mut rngs: Vec<SpecRng> = (0..b)
+            .map(|i| SpecRng(cfg.seed ^ (0x9e37_79b9_7f4a_7c15u64.wrapping_mul(i as u64 + 1)) | 1))
+            .collect();
+        let mut next: Vec<u32> = Vec::with_capacity(b);
+        let t0 = std::time::Instant::now();
+        for (i, p) in prompts.iter().enumerate() {
+            let mut st = self.alloc_state_reserve(e, p.len() + toks + 4, 512, None)?;
+            let row = self.prefill_extend(e, p, &mut st, 512)?;
+            next.push(sample_row(&cfg, &mut rngs[i], &row));
+            // Batched steps run on states[0]'s workspace: drop the prefill-sized slots of the rest.
+            if i > 0 {
+                st.ws = StepPool::default();
+            }
+            states.push(st);
+        }
+        e.gpu.stream().synchronize()?;
+        let prefill_ms = t0.elapsed().as_secs_f64() * 1e3;
+        let mut out: Vec<Vec<u32>> = next.iter().map(|&x| vec![x]).collect();
+        let t1 = std::time::Instant::now();
+        let mut steps = 0;
+        while out[0].len() < toks {
+            let mut refs: Vec<&mut Qwen4ExpState> = states.iter_mut().collect();
+            let (rows, stride) = self.decode_batch_topk(e, &next, &mut refs, cfg.top_k)?;
+            for i in 0..b {
+                let tk = sample_from_topk(
+                    &cfg,
+                    &mut rngs[i],
+                    &rows[i * stride..i * stride + cfg.top_k.min(stride)],
+                );
+                next[i] = tk;
+                out[i].push(tk);
+            }
+            steps += 1;
+        }
+        let decode_ms = t1.elapsed().as_secs_f64() * 1e3;
+        Ok(BatchBenchReport {
+            tokens: out,
+            prefill_ms,
+            decode_ms,
+            steps,
         })
     }
 }

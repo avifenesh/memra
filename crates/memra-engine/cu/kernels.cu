@@ -3723,7 +3723,7 @@ extern "C" __global__ void gdn_scan_naive_f32(
 // recomputed redundantly per value-column block (hv× per head) — 2*hk loads, cheap.
 // Geometry: hk % 32 == 0 (full-warp shuffles), hk <= 1024; the tiny plan (hk 4) keeps
 // the naive kernel. State layout [nv, hv, hk] updated in place, exactly as naive.
-extern "C" __global__ void gdn_scan_step_f32(
+__device__ __forceinline__ void gdn_scan_step_body(
         const float* __restrict__ qkv, const float* __restrict__ g_log,
         const float* __restrict__ beta_raw, float* __restrict__ state, float* __restrict__ o,
         int nk, int nv, int hk, int hv, float scale, float eps) {
@@ -3793,6 +3793,50 @@ extern "C" __global__ void gdn_scan_step_f32(
         for (int off = 16; off > 0; off >>= 1) v += __shfl_down_sync(0xffffffff, v, off);
         if (tid == 0) o[(size_t)h * hv + col] = v * scale;
     }
+}
+
+extern "C" __global__ void gdn_scan_step_f32(
+        const float* __restrict__ qkv, const float* __restrict__ g_log,
+        const float* __restrict__ beta_raw, float* __restrict__ state, float* __restrict__ o,
+        int nk, int nv, int hk, int hv, float scale, float eps) {
+    gdn_scan_step_body(qkv, g_log, beta_raw, state, o, nk, nv, hk, hv, scale, eps);
+}
+
+// Multi-session decode (batch rows): gdn_scan_step_f32 per session in ONE launch, grid
+// (nv, hv, B); session b reads row b of qkv/g_log/beta, writes row b of o, and updates its
+// own state through the pointer table. Same per-element math as gdn_scan_step_f32.
+extern "C" __global__ void gdn_scan_step_batch_f32(
+        const float* __restrict__ qkv, const float* __restrict__ g_log,
+        const float* __restrict__ beta_raw, const unsigned long long* __restrict__ states,
+        float* __restrict__ o, int nk, int nv, int hk, int hv, float scale, float eps) {
+    int b = blockIdx.z;
+    int conv_dim = 2 * nk * hk + nv * hv;
+    gdn_scan_step_body(qkv + (size_t)b * conv_dim, g_log + (size_t)b * nv, beta_raw + (size_t)b * nv,
+                       reinterpret_cast<float*>(states[b]), o + (size_t)b * nv * hv, nk, nv, hk,
+                       hv, scale, eps);
+}
+
+// Multi-session decode: the GDN causal conv (silu, dilation 1, history = the last K-1 raw
+// rows) for row b of qkv against session b's history (pointer table), then the history roll
+// (drop the oldest row, append row b) in place. Each thread owns one (b, c): reads finish
+// before its writes. Tap order and arithmetic are dwconv_causal_f32's at T == 1, Th == K-1.
+extern "C" __global__ void gdn_conv_step_batch_f32(
+        const float* __restrict__ qkv, const unsigned long long* __restrict__ hists,
+        const float* __restrict__ w, float* __restrict__ y, int B, int C, int K) {
+    long idx = (long)blockIdx.x * blockDim.x + threadIdx.x;
+    if (idx >= (long)B * C) return;
+    int b = (int)(idx / C);
+    int c = (int)(idx % C);
+    float* hist = reinterpret_cast<float*>(hists[b]);
+    float xcur = qkv[(size_t)b * C + c];
+    float acc = 0.0f;
+    for (int tap = 0; tap < K; tap++) {
+        float xv = (tap == K - 1) ? xcur : hist[(size_t)tap * C + c];
+        acc += xv * w[(size_t)c * K + tap];
+    }
+    y[(size_t)b * C + c] = acc / (1.0f + expf(-acc));
+    for (int tap = 0; tap + 1 < K - 1; tap++) hist[(size_t)tap * C + c] = hist[(size_t)(tap + 1) * C + c];
+    if (K >= 2) hist[(size_t)(K - 2) * C + c] = xcur;
 }
 
 // Depthwise causal conv, TOKEN-major, arbitrary dilation, explicit history rows — the
@@ -4979,20 +5023,23 @@ extern "C" __global__ void hc_diet_stage0_mt_f32(
     }
 }
 
-// grid (ceil((rank+n_inj)/rows_pb), 1, streams), block 256. t <= 12.
-extern "C" __global__ void hc_diet_stage1_mt_f32(
+// Row-count template (T == t): the per-token accumulators and inv values live in registers
+// (a runtime-indexed racc[12] sat in local memory). Same per-accumulator operation order, so
+// outputs are bit-identical to the runtime-t form.
+template <int T>
+__device__ __forceinline__ void hc_diet_stage1_mt_body(
         const unsigned long long* __restrict__ planes, const float* __restrict__ nw,
         const float* __restrict__ inv_in,
         const unsigned short* __restrict__ wdown, const unsigned short* __restrict__ winj,
         float* __restrict__ parts, float* __restrict__ inj_parts,
-        int hidden, int rank, int streams, int n_inj, int rows_pb, int t) {
+        int hidden, int rank, int streams, int n_inj, int rows_pb) {
     int s = blockIdx.z;
     int tid = threadIdx.x;
-    if (t > 12) return;
     const float* x0 = reinterpret_cast<const float*>(planes[s]);
     const float* nwr = nw + (size_t)s * hidden;
-    float inv[12];
-    for (int j = 0; j < t; j++) inv[j] = inv_in[(size_t)j * streams + s];
+    float inv[T];
+    #pragma unroll
+    for (int j = 0; j < T; j++) inv[j] = inv_in[(size_t)j * streams + s];
     int n8 = hidden >> 3;
     __shared__ float red[32];
     for (int r_local = 0; r_local < rows_pb; r_local++) {
@@ -5003,8 +5050,9 @@ extern "C" __global__ void hc_diet_stage1_mt_f32(
                          : winj + ((size_t)(row - rank) * streams + s) * (size_t)hidden;
         const uint4* w4 = reinterpret_cast<const uint4*>(wrow);
         const float4* nw4 = reinterpret_cast<const float4*>(nwr);
-        float racc[12];
-        for (int j = 0; j < 12; j++) racc[j] = 0.0f;
+        float racc[T];
+        #pragma unroll
+        for (int j = 0; j < T; j++) racc[j] = 0.0f;
         for (int g = tid; g < n8; g += blockDim.x) {
             uint4 pk = w4[g];
             float w0 = __uint_as_float(pk.x << 16);
@@ -5017,7 +5065,8 @@ extern "C" __global__ void hc_diet_stage1_mt_f32(
             float w7 = __uint_as_float(pk.w & 0xffff0000u);
             float4 na = nw4[2 * g];
             float4 nb = nw4[2 * g + 1];
-            for (int j = 0; j < t; j++) {
+            #pragma unroll
+            for (int j = 0; j < T; j++) {
                 const float4* xv =
                     reinterpret_cast<const float4*>(x0 + (size_t)j * hidden + ((long)g << 3));
                 float4 xa = xv[0];
@@ -5033,7 +5082,8 @@ extern "C" __global__ void hc_diet_stage1_mt_f32(
                 racc[j] = fmaf(w7, (xb.w * iv) * nb.w, racc[j]);
             }
         }
-        for (int j = 0; j < t; j++) {
+        #pragma unroll
+        for (int j = 0; j < T; j++) {
             float a = racc[j];
             for (int o = 16; o > 0; o >>= 1) a += __shfl_down_sync(0xffffffff, a, o);
             if ((tid & 31) == 0) red[tid >> 5] = a;
@@ -5051,12 +5101,120 @@ extern "C" __global__ void hc_diet_stage1_mt_f32(
     }
 }
 
+// grid (ceil((rank+n_inj)/rows_pb), 1, streams), block 256. t <= 12.
+extern "C" __global__ void hc_diet_stage1_mt_f32(
+        const unsigned long long* __restrict__ planes, const float* __restrict__ nw,
+        const float* __restrict__ inv_in,
+        const unsigned short* __restrict__ wdown, const unsigned short* __restrict__ winj,
+        float* __restrict__ parts, float* __restrict__ inj_parts,
+        int hidden, int rank, int streams, int n_inj, int rows_pb, int t) {
+#define HC_S1(N) case N: hc_diet_stage1_mt_body<N>(planes, nw, inv_in, wdown, winj, parts, inj_parts, hidden, rank, streams, n_inj, rows_pb); break;
+    switch (t) {
+        HC_S1(1) HC_S1(2) HC_S1(3) HC_S1(4) HC_S1(5) HC_S1(6)
+        HC_S1(7) HC_S1(8) HC_S1(9) HC_S1(10) HC_S1(11) HC_S1(12)
+        default: break;
+    }
+#undef HC_S1
+}
+
+// Row-count template for stage3_mt: each up-weight uint4 loads ONCE and feeds all T token
+// accumulators (registers), instead of a reload per token. Each accumulator keeps the
+// lane-strided fma chain + shfl tree of the runtime-t form: bit-identical outputs.
+template <int T>
+__device__ __forceinline__ void hc_diet_stage3_mt_body(
+        const unsigned long long* __restrict__ planes, const float* __restrict__ nw,
+        const float* __restrict__ inv_in, const unsigned short* __restrict__ wup,
+        const float* __restrict__ low_act, float* __restrict__ mixed,
+        int hidden, int rank, int streams, int dims_pb, float inv_streams) {
+    extern __shared__ float sm[];
+    float* gdots = sm + (size_t)T * rank;
+    int tid = threadIdx.x;
+    int d0 = blockIdx.x * dims_pb;
+    for (int i = tid; i < T * rank; i += blockDim.x) sm[i] = low_act[i];
+    __syncthreads();
+    int warp = tid >> 5;
+    int lane = tid & 31;
+    int n_warps = blockDim.x >> 5;
+    int n_dots = dims_pb * streams;
+    int n8 = rank >> 3;
+    for (int k = warp; k < n_dots; k += n_warps) {
+        int i = k / streams;
+        int s = k - i * streams;
+        int d = d0 + i;
+        if (d >= hidden) continue;
+        const uint4* w4 = reinterpret_cast<const uint4*>(wup + ((size_t)s * hidden + d) * (size_t)rank);
+        float acc[T];
+        #pragma unroll
+        for (int j = 0; j < T; j++) acc[j] = 0.0f;
+        for (int g = lane; g < n8; g += 32) {
+            uint4 pk = w4[g];
+            float w0 = __uint_as_float(pk.x << 16);
+            float w1 = __uint_as_float(pk.x & 0xffff0000u);
+            float w2 = __uint_as_float(pk.y << 16);
+            float w3 = __uint_as_float(pk.y & 0xffff0000u);
+            float w4v = __uint_as_float(pk.z << 16);
+            float w5 = __uint_as_float(pk.z & 0xffff0000u);
+            float w6 = __uint_as_float(pk.w << 16);
+            float w7 = __uint_as_float(pk.w & 0xffff0000u);
+            #pragma unroll
+            for (int j = 0; j < T; j++) {
+                const float4* xv = reinterpret_cast<const float4*>(sm + (size_t)j * rank + ((long)g << 3));
+                float4 xa = xv[0];
+                float4 xb = xv[1];
+                float a = acc[j];
+                a = fmaf(w0, xa.x, a);
+                a = fmaf(w1, xa.y, a);
+                a = fmaf(w2, xa.z, a);
+                a = fmaf(w3, xa.w, a);
+                a = fmaf(w4v, xb.x, a);
+                a = fmaf(w5, xb.y, a);
+                a = fmaf(w6, xb.z, a);
+                a = fmaf(w7, xb.w, a);
+                acc[j] = a;
+            }
+        }
+        #pragma unroll
+        for (int j = 0; j < T; j++) {
+            float a = acc[j];
+            for (int o = 16; o > 0; o >>= 1) a += __shfl_down_sync(0xffffffff, a, o);
+            if (lane == 0) gdots[(size_t)k * T + j] = a;
+        }
+    }
+    __syncthreads();
+    if (tid < dims_pb) {
+        int d = d0 + tid;
+        if (d < hidden) {
+            for (int j = 0; j < T; j++) {
+                float acc = 0.0f;
+                for (int s = 0; s < streams; s++) {
+                    float g = gdots[(size_t)(tid * streams + s) * T + j];
+                    float sig = 1.0f / (1.0f + expf(-g));
+                    const float* x =
+                        reinterpret_cast<const float*>(planes[s]) + (size_t)j * hidden;
+                    float normed =
+                        x[d] * inv_in[(size_t)j * streams + s] * nw[(size_t)s * hidden + d];
+                    acc += sig * normed;
+                }
+                mixed[(size_t)j * hidden + d] = acc * inv_streams;
+            }
+        }
+    }
+}
+
 // grid (ceil(hidden/dims_pb), 1, 1), block 256, smem (t*rank + dims_pb*streams*t) floats.
 extern "C" __global__ void hc_diet_stage3_mt_f32(
         const unsigned long long* __restrict__ planes, const float* __restrict__ nw,
         const float* __restrict__ inv_in, const unsigned short* __restrict__ wup,
         const float* __restrict__ low_act, float* __restrict__ mixed,
         int hidden, int rank, int streams, int dims_pb, int t, float inv_streams) {
+    if ((rank & 7) == 0 && t >= 1 && t <= 12) {
+        switch (t) {
+#define HC_S3(N) case N: hc_diet_stage3_mt_body<N>(planes, nw, inv_in, wup, low_act, mixed, hidden, rank, streams, dims_pb, inv_streams); return;
+            HC_S3(1) HC_S3(2) HC_S3(3) HC_S3(4) HC_S3(5) HC_S3(6)
+            HC_S3(7) HC_S3(8) HC_S3(9) HC_S3(10) HC_S3(11) HC_S3(12)
+#undef HC_S3
+        }
+    }
     extern __shared__ float sm[]; // [t*rank] low_act rows, then [dims_pb*streams*t] dots
     float* gdots = sm + (size_t)t * rank;
     int tid = threadIdx.x;
@@ -6231,4 +6389,48 @@ extern "C" __global__ void q4e_nvfp4_deq_f32_experts(const unsigned char* __rest
         o[(long)r * cols + c0] = Q4E_E2M1[byte & 0x0F] * s0;
         o[(long)r * cols + c0 + 1] = Q4E_E2M1[byte >> 4] * s1;
     }
+}
+
+// Multi-session decode (batch rows): one causal depthwise-conv step per session row against
+// that session's history (pointer table), then the history roll in place. x [B, C] rows,
+// hist_b [(K-1)*dil, C], w [C, K]. Taps read hist row tap*dil (tap < K-1) and x (tap K-1):
+// dwconv_causal_f32's taps at T == 1, Th == (K-1)*dil. mode 0: y = conv; 1: y = silu(conv);
+// 2: y += silu(conv). Each thread owns one (b, c): its reads finish before its writes.
+extern "C" __global__ void dwconv_step_batch_f32(
+        const float* __restrict__ x, const unsigned long long* __restrict__ hists,
+        const float* __restrict__ w, float* __restrict__ y, int B, int C, int K, int dil,
+        int mode) {
+    long idx = (long)blockIdx.x * blockDim.x + threadIdx.x;
+    if (idx >= (long)B * C) return;
+    int b = (int)(idx / C);
+    int c = (int)(idx % C);
+    float* hist = reinterpret_cast<float*>(hists[b]);
+    int pad = (K - 1) * dil;
+    float xcur = x[(size_t)b * C + c];
+    float acc = 0.0f;
+    for (int tap = 0; tap < K; tap++) {
+        float xv = (tap == K - 1) ? xcur : hist[(size_t)tap * dil * C + c];
+        acc += xv * w[(size_t)c * K + tap];
+    }
+    size_t o = (size_t)b * C + c;
+    if (mode == 0) {
+        y[o] = acc;
+    } else {
+        float s = acc / (1.0f + expf(-acc));
+        if (mode == 1) y[o] = s; else y[o] += s;
+    }
+    for (int r = 0; r + 1 < pad; r++) hist[(size_t)r * C + c] = hist[(size_t)(r + 1) * C + c];
+    if (pad >= 1) hist[(size_t)(pad - 1) * C + c] = xcur;
+}
+
+// PLE gate on device (multi-session decode): g = sigmoid(signed_sqrt(dot / sqrt(hidden))),
+// signed_sqrt(v) = sign(v) * sqrt(max(|v|, 1e-6)), sign(0) = 0 (the host gate's form).
+extern "C" __global__ void ple_gate_f32(const float* __restrict__ dots, float* __restrict__ g,
+                                        int n, float sqrt_hidden) {
+    int i = blockIdx.x * blockDim.x + threadIdx.x;
+    if (i >= n) return;
+    float gate = dots[i] / sqrt_hidden;
+    float m = sqrtf(fmaxf(fabsf(gate), 1e-6f));
+    float s = gate > 0.0f ? m : (gate < 0.0f ? -m : 0.0f);
+    g[i] = 1.0f / (1.0f + expf(-s));
 }

@@ -687,6 +687,9 @@ struct Args {
     spec_sampled: bool,
     /// Tokens for the sampled spec run when no --spec-ab is given.
     spec_sampled_tokens: Option<usize>,
+    /// Multi-session batched sampled decode bench: number of sessions (0 = off).
+    batch_sessions: usize,
+    batch_tokens: usize,
     /// Section-profile ONE spec run at this K (prof_section timers over the whole spec
     /// loop — draft + verify sections mixed; sync-bounded, shares are the signal).
     spec_profile: usize,
@@ -867,6 +870,8 @@ fn parse_args() -> Res<Args> {
         spec_ladder: Vec::new(),
         spec_sampled: false,
         spec_sampled_tokens: None,
+        batch_sessions: 0,
+        batch_tokens: 128,
         spec_profile: 0,
         owngen: None,
         owngen_greedy: 256,
@@ -998,6 +1003,13 @@ fn parse_args() -> Res<Args> {
                     .split(',')
                     .map(|s| s.parse::<usize>())
                     .collect::<Result<_, _>>()?;
+            }
+            "--batch-sessions" => {
+                args.opts.load_mtp = true;
+                args.batch_sessions = value("--batch-sessions")?.parse()?;
+            }
+            "--batch-tokens" => {
+                args.batch_tokens = value("--batch-tokens")?.parse()?;
             }
             "--spec-sampled-tokens" => {
                 args.opts.load_mtp = true;
@@ -3275,6 +3287,42 @@ fn main() -> Res<()> {
 
         // ---- vendor-default SAMPLED spec run (the serving law's probe shape) with the
         // spec-engagement receipt.
+        if args.batch_sessions > 0 {
+            let toks = args.batch_tokens;
+            let cfg = memra_engine::qwen4exp_gpu::SpecSamplerCfg {
+                temperature: 1.0,
+                top_p: 0.95,
+                top_k: 20,
+                seed: 0x5eed_cafe,
+            };
+            // Distinct contexts per session: session i drops its first 37*i prompt tokens.
+            let prompts: Vec<Vec<u32>> = (0..args.batch_sessions)
+                .map(|i| spec_prompt[(37 * i).min(spec_prompt.len() / 2)..].to_vec())
+                .collect();
+            let rep = model.batch_sampled_bench(&engine, &prompts, toks, cfg)?;
+            let total: usize = rep.tokens.iter().map(|v| v.len() - 1).sum();
+            let mut receipt = header.clone();
+            receipt.push_str(&format!(
+                "# batch-sampled\tsessions={}\ttokens_per_session={toks}\tsteps={}\tprefill_ms={:.1}\tdecode_ms={:.1}\tstep_ms={:.2}\taggregate_tok_per_s={:.2}\tper_session_tok_per_s={:.2}\n",
+                args.batch_sessions,
+                rep.steps,
+                rep.prefill_ms,
+                rep.decode_ms,
+                rep.decode_ms / rep.steps.max(1) as f64,
+                total as f64 * 1e3 / rep.decode_ms,
+                rep.steps as f64 * 1e3 / rep.decode_ms,
+            ));
+            for (i, v) in rep.tokens.iter().enumerate() {
+                receipt.push_str(&format!("# ids\tsession={i}\t{}\n", csv(v)));
+            }
+            let path = args.out.join(format!(
+                "batch-sampled-b{}-{}.tsv",
+                args.batch_sessions, args.label
+            ));
+            std::fs::write(&path, &receipt)?;
+            println!("{receipt}\n# batch receipt: {}", path.display());
+        }
+
         if args.spec_sampled {
             let toks = args
                 .spec_sampled_tokens
