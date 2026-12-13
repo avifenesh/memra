@@ -559,6 +559,13 @@ Neither kept. Per-query sparse attention on CUDA cores costs what dense tensor-c
 - fp16 operands + fp16 MMA accumulation per 64-wide K step for pfw4 (seam pfw4h, removed): 30k prefill 12.3-12.4 vs 12.6-12.9 s, but the 2K golden overflows (KL NaN, argmax 0/64). Not safe for these activations.
 - Batched decode at B=1 on the 30k prompt: 11.34 ms/token (plain 10.7-11.1): no single-session gain from the batched path.
 
+## 4 sessions x 30k (2026-12-13)
+
+Batch bench on four 30k real-content prompts (sessions offset by 37 tokens), prefills in turn at 2048-token chunks, then batched sampled decode of 384 tokens each. Four 30k states (~670 MB each) only fit with promote reserve 6600 MiB (28 expert layers on the card) and hostcache 48. Balanced profile.
+- TTFT per session: 13.3 / 29.2 / 46.3 / 63.3 s (median of four ~37.7 s); published best 23.6 s (SGLang), 27.3 s (Flare W4A4).
+- Probe aggregate (completion tokens / wall incl. prefills): 20.4 tok/s; published 45 (W4A4), 35 (SGLang). Batched decode itself: 31.1 ms/step, 129 tok/s aggregate.
+- The cell is prefill-bound: ~63 s of serial prefill for 123k tokens.
+
 ## Next
 
 1. Decode is ~15.7-16.1 ms at 8K. Left: the bf16 trunk matvecs (~5.9 ms), the n-gram SSD reads at the

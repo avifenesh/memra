@@ -3400,6 +3400,15 @@ fn main() -> Res<()> {
                 total as f64 * 1e3 / rep.decode_ms,
                 rep.steps as f64 * 1e3 / rep.decode_ms,
             ));
+            let wall = rep.prefill_ms + rep.decode_ms;
+            let mut tt = rep.ttft_ms.clone();
+            tt.sort_by(|a, b| a.total_cmp(b));
+            receipt.push_str(&format!(
+                "# batch-ttft\tttft_ms={}\tmedian_ttft_ms={:.0}\twall_ms={wall:.0}\tprobe_aggregate_tok_per_s={:.2}\n",
+                rep.ttft_ms.iter().map(|v| format!("{v:.0}")).collect::<Vec<_>>().join(","),
+                tt.get(tt.len() / 2).copied().unwrap_or(0.0),
+                (total + rep.tokens.len()) as f64 * 1e3 / wall,
+            ));
             for (i, v) in rep.tokens.iter().enumerate() {
                 receipt.push_str(&format!("# ids\tsession={i}\t{}\n", csv(v)));
             }

@@ -17704,6 +17704,8 @@ pub struct BatchBenchReport {
     pub prefill_ms: f64,
     pub decode_ms: f64,
     pub steps: usize,
+    /// Per session: ms from the bench start to its first token (prefills run in turn).
+    pub ttft_ms: Vec<f64>,
 }
 
 impl Qwen4ExpGpu {
@@ -18074,14 +18076,28 @@ impl Qwen4ExpGpu {
             .collect();
         let mut next: Vec<u32> = Vec::with_capacity(b);
         let t0 = std::time::Instant::now();
+        let pchunk = if prompts.iter().any(|p| p.len() > 4096) {
+            4096
+        } else {
+            512
+        };
+        let mut ttft_ms: Vec<f64> = Vec::with_capacity(b);
         for (i, p) in prompts.iter().enumerate() {
-            let mut st = self.alloc_state_reserve(e, p.len() + toks + 4, 512, None)?;
-            let row = self.prefill_extend(e, p, &mut st, 512)?;
+            let mut st = self.alloc_state_reserve(e, p.len() + toks + 4, pchunk, None)?;
+            let row = self.prefill_extend(e, p, &mut st, pchunk)?;
+            ttft_ms.push(t0.elapsed().as_secs_f64() * 1e3);
+            if let Ok((free, total)) = cudarc::driver::result::mem_get_info() {
+                eprintln!(
+                    "# batch-prefill\tsession={i}\tfree_mib={}\ttotal_mib={}",
+                    free >> 20,
+                    total >> 20
+                );
+            }
             next.push(sample_row(&cfg, &mut rngs[i], &row));
             // Batched steps run on states[0]'s workspace: drop the prefill-sized slots of the rest.
-            if i > 0 {
-                st.ws = StepPool::default();
-            }
+            // Drop every state's prefill-sized workspace (states[0]'s regrows at decode size).
+            st.ws = StepPool::default();
+            let _ = i;
             states.push(st);
         }
         e.gpu.stream().synchronize()?;
@@ -18109,6 +18125,7 @@ impl Qwen4ExpGpu {
             prefill_ms,
             decode_ms,
             steps,
+            ttft_ms,
         })
     }
 }
