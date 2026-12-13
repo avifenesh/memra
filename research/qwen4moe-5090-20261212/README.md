@@ -550,6 +550,14 @@ Section profile at 30k now (sync-bounded, ~12.8-13.5 s): MoE prefill 3.8-4.1 s, 
 - Balanced profile (the competitor table's setting), 384 tokens, cooled, AC on: **4 sessions 254.6 / 251.3 / 253.8 tok/s aggregate** (Flare W4A4 224, MXFP8 209, SGLang 182); **1 session sampled MTP k=1 129.3 / 129.2 tok/s** (Flare MXFP8 126). Receipts `layout/balanced/`.
 - Later-turn TTFT on a 30k context, single session (gate `MEMRA_GATE_TURN_TOKENS` + `--prefill-prof`): 64 tokens 231 ms, 256 tokens 349 ms, 1024 tokens 880 ms. The published cell (engine_probe `turns 4:8000:3`) is 4 concurrent conversations over 8K documents with the previous answer replayed; not comparable without a server.
 
+## Prefill attention alternatives at 30k (2026-12-13, negative)
+
+The indexer at 30k selects 4-token blocks, so a 64-query tile's union of selections covers nearly every KV tile; the masked FA tile skip saved ~0.5 s only.
+- Block-list attention kernel at prefill shapes (pffa=0): qsa.sdpa 70.3 s.
+- Split-K sparse kernel (q4e_sdpa_fd_partial, FDEC_MAX_T raised, rows sliced by 1024): qsa.sdpa_fd 3.47 s vs masked FA 3.0-3.3 s.
+Neither kept. Per-query sparse attention on CUDA cores costs what dense tensor-core FA costs here.
+- Batched decode at B=1 on the 30k prompt: 11.34 ms/token (plain 10.7-11.1): no single-session gain from the batched path.
+
 ## Next
 
 1. Decode is ~15.7-16.1 ms at 8K. Left: the bf16 trunk matvecs (~5.9 ms), the n-gram SSD reads at the
