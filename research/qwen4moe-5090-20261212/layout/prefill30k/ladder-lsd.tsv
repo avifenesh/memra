@@ -1,0 +1,8 @@
+# qwen4exp_real_gate	label=lsd	binary_sha256=e46d4cba8aa23e19f8de601998bf0e28826822cc0fce8f72ba3e7436bd8648cd	ckpt=/home/avifenesh/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=true	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
+# cache	kv_quant=q8_0/q8_0	idxq=q8	golden_pin=false	seams_env=kvq,idxq=q8,trunkw8,hostcache=64
+# ladder	rungs=[30720]	chunk=1024	decode=32	kv_dev1=false	spec=Some(1)	ids=140000	cap=30836
+# vram	pre-ladder	0, 20075 MiB, 24463 MiB
+rung	prefill_s	draft_prefill_s	decode_ms_per_tok	tok_per_s	accept	rounds	zero_draft	sub_rounds	spread_pct	looped	cross_mb	vram	continuation_ids
+# spec-shape	source=(none: raw corpus)	suffix_tokens=0
+30720	18.5	1.0	11.1	90.48	0.824	17	0	sub_ms=[10.9, 10.4, 10.4]	4.88	false	0.0	0, 23245 MiB, 24463 MiB	37727,594,723,430,348,989,696,1174,198,262,333,198,92,271,8556,2836,78407,7,198,262,4495,25,27995,19761,19754,5409,1835,7813,198,8,1411,5536

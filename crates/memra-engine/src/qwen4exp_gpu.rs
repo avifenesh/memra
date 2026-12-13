@@ -1034,6 +1034,9 @@ struct StepPool {
     dev_sel_ok: bool,
     /// `idxdec`: the device selection's position count; positions sit in `qsa.devpos`.
     dev_sel: Option<usize>,
+    /// `idxdec` on verify rows (t <= 8): per-row position counts; rows' positions sit back to
+    /// back in `qsa.devpos.rows`.
+    dev_sel_rows: Option<Vec<usize>>,
     /// Sampled spec verify: when > 0, `forward` returns no host logits and leaves each row's
     /// top-`topk_k` (id, logit) pairs (value-descending) in `topk_out` instead.
     topk_k: usize,
@@ -14134,7 +14137,29 @@ impl Qwen4ExpGpu {
                 .as_ref()
                 .is_some_and(|m| m.len() >= dec_complete * idx_dim)
             && *pooled_dev_rows + 1 >= dec_complete;
-        if *raw_dev_rows > host_rows && !(dev_cache && all_full) && !dev_dec {
+        // Verify rows (t <= 8): the decode device selection row by row (each row exactly
+        // the decode program at its position), when every row is past the budget.
+        let last_complete = (base_pos + t) / block_size;
+        let dev_dec_rows = ws.dev_sel_ok
+            && idx_dec_on()
+            && t > 1
+            && t <= 8
+            && t < block_size
+            && dev_cache
+            && dec_complete > overlay.budget_blocks as usize
+            && step_ws_on()
+            && fdec_on()
+            && idx_dev_on()
+            && idx_sel_on()
+            && !idx_sel_audit_on()
+            && idx_audit.is_none()
+            && idx_dim <= 512
+            && matches!(&*raw_keys, IdxRawCache::Q8(_) | IdxRawCache::F32(_))
+            && pooled_dev
+                .as_ref()
+                .is_some_and(|m| m.len() >= last_complete * idx_dim)
+            && *pooled_dev_rows + 1 >= dec_complete;
+        if *raw_dev_rows > host_rows && !(dev_cache && all_full) && !dev_dec && !dev_dec_rows {
             // Lazy host materialization (or an ON->OFF flip's debt): dtoh the delta
             // VERBATIM — quantized formats materialize their own bytes, no re-quant,
             // so the seam's bit-identity contract is preserved per format.
@@ -14285,6 +14310,51 @@ impl Qwen4ExpGpu {
             for row in 0..t {
                 twin.extend_from_slice(&rows_f[row * qk_width + q_off..(row + 1) * qk_width]);
             }
+        }
+        if dev_dec_rows {
+            let budget = overlay.budget_blocks as usize;
+            let per_row = budget * block_size + block_size;
+            let mut row1 = ws.take_f32(e, "qsa.idxp1", qk_width, 0)?;
+            let mut all_pos = ws.take_i32_slot(e, "qsa.devpos.rows", t * per_row, 0)?;
+            let mut counts = Vec::with_capacity(t);
+            let mut off = 0usize;
+            for i in 0..t {
+                e.copy_range_into(&mut row1, 0, &idx_proj, i * qk_width, qk_width)?;
+                let c = idx_dec_select_dev(
+                    e,
+                    ws,
+                    qsa,
+                    eps,
+                    &row1,
+                    raw_dev,
+                    *raw_dev_rows - t + i + 1,
+                    pooled_dev,
+                    pooled_dev_rows,
+                    raw_keys,
+                    pooled_keys,
+                    base_pos + i,
+                    pos_off,
+                )?;
+                let p = ws.take_i32_slot(e, "qsa.devpos", c, 0)?;
+                {
+                    let mut dst = all_pos.slice_mut(off..off + c);
+                    e.gpu.stream().memcpy_dtod(&p.slice(0..c), &mut dst)?;
+                }
+                ws.put_i32("qsa.devpos", p);
+                counts.push(c);
+                off += c;
+            }
+            ws.put_f32("qsa.idxp1", row1);
+            ws.put_f32("qsa.idxp", idx_proj);
+            ws.put_i32("qsa.devpos.rows", all_pos);
+            ws.dev_sel_rows = Some(counts);
+            return Ok((0..t)
+                .map(|i| RowSel {
+                    full: false,
+                    blocks: Vec::new(),
+                    visible: base_pos + i + 1,
+                })
+                .collect());
         }
         if dev_dec {
             let count = idx_dec_select_dev(
@@ -14588,6 +14658,7 @@ impl Qwen4ExpGpu {
         })?;
         let t_kv = base_pos + t;
         ws.dev_sel = None;
+        ws.dev_sel_rows = None;
         ws.dev_sel_ok = true;
         let sels = self.qsa_update_select(
             e,
@@ -14768,24 +14839,43 @@ impl Qwen4ExpGpu {
                 Ok(attended)
             })?
         } else if fdec {
+            let dev_rows = ws.dev_sel_rows.take();
             let dev_count = ws.dev_sel.take();
-            let pos_name: &'static str = if dev_count.is_some() {
+            let pos_name: &'static str = if dev_rows.is_some() {
+                "qsa.devpos.rows"
+            } else if dev_count.is_some() {
                 "qsa.devpos"
             } else {
                 "qsa.selpos"
             };
-            let (pos_dev, meta, max_count) = match dev_count {
-                Some(count) => (
-                    ws.take_i32_slot(e, "qsa.devpos", count, 0)?,
-                    vec![0i32, count as i32],
-                    count,
-                ),
-                None => {
-                    let (pos_flat, meta, max_count) = rowsel_positions(&sels, block_size);
-                    let pos_dev = prof_section(e, "qsa.mask_h2d", || {
-                        ws.take_i32(e, "qsa.selpos", &pos_flat, 0)
-                    })?;
-                    (pos_dev, meta, max_count)
+            let (pos_dev, meta, max_count) = if let Some(counts) = dev_rows {
+                let total: usize = counts.iter().sum();
+                let mut meta = Vec::with_capacity(2 * counts.len());
+                let mut off = 0usize;
+                for &c in &counts {
+                    meta.push(off as i32);
+                    meta.push(c as i32);
+                    off += c;
+                }
+                (
+                    ws.take_i32_slot(e, "qsa.devpos.rows", total, 0)?,
+                    meta,
+                    counts.iter().copied().max().unwrap_or(0),
+                )
+            } else {
+                match dev_count {
+                    Some(count) => (
+                        ws.take_i32_slot(e, "qsa.devpos", count, 0)?,
+                        vec![0i32, count as i32],
+                        count,
+                    ),
+                    None => {
+                        let (pos_flat, meta, max_count) = rowsel_positions(&sels, block_size);
+                        let pos_dev = prof_section(e, "qsa.mask_h2d", || {
+                            ws.take_i32(e, "qsa.selpos", &pos_flat, 0)
+                        })?;
+                        (pos_dev, meta, max_count)
+                    }
                 }
             };
             let meta_dev = ws.take_i32(e, "qsa.selmeta", &meta, 0)?;
@@ -15369,6 +15459,7 @@ impl Qwen4ExpGpu {
             }
             e.copy_range_into(&mut mrow, 0, mixed, b * hidden, hidden)?;
             ws.dev_sel = None;
+            ws.dev_sel_rows = None;
             ws.dev_sel_ok = true;
             let sels = self.qsa_update_select(
                 e,
@@ -19021,7 +19112,10 @@ impl Qwen4ExpGpu {
                     let block = qsa.overlay.block_size as usize;
                     pooled_keys.truncate(((base + keep) / block) * idx_dim);
                     // Device mirror follows the host truncation (see mtp_rewind).
-                    *pooled_dev_rows = (*pooled_dev_rows).min(pooled_keys.len() / idx_dim);
+                    // Device pooled rows stay valid for every block completed before the
+                    // rewind point; the host twin may lag them (device selection), so clamp
+                    // by position, not by the host cache.
+                    *pooled_dev_rows = (*pooled_dev_rows).min((base + keep) / block);
                     // Device raw-key cache (idxcache): clamp to the ABSOLUTE kept row
                     // count (the host cache may lag below it — lazy materialization).
                     *raw_dev_rows = (*raw_dev_rows).min(base + keep);
