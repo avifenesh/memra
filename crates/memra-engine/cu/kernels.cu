@@ -5335,8 +5335,16 @@ __device__ __forceinline__ void q4e_sel_g_body(
         const float* __restrict__ macros, const int* __restrict__ sel,
         const float* __restrict__ x, float* __restrict__ y,
         int in_f, int out_f, long x_stride, int g) {
-    const float e2m1[16] = {0.0f, 0.5f, 1.0f, 1.5f, 2.0f,  3.0f,  4.0f,  6.0f,
-                            -0.0f, -0.5f, -1.0f, -1.5f, -2.0f, -3.0f, -4.0f, -6.0f};
+    // The FP4 decode table in SHARED memory, filled once per block: a per-thread array indexed by
+    // code nibbles lives in local memory (eight local loads per code word). Same values, so the
+    // products and sums are bit-identical to the per-thread table.
+    __shared__ float e2m1[16];
+    if (threadIdx.x < 16) {
+        const float t16[16] = {0.0f, 0.5f, 1.0f, 1.5f, 2.0f,  3.0f,  4.0f,  6.0f,
+                               -0.0f, -0.5f, -1.0f, -1.5f, -2.0f, -3.0f, -4.0f, -6.0f};
+        e2m1[threadIdx.x] = t16[threadIdx.x];
+    }
+    __syncthreads();
     int lane = threadIdx.x & 31;
     int warp = threadIdx.x >> 5;
     int s = lane & (g - 1);
@@ -5389,8 +5397,7 @@ __device__ __forceinline__ void q4e_gu_g_body(
         const int* __restrict__ sel, unsigned long long pack, int max_sel,
         const float* __restrict__ x, float* __restrict__ act, int in_f, int ff,
         unsigned long long tok_map, long x_tstride, int g) {
-    const float e2m1[16] = {0.0f, 0.5f, 1.0f, 1.5f, 2.0f,  3.0f,  4.0f,  6.0f,
-                            -0.0f, -0.5f, -1.0f, -1.5f, -2.0f, -3.0f, -4.0f, -6.0f};
+
     int slot = blockIdx.y;
     int e;
     if (pack != 0) {
@@ -5400,6 +5407,16 @@ __device__ __forceinline__ void q4e_gu_g_body(
     } else {
         e = sel[slot];
     }
+    // The FP4 decode table in SHARED memory, filled once per block: a per-thread array indexed by
+    // code nibbles lives in local memory (eight local loads per code word). Same values, so the
+    // products and sums are bit-identical to the per-thread table.
+    __shared__ float e2m1[16];
+    if (threadIdx.x < 16) {
+        const float t16[16] = {0.0f, 0.5f, 1.0f, 1.5f, 2.0f,  3.0f,  4.0f,  6.0f,
+                               -0.0f, -0.5f, -1.0f, -1.5f, -2.0f, -3.0f, -4.0f, -6.0f};
+        e2m1[threadIdx.x] = t16[threadIdx.x];
+    }
+    __syncthreads();
     int lane = threadIdx.x & 31;
     int warp = threadIdx.x >> 5;
     int s = lane & (g - 1);
