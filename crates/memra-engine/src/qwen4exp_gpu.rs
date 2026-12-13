@@ -2118,7 +2118,7 @@ fn gemm_split_bf16(
                     0.0,
                 )
             };
-            if r0 != 0 {
+            if r0 != 0 || prefill_hi_only_on() {
                 r0
             } else {
                 unsafe {
@@ -2503,6 +2503,34 @@ pub fn set_idx_gemm(on: bool) {
 
 fn idx_gemm_on() -> bool {
     IDX_GEMM.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+/// `plewarm` (default ON): chunked prefill faults in the next chunk's PLE n-gram rows on
+/// threads while the current chunk runs. No numeric effect.
+pub const PLE_WARM_DEFAULT: bool = true;
+static PLE_WARM: std::sync::atomic::AtomicBool =
+    std::sync::atomic::AtomicBool::new(PLE_WARM_DEFAULT);
+
+pub fn set_ple_warm(on: bool) {
+    PLE_WARM.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+fn ple_warm_on() -> bool {
+    PLE_WARM.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+/// `pfhi` (default ON): prefill dense GEMMs run the bf16 HI plane only
+/// (activations rounded to bf16) instead of the hi + lo split pair.
+pub const PF_HI_ONLY_DEFAULT: bool = true;
+static PF_HI_ONLY: std::sync::atomic::AtomicBool =
+    std::sync::atomic::AtomicBool::new(PF_HI_ONLY_DEFAULT);
+
+pub fn set_prefill_hi_only(on: bool) {
+    PF_HI_ONLY.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+fn prefill_hi_only_on() -> bool {
+    PF_HI_ONLY.load(std::sync::atomic::Ordering::Relaxed)
 }
 
 static HOST_CACHE_ALLOC_WARNED: std::sync::atomic::AtomicBool =
@@ -3821,6 +3849,8 @@ pub fn seam_state(name: &str) -> Option<bool> {
         "bgw" => batch_gate_warp_on(),
         "pfw4" => prefill_moe_w4_on(),
         "idxgemm" => idx_gemm_on(),
+        "plewarm" => ple_warm_on(),
+        "pfhi" => prefill_hi_only_on(),
         "vfuse" => verify_fused_on(),
         "idxdev" => idx_dev_on(),
         "idxsel" => idx_sel_on(),
@@ -3900,6 +3930,8 @@ pub fn seam_names() -> &'static [&'static str] {
         "bgw",
         "pfw4",
         "idxgemm",
+        "plewarm",
+        "pfhi",
         "vfuse",
         "longatt",
         "idxdev",
@@ -3953,6 +3985,8 @@ fn seam_dispatch(name: &str, on: bool, value: Option<&str>, apply: bool) -> bool
         "bgw" => seam!(set_batch_gate_warp(on)),
         "pfw4" => seam!(set_prefill_moe_w4(on)),
         "idxgemm" => seam!(set_idx_gemm(on)),
+        "plewarm" => seam!(set_ple_warm(on)),
+        "pfhi" => seam!(set_prefill_hi_only(on)),
         // Count-valued: bare `hostcache` = HOST_CACHE_DEFAULT_SLOTS, `hostcache=0` off,
         // `hostcache=N` N slots per host layer; a non-number returns false.
         "hostcache" => {
@@ -12647,15 +12681,62 @@ impl Qwen4ExpGpu {
             return Err("qwen4exp_gpu: prefill_extend needs ids and a chunk size".into());
         }
         let mut last = Vec::new();
-        for piece in ids.chunks(chunk) {
-            let is_last =
-                piece.as_ptr() as usize + piece.len() * 4 == ids.as_ptr() as usize + ids.len() * 4;
+        let pieces: Vec<&[u32]> = ids.chunks(chunk).collect();
+        for (pi, piece) in pieces.iter().enumerate() {
+            let is_last = pi + 1 == pieces.len();
             let head = if is_last {
                 HeadMode::LastRow
             } else {
                 HeadMode::Skip
             };
-            last = self.forward_with(e, piece, state, None, head)?;
+            // plewarm: while this chunk runs, threads fault in the NEXT chunk's PLE n-gram rows
+            // (ids are a pure function of the token history), so its gather reads RAM.
+            let mut warm: Vec<(&NgramTable, usize, Vec<i64>)> = Vec::new();
+            if let (Some(next), true) = (pieces.get(pi + 1), ple_warm_on()) {
+                let mut hist: Vec<u32> = state.tokens.clone();
+                hist.extend_from_slice(piece);
+                hist.extend_from_slice(next);
+                for layer in &self.layers {
+                    if let Some(ple) = layer.ple.as_ref() {
+                        let plan = &ple.plan;
+                        let heads = plan.ngram_heads as usize;
+                        let max_ngram = plan.max_ngram as usize;
+                        let all = host_ngram_ids(
+                            &hist,
+                            &ple.multipliers,
+                            &ple.sizes,
+                            &ple.offsets,
+                            max_ngram,
+                            heads / (max_ngram - 1),
+                            plan.eos_token_id,
+                        );
+                        let from = (hist.len() - next.len()) * heads;
+                        warm.push((
+                            &ple.table,
+                            plan.head_embed_dim as usize,
+                            all[from..].to_vec(),
+                        ));
+                    }
+                }
+            }
+            std::thread::scope(|scope| -> Res<()> {
+                for (table, head_dim, wids) in &warm {
+                    let rows = table.rows(*head_dim);
+                    let per = wids.len().div_ceil(8).max(1);
+                    for part in wids.chunks(per) {
+                        scope.spawn(move || {
+                            let mut buf = vec![0.0f32; *head_dim];
+                            for &id in part {
+                                if id >= 0 && (id as usize) < rows {
+                                    table.gather_into(id as usize, *head_dim, &mut buf);
+                                }
+                            }
+                        });
+                    }
+                }
+                last = self.forward_with(e, piece, state, None, head)?;
+                Ok(())
+            })?;
         }
         Ok(last)
     }

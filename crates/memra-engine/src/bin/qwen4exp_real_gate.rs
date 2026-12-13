@@ -691,6 +691,8 @@ struct Args {
     batch_sessions: usize,
     batch_tokens: usize,
     batch_kl: bool,
+    /// "N:CHUNK:IDS_PATH": one chunked prefill of N real tokens with the section profiler on.
+    prefill_prof: Option<(usize, usize, PathBuf)>,
     /// Section-profile ONE spec run at this K (prof_section timers over the whole spec
     /// loop — draft + verify sections mixed; sync-bounded, shares are the signal).
     spec_profile: usize,
@@ -874,6 +876,7 @@ fn parse_args() -> Res<Args> {
         batch_sessions: 0,
         batch_tokens: 128,
         batch_kl: false,
+        prefill_prof: None,
         spec_profile: 0,
         owngen: None,
         owngen_greedy: 256,
@@ -1009,6 +1012,14 @@ fn parse_args() -> Res<Args> {
             "--batch-sessions" => {
                 args.opts.load_mtp = true;
                 args.batch_sessions = value("--batch-sessions")?.parse()?;
+            }
+            "--prefill-prof" => {
+                let spec = value("--prefill-prof")?;
+                let mut it = spec.splitn(3, ':');
+                let n: usize = it.next().ok_or("--prefill-prof N:CHUNK:PATH")?.parse()?;
+                let c: usize = it.next().ok_or("--prefill-prof N:CHUNK:PATH")?.parse()?;
+                let p = PathBuf::from(it.next().ok_or("--prefill-prof N:CHUNK:PATH")?);
+                args.prefill_prof = Some((n, c, p));
             }
             "--batch-kl" => {
                 args.opts.load_mtp = true;
@@ -3293,6 +3304,32 @@ fn main() -> Res<()> {
 
         // ---- vendor-default SAMPLED spec run (the serving law's probe shape) with the
         // spec-engagement receipt.
+        if let Some((n, chunk, path)) = args.prefill_prof.clone() {
+            let ids: Vec<u32> = std::fs::read_to_string(&path)?
+                .split(|c: char| c.is_whitespace() || c == ',')
+                .filter(|s| !s.is_empty())
+                .take(n)
+                .map(|s| s.parse::<u32>())
+                .collect::<Result<_, _>>()?;
+            let mut st = model.alloc_state_reserve(&engine, ids.len() + 64, chunk, None)?;
+            memra_engine::qwen4exp_gpu::prof::enable();
+            let t0 = Instant::now();
+            model.prefill_extend(&engine, &ids, &mut st, chunk)?;
+            let wall = ms(t0);
+            let mut rows = memra_engine::qwen4exp_gpu::prof::take();
+            rows.sort_by(|a, b| b.1.total_cmp(&a.1));
+            let mut out = format!(
+                "# prefill-prof\ttokens={}\tchunk={chunk}\twall_ms={wall:.0}\n",
+                ids.len()
+            );
+            for (name, seconds, calls) in &rows {
+                out.push_str(&format!("{name}\t{calls}\t{:.1}\n", seconds * 1e3));
+            }
+            let p = args.out.join(format!("prefill-prof-{}.tsv", args.label));
+            std::fs::write(&p, format!("{header}{out}"))?;
+            println!("{out}");
+        }
+
         if args.batch_sessions > 0 {
             let toks = args.batch_tokens;
             let cfg = memra_engine::qwen4exp_gpu::SpecSamplerCfg {
