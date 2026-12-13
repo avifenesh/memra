@@ -1,5 +1,5 @@
-# qwen4exp_real_gate	label=pp30	binary_sha256=5345ffa96014a7a956d84f2e72c7791deeae3bd86bdf12235c0302c2f6d317c5	ckpt=/home/avifenesh/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=true	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# qwen4exp_real_gate	label=pp30	binary_sha256=8ff475ef44ff51e6ca2218839634dc8ae44296f4de8a49f5eb486fd81565f1d0	ckpt=/home/avifenesh/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=true	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
 # timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
 # cache	kv_quant=q8_0/q8_0	idxq=q8	golden_pin=true	seams_env=kvq,idxq=q8,trunkw8,hostcache=192
-# batch-sampled	sessions=1	tokens_per_session=2	steps=1	prefill_ms=585.9	decode_ms=14.0	step_ms=13.97	aggregate_tok_per_s=71.58	per_session_tok_per_s=71.58
+# batch-sampled	sessions=1	tokens_per_session=2	steps=1	prefill_ms=550.0	decode_ms=14.3	step_ms=14.35	aggregate_tok_per_s=69.71	per_session_tok_per_s=69.71
 # ids	session=0	22285,476

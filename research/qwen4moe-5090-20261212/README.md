@@ -544,6 +544,12 @@ Section profile at 30k now (sync-bounded, ~12.8-13.5 s): MoE prefill 3.8-4.1 s, 
 - Verify rows now use the device indexer selection (audit clean; greedy MTP = plain greedy 64/64 at 30k). No measurable speed change: the host selection path was not the bottleneck.
 - hostcache 192 does not fit beside the MTP draft at 30k; 128 fits, no change.
 
+## Batched sessions: one attention launch (2026-12-13)
+
+- `q4e_sdpa_fd_partial_q8q8_tab`: the batched step runs every session's split-K attention row in one launch through K/V pointer tables (per-session launches had ~18 blocks each). Performance profile, 4 sessions x 256: 15.55 / 15.60 ms per step, 257.2 / 256.3 tok/s. Batch KL 0.00225, argmax 253/256.
+- Balanced profile (the competitor table's setting), 384 tokens, cooled, AC on: **4 sessions 254.6 / 251.3 / 253.8 tok/s aggregate** (Flare W4A4 224, MXFP8 209, SGLang 182); **1 session sampled MTP k=1 129.3 / 129.2 tok/s** (Flare MXFP8 126). Receipts `layout/balanced/`.
+- Later-turn TTFT on a 30k context, single session (gate `MEMRA_GATE_TURN_TOKENS` + `--prefill-prof`): 64 tokens 231 ms, 256 tokens 349 ms, 1024 tokens 880 ms. The published cell (engine_probe `turns 4:8000:3`) is 4 concurrent conversations over 8K documents with the previous answer replayed; not comparable without a server.
+
 ## Next
 
 1. Decode is ~15.7-16.1 ms at 8K. Left: the bf16 trunk matvecs (~5.9 ms), the n-gram SSD reads at the

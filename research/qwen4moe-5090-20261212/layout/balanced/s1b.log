@@ -1,32 +1,32 @@
-# qwen4exp_real_gate	label=s1b	binary_sha256=a77ce31df9f208a1018d377fd358b22b77ba2c09a5de5f563b1d091a903f3048	ckpt=/home/avifenesh/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=true	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# qwen4exp_real_gate	label=s1b	binary_sha256=fbb9a6941006547b906b318dd728a5cb3c87cd4fc9c6b8ad825318d55bc95229	ckpt=/home/avifenesh/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=true	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
 # timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
 # cache	kv_quant=q8_0/q8_0	idxq=q8	golden_pin=true	seams_env=kvq,idxq=q8,trunkw8,hostcache=192
-# vram	post-engine	0, 331 MiB, 24463 MiB
-# load	41.8s
-# vram	post-load	0, 5579 MiB, 24463 MiB
+# vram	post-engine	0, 329 MiB, 24463 MiB
+# load	39.3s
+# vram	post-load	0, 5577 MiB, 24463 MiB
 # trunk-w8-diet	freed=1733.2MiB
-# vram	post-w8-diet	0, 6667 MiB, 24463 MiB	pool_used=3539MiB pool_reserved=6368MiB
+# vram	post-w8-diet	0, 6665 MiB, 24463 MiB	pool_used=3539MiB pool_reserved=6368MiB
 # pool	pre-promote	pool_used=3539MiB pool_reserved=6368MiB
-# promote-experts	reserve=3200MiB	budget=15910.8MiB	layers=36	bytes=15552.1MiB
-# vram	post-promote	0, 19691 MiB, 24463 MiB
+# promote-experts	reserve=3200MiB	budget=15912.8MiB	layers=36	bytes=15552.1MiB
+# vram	post-promote	0, 19689 MiB, 24463 MiB
 # hostcache	slots=192	layers=4	bytes=1296.0MiB
-# qwen4exp_real_gate	label=s1b	binary_sha256=a77ce31df9f208a1018d377fd358b22b77ba2c09a5de5f563b1d091a903f3048	ckpt=/home/avifenesh/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=true	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# qwen4exp_real_gate	label=s1b	binary_sha256=fbb9a6941006547b906b318dd728a5cb3c87cd4fc9c6b8ad825318d55bc95229	ckpt=/home/avifenesh/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=true	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
 # timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
 # cache	kv_quant=q8_0/q8_0	idxq=q8	golden_pin=true	seams_env=kvq,idxq=q8,trunkw8,hostcache=192
 # spec-sampled: vendor defaults temp=1.0 top_p=0.95 top_k=20 seed=0x5eedcafe k=1
-# SPEC-ENGAGEMENT	arm=full	draft_head_rows=248320	rounds=207	rounds_with_accepts=177	accepted=177	drafted=207	accept_hist=30,177
-# timing	arm=full	tokens=384	ms_per_token=7.57	tok_per_s=132.06
-# ids	arm=full	5248,17804,476,8584,17804,7813,198,262,6466,1414,25,6743,27,623,74,2631,17,19860,7813,198,262,6466,186762,28718,25,20112,24797,14327,42177,19860,11,198,262,6466,5365,24894,2200,19,16,25,17642,38049,53,19,16,19860,11,198,262,6466,6077,2200,19,29239,25,9812,53,19,23129,19860,11,198,92,271,6182,4744,19860,313,198,262,6466,5003,494,5164,8489,25,594,1652,2561,8,1411,9815,313,198,285,9815,313,198,309,8540,25,8540,476,10083,5305,5164,8489,681,198,309,5157,25,2124,36831,15525,1453,198,309,829,7320,50642,25,2124,61411,473,50642,15525,1453,198,309,1414,25,1414,476,10083,5305,5164,8489,681,198,309,186762,28718,25,20112,24797,14327,42177,19860,476,1445,5164,8489,681,198,309,5365,24894,2200,19,16,25,5365,24894,2200,19,16,476,10083,5305,5164,8489,681,198,309,6077,2200,19,29239,25,6077,2200,19,29239,476,10083,5305,5164,8489,681,198,285,333,198,262,333,198,92,271,2508,1414,313,198,262,958,2184,32948,26,198,262,958,17189,476,2448,605,7573,476,70,32675,19,4185,476,38,32675,19,1138,2561,26,271,262,6466,5003,3019,5305,5164,8489,25,594,1652,2561,8,1411,6743,27,623,74,2631,17,19860,29,313,198,285,2353,2124,36831,313,198,309,9214,476,623,74,2631,17,735,9214,476,623,74,2631,18,735,9214,476,623,74,2631,19,574,4188,7,741,2631,17,476,10083,5305,5164,7,198,388,2124,11,198,388,25570,2631,17,476,623,74,2631,17,20116,476,623,74,2631,17,11,198,309,220,5553,198,309,9214,476,49,54223,574,4188,7,741,2631,17,476,10083,5305,5164,7,198,388,2124,11,198,388,25570,2631,17,476,623,74,2631,17,20116,476,623,74,2631,18,11,198,309,220,5553,198,309,9214,476,45,56917,1367,574,4188,7,741,2631,17,476,10083,5305,5164,7,198,388,2124,11,198,388,25570,2631,17,476,623,74,2631,17,20116,476,623,74,2631
+# SPEC-ENGAGEMENT	arm=full	draft_head_rows=248320	rounds=214	rounds_with_accepts=170	accepted=170	drafted=214	accept_hist=44,170
+# timing	arm=full	tokens=384	ms_per_token=7.74	tok_per_s=129.18
+# ids	arm=full	5248,17804,476,8584,17804,7813,198,262,6466,13224,25,10985,80668,19860,7813,198,262,6466,1901,25,10877,19860,11,198,262,6466,7455,38331,25,6743,32171,72,24797,14327,42177,19860,7813,198,262,6466,5365,24894,2200,19,16,25,6743,27,32354,38049,53,19,16,19860,7813,198,262,6466,6077,2200,19,29239,25,6743,27,29809,53,19,19860,7813,198,262,6466,25570,2631,17,25,6743,27,623,74,2631,17,19860,7813,198,92,271,12966,26227,63091,11,53190,7025,198,9299,1968,17642,38049,53,19,16,19860,313,198,262,6466,2424,68710,73234,25,1744,11,198,262,6466,23835,19310,25,21609,11,198,262,6466,2715,879,6020,19794,25,21609,11,198,262,6466,1572,2997,3042,73709,25,21609,11,198,262,6466,15702,879,6020,19794,25,21609,11,198,262,6466,2715,74,25756,370,12756,10474,25,21609,11,198,262,6466,1901,10474,25,21609,11,198,262,6466,1857,12756,10474,25,21609,11,198,262,6466,1857,1054,73709,25,21609,11,198,262,6466,1857,10116,74,25,21609,11,198,262,6466,84209,5058,275,37056,11018,25,6743,61738,21,19,7813,198,262,6466,343,12756,10474,25,21609,11,198,262,6466,32313,38061,25,281,21,19,11,198,262,6466,32313,47634,79604,25,281,21,19,11,198,262,6466,32313,9633,18029,25,281,21,19,11,198,262,6466,32313,38247,14705,25,21609,11,198,262,6466,32313,5737,14705,25,21609,11,198,262,6466,32713,12211,25,21609,11,198,262,6466,6326,7402,25,1744,11,198,262,6466,6326,85023,25,1744,11,198,262,6466,1572,70153,12606,4546,25257,25,21609,11,198,262,6466,27044,12316,40139,25,21609,11,198,262,6466,6000,9471,25,10985,27,8915,10314,7813,198,262,6466,33625,82,25,17642,38049,53,19,16,65454,1171,11,198,262,6466,272,8808,17,25,6743,19754,8808,17,19860,7813,198,262,6466,3074,15010,1469,66,25,11000,11839,39,66,19860,11,198,262,6466,644,1466,25,6743,27,1642,1466,19860,7813,198,92,271,12966,26227
 
 # spec-sampled receipt: /home/avifenesh/projects/inference/memra-qwen4/research/qwen4moe-5090-20261212/layout/balanced/spec-sampled-k1-s1b.tsv
-# qwen4exp_real_gate	label=s1b	binary_sha256=a77ce31df9f208a1018d377fd358b22b77ba2c09a5de5f563b1d091a903f3048	ckpt=/home/avifenesh/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=true	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# qwen4exp_real_gate	label=s1b	binary_sha256=fbb9a6941006547b906b318dd728a5cb3c87cd4fc9c6b8ad825318d55bc95229	ckpt=/home/avifenesh/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=true	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
 # timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
 # cache	kv_quant=q8_0/q8_0	idxq=q8	golden_pin=true	seams_env=kvq,idxq=q8,trunkw8,hostcache=192
-# load_seconds=41.8
-# vram	post-load	0, 5579 MiB, 24463 MiB
+# load_seconds=39.3
+# vram	post-load	0, 5577 MiB, 24463 MiB
 # probe_tokens=10	ids=[760, 3841, 13477, 37550, 33075, 888, 279, 15217, 5388, 13]
-# prefill_seconds=0.24
-# vram	post-prefill	0, 21033 MiB, 24463 MiB
+# prefill_seconds=0.37
+# vram	post-prefill	0, 21031 MiB, 24463 MiB
 record	rows	cols	max_abs	max_rel	mean_abs	ref_absmax
 layer0	10	8192	1.545e-2	1.260e-2	1.793e-4	1.266e0
 layer1	10	8192	2.186e-2	1.669e-2	5.141e-4	1.336e0
@@ -85,6 +85,6 @@ logits_row	max_abs	max_rel	ref_absmax	golden_top1	our_top1	match
 # probe_logits	/home/avifenesh/projects/inference/memra-qwen4/research/qwen4moe-5090-20261212/layout/balanced/probe-logits-s1b.bin	rows=10	vocab=248320
 
 # hidden receipt: /home/avifenesh/projects/inference/memra-qwen4/research/qwen4moe-5090-20261212/layout/balanced/hidden-gate-s1b.tsv
-# greedy prompt 0: first_divergence=0 matched=0/1 prefill=0.73s mean_decode=-0.0ms
+# greedy prompt 0: first_divergence=0 matched=0/1 prefill=0.33s mean_decode=-0.0ms
 # greedy receipt: /home/avifenesh/projects/inference/memra-qwen4/research/qwen4moe-5090-20261212/layout/balanced/greedy-gate-s1b.tsv
 EXIT 0
