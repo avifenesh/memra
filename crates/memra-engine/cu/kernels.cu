@@ -6692,3 +6692,137 @@ extern "C" __global__ void hc_diet_stage3_bw_f32(
     }
 #undef HC_B3
 }
+
+// pfw4 seam: prefill MoE grouped GEMM straight from the NVFP4 banks. Each block computes a
+// 128 (gathered rows of ONE expert) x 64 (output features) tile over K in steps of 64: the X tile
+// (f32 -> bf16) and the W tile (NVFP4 -> bf16 in shared memory; e2m1 x ue4m3 has <= 6
+// significand bits, so the bf16 weight is exact) feed mma.sync m16n8k16 bf16 with f32
+// accumulate; the next K step's global loads are issued into registers before the current
+// step's MMAs. The per-expert macro is applied in the epilogue.
+// tiles[i] = (expert, first gathered row, rows <= 128, unused).
+// grid (n_tiles, N / 64), block 256 (4 x 2 warps of 32 x 32). K % 64 == 0, N % 64 == 0.
+#define Q4E_W4_BM 128
+#define Q4E_W4_BN 64
+#define Q4E_W4_BK 64
+#define Q4E_W4_LD (Q4E_W4_BK + 8)
+extern "C" __global__ void __launch_bounds__(256) q4e_moe_w4a16_gemm(
+        const unsigned char* __restrict__ codes, const unsigned char* __restrict__ scales,
+        const float* __restrict__ macros, const int4* __restrict__ tiles,
+        const float* __restrict__ x, float* __restrict__ y, int K, int N) {
+    __shared__ __align__(16) __nv_bfloat16 xs[Q4E_W4_BM][Q4E_W4_LD];
+    __shared__ __align__(16) __nv_bfloat16 wsm[Q4E_W4_BN][Q4E_W4_LD];
+    __shared__ float lut[16];
+    int tid = threadIdx.x;
+    if (tid < 16) {
+        const float t16[16] = {0.0f, 0.5f, 1.0f, 1.5f, 2.0f,  3.0f,  4.0f,  6.0f,
+                               -0.0f, -0.5f, -1.0f, -1.5f, -2.0f, -3.0f, -4.0f, -6.0f};
+        lut[tid] = t16[tid];
+    }
+    int4 tl = tiles[blockIdx.x];
+    int e = tl.x, r0 = tl.y, nrows = tl.z;
+    int n0 = blockIdx.y * Q4E_W4_BN;
+    int warp = tid >> 5, lane = tid & 31;
+    int wm = warp >> 1, wn = warp & 1;
+    int g = lane >> 2, q = lane & 3;
+    float acc[2][4][4];
+    #pragma unroll
+    for (int a = 0; a < 2; a++)
+        #pragma unroll
+        for (int b = 0; b < 4; b++)
+            #pragma unroll
+            for (int c = 0; c < 4; c++) acc[a][b][c] = 0.0f;
+    // X loader: row tid/2, 32 floats at (tid&1)*32. W loader: row tid/4, 16 elements at (tid&3)*16.
+    int xr = tid >> 1, xh = (tid & 1) * 32;
+    int wr = tid >> 2, wq = (tid & 3) * 16;
+    bool xlive = xr < nrows;
+    const float* xrow = x + (size_t)(r0 + (xlive ? xr : 0)) * K;
+    const size_t row_codes = (size_t)K / 2, row_scales = (size_t)K / 16;
+    const unsigned char* wrow_c = codes + ((size_t)e * N + n0 + wr) * row_codes;
+    const unsigned char* wrow_s = scales + ((size_t)e * N + n0 + wr) * row_scales;
+    float4 xreg[8];
+    uint2 wreg;
+    unsigned char sreg;
+    auto gload = [&](int k0) {
+        #pragma unroll
+        for (int v = 0; v < 8; v++)
+            xreg[v] = xlive ? reinterpret_cast<const float4*>(xrow + k0 + xh)[v]
+                            : make_float4(0.f, 0.f, 0.f, 0.f);
+        wreg = *reinterpret_cast<const uint2*>(wrow_c + (k0 + wq) / 2);
+        sreg = wrow_s[(k0 + wq) / 16];
+    };
+    gload(0);
+    __syncthreads();
+    for (int k0 = 0; k0 < K; k0 += Q4E_W4_BK) {
+        // registers -> shared (bf16)
+        #pragma unroll
+        for (int v = 0; v < 8; v++) {
+            *reinterpret_cast<__nv_bfloat162*>(&xs[xr][xh + v * 4]) =
+                __floats2bfloat162_rn(xreg[v].x, xreg[v].y);
+            *reinterpret_cast<__nv_bfloat162*>(&xs[xr][xh + v * 4 + 2]) =
+                __floats2bfloat162_rn(xreg[v].z, xreg[v].w);
+        }
+        {
+            float s = q4e_ue4m3(sreg);
+            unsigned words[2] = {wreg.x, wreg.y};
+            #pragma unroll
+            for (int wi = 0; wi < 2; wi++) {
+                unsigned u = words[wi];
+                #pragma unroll
+                for (int j = 0; j < 8; j += 2) {
+                    float v0 = lut[(u >> (4 * j)) & 15] * s;
+                    float v1 = lut[(u >> (4 * j + 4)) & 15] * s;
+                    *reinterpret_cast<__nv_bfloat162*>(&wsm[wr][wq + wi * 8 + j]) =
+                        __floats2bfloat162_rn(v0, v1);
+                }
+            }
+        }
+        __syncthreads();
+        if (k0 + Q4E_W4_BK < K) gload(k0 + Q4E_W4_BK);
+        #pragma unroll
+        for (int kk = 0; kk < Q4E_W4_BK; kk += 16) {
+            unsigned af[2][4];
+            #pragma unroll
+            for (int mi = 0; mi < 2; mi++) {
+                int rb = wm * 32 + mi * 16;
+                af[mi][0] = *reinterpret_cast<const unsigned*>(&xs[rb + g][kk + 2 * q]);
+                af[mi][1] = *reinterpret_cast<const unsigned*>(&xs[rb + g + 8][kk + 2 * q]);
+                af[mi][2] = *reinterpret_cast<const unsigned*>(&xs[rb + g][kk + 8 + 2 * q]);
+                af[mi][3] = *reinterpret_cast<const unsigned*>(&xs[rb + g + 8][kk + 8 + 2 * q]);
+            }
+            #pragma unroll
+            for (int ni = 0; ni < 4; ni++) {
+                int cb = wn * 32 + ni * 8;
+                unsigned b0 = *reinterpret_cast<const unsigned*>(&wsm[cb + g][kk + 2 * q]);
+                unsigned b1 = *reinterpret_cast<const unsigned*>(&wsm[cb + g][kk + 8 + 2 * q]);
+                #pragma unroll
+                for (int mi = 0; mi < 2; mi++) {
+                    asm volatile(
+                        "mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32 "
+                        "{%0,%1,%2,%3}, {%4,%5,%6,%7}, {%8,%9}, {%0,%1,%2,%3};\n"
+                        : "+f"(acc[mi][ni][0]), "+f"(acc[mi][ni][1]), "+f"(acc[mi][ni][2]),
+                          "+f"(acc[mi][ni][3])
+                        : "r"(af[mi][0]), "r"(af[mi][1]), "r"(af[mi][2]), "r"(af[mi][3]),
+                          "r"(b0), "r"(b1));
+                }
+            }
+        }
+        __syncthreads();
+    }
+    float m = macros[e];
+    #pragma unroll
+    for (int mi = 0; mi < 2; mi++) {
+        #pragma unroll
+        for (int ni = 0; ni < 4; ni++) {
+            int row = wm * 32 + mi * 16 + g;
+            int col = n0 + wn * 32 + ni * 8 + 2 * q;
+            if (row < nrows) {
+                float2 v = make_float2(acc[mi][ni][0] * m, acc[mi][ni][1] * m);
+                *reinterpret_cast<float2*>(y + (size_t)(r0 + row) * N + col) = v;
+            }
+            if (row + 8 < nrows) {
+                float2 v = make_float2(acc[mi][ni][2] * m, acc[mi][ni][3] * m);
+                *reinterpret_cast<float2*>(y + (size_t)(r0 + row + 8) * N + col) = v;
+            }
+        }
+    }
+}

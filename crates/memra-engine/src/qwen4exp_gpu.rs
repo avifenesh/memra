@@ -2420,6 +2420,62 @@ fn pfgroup_deq(
     Ok(out)
 }
 
+/// `pfw4` (default ON): prefill MoE through `q4e_moe_w4a16_gemm` (NVFP4 banks
+/// read directly, bf16 tensor cores) instead of the f32 dequant + TF32 grouped GEMM.
+pub const PF_W4_DEFAULT: bool = true;
+static PF_W4: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(PF_W4_DEFAULT);
+
+pub fn set_prefill_moe_w4(on: bool) {
+    PF_W4.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+fn prefill_moe_w4_on() -> bool {
+    PF_W4.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+/// One grouped W4A16 GEMM over expert segments: y[rows of seg] = (x[rows] . W_e^T) * macro_e.
+#[allow(clippy::too_many_arguments)]
+fn launch_moe_w4a16(
+    e: &Engine,
+    codes: &CudaSlice<u8>,
+    scales: &CudaSlice<u8>,
+    macros_dev: &CudaSlice<f32>,
+    tiles: &CudaSlice<i32>,
+    n_tiles: usize,
+    x: &CudaSlice<f32>,
+    y: &mut CudaSlice<f32>,
+    k: usize,
+    n: usize,
+) -> Res<()> {
+    if k % 64 != 0 || n % 64 != 0 {
+        return Err("q4e_moe_w4a16_gemm: geometry".into());
+    }
+    if n_tiles == 0 {
+        return Ok(());
+    }
+    let f = e.func("q4e_moe_w4a16_gemm");
+    let cfg = LaunchConfig {
+        grid_dim: (n_tiles as u32, (n / 64) as u32, 1),
+        block_dim: (256, 1, 1),
+        shared_mem_bytes: 0,
+    };
+    let (ki, ni) = (k as i32, n as i32);
+    let stream = e.gpu.stream();
+    let mut b = stream.launch_builder(&f);
+    b.arg(codes)
+        .arg(scales)
+        .arg(macros_dev)
+        .arg(tiles)
+        .arg(x)
+        .arg(&mut *y)
+        .arg(&ki)
+        .arg(&ni);
+    unsafe {
+        b.launch(cfg)?;
+    }
+    Ok(())
+}
+
 /// `bgw` (default ON): batched multi-session steps run hyper-gate stage 1 on the warp-row
 /// batch kernel (`hc_diet_stage1_bw_f32`). OFF = the bit-identical MT kernel.
 pub const BATCH_GATE_WARP_DEFAULT: bool = true;
@@ -3748,6 +3804,7 @@ pub fn seam_state(name: &str) -> Option<bool> {
         "hcw" => hc_warp_rows_on(),
         "pfgroup" => prefill_moe_grouped_on(),
         "bgw" => batch_gate_warp_on(),
+        "pfw4" => prefill_moe_w4_on(),
         "vfuse" => verify_fused_on(),
         "idxdev" => idx_dev_on(),
         "idxsel" => idx_sel_on(),
@@ -3825,6 +3882,7 @@ pub fn seam_names() -> &'static [&'static str] {
         "hcw",
         "pfgroup",
         "bgw",
+        "pfw4",
         "vfuse",
         "longatt",
         "idxdev",
@@ -3876,6 +3934,7 @@ fn seam_dispatch(name: &str, on: bool, value: Option<&str>, apply: bool) -> bool
         "hcw" => seam!(set_hc_warp_rows(on)),
         "pfgroup" => seam!(set_prefill_moe_grouped(on)),
         "bgw" => seam!(set_batch_gate_warp(on)),
+        "pfw4" => seam!(set_prefill_moe_w4(on)),
         // Count-valued: bare `hostcache` = HOST_CACHE_DEFAULT_SLOTS, `hostcache=0` off,
         // `hostcache=N` N slots per host layer; a non-number returns false.
         "hostcache" => {
@@ -16540,6 +16599,47 @@ impl Qwen4ExpGpu {
         let w_dev = e.htod(&w_all)?;
         let mut xg = e.uninit(n * hidden)?;
         e.gather_rows(mixed, &tok_dev, &mut xg, hidden, n)?;
+        if prefill_moe_w4_on() && hidden % 64 == 0 && ff % 64 == 0 {
+            let mut tiles: Vec<i32> = Vec::new();
+            for &(expert, first, rows) in &segs {
+                let mut r = 0;
+                while r < rows {
+                    let c = (rows - r).min(128);
+                    tiles.extend_from_slice(&[expert as i32, (first + r) as i32, c as i32, 0]);
+                    r += c;
+                }
+            }
+            let n_tiles = tiles.len() / 4;
+            let tiles_dev = e.htod_i32(&tiles)?;
+            let gm_dev = e.htod(gm)?;
+            let um_dev = e.htod(um)?;
+            let dm_dev = e.htod(dm)?;
+            let mut yg = e.uninit(n * ff)?;
+            let mut yu = e.uninit(n * ff)?;
+            launch_moe_w4a16(
+                e, gc, gs, &gm_dev, &tiles_dev, n_tiles, &xg, &mut yg, hidden, ff,
+            )?;
+            launch_moe_w4a16(
+                e, uc, us, &um_dev, &tiles_dev, n_tiles, &xg, &mut yu, hidden, ff,
+            )?;
+            drop(xg);
+            let mut act = e.uninit(n * ff)?;
+            e.silu_mul(&yg, &yu, &mut act, n * ff)?;
+            drop((yg, yu));
+            let mut yd = e.uninit(n * hidden)?;
+            launch_moe_w4a16(
+                e, dc, ds, &dm_dev, &tiles_dev, n_tiles, &act, &mut yd, ff, hidden,
+            )?;
+            drop(act);
+            let mut slots = e.zeros(t * selected * hidden)?;
+            let mut wbuf = e.zeros(t * selected)?;
+            e.scatter_slot(
+                &yd, &tok_dev, &slot_dev, &w_dev, &mut slots, &mut wbuf, hidden, selected, n,
+            )?;
+            let mut out = e.zeros(t * hidden)?;
+            e.reduce_slots(&slots, &wbuf, &mut out, hidden, selected, t)?;
+            return self.moe_shared_tail(e, ws, moe, mixed, out, t);
+        }
         let stream = e.gpu.stream();
         let mut yg = e.uninit(n * ff)?;
         let mut yu = e.uninit(n * ff)?;

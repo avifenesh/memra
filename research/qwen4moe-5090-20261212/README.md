@@ -512,6 +512,13 @@ A k=1 round: 2-row verify 14.8 ms (1.36 plain steps; verify rows run eager, deco
 - Negative: threaded PLE gather (thread start cost > overlapped SSD reads), 4 rows per block with register-held activations in stage 1 (2.64 vs 1.55 ms/step under nsys), promoting 38-39 expert layers instead of 36 (no change), warp-row NVFP4 expert kernels `moew` (batch 17.6-18.2 vs 17.2-17.3 ms, single session 114.5 vs 131.1 tok/s; KL 0.00015) — removed.
 - Nsight on the expert gate/up kernel at 4 sessions: 90 us, 318 GB/s (45% DRAM), 96 registers, 37% achieved occupancy, L1 65% busy.
 
+## Prefill at 30k (2026-12-13)
+
+- Balanced profile, real-content ids (memra Rust sources, `layout/ladder-ids-140k.txt`): 30720-token prefill 31.3 s at 2048-token chunks, 25.1 s at 4096 (6144 and 8192 OOM: the indexer materializes [chunk, t_kv] f32 scores, ~1 GB at 8192 x 30k). Plain decode at 30k 11.5 ms (87 tok/s).
+- `pfw4` (default on): prefill MoE from NVFP4 tiles on bf16 mma.sync (`q4e_moe_w4a16_gemm`), replacing the f32 dequant slab + TF32 grouped GEMM. 30k: 22.8-23.4 s. 2K golden KL 0.0382 (TF32 0.0367).
+- 30k profile with pfw4 (nsys, ~21 s of kernels): indexer scoring `qsa_index_score_f32` 4.6-5.2 s, MoE GEMM 3.5 s (~18 TFLOPS: rows per expert segment vary, f32-accumulate bf16 MMA), masked FA prefill 2.8-3.1 s, H2D 2.7 s (the 4 host-resident expert layers uploaded per chunk), dense trunk GEMMs ~2.5 s, hyper-connection kernels ~1.5 s.
+- Gap to the published 30k TTFT (Flare W4A4 6.7 s, MXFP8 8.1 s): ~3x. Next levers: tensor-core indexer scoring without the [t, t_kv] matrix, block-sparse FA over the indexer selection, host-layer expert uploads overlapped on a copy stream.
+
 ## Next
 
 1. Decode is ~15.7-16.1 ms at 8K. Left: the bf16 trunk matvecs (~5.9 ms), the n-gram SSD reads at the
