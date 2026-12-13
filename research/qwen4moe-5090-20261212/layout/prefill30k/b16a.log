@@ -1,0 +1,19 @@
+# qwen4exp_real_gate	label=b16a	binary_sha256=b57d3fb97e9beb1e37e857a2ad30f87b577e00ae1cd807bede1d1ca6b9e66b06	ckpt=/home/avifenesh/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=true	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
+# cache	kv_quant=q8_0/q8_0	idxq=q8	golden_pin=false	seams_env=kvq,idxq=q8,trunkw8,hostcache=192
+# vram	post-engine	0, 329 MiB, 24463 MiB
+# load	35.3s
+# vram	post-load	0, 4969 MiB, 24463 MiB
+# trunk-w8-diet	freed=1733.2MiB
+# vram	post-w8-diet	0, 6025 MiB, 24463 MiB	pool_used=2805MiB pool_reserved=5728MiB
+# pool	pre-promote	pool_used=2805MiB pool_reserved=5728MiB
+# promote-experts	reserve=3200MiB	budget=16552.8MiB	layers=38	bytes=16416.1MiB
+# vram	post-promote	0, 19849 MiB, 24463 MiB
+# hostcache	slots=192	layers=2	bytes=648.0MiB
+# ladder	state-allocated	0, 20779 MiB, 24463 MiB
+# ladder-progress	fill=30720	elapsed_s=11.9	0, 23595 MiB, 24463 MiB
+# ladder-rung	30720	11.9	11.9	8	9.0	8.7	9.6	111.65	rounds=5x8 medians=[9.5, 8.9, 8.7, 8.3, 8.9] spread=13.31% (escalated x5)	false	8134	0, 23597 MiB, 24463 MiB	37727,594,723,1174,198,262,333,198,92,271,8556,2836,78407,363,1411,5536,19754,5409,24453,11,894,29,313,198,262,1042,18583,283,18583,90118,26,198,262,1042,318,11309,11,13563,8,283,1407
+
+# ladder-jitter	rung=30720	arm=rung-default	n=38 mean=8.96 med=8.73 sd=1.310 cv=14.63% p99=16.53 max=16.53 outliers_1.5x=1
+# ladder receipt: /home/avifenesh/projects/inference/memra-qwen4/research/qwen4moe-5090-20261212/layout/prefill30k/ladder-b16a.tsv
+EXIT 0

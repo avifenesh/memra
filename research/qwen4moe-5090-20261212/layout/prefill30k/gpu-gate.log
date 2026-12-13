@@ -44,4 +44,3 @@ qwen4exp-gpu-gate PASS [mtp-spec-ring: chunked co-prefill (8) + wide ring (16) s
 qwen4exp-gpu-gate PASS [fixture-longatt: forced block-list attention vs masked BIT-IDENTICAL (25 rows bit-compared)]
 qwen4exp-gpu-gate PASS [prefill-extend: chunked (5) vs one-shot prefill + decode worst abs 1.865e-4 rel 1.865e-4 (PASS)]
 receipt: /home/avifenesh/projects/inference/memra-qwen4/research/qwen4moe-5090-20261212/layout/prefill30k/gpu-gate.tsv
-EXIT 0

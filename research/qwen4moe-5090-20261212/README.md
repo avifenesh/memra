@@ -558,6 +558,7 @@ The indexer at 30k selects 4-token blocks, so a 64-query tile's union of selecti
 Neither kept. Per-query sparse attention on CUDA cores costs what dense tensor-core FA costs here.
 - fp16 operands + fp16 MMA accumulation per 64-wide K step for pfw4 (seam pfw4h, removed): 30k prefill 12.3-12.4 vs 12.6-12.9 s, but the 2K golden overflows (KL NaN, argmax 0/64). Not safe for these activations.
 - int8 tensor-core prefill GEMMs on the resident trunk q8_0 slabs (activations q8 per 32, seam pfi8, removed): 30k prefill 12.1-12.2 vs 12.5-12.7 s, but 2K golden KL 0.0475 / 56 of 64 vs 0.0307 / 59 of 64 and the 30k continuation moves at token 11. Not kept.
+- FP8 re-quantized prefill MoE (owner allowed re-quantization "if its manage to stay high quality"): e4m3 activations per 32-block, weight tiles rounded to e4m3 with a power-of-two scale per 32-block, mma.m16n8k32 e4m3 (seam pfa8, removed). 30k prefill 11.8-11.9 s both arms (no gain: the per-block conversion offsets the MMA rate), 2K golden KL 0.0484 / 55 of 64 vs 0.0307 / 59 of 64, 30k continuation moves at token 11. Fails the quality bar; with the int8 result (0.0475) 8-bit prefill activations cost ~0.017 KL on this checkpoint.
 - Batched decode at B=1 on the 30k prompt: 11.34 ms/token (plain 10.7-11.1): no single-session gain from the batched path.
 
 ## 4 sessions x 30k (2026-12-13)
