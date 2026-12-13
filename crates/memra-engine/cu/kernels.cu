@@ -7023,3 +7023,32 @@ extern "C" __global__ void qsa_index_score_warp_f32(const float* __restrict__ q,
     for (int h = 0; h < heads; h++) score = __fadd_rn(score, __shfl_sync(0xffffffffu, r, h));
     if (lane == 0) out[(size_t)row * n_blocks + gw] = __fdiv_rn(score, scale);
 }
+
+// Up to four resident int8 windows sharing one quantized activation row in ONE launch (t == 1):
+// block b runs q4e_w8_row on the window whose block range holds b (cumulative starts s1..s3),
+// so each window's rows are exactly q4e_w8_matvec_rp's. block (32, 4).
+extern "C" __global__ void q4e_w8_matvec_multi(
+        const signed char* __restrict__ aq, const float* __restrict__ ad, int in_f,
+        unsigned long long w0, unsigned long long y0, int n0,
+        unsigned long long w1, unsigned long long y1, int n1,
+        unsigned long long w2, unsigned long long y2, int n2,
+        unsigned long long w3, unsigned long long y3, int n3,
+        int s1, int s2, int s3) {
+    int b = blockIdx.x;
+    unsigned long long W, Y;
+    int n, base;
+    if (b < s1) { W = w0; Y = y0; n = n0; base = 0; }
+    else if (b < s2) { W = w1; Y = y1; n = n1; base = s1; }
+    else if (b < s3) { W = w2; Y = y2; n = n2; base = s2; }
+    else { W = w3; Y = y3; n = n3; base = s3; }
+    const int o = (b - base) * blockDim.y + threadIdx.y;
+    if (o >= n) return;
+    const unsigned char* Wp = reinterpret_cast<const unsigned char*>(W);
+    float* Yp = reinterpret_cast<float*>(Y);
+    switch (in_f / 1024) {
+        case 1: q4e_w8_row<1>(Wp, aq, ad, Yp, in_f, n, o); break;
+        case 2: q4e_w8_row<2>(Wp, aq, ad, Yp, in_f, n, o); break;
+        case 4: q4e_w8_row<4>(Wp, aq, ad, Yp, in_f, n, o); break;
+        default: break;
+    }
+}

@@ -7762,6 +7762,69 @@ fn w8_quantize<'a>(
     Ok(g)
 }
 
+/// t == 1: every part of a multi-projection over a resident int8 stack in ONE launch
+/// (`q4e_w8_matvec_multi`), one activation quantization. Ok(false) when a part has no exact
+/// window or in_f is outside the row kernel's shapes.
+fn w8_matvec_multi(
+    e: &Engine,
+    w: &CudaSlice<u8>,
+    in_f: usize,
+    x: &CudaSlice<f32>,
+    parts: &[(u64, usize)],
+) -> Res<bool> {
+    if parts.is_empty() || parts.len() > 4 || !matches!(in_f, 1024 | 2048 | 4096) || x.len() < in_f
+    {
+        return Ok(false);
+    }
+    let stream = e.gpu.stream();
+    let key = w.device_ptr(&stream).0;
+    let guard = w8_twins()
+        .lock()
+        .map_err(|_| "trunkw8 twin lock poisoned")?;
+    let Some(W8Entry::Resident { windows, .. }) = guard.get(&key) else {
+        return Ok(false);
+    };
+    let mut ws_ptr = [0u64; 4];
+    let mut ys = [0u64; 4];
+    let mut ns = [0i32; 4];
+    let mut off = 0usize;
+    for (i, &(yp, r)) in parts.iter().enumerate() {
+        let Some((_, _, mirror)) = windows.iter().find(|(o, n, _)| *o == off && *n == r) else {
+            return Ok(false);
+        };
+        ws_ptr[i] = mirror.device_ptr(&stream).0;
+        ys[i] = yp;
+        ns[i] = r as i32;
+        off += r;
+    }
+    let xv = x.slice(0..in_f);
+    let qscr = w8_quantize(e, &xv, 1, in_f)?;
+    let (aq, ad) = qscr.as_ref().expect("quantized above");
+    let blocks: Vec<u32> = ns.iter().map(|&n| (n as u32).div_ceil(4)).collect();
+    let s1 = blocks[0];
+    let s2 = s1 + blocks[1];
+    let s3 = s2 + blocks[2];
+    let total = s3 + blocks[3];
+    let f = e.func("q4e_w8_matvec_multi");
+    let cfg = LaunchConfig {
+        grid_dim: (total, 1, 1),
+        block_dim: (32, 4, 1),
+        shared_mem_bytes: 0,
+    };
+    let inf = in_f as i32;
+    let (s1i, s2i, s3i) = (s1 as i32, s2 as i32, s3 as i32);
+    let mut b = stream.launch_builder(&f);
+    b.arg(aq).arg(ad).arg(&inf);
+    for i in 0..4 {
+        b.arg(&ws_ptr[i]).arg(&ys[i]).arg(&ns[i]);
+    }
+    b.arg(&s1i).arg(&s2i).arg(&s3i);
+    unsafe {
+        b.launch(cfg)?;
+    }
+    Ok(true)
+}
+
 /// y[t, out_f] = W8(rows row_off..) . x rows (at `y_ptr`, row-major [t, out_f]). `w` is a
 /// resident slab's placeholder (one of its windows must match exactly) or, under the
 /// `trunkw8` seam without the diet, a bf16 slab whose interleaved q8_0 twin is built on first
@@ -7939,6 +8002,15 @@ fn launch_qmatvec_bf16w_multi4(
     let total: usize = parts.iter().map(|&(_, r)| r).sum();
     if (trunk_w8_on() || w8_resident(e, w_stack).is_some()) && in_f % 32 == 0 {
         let stream = e.gpu.stream();
+        let flat: Vec<(u64, usize)> = parts
+            .iter()
+            .map(|&(buf, r)| (buf.device_ptr(&stream).0, r))
+            .collect();
+        if parts.iter().all(|&(buf, r)| buf.len() >= r)
+            && w8_matvec_multi(e, w_stack, in_f, x, &flat)?
+        {
+            return Ok(());
+        }
         return w8_quant_reuse(|| -> Res<()> {
             let mut off = 0usize;
             for &(buf, r) in parts {
