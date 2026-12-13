@@ -3,11 +3,11 @@ WARNING: The version of the system or its configuration does not allow enabling 
 - CPU context switch tracing will be disabled.
 Try the 'nsys status --environment' command to learn more.
 
-# qwen4exp_real_gate	label=w4n	binary_sha256=355bdad5c6aa414b6e85ded7b9688b805aca10d4787ef78f6e7af2d5d795a4d4	ckpt=/home/avifenesh/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=true	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# qwen4exp_real_gate	label=w4n	binary_sha256=8357e70425ee2311147d4196ba039350aaa0b9bfbffb5c35d316d688b2f0f0f6	ckpt=/home/avifenesh/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=true	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
 # timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
-# cache	kv_quant=q8_0/q8_0	idxq=q8	golden_pin=false	seams_env=kvq,idxq=q8,trunkw8,hostcache=192,pfw4
+# cache	kv_quant=q8_0/q8_0	idxq=q8	golden_pin=false	seams_env=kvq,idxq=q8,trunkw8,hostcache=192,idxgemm
 # vram	post-engine	0, 341 MiB, 24463 MiB
-# load	39.2s
+# load	38.9s
 # vram	post-load	0, 4981 MiB, 24463 MiB
 # trunk-w8-diet	freed=1733.2MiB
 # vram	post-w8-diet	0, 6037 MiB, 24463 MiB	pool_used=2805MiB pool_reserved=5728MiB
@@ -16,13 +16,13 @@ Try the 'nsys status --environment' command to learn more.
 # vram	post-promote	0, 19861 MiB, 24463 MiB
 # hostcache	slots=192	layers=2	bytes=648.0MiB
 # ladder	state-allocated	0, 20791 MiB, 24463 MiB
-# ladder-progress	fill=30720	elapsed_s=23.3	0, 23733 MiB, 24463 MiB
-# ladder-rung	30720	23.4	23.4	8	12.3	12.1	12.6	81.26	rounds=5x8 medians=[12.5, 12.4, 12.1, 12.1, 12.0] spread=3.86% (escalated x5)	false	9243	0, 23773 MiB, 24463 MiB	37727,594,723,1174,198,262,333,198,92,271,8556,30519,363,1411,5536,50490,6,1911,351,5409,24453,11,894,29,313,198,262,60150,80446,652,8469,5945,76719,313,198,285,1042,18583,283,18583,90118
+# ladder-progress	fill=30720	elapsed_s=19.2	0, 23765 MiB, 24463 MiB
+# ladder-rung	30720	19.4	19.4	8	13.4	13.2	14.2	74.45	rounds=5x8 medians=[14.1, 13.7, 13.3, 12.9, 12.8] spread=9.22% (escalated x5)	false	9259	0, 23805 MiB, 24463 MiB	37727,594,723,1174,198,262,333,198,92,271,8556,30519,363,1411,5536,50490,6,1911,351,5409,24453,11,894,29,313,198,262,60150,80446,652,8469,5945,76719,313,198,285,1042,18583,283,18583,90118
 
-# ladder-jitter	rung=30720	arm=rung-default	n=38 mean=12.31 med=12.08 sd=1.293 cv=10.50% p99=19.90 max=19.90 outliers_1.5x=1
+# ladder-jitter	rung=30720	arm=rung-default	n=38 mean=13.43 med=13.15 sd=1.299 cv=9.67% p99=20.62 max=20.62 outliers_1.5x=1
 # ladder receipt: /home/avifenesh/projects/inference/memra-qwen4/research/qwen4moe-5090-20261212/layout/prefill30k/ladder-w4n.tsv
 Collecting data...
-Generating '/tmp/nsys-avifenesh/nsys-report-f045.qdstrm'
+Generating '/tmp/nsys-avifenesh/nsys-report-0b79.qdstrm'
 [1/1] [0%                          ] w4n.nsys-rep[1/1] [0%                          ] w4n.nsys-rep[1/1] [1%                          ] w4n.nsys-rep[1/1] [2%                          ] w4n.nsys-rep[1/1] [5%                          ] w4n.nsys-rep[1/1] [6%                          ] w4n.nsys-rep[1/1] [7%                          ] w4n.nsys-rep[1/1] [8%                          ] w4n.nsys-rep[1/1] [9%                          ] w4n.nsys-rep[1/1] [10%                         ] w4n.nsys-rep[1/1] [11%                         ] w4n.nsys-rep[1/1] [12%                         ] w4n.nsys-rep[1/1] [13%                         ] w4n.nsys-rep[1/1] [14%                         ] w4n.nsys-rep[1/1] [=15%                        ] w4n.nsys-rep[1/1] [=16%                        ] w4n.nsys-rep[1/1] [=17%                        ] w4n.nsys-rep[1/1] [==18%                       ] w4n.nsys-rep[1/1] [==19%                       ] w4n.nsys-rep[1/1] [==20%                       ] w4n.nsys-rep[1/1] [=======================93%  ] w4n.nsys-rep[1/1] [=======================96%  ] w4n.nsys-rep[1/1] [========================98% ] w4n.nsys-rep[1/1] [========================100%] w4n.nsys-rep[1/1] [========================100%] w4n.nsys-rep
 Generated:
 	/home/avifenesh/projects/inference/memra-qwen4/research/qwen4moe-5090-20261212/layout/prefill30k/w4n.nsys-rep

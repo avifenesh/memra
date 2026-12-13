@@ -2490,6 +2490,21 @@ fn batch_gate_warp_on() -> bool {
     BATCH_GATE_WARP.load(std::sync::atomic::Ordering::Relaxed)
 }
 
+/// `idxgemm` (default ON): prefill indexer scores as one GEMM per row
+/// sub-batch plus a relu-sum over heads (`qsa_idx_relu_sum_f32`) instead of the thread-per-block
+/// bit-identical scorer. Accumulation class (near-tie blocks can swap).
+pub const IDX_GEMM_DEFAULT: bool = true;
+static IDX_GEMM: std::sync::atomic::AtomicBool =
+    std::sync::atomic::AtomicBool::new(IDX_GEMM_DEFAULT);
+
+pub fn set_idx_gemm(on: bool) {
+    IDX_GEMM.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+fn idx_gemm_on() -> bool {
+    IDX_GEMM.load(std::sync::atomic::Ordering::Relaxed)
+}
+
 static HOST_CACHE_ALLOC_WARNED: std::sync::atomic::AtomicBool =
     std::sync::atomic::AtomicBool::new(false);
 
@@ -3805,6 +3820,7 @@ pub fn seam_state(name: &str) -> Option<bool> {
         "pfgroup" => prefill_moe_grouped_on(),
         "bgw" => batch_gate_warp_on(),
         "pfw4" => prefill_moe_w4_on(),
+        "idxgemm" => idx_gemm_on(),
         "vfuse" => verify_fused_on(),
         "idxdev" => idx_dev_on(),
         "idxsel" => idx_sel_on(),
@@ -3883,6 +3899,7 @@ pub fn seam_names() -> &'static [&'static str] {
         "pfgroup",
         "bgw",
         "pfw4",
+        "idxgemm",
         "vfuse",
         "longatt",
         "idxdev",
@@ -3935,6 +3952,7 @@ fn seam_dispatch(name: &str, on: bool, value: Option<&str>, apply: bool) -> bool
         "pfgroup" => seam!(set_prefill_moe_grouped(on)),
         "bgw" => seam!(set_batch_gate_warp(on)),
         "pfw4" => seam!(set_prefill_moe_w4(on)),
+        "idxgemm" => seam!(set_idx_gemm(on)),
         // Count-valued: bare `hostcache` = HOST_CACHE_DEFAULT_SLOTS, `hostcache=0` off,
         // `hostcache=N` N slots per host layer; a non-number returns false.
         "hostcache" => {
@@ -4758,17 +4776,57 @@ fn indexer_select_rows(
                 let qslab = &queries[done * heads * head_dim..(done + n) * heads * head_dim];
                 let q_dev = e.htod(qslab)?;
                 let mut scores_dev = e.uninit(n * batch_max)?;
-                launch_qsa_index_score(
-                    e,
-                    &q_dev,
-                    m,
-                    &mut scores_dev,
-                    heads,
-                    head_dim,
-                    batch_max,
-                    n,
-                    scale,
-                )?;
+                if idx_gemm_on() && n > 1 {
+                    // GEMM form: sub-batches of rows so the per-head slab stays <= 32 M floats.
+                    let sub = ((32usize << 20) / (heads * batch_max).max(1)).clamp(1, n);
+                    let mut s_all = e.uninit(sub * heads * batch_max)?;
+                    let kview = m.slice(0..batch_max * head_dim);
+                    let mut r0 = 0;
+                    while r0 < n {
+                        let nr = sub.min(n - r0);
+                        let qv = q_dev.slice(r0 * heads * head_dim..(r0 + nr) * heads * head_dim);
+                        e.linear_device_into(
+                            &qv,
+                            &kview,
+                            &mut s_all,
+                            nr * heads,
+                            head_dim,
+                            batch_max,
+                        )?;
+                        let f = e.func("qsa_idx_relu_sum_f32");
+                        let cfg = LaunchConfig {
+                            grid_dim: (batch_max.div_ceil(256) as u32, nr as u32, 1),
+                            block_dim: (256, 1, 1),
+                            shared_mem_bytes: 0,
+                        };
+                        let (hi, nbi, ri) = (heads as i32, batch_max as i32, nr as i32);
+                        let mut ov = scores_dev.slice_mut(r0 * batch_max..(r0 + nr) * batch_max);
+                        let stream = e.gpu.stream();
+                        let mut lb = stream.launch_builder(&f);
+                        lb.arg(&s_all)
+                            .arg(&mut ov)
+                            .arg(&hi)
+                            .arg(&nbi)
+                            .arg(&ri)
+                            .arg(&scale);
+                        unsafe {
+                            lb.launch(cfg)?;
+                        }
+                        r0 += nr;
+                    }
+                } else {
+                    launch_qsa_index_score(
+                        e,
+                        &q_dev,
+                        m,
+                        &mut scores_dev,
+                        heads,
+                        head_dim,
+                        batch_max,
+                        n,
+                        scale,
+                    )?;
+                }
                 if idx_sel_on() {
                     // Device selection (`idxsel`): read back rows x budget u32 instead of
                     // the rows x batch_max f32 slab, and never touch the scores on the

@@ -6826,3 +6826,16 @@ extern "C" __global__ void __launch_bounds__(256) q4e_moe_w4a16_gemm(
         }
     }
 }
+
+// idxgemm seam: the prefill indexer's per-head dot products come from one GEMM
+// ([rows*heads, head_dim] x pooled^T -> s [rows*heads, n_blocks]); this kernel folds the heads:
+// out[r][b] = sum_h relu(s[r*heads + h][b]) / scale. Accumulation class vs the host twin.
+extern "C" __global__ void qsa_idx_relu_sum_f32(const float* __restrict__ s, float* __restrict__ out,
+                                                int heads, int n_blocks, int rows, float scale) {
+    int b = blockIdx.x * blockDim.x + threadIdx.x;
+    int r = blockIdx.y;
+    if (b >= n_blocks || r >= rows) return;
+    float acc = 0.0f;
+    for (int h = 0; h < heads; h++) acc += fmaxf(s[((size_t)r * heads + h) * n_blocks + b], 0.0f);
+    out[(size_t)r * n_blocks + b] = acc / scale;
+}
