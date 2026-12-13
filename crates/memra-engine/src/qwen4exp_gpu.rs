@@ -15745,8 +15745,25 @@ impl Qwen4ExpGpu {
             )
         );
         // pfmoe takes prefill chunks on device NVFP4 banks; it groups by expert on the host.
-        let pfmoe =
-            t >= PFGEMM_MIN_T && prefill_moe_on() && nvfp4_bank && hidden % 16 == 0 && ff % 16 == 0;
+        let host_nvfp4_bank = matches!(
+            (&moe.bank.gate, &moe.bank.up, &moe.bank.down),
+            (
+                BankHalf::HostNvfp4 { .. },
+                BankHalf::HostNvfp4 { .. },
+                BankHalf::HostNvfp4 { .. }
+            )
+        );
+        let pfw4_host = t >= PFGEMM_MIN_T
+            && prefill_moe_w4_on()
+            && host_nvfp4_bank
+            && hidden % 128 == 0
+            && ff % 128 == 0;
+        let pfmoe = (t >= PFGEMM_MIN_T
+            && prefill_moe_on()
+            && nvfp4_bank
+            && hidden % 16 == 0
+            && ff % 16 == 0)
+            || pfw4_host;
         let use_dev_router = !pfmoe
             && router_dev_on()
             && moe_sel_path_on()
@@ -15866,7 +15883,9 @@ impl Qwen4ExpGpu {
         // (accumulation class, kernel doc), gated by the tiny four-arm + real gates.
         if pfmoe {
             return prof_section(e, "moe.pfmoe", || {
-                if prefill_moe_grouped_on() {
+                if pfw4_host {
+                    self.moe_prefill_host_w4(e, ws, moe, mixed, t, &routes)
+                } else if prefill_moe_grouped_on() {
                     self.moe_prefill_grouped(e, ws, moe, mixed, t, &routes)
                 } else {
                     self.moe_prefill_tc(e, ws, moe, mixed, t, &routes)
@@ -16664,6 +16683,136 @@ impl Qwen4ExpGpu {
             e.reduce_slots(&slots, &wbuf, &mut out, hidden, selected, t)?;
             Ok(out)
         })?;
+        self.moe_shared_tail(e, ws, moe, mixed, out, t)
+    }
+
+    /// Prefill MoE for HOST-resident NVFP4 banks (pfw4): the chunk's routed experts' codes and
+    /// scales are copied from the (page-locked) host banks into a per-chunk staging slab, one
+    /// slot per routed expert, and the same `q4e_moe_w4a16_gemm` runs over the slots.
+    fn moe_prefill_host_w4(
+        &self,
+        e: &Engine,
+        ws: &mut StepPool,
+        moe: &MoeW,
+        mixed: &CudaSlice<f32>,
+        t: usize,
+        routes: &[Vec<(usize, f32)>],
+    ) -> Res<CudaSlice<f32>> {
+        let hidden = self.hidden;
+        let experts = moe.plan.expert_count as usize;
+        let selected = moe.plan.experts_per_token as usize;
+        let ff = moe.plan.expert_intermediate_size as usize;
+        let (
+            BankHalf::HostNvfp4 {
+                codes: gc,
+                scales: gs,
+                macros: gm,
+            },
+            BankHalf::HostNvfp4 {
+                codes: uc,
+                scales: us,
+                macros: um,
+            },
+            BankHalf::HostNvfp4 {
+                codes: dc,
+                scales: ds,
+                macros: dm,
+            },
+        ) = (&moe.bank.gate, &moe.bank.up, &moe.bank.down)
+        else {
+            return Err("pfw4 host: needs host NVFP4 banks".into());
+        };
+        if routes.len() != t {
+            return Err("pfw4 host: host routes missing".into());
+        }
+        let mut by_expert: Vec<Vec<(i32, i32, f32)>> = vec![Vec::new(); experts];
+        for (token, token_routes) in routes.iter().enumerate() {
+            for (slot, &(expert, weight)) in token_routes.iter().enumerate() {
+                by_expert[expert].push((token as i32, slot as i32, weight));
+            }
+        }
+        let mut segs: Vec<(usize, usize, usize)> = Vec::new();
+        let (mut tok_all, mut slot_all, mut w_all) = (Vec::new(), Vec::new(), Vec::new());
+        for (expert, entries) in by_expert.iter().enumerate() {
+            if entries.is_empty() {
+                continue;
+            }
+            segs.push((expert, tok_all.len(), entries.len()));
+            for &(tok, slot, w) in entries {
+                tok_all.push(tok);
+                slot_all.push(slot);
+                w_all.push(w);
+            }
+        }
+        let n = tok_all.len();
+        let ne = segs.len();
+        let tok_dev = e.htod_i32(&tok_all)?;
+        let slot_dev = e.htod_i32(&slot_all)?;
+        let w_dev = e.htod(&w_all)?;
+        let (cb, sb) = (ff * hidden / 2, ff * hidden / 16);
+        let stream = e.gpu.stream();
+        let stage = |codes: &[u8], scales: &[u8]| -> Res<(CudaSlice<u8>, CudaSlice<u8>)> {
+            let mut c = e.alloc_u8_uninit(ne * cb)?;
+            let mut s = e.alloc_u8_uninit(ne * sb)?;
+            for (j, &(ex, _, _)) in segs.iter().enumerate() {
+                let mut cv = c.slice_mut(j * cb..(j + 1) * cb);
+                stream.memcpy_htod(&codes[ex * cb..(ex + 1) * cb], &mut cv)?;
+                let mut sv = s.slice_mut(j * sb..(j + 1) * sb);
+                stream.memcpy_htod(&scales[ex * sb..(ex + 1) * sb], &mut sv)?;
+            }
+            Ok((c, s))
+        };
+        let gmj: Vec<f32> = segs.iter().map(|s| gm[s.0]).collect();
+        let umj: Vec<f32> = segs.iter().map(|s| um[s.0]).collect();
+        let dmj: Vec<f32> = segs.iter().map(|s| dm[s.0]).collect();
+        let (gm_dev, um_dev, dm_dev) = (e.htod(&gmj)?, e.htod(&umj)?, e.htod(&dmj)?);
+        let mut tiles: Vec<i32> = Vec::new();
+        for (j, &(_, first, rows)) in segs.iter().enumerate() {
+            let mut r = 0;
+            while r < rows {
+                let c = (rows - r).min(128);
+                tiles.extend_from_slice(&[j as i32, (first + r) as i32, c as i32, 0]);
+                r += c;
+            }
+        }
+        let n_tiles = tiles.len() / 4;
+        let tiles_dev = e.htod_i32(&tiles)?;
+        let mut xg = e.uninit(n * hidden)?;
+        e.gather_rows(mixed, &tok_dev, &mut xg, hidden, n)?;
+        // One staged half at a time keeps the transient at ~one projection's routed experts.
+        let mut yg = e.uninit(n * ff)?;
+        {
+            let (c, s) = stage(gc, gs)?;
+            launch_moe_w4a16(
+                e, &c, &s, &gm_dev, &tiles_dev, n_tiles, &xg, &mut yg, hidden, ff,
+            )?;
+        }
+        let mut yu = e.uninit(n * ff)?;
+        {
+            let (c, s) = stage(uc, us)?;
+            launch_moe_w4a16(
+                e, &c, &s, &um_dev, &tiles_dev, n_tiles, &xg, &mut yu, hidden, ff,
+            )?;
+        }
+        drop(xg);
+        let mut act = e.uninit(n * ff)?;
+        e.silu_mul(&yg, &yu, &mut act, n * ff)?;
+        drop((yg, yu));
+        let mut yd = e.uninit(n * hidden)?;
+        {
+            let (c, s) = stage(dc, ds)?;
+            launch_moe_w4a16(
+                e, &c, &s, &dm_dev, &tiles_dev, n_tiles, &act, &mut yd, ff, hidden,
+            )?;
+        }
+        drop(act);
+        let mut slots = e.zeros(t * selected * hidden)?;
+        let mut wbuf = e.zeros(t * selected)?;
+        e.scatter_slot(
+            &yd, &tok_dev, &slot_dev, &w_dev, &mut slots, &mut wbuf, hidden, selected, n,
+        )?;
+        let mut out = e.zeros(t * hidden)?;
+        e.reduce_slots(&slots, &wbuf, &mut out, hidden, selected, t)?;
         self.moe_shared_tail(e, ws, moe, mixed, out, t)
     }
 
