@@ -3733,10 +3733,10 @@ extern "C" __global__ void gdn_scan_naive_f32(
 // recomputed redundantly per value-column block (hv× per head) — 2*hk loads, cheap.
 // Geometry: hk % 32 == 0 (full-warp shuffles), hk <= 1024; the tiny plan (hk 4) keeps
 // the naive kernel. State layout [nv, hv, hk] updated in place, exactly as naive.
-__device__ __forceinline__ void gdn_scan_step_body(
+__device__ __forceinline__ float gdn_scan_step_core(
         const float* __restrict__ qkv, const float* __restrict__ g_log,
-        const float* __restrict__ beta_raw, float* __restrict__ state, float* __restrict__ o,
-        int nk, int nv, int hk, int hv, float scale, float eps) {
+        const float* __restrict__ beta_raw, float s, float* __restrict__ o,
+        int nk, int nv, int hk, int hv, float scale, float eps, float* redq, float* redk) {
     int h = blockIdx.x;
     int col = blockIdx.y;
     int kh = h % nk;
@@ -3744,8 +3744,6 @@ __device__ __forceinline__ void gdn_scan_step_body(
     float qv = qkv[kh * hk + tid];
     float kv = qkv[nk * hk + kh * hk + tid];
     // Dual block reduce: qs and ks together (one shared round-trip).
-    __shared__ float redq[32];
-    __shared__ float redk[32];
     float aq = qv * qv, ak = kv * kv;
     #pragma unroll
     for (int off = 16; off > 0; off >>= 1) {
@@ -3770,8 +3768,6 @@ __device__ __forceinline__ void gdn_scan_step_body(
     float g = expf(g_log[h]);
     float b = 1.0f / (1.0f + expf(-beta_raw[h]));
     float vcol = qkv[2 * nk * hk + h * hv + col];
-    float* srow = state + ((size_t)h * hv + col) * hk;
-    float s = srow[tid];
     // Every thread has read redq[0]/redk[0] above; fence before they are reused as
     // reduction scratch (a delayed warp must not read a partial store).
     __syncthreads();
@@ -3790,7 +3786,6 @@ __device__ __forceinline__ void gdn_scan_step_body(
     __syncthreads();
     float delta = (vcol - g * redq[0]) * b;
     float sn = g * s + kn * delta;
-    srow[tid] = sn;
     // attn = <state_row_new, qn>
     float att = sn * qn;
     #pragma unroll
@@ -3803,6 +3798,19 @@ __device__ __forceinline__ void gdn_scan_step_body(
         for (int off = 16; off > 0; off >>= 1) v += __shfl_down_sync(0xffffffff, v, off);
         if (tid == 0) o[(size_t)h * hv + col] = v * scale;
     }
+    return sn;
+}
+
+__device__ __forceinline__ void gdn_scan_step_body(
+        const float* __restrict__ qkv, const float* __restrict__ g_log,
+        const float* __restrict__ beta_raw, float* __restrict__ state, float* __restrict__ o,
+        int nk, int nv, int hk, int hv, float scale, float eps) {
+    __shared__ float redq[32];
+    __shared__ float redk[32];
+    float* srow = state + ((size_t)blockIdx.x * hv + blockIdx.y) * hk;
+    float s = srow[threadIdx.x];
+    srow[threadIdx.x] = gdn_scan_step_core(qkv, g_log, beta_raw, s, o, nk, nv, hk, hv, scale, eps,
+                                           redq, redk);
 }
 
 extern "C" __global__ void gdn_scan_step_f32(
@@ -3824,6 +3832,32 @@ extern "C" __global__ void gdn_scan_step_batch_f32(
     gdn_scan_step_body(qkv + (size_t)b * conv_dim, g_log + (size_t)b * nv, beta_raw + (size_t)b * nv,
                        reinterpret_cast<float*>(states[b]), o + (size_t)b * nv * hv, nk, nv, hk,
                        hv, scale, eps);
+}
+
+// Verify-exact multi-token step (gdnmt): T consecutive columns of ONE session in one launch.
+// Each block owns one state row exactly as gdn_scan_step_f32 does; the state element stays in
+// a register across columns, the per-column snapshot (the rewind checkpoint) is written from
+// that register, and the shared per-column math is gdn_scan_step_core — the SAME function the
+// t == 1 decode kernel runs, so every column is bit-identical to a per-token launch followed
+// by a state copy, without T state reloads/stores and T device copies.
+extern "C" __global__ void gdn_scan_step_multi_f32(
+        const float* __restrict__ conv_out, const float* __restrict__ g_log,
+        const float* __restrict__ beta_raw, float* __restrict__ state, float* __restrict__ snaps,
+        float* __restrict__ o, int nk, int nv, int hk, int hv, float scale, float eps, int T) {
+    __shared__ float redq[32];
+    __shared__ float redk[32];
+    const int conv_dim = 2 * nk * hk + nv * hv;
+    const size_t state_len = (size_t)nv * hv * hk;
+    const size_t idx = ((size_t)blockIdx.x * hv + blockIdx.y) * hk + threadIdx.x;
+    float s = state[idx];
+    for (int tok = 0; tok < T; tok++) {
+        if (tok) __syncthreads();
+        s = gdn_scan_step_core(conv_out + (size_t)tok * conv_dim, g_log + (size_t)tok * nv,
+                               beta_raw + (size_t)tok * nv, s, o + (size_t)tok * nv * hv, nk, nv,
+                               hk, hv, scale, eps, redq, redk);
+        if (snaps) snaps[(size_t)tok * state_len + idx] = s;
+    }
+    state[idx] = s;
 }
 
 // Multi-session decode: the GDN causal conv (silu, dilation 1, history = the last K-1 raw
@@ -5152,14 +5186,35 @@ __device__ __forceinline__ void hc_diet_stage1_mt_body(
             xn[j][6] = (xb.z * iv) * nb.z;
             xn[j][7] = (xb.w * iv) * nb.w;
         }
-        __shared__ float redf[32];
+        __shared__ float redT[2][T * 32];
+        // Weight prefetch: the block's first (up to) 8 rows' uint4s load before any compute,
+        // so their DRAM reads overlap instead of one per barrier-separated row iteration.
+        constexpr int PF = 8;
+        uint4 pre[PF];
+        #pragma unroll
+        for (int r = 0; r < PF; r++) {
+            int row = blockIdx.x * rows_pb + r;
+            if (r < rows_pb && row < rank + n_inj) {
+                const unsigned short* wrow =
+                    (row < rank) ? wdown + ((size_t)s * rank + row) * (size_t)hidden
+                                 : winj + ((size_t)(row - rank) * streams + s) * (size_t)hidden;
+                pre[r] = reinterpret_cast<const uint4*>(wrow)[tid];
+            }
+        }
         for (int r_local = 0; r_local < rows_pb; r_local++) {
             int row = blockIdx.x * rows_pb + r_local;
             if (row >= rank + n_inj) break;
-            const unsigned short* wrow =
-                (row < rank) ? wdown + ((size_t)s * rank + row) * (size_t)hidden
-                             : winj + ((size_t)(row - rank) * streams + s) * (size_t)hidden;
-            uint4 pk = reinterpret_cast<const uint4*>(wrow)[tid];
+            uint4 pk;
+            if (r_local < PF) {
+                pk = pre[0];
+                #pragma unroll
+                for (int r = 1; r < PF; r++) if (r == r_local) pk = pre[r];
+            } else {
+                const unsigned short* wrow =
+                    (row < rank) ? wdown + ((size_t)s * rank + row) * (size_t)hidden
+                                 : winj + ((size_t)(row - rank) * streams + s) * (size_t)hidden;
+                pk = reinterpret_cast<const uint4*>(wrow)[tid];
+            }
             float w0 = __uint_as_float(pk.x << 16);
             float w1 = __uint_as_float(pk.x & 0xffff0000u);
             float w2 = __uint_as_float(pk.y << 16);
@@ -5168,6 +5223,13 @@ __device__ __forceinline__ void hc_diet_stage1_mt_body(
             float w5 = __uint_as_float(pk.z & 0xffff0000u);
             float w6 = __uint_as_float(pk.w << 16);
             float w7 = __uint_as_float(pk.w & 0xffff0000u);
+            // All T warp partials first (independent shfl trees), ONE barrier, then warp j
+            // runs token j's cross-warp tree — the same lanes, values and shfl order as the
+            // per-token form, so outputs stay bit-identical. Double-buffered by row parity:
+            // the next row's barrier separates this row's readers from the reuse.
+            const int nwarp = (blockDim.x + 31) / 32;
+            const int warp = tid >> 5, lane = tid & 31;
+            float* buf = redT[r_local & 1];
             #pragma unroll
             for (int j = 0; j < T; j++) {
                 float a = 0.0f;
@@ -5180,17 +5242,16 @@ __device__ __forceinline__ void hc_diet_stage1_mt_body(
                 a = fmaf(w6, xn[j][6], a);
                 a = fmaf(w7, xn[j][7], a);
                 for (int o = 16; o > 0; o >>= 1) a += __shfl_down_sync(0xffffffff, a, o);
-                if ((tid & 31) == 0) redf[tid >> 5] = a;
-                __syncthreads();
-                if (tid < 32) {
-                    float v = (tid < (blockDim.x + 31) / 32) ? redf[tid] : 0.0f;
-                    for (int o = 16; o > 0; o >>= 1) v += __shfl_down_sync(0xffffffff, v, o);
-                    if (tid == 0) {
-                        if (row < rank) parts[((size_t)j * streams + s) * rank + row] = v;
-                        else inj_parts[((size_t)j * n_inj + (row - rank)) * streams + s] = v;
-                    }
+                if (lane == 0) buf[j * 32 + warp] = a;
+            }
+            __syncthreads();
+            for (int j = warp; j < T; j += nwarp) {
+                float v = (lane < nwarp) ? buf[j * 32 + lane] : 0.0f;
+                for (int o = 16; o > 0; o >>= 1) v += __shfl_down_sync(0xffffffff, v, o);
+                if (lane == 0) {
+                    if (row < rank) parts[((size_t)j * streams + s) * rank + row] = v;
+                    else inj_parts[((size_t)j * n_inj + (row - rank)) * streams + s] = v;
                 }
-                __syncthreads();
             }
         }
         return;
@@ -5343,22 +5404,23 @@ __device__ __forceinline__ void hc_diet_stage3_mt_body(
         }
     }
     __syncthreads();
-    if (tid < dims_pb) {
-        int d = d0 + tid;
+    // Epilogue spread over (dim, token) pairs: each output keeps its s-ascending chain.
+    for (int p = tid; p < dims_pb * T; p += blockDim.x) {
+        int i = p / T;
+        int j = p - i * T;
+        int d = d0 + i;
         if (d < hidden) {
-            for (int j = 0; j < T; j++) {
-                float acc = 0.0f;
-                for (int s = 0; s < streams; s++) {
-                    float g = gdots[(size_t)(tid * streams + s) * T + j];
-                    float sig = 1.0f / (1.0f + expf(-g));
-                    const float* x =
-                        reinterpret_cast<const float*>(planes[s]) + (size_t)j * hidden;
-                    float normed =
-                        x[d] * inv_in[(size_t)j * streams + s] * nw[(size_t)s * hidden + d];
-                    acc += sig * normed;
-                }
-                mixed[(size_t)j * hidden + d] = acc * inv_streams;
+            float acc = 0.0f;
+            for (int s = 0; s < streams; s++) {
+                float g = gdots[(size_t)(i * streams + s) * T + j];
+                float sig = 1.0f / (1.0f + expf(-g));
+                const float* x =
+                    reinterpret_cast<const float*>(planes[s]) + (size_t)j * hidden;
+                float normed =
+                    x[d] * inv_in[(size_t)j * streams + s] * nw[(size_t)s * hidden + d];
+                acc += sig * normed;
             }
+            mixed[(size_t)j * hidden + d] = acc * inv_streams;
         }
     }
 }
@@ -7037,6 +7099,115 @@ extern "C" __global__ void qsa_index_score_warp_f32(const float* __restrict__ q,
     float score = 0.0f;
     for (int h = 0; h < heads; h++) score = __fadd_rn(score, __shfl_sync(0xffffffffu, r, h));
     if (lane == 0) out[(size_t)row * n_blocks + gw] = __fdiv_rn(score, scale);
+}
+
+// Verify-width twin of q4e_w8_row (w8t seam): the row's weight blocks load ONCE (all NB in flight)
+// and feed T token columns; column c runs q4e_w8_row's exact chain (same blk order, same
+// acc += dw * ad * (float)s, same shfl_xor tree) against activation row c — every column is
+// BIT-IDENTICAL to the t == 1 q4e_w8_matvec_rp launch on that row.
+template <int NB, int T>
+__device__ __forceinline__ void q4e_w8_row_t(const unsigned char* __restrict__ W,
+                                             const signed char* __restrict__ aq,
+                                             const float* __restrict__ ad, float* __restrict__ y,
+                                             int in_f, int out_f, int o) {
+    const int lane = threadIdx.x;
+    const int nblk = in_f / 32;
+    const unsigned char* wq = W + (size_t)o * nblk * 32;
+    const unsigned short* wd = (const unsigned short*)(W + (size_t)out_f * nblk * 32) + (size_t)o * nblk;
+    int4 w0[NB], w1[NB];
+    float dw[NB];
+#pragma unroll
+    for (int j = 0; j < NB; ++j) {
+        const int blk = lane + 32 * j;
+        w0[j] = __ldcs((const int4*)(wq + (size_t)blk * 32));
+        w1[j] = __ldcs((const int4*)(wq + (size_t)blk * 32 + 16));
+        dw[j] = __half2float(__ushort_as_half(wd[blk]));
+    }
+#pragma unroll
+    for (int c = 0; c < T; ++c) {
+        const signed char* aqc = aq + (size_t)c * in_f;
+        const float* adc = ad + (size_t)c * nblk;
+        float acc = 0.0f;
+#pragma unroll
+        for (int j = 0; j < NB; ++j) {
+            const int blk = lane + 32 * j;
+            const int4* a16 = (const int4*)(aqc + blk * 32);
+            const int4 a01 = a16[0], a23 = a16[1];
+            int s = 0;
+            s = __dp4a(w0[j].x, a01.x, s);
+            s = __dp4a(w0[j].y, a01.y, s);
+            s = __dp4a(w0[j].z, a01.z, s);
+            s = __dp4a(w0[j].w, a01.w, s);
+            s = __dp4a(w1[j].x, a23.x, s);
+            s = __dp4a(w1[j].y, a23.y, s);
+            s = __dp4a(w1[j].z, a23.z, s);
+            s = __dp4a(w1[j].w, a23.w, s);
+            acc += dw[j] * adc[blk] * (float)s;
+        }
+#pragma unroll
+        for (int off = 16; off > 0; off >>= 1) acc += __shfl_xor_sync(0xffffffffu, acc, off);
+        if (lane == 0) y[(size_t)c * out_f + o] = acc;
+    }
+}
+
+template <int NB>
+__device__ __forceinline__ void q4e_w8_row_t_dispatch(const unsigned char* W, const signed char* aq,
+                                                      const float* ad, float* y, int in_f,
+                                                      int out_f, int o, int t) {
+    switch (t) {
+        case 2: q4e_w8_row_t<NB, 2>(W, aq, ad, y, in_f, out_f, o); break;
+        case 3: q4e_w8_row_t<NB, 3>(W, aq, ad, y, in_f, out_f, o); break;
+        case 4: q4e_w8_row_t<NB, 4>(W, aq, ad, y, in_f, out_f, o); break;
+        case 5: q4e_w8_row_t<NB, 5>(W, aq, ad, y, in_f, out_f, o); break;
+        case 6: q4e_w8_row_t<NB, 6>(W, aq, ad, y, in_f, out_f, o); break;
+        case 7: q4e_w8_row_t<NB, 7>(W, aq, ad, y, in_f, out_f, o); break;
+        case 8: q4e_w8_row_t<NB, 8>(W, aq, ad, y, in_f, out_f, o); break;
+        default: break;
+    }
+}
+
+// grid (ceil(out_f/4)), block (32, 4); y is [t, out_f] (column stride out_f).
+extern "C" __global__ void q4e_w8_matvec_rp_t(const unsigned char* __restrict__ W,
+                                             const signed char* __restrict__ aq,
+                                             const float* __restrict__ ad, float* __restrict__ y,
+                                             int in_f, int out_f, int t) {
+    const int o = blockIdx.x * blockDim.y + threadIdx.y;
+    if (o >= out_f) return;
+    switch (in_f / 1024) {
+        case 1: q4e_w8_row_t_dispatch<1>(W, aq, ad, y, in_f, out_f, o, t); break;
+        case 2: q4e_w8_row_t_dispatch<2>(W, aq, ad, y, in_f, out_f, o, t); break;
+        case 4: q4e_w8_row_t_dispatch<4>(W, aq, ad, y, in_f, out_f, o, t); break;
+        default: break;
+    }
+}
+
+// Verify-width twin of q4e_w8_matvec_multi (w8t): up to four resident int8 windows over the
+// same t quantized activation rows in ONE launch; window i writes [t, n_i] (column stride n_i).
+// Rows run q4e_w8_row_t, so each column is bit-identical to the t == 1 decode launch.
+extern "C" __global__ void q4e_w8_matvec_multi_t(
+        const signed char* __restrict__ aq, const float* __restrict__ ad, int in_f,
+        unsigned long long w0, unsigned long long y0, int n0,
+        unsigned long long w1, unsigned long long y1, int n1,
+        unsigned long long w2, unsigned long long y2, int n2,
+        unsigned long long w3, unsigned long long y3, int n3,
+        int s1, int s2, int s3, int t) {
+    int b = blockIdx.x;
+    unsigned long long W, Y;
+    int n, base;
+    if (b < s1) { W = w0; Y = y0; n = n0; base = 0; }
+    else if (b < s2) { W = w1; Y = y1; n = n1; base = s1; }
+    else if (b < s3) { W = w2; Y = y2; n = n2; base = s2; }
+    else { W = w3; Y = y3; n = n3; base = s3; }
+    const int o = (b - base) * blockDim.y + threadIdx.y;
+    if (o >= n) return;
+    const unsigned char* Wp = reinterpret_cast<const unsigned char*>(W);
+    float* Yp = reinterpret_cast<float*>(Y);
+    switch (in_f / 1024) {
+        case 1: q4e_w8_row_t_dispatch<1>(Wp, aq, ad, Yp, in_f, n, o, t); break;
+        case 2: q4e_w8_row_t_dispatch<2>(Wp, aq, ad, Yp, in_f, n, o, t); break;
+        case 4: q4e_w8_row_t_dispatch<4>(Wp, aq, ad, Yp, in_f, n, o, t); break;
+        default: break;
+    }
 }
 
 // Up to four resident int8 windows sharing one quantized activation row in ONE launch (t == 1):

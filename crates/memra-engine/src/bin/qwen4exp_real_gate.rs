@@ -784,6 +784,7 @@ struct Args {
     /// depth rows remain comparable with the raw arm.
     ladder_spec_shape: Option<PathBuf>,
     ladder_spec: Option<usize>,
+    ladder_vcost: Vec<usize>,
     /// Run the spec ladder SAMPLED (vendor defaults, this seed) instead of greedy.
     ladder_spec_sampled: Option<u64>,
     /// WITHIN-PREFILL interleaved decode A/B over one seam name (262k host-lever lane).
@@ -905,6 +906,7 @@ fn parse_args() -> Res<Args> {
         ladder_kv_dev1: false,
         ladder_tp2: false,
         ladder_spec: None,
+        ladder_vcost: Vec::new(),
         ladder_spec_sampled: None,
         ladder_ab_seam: None,
         ladder_ab_rounds: 3,
@@ -1166,6 +1168,12 @@ fn parse_args() -> Res<Args> {
                 args.opts.load_mtp = true;
                 args.ladder_spec = Some(value("--ladder-spec")?.parse()?);
             }
+            "--ladder-vcost" => {
+                args.ladder_vcost = value("--ladder-vcost")?
+                    .split(',')
+                    .map(|x| x.trim().parse::<usize>())
+                    .collect::<Result<_, _>>()?
+            }
             "--ladder-spec-shape" => {
                 args.ladder_spec_shape = Some(PathBuf::from(value("--ladder-spec-shape")?))
             }
@@ -1266,6 +1274,9 @@ fn parse_args() -> Res<Args> {
     }
     Ok(args)
 }
+
+const VCOST_TIMED: usize = 12;
+const VCOST_PROF: usize = 4;
 
 fn main() -> Res<()> {
     let args = parse_args()?;
@@ -4751,8 +4762,15 @@ fn main() -> Res<()> {
             }
             None => 0,
         };
-        let cap =
-            max_rung + args.ladder.len() * (round_steps_max * 5 + args.profile + 2 + ab_steps) + 64;
+        let cap = max_rung
+            + args.ladder.len() * (round_steps_max * 5 + args.profile + 2 + ab_steps)
+            + 64
+            + 2 * args.ladder.len()
+                * args
+                    .ladder_vcost
+                    .iter()
+                    .map(|t| t * (1 + VCOST_TIMED + VCOST_PROF))
+                    .sum::<usize>();
         if ids.len() < cap {
             return Err(format!(
                 "--ladder-ids has {} tokens; the ladder needs >= {cap} (deepest rung + \
@@ -4912,6 +4930,28 @@ fn main() -> Res<()> {
                             prev = s;
                         }
                     }
+                }
+                // Finer curve (12 token-equal slices) on its own line: where a slow third sits.
+                if let (Some(first), Some(last)) =
+                    (report.round_wall.first(), report.round_wall.last())
+                {
+                    let span = last.0.saturating_sub(first.0).max(1);
+                    let mut prev = *first;
+                    let mut curve: Vec<String> = Vec::new();
+                    for i in 1..=12usize {
+                        let target = first.0 + span * i / 12;
+                        if let Some(&s) = report.round_wall.iter().find(|(tk, _)| *tk >= target) {
+                            let toks = s.0.saturating_sub(prev.0).max(1);
+                            curve.push(format!("{}:{:.2}", s.0, (s.1 - prev.1) / toks as f64));
+                            prev = s;
+                        }
+                    }
+                    let line = format!(
+                        "# spec-curve\trung={rung}\tms_per_tok={}\n",
+                        curve.join(",")
+                    );
+                    print!("{line}");
+                    receipt.push_str(&line);
                 }
                 let spread_pct = if sub_rates.len() >= 2 {
                     let (mn, mx) = sub_rates
@@ -5422,6 +5462,74 @@ fn main() -> Res<()> {
                         print!("{line}");
                     }
                     let _ = (&cs0, &cs1);
+                }
+                // VERIFY COST AT LADDER RESIDENCY (--ladder-vcost t1,t2,..): the multi-row
+                // verify priced on the SAME state, promotion and hostcache as the decode rows
+                // above (the standalone --verify-cost-probe runs its own residency). Real
+                // corpus ids continue the stream. Per t: one warm chunk (allocation), N timed
+                // chunks, then a sync-bounded section profile of chunks ONLY.
+                if !args.ladder_vcost.is_empty() {
+                    let tmax = *args.ladder_vcost.iter().max().unwrap();
+                    model.spec_arm(&engine, &mut state, tmax)?;
+                    model.set_verify_want_argmax(&mut state, true)?;
+                    let arms_env =
+                        std::env::var("MEMRA_VCOST_ARMS").unwrap_or_else(|_| "exact,vfuse".into());
+                    for (fused, arm) in [(false, "exact"), (true, "vfuse")] {
+                        if !arms_env.split(',').any(|a| a == arm) {
+                            continue;
+                        }
+                        memra_engine::qwen4exp_gpu::set_verify_fused(fused);
+                        for &t in &args.ladder_vcost {
+                            let mut take = |n: usize| -> Vec<u32> {
+                                let v = ids[consumed..consumed + n].to_vec();
+                                consumed += n;
+                                v
+                            };
+                            let w = take(t);
+                            let _ = model.prefill(&engine, &w, &mut state)?;
+                            pos += t;
+                            let mut v = Vec::new();
+                            for _ in 0..VCOST_TIMED {
+                                let c = take(t);
+                                let at = Instant::now();
+                                let _ = model.prefill(&engine, &c, &mut state)?;
+                                v.push(ms(at));
+                                pos += t;
+                            }
+                            let mut s = v.clone();
+                            s.sort_by(f64::total_cmp);
+                            let line = format!(
+                                "# vcost\trung={rung}\tarm={arm}\tt={t}\tmedian_ms={:.3}\tmin_ms={:.3}\tmax_ms={:.3}\tn={}\n",
+                                s[s.len() / 2],
+                                s[0],
+                                s[s.len() - 1],
+                                s.len()
+                            );
+                            print!("{line}");
+                            receipt.push_str(&line);
+                            memra_engine::qwen4exp_gpu::prof::enable();
+                            for _ in 0..VCOST_PROF {
+                                let c = take(t);
+                                let _ = model.prefill(&engine, &c, &mut state)?;
+                                pos += t;
+                            }
+                            let mut rows = memra_engine::qwen4exp_gpu::prof::take();
+                            rows.sort_by(|a, b| b.1.total_cmp(&a.1));
+                            let total: f64 = rows.iter().map(|r| r.1).sum();
+                            for (name, secs, calls) in rows.iter().take(24) {
+                                let l = format!(
+                                    "# vcost-prof\trung={rung}\tarm={arm}\tt={t}\t{name}\t{:.2}ms\t{:.1}%\tcalls={}\n",
+                                    secs * 1e3 / VCOST_PROF as f64,
+                                    100.0 * secs / total.max(1e-12),
+                                    *calls / VCOST_PROF as u64
+                                );
+                                print!("{l}");
+                                receipt.push_str(&l);
+                            }
+                            std::fs::write(&receipt_path, &receipt)?;
+                        }
+                    }
+                    memra_engine::qwen4exp_gpu::set_verify_fused(false);
                 }
                 // A profiled decode step per rung (sync-bounded shares; the timing rows
                 // above are the absolutes): where the host indexer starts to bite.

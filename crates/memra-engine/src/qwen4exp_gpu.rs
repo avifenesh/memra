@@ -1836,6 +1836,71 @@ fn gdn_step_on() -> bool {
     GDN_STEP.load(std::sync::atomic::Ordering::Relaxed)
 }
 
+/// `gdnmt`: verify-exact GDN columns run as ONE `gdn_scan_step_multi_f32` launch per layer
+/// (state element in a register across columns, snapshots written from it) instead of t
+/// per-token step launches + t full-state device copies. Per-column math is the shared
+/// `gdn_scan_step_core` — bit-identical to the per-token path, gated by
+/// `gate_gdn_step_kernels` (c). OFF = the per-token launches.
+pub const GDN_MT_DEFAULT: bool = true;
+static GDN_MT: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(GDN_MT_DEFAULT);
+
+pub fn set_gdn_mt(on: bool) {
+    GDN_MT.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+fn gdn_mt_on() -> bool {
+    GDN_MT.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+/// `q8twt`: verify-width (t 2..=8) resident trunkw8 matvecs take the compile-time-T twin
+/// `qmatvec_q8_0_rows_twt` (accumulators in registers); bit-identical to
+/// `qmatvec_q8_0_rows_tw`. OFF = the runtime-t kernel.
+pub const Q8_TWT_DEFAULT: bool = true;
+static Q8_TWT: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(Q8_TWT_DEFAULT);
+
+pub fn set_q8_twt(on: bool) {
+    Q8_TWT.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+fn q8_twt_on() -> bool {
+    Q8_TWT.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+/// `w8t`: verify-width (t 2..=8) resident trunkw8 matvecs with in_f 1024/2048/4096 take
+/// `q4e_w8_matvec_rp_t` — q4e_w8_row's preloaded weight blocks feeding T columns, each column
+/// bit-identical to the t == 1 decode kernel. OFF = the rows_tw(t) kernels.
+pub const W8T_DEFAULT: bool = true;
+static W8T: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(W8T_DEFAULT);
+
+pub fn set_w8t(on: bool) {
+    W8T.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+fn w8t_on() -> bool {
+    W8T.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+/// `hcwarm` (count, default 128; `hcwarm=0` off): on the LAST prefill chunk (HeadMode::LastRow), each
+/// host-resident MoE layer admits the `hcwarm` most frequent experts of the chunk's final 256
+/// tokens into its hostcache, so decode starts on a warm LRU instead of uploading misses for its
+/// first ~100 tokens. Values only move which experts sit in the cache — outputs are unchanged.
+/// 30k MTP k=1 sampled, 3 seeds x 384 tokens: 130.8/132.7/127.4 -> 132.0/134.9/129.8 tok/s.
+pub const HC_WARM_DEFAULT: usize = 128;
+static HC_WARM: std::sync::atomic::AtomicUsize =
+    std::sync::atomic::AtomicUsize::new(HC_WARM_DEFAULT);
+
+pub fn set_hc_warm(n: usize) {
+    HC_WARM.store(n, std::sync::atomic::Ordering::Relaxed);
+}
+
+fn hc_warm() -> usize {
+    HC_WARM.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+thread_local! {
+    static PREFILL_LAST_CHUNK: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
 /// GDN norm+gate fusion (perf round 3): `rms_sigmul_f32` folds the mixer's rms_norm +
 /// sigmoid + mul chain into one launch — rms_norm_f32-verbatim reduction, sigmoid_f32
 /// gate, no contraction seam, so BIT-IDENTICAL to the chain (asserted exactly by
@@ -3834,6 +3899,9 @@ pub fn seam_state(name: &str) -> Option<bool> {
         "hcmicro" => hc_micro_on(),
         "selv3" => sel_v3_on(),
         "gdnstep" => gdn_step_on(),
+        "gdnmt" => gdn_mt_on(),
+        "q8twt" => q8_twt_on(),
+        "w8t" => w8t_on(),
         "gdnfuse" => gdn_fuse_on(),
         "projstack" => proj_stack_on(),
         "hcdiet" => hc_diet_on(),
@@ -3971,6 +4039,9 @@ fn seam_dispatch(name: &str, on: bool, value: Option<&str>, apply: bool) -> bool
         "hcmicro" => seam!(set_hc_micro(on)),
         "selv3" => seam!(set_sel_v3(on)),
         "gdnstep" => seam!(set_gdn_step(on)),
+        "gdnmt" => seam!(set_gdn_mt(on)),
+        "q8twt" => seam!(set_q8_twt(on)),
+        "w8t" => seam!(set_w8t(on)),
         "gdnfuse" => seam!(set_gdn_fuse(on)),
         "projstack" => seam!(set_proj_stack(on)),
         "hcdiet" => seam!(set_hc_diet(on)),
@@ -4010,6 +4081,25 @@ fn seam_dispatch(name: &str, on: bool, value: Option<&str>, apply: bool) -> bool
             };
             if apply {
                 set_host_cache_slots(n);
+            }
+            true
+        }
+        "hcwarm" => {
+            let n = match value {
+                None => {
+                    if on {
+                        64
+                    } else {
+                        0
+                    }
+                }
+                Some(v) => match v.parse::<usize>() {
+                    Ok(n) => n,
+                    Err(_) => return false,
+                },
+            };
+            if apply {
+                set_hc_warm(n);
             }
             true
         }
@@ -6157,6 +6247,60 @@ fn launch_gdn_scan_step(
     Ok(())
 }
 
+/// All `t` verify-exact columns in one launch (`gdnmt`): same grid/block as the decode step,
+/// column `tok`'s post-step state lands in `snaps[tok * state_len..]`.
+#[allow(clippy::too_many_arguments)]
+fn launch_gdn_scan_step_multi(
+    e: &Engine,
+    conv_out: &CudaSlice<f32>,
+    g_log: &CudaSlice<f32>,
+    beta_raw: &CudaSlice<f32>,
+    state: &mut CudaSlice<f32>,
+    snaps: &mut CudaSlice<f32>,
+    o: &mut CudaSlice<f32>,
+    t: usize,
+    nk: usize,
+    nv: usize,
+    hk: usize,
+    hv: usize,
+    scale: f32,
+    eps: f32,
+) -> Res<()> {
+    if hk % 32 != 0 || hk > 1024 {
+        return Err("gdn_scan_step_multi_f32: hk must be a multiple of 32 and <= 1024".into());
+    }
+    let state_len = nv * hv * hk;
+    if snaps.len() < t * state_len || state.len() < state_len || o.len() < t * nv * hv {
+        return Err("gdn_scan_step_multi_f32: buffer too short".into());
+    }
+    let f = e.func("gdn_scan_step_multi_f32");
+    let cfg = LaunchConfig {
+        grid_dim: (nv as u32, hv as u32, 1),
+        block_dim: (hk as u32, 1, 1),
+        shared_mem_bytes: 0,
+    };
+    let (nki, nvi, hki, hvi, ti) = (nk as i32, nv as i32, hk as i32, hv as i32, t as i32);
+    let stream = e.gpu.stream();
+    let mut b = stream.launch_builder(&f);
+    b.arg(conv_out)
+        .arg(g_log)
+        .arg(beta_raw)
+        .arg(&mut *state)
+        .arg(&mut *snaps)
+        .arg(&mut *o)
+        .arg(&nki)
+        .arg(&nvi)
+        .arg(&hki)
+        .arg(&hvi)
+        .arg(&scale)
+        .arg(&eps)
+        .arg(&ti);
+    unsafe {
+        b.launch(cfg)?;
+    }
+    Ok(())
+}
+
 /// Per-token step-scan launch at COLUMN `tok` of a chunk (verify-exact rows): views of
 /// the token's post-conv row / g_log / beta / output row, the SAME kernel and grid as
 /// the decode step — each column is bit-identical to the t == 1 decode launch.
@@ -6923,8 +7067,13 @@ fn launch_hc_diet_stage1_mt(
         }
         return Ok(());
     }
-    // One row per block (bit-identical per-row math; 4x the blocks of 4 rows per block).
-    const ROWS_PB: usize = 1;
+    // Rows per block (bit-identical per-row math at any value): MEMRA_HC_MT_RPB, default 4 (30k t=8 26.38 -> 25.83 ms vs 1).
+    #[allow(non_snake_case)]
+    let ROWS_PB: usize = std::env::var("MEMRA_HC_MT_RPB")
+        .ok()
+        .and_then(|v| v.parse::<usize>().ok())
+        .filter(|v| *v >= 1)
+        .unwrap_or(4);
     let total_rows = rank + n_inj;
     if parts.len() < t * streams * rank || (n_inj > 0 && inj_parts.len() < t * n_inj * streams) {
         return Err("hc_diet_stage1_mt_f32: output buffers too short".into());
@@ -7825,6 +7974,103 @@ fn w8_matvec_multi(
     Ok(true)
 }
 
+/// t in 2..=8 (w8t): every part of a multi-projection over a resident int8 stack in ONE launch
+/// (`q4e_w8_matvec_multi_t`) and one t-row activation quantization; part i's destination is
+/// [t, rows_i]. Ok(false) when the shape or residency does not qualify (caller falls back).
+fn w8_matvec_multi_t(
+    e: &Engine,
+    w: &CudaSlice<u8>,
+    in_f: usize,
+    x: &CudaSlice<f32>,
+    parts: &[(u64, usize)],
+    t: usize,
+) -> Res<bool> {
+    if !w8t_on()
+        || !(2..=8).contains(&t)
+        || parts.is_empty()
+        || parts.len() > 4
+        || !matches!(in_f, 1024 | 2048 | 4096)
+        || x.len() < t * in_f
+    {
+        return Ok(false);
+    }
+    let stream = e.gpu.stream();
+    let key = w.device_ptr(&stream).0;
+    let guard = w8_twins()
+        .lock()
+        .map_err(|_| "trunkw8 twin lock poisoned")?;
+    let Some(W8Entry::Resident { windows, .. }) = guard.get(&key) else {
+        return Ok(false);
+    };
+    let mut ws_ptr = [0u64; 4];
+    let mut ys = [0u64; 4];
+    let mut ns = [0i32; 4];
+    let mut off = 0usize;
+    for (i, &(yp, r)) in parts.iter().enumerate() {
+        let Some((_, _, mirror)) = windows.iter().find(|(o, n, _)| *o == off && *n == r) else {
+            return Ok(false);
+        };
+        ws_ptr[i] = mirror.device_ptr(&stream).0;
+        ys[i] = yp;
+        ns[i] = r as i32;
+        off += r;
+    }
+    let xv = x.slice(0..t * in_f);
+    let qscr = w8_quantize(e, &xv, t, in_f)?;
+    let (aq, ad) = qscr.as_ref().expect("quantized above");
+    let blocks: Vec<u32> = ns.iter().map(|&n| (n as u32).div_ceil(4)).collect();
+    let s1 = blocks[0];
+    let s2 = s1 + blocks[1];
+    let s3 = s2 + blocks[2];
+    let total = s3 + blocks[3];
+    let f = e.func("q4e_w8_matvec_multi_t");
+    let cfg = LaunchConfig {
+        grid_dim: (total, 1, 1),
+        block_dim: (32, 4, 1),
+        shared_mem_bytes: 0,
+    };
+    let inf = in_f as i32;
+    let ti = t as i32;
+    let (s1i, s2i, s3i) = (s1 as i32, s2 as i32, s3 as i32);
+    let mut b = stream.launch_builder(&f);
+    b.arg(aq).arg(ad).arg(&inf);
+    for i in 0..4 {
+        b.arg(&ws_ptr[i]).arg(&ys[i]).arg(&ns[i]);
+    }
+    b.arg(&s1i).arg(&s2i).arg(&s3i).arg(&ti);
+    unsafe {
+        b.launch(cfg)?;
+    }
+    Ok(true)
+}
+
+/// Verify-width (t 2..=8) fused multi-projection for the stacked call sites: the parts' device
+/// pointers + rows, through `w8_matvec_multi_t`. Ok(false) = take the per-projection path.
+fn stacked_rows_w8(
+    e: &Engine,
+    stack: Option<&CudaSlice<u8>>,
+    x: &CudaSlice<f32>,
+    parts: &[(&CudaSlice<f32>, usize)],
+    in_f: usize,
+    t: usize,
+) -> Res<bool> {
+    let Some(stack) = stack else {
+        return Ok(false);
+    };
+    if !(2..=8).contains(&t) || !proj_stack_on() || !trunk_bf16_on() || !w8t_on() {
+        return Ok(false);
+    }
+    let stream = e.gpu.stream();
+    if parts.iter().any(|&(buf, r)| buf.len() < t * r) {
+        return Ok(false);
+    }
+    let flat: Vec<(u64, usize)> = parts
+        .iter()
+        .map(|&(buf, r)| (buf.device_ptr(&stream).0, r))
+        .collect();
+    w8_matvec_multi_t(e, stack, in_f, x, &flat, t)
+}
+
 /// y[t, out_f] = W8(rows row_off..) . x rows (at `y_ptr`, row-major [t, out_f]). `w` is a
 /// resident slab's placeholder (one of its windows must match exactly) or, under the
 /// `trunkw8` seam without the diet, a bf16 slab whose interleaved q8_0 twin is built on first
@@ -7916,7 +8162,30 @@ fn w8_matvec(
                 b.launch(cfg)?;
             }
         } else {
-            let f = e.func(if t <= 8 {
+            if t <= 8 && w8t_on() && matches!(in_f, 1024 | 2048 | 4096) {
+                let f = e.func("q4e_w8_matvec_rp_t");
+                let cfg = LaunchConfig {
+                    grid_dim: ((out_f as u32).div_ceil(4), 1, 1),
+                    block_dim: (32, 4, 1),
+                    shared_mem_bytes: 0,
+                };
+                let ti = t as i32;
+                let mut b = stream.launch_builder(&f);
+                b.arg(mirror)
+                    .arg(aq)
+                    .arg(ad)
+                    .arg(&y_ptr)
+                    .arg(&inf)
+                    .arg(&outf)
+                    .arg(&ti);
+                unsafe {
+                    b.launch(cfg)?;
+                }
+                return Ok(true);
+            }
+            let f = e.func(if t <= 8 && q8_twt_on() {
+                "qmatvec_q8_0_rows_twt"
+            } else if t <= 8 {
                 "qmatvec_q8_0_rows_tw"
             } else {
                 "qmatvec_q8_0_rows_tw32"
@@ -11422,6 +11691,142 @@ pub fn gate_gdn_step_kernels(e: &Engine) -> Res<String> {
             }
         }
     }
+    // (c) gdnmt: the multi-column verify launch vs per-token step launches + state copies,
+    // BIT-identical (o, every snapshot, final state) at the real geometry and T 2..=12.
+    for (nk, nv, hk, hv) in [(16usize, 32usize, 128usize, 128usize), (2, 4, 32, 8)] {
+        for t in [2usize, 5, 8, 12] {
+            let conv_dim = 2 * nk * hk + nv * hv;
+            let state_len = nv * hv * hk;
+            let qkv = e.htod(&(0..t * conv_dim).map(|_| next_f32()).collect::<Vec<_>>())?;
+            let g_log = e.htod(
+                &(0..t * nv)
+                    .map(|_| next_f32().abs() * -2.0)
+                    .collect::<Vec<_>>(),
+            )?;
+            let beta = e.htod(&(0..t * nv).map(|_| next_f32()).collect::<Vec<_>>())?;
+            let st0: Vec<f32> = (0..state_len).map(|_| next_f32()).collect();
+            let scale = 1.0 / (hk as f32).sqrt();
+            let eps = 1e-6f32;
+            let mut st_a = e.htod(&st0)?;
+            let mut o_a = e.zeros(t * nv * hv)?;
+            let mut sn_a = e.zeros(t * state_len)?;
+            for tok in 0..t {
+                launch_gdn_scan_step_at(
+                    e, &qkv, &g_log, &beta, &mut st_a, &mut o_a, tok, nk, nv, hk, hv, scale, eps,
+                )?;
+                e.copy_range_into(&mut sn_a, tok * state_len, &st_a, 0, state_len)?;
+            }
+            let mut st_b = e.htod(&st0)?;
+            let mut o_b = e.zeros(t * nv * hv)?;
+            let mut sn_b = e.zeros(t * state_len)?;
+            launch_gdn_scan_step_multi(
+                e, &qkv, &g_log, &beta, &mut st_b, &mut sn_b, &mut o_b, t, nk, nv, hk, hv, scale,
+                eps,
+            )?;
+            for (name, a, b) in [
+                ("o", e.dtoh(&o_a)?, e.dtoh(&o_b)?),
+                ("snaps", e.dtoh(&sn_a)?, e.dtoh(&sn_b)?),
+                ("state", e.dtoh(&st_a)?, e.dtoh(&st_b)?),
+            ] {
+                if let Some(i) = a
+                    .iter()
+                    .zip(&b)
+                    .position(|(x, y)| x.to_bits() != y.to_bits())
+                {
+                    return Err(format!(
+                        "gdnmt oracle: nk{nk}/nv{nv}/hk{hk}/hv{hv} t{t} {name} idx {i}: \
+                         per-token {} multi {}",
+                        a[i], b[i]
+                    )
+                    .into());
+                }
+            }
+        }
+    }
+    // (d) w8t: q4e_w8_matvec_rp_t columns vs per-column t == 1 q4e_w8_matvec_rp launches,
+    // BIT-identical, over the planar q8_0 mirror layout (int8 plane, then fp16 scale plane).
+    {
+        let mut lcg2 = 0x5eed_1234_u64;
+        let mut nb = move || -> u32 {
+            lcg2 = lcg2
+                .wrapping_mul(6364136223846793005)
+                .wrapping_add(1442695040888963407);
+            (lcg2 >> 33) as u32
+        };
+        for (in_f, out_f) in [(2048usize, 4096usize), (4096, 2048), (1024, 512)] {
+            let nblk = in_f / 32;
+            let mut wb: Vec<u8> = (0..out_f * nblk * 32).map(|_| nb() as u8).collect();
+            for _ in 0..out_f * nblk {
+                let h: u16 = 0x2000 + (nb() % 0x1000) as u16;
+                wb.extend_from_slice(&h.to_le_bytes());
+            }
+            let w = e.htod_bytes(&wb)?;
+            for t in [2usize, 3, 8] {
+                let aq_h: Vec<i8> = (0..t * in_f).map(|_| nb() as u8 as i8).collect();
+                let ad_h: Vec<f32> = (0..t * nblk)
+                    .map(|_| next_f32().abs() * 0.05 + 0.001)
+                    .collect();
+                let aq = e.htod_i8(&aq_h)?;
+                let ad = e.htod(&ad_h)?;
+                let mut y_t = e.zeros(t * out_f)?;
+                let (inf, outf, ti) = (in_f as i32, out_f as i32, t as i32);
+                let stream = e.gpu.stream();
+                {
+                    let f = e.func("q4e_w8_matvec_rp_t");
+                    let cfg = LaunchConfig {
+                        grid_dim: ((out_f as u32).div_ceil(4), 1, 1),
+                        block_dim: (32, 4, 1),
+                        shared_mem_bytes: 0,
+                    };
+                    let mut b = stream.launch_builder(&f);
+                    b.arg(&w)
+                        .arg(&aq)
+                        .arg(&ad)
+                        .arg(&mut y_t)
+                        .arg(&inf)
+                        .arg(&outf)
+                        .arg(&ti);
+                    unsafe {
+                        b.launch(cfg)?;
+                    }
+                }
+                let mut y_1 = e.zeros(t * out_f)?;
+                for c in 0..t {
+                    let aqv = aq.slice(c * in_f..(c + 1) * in_f);
+                    let adv = ad.slice(c * nblk..(c + 1) * nblk);
+                    let mut yv = y_1.slice_mut(c * out_f..(c + 1) * out_f);
+                    let f = e.func("q4e_w8_matvec_rp");
+                    let cfg = LaunchConfig {
+                        grid_dim: ((out_f as u32).div_ceil(4), 1, 1),
+                        block_dim: (32, 4, 1),
+                        shared_mem_bytes: 0,
+                    };
+                    let mut b = stream.launch_builder(&f);
+                    b.arg(&w)
+                        .arg(&aqv)
+                        .arg(&adv)
+                        .arg(&mut yv)
+                        .arg(&inf)
+                        .arg(&outf);
+                    unsafe {
+                        b.launch(cfg)?;
+                    }
+                }
+                let (a, b2) = (e.dtoh(&y_1)?, e.dtoh(&y_t)?);
+                if let Some(i) = a
+                    .iter()
+                    .zip(&b2)
+                    .position(|(x, y)| x.to_bits() != y.to_bits())
+                {
+                    return Err(format!(
+                        "w8t oracle: in_f {in_f} out_f {out_f} t {t} idx {i}: rp {} rp_t {}",
+                        a[i], b2[i]
+                    )
+                    .into());
+                }
+            }
+        }
+    }
     // (b) fused norm+gate bit-identity at the artifact norm shape (48 rows of 128).
     let (rows, cols) = (48usize, 128usize);
     let x = e.htod(&(0..rows * cols).map(|_| next_f32()).collect::<Vec<_>>())?;
@@ -13043,6 +13448,19 @@ impl Qwen4ExpGpu {
                     .into(),
             );
         }
+        // hcwarm: mark the last chunk of a chunked prefill for the MoE prefill executor.
+        struct LastChunkGuard;
+        impl Drop for LastChunkGuard {
+            fn drop(&mut self) {
+                PREFILL_LAST_CHUNK.with(|c| c.set(false));
+            }
+        }
+        let _last_chunk_guard = if head == HeadMode::LastRow && t > 64 {
+            PREFILL_LAST_CHUNK.with(|c| c.set(true));
+            Some(LastChunkGuard)
+        } else {
+            None
+        };
         let base_pos = state.pos;
         state.tokens.extend_from_slice(ids);
         // A multi-token chunk can GROW workspace slots (reallocation) — any captured
@@ -14723,7 +15141,19 @@ impl Qwen4ExpGpu {
             // Proj stack (round 4): wq/wk/wv in ONE launch over the row-stacked twin;
             // per-row bit-identical to the per-mat launches (OFF arm = row-offset views
             // of the same stack).
-            if let (true, Some(stack)) = (
+            if stacked_rows_w8(
+                e,
+                qsa.proj_b16.as_ref(),
+                mixed,
+                &[
+                    (&q_fused, 2 * nh * hd),
+                    (&k_new, nkv * hd),
+                    (&v_new, nkv * hd),
+                ],
+                hidden,
+                t,
+            )? {
+            } else if let (true, Some(stack)) = (
                 t == 1 && proj_stack_on() && trunk_bf16_on(),
                 qsa.proj_b16.as_ref(),
             ) {
@@ -15260,7 +15690,20 @@ impl Qwen4ExpGpu {
             // the row-stacked twin; per-row bit-identical to the per-mat launches (the
             // OFF arm reads row-offset views of the SAME stack — same bytes, same
             // kernel, VRAM-neutral residency).
-            if let (true, Some(stack)) = (
+            if stacked_rows_w8(
+                e,
+                gdn.proj_b16.as_ref(),
+                mixed,
+                &[
+                    (&qkv, conv_dim),
+                    (&z, nv * hv),
+                    (&beta_raw, nv),
+                    (&alpha, nv),
+                ],
+                hidden,
+                t,
+            )? {
+            } else if let (true, Some(stack)) = (
                 t == 1 && proj_stack_on() && trunk_bf16_on(),
                 gdn.proj_b16.as_ref(),
             ) {
@@ -15379,6 +15822,12 @@ impl Qwen4ExpGpu {
                     1,
                 )?;
                 match states_snap {
+                    Some(states) if step_ok && gdn_mt_on() => {
+                        launch_gdn_scan_step_multi(
+                            eng, conv_out, &g_log, &beta_raw, state, states, o, t, nk, nv, hk, hv,
+                            scale, eps,
+                        )?;
+                    }
                     Some(states) => {
                         let state_len = nv * hv * hk;
                         for tok in 0..t {
@@ -16298,7 +16747,7 @@ impl Qwen4ExpGpu {
         // the eager dequant chain's per-element products with a different summation order
         // (accumulation class, kernel doc), gated by the tiny four-arm + real gates.
         if pfmoe {
-            return prof_section(e, "moe.pfmoe", || {
+            let out = prof_section(e, "moe.pfmoe", || {
                 if pfw4_host {
                     self.moe_prefill_host_w4(e, ws, moe, mixed, t, &routes)
                 } else if prefill_moe_grouped_on() {
@@ -16306,7 +16755,62 @@ impl Qwen4ExpGpu {
                 } else {
                     self.moe_prefill_tc(e, ws, moe, mixed, t, &routes)
                 }
-            });
+            })?;
+            let warm = hc_warm();
+            if warm > 0 && host_cache_slots() >= selected && PREFILL_LAST_CHUNK.with(|c| c.get()) {
+                if let (
+                    BankHalf::HostNvfp4 {
+                        codes: gch,
+                        scales: gsh,
+                        macros: gmh,
+                    },
+                    BankHalf::HostNvfp4 {
+                        codes: uch,
+                        scales: ush,
+                        macros: umh,
+                    },
+                    BankHalf::HostNvfp4 {
+                        codes: dch,
+                        scales: dsh,
+                        macros: dmh,
+                    },
+                ) = (&moe.bank.gate, &moe.bank.up, &moe.bank.down)
+                    && host_cache_ensure(e, moe, hidden)?
+                {
+                    prof_section(e, "moe.hcwarm", || -> Res<()> {
+                        let mut freq = vec![0u32; experts];
+                        for r in routes.iter().rev().take(256) {
+                            for &(x, _) in r {
+                                if x < experts {
+                                    freq[x] += 1;
+                                }
+                            }
+                        }
+                        let mut order: Vec<usize> = (0..experts).filter(|&x| freq[x] > 0).collect();
+                        order.sort_by(|&a, &b| freq[b].cmp(&freq[a]).then(a.cmp(&b)));
+                        let mut guard = moe
+                            .host_cache
+                            .lock()
+                            .map_err(|_| "moe host cache lock poisoned")?;
+                        let cache = guard.as_mut().ok_or("moe host cache missing")?;
+                        let n = warm.min(cache.slots).min(order.len());
+                        // Least frequent first, so the hottest experts carry the newest stamps.
+                        let route: Vec<(usize, f32)> =
+                            order[..n].iter().rev().map(|&x| (x, 0.0f32)).collect();
+                        cache.admit(
+                            e,
+                            &route,
+                            [
+                                (&gch[..], &gsh[..], &gmh[..]),
+                                (&uch[..], &ush[..], &umh[..]),
+                                (&dch[..], &dsh[..], &dmh[..]),
+                            ],
+                        )?;
+                        Ok(())
+                    })?;
+                }
+            }
+            return Ok(out);
         }
         // Multi-row (verify / draft rows mode) takes the merged slot program: every row's
         // routed experts admitted at once (t * selected <= slots), one gate+up launch over all
@@ -17539,7 +18043,15 @@ impl Qwen4ExpGpu {
                 let mut up = ws.take_f32(e, "moe.sh_up", t * sff, 0)?;
                 // Proj stack (round 4): shared gate/up in ONE launch (bit-identical
                 // rows; OFF arm = row-offset views of the same stack).
-                if let (true, Some(stack)) =
+                if stacked_rows_w8(
+                    e,
+                    gu.as_ref(),
+                    mixed,
+                    &[(&gate, sff), (&up, sff)],
+                    hidden,
+                    t,
+                )? {
+                } else if let (true, Some(stack)) =
                     (t == 1 && proj_stack_on() && trunk_bf16_on(), gu.as_ref())
                 {
                     launch_qmatvec_bf16w_multi4(
