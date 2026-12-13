@@ -492,6 +492,26 @@ A k=1 round: 2-row verify 14.8 ms (1.36 plain steps; verify rows run eager, deco
 - Cooled sampled reps (card at or under 60-62 C before each, AC online, MTP k=1, trunkw8, hostcache=192, 600-token code prompt, 384 tokens, temp 1.0 / top_p 0.95 / top_k 20): **136.4, 135.0, 136.0 tok/s** (`layout/cooled/s1{a,b,c}.log`). Flare speed (MXFP8) on the same laptop: 126; Flare quality (BF16 dense): 94.
 - Earlier sampled figures (108-120) were the third arm of a plain/sampled/greedy run, on a card already warmed by the first two.
 
+## Multi-session batched decode (2026-12-13)
+
+`decode_batch_topk`: one token per session, B rows through the row-wise ops (hyper gates, MoE rows program, exit mixer, lm_head + warp top-k), each session's state through pointer tables (GDN conv + scan, PLE conv) or per-session calls (QSA KV append, indexer, split-K attention). Gate: `--batch-sessions B --batch-tokens N` (sampled temp 1.0 / top_p 0.95 / top_k 20, per-session seeds; session i drops its first 37*i tokens of the 600-token code prompt), `--batch-kl` (teacher-forced logits vs single-session `decode_step`).
+
+| Step (4 sessions, cooled, performance profile) | ms/step | aggregate tok/s |
+|---|---|---|
+| per-session mixers, first working version | 27.6 | 145 |
+| batched GDN projections | 23.6 | 170 |
+| hc MT kernels templated on rows (bit-identical) | 22.4 | 178 |
+| GDN conv/scan per session in one launch each | 20.4 | 196 |
+| batched PLE (one upload, device gate) | 19.4 | 206 |
+| batched QSA projections | 18.3 | 219 |
+| bgw: batch stage-1 gate kernel | 17.35-17.81 | 224-231 |
+| bgw: + batch stage-3 gate kernel | 16.78-17.32 | 231-238 |
+
+- Balanced profile (the competitor table's ~94 W setting; gpulock without --perf), 384 tokens: 4 sessions 225.1 / 218.2 tok/s aggregate; 1 session sampled MTP k=1 132.1 / 132.1 tok/s (`layout/balanced`).
+- Quality: 1 session through the batched path is identical to `decode_step` (KL 0, 64/64). 4 sessions: mean KL 0.0023, argmax 252/256 (bgw on); 0.0028, 249/256 with the bit-identical MT kernels — the 4-row kernels' sum order. A one-ulp change in the PLE gate's exp alone moved the path by KL 0.002 (the device gate now takes exp in double).
+- Negative: threaded PLE gather (thread start cost > overlapped SSD reads), 4 rows per block with register-held activations in stage 1 (2.64 vs 1.55 ms/step under nsys), promoting 38-39 expert layers instead of 36 (no change), warp-row NVFP4 expert kernels `moew` (batch 17.6-18.2 vs 17.2-17.3 ms, single session 114.5 vs 131.1 tok/s; KL 0.00015) — removed.
+- Nsight on the expert gate/up kernel at 4 sessions: 90 us, 318 GB/s (45% DRAM), 96 registers, 37% achieved occupancy, L1 65% busy.
+
 ## Next
 
 1. Decode is ~15.7-16.1 ms at 8K. Left: the bf16 trunk matvecs (~5.9 ms), the n-gram SSD reads at the
