@@ -537,6 +537,13 @@ Balanced profile, 4096-token chunks, real-content ids. Each step interleaved or 
 
 Section profile at 30k now (sync-bounded, ~12.8-13.5 s): MoE prefill 3.8-4.1 s, masked FA 3.0-3.3 s, hyper read 1.2 s, GDN conv/scan 1.1-1.2 s, GDN proj 0.75-0.84 s, indexer host 0.77 s. The masked FA reads close to the dense causal cost: a 64-query tile's union of indexer selections covers most KV tiles.
 
+## 30k decode (2026-12-13)
+
+- Plain greedy 30k (ladder, 4096-token prefill chunks, balanced): 11.1 ms/token with decode graphs, 10.7 ms without (2K: 9.9 / 9.7) — 89.7 / 93.1 tok/s.
+- MTP at 30k (1024-token chunks, hostcache 64-128 to fit the draft): k=1 sampled 89.8-91.9 tok/s, acceptance 0.68-0.71; k=3 78.4-78.8 tok/s (acceptance 0.41). Speculation nets ~0 at depth: acceptance drops from ~0.85 (600-token prompt) and the t=2 verify costs ~1.5 plain steps.
+- Verify rows now use the device indexer selection (audit clean; greedy MTP = plain greedy 64/64 at 30k). No measurable speed change: the host selection path was not the bottleneck.
+- hostcache 192 does not fit beside the MTP draft at 30k; 128 fits, no change.
+
 ## Next
 
 1. Decode is ~15.7-16.1 ms at 8K. Left: the bf16 trunk matvecs (~5.9 ms), the n-gram SSD reads at the
