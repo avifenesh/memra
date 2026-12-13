@@ -556,6 +556,7 @@ The indexer at 30k selects 4-token blocks, so a 64-query tile's union of selecti
 - Block-list attention kernel at prefill shapes (pffa=0): qsa.sdpa 70.3 s.
 - Split-K sparse kernel (q4e_sdpa_fd_partial, FDEC_MAX_T raised, rows sliced by 1024): qsa.sdpa_fd 3.47 s vs masked FA 3.0-3.3 s.
 Neither kept. Per-query sparse attention on CUDA cores costs what dense tensor-core FA costs here.
+- fp16 operands + fp16 MMA accumulation per 64-wide K step for pfw4 (seam pfw4h, removed): 30k prefill 12.3-12.4 vs 12.6-12.9 s, but the 2K golden overflows (KL NaN, argmax 0/64). Not safe for these activations.
 - Batched decode at B=1 on the 30k prompt: 11.34 ms/token (plain 10.7-11.1): no single-session gain from the batched path.
 
 ## Next
