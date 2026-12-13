@@ -1,11 +1,11 @@
-# qwen4exp_real_gate	label=k1-3	binary_sha256=2d04a13e09ee1a23f500fdf955e28467e206d6d3f5a23e6491489c419668f8ad	ckpt=/home/avifenesh/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=true	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# qwen4exp_real_gate	label=pin192a	binary_sha256=cf6c8411d985c8451f2a66b14f16eac6eba2660318185168a1576bc78d7e92d2	ckpt=/home/avifenesh/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=true	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
 # timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
-# cache	kv_quant=q8_0/q8_0	idxq=q8	golden_pin=true	seams_env=kvq,idxq=q8,trunkw8
-# load_seconds=51.0
+# cache	kv_quant=q8_0/q8_0	idxq=q8	golden_pin=true	seams_env=kvq,idxq=q8,trunkw8,hostcache=192
+# load_seconds=41.9
 # vram	post-load	0, 5581 MiB, 24463 MiB
 # probe_tokens=10	ids=[760, 3841, 13477, 37550, 33075, 888, 279, 15217, 5388, 13]
-# prefill_seconds=0.41
-# vram	post-prefill	0, 20137 MiB, 24463 MiB
+# prefill_seconds=0.38
+# vram	post-prefill	0, 21035 MiB, 24463 MiB
 record	rows	cols	max_abs	max_rel	mean_abs	ref_absmax
 layer0	10	8192	1.545e-2	1.260e-2	1.793e-4	1.266e0
 layer1	10	8192	2.186e-2	1.669e-2	5.141e-4	1.336e0
@@ -61,4 +61,4 @@ logits_row	max_abs	max_rel	ref_absmax	golden_top1	our_top1	match
 8	1.421e0	1.399e0	1.738e1	13	13	true
 9	1.327e0	1.200e0	1.512e1	198	198	true
 # logits_argmax_agreement	10/10
-# probe_logits	/home/avifenesh/projects/inference/memra-qwen4/research/qwen4moe-5090-20261212/layout/cooled/probe-logits-k1-3.bin	rows=10	vocab=248320
+# probe_logits	/home/avifenesh/projects/inference/memra-qwen4/research/qwen4moe-5090-20261212/layout/cooled/probe-logits-pin192a.bin	rows=10	vocab=248320

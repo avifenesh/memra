@@ -12216,6 +12216,22 @@ impl Qwen4ExpGpu {
             if !host_cache_ensure(e, moe, self.hidden)? {
                 return Err("alloc_host_caches: slot table does not fit".into());
             }
+            // Page-lock the host bank so a miss's uploads are DMA from pinned memory: the
+            // launch thread no longer stages each 1.6 MB expert through a pageable bounce.
+            // The banks live as long as the model; a refused registration leaves them pageable.
+            for half in [&moe.bank.gate, &moe.bank.up, &moe.bank.down] {
+                if let BankHalf::HostNvfp4 { codes, scales, .. } = half {
+                    for buf in [codes, scales] {
+                        let _ = unsafe {
+                            cudarc::driver::sys::cuMemHostRegister_v2(
+                                buf.as_ptr() as *mut c_void,
+                                buf.len(),
+                                0,
+                            )
+                        };
+                    }
+                }
+            }
             let ff = moe.plan.expert_intermediate_size as usize;
             let slots = host_cache_slots().min(moe.plan.expert_count as usize);
             bytes += 3 * slots * (ff * self.hidden / 2 + ff * self.hidden / 16 + 4);
