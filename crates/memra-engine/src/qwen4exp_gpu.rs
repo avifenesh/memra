@@ -7709,6 +7709,24 @@ fn w8_qscratch() -> &'static std::sync::Mutex<Option<(CudaSlice<i8>, CudaSlice<f
     S.get_or_init(|| std::sync::Mutex::new(None))
 }
 
+thread_local! {
+    /// Scoped quantization reuse (`w8_quant_reuse`): while on, `w8_matvec` skips re-quantizing
+    /// an input identical (pointer, rows, width) to the one already in the scratch.
+    static W8_QREUSE_ON: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+    static W8_QLAST: std::cell::Cell<(u64, usize, usize)> = const { std::cell::Cell::new((0, 0, 0)) };
+}
+
+/// Run `f` with quantization reuse on: the caller guarantees the matvec inputs inside are not
+/// rewritten between the calls.
+fn w8_quant_reuse<R>(f: impl FnOnce() -> R) -> R {
+    W8_QLAST.with(|c| c.set((0, 0, 0)));
+    W8_QREUSE_ON.with(|c| c.set(true));
+    let r = f();
+    W8_QREUSE_ON.with(|c| c.set(false));
+    W8_QLAST.with(|c| c.set((0, 0, 0)));
+    r
+}
+
 /// q8_1-quantize `xv` ([t, in_f]) into the shared scratch; returns the locked scratch.
 fn w8_quantize<'a>(
     e: &Engine,
@@ -7726,6 +7744,11 @@ fn w8_quantize<'a>(
         let cap = need.max(32 * 8192);
         *g = Some((e.alloc_uninit::<i8>(cap)?, e.alloc_uninit::<f32>(cap / 32)?));
     }
+    let key = (xv.device_ptr(&e.gpu.stream()).0, t, in_f);
+    if W8_QREUSE_ON.with(|c| c.get()) && W8_QLAST.with(|c| c.get()) == key {
+        return Ok(g);
+    }
+    W8_QLAST.with(|c| c.set(key));
     let (q, d) = g.as_mut().expect("allocated above");
     let f = e.func("quantize_q8_1");
     let cfg = LaunchConfig::for_num_elems(need as u32);
@@ -7916,18 +7939,22 @@ fn launch_qmatvec_bf16w_multi4(
     let total: usize = parts.iter().map(|&(_, r)| r).sum();
     if (trunk_w8_on() || w8_resident(e, w_stack).is_some()) && in_f % 32 == 0 {
         let stream = e.gpu.stream();
-        let mut off = 0usize;
-        for &(buf, r) in parts {
-            if buf.len() < r {
-                return Err("qmatvec_bf16w_multi4_f32: destination shorter than its rows".into());
+        return w8_quant_reuse(|| -> Res<()> {
+            let mut off = 0usize;
+            for &(buf, r) in parts {
+                if buf.len() < r {
+                    return Err(
+                        "qmatvec_bf16w_multi4_f32: destination shorter than its rows".into(),
+                    );
+                }
+                let yp = buf.device_ptr(&stream).0;
+                if !w8_matvec(e, w_stack, in_f, off, x, 0, yp, r, 1)? {
+                    return Err("trunkw8: multi4 part did not qualify".into());
+                }
+                off += r;
             }
-            let yp = buf.device_ptr(&stream).0;
-            if !w8_matvec(e, w_stack, in_f, off, x, 0, yp, r, 1)? {
-                return Err("trunkw8: multi4 part did not qualify".into());
-            }
-            off += r;
-        }
-        return Ok(());
+            Ok(())
+        });
     }
     if w_stack.len() < total * in_f * 2 {
         return Err("qmatvec_bf16w_multi4_f32: stacked twin shorter than the row plan".into());
