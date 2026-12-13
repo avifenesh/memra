@@ -1552,8 +1552,10 @@ fn step_ws_on() -> bool {
 /// the graph A/B's rep-0 chains must be IDENTICAL, a stronger bar than the
 /// accumulation-class seams. Requires the step workspace (item 2a); disabled while the
 /// section profiler is on (sync boundaries cannot cross a replay) and during prefill
-/// capture. Default ON with the PROFILE-2.md receipts; `--ab-seam graph`.
-static DECODE_GRAPHS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
+/// capture. Default OFF since 2026-12-13 (qwen4moe-5090 lane): with device routing and the
+/// per-layer segment graphs, the RTX 5090 Laptop 30k ladder measured graphs on 93.1 / 92.9 vs off
+/// 98.5 / 95.8 tok/s (interleaved; layout/prefill30k/g2*). `--ab-seam graph`.
+static DECODE_GRAPHS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
 pub fn set_decode_graphs(on: bool) {
     DECODE_GRAPHS.store(on, std::sync::atomic::Ordering::Relaxed);
