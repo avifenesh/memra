@@ -592,8 +592,8 @@ Negative or neutral: device PLE gate in decode (no gain, continuation moved at t
 ## Tether v4 at 30k: verify cost decides (2026-12-13)
 
 Tether v4 (`~/models/qwen4-tether-v4`, step 2100): 5-layer block drafter, block 8, cross-attends target KV of layers 11/19/27/35/39 in a 1024 window. Validation expected tokens per cycle 4.04 overall, 3.56 at 4K+ context (greedy slot accuracies; sampled acceptance is lower).
-Verify cost at depth (`--verify-cost-probe 5x6 --verify-cost-depth 30720`, p600 prompt cycled, hostcache off, reserve 4800 so more experts on host than the decode receipts): t=1 16.7-17.3 ms, t=4 40.9-46.9 ms per chunk (~2.5x t=1); t=8 did not fit beside the 30k state. At the decode receipts' 8.7 ms per row, an 8-row verify lands near 4-5 plain steps.
-Estimate: block 8 -> 3.56 / (~40 ms verify + ~1 ms draft) ~ 87 tok/s; block 4 -> ~2.45 tokens / ~22 ms ~ 111 tok/s; plain 115.5. Tether does not win the 30k decode cell on this engine until a multi-row verify costs close to one plain step; the short-prompt cells are already won without it. Port not started on that basis.
+Verify cost at depth (`--verify-cost-probe 5x6 --verify-cost-depth 30720`, p600 prompt cycled, hostcache off, reserve 4800 so more experts on host than the decode receipts): t=1 16.7-17.3 ms, t=4 40.9-46.9 ms (~2.5x t=1), t=8 63.8-68.9 ms (~3.9x t=1). Scaled to the decode receipts' 8.7 ms step, an 8-row verify costs ~34 ms and a 4-row ~22 ms.
+Estimate (greedy acceptance, the optimistic case): block 8 -> 3.56 / (~34 ms verify + ~1 ms draft) ~ 102 tok/s; block 4 -> ~2.45 tokens / ~23 ms ~ 107 tok/s; plain 115.5. Tether does not win the 30k decode cell on this engine until a multi-row verify costs close to one plain step; the short-prompt cells are already won without it. Port not started on that basis.
 Side finding: `--spec-ab` / greedy-prompt gates prefill the whole prompt un-chunked (t=30720 GDN slabs ~1 GB) and OOM at 30k; 30k spec runs must use the ladder path (`--ladder-spec`).
 
 ## Next
