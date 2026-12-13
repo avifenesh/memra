@@ -5106,7 +5106,7 @@ fn launch_qsa_index_score(
     if rows > 65535 {
         return Err("qsa_index_score_f32: rows exceed grid.y (caller sub-batches)".into());
     }
-    if heads <= 32 {
+    if heads <= 32 && head_dim <= 128 {
         let f = e.func("qsa_index_score_warp_f32");
         let cfg = LaunchConfig {
             grid_dim: ((n_blocks * 32).div_ceil(256) as u32, rows as u32, 1),

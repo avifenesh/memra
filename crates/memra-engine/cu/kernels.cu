@@ -7008,15 +7008,30 @@ extern "C" __global__ void qsa_index_score_warp_f32(const float* __restrict__ q,
                                                    float* __restrict__ out,
                                                    int heads, int head_dim, int n_blocks,
                                                    int rows, float scale) {
-    int gw = (blockIdx.x * blockDim.x + threadIdx.x) >> 5;
-    int lane = threadIdx.x & 31;
+    // Query rows transposed into smem ([d][head], padded) and each warp's key row staged, so the
+    // per-lane chain reads contiguous smem. Per-lane op order unchanged (d ascending, IEEE
+    // mul then add, relu-sum in head order): bit-identical scores. head_dim <= 128, heads <= 32.
+    __shared__ float sq[128][33];
+    __shared__ float sk[8][128];
+    int warp = threadIdx.x >> 5, lane = threadIdx.x & 31;
     int row = blockIdx.y;
-    if (gw >= n_blocks || row >= rows) return;
-    const float* k = pooled + (size_t)gw * head_dim;
+    if (row >= rows) return;
+    const float* qr = q + (size_t)row * heads * head_dim;
+    for (int i = threadIdx.x; i < heads * head_dim; i += blockDim.x) {
+        int h = i / head_dim, d = i - h * head_dim;
+        sq[d][h] = qr[i];
+    }
+    int gw = blockIdx.x * (blockDim.x >> 5) + warp;
+    bool live = gw < n_blocks;
+    if (live) {
+        const float* k = pooled + (size_t)gw * head_dim;
+        for (int d = lane; d < head_dim; d += 32) sk[warp][d] = k[d];
+    }
+    __syncthreads();
+    if (!live) return;
     float dot = 0.0f;
     if (lane < heads) {
-        const float* qh = q + (size_t)row * heads * head_dim + (size_t)lane * head_dim;
-        for (int d = 0; d < head_dim; d++) dot = __fadd_rn(dot, __fmul_rn(qh[d], k[d]));
+        for (int d = 0; d < head_dim; d++) dot = __fadd_rn(dot, __fmul_rn(sq[d][lane], sk[warp][d]));
     }
     float r = fmaxf(dot, 0.0f);
     float score = 0.0f;
