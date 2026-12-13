@@ -1,8 +1,8 @@
-# qwen4exp_real_gate	label=b2	binary_sha256=e9e40aea14cd1ca248dbc54e73e08af1f8e14af0ae1b8117d82ed5f39ace943f	ckpt=/home/avifenesh/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=true	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# qwen4exp_real_gate	label=b2	binary_sha256=257b3f0d1c30aa3e121c125724e3a1cec2f7ed767370999272a7f46638060e4d	ckpt=/home/avifenesh/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=true	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
 # timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
 # cache	kv_quant=q8_0/q8_0	idxq=q8	golden_pin=true	seams_env=kvq,idxq=q8,trunkw8,hostcache=192
 # vram	post-engine	0, 331 MiB, 24463 MiB
-# load	43.4s
+# load	42.5s
 # vram	post-load	0, 5579 MiB, 24463 MiB
 # trunk-w8-diet	freed=1733.2MiB
 # vram	post-w8-diet	0, 6667 MiB, 24463 MiB	pool_used=3539MiB pool_reserved=6368MiB
@@ -10,18 +10,18 @@
 # promote-experts	reserve=3200MiB	budget=15910.8MiB	layers=36	bytes=15552.1MiB
 # vram	post-promote	0, 19691 MiB, 24463 MiB
 # hostcache	slots=192	layers=4	bytes=1296.0MiB
-# qwen4exp_real_gate	label=b2	binary_sha256=e9e40aea14cd1ca248dbc54e73e08af1f8e14af0ae1b8117d82ed5f39ace943f	ckpt=/home/avifenesh/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=true	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# qwen4exp_real_gate	label=b2	binary_sha256=257b3f0d1c30aa3e121c125724e3a1cec2f7ed767370999272a7f46638060e4d	ckpt=/home/avifenesh/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=true	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
 # timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
 # cache	kv_quant=q8_0/q8_0	idxq=q8	golden_pin=true	seams_env=kvq,idxq=q8,trunkw8,hostcache=192
-# batch-sampled	sessions=2	tokens_per_session=256	steps=255	prefill_ms=1885.1	decode_ms=3205.2	step_ms=12.57	aggregate_tok_per_s=159.12	per_session_tok_per_s=79.56
+# batch-sampled	sessions=2	tokens_per_session=256	steps=255	prefill_ms=1872.5	decode_ms=3226.0	step_ms=12.65	aggregate_tok_per_s=158.09	per_session_tok_per_s=79.05
 # ids	session=0	22285,476,59386,1652,7813,198,262,6466,13224,25,10985,27,8915,19860,7813,198,262,6466,1879,25716,25,25204,42177,19860,11,198,262,6466,1534,18601,25,6743,27,60944,19860,7813,198,262,6466,2468,25716,25,10877,19860,11,198,262,6466,15135,25,10634,19860,11,198,262,6466,23967,25,10985,27,82915,40619,7813,198,92,271,6182,4744,19860,313,198,262,6466,5003,494,5164,8489,25,594,1652,2561,8,1411,9815,313,198,285,9815,313,198,309,8540,25,2124,198,388,641,85186,5164,198,388,641,299,7547,363,198,388,641,2117,21729,85186,91,93630,19860,476,1445,5164,8489,11,8540,5553,198,309,5157,25,2124,36831,11,198,309,829,7320,50642,25,2124,61411,473,50642,15525,1453,198,309,13224,25,2124,20363,18879,973,2117,4796,1099,19860,476,1445,12316,553,16873,1453,198,309,1879,25716,25,25204,42177,19860,476,2186,1453,198,309,1534,18601,25,2124,42429,18601,5189,7547,973,2117,7947,2412,1954,19860,476,1445,9981,681,198,309,2468,25716,25,10877,19860,476,1445,5164,8489,681,198,309,15135,25,10634,19860,476,1445,5164,8489,681,198,309,23967,25,75323,40619,476,1445,5164,8489,681,198,285,333,198,262,333,271,262,6466,5003,21867,2031,701,8,1411,9392,65183,313,198,285,9392,65183,313,198,309,5157,25,638,36831,11,198,309,6000
 # ids	session=1	5248,17804,476,28999,473,59386,7813,198,262,6466,1414,25,10985,27,8915,19860,7813,198,262,6466,1534,879,347,903,483,25,1744,11,198,262,6466,2468,12756,25,1744,11,198,92,271,12966,26227,63091,11,53190,7025,198,9299,1968,22028,19860,313,198,262,6466,2993,25,22028,10314,11,198,262,6466,6326,25,59930,19860,11,198,262,6466,1675,73234,18601,25,1744,11,198,262,6466,295,13153,25,380,13153,19860,11,198,262,6466,1675,697,13153,18601,25,1744,11,198,92,271,12966,26227,63091,11,53190,7025,198,9299,7376,59930,19860,313,198,262,8363,7584,602,66983,19860,681,198,262,351,8808,17,2929,8808,17,66983,19860,681,198,262,469,639,19661,6738,6489,639,19661,6738,19860,681,198,92,271,12966,26227,63091,11,53190,7025,198,9299,1968,8363,66983,19860,313,198,262,6466,2993,25,59930,40912,10314,11,198,262,6466,14208,25,21609,11,198,262,6466,15702,73709,25,21609,11,198,262,6466,1901,10474,25,21609,11,198,262,6466,32313,38061,25,281,21,19,11,198,262,6466,7230,95558,25,281,21,19,11,198,262,6466,7230,25,8363,24201,19860,11,198,262,6466,2715,74,18601,25,6743,27,24201,19860,7813,198,262,6466,2715,41973,47789,25,41108,19860,11,198,262,6466,296,47789,25,41108,19860,11,198,92,271,12966,26227,63091
 
 # batch receipt: /home/avifenesh/projects/inference/memra-qwen4/research/qwen4moe-5090-20261212/layout/batch/batch-sampled-b2-b2.tsv
-# qwen4exp_real_gate	label=b2	binary_sha256=e9e40aea14cd1ca248dbc54e73e08af1f8e14af0ae1b8117d82ed5f39ace943f	ckpt=/home/avifenesh/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=true	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# qwen4exp_real_gate	label=b2	binary_sha256=257b3f0d1c30aa3e121c125724e3a1cec2f7ed767370999272a7f46638060e4d	ckpt=/home/avifenesh/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=true	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
 # timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
 # cache	kv_quant=q8_0/q8_0	idxq=q8	golden_pin=true	seams_env=kvq,idxq=q8,trunkw8,hostcache=192
-# load_seconds=43.4
+# load_seconds=42.5
 # vram	post-load	0, 5579 MiB, 24463 MiB
 # probe_tokens=10	ids=[760, 3841, 13477, 37550, 33075, 888, 279, 15217, 5388, 13]
 # prefill_seconds=0.37

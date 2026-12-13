@@ -5033,6 +5033,77 @@ __device__ __forceinline__ void hc_diet_stage1_mt_body(
         const unsigned short* __restrict__ wdown, const unsigned short* __restrict__ winj,
         float* __restrict__ parts, float* __restrict__ inj_parts,
         int hidden, int rank, int streams, int n_inj, int rows_pb) {
+    // Fast path (n8 == blockDim, the real geometry: hidden 2048, block 256): each thread owns ONE
+    // uint4 group g = tid, so its T tokens' normalized activations load once into registers
+    // and every row of the block reuses them. The products (x*inv)*nw and the fma chain are the
+    // loop path's, so outputs are bit-identical.
+    if ((hidden >> 3) == (int)blockDim.x) {
+        int s = blockIdx.z;
+        int tid = threadIdx.x;
+        const float* x0 = reinterpret_cast<const float*>(planes[s]);
+        const float* nwr = nw + (size_t)s * hidden;
+        const float4* nw4 = reinterpret_cast<const float4*>(nwr);
+        float4 na = nw4[2 * tid];
+        float4 nb = nw4[2 * tid + 1];
+        float xn[T][8];
+        #pragma unroll
+        for (int j = 0; j < T; j++) {
+            float iv = inv_in[(size_t)j * streams + s];
+            const float4* xv = reinterpret_cast<const float4*>(x0 + (size_t)j * hidden + ((long)tid << 3));
+            float4 xa = xv[0];
+            float4 xb = xv[1];
+            xn[j][0] = (xa.x * iv) * na.x;
+            xn[j][1] = (xa.y * iv) * na.y;
+            xn[j][2] = (xa.z * iv) * na.z;
+            xn[j][3] = (xa.w * iv) * na.w;
+            xn[j][4] = (xb.x * iv) * nb.x;
+            xn[j][5] = (xb.y * iv) * nb.y;
+            xn[j][6] = (xb.z * iv) * nb.z;
+            xn[j][7] = (xb.w * iv) * nb.w;
+        }
+        __shared__ float redf[32];
+        for (int r_local = 0; r_local < rows_pb; r_local++) {
+            int row = blockIdx.x * rows_pb + r_local;
+            if (row >= rank + n_inj) break;
+            const unsigned short* wrow =
+                (row < rank) ? wdown + ((size_t)s * rank + row) * (size_t)hidden
+                             : winj + ((size_t)(row - rank) * streams + s) * (size_t)hidden;
+            uint4 pk = reinterpret_cast<const uint4*>(wrow)[tid];
+            float w0 = __uint_as_float(pk.x << 16);
+            float w1 = __uint_as_float(pk.x & 0xffff0000u);
+            float w2 = __uint_as_float(pk.y << 16);
+            float w3 = __uint_as_float(pk.y & 0xffff0000u);
+            float w4v = __uint_as_float(pk.z << 16);
+            float w5 = __uint_as_float(pk.z & 0xffff0000u);
+            float w6 = __uint_as_float(pk.w << 16);
+            float w7 = __uint_as_float(pk.w & 0xffff0000u);
+            #pragma unroll
+            for (int j = 0; j < T; j++) {
+                float a = 0.0f;
+                a = fmaf(w0, xn[j][0], a);
+                a = fmaf(w1, xn[j][1], a);
+                a = fmaf(w2, xn[j][2], a);
+                a = fmaf(w3, xn[j][3], a);
+                a = fmaf(w4v, xn[j][4], a);
+                a = fmaf(w5, xn[j][5], a);
+                a = fmaf(w6, xn[j][6], a);
+                a = fmaf(w7, xn[j][7], a);
+                for (int o = 16; o > 0; o >>= 1) a += __shfl_down_sync(0xffffffff, a, o);
+                if ((tid & 31) == 0) redf[tid >> 5] = a;
+                __syncthreads();
+                if (tid < 32) {
+                    float v = (tid < (blockDim.x + 31) / 32) ? redf[tid] : 0.0f;
+                    for (int o = 16; o > 0; o >>= 1) v += __shfl_down_sync(0xffffffff, v, o);
+                    if (tid == 0) {
+                        if (row < rank) parts[((size_t)j * streams + s) * rank + row] = v;
+                        else inj_parts[((size_t)j * n_inj + (row - rank)) * streams + s] = v;
+                    }
+                }
+                __syncthreads();
+            }
+        }
+        return;
+    }
     int s = blockIdx.z;
     int tid = threadIdx.x;
     const float* x0 = reinterpret_cast<const float*>(planes[s]);
@@ -6433,4 +6504,90 @@ extern "C" __global__ void ple_gate_f32(const float* __restrict__ dots, float* _
     float m = sqrtf(fmaxf(fabsf(gate), 1e-6f));
     float s = gate > 0.0f ? m : (gate < 0.0f ? -m : 0.0f);
     g[i] = 1.0f / (1.0f + expf(-s));
+}
+
+// Multi-session batch rows: hyper-gate stage 1 (down + inject rows) with the T tokens'
+// normalized activations in shared memory and one WARP per weight row (lane-strided uint4
+// groups + shfl tree; no block barriers in the row loop). Accumulation class vs the
+// token-grid / MT kernels (different reduction tree), so only the batched decode uses it.
+// grid (ceil((rank+n_inj)/(warps*rows_pw)), 1, streams), block 32*warps,
+// smem T*hidden floats. Requires hidden % 8 == 0, T <= 12.
+template <int T>
+__device__ __forceinline__ void hc_diet_stage1_bw_body(
+        const unsigned long long* __restrict__ planes, const float* __restrict__ nw,
+        const float* __restrict__ inv_in,
+        const unsigned short* __restrict__ wdown, const unsigned short* __restrict__ winj,
+        float* __restrict__ parts, float* __restrict__ inj_parts,
+        int hidden, int rank, int streams, int n_inj, int rows_pw) {
+    extern __shared__ float xs[]; // [T][hidden] normalized rows
+    int s = blockIdx.z;
+    int tid = threadIdx.x;
+    const float* x0 = reinterpret_cast<const float*>(planes[s]);
+    const float* nwr = nw + (size_t)s * hidden;
+    for (int j = 0; j < T; j++) {
+        float iv = inv_in[(size_t)j * streams + s];
+        for (int i = tid; i < hidden; i += blockDim.x)
+            xs[(size_t)j * hidden + i] = (x0[(size_t)j * hidden + i] * iv) * nwr[i];
+    }
+    __syncthreads();
+    int warp = tid >> 5, lane = tid & 31, nwarps = blockDim.x >> 5;
+    int n8 = hidden >> 3;
+    int row0 = (blockIdx.x * nwarps + warp) * rows_pw;
+    for (int r = 0; r < rows_pw; r++) {
+        int row = row0 + r;
+        if (row >= rank + n_inj) break;
+        const unsigned short* wrow =
+            (row < rank) ? wdown + ((size_t)s * rank + row) * (size_t)hidden
+                         : winj + ((size_t)(row - rank) * streams + s) * (size_t)hidden;
+        const uint4* w4 = reinterpret_cast<const uint4*>(wrow);
+        float acc[T];
+        #pragma unroll
+        for (int j = 0; j < T; j++) acc[j] = 0.0f;
+        for (int g = lane; g < n8; g += 32) {
+            uint4 pk = w4[g];
+            float w0 = __uint_as_float(pk.x << 16);
+            float w1 = __uint_as_float(pk.x & 0xffff0000u);
+            float w2 = __uint_as_float(pk.y << 16);
+            float w3 = __uint_as_float(pk.y & 0xffff0000u);
+            float w4v = __uint_as_float(pk.z << 16);
+            float w5 = __uint_as_float(pk.z & 0xffff0000u);
+            float w6 = __uint_as_float(pk.w << 16);
+            float w7 = __uint_as_float(pk.w & 0xffff0000u);
+            #pragma unroll
+            for (int j = 0; j < T; j++) {
+                const float4* xv = reinterpret_cast<const float4*>(xs + (size_t)j * hidden + ((long)g << 3));
+                float4 xa = xv[0], xb = xv[1];
+                float a = acc[j];
+                a = fmaf(w0, xa.x, a); a = fmaf(w1, xa.y, a);
+                a = fmaf(w2, xa.z, a); a = fmaf(w3, xa.w, a);
+                a = fmaf(w4v, xb.x, a); a = fmaf(w5, xb.y, a);
+                a = fmaf(w6, xb.z, a); a = fmaf(w7, xb.w, a);
+                acc[j] = a;
+            }
+        }
+        #pragma unroll
+        for (int j = 0; j < T; j++) {
+            float a = acc[j];
+            for (int o = 16; o > 0; o >>= 1) a += __shfl_xor_sync(0xffffffff, a, o);
+            if (lane == 0) {
+                if (row < rank) parts[((size_t)j * streams + s) * rank + row] = a;
+                else inj_parts[((size_t)j * n_inj + (row - rank)) * streams + s] = a;
+            }
+        }
+    }
+}
+
+extern "C" __global__ void hc_diet_stage1_bw_f32(
+        const unsigned long long* __restrict__ planes, const float* __restrict__ nw,
+        const float* __restrict__ inv_in,
+        const unsigned short* __restrict__ wdown, const unsigned short* __restrict__ winj,
+        float* __restrict__ parts, float* __restrict__ inj_parts,
+        int hidden, int rank, int streams, int n_inj, int rows_pw, int t) {
+#define HC_BW(N) case N: hc_diet_stage1_bw_body<N>(planes, nw, inv_in, wdown, winj, parts, inj_parts, hidden, rank, streams, n_inj, rows_pw); break;
+    switch (t) {
+        HC_BW(1) HC_BW(2) HC_BW(3) HC_BW(4) HC_BW(5) HC_BW(6)
+        HC_BW(7) HC_BW(8) HC_BW(9) HC_BW(10) HC_BW(11) HC_BW(12)
+        default: break;
+    }
+#undef HC_BW
 }

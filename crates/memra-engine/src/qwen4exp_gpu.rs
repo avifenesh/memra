@@ -2420,6 +2420,20 @@ fn pfgroup_deq(
     Ok(out)
 }
 
+/// `bgw` (default ON): batched multi-session steps run hyper-gate stage 1 on the warp-row
+/// batch kernel (`hc_diet_stage1_bw_f32`). OFF = the bit-identical MT kernel.
+pub const BATCH_GATE_WARP_DEFAULT: bool = true;
+static BATCH_GATE_WARP: std::sync::atomic::AtomicBool =
+    std::sync::atomic::AtomicBool::new(BATCH_GATE_WARP_DEFAULT);
+
+pub fn set_batch_gate_warp(on: bool) {
+    BATCH_GATE_WARP.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+fn batch_gate_warp_on() -> bool {
+    BATCH_GATE_WARP.load(std::sync::atomic::Ordering::Relaxed)
+}
+
 static HOST_CACHE_ALLOC_WARNED: std::sync::atomic::AtomicBool =
     std::sync::atomic::AtomicBool::new(false);
 
@@ -3733,6 +3747,7 @@ pub fn seam_state(name: &str) -> Option<bool> {
         "trunkw8" => trunk_w8_on(),
         "hcw" => hc_warp_rows_on(),
         "pfgroup" => prefill_moe_grouped_on(),
+        "bgw" => batch_gate_warp_on(),
         "vfuse" => verify_fused_on(),
         "idxdev" => idx_dev_on(),
         "idxsel" => idx_sel_on(),
@@ -3809,6 +3824,7 @@ pub fn seam_names() -> &'static [&'static str] {
         "trunkw8",
         "hcw",
         "pfgroup",
+        "bgw",
         "vfuse",
         "longatt",
         "idxdev",
@@ -3859,6 +3875,7 @@ fn seam_dispatch(name: &str, on: bool, value: Option<&str>, apply: bool) -> bool
         "trunkw8" => seam!(set_trunk_w8(on)),
         "hcw" => seam!(set_hc_warp_rows(on)),
         "pfgroup" => seam!(set_prefill_moe_grouped(on)),
+        "bgw" => seam!(set_batch_gate_warp(on)),
         // Count-valued: bare `hostcache` = HOST_CACHE_DEFAULT_SLOTS, `hostcache=0` off,
         // `hostcache=N` N slots per host layer; a non-number returns false.
         "hostcache" => {
@@ -6609,6 +6626,11 @@ fn launch_hc_diet_stage0_mt(
     Ok(())
 }
 
+/// Set while `decode_batch_topk` runs its gates: stage 1 takes the warp-row batch kernel
+/// (`hc_diet_stage1_bw_f32`, accumulation class) instead of the bit-identical MT kernel that
+/// spec verify rows need.
+static BATCH_GATE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
 /// hc-diet MT stage 1: weight rows read ONCE, tokens iterated inside with inline
 /// normalization — per-(row, token) chains VERBATIM vs the token-grid stage 1.
 #[allow(clippy::too_many_arguments)]
@@ -6630,8 +6652,53 @@ fn launch_hc_diet_stage1_mt(
         return Err("hc_diet_stage1_mt_f32: geometry".into());
     }
     let n_inj = if winj_b16.is_some() { streams } else { 0 };
-    // One row per block: the per-row math is unchanged (bit-identical), and the grid is 4x
-    // wider (rank 256: 260 -> 1040 blocks) for the latency-bound per-token block reductions.
+    if BATCH_GATE.load(std::sync::atomic::Ordering::Relaxed)
+        && t <= 12
+        && (t * hidden * 4) <= 96 * 1024
+    {
+        const WARPS: usize = 8;
+        const ROWS_PW: usize = 2;
+        let total_rows = rank + n_inj;
+        let f = e.func("hc_diet_stage1_bw_f32");
+        let cfg = LaunchConfig {
+            grid_dim: (
+                total_rows.div_ceil(WARPS * ROWS_PW) as u32,
+                1,
+                streams as u32,
+            ),
+            block_dim: ((32 * WARPS) as u32, 1, 1),
+            shared_mem_bytes: (t * hidden * 4) as u32,
+        };
+        let (hi, ri, si, nji, rpw, ti) = (
+            hidden as i32,
+            rank as i32,
+            streams as i32,
+            n_inj as i32,
+            ROWS_PW as i32,
+            t as i32,
+        );
+        let winj = winj_b16.unwrap_or(wdown_b16);
+        let stream = e.gpu.stream();
+        let mut b = stream.launch_builder(&f);
+        b.arg(ptrs)
+            .arg(nw_stack)
+            .arg(inv_in)
+            .arg(wdown_b16)
+            .arg(winj)
+            .arg(&mut *parts)
+            .arg(&mut *inj_parts)
+            .arg(&hi)
+            .arg(&ri)
+            .arg(&si)
+            .arg(&nji)
+            .arg(&rpw)
+            .arg(&ti);
+        unsafe {
+            b.launch(cfg)?;
+        }
+        return Ok(());
+    }
+    // One row per block (bit-identical per-row math; 4x the blocks of 4 rows per block).
     const ROWS_PB: usize = 1;
     let total_rows = rank + n_inj;
     if parts.len() < t * streams * rank || (n_inj > 0 && inj_parts.len() < t * n_inj * streams) {
@@ -6688,8 +6755,7 @@ fn launch_hc_diet_stage3_mt(
     streams: usize,
     t: usize,
 ) -> Res<()> {
-    // 4 dims per block (was 8): same per-dot math, twice the blocks.
-    const DIMS_PB: usize = 4;
+    const DIMS_PB: usize = 8;
     if !(2..=12).contains(&t) || mixed.len() < t * hidden {
         return Err("hc_diet_stage3_mt_f32: geometry".into());
     }
@@ -14900,6 +14966,260 @@ impl Qwen4ExpGpu {
         Ok(out)
     }
 
+    /// Multi-session QSA (`decode_batch_topk`): q/k/v projections, q/k norms, RoPE (row b at
+    /// session b's position), the output gate and wo run over the B rows; the KV append, the
+    /// indexer selection and the split-K block-list attention run per session on its own
+    /// cache. Quantized cache + fdec only (the serving configuration); `None` = not batchable
+    /// here (the caller falls back to per-session `qsa_forward`).
+    #[allow(clippy::too_many_arguments)]
+    fn qsa_forward_batch(
+        &self,
+        e: &Engine,
+        ws: &mut StepPool,
+        layer: &LayerW,
+        qsa: &QsaW,
+        mixed: &CudaSlice<f32>,
+        states: &mut [&mut Qwen4ExpState],
+        li: usize,
+        base: &[usize],
+    ) -> Res<Option<CudaSlice<f32>>> {
+        let t = states.len();
+        let hidden = self.hidden;
+        let nh = qsa.attn.query_heads as usize;
+        let nkv = qsa.attn.kv_heads as usize;
+        let hd = qsa.attn.key_head_dim as usize;
+        let eps = layer.eps_attn;
+        if !fdec_on() || t > FDEC_MAX_T {
+            return Ok(None);
+        }
+        for st in states.iter() {
+            match &st.layers[li].mixer {
+                MixerState::Qsa { kv, .. } if kv.is_quant() => {}
+                _ => return Ok(None),
+            }
+        }
+        let n_rot = qsa.attn.rope.dimensions as usize;
+        let rbase = qsa.attn.rope.base;
+        let mut q_fused = ws.take_f32(e, "qsa.qf", t * 2 * nh * hd, 0)?;
+        let mut k_new = ws.take_f32(e, "qsa.k", t * nkv * hd, 0)?;
+        let mut v_new = ws.take_f32(e, "qsa.v", t * nkv * hd, 0)?;
+        linear_trunk_stacked_into(
+            e,
+            &qsa.wq,
+            &qsa.proj_b16,
+            0,
+            mixed,
+            &mut q_fused,
+            t,
+            hidden,
+            2 * nh * hd,
+        )?;
+        linear_trunk_stacked_into(
+            e,
+            &qsa.wk,
+            &qsa.proj_b16,
+            2 * nh * hd,
+            mixed,
+            &mut k_new,
+            t,
+            hidden,
+            nkv * hd,
+        )?;
+        linear_trunk_stacked_into(
+            e,
+            &qsa.wv,
+            &qsa.proj_b16,
+            2 * nh * hd + nkv * hd,
+            mixed,
+            &mut v_new,
+            t,
+            hidden,
+            nkv * hd,
+        )?;
+        let mut q = ws.take_f32(e, "qsa.q", t * nh * hd, 0)?;
+        let mut gate = ws.take_f32(e, "qsa.gate", t * nh * hd, 0)?;
+        e.q_gate_split(&q_fused, &mut q, &mut gate, hd, nh, t)?;
+        ws.put_f32("qsa.qf", q_fused);
+        let mut q = if let Some(norm) = qsa.q_norm.as_ref() {
+            let mut dst = ws.take_f32(e, "qsa.qn", t * nh * hd, 0)?;
+            e.rms_norm(&q, norm, &mut dst, hd, t * nh, eps)?;
+            ws.put_f32("qsa.q", q);
+            dst
+        } else {
+            q
+        };
+        let mut k_new = if let Some(norm) = qsa.k_norm.as_ref() {
+            let mut dst = ws.take_f32(e, "qsa.kn", t * nkv * hd, 0)?;
+            e.rms_norm(&k_new, norm, &mut dst, hd, t * nkv, eps)?;
+            ws.put_f32("qsa.k", k_new);
+            dst
+        } else {
+            k_new
+        };
+        let positions: Vec<i32> = base.iter().map(|&p| p as i32).collect();
+        let pos_dev = ws.take_i32(e, "qsa.pos", &positions, 0)?;
+        if let Some(yarn) = qsa.yarn.as_ref() {
+            e.rope_neox_ffm(
+                &mut q,
+                &pos_dev,
+                hd,
+                n_rot,
+                nh,
+                t,
+                rbase,
+                1.0,
+                &yarn.ff,
+                yarn.mscale,
+            )?;
+            e.rope_neox_ffm(
+                &mut k_new,
+                &pos_dev,
+                hd,
+                n_rot,
+                nkv,
+                t,
+                rbase,
+                1.0,
+                &yarn.ff,
+                yarn.mscale,
+            )?;
+        } else {
+            e.rope_neox(&mut q, &pos_dev, hd, n_rot, nh, t, rbase, 1.0)?;
+            e.rope_neox(&mut k_new, &pos_dev, hd, n_rot, nkv, t, rbase, 1.0)?;
+        }
+        ws.put_i32("qsa.pos", pos_dev);
+        let scale = match qsa.attn.scale {
+            memra_gguf::model_plan::AttentionScale::InverseSqrtKeyDim => 1.0 / (hd as f32).sqrt(),
+            memra_gguf::model_plan::AttentionScale::Fixed(scale) => scale,
+        };
+        let block_size = qsa.overlay.block_size as usize;
+        let mut attended = ws.take_f32(e, "qsa.b.att", t * nh * hd, 0)?;
+        let mut krow = ws.take_f32(e, "qsa.b.k", nkv * hd, 0)?;
+        let mut vrow = ws.take_f32(e, "qsa.b.v", nkv * hd, 0)?;
+        let mut mrow = ws.take_f32(e, "qsa.b.m", hidden, 0)?;
+        let mut qrow = ws.take_f32(e, "qsa.b.q", nh * hd, 0)?;
+        for (b, st) in states.iter_mut().enumerate() {
+            let MixerState::Qsa {
+                kv,
+                raw_keys,
+                pooled_keys,
+                pooled_dev,
+                pooled_dev_rows,
+                raw_dev,
+                raw_dev_rows,
+                idx_audit,
+            } = &mut st.layers[li].mixer
+            else {
+                return Err("qwen4exp_gpu: QSA layer bound to non-QSA state".into());
+            };
+            let base_pos = base[b];
+            e.copy_range_into(&mut krow, 0, &k_new, b * nkv * hd, nkv * hd)?;
+            e.copy_range_into(&mut vrow, 0, &v_new, b * nkv * hd, nkv * hd)?;
+            if let QsaKvStore::Q8Q5 { k, v, v8 } = kv {
+                launch_q4e_kv_append(e, &krow, &vrow, k, v, base_pos, 1, nkv * hd, *v8)?;
+            }
+            e.copy_range_into(&mut mrow, 0, mixed, b * hidden, hidden)?;
+            ws.dev_sel = None;
+            ws.dev_sel_ok = true;
+            let sels = self.qsa_update_select(
+                e,
+                ws,
+                qsa,
+                eps,
+                &mrow,
+                raw_keys,
+                pooled_keys,
+                pooled_dev,
+                pooled_dev_rows,
+                raw_dev,
+                raw_dev_rows,
+                idx_audit.as_mut(),
+                base_pos,
+                1,
+                0,
+                false,
+            )?;
+            ws.dev_sel_ok = false;
+            let dev_count = ws.dev_sel.take();
+            let pos_name: &'static str = if dev_count.is_some() {
+                "qsa.devpos"
+            } else {
+                "qsa.selpos"
+            };
+            let (pos_dev, meta, max_count) = match dev_count {
+                Some(count) => (
+                    ws.take_i32_slot(e, "qsa.devpos", count, 0)?,
+                    vec![0i32, count as i32],
+                    count,
+                ),
+                None => {
+                    if sels.len() != 1 {
+                        return Err("qwen4exp_gpu: batched QSA wants one selection row".into());
+                    }
+                    let (pos_flat, meta, max_count) = rowsel_positions(&sels, block_size);
+                    (ws.take_i32(e, "qsa.selpos", &pos_flat, 0)?, meta, max_count)
+                }
+            };
+            let meta_dev = ws.take_i32(e, "qsa.selmeta", &meta, 0)?;
+            e.copy_range_into(&mut qrow, 0, &q, b * nh * hd, nh * hd)?;
+            let mut att1 = ws.take_f32(e, "qsa.att", nh * hd, 0)?;
+            let kv_in = match kv {
+                QsaKvStore::Q8Q5 { k, v, v8 } => FdKv::Q8Q5(k, v, *v8),
+                QsaKvStore::F32 { .. } => {
+                    return Err("qwen4exp_gpu: batched QSA reached an f32 cache".into());
+                }
+            };
+            launch_q4e_sdpa_fd(
+                e, &qrow, kv_in, &mut att1, &pos_dev, &meta_dev, hd, nh, nkv, 1, max_count, scale,
+            )?;
+            e.copy_range_into(&mut attended, b * nh * hd, &att1, 0, nh * hd)?;
+            ws.put_f32("qsa.att", att1);
+            ws.put_i32(pos_name, pos_dev);
+            ws.put_i32("qsa.selmeta", meta_dev);
+        }
+        ws.put_f32("qsa.b.q", qrow);
+        ws.put_f32("qsa.b.m", mrow);
+        ws.put_f32("qsa.b.v", vrow);
+        ws.put_f32("qsa.b.k", krow);
+        ws.put_f32(
+            if qsa.k_norm.is_some() {
+                "qsa.kn"
+            } else {
+                "qsa.k"
+            },
+            k_new,
+        );
+        ws.put_f32("qsa.v", v_new);
+        ws.put_f32(
+            if qsa.q_norm.is_some() {
+                "qsa.qn"
+            } else {
+                "qsa.q"
+            },
+            q,
+        );
+        let mut sg = ws.take_f32(e, "qsa.sg", t * nh * hd, 0)?;
+        e.sigmoid(&gate, &mut sg, t * nh * hd)?;
+        let mut gated = ws.take_f32(e, "qsa.gated", t * nh * hd, 0)?;
+        e.mul(&attended, &sg, &mut gated, t * nh * hd)?;
+        let mut out = ws.take_f32(e, "mixer.out", t * hidden, 0)?;
+        linear_trunk_into(
+            e,
+            &qsa.wo,
+            &qsa.wo_b16,
+            &gated,
+            &mut out,
+            t,
+            nh * hd,
+            hidden,
+        )?;
+        ws.put_f32("qsa.sg", sg);
+        ws.put_f32("qsa.gated", gated);
+        ws.put_f32("qsa.b.att", attended);
+        ws.put_f32("qsa.gate", gate);
+        Ok(Some(out))
+    }
+
     /// Multi-session PLE (`decode_batch_topk`): each session's n-gram rows gathered on the host,
     /// ONE upload, the value/key projections and per-stream gates over the B rows with the
     /// gate computed on device (no read-back), and the dilated causal conv per session through
@@ -16765,10 +17085,6 @@ pub struct BatchBenchReport {
     pub steps: usize,
 }
 
-const BATCH_ROW_SLOTS: [&str; 8] = [
-    "brow.0", "brow.1", "brow.2", "brow.3", "brow.4", "brow.5", "brow.6", "brow.7",
-];
-
 impl Qwen4ExpGpu {
     /// Multi-session batched decode: one token per session, the B rows ride every
     /// row-wise op together (hyper gates, the MoE rows program, exit mixer, lm_head) while
@@ -16795,7 +17111,9 @@ impl Qwen4ExpGpu {
             }
         }
         let mut ws = std::mem::take(&mut states[0].ws);
+        BATCH_GATE.store(batch_gate_warp_on(), std::sync::atomic::Ordering::Relaxed);
         let out = self.decode_batch_inner(e, &mut ws, ids, states, top_k);
+        BATCH_GATE.store(false, std::sync::atomic::Ordering::Relaxed);
         states[0].ws = ws;
         out
     }
@@ -16839,10 +17157,6 @@ impl Qwen4ExpGpu {
             planes.iter().map(|p| p.device_ptr(&stream).0).collect()
         };
         let ptrs = ws.take_u64_h2d(e, "hc.ptrs", &ptr_vals, 0)?;
-        let mut row_planes: Vec<CudaSlice<f32>> = Vec::with_capacity(streams);
-        for s in 0..streams {
-            row_planes.push(ws.take_f32(e, BATCH_ROW_SLOTS[s], hidden, hidden)?);
-        }
         // GDN pointer tables, one upload per step: per GDN layer [conv hist x t, state x t].
         let mut gdn_off = vec![0usize; self.layers.len()];
         let mut tab: Vec<u64> = Vec::new();
@@ -16923,6 +17237,20 @@ impl Qwen4ExpGpu {
                 self.gate_write(e, &mut planes, &ptrs, &out, &inject, t)?;
                 ws.put_f32("mixer.out", out);
                 put_inject(ws, inject);
+            } else if let (MixerW::Qsa(qsa), Some(out)) = (
+                &layer.mixer,
+                match &layer.mixer {
+                    MixerW::Qsa(qsa) => {
+                        self.qsa_forward_batch(e, ws, layer, qsa, &mixed, states, li, &base)?
+                    }
+                    _ => None,
+                },
+            ) {
+                let _ = qsa;
+                ws.put_f32("hc.mixed", mixed);
+                self.gate_write(e, &mut planes, &ptrs, &out, &inject, t)?;
+                ws.put_f32("mixer.out", out);
+                put_inject(ws, inject);
             } else {
                 let mut block_out = ws.take_f32(e, "batch.mix.out", t * hidden, cap * hidden)?;
                 let mut mrow = ws.take_f32(e, "batch.mix.in", hidden, hidden)?;
@@ -16960,9 +17288,6 @@ impl Qwen4ExpGpu {
             self.gate_write(e, &mut planes, &ptrs, &mlp, &inject, t)?;
             ws.put_f32("moe.out", mlp);
             put_inject(ws, inject);
-        }
-        for (s, rp) in row_planes.into_iter().enumerate() {
-            ws.put_f32(BATCH_ROW_SLOTS[s], rp);
         }
         ws.put_u64("batch.gdn.tab", gdn_tab);
 
