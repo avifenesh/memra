@@ -4993,6 +4993,87 @@ extern "C" __global__ void hc_diet_stage3_f32(
     }
 }
 
+// hc_diet_stage2 + stage3 in one launch (t-generic token grid); bit-identical to the pair.
+extern "C" __global__ void hc_diet_stage23_f32(
+        const unsigned long long* __restrict__ planes, const float* __restrict__ nw,
+        const float* __restrict__ inv_in, const unsigned short* __restrict__ wup,
+        const float* __restrict__ parts, const float* __restrict__ inj_parts, float* __restrict__ inj_all, float* __restrict__ mixed,
+        int hidden, int rank, int streams, int dims_pb, float inv_streams, int n_inj, int t) {
+    extern __shared__ float sm[]; // [rank] low_act, then [dims_pb*streams] up dots
+    float* gdots = sm + rank;
+    int tid = threadIdx.x;
+    int tok = blockIdx.y;
+    int d0 = blockIdx.x * dims_pb;
+    // stage 2 folded in (its arithmetic verbatim): low_act into smem, inject scalars by block 0.
+    for (int i = tid; i < rank; i += blockDim.x) {
+        float acc = 0.0f;
+        for (int s = 0; s < streams; s++) acc += parts[((size_t)tok * streams + s) * rank + i];
+        float g = acc * inv_streams;
+        sm[i] = g / (1.0f + expf(-g));
+    }
+    if (blockIdx.x == 0 && tid < n_inj) {
+        float acc = 0.0f;
+        for (int s = 0; s < streams; s++)
+            acc += inj_parts[((size_t)tok * n_inj + tid) * streams + s];
+        float g = acc * inv_streams;
+        inj_all[(size_t)tid * t + tok] = 2.0f / (1.0f + expf(-g));
+    }
+    __syncthreads();
+    int warp = tid >> 5;
+    int lane = tid & 31;
+    int n_warps = blockDim.x >> 5;
+    int n_dots = dims_pb * streams;
+    bool vec8 = (rank & 7) == 0;
+    for (int k = warp; k < n_dots; k += n_warps) {
+        int i = k / streams;
+        int s = k - i * streams;
+        int d = d0 + i;
+        float acc = 0.0f;
+        if (d < hidden) {
+            const unsigned short* wrow = wup + ((size_t)s * hidden + d) * (size_t)rank;
+            if (vec8) {
+                const uint4* w4 = reinterpret_cast<const uint4*>(wrow);
+                int n8 = rank >> 3;
+                for (int g = lane; g < n8; g += 32) {
+                    uint4 pk = w4[g];
+                    const float4* xv = reinterpret_cast<const float4*>(sm + ((long)g << 3));
+                    float4 xa = xv[0];
+                    float4 xb = xv[1];
+                    acc = fmaf(__uint_as_float(pk.x << 16), xa.x, acc);
+                    acc = fmaf(__uint_as_float(pk.x & 0xffff0000u), xa.y, acc);
+                    acc = fmaf(__uint_as_float(pk.y << 16), xa.z, acc);
+                    acc = fmaf(__uint_as_float(pk.y & 0xffff0000u), xa.w, acc);
+                    acc = fmaf(__uint_as_float(pk.z << 16), xb.x, acc);
+                    acc = fmaf(__uint_as_float(pk.z & 0xffff0000u), xb.y, acc);
+                    acc = fmaf(__uint_as_float(pk.w << 16), xb.z, acc);
+                    acc = fmaf(__uint_as_float(pk.w & 0xffff0000u), xb.w, acc);
+                }
+            } else {
+                for (int g = lane; g < rank; g += 32)
+                    acc = fmaf(__uint_as_float((unsigned)wrow[g] << 16), sm[g], acc);
+            }
+            for (int o = 16; o > 0; o >>= 1) acc += __shfl_down_sync(0xffffffff, acc, o);
+        }
+        if (lane == 0) gdots[k] = acc;
+    }
+    __syncthreads();
+    if (tid < dims_pb) {
+        int d = d0 + tid;
+        if (d < hidden) {
+            float acc = 0.0f;
+            for (int s = 0; s < streams; s++) {
+                float g = gdots[tid * streams + s];
+                float sig = 1.0f / (1.0f + expf(-g));
+                const float* x = reinterpret_cast<const float*>(planes[s]) + (size_t)tok * hidden;
+                float normed = x[d] * inv_in[(size_t)tok * streams + s] * nw[(size_t)s * hidden + d];
+                acc += sig * normed;
+            }
+            mixed[(size_t)tok * hidden + d] = acc * inv_streams;
+        }
+    }
+}
+
+
 // ---- qwen4_exp hc-diet MT (mtp-spec verify: weight-shared token batching) ---------------
 // The diet's token grid dim (above) re-reads every down/inject/up weight row PER TOKEN —
 // t-linear bytes, the wrong side of the t-parallel law. These twins read each weight row

@@ -13454,19 +13454,22 @@ impl Qwen4ExpGpu {
             }
             let mut low_act = ws.take_f32(e, "hc.low_act", t * rank, 0)?;
             let mut all = ws.take_f32(e, "hc.inj_all", streams * t, 0)?;
-            launch_hc_diet_stage2(
-                e,
-                &parts,
-                &injp,
-                &mut low_act,
-                &mut all,
-                rank,
-                streams,
-                t,
-                with_inject,
-            )?;
+            let mt3 = mt && (t * rank + 8 * streams * t) * 4 <= 96 * 1024;
+            if mt3 {
+                launch_hc_diet_stage2(
+                    e,
+                    &parts,
+                    &injp,
+                    &mut low_act,
+                    &mut all,
+                    rank,
+                    streams,
+                    t,
+                    with_inject,
+                )?;
+            }
             let mut mixed = ws.take_f32(e, "hc.mixed", t * hidden, 0)?;
-            if mt && (t * rank + 8 * streams * t) * 4 <= 96 * 1024 {
+            if mt3 {
                 launch_hc_diet_stage3_mt(
                     e,
                     ptrs,
@@ -13481,19 +13484,43 @@ impl Qwen4ExpGpu {
                     t,
                 )?;
             } else {
-                launch_hc_diet_stage3(
-                    e,
-                    ptrs,
-                    &gate.norm_stack,
-                    &inv,
-                    gate.up_b16.as_ref().expect("guarded above"),
-                    &low_act,
-                    &mut mixed,
-                    hidden,
-                    rank,
-                    streams,
-                    t,
-                )?;
+                // stage 2 folded into stage 3 (one launch, the same arithmetic).
+                const DIMS_PB: usize = 8;
+                let f = e.func("hc_diet_stage23_f32");
+                let cfg = LaunchConfig {
+                    grid_dim: (hidden.div_ceil(DIMS_PB) as u32, t as u32, 1),
+                    block_dim: (256, 1, 1),
+                    shared_mem_bytes: ((rank + DIMS_PB * streams) * 4) as u32,
+                };
+                let n_inj = if with_inject { streams as i32 } else { 0 };
+                let (hi, ri, si, dpb, ti) = (
+                    hidden as i32,
+                    rank as i32,
+                    streams as i32,
+                    DIMS_PB as i32,
+                    t as i32,
+                );
+                let inv_streams = 1.0f32 / streams as f32;
+                let stream = e.gpu.stream();
+                let mut b = stream.launch_builder(&f);
+                b.arg(ptrs)
+                    .arg(&gate.norm_stack)
+                    .arg(&inv)
+                    .arg(gate.up_b16.as_ref().expect("guarded above"))
+                    .arg(&parts)
+                    .arg(&injp)
+                    .arg(&mut all)
+                    .arg(&mut mixed)
+                    .arg(&hi)
+                    .arg(&ri)
+                    .arg(&si)
+                    .arg(&dpb)
+                    .arg(&inv_streams)
+                    .arg(&n_inj)
+                    .arg(&ti);
+                unsafe {
+                    b.launch(cfg)?;
+                }
             }
             ws.put_f32("hc.parts", parts);
             ws.put_f32("hc.injp", injp);
