@@ -6917,3 +6917,28 @@ extern "C" __global__ void __launch_bounds__(256) q4e_sdpa_fd_partial_q8q8_tab(
     q4e_sdpa_fd_partial_body<true, true>(Q, K, V, Op, Mp, Lp, pos_list, row_meta, hd, nh, nkv, T,
                                          ns, scale, ktb, vtb);
 }
+
+// Decode/verify indexer scores, one WARP per block: lane h computes head h's dot over the head
+// dim in the host twin's sequential order (separate IEEE mul and add, no FMA), then lane 0 folds
+// the relu terms in head order and divides by the scale: bit-identical to qsa_index_score_f32,
+// with 32x the threads in flight. heads <= 32. grid ceil(n_blocks*32/256) x rows, block 256.
+extern "C" __global__ void qsa_index_score_warp_f32(const float* __restrict__ q,
+                                                   const float* __restrict__ pooled,
+                                                   float* __restrict__ out,
+                                                   int heads, int head_dim, int n_blocks,
+                                                   int rows, float scale) {
+    int gw = (blockIdx.x * blockDim.x + threadIdx.x) >> 5;
+    int lane = threadIdx.x & 31;
+    int row = blockIdx.y;
+    if (gw >= n_blocks || row >= rows) return;
+    const float* k = pooled + (size_t)gw * head_dim;
+    float dot = 0.0f;
+    if (lane < heads) {
+        const float* qh = q + (size_t)row * heads * head_dim + (size_t)lane * head_dim;
+        for (int d = 0; d < head_dim; d++) dot = __fadd_rn(dot, __fmul_rn(qh[d], k[d]));
+    }
+    float r = fmaxf(dot, 0.0f);
+    float score = 0.0f;
+    for (int h = 0; h < heads; h++) score = __fadd_rn(score, __shfl_sync(0xffffffffu, r, h));
+    if (lane == 0) out[(size_t)row * n_blocks + gw] = __fdiv_rn(score, scale);
+}

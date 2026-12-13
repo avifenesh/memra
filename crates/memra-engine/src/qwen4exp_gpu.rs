@@ -5104,6 +5104,29 @@ fn launch_qsa_index_score(
     if rows > 65535 {
         return Err("qsa_index_score_f32: rows exceed grid.y (caller sub-batches)".into());
     }
+    if heads <= 32 {
+        let f = e.func("qsa_index_score_warp_f32");
+        let cfg = LaunchConfig {
+            grid_dim: ((n_blocks * 32).div_ceil(256) as u32, rows as u32, 1),
+            block_dim: (256, 1, 1),
+            shared_mem_bytes: 0,
+        };
+        let (h, hd, nb, r) = (heads as i32, head_dim as i32, n_blocks as i32, rows as i32);
+        let stream = e.gpu.stream();
+        let mut b = stream.launch_builder(&f);
+        b.arg(q)
+            .arg(pooled)
+            .arg(&mut *out)
+            .arg(&h)
+            .arg(&hd)
+            .arg(&nb)
+            .arg(&r)
+            .arg(&scale);
+        unsafe {
+            b.launch(cfg)?;
+        }
+        return Ok(());
+    }
     let f = e.func("qsa_index_score_f32");
     const TPB: usize = 128;
     let cfg = LaunchConfig {
