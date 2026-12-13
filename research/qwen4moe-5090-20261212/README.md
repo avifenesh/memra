@@ -567,6 +567,26 @@ Batch bench on four 30k real-content prompts (sessions offset by 37 tokens), pre
 - Probe aggregate (completion tokens / wall incl. prefills): 20.4 tok/s; published 45 (W4A4), 35 (SGLang). Batched decode itself: 31.1 ms/step, 129 tok/s aggregate.
 - The cell is prefill-bound: ~63 s of serial prefill for 123k tokens.
 
+## 30k decode, launch and latency work (2026-12-13)
+
+Plain greedy decode at a 30k fill (ladder, 4096-token prefill chunks, balanced profile, graphs off). Every change checked by 30k continuation identity (106 tokens) and qwen4exp_gpu_gate; indexer changes also by the idxdec audit.
+
+| Change | ms/token | tok/s |
+|---|---|---|
+| start of round | 10.7 | 93 |
+| split-K chunk 64 -> 32 keys | 10.1-10.4 | 96-99 |
+| exact early exit in the indexer radix top-k | 10.0 | 100 |
+| warp-per-block indexer scores (bit-identical) | 9.8 | 102 |
+| one activation-quantization scratch in w8_matvec (771 -> 69 allocs/step) | 9.4 | 107 |
+| one quantization per multi-projection | 9.2 | 108 |
+| hyper-gate stage 2 folded into stage 3 | 9.1-9.2 | 109 |
+| one launch for all windows of a multi-projection | 9.0 | 111 |
+| indexer top-k on 1024 threads | 8.9 | 112 |
+| indexer score with q/k staged in smem | 8.7 | 115 |
+
+3-rep baseline of the committed build: 115.2 / 115.5 / 118.1 tok/s (median 115.5). Published 30k decode: Flare W4A4 117, MXFP8 128.
+Negative or neutral: device PLE gate in decode (no gain, continuation moved at token 11), stage-1 rows per block 1 or 2, MT gate kernels at t=1 (slower), top-k scores in smem (neutral), decode graphs on (113.4 / 115.9, neutral). MTP k=1 at 30k still loses (107 vs 112 plain, acceptance 0.62).
+
 ## Next
 
 1. Decode is ~15.7-16.1 ms at 8K. Left: the bf16 trunk matvecs (~5.9 ms), the n-gram SSD reads at the
