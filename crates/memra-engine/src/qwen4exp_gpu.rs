@@ -1901,6 +1901,20 @@ thread_local! {
     static PREFILL_LAST_CHUNK: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
+/// `pfcache` (default ON; needs hostcache): host-layer prefill MoE stages cached experts
+/// device to device from the hostcache and admits each chunk's most frequent experts.
+pub const PF_CACHE_DEFAULT: bool = true;
+static PF_CACHE: std::sync::atomic::AtomicBool =
+    std::sync::atomic::AtomicBool::new(PF_CACHE_DEFAULT);
+
+pub fn set_pf_cache(on: bool) {
+    PF_CACHE.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+fn pf_cache_on() -> bool {
+    PF_CACHE.load(std::sync::atomic::Ordering::Relaxed)
+}
+
 /// GDN norm+gate fusion (perf round 3): `rms_sigmul_f32` folds the mixer's rms_norm +
 /// sigmoid + mul chain into one launch — rms_norm_f32-verbatim reduction, sigmoid_f32
 /// gate, no contraction seam, so BIT-IDENTICAL to the chain (asserted exactly by
@@ -2300,6 +2314,18 @@ pub const HOST_CACHE_DEFAULT_SLOTS: usize = 64;
 static HOST_CACHE_SLOTS: std::sync::atomic::AtomicUsize =
     std::sync::atomic::AtomicUsize::new(HOST_CACHE_DEFAULT_SLOTS);
 static HOST_CACHE_HITS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+static HOST_BANK_PINNED: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+static HOST_BANK_UNPINNED: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+static HOST_BANK_PIN_WARNED: std::sync::atomic::AtomicBool =
+    std::sync::atomic::AtomicBool::new(false);
+
+/// (bytes page-locked, bytes left pageable) of the host expert banks.
+pub fn host_bank_pin_bytes() -> (usize, usize) {
+    (
+        HOST_BANK_PINNED.load(std::sync::atomic::Ordering::Relaxed),
+        HOST_BANK_UNPINNED.load(std::sync::atomic::Ordering::Relaxed),
+    )
+}
 static HOST_CACHE_MISSES: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
 
 pub fn set_host_cache_slots(n: usize) {
@@ -3902,6 +3928,7 @@ pub fn seam_state(name: &str) -> Option<bool> {
         "gdnmt" => gdn_mt_on(),
         "q8twt" => q8_twt_on(),
         "w8t" => w8t_on(),
+        "pfcache" => pf_cache_on(),
         "gdnfuse" => gdn_fuse_on(),
         "projstack" => proj_stack_on(),
         "hcdiet" => hc_diet_on(),
@@ -4042,6 +4069,7 @@ fn seam_dispatch(name: &str, on: bool, value: Option<&str>, apply: bool) -> bool
         "gdnmt" => seam!(set_gdn_mt(on)),
         "q8twt" => seam!(set_q8_twt(on)),
         "w8t" => seam!(set_w8t(on)),
+        "pfcache" => seam!(set_pf_cache(on)),
         "gdnfuse" => seam!(set_gdn_fuse(on)),
         "projstack" => seam!(set_proj_stack(on)),
         "hcdiet" => seam!(set_hc_diet(on)),
@@ -5860,12 +5888,8 @@ fn launch_q4e_kv_dequant_rows(
     let (dk, dv) = (kv_dim as i32, kv_dim as i32);
     let (ktb, vtb) = (q8_row_bytes(kv_dim) as i64, v_row_bytes(v8, kv_dim) as i64);
     let stream = e.gpu.stream();
-    // grid.y caps at 65,535 rows: contexts past 64K (the 120k cell) launch in row ranges
-    // (each range reads rows r0 + c0.. and writes its own output slice — same bytes).
-    const ROWS_MAX: usize = 65535;
-    let mut c0 = 0usize;
-    while c0 < rows {
-        let n = ROWS_MAX.min(rows - c0);
+    // Rows past the grid-y cap go out in row blocks (the shared memra#1200 helper).
+    for (c0, n) in crate::hybrid_forward::grid_yz_row_blocks(rows) {
         let cfg = LaunchConfig {
             grid_dim: (blocks as u32, n as u32, 1),
             block_dim: (32, 1, 1),
@@ -5887,7 +5911,53 @@ fn launch_q4e_kv_dequant_rows(
         unsafe {
             b.launch(cfg)?;
         }
-        c0 += n;
+    }
+    Ok(())
+}
+
+/// q8q8 cache rows -> bf16 rows (u8 slices of 2 * rows * kv_dim bytes) for the masked prefill
+/// attention; row ranges of <= 65,535 (grid.y).
+#[allow(clippy::too_many_arguments)]
+fn launch_q4e_kv_dequant_rows_bf16(
+    e: &Engine,
+    k: &CudaSlice<u8>,
+    v: &CudaSlice<u8>,
+    k_out: &mut CudaSlice<u8>,
+    v_out: &mut CudaSlice<u8>,
+    rows: usize,
+    kv_dim: usize,
+) -> Res<()> {
+    let f = e.func("q4e_kv_dequant_rows_q8q8_bf16");
+    let blocks = kv_dim.div_ceil(32);
+    let (dk, dv) = (kv_dim as i32, kv_dim as i32);
+    let (ktb, vtb) = (
+        q8_row_bytes(kv_dim) as i64,
+        v_row_bytes(true, kv_dim) as i64,
+    );
+    let stream = e.gpu.stream();
+    // Rows past the grid-y cap go out in row blocks (the shared memra#1200 helper).
+    for (c0, n) in crate::hybrid_forward::grid_yz_row_blocks(rows) {
+        let cfg = LaunchConfig {
+            grid_dim: (blocks as u32, n as u32, 1),
+            block_dim: (32, 1, 1),
+            shared_mem_bytes: 0,
+        };
+        let r0i = c0 as i32;
+        let mut ko = k_out.slice_mut(c0 * kv_dim * 2..(c0 + n) * kv_dim * 2);
+        let mut vo = v_out.slice_mut(c0 * kv_dim * 2..(c0 + n) * kv_dim * 2);
+        let mut b = stream.launch_builder(&f);
+        b.arg(k)
+            .arg(v)
+            .arg(&mut ko)
+            .arg(&mut vo)
+            .arg(&r0i)
+            .arg(&dk)
+            .arg(&dv)
+            .arg(&ktb)
+            .arg(&vtb);
+        unsafe {
+            b.launch(cfg)?;
+        }
     }
     Ok(())
 }
@@ -6258,8 +6328,8 @@ fn launch_gdn_scan_step(
     Ok(())
 }
 
-/// All `t` verify-exact columns in one launch (`gdnmt`): same grid/block as the decode step,
-/// column `tok`'s post-step state lands in `snaps[tok * state_len..]`.
+/// All `t` verify-exact columns in one launch (`gdnmt`): the shared
+/// `Engine::gdn_scan_step_multi`.
 #[allow(clippy::too_many_arguments)]
 fn launch_gdn_scan_step_multi(
     e: &Engine,
@@ -6277,39 +6347,9 @@ fn launch_gdn_scan_step_multi(
     scale: f32,
     eps: f32,
 ) -> Res<()> {
-    if hk % 32 != 0 || hk > 1024 {
-        return Err("gdn_scan_step_multi_f32: hk must be a multiple of 32 and <= 1024".into());
-    }
-    let state_len = nv * hv * hk;
-    if snaps.len() < t * state_len || state.len() < state_len || o.len() < t * nv * hv {
-        return Err("gdn_scan_step_multi_f32: buffer too short".into());
-    }
-    let f = e.func("gdn_scan_step_multi_f32");
-    let cfg = LaunchConfig {
-        grid_dim: (nv as u32, hv as u32, 1),
-        block_dim: (hk as u32, 1, 1),
-        shared_mem_bytes: 0,
-    };
-    let (nki, nvi, hki, hvi, ti) = (nk as i32, nv as i32, hk as i32, hv as i32, t as i32);
-    let stream = e.gpu.stream();
-    let mut b = stream.launch_builder(&f);
-    b.arg(conv_out)
-        .arg(g_log)
-        .arg(beta_raw)
-        .arg(&mut *state)
-        .arg(&mut *snaps)
-        .arg(&mut *o)
-        .arg(&nki)
-        .arg(&nvi)
-        .arg(&hki)
-        .arg(&hvi)
-        .arg(&scale)
-        .arg(&eps)
-        .arg(&ti);
-    unsafe {
-        b.launch(cfg)?;
-    }
-    Ok(())
+    e.gdn_scan_step_multi(
+        conv_out, g_log, beta_raw, state, snaps, o, t, nk, nv, hk, hv, scale, eps,
+    )
 }
 
 /// Per-token step-scan launch at COLUMN `tok` of a chunk (verify-exact rows): views of
@@ -8173,25 +8213,7 @@ fn w8_matvec(
                 b.launch(cfg)?;
             }
         } else {
-            if t <= 8 && w8t_on() && matches!(in_f, 1024 | 2048 | 4096) {
-                let f = e.func("q4e_w8_matvec_rp_t");
-                let cfg = LaunchConfig {
-                    grid_dim: ((out_f as u32).div_ceil(4), 1, 1),
-                    block_dim: (32, 4, 1),
-                    shared_mem_bytes: 0,
-                };
-                let ti = t as i32;
-                let mut b = stream.launch_builder(&f);
-                b.arg(mirror)
-                    .arg(aq)
-                    .arg(ad)
-                    .arg(&y_ptr)
-                    .arg(&inf)
-                    .arg(&outf)
-                    .arg(&ti);
-                unsafe {
-                    b.launch(cfg)?;
-                }
+            if w8t_on() && e.q8_rp_rows_t(mirror, aq, ad, y_ptr, in_f, out_f, t)? {
                 return Ok(true);
             }
             let f = e.func(if t <= 8 && q8_twt_on() {
@@ -13102,13 +13124,38 @@ impl Qwen4ExpGpu {
             for half in [&moe.bank.gate, &moe.bank.up, &moe.bank.down] {
                 if let BankHalf::HostNvfp4 { codes, scales, .. } = half {
                     for buf in [codes, scales] {
-                        let _ = unsafe {
+                        let mut rc = unsafe {
                             cudarc::driver::sys::cuMemHostRegister_v2(
                                 buf.as_ptr() as *mut c_void,
                                 buf.len(),
                                 0,
                             )
                         };
+                        // A read-only (file-backed) mapping refuses a writable registration;
+                        // the DMA only reads the bank, so retry read-only.
+                        if rc != cudarc::driver::sys::CUresult::CUDA_SUCCESS {
+                            rc = unsafe {
+                                cudarc::driver::sys::cuMemHostRegister_v2(
+                                    buf.as_ptr() as *mut c_void,
+                                    buf.len(),
+                                    0x08, // CU_MEMHOSTREGISTER_READ_ONLY
+                                )
+                            };
+                        }
+                        if rc == cudarc::driver::sys::CUresult::CUDA_SUCCESS {
+                            HOST_BANK_PINNED
+                                .fetch_add(buf.len(), std::sync::atomic::Ordering::Relaxed);
+                        } else {
+                            HOST_BANK_UNPINNED
+                                .fetch_add(buf.len(), std::sync::atomic::Ordering::Relaxed);
+                            if !HOST_BANK_PIN_WARNED
+                                .swap(true, std::sync::atomic::Ordering::Relaxed)
+                            {
+                                eprintln!(
+                                    "qwen4exp_gpu: host bank page-lock refused ({rc:?}); uploads stay pageable"
+                                );
+                            }
+                        }
                     }
                 }
             }
@@ -15455,6 +15502,29 @@ impl Qwen4ExpGpu {
                     unsafe { std::slice::from_raw_parts(keep.as_ptr() as *const i32, keep.len()) };
                 let keep_dev = e.htod_i32(keep_i)?;
                 let n_kv = t_kv * nkv * hd;
+                // q8q8 cache: dequantize straight to bf16 (the values the f32 -> bf16 pass would
+                // produce) and hand the masked kernel bf16 K/V — no f32 intermediates.
+                if let QsaKvStore::Q8Q5 { k, v, v8: true } = &*kv {
+                    let mut kb = e.alloc_u8_uninit(n_kv * 2)?;
+                    let mut vb = e.alloc_u8_uninit(n_kv * 2)?;
+                    launch_q4e_kv_dequant_rows_bf16(e, k, v, &mut kb, &mut vb, t_kv, nkv * hd)?;
+                    let mut attended = ws.take_f32(e, "qsa.att", t * nh * hd, 0)?;
+                    e.fa_prefill_masked_bf16kv(
+                        &q,
+                        &kb,
+                        &vb,
+                        &mut attended,
+                        hd,
+                        nh,
+                        nkv,
+                        t,
+                        t_kv,
+                        scale,
+                        &keep_dev,
+                        words,
+                    )?;
+                    return Ok(attended);
+                }
                 let mut kf = e.uninit(n_kv)?;
                 let mut vf = e.uninit(n_kv)?;
                 match &*kv {
@@ -17744,14 +17814,65 @@ impl Qwen4ExpGpu {
         let w_dev = e.htod(&w_all)?;
         let (cb, sb) = (ff * hidden / 2, ff * hidden / 16);
         let stream = e.gpu.stream();
-        let stage = |codes: &[u8], scales: &[u8]| -> Res<(CudaSlice<u8>, CudaSlice<u8>)> {
+        // pfcache (default ON with hostcache): the layer's hostcache serves prefill too. Each
+        // chunk admits its most frequent experts (up to the slot count; after the first chunk
+        // the set barely moves, so few uploads), and staging copies a cached expert device to
+        // device from its slot instead of uploading it from the host bank — the same bytes, so
+        // outputs are unchanged. A prefill chunk routes nearly every expert, which a plain LRU
+        // would cycle through with no hits.
+        let mut cache_guard = if pf_cache_on() && host_cache_slots() >= selected {
+            if host_cache_ensure(e, moe, hidden)? {
+                Some(
+                    moe.host_cache
+                        .lock()
+                        .map_err(|_| "moe host cache lock poisoned")?,
+                )
+            } else {
+                None
+            }
+        } else {
+            None
+        };
+        if let Some(cache) = cache_guard.as_mut().and_then(|g| g.as_mut()) {
+            let mut order: Vec<(usize, usize)> =
+                segs.iter().map(|&(ex, _, rows)| (ex, rows)).collect();
+            order.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(&b.0)));
+            let n = cache.slots.min(order.len());
+            let route: Vec<(usize, f32)> =
+                order[..n].iter().rev().map(|&(x, _)| (x, 0.0)).collect();
+            cache.admit(
+                e,
+                &route,
+                [
+                    (&gc[..], &gs[..], &gm[..]),
+                    (&uc[..], &us[..], &um[..]),
+                    (&dc[..], &ds[..], &dm[..]),
+                ],
+            )?;
+        }
+        let cache_ref = cache_guard.as_ref().and_then(|g| g.as_ref());
+        let stage = |codes: &[u8],
+                     scales: &[u8],
+                     half: usize|
+         -> Res<(CudaSlice<u8>, CudaSlice<u8>)> {
             let mut c = e.alloc_u8_uninit(ne * cb)?;
             let mut s = e.alloc_u8_uninit(ne * sb)?;
             for (j, &(ex, _, _)) in segs.iter().enumerate() {
                 let mut cv = c.slice_mut(j * cb..(j + 1) * cb);
-                stream.memcpy_htod(&codes[ex * cb..(ex + 1) * cb], &mut cv)?;
                 let mut sv = s.slice_mut(j * sb..(j + 1) * sb);
-                stream.memcpy_htod(&scales[ex * sb..(ex + 1) * sb], &mut sv)?;
+                let slot = cache_ref.map_or(-1, |ch| ch.slot_of[ex]);
+                if let (Some(ch), true) = (cache_ref, slot >= 0) {
+                    let slot = slot as usize;
+                    let (w, swb) = (ch.wbytes, ch.sbytes);
+                    stream.memcpy_dtod(&ch.codes[half].slice(slot * w..(slot + 1) * w), &mut cv)?;
+                    stream.memcpy_dtod(
+                        &ch.scales[half].slice(slot * swb..(slot + 1) * swb),
+                        &mut sv,
+                    )?;
+                } else {
+                    stream.memcpy_htod(&codes[ex * cb..(ex + 1) * cb], &mut cv)?;
+                    stream.memcpy_htod(&scales[ex * sb..(ex + 1) * sb], &mut sv)?;
+                }
             }
             Ok((c, s))
         };
@@ -17775,14 +17896,14 @@ impl Qwen4ExpGpu {
         // One staged half at a time keeps the transient at ~one projection's routed experts.
         let mut yg = e.uninit(n * ff)?;
         {
-            let (c, s) = stage(gc, gs)?;
+            let (c, s) = stage(gc, gs, 0)?;
             launch_moe_w4a16(
                 e, &c, &s, &gm_dev, &tiles_dev, n_tiles, &xg, &mut yg, hidden, ff,
             )?;
         }
         let mut yu = e.uninit(n * ff)?;
         {
-            let (c, s) = stage(uc, us)?;
+            let (c, s) = stage(uc, us, 1)?;
             launch_moe_w4a16(
                 e, &c, &s, &um_dev, &tiles_dev, n_tiles, &xg, &mut yu, hidden, ff,
             )?;
@@ -17793,7 +17914,7 @@ impl Qwen4ExpGpu {
         drop((yg, yu));
         let mut yd = e.uninit(n * hidden)?;
         {
-            let (c, s) = stage(dc, ds)?;
+            let (c, s) = stage(dc, ds, 2)?;
             launch_moe_w4a16(
                 e, &c, &s, &dm_dev, &tiles_dev, n_tiles, &act, &mut yd, ff, hidden,
             )?;
@@ -19191,7 +19312,11 @@ impl Qwen4ExpGpu {
         }
         let base = dstate.rows;
         let ws = &mut dstate.ws;
-        let cap = dstate.capacity;
+        // Workspace reserve: the rows this call runs (a co-prefill chunk or a decode row),
+        // NOT the state capacity — four planes + the embed slab at [capacity, hidden] f32 cost
+        // ~1.25 GB at a 30k fill and ~5 GB at 123k (the 120k spec OOM). Slots allocated by the
+        // prefill chunks cover every later decode row.
+        let cap = t;
 
         // ---- input fusion
         let mut planes = prof_section(e, "mtp.fuse", || {

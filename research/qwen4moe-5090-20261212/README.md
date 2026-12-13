@@ -630,6 +630,30 @@ hcwarm: the slow stretches in a 384-token run move with the seed (seed 7 slow fi
 
 Tether v4 with these costs (sampled acceptance not measured; greedy validation 3.56 tokens per cycle at 4K+): block 4 needs ~2.3 accepted tokens per cycle at t=4 (15.0 ms) + ~2.5 ms draft just to match MTP k=1; block 8 at t=8 (24.9 ms) needs ~3.6. The in-engine MTP head is the better drafter on this engine at 30k; a Tether port is not justified on these numbers.
 
+
+### Short prompt, prefill attention, 120k (2026-12-13/14)
+
+Short prompt, 1 session, sampled MTP k=1, 384 tokens, balanced (the `layout/balanced` protocol, p600 prompt): 147.7 / 149.6 tok/s on 687dc15f0d (was 129.3), **155.4 / 158.0** with the draft trim. Published: Flare MXFP8 126.
+
+Masked prefill attention at 30k (`fa_prefill_bf16kv_pp_mask`, 80 launches per 30k prefill): ncu on one late chunk (29 ms): 8.3% occupancy (78 KB smem, 255 registers, 1 CTA/SM), memory pipe 64% (L1/smem; DRAM 0.6%), issue slots 11%. Changes (each bit-identical, continuation 426/426 vs the baseline):
+
+| change | qsa.fa_mask (prefill-prof, 30k) |
+|---|---|
+| start | 3262 ms |
+| keep word per row per tile (was one global read per score) | 2324 ms |
+| fah2: two heads of a KV group per CTA share the K/V tiles | 2212 ms |
+| keep bitmap: block word masks, rows on host threads, no i32 copy | 1884 ms |
+
+Plain 30k ladder prefill 12.6 -> 11.4 s. The kernel itself is ~1.3 s of the 1.9 s; at ~45% of the f32-accumulate MMA peak, the next step would be f16 P@V accumulation (an accuracy-class change at 30k keys, not taken).
+
+120k: `launch_q4e_kv_dequant_rows` put t_kv on grid.y and failed every prefill past 65,535 rows (CUDA_ERROR_INVALID_VALUE); it now launches row ranges. The MTP draft's workspace reserved [capacity, hidden] f32 for four planes + the embed slab (1.25 GB at 30k, 5 GB at 123k, the 120k spec OOM); it now reserves the rows of the call. Plain 120k (1024-token chunks): prefill 86.3 s, decode 103.2 tok/s. MTP k=1 + trim at 120k (promote reserve 4800, hostcache 96): prefill 91.8 s, decode 110.9 tok/s, acceptance 0.725. Published 120k: TTFT 28.4 s, decode 115.
+
+30k prefill trace (nsys, 4096-token chunks): kernels 9.1 s; host-to-device copies 41.3 GB in 4.95 s (8.3 GB/s on a Gen5 x8 link): the 4 host-resident layers upload every routed expert on every chunk, one expert at a time on the compute stream.
+
+pfcache (host-layer prefill MoE stages cached experts device to device and admits each chunk's most frequent experts): 30k plain prefill 11.6 -> 11.4 s with 2 host layers (bit-identical, continuation 426/426). The host banks are fully page-locked (load line `bank_pinned`), so the ~8.3 GB/s upload rate is the link, not pageable staging. q8q8 masked prefill attention dequantizes straight to bf16 (no [t_kv, kv_dim] f32 intermediates). 30k MTP k=1 + trim on this build: 138.5 / 146.6 / 137.0. 120k MTP still OOMs at a 64K fill with promote reserve 3200 / hostcache 128 (4800 / 96 runs, 110.9 tok/s).
+
+Generalized to the engine (owner 2026-12-14: "everything you build and can be generalized to larger paths of memra do so"): `Engine::q8_rp_rows_t` (verify-width W8 over any planar q8_0 mirror: `q4e_w8_matvec_rp_t` for in_f 1024/2048/4096, each column bit-identical to the single-row `qmatvec_q8_0_mmvq_rp`; `qmatvec_q8_0_rows_twt` otherwise; `MEMRA_W8T=0` off) now serves the generic `matvec_bf16_via_q8_mirror_t` walk as well as qwen4; `Engine::gdn_scan_step_multi` (multi-token GDN step with rewind snapshots); `Engine::fa_prefill_masked_bf16kv`; the qwen4 dequant launchers use the shared `grid_yz_row_blocks`.
+
 ## Next
 
 1. Decode is ~15.7-16.1 ms at 8K. Left: the bf16 trunk matvecs (~5.9 ms), the n-gram SSD reads at the

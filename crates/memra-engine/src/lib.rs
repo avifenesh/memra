@@ -23862,6 +23862,114 @@ impl Engine {
         Ok(())
     }
 
+    /// Verify-width (t 2..=8) W8 matvec over a planar q8_0 mirror (qs plane, then the fp16 d
+    /// plane — `q8_0_rp_planes`), activations pre-quantized q8_1 [t, in_f] / [t, in_f/32], y
+    /// [t, out_f] at `y_ptr`. in_f 1024/2048/4096: `q4e_w8_matvec_rp_t` (the row's weight blocks
+    /// load once, every column runs the t == 1 `q4e_w8_row` chain — bit-identical per column to
+    /// the single-row `qmatvec_q8_0_mmvq_rp` program). Other in_f: `qmatvec_q8_0_rows_twt`
+    /// (compile-time-T twin of `qmatvec_q8_0_rows_tw`, bit-identical to it). Ok(false) outside
+    /// t 2..=8 or with `MEMRA_W8T=0`; the caller keeps its own arm.
+    #[allow(clippy::too_many_arguments)]
+    pub fn q8_rp_rows_t(
+        &self,
+        mirror: &CudaSlice<u8>,
+        aq: &CudaSlice<i8>,
+        ad: &CudaSlice<f32>,
+        y_ptr: u64,
+        in_f: usize,
+        out_f: usize,
+        t: usize,
+    ) -> Result<bool, Box<dyn std::error::Error>> {
+        static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+        let on = *ON.get_or_init(|| std::env::var("MEMRA_W8T").as_deref() != Ok("0"));
+        if !on || !(2..=8).contains(&t) || in_f % 32 != 0 || out_f == 0 {
+            return Ok(false);
+        }
+        let row_kernel = matches!(in_f, 1024 | 2048 | 4096);
+        let f = self.func(if row_kernel {
+            "q4e_w8_matvec_rp_t"
+        } else {
+            "qmatvec_q8_0_rows_twt"
+        });
+        let cfg = LaunchConfig {
+            grid_dim: ((out_f as u32).div_ceil(4), 1, 1),
+            block_dim: (32, 4, 1),
+            shared_mem_bytes: 0,
+        };
+        let (ini, outi, ti) = (in_f as i32, out_f as i32, t as i32);
+        let s = self.gpu.stream();
+        let mut b = s.launch_builder(&f);
+        b.arg(mirror)
+            .arg(aq)
+            .arg(ad)
+            .arg(&y_ptr)
+            .arg(&ini)
+            .arg(&outi)
+            .arg(&ti);
+        unsafe {
+            b.launch(cfg)?;
+        }
+        Ok(true)
+    }
+
+    /// Multi-column GDN recurrent step (`gdn_scan_step_multi_f32`): `t` consecutive tokens of ONE
+    /// sequence in one launch, the state row in a register across tokens, token j's post-step
+    /// state written to `snaps[j * state_len..]` (rewind checkpoints). Per-token math is the
+    /// decode step's `gdn_scan_step_core`, so every column is bit-identical to t single-token
+    /// `gdn_scan_step_f32` launches each followed by a state copy. qkv [t, 2*nk*hk + nv*hv],
+    /// g_log / beta [t, nv], o [t, nv*hv], state [nv, hv, hk].
+    #[allow(clippy::too_many_arguments)]
+    pub fn gdn_scan_step_multi(
+        &self,
+        conv_out: &CudaSlice<f32>,
+        g_log: &CudaSlice<f32>,
+        beta_raw: &CudaSlice<f32>,
+        state: &mut CudaSlice<f32>,
+        snaps: &mut CudaSlice<f32>,
+        o: &mut CudaSlice<f32>,
+        t: usize,
+        nk: usize,
+        nv: usize,
+        hk: usize,
+        hv: usize,
+        scale: f32,
+        eps: f32,
+    ) -> Result<(), Box<dyn std::error::Error>> {
+        if hk % 32 != 0 || hk > 1024 {
+            return Err("gdn_scan_step_multi_f32: hk must be a multiple of 32 and <= 1024".into());
+        }
+        let state_len = nv * hv * hk;
+        if snaps.len() < t * state_len || state.len() < state_len || o.len() < t * nv * hv {
+            return Err("gdn_scan_step_multi_f32: buffer too short".into());
+        }
+        let f = self.func("gdn_scan_step_multi_f32");
+        let cfg = LaunchConfig {
+            grid_dim: (nv as u32, hv as u32, 1),
+            block_dim: (hk as u32, 1, 1),
+            shared_mem_bytes: 0,
+        };
+        let (nki, nvi, hki, hvi, ti) = (nk as i32, nv as i32, hk as i32, hv as i32, t as i32);
+        let s = self.gpu.stream();
+        let mut b = s.launch_builder(&f);
+        b.arg(conv_out)
+            .arg(g_log)
+            .arg(beta_raw)
+            .arg(&mut *state)
+            .arg(&mut *snaps)
+            .arg(&mut *o)
+            .arg(&nki)
+            .arg(&nvi)
+            .arg(&hki)
+            .arg(&hvi)
+            .arg(&scale)
+            .arg(&eps)
+            .arg(&ti);
+        unsafe {
+            b.launch(cfg)?;
+        }
+        Ok(())
+    }
+
     /// Bench-only direct arm selector for the W8 verify-width kernel (`b200_matvec_bench`,
     /// the `_arm_raw` precedent): `use_v2=false` launches the shipped `qmatvec_q8_0_rows_tw`
     /// (4 warps/block), `true` the v2 twin. Bypasses `matvec_bf16_via_q8_mirror_t`'s policy
@@ -26675,6 +26783,12 @@ impl Engine {
             self.qmatvec_q8_0_rows_tw_v2_raw(mirror, aq, ad, y, in_f, out_f, t)?;
             return Ok(Some(()));
         }
+        if q8t_wonce_on() && t <= 8 && {
+            let yp = y.device_ptr(&self.gpu.stream()).0;
+            self.q8_rp_rows_t(mirror, aq, ad, yp, in_f, out_f, t)?
+        } {
+            return Ok(Some(()));
+        }
         if q8t_wonce_on() && t <= 32 {
             let f = self.func(if t <= 8 {
                 "qmatvec_q8_0_rows_tw"
@@ -29223,11 +29337,6 @@ impl Engine {
         if head_dim != 256 || portable_mma_gated() {
             return Err("fa_prefill_masked: head_dim 256 on the mma build only".into());
         }
-        if keep.len() < t * keep_words || keep_words * 32 < t_kv {
-            return Err("fa_prefill_masked: keep bitmap shorter than [t, ceil(t_kv/32)]".into());
-        }
-        const BK: usize = 32;
-        let (block_q, warps) = (64usize, 4u32);
         let n = t_kv * n_head_kv * head_dim;
         let mut kb = self.alloc_u8_uninit(n * 2)?;
         let mut vb = self.alloc_u8_uninit(n * 2)?;
@@ -29250,6 +29359,43 @@ impl Engine {
                 b.launch(cfgc)?;
             }
         }
+        self.fa_prefill_masked_bf16kv(
+            q, &kb, &vb, o, head_dim, n_head, n_head_kv, t, t_kv, scale, keep, keep_words,
+        )
+    }
+
+    /// The masked prefill attention over K/V already in bf16 (`[t_kv, n_head_kv, head_dim]`
+    /// bf16 bits in u8 slices) — the q8q8 cache path dequantizes straight to bf16.
+    #[allow(clippy::too_many_arguments)]
+    pub fn fa_prefill_masked_bf16kv(
+        &self,
+        q: &CudaSlice<f32>,
+        kb: &CudaSlice<u8>,
+        vb: &CudaSlice<u8>,
+        o: &mut CudaSlice<f32>,
+        head_dim: usize,
+        n_head: usize,
+        n_head_kv: usize,
+        t: usize,
+        t_kv: usize,
+        scale: f32,
+        keep: &CudaSlice<i32>,
+        keep_words: usize,
+    ) -> Result<(), Box<dyn std::error::Error>> {
+        if head_dim != 256 || portable_mma_gated() {
+            return Err("fa_prefill_masked: head_dim 256 on the mma build only".into());
+        }
+        if keep.len() < t * keep_words || keep_words * 32 < t_kv {
+            return Err("fa_prefill_masked: keep bitmap shorter than [t, ceil(t_kv/32)]".into());
+        }
+        let n = t_kv * n_head_kv * head_dim;
+        if kb.len() < n * 2 || vb.len() < n * 2 {
+            return Err(
+                "fa_prefill_masked: bf16 K/V shorter than [t_kv, kv_heads, head_dim]".into(),
+            );
+        }
+        const BK: usize = 32;
+        let (block_q, warps) = (64usize, 4u32);
         // fah2 (default ON, MEMRA_FA_H2=0 off): two query heads of one KV group per CTA share each
         // staged K/V tile (8 warps); bit-identical per output to the single-head kernel.
         let h2 = {
@@ -29289,8 +29435,8 @@ impl Engine {
         let s = self.gpu.stream();
         let mut b = s.launch_builder(&f);
         b.arg(q)
-            .arg(&kb)
-            .arg(&vb)
+            .arg(kb)
+            .arg(vb)
             .arg(o)
             .arg(&hd)
             .arg(&nh)

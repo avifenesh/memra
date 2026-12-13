@@ -6038,6 +6038,29 @@ extern "C" __global__ void q4e_kv_dequant_rows_q8q8(
         v_out[(size_t)rr * kv_dim_v + eidx] = q4e_deq_q8(V + (size_t)r * v_tok_bytes, eidx);
 }
 
+// bf16 twin of q4e_kv_dequant_rows_q8q8 for the masked prefill attention: the same f32 decode
+// then __float2bfloat16 — the exact value f32_to_bf16_bulk produces from the f32 rows, without
+// the [t_kv, kv_dim] f32 intermediates (~1 GB at a 123k fill). Outputs are u16 bf16 bits.
+extern "C" __global__ void q4e_kv_dequant_rows_q8q8_bf16(
+        const uint8_t* __restrict__ K, const uint8_t* __restrict__ V,
+        unsigned short* __restrict__ k_out, unsigned short* __restrict__ v_out,
+        int r0, int kv_dim_k, int kv_dim_v,
+        long k_tok_bytes, long v_tok_bytes) {
+    const int b = blockIdx.x;
+    const int rr = blockIdx.y;
+    const int lane = threadIdx.x;
+    const int eidx = b * 32 + lane;
+    const int r = r0 + rr;
+    if (eidx < kv_dim_k) {
+        __nv_bfloat16 h = __float2bfloat16(q4e_deq_q8(K + (size_t)r * k_tok_bytes, eidx));
+        k_out[(size_t)rr * kv_dim_k + eidx] = *reinterpret_cast<unsigned short*>(&h);
+    }
+    if (eidx < kv_dim_v) {
+        __nv_bfloat16 h = __float2bfloat16(q4e_deq_q8(V + (size_t)r * v_tok_bytes, eidx));
+        v_out[(size_t)rr * kv_dim_v + eidx] = *reinterpret_cast<unsigned short*>(&h);
+    }
+}
+
 // Block-list QSA attention over the QUANTIZED cache: sdpa_blocklist_f32's program with
 // the K/V row reads dequanted in place (q4e_deq_q8 / q4e_deq_q5 — the same helpers as
 // the row-dequant kernel, so this kernel is gated BIT-IDENTICAL to the composition

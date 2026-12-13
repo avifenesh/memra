@@ -1458,10 +1458,13 @@ fn main() -> Res<()> {
     {
         let (layers, bytes) = model.alloc_host_caches(&engine)?;
         if layers > 0 {
+            let (pinned, pageable) = memra_engine::qwen4exp_gpu::host_bank_pin_bytes();
             println!(
-                "# hostcache\tslots={}\tlayers={layers}\tbytes={:.1}MiB",
+                "# hostcache\tslots={}\tlayers={layers}\tbytes={:.1}MiB\tbank_pinned={:.1}MiB\tbank_pageable={:.1}MiB",
                 memra_engine::qwen4exp_gpu::host_cache_slots(),
-                bytes as f64 / (1024.0 * 1024.0)
+                bytes as f64 / (1024.0 * 1024.0),
+                pinned as f64 / (1024.0 * 1024.0),
+                pageable as f64 / (1024.0 * 1024.0)
             );
         }
     }
