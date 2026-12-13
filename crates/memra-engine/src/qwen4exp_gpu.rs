@@ -7700,6 +7700,45 @@ fn w8_rows_bf16(
     Ok(out)
 }
 
+/// Reused activation-quantization scratch for `w8_matvec` (one stream: the next launch that
+/// overwrites it runs after every kernel that read it). Replaces two device allocations and two
+/// frees per trunk matvec.
+fn w8_qscratch() -> &'static std::sync::Mutex<Option<(CudaSlice<i8>, CudaSlice<f32>)>> {
+    static S: std::sync::OnceLock<std::sync::Mutex<Option<(CudaSlice<i8>, CudaSlice<f32>)>>> =
+        std::sync::OnceLock::new();
+    S.get_or_init(|| std::sync::Mutex::new(None))
+}
+
+/// q8_1-quantize `xv` ([t, in_f]) into the shared scratch; returns the locked scratch.
+fn w8_quantize<'a>(
+    e: &Engine,
+    xv: &cudarc::driver::CudaView<f32>,
+    t: usize,
+    in_f: usize,
+) -> Res<std::sync::MutexGuard<'a, Option<(CudaSlice<i8>, CudaSlice<f32>)>>> {
+    let mut g = w8_qscratch()
+        .lock()
+        .map_err(|_| "w8 quant scratch lock poisoned")?;
+    let need = t * in_f;
+    if g.as_ref()
+        .is_none_or(|(q, d)| q.len() < need || d.len() < need / 32)
+    {
+        let cap = need.max(32 * 8192);
+        *g = Some((e.alloc_uninit::<i8>(cap)?, e.alloc_uninit::<f32>(cap / 32)?));
+    }
+    let (q, d) = g.as_mut().expect("allocated above");
+    let f = e.func("quantize_q8_1");
+    let cfg = LaunchConfig::for_num_elems(need as u32);
+    let (inf, mi) = (in_f as i32, t as i32);
+    let stream = e.gpu.stream();
+    let mut b = stream.launch_builder(&f);
+    b.arg(xv).arg(&mut *q).arg(&mut *d).arg(&inf).arg(&mi);
+    unsafe {
+        b.launch(cfg)?;
+    }
+    Ok(g)
+}
+
 /// y[t, out_f] = W8(rows row_off..) . x rows (at `y_ptr`, row-major [t, out_f]). `w` is a
 /// resident slab's placeholder (one of its windows must match exactly) or, under the
 /// `trunkw8` seam without the diet, a bf16 slab whose interleaved q8_0 twin is built on first
@@ -7737,7 +7776,8 @@ fn w8_matvec(
             )
             .into());
         };
-        let (aq, ad) = e.quantize_q8_1_view(&xv, t, in_f)?;
+        let qscr = w8_quantize(e, &xv, t, in_f)?;
+        let (aq, ad) = qscr.as_ref().expect("quantized above");
         let (inf, outf) = (in_f as i32, out_f as i32);
         if t == 1
             && in_f % 1024 == 0
@@ -7753,8 +7793,8 @@ fn w8_matvec(
             };
             let mut b = stream.launch_builder(&f);
             b.arg(mirror)
-                .arg(&aq)
-                .arg(&ad)
+                .arg(aq)
+                .arg(ad)
                 .arg(&y_ptr)
                 .arg(&inf)
                 .arg(&outf);
@@ -7779,8 +7819,8 @@ fn w8_matvec(
             let (mi, rbi) = (1i32, rb as i64);
             let mut b = stream.launch_builder(&f);
             b.arg(mirror)
-                .arg(&aq)
-                .arg(&ad)
+                .arg(aq)
+                .arg(ad)
                 .arg(&y_ptr)
                 .arg(&inf)
                 .arg(&outf)
@@ -7803,8 +7843,8 @@ fn w8_matvec(
             let ti = t as i32;
             let mut b = stream.launch_builder(&f);
             b.arg(mirror)
-                .arg(&aq)
-                .arg(&ad)
+                .arg(aq)
+                .arg(ad)
                 .arg(&y_ptr)
                 .arg(&inf)
                 .arg(&outf)
@@ -7831,7 +7871,8 @@ fn w8_matvec(
     let Some(W8Entry::Twin(_, q8)) = guard.get(&key) else {
         return Err("trunkw8 twin missing".into());
     };
-    let (aq, ad) = e.quantize_q8_1_view(&xv, t, in_f)?;
+    let qscr = w8_quantize(e, &xv, t, in_f)?;
+    let (aq, ad) = qscr.as_ref().expect("quantized above");
     let wv = q8.slice(row_off * rb..(row_off + out_f) * rb);
     let f = e.func("qmatvec_q8_0_mmvq");
     let cfg = LaunchConfig {
@@ -7842,8 +7883,8 @@ fn w8_matvec(
     let (inf, outf, mi, rbi) = (in_f as i32, out_f as i32, t as i32, rb as i64);
     let mut b = stream.launch_builder(&f);
     b.arg(&wv)
-        .arg(&aq)
-        .arg(&ad)
+        .arg(aq)
+        .arg(ad)
         .arg(&y_ptr)
         .arg(&inf)
         .arg(&outf)
