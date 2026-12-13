@@ -519,6 +519,24 @@ A k=1 round: 2-row verify 14.8 ms (1.36 plain steps; verify rows run eager, deco
 - 30k profile with pfw4 (nsys, ~21 s of kernels): indexer scoring `qsa_index_score_f32` 4.6-5.2 s, MoE GEMM 3.5 s (~18 TFLOPS: rows per expert segment vary, f32-accumulate bf16 MMA), masked FA prefill 2.8-3.1 s, H2D 2.7 s (the 4 host-resident expert layers uploaded per chunk), dense trunk GEMMs ~2.5 s, hyper-connection kernels ~1.5 s.
 - Gap to the published 30k TTFT (Flare W4A4 6.7 s, MXFP8 8.1 s): ~3x. Next levers: tensor-core indexer scoring without the [t, t_kv] matrix, block-sparse FA over the indexer selection, host-layer expert uploads overlapped on a copy stream.
 
+## Prefill at 30k, round 2 (2026-12-13)
+
+Balanced profile, 4096-token chunks, real-content ids. Each step interleaved or repeated, 30k continuation tokens compared.
+
+| Change | 30k prefill | Quality |
+|---|---|---|
+| start of round (pfw4 v1) | 22.8-23.4 s | 2K golden KL 0.0382 |
+| idxgemm: GEMM-form indexer scores | 17.7 s | 41/41 continuation tokens identical |
+| masked FA skips KV tiles no row keeps | 17.3 s | bit-identical (gpu gate fixture-longatt) |
+| plewarm: next chunk's n-gram rows faulted in on threads | ~17.6 vs 17.95 s | no numeric effect |
+| pfhi: one bf16 plane for prefill dense GEMMs | 16.0-16.1 s | KL 0.0344, 58/64 |
+| pfw4 kernel: 128x128 tiles, ldmatrix | 14.1-14.2 s | KL 0.0344 |
+| host-resident expert layers through pfw4 staging | 12.7-13.0 s | KL 0.0344, 59/64 |
+| warp-per-token inject gate at prefill | 12.7-12.8 s | KL 0.0307, 59/64 |
+| indexer query prep on threads | 12.6-12.7 s | bit-identical |
+
+Section profile at 30k now (sync-bounded, ~12.8-13.5 s): MoE prefill 3.8-4.1 s, masked FA 3.0-3.3 s, hyper read 1.2 s, GDN conv/scan 1.1-1.2 s, GDN proj 0.75-0.84 s, indexer host 0.77 s. The masked FA reads close to the dense causal cost: a 64-query tile's union of indexer selections covers most KV tiles.
+
 ## Next
 
 1. Decode is ~15.7-16.1 ms at 8K. Left: the bf16 trunk matvecs (~5.9 ms), the n-gram SSD reads at the

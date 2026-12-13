@@ -1,29 +1,25 @@
-# qwen4exp_real_gate	label=pp30	binary_sha256=098e4e407d9adbe9b237c03b7fd19f9781967277792cd23e84661c252c57dc01	ckpt=/home/avifenesh/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=true	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# qwen4exp_real_gate	label=pp30	binary_sha256=5345ffa96014a7a956d84f2e72c7791deeae3bd86bdf12235c0302c2f6d317c5	ckpt=/home/avifenesh/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=true	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
 # timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
 # cache	kv_quant=q8_0/q8_0	idxq=q8	golden_pin=true	seams_env=kvq,idxq=q8,trunkw8,hostcache=192
-# prefill-prof	tokens=30720	chunk=4096	wall_ms=15970
-moe.pfmoe	288	4230.8
-qsa.fa_mask	80	2728.2
-hyper.read	640	1715.0
-moe.dequant	7767	1321.2
-gdn.conv_scan	240	1130.3
-qsa.idx_host	80	975.9
-gdn.proj	240	752.9
-moe.router	320	651.9
-moe.expert_gemms	7767	432.3
-gdn.norm_gate_out	240	361.3
-ple.host_ngram_gather	8	282.4
-qsa.proj	80	256.2
-hyper.write	640	254.7
-moe.shared	320	249.3
-qsa.gate_wo	80	117.3
-moe.idx_gather	7767	110.9
-entry.embed	8	45.9
-ple.key_gate	8	43.9
-qsa.idx_proj	80	28.4
-ple.h2d	8	18.7
-ple.conv_write	8	13.9
-moe.reduce	32	11.4
-exit.mixer	1	0.8
-lm_head	1	0.7
+# prefill-prof	tokens=30720	chunk=4096	wall_ms=13527
+moe.pfmoe	320	4108.0
+qsa.fa_mask	80	3296.0
+hyper.read	640	1226.1
+gdn.conv_scan	240	1215.1
+gdn.proj	240	837.3
+qsa.idx_host	80	773.3
+gdn.norm_gate_out	240	397.6
+qsa.proj	80	291.3
+moe.shared	320	273.3
+ple.host_ngram_gather	8	270.2
+hyper.write	640	260.5
+qsa.gate_wo	80	128.8
+moe.router	320	121.3
+entry.embed	8	49.3
+ple.key_gate	8	48.5
+qsa.idx_proj	80	31.9
+ple.h2d	8	20.1
+ple.conv_write	8	15.3
+exit.mixer	1	1.0
+lm_head	1	0.9
 logits.dtoh	1	0.1

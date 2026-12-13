@@ -4740,37 +4740,55 @@ fn indexer_select_rows(
             }
             // Per-row prepared queries (norm + rope) — the host twin's own preparation.
             let mut sels: Vec<RowSel> = Vec::with_capacity(t);
-            let mut queries: Vec<f32> = Vec::new();
             let mut scored_rows: Vec<usize> = Vec::new();
             for qt in 0..t {
                 let row = base_pos + qt;
                 let visible = row + 1;
                 let complete = visible / block_size;
-                if complete <= budget_blocks {
-                    sels.push(RowSel {
-                        full: true,
-                        blocks: Vec::new(),
-                        visible,
-                    });
-                    continue;
+                let full = complete <= budget_blocks;
+                if !full {
+                    scored_rows.push(qt);
                 }
-                let mut query = proj_rows[qt * qk_width..qt * qk_width + heads * head_dim].to_vec();
-                host_rms_norm(&mut query, head_dim, idx_q_norm, epsilon);
+                sels.push(RowSel {
+                    full,
+                    blocks: Vec::new(),
+                    visible,
+                });
+            }
+            // Row preparation (norm + rope, the host twin's own per-row arithmetic) split
+            // across threads for prefill-sized chunks: rows are independent.
+            let qw = heads * head_dim;
+            let mut queries: Vec<f32> = vec![0.0f32; scored_rows.len() * qw];
+            let prep = |qt: usize, out: &mut [f32]| {
+                out.copy_from_slice(&proj_rows[qt * qk_width..qt * qk_width + qw]);
+                host_rms_norm(out, head_dim, idx_q_norm, epsilon);
                 host_rope_at(
-                    &mut query,
+                    out,
                     head_dim,
                     rope_dims,
                     rope_base,
                     yarn,
-                    row + pos_off,
+                    base_pos + qt + pos_off,
                 );
-                queries.extend_from_slice(&query);
-                scored_rows.push(qt);
-                sels.push(RowSel {
-                    full: false,
-                    blocks: Vec::new(),
-                    visible,
+            };
+            if scored_rows.len() >= 64 {
+                let nthr = threads.clamp(1, 16);
+                let per = scored_rows.len().div_ceil(nthr);
+                std::thread::scope(|scope| {
+                    for (k, part) in queries.chunks_mut(per * qw).enumerate() {
+                        let rows = &scored_rows[k * per..(k * per + part.len() / qw)];
+                        let prep = &prep;
+                        scope.spawn(move || {
+                            for (i, out) in part.chunks_exact_mut(qw).enumerate() {
+                                prep(rows[i], out);
+                            }
+                        });
+                    }
                 });
+            } else {
+                for (i, out) in queries.chunks_exact_mut(qw.max(1)).enumerate() {
+                    prep(scored_rows[i], out);
+                }
             }
             // Row sub-batches bounded by the score slab (default 32 M floats = 128 MB).
             //
