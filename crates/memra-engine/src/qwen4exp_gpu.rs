@@ -5772,7 +5772,7 @@ fn launch_q4e_kv_dequant_rows(
 /// fdec seam: query rows up to this many take the split-K block-list kernels.
 const FDEC_MAX_T: usize = 64;
 /// Selected entries per split; `Q4E_FD_CH` in kernels.cu.
-const FDEC_CH: usize = 64;
+const FDEC_CH: usize = 32;
 
 /// K/V source of the fdec kernels: the f32 row caches or the q8_0/q5_1 byte caches.
 enum FdKv<'a> {
@@ -5800,7 +5800,7 @@ fn launch_q4e_sdpa_fd(
     scale: f32,
 ) -> Res<()> {
     let n_split = max_count.div_ceil(FDEC_CH).max(1);
-    let fits = n_split <= 64
+    let fits = n_split <= 128
         && head_dim <= 256
         && head_dim % 32 == 0
         && n_head_kv > 0

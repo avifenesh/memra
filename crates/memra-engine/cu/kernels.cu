@@ -3362,9 +3362,11 @@ extern "C" __global__ void qsa_index_topk_u32(const float* __restrict__ scores,
     __shared__ unsigned wcnt[32];
     __shared__ unsigned tile_total;
     __shared__ unsigned base_sh;
+    __shared__ int done_sh;
     if (tid == 0) {
         prefix_sh = 0ULL;
         need_sh = k;
+        done_sh = 0;
     }
     __syncthreads();
     // ---- radix select: fix the k-th smallest key one byte at a time, most significant
@@ -3395,8 +3397,16 @@ extern "C" __global__ void qsa_index_topk_u32(const float* __restrict__ scores,
             }
             need_sh = need - (int)run;
             prefix_sh = pref | ((unsigned long long)(unsigned)b << shift);
+            // Exact early exit: the whole bin is taken (its count equals the rank still
+            // sought), so every key with this prefix is <= prefix | ones-below and no key
+            // outside it moves: the remaining passes cannot change the selected set.
+            if (hist[b] == (unsigned)need_sh) {
+                prefix_sh |= (shift > 0) ? ((1ULL << shift) - 1ULL) : 0ULL;
+                done_sh = 1;
+            }
         }
         __syncthreads();
+        if (done_sh) break;
     }
     unsigned long long thr = prefix_sh;
     // ---- ordered compaction: walk the row ASCENDING in blockDim tiles and append every
@@ -6003,7 +6013,7 @@ extern "C" __global__ void q4e_sdpa_blocklist_q8q8(
 // QUANT reads the q8_0 K / q5_1 V caches with the q4e_deq_q8/q5 element decoders; the f32 and
 // quantized instantiations share every arithmetic step, so on dequantized rows they are
 // BIT-IDENTICAL (gate_sdpa_fd). Against the single-block kernels: f32 reassociation class.
-#define Q4E_FD_CH 64
+#define Q4E_FD_CH 32
 template <bool QUANT>
 static __device__ __forceinline__ float q4e_fd_k(const void* __restrict__ K, int t, int kvh, int d,
                                                  int hd, int nkv, long ktb) {
@@ -6126,7 +6136,7 @@ extern "C" __global__ void q4e_sdpa_fd_combine(
     const int head = blockIdx.x, qt = blockIdx.y;
     if (head >= nh || qt >= T) return;
     const size_t r0 = ((size_t)qt * nh + head) * ns;
-    __shared__ float w[64];
+    __shared__ float w[128];
     __shared__ float inv_l;
     if (threadIdx.x == 0) {
         float M = -INFINITY;
