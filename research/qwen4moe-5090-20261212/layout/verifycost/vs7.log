@@ -1,0 +1,95 @@
+# qwen4exp_real_gate	label=vs7	binary_sha256=3b7802e8a047c07c27ddfa3ca29efc5e93dbb35392216891668a05ba64a4d4a6	ckpt=/home/avifenesh/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=true	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
+# cache	kv_quant=q8_0/q8_0	idxq=q8	golden_pin=true	seams_env=kvq,idxq=q8,trunkw8,hostcache=192
+# vram	post-engine	0, 329 MiB, 24463 MiB
+# load	37.6s
+# vram	post-load	0, 4969 MiB, 24463 MiB
+# trunk-w8-diet	freed=1733.2MiB
+# vram	post-w8-diet	0, 6025 MiB, 24463 MiB	pool_used=2805MiB pool_reserved=5728MiB
+# pool	pre-promote	pool_used=2805MiB pool_reserved=5728MiB
+# promote-experts	reserve=3200MiB	budget=16552.8MiB	layers=38	bytes=16416.1MiB
+# vram	post-promote	0, 19849 MiB, 24463 MiB
+# hostcache	slots=192	layers=2	bytes=648.0MiB
+# qwen4exp_real_gate	label=vs7	binary_sha256=3b7802e8a047c07c27ddfa3ca29efc5e93dbb35392216891668a05ba64a4d4a6	ckpt=/home/avifenesh/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=true	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
+# cache	kv_quant=q8_0/q8_0	idxq=q8	golden_pin=true	seams_env=kvq,idxq=q8,trunkw8,hostcache=192
+# verify-cost-probe t=8 (spec_k=7) reps=2 chunks_per_rep=8 depth=0 prompt_len=600
+# COST PROBE ONLY — the vfuse arm leaves no rewind stash; its state is throwaway and no chain identity is claimed on it
+rep	arm	t	ms_per_chunk_median	ms_per_chunk_min	ms_per_chunk_max
+0	exact	8	26.909	26.462	29.476
+0	vfuse	8	25.214	24.237	25.372
+1	exact	8	25.854	25.731	25.936
+1	vfuse	8	25.255	24.542	25.339
+2	exact	8	25.870	25.515	26.005
+2	vfuse	8	25.274	24.874	25.324
+3	exact	8	25.951	25.309	26.002
+3	vfuse	8	25.300	24.625	25.405
+4	exact	8	25.985	25.734	26.195
+4	vfuse	8	25.322	24.674	25.424
+# arm exact	reps=5	median_ms=25.951	spread_abs_ms=1.055	spread_rel=4.0657%
+# arm vfuse	reps=5	median_ms=25.274	spread_abs_ms=0.108	spread_rel=0.4269%
+# escalation	pair=exact-vs-vfuse	rule=a	reps 2->5	spread_rel_exact=3.9210%	spread_rel_vfuse=0.1619%	verdict_ms=1.654	pooled_spread_ms=0.548
+# plain_t1_step_ms	7.822	(same hold, same residency)
+# verdict	exact_ms=25.951	vfuse_ms=25.274	speedup_vfuse_over_exact=1.0268	saved_ms_per_round=0.677
+
+# verify-cost receipt: /home/avifenesh/projects/inference/memra-qwen4/research/qwen4moe-5090-20261212/layout/prefill30k/verify-cost-k8-vs7.tsv
+# qwen4exp_real_gate	label=vs7	binary_sha256=3b7802e8a047c07c27ddfa3ca29efc5e93dbb35392216891668a05ba64a4d4a6	ckpt=/home/avifenesh/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=true	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
+# cache	kv_quant=q8_0/q8_0	idxq=q8	golden_pin=true	seams_env=kvq,idxq=q8,trunkw8,hostcache=192
+# verify-cost section split t=8 chunks=8 depth=0 (prof: sync-bounded, shares are the signal)
+arm	section	calls_per_chunk	total_ms	ms_per_chunk	pct_of_attributed
+exact	moe.pfmoe	5.0	141.0	17.624	25.9
+exact	hyper.read	100.0	85.8	10.720	15.7
+exact	moe.sel_grouped	42.8	66.1	8.259	12.1
+exact	gdn.conv_scan	37.5	50.1	6.263	9.2
+exact	gdn.proj	37.5	40.5	5.059	7.4
+exact	logits.dtoh	0.1	38.5	4.810	7.1
+exact	lm_head	1.2	17.4	2.172	3.2
+exact	moe.shared	50.0	16.4	2.048	3.0
+exact	gdn.norm_gate_out	37.5	14.7	1.837	2.7
+exact	qsa.proj	12.5	11.9	1.487	2.2
+exact	moe.router	50.0	10.2	1.280	1.9
+exact	ple.key_gate	1.2	10.0	1.250	1.8
+exact	hyper.write	100.0	9.4	1.177	1.7
+exact	ple.host_ngram_gather	1.2	9.0	1.126	1.7
+exact	qsa.gate_wo	12.5	4.9	0.614	0.9
+exact	qsa.idx_proj	12.5	4.7	0.583	0.9
+exact	qsa.sdpa_fd	11.2	4.2	0.521	0.8
+exact	moe.hostcache	2.2	3.6	0.448	0.7
+exact	qsa.fa	1.2	2.1	0.258	0.4
+exact	entry.embed	1.2	1.1	0.134	0.2
+exact	ple.conv_write	1.2	1.0	0.131	0.2
+exact	exit.mixer	1.2	1.0	0.126	0.2
+exact	qsa.mask_h2d	11.2	0.6	0.077	0.1
+exact	ple.h2d	1.2	0.4	0.050	0.1
+exact	logits.argmax	1.1	0.4	0.048	0.1
+vfuse	moe.pfmoe	5.0	141.4	17.677	26.3
+vfuse	hyper.read	100.0	92.0	11.505	17.1
+vfuse	moe.sel_grouped	42.8	65.2	8.153	12.1
+vfuse	gdn.conv_scan	37.5	47.9	5.993	8.9
+vfuse	gdn.proj	37.5	40.3	5.036	7.5
+vfuse	logits.dtoh	0.1	37.6	4.701	7.0
+vfuse	lm_head	1.2	17.2	2.156	3.2
+vfuse	moe.shared	50.0	16.4	2.048	3.0
+vfuse	gdn.norm_gate_out	37.5	14.6	1.824	2.7
+vfuse	qsa.proj	12.5	11.9	1.483	2.2
+vfuse	moe.router	50.0	10.3	1.291	1.9
+vfuse	hyper.write	100.0	9.4	1.170	1.7
+vfuse	ple.host_ngram_gather	1.2	9.2	1.153	1.7
+vfuse	qsa.gate_wo	12.5	4.9	0.616	0.9
+vfuse	qsa.sdpa_fd	11.2	4.3	0.543	0.8
+vfuse	moe.hostcache	2.2	3.6	0.451	0.7
+vfuse	ple.key_gate	1.2	2.8	0.355	0.5
+vfuse	qsa.idx_proj	12.5	2.1	0.263	0.4
+vfuse	qsa.fa	1.2	2.1	0.260	0.4
+vfuse	entry.embed	1.2	1.0	0.131	0.2
+vfuse	exit.mixer	1.2	1.0	0.130	0.2
+vfuse	ple.conv_write	1.2	0.9	0.111	0.2
+vfuse	qsa.mask_h2d	11.2	0.6	0.076	0.1
+vfuse	ple.h2d	1.2	0.4	0.050	0.1
+vfuse	logits.argmax	1.1	0.4	0.047	0.1
+
+# verify-cost sections receipt: /home/avifenesh/projects/inference/memra-qwen4/research/qwen4moe-5090-20261212/layout/prefill30k/verify-cost-sections-k8-vs7.tsv
+# greedy prompt 0: first_divergence=0 matched=0/1 prefill=0.28s mean_decode=-0.0ms
+# greedy receipt: /home/avifenesh/projects/inference/memra-qwen4/research/qwen4moe-5090-20261212/layout/prefill30k/greedy-gate-vs7.tsv
+EXIT 0
