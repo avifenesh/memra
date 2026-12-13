@@ -2447,7 +2447,7 @@ fn launch_moe_w4a16(
     k: usize,
     n: usize,
 ) -> Res<()> {
-    if k % 64 != 0 || n % 64 != 0 {
+    if k % 64 != 0 || n % 128 != 0 {
         return Err("q4e_moe_w4a16_gemm: geometry".into());
     }
     if n_tiles == 0 {
@@ -2455,7 +2455,7 @@ fn launch_moe_w4a16(
     }
     let f = e.func("q4e_moe_w4a16_gemm");
     let cfg = LaunchConfig {
-        grid_dim: (n_tiles as u32, (n / 64) as u32, 1),
+        grid_dim: (n_tiles as u32, (n / 128) as u32, 1),
         block_dim: (256, 1, 1),
         shared_mem_bytes: 0,
     };
@@ -16738,7 +16738,7 @@ impl Qwen4ExpGpu {
         let w_dev = e.htod(&w_all)?;
         let mut xg = e.uninit(n * hidden)?;
         e.gather_rows(mixed, &tok_dev, &mut xg, hidden, n)?;
-        if prefill_moe_w4_on() && hidden % 64 == 0 && ff % 64 == 0 {
+        if prefill_moe_w4_on() && hidden % 128 == 0 && ff % 128 == 0 {
             let mut tiles: Vec<i32> = Vec::new();
             for &(expert, first, rows) in &segs {
                 let mut r = 0;

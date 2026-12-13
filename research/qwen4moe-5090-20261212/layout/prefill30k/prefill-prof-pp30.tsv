@@ -1,29 +1,29 @@
-# qwen4exp_real_gate	label=pp30	binary_sha256=66c5264bffb62d305125dfaa18b01402fc37ea984f5e60277f0c80556cc61887	ckpt=/home/avifenesh/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=true	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# qwen4exp_real_gate	label=pp30	binary_sha256=098e4e407d9adbe9b237c03b7fd19f9781967277792cd23e84661c252c57dc01	ckpt=/home/avifenesh/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=true	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
 # timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
 # cache	kv_quant=q8_0/q8_0	idxq=q8	golden_pin=true	seams_env=kvq,idxq=q8,trunkw8,hostcache=192
-# prefill-prof	tokens=30720	chunk=4096	wall_ms=19184
-moe.pfmoe	288	4658.4
-qsa.fa_mask	80	3208.0
-hyper.read	640	2312.4
-gdn.proj	240	1564.2
-moe.dequant	7769	1382.9
-gdn.conv_scan	240	1245.9
-qsa.idx_host	80	1010.0
-moe.router	320	689.2
-gdn.norm_gate_out	240	643.7
-qsa.proj	80	475.8
-moe.expert_gemms	7769	458.6
-moe.shared	320	412.0
-ple.host_ngram_gather	8	267.3
-hyper.write	640	257.5
-qsa.gate_wo	80	198.6
-moe.idx_gather	7769	113.3
-entry.embed	8	61.6
-ple.key_gate	8	48.1
-qsa.idx_proj	80	31.9
-ple.h2d	8	20.1
-ple.conv_write	8	14.8
-moe.reduce	32	11.7
-lm_head	1	1.2
-exit.mixer	1	1.1
+# prefill-prof	tokens=30720	chunk=4096	wall_ms=15970
+moe.pfmoe	288	4230.8
+qsa.fa_mask	80	2728.2
+hyper.read	640	1715.0
+moe.dequant	7767	1321.2
+gdn.conv_scan	240	1130.3
+qsa.idx_host	80	975.9
+gdn.proj	240	752.9
+moe.router	320	651.9
+moe.expert_gemms	7767	432.3
+gdn.norm_gate_out	240	361.3
+ple.host_ngram_gather	8	282.4
+qsa.proj	80	256.2
+hyper.write	640	254.7
+moe.shared	320	249.3
+qsa.gate_wo	80	117.3
+moe.idx_gather	7767	110.9
+entry.embed	8	45.9
+ple.key_gate	8	43.9
+qsa.idx_proj	80	28.4
+ple.h2d	8	18.7
+ple.conv_write	8	13.9
+moe.reduce	32	11.4
+exit.mixer	1	0.8
+lm_head	1	0.7
 logits.dtoh	1	0.1

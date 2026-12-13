@@ -1,10 +1,10 @@
-# qwen4exp_real_gate	label=pp30	binary_sha256=66c5264bffb62d305125dfaa18b01402fc37ea984f5e60277f0c80556cc61887	ckpt=/home/avifenesh/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=true	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# qwen4exp_real_gate	label=pp30	binary_sha256=098e4e407d9adbe9b237c03b7fd19f9781967277792cd23e84661c252c57dc01	ckpt=/home/avifenesh/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=true	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
 # timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
 # cache	kv_quant=q8_0/q8_0	idxq=q8	golden_pin=true	seams_env=kvq,idxq=q8,trunkw8,hostcache=192
-# load_seconds=63.8
+# load_seconds=40.6
 # vram	post-load	0, 5577 MiB, 24463 MiB
 # probe_tokens=10	ids=[760, 3841, 13477, 37550, 33075, 888, 279, 15217, 5388, 13]
-# prefill_seconds=1.07
+# prefill_seconds=0.38
 # vram	post-prefill	0, 21031 MiB, 24463 MiB
 record	rows	cols	max_abs	max_rel	mean_abs	ref_absmax
 layer0	10	8192	1.545e-2	1.260e-2	1.793e-4	1.266e0
