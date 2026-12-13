@@ -1037,6 +1037,10 @@ fn parse_args() -> Res<Args> {
                 args.opts.load_mtp = true;
                 args.spec_sampled = true;
             }
+            "--spec-prefill-chunk" => {
+                args.spec_opts.prefill_chunk = Some(value("--spec-prefill-chunk")?.parse()?);
+                args.spec_opts.wide_ring = Some(4 * args.spec_opts.prefill_chunk.unwrap_or(1024));
+            }
             "--spec-profile" => {
                 args.opts.load_mtp = true;
                 args.spec_profile = value("--spec-profile")?.parse()?;
@@ -3234,7 +3238,14 @@ fn main() -> Res<()> {
         if args.spec_profile > 0 {
             let k = args.spec_profile;
             let toks = 64usize;
-            let mut ss = model.alloc_state(&engine, spec_prompt.len() + toks + k + 4)?;
+            let mut ss = model.alloc_state_reserve(
+                &engine,
+                spec_prompt.len() + toks + k + 4,
+                args.spec_opts
+                    .prefill_chunk
+                    .unwrap_or(spec_prompt.len() + toks + k + 4),
+                None,
+            )?;
             let mut ds = model.mtp_state(de, spec_prompt.len() + toks + k + 4)?;
             // ROUNDS ONLY: the prompt + draft prefill are split into their own table below.
             // Before 2026-09-02 this profile attributed the all-rows prompt prefill — which
