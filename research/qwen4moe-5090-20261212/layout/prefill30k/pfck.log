@@ -1,0 +1,49 @@
+# qwen4exp_real_gate	label=pfck	binary_sha256=408bcd33b057b54a0eb72937ce25af2889f5f696a7a9e27a3b16ec64608a25f0	ckpt=/home/avifenesh/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=true	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
+# cache	kv_quant=q8_0/q8_0	idxq=q8	golden_pin=false	seams_env=kvq,idxq=q8,trunkw8,hostcache=192
+# vram	post-engine	0, 331 MiB, 24463 MiB
+# load	62.0s
+# vram	post-load	0, 4971 MiB, 24463 MiB
+# trunk-w8-diet	freed=1733.2MiB
+# vram	post-w8-diet	0, 6027 MiB, 24463 MiB	pool_used=2805MiB pool_reserved=5728MiB
+# pool	pre-promote	pool_used=2805MiB pool_reserved=5728MiB
+# promote-experts	reserve=3200MiB	budget=16550.3MiB	layers=38	bytes=16416.1MiB
+# vram	post-promote	0, 19851 MiB, 24463 MiB
+# hostcache	slots=192	layers=2	bytes=648.0MiB	bank_pinned=864.0MiB	bank_pageable=0.0MiB
+# ladder	state-allocated	0, 20461 MiB, 24463 MiB
+[idxpf-check] base_pos 0 t 4096: pooled 1024 rows, keep 524288 words: equal (bits)
+[idxpf-check] base_pos 0 t 4096: pooled 1024 rows, keep 524288 words: equal (bits)
+[idxpf-check] base_pos 0 t 4096: pooled 1024 rows, keep 524288 words: equal (bits)
+[idxpf-check] base_pos 0 t 4096: pooled 1024 rows, keep 524288 words: equal (bits)
+[idxpf-check] base_pos 0 t 4096: pooled 1024 rows, keep 524288 words: equal (bits)
+[idxpf-check] base_pos 0 t 4096: pooled 1024 rows, keep 524288 words: equal (bits)
+[idxpf-check] base_pos 0 t 4096: pooled 1024 rows, keep 524288 words: equal (bits)
+[idxpf-check] base_pos 0 t 4096: pooled 1024 rows, keep 524288 words: equal (bits)
+[idxpf-check] base_pos 0 t 4096: pooled 1024 rows, keep 524288 words: equal (bits)
+[idxpf-check] base_pos 0 t 4096: pooled 1024 rows, keep 524288 words: equal (bits)
+[idxpf-check] base_pos 4096 t 4096: pooled 2048 rows, keep 1048576 words: equal (bits)
+[idxpf-check] base_pos 4096 t 4096: pooled 2048 rows, keep 1048576 words: equal (bits)
+[idxpf-check] base_pos 4096 t 4096: pooled 2048 rows, keep 1048576 words: equal (bits)
+[idxpf-check] base_pos 4096 t 4096: pooled 2048 rows, keep 1048576 words: equal (bits)
+[idxpf-check] base_pos 4096 t 4096: pooled 2048 rows, keep 1048576 words: equal (bits)
+[idxpf-check] base_pos 4096 t 4096: pooled 2048 rows, keep 1048576 words: equal (bits)
+[idxpf-check] base_pos 4096 t 4096: pooled 2048 rows, keep 1048576 words: equal (bits)
+[idxpf-check] base_pos 4096 t 4096: pooled 2048 rows, keep 1048576 words: equal (bits)
+[idxpf-check] base_pos 4096 t 4096: pooled 2048 rows, keep 1048576 words: equal (bits)
+[idxpf-check] base_pos 4096 t 4096: pooled 2048 rows, keep 1048576 words: equal (bits)
+[idxpf-check] base_pos 8192 t 4096: pooled 3072 rows, keep 1572864 words: equal (bits)
+[idxpf-check] base_pos 8192 t 4096: pooled 3072 rows, keep 1572864 words: equal (bits)
+[idxpf-check] base_pos 8192 t 4096: pooled 3072 rows, keep 1572864 words: equal (bits)
+[idxpf-check] base_pos 8192 t 4096: pooled 3072 rows, keep 1572864 words: equal (bits)
+[idxpf-check] base_pos 8192 t 4096: pooled 3072 rows, keep 1572864 words: equal (bits)
+[idxpf-check] base_pos 8192 t 4096: pooled 3072 rows, keep 1572864 words: equal (bits)
+[idxpf-check] base_pos 8192 t 4096: pooled 3072 rows, keep 1572864 words: equal (bits)
+[idxpf-check] base_pos 8192 t 4096: pooled 3072 rows, keep 1572864 words: equal (bits)
+[idxpf-check] base_pos 8192 t 4096: pooled 3072 rows, keep 1572864 words: equal (bits)
+[idxpf-check] base_pos 8192 t 4096: pooled 3072 rows, keep 1572864 words: equal (bits)
+# ladder-progress	fill=12288	elapsed_s=4.5	0, 23565 MiB, 24463 MiB
+# ladder-rung	12288	4.5	4.5	3	8.7	8.4	8.9	115.25	rounds=5x8 medians=[8.7, 8.4, 8.4, 8.5, 8.4] spread=3.38% (escalated x5)	false	7733	0, 23567 MiB, 24463 MiB	283,58740,2031,9409,16,11,220,17,20,13,15,681,318,17,11,220,16,15,13,21,7025,1174,198,285,1042,293,283,58740,2031,9409,16,11,220,24,13,20,681,318,17,11,220
+
+# ladder-jitter	rung=12288	arm=rung-default	n=38 mean=8.68 med=8.37 sd=1.321 cv=15.23% p99=16.50 max=16.50 outliers_1.5x=1
+# ladder receipt: /home/avifenesh/projects/inference/memra-qwen4/research/qwen4moe-5090-20261212/layout/prefill30k/ladder-pfck.tsv
+EXIT 0

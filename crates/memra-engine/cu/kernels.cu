@@ -6445,6 +6445,118 @@ extern "C" __global__ void q4e_idx_dec_prep_f32(
                           Q4eIdxRawF32{raw, dim});
 }
 
+// ---- idxpf: device indexer selection for a PREFILL chunk -----------------------------------
+// The idxdec prep batched over a chunk: grid (heads, nq + nb). blockIdx.y < nq: scored query
+// row y (proj row y, its own rope row) -> q_out[y]; else pooled block block0 + (y - nq) (raw
+// rows dequantized, fp32 mean pool, k norm, rope) -> pooled[block]. Each (row, head) and each
+// block is q4e_idx_dec_prep_body's program verbatim (same ops, same order, IEEE intrinsics):
+// the same bits as the decode prep and the host twins.
+template <typename RawRow>
+__device__ __forceinline__ void q4e_idx_pf_prep_body(
+        const float* __restrict__ proj, long proj_stride, int heads, int dim,
+        const float* __restrict__ norms, const float* __restrict__ qrope,
+        const float* __restrict__ brope, float eps, int half, int nq, int block0, int bs,
+        float* __restrict__ q_out, float* __restrict__ pooled, RawRow raw) {
+    __shared__ float v[512];
+    __shared__ float inv;
+    const int y = blockIdx.y;
+    const float* w;
+    const float* rope;
+    float* out;
+    if (y < nq) {
+        const int h = blockIdx.x;
+        if (h >= heads) return;
+        const float* src = proj + (size_t)y * proj_stride + (size_t)h * dim;
+        for (int i = threadIdx.x; i < dim; i += blockDim.x) v[i] = src[i];
+        w = norms;
+        rope = qrope + (size_t)y * 2 * half;
+        out = q_out + ((size_t)y * heads + h) * dim;
+    } else {
+        if (blockIdx.x != 0) return;
+        const int b = block0 + (y - nq);
+        const int block_start = b * bs;
+        for (int i = threadIdx.x; i < dim; i += blockDim.x) {
+            float acc = 0.0f;
+            for (int o = 0; o < bs; ++o) acc = __fadd_rn(acc, raw(block_start + o, i));
+            v[i] = __fdiv_rn(acc, (float)bs);
+        }
+        w = norms + dim;
+        rope = brope + (size_t)(y - nq) * 2 * half;
+        out = pooled + (size_t)b * dim;
+    }
+    __syncthreads();
+    if (threadIdx.x == 0) {
+        float s = 0.0f;
+        for (int i = 0; i < dim; ++i) s = __fadd_rn(s, __fmul_rn(v[i], v[i]));
+        const float ms = __fdiv_rn(s, (float)dim);
+        inv = __fdiv_rn(1.0f, __fsqrt_rn(__fadd_rn(ms, eps)));
+    }
+    __syncthreads();
+    for (int i = threadIdx.x; i < dim; i += blockDim.x) v[i] = __fmul_rn(__fmul_rn(v[i], inv), w[i]);
+    __syncthreads();
+    for (int i = threadIdx.x; i < half; i += blockDim.x) {
+        const float c = rope[i], sn = rope[half + i];
+        const float f = v[i], s2 = v[i + half];
+        v[i] = __fsub_rn(__fmul_rn(f, c), __fmul_rn(s2, sn));
+        v[i + half] = __fadd_rn(__fmul_rn(f, sn), __fmul_rn(s2, c));
+    }
+    __syncthreads();
+    for (int i = threadIdx.x; i < dim; i += blockDim.x) out[i] = v[i];
+}
+
+extern "C" __global__ void q4e_idx_pf_prep_q8(
+        const float* __restrict__ proj, long proj_stride, int heads, int dim,
+        const float* __restrict__ norms, const float* __restrict__ qrope,
+        const float* __restrict__ brope, float eps, int half, int nq, int block0, int bs,
+        const unsigned char* __restrict__ raw, float* __restrict__ q_out,
+        float* __restrict__ pooled) {
+    q4e_idx_pf_prep_body(proj, proj_stride, heads, dim, norms, qrope, brope, eps, half, nq,
+                         block0, bs, q_out, pooled, Q4eIdxRawQ8{raw, dim});
+}
+
+extern "C" __global__ void q4e_idx_pf_prep_f32(
+        const float* __restrict__ proj, long proj_stride, int heads, int dim,
+        const float* __restrict__ norms, const float* __restrict__ qrope,
+        const float* __restrict__ brope, float eps, int half, int nq, int block0, int bs,
+        const float* __restrict__ raw, float* __restrict__ q_out, float* __restrict__ pooled) {
+    q4e_idx_pf_prep_body(proj, proj_stride, heads, dim, norms, qrope, brope, eps, half, nq,
+                         block0, bs, q_out, pooled, Q4eIdxRawF32{raw, dim});
+}
+
+// idxpf keep bitmap: row r of the chunk (visible = base_pos + r + 1). Rows before
+// first_scored keep [0, visible); scored rows keep each selected block's positions plus the
+// incomplete tail [complete*bs, visible) — the host fill_keep_row's bit set. grid t, block
+// 256, dynamic smem words * 4 bytes.
+extern "C" __global__ void q4e_idx_pf_keep(const int* __restrict__ sel, int budget, int bs,
+                                           int base_pos, int first_scored, int words,
+                                           unsigned* __restrict__ keep) {
+    extern __shared__ unsigned kw[];
+    const int r = blockIdx.x;
+    const int visible = base_pos + r + 1;
+    if (r < first_scored) {
+        for (int i = threadIdx.x; i < words; i += blockDim.x) {
+            const int lo = i * 32;
+            unsigned m = 0u;
+            if (lo + 32 <= visible) m = 0xffffffffu;
+            else if (lo < visible) m = (1u << (visible - lo)) - 1u;
+            kw[i] = m;
+        }
+    } else {
+        for (int i = threadIdx.x; i < words; i += blockDim.x) kw[i] = 0u;
+        __syncthreads();
+        const int* s = sel + (size_t)(r - first_scored) * budget;
+        for (int j = threadIdx.x; j < budget; j += blockDim.x) {
+            const int first = s[j] * bs;
+            for (int p = first; p < first + bs; ++p) atomicOr(&kw[p >> 5], 1u << (p & 31));
+        }
+        const int complete = visible / bs;
+        for (int p = complete * bs + threadIdx.x; p < visible; p += blockDim.x)
+            atomicOr(&kw[p >> 5], 1u << (p & 31));
+    }
+    __syncthreads();
+    for (int i = threadIdx.x; i < words; i += blockDim.x) keep[(size_t)r * words + i] = kw[i];
+}
+
 // Selected blocks (ascending, from qsa_index_topk_u32) -> the block-list position list
 // `rowsel_positions` builds on the host: every position of each selected block, then the
 // incomplete tail [complete*bs, visible).

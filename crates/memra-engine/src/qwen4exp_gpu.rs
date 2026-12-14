@@ -1037,6 +1037,9 @@ struct StepPool {
     /// `idxdec` on verify rows (t <= 8): per-row position counts; rows' positions sit back to
     /// back in `qsa.devpos.rows`.
     dev_sel_rows: Option<Vec<usize>>,
+    /// `idxpf`: the chunk's attention keep bitmap was built on the device and sits in the
+    /// `qsa.keep` slot (set by the selection, taken by the masked prefill attention).
+    dev_keep: bool,
     /// Sampled spec verify: when > 0, `forward` returns no host logits and leaves each row's
     /// top-`topk_k` (id, logit) pairs (value-descending) in `topk_out` instead.
     topk_k: usize,
@@ -1850,6 +1853,371 @@ pub fn set_gdn_mt(on: bool) {
 
 fn gdn_mt_on() -> bool {
     GDN_MT.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+/// `hcshort` (default ON): short non-verify chunks (2..PFGEMM_MIN_T rows, a later turn's
+/// prefill) read the hyper-connection gate through the MT program (12-row groups), each row the
+/// decode gate program, instead of the fused chain's per-row matvecs. OFF = the fused chain.
+pub const HC_SHORT_DEFAULT: bool = true;
+static HC_SHORT: std::sync::atomic::AtomicBool =
+    std::sync::atomic::AtomicBool::new(HC_SHORT_DEFAULT);
+
+pub fn set_hc_short(on: bool) {
+    HC_SHORT.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+fn hc_short_on() -> bool {
+    HC_SHORT.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+/// `idxpf` (default ON): a prefill chunk past the indexer budget selects on the device: the
+/// idxdec prep batched over the chunk (scored query rows + every pooled block the chunk
+/// completes, the same bits as the host twins), the existing scorer and top-k with device
+/// outputs, and the attention keep bitmap built by a kernel. No host prep, no read-back, no
+/// host bitmap: the chunk's indexer work stays on the stream. OFF = the host selection.
+/// `MEMRA_Q4E_IDXPF_CHECK=1` also runs the host selection and errors on any differing
+/// pooled-key or keep bit.
+pub const IDX_PF_DEFAULT: bool = true;
+static IDX_PF: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(IDX_PF_DEFAULT);
+
+pub fn set_idx_pf(on: bool) {
+    IDX_PF.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+fn idx_pf_on() -> bool {
+    IDX_PF.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+/// `plegate` (default OFF): the PLE block's gate (signed sqrt + sigmoid of the key/query dots)
+/// on the device (`ple_gate_f32`, the batch path's kernel) instead of a per-stream dtoh and
+/// host loop. NOT bit-identical to the host loop: at 30k the greedy continuation moved at
+/// token 11 of 426 (ladder pfl4 vs pfl3), for ~50 ms of host gate per 30k prefill. Kept as an
+/// opt-in arm; the host loop stays the default.
+pub const PLE_GATE_DEV_DEFAULT: bool = false;
+static PLE_GATE_DEV: std::sync::atomic::AtomicBool =
+    std::sync::atomic::AtomicBool::new(PLE_GATE_DEV_DEFAULT);
+
+pub fn set_ple_gate_dev(on: bool) {
+    PLE_GATE_DEV.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+fn ple_gate_dev_on() -> bool {
+    PLE_GATE_DEV.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+fn idx_pf_check_on() -> bool {
+    static V: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *V.get_or_init(|| std::env::var("MEMRA_Q4E_IDXPF_CHECK").is_ok_and(|v| v == "1"))
+}
+
+/// One row of the masked prefill attention's keep bitmap from its selection: full rows keep
+/// [0, visible); else every selected block plus the incomplete tail block.
+fn fill_keep_row(row: &mut [u32], sel: &RowSel, block_size: usize) {
+    fn setb(row: &mut [u32], p: usize) {
+        row[p >> 5] |= 1u32 << (p & 31);
+    }
+    if sel.full {
+        (0..sel.visible).for_each(|p| setb(row, p));
+    } else {
+        let word_block = block_size > 0 && 32 % block_size == 0;
+        let bmask: u32 = if word_block && block_size < 32 {
+            (1u32 << block_size) - 1
+        } else {
+            u32::MAX
+        };
+        for &block in &sel.blocks {
+            let first = block as usize * block_size;
+            if word_block {
+                row[first >> 5] |= bmask << (first & 31);
+            } else {
+                (first..first + block_size).for_each(|p| setb(row, p));
+            }
+        }
+        let complete = sel.visible / block_size;
+        (complete * block_size..sel.visible).for_each(|p| setb(row, p));
+    }
+}
+
+/// `idxpf` device selection for a prefill chunk (see `IDX_PF_DEFAULT`). Caller guarantees the
+/// device raw cache holds rows [0, base_pos + t), the pooled mirror rows [0, pooled_dev_rows)
+/// are valid, and rows [first_scored, t) are past the budget. Leaves the keep bitmap
+/// [t, ceil(t_kv / 32)] in the `qsa.keep` slot and sets `ws.dev_keep`.
+#[allow(clippy::too_many_arguments)]
+fn idx_pf_select_dev(
+    e: &Engine,
+    ws: &mut StepPool,
+    qsa: &QsaW,
+    eps: f32,
+    idx_proj: &CudaSlice<f32>,
+    raw_dev: &Option<IdxRawDev>,
+    pooled_dev: &mut Option<CudaSlice<f32>>,
+    pooled_dev_rows: &mut usize,
+    base_pos: usize,
+    t: usize,
+    pos_off: usize,
+    first_scored: usize,
+) -> Res<Vec<RowSel>> {
+    let overlay = &qsa.overlay;
+    let heads = overlay.query_heads as usize;
+    let dim = overlay.head_dim as usize;
+    let bs = overlay.block_size as usize;
+    let budget = overlay.budget_blocks as usize;
+    let rope_dims = overlay.rope_dimensions as usize;
+    let base = qsa.attn.rope.base;
+    let yarn = qsa.yarn.as_ref().map(|y| (y.ff_host.as_slice(), y.mscale));
+    let qk_width = (heads + overlay.kv_heads as usize) * dim;
+    let half = rope_dims.min(dim) / 2;
+    let t_kv = base_pos + t;
+    let last_complete = t_kv / bs;
+    let block0 = *pooled_dev_rows;
+    let nb = last_complete.saturating_sub(block0);
+    let nq = t - first_scored;
+    if nq == 0 || half == 0 {
+        return Err("idxpf: no scored rows or no rope dims".into());
+    }
+    // Pooled mirror capacity (doubling, rows kept).
+    if pooled_dev
+        .as_ref()
+        .is_none_or(|m| m.len() < last_complete * dim)
+    {
+        let cap_rows = last_complete.next_power_of_two().max(1024);
+        let mut fresh = e.zeros(cap_rows * dim)?;
+        if let Some(old) = pooled_dev.as_ref() {
+            if block0 > 0 {
+                e.copy_range_into(&mut fresh, 0, old, 0, block0 * dim)?;
+            }
+        }
+        *pooled_dev = Some(fresh);
+    }
+    // Rope rows: the host twin's own table arithmetic (host_rope_table), rows threaded.
+    let w = 2 * half;
+    let rope_rows = |positions: &[usize]| -> Vec<f32> {
+        let mut out = vec![0.0f32; positions.len().max(1) * w];
+        let fill = |p0: usize, part: &mut [f32]| {
+            for (i, row) in part.chunks_exact_mut(w).enumerate() {
+                if let Some(&pos) = positions.get(p0 + i) {
+                    row.copy_from_slice(&host_rope_table(dim, rope_dims, base, yarn, pos));
+                }
+            }
+        };
+        if positions.len() >= 256 {
+            let threads = std::thread::available_parallelism()
+                .map(|n| n.get())
+                .unwrap_or(1)
+                .clamp(1, 16);
+            let per = positions.len().div_ceil(threads);
+            std::thread::scope(|scope| {
+                for (k, part) in out.chunks_mut(per * w).enumerate() {
+                    let fill = &fill;
+                    scope.spawn(move || fill(k * per, part));
+                }
+            });
+        } else {
+            fill(0, &mut out);
+        }
+        out
+    };
+    let qpos: Vec<usize> = (first_scored..t)
+        .map(|qt| base_pos + qt + pos_off)
+        .collect();
+    let bpos: Vec<usize> = (block0..last_complete).map(|b| b * bs + pos_off).collect();
+    let qrope = rope_rows(&qpos);
+    let brope = rope_rows(&bpos);
+    let mut norms = Vec::with_capacity(2 * dim);
+    norms.extend_from_slice(&qsa.idx_q_norm);
+    norms.extend_from_slice(&qsa.idx_k_norm);
+    let norms_dev = ws.take_f32_h2d(e, "idxpf.norms", &norms, 0)?;
+    let qrope_dev = ws.take_f32_h2d(e, "idxpf.qrope", &qrope, 0)?;
+    let brope_dev = ws.take_f32_h2d(e, "idxpf.brope", &brope, 0)?;
+    let mut q_dev = e.uninit(nq * heads * dim)?;
+    {
+        let mirror = pooled_dev.as_mut().ok_or("idxpf: no pooled-key mirror")?;
+        let proj_view = idx_proj.slice(first_scored * qk_width..t * qk_width);
+        let cfg = LaunchConfig {
+            grid_dim: (heads as u32, (nq + nb) as u32, 1),
+            block_dim: (128, 1, 1),
+            shared_mem_bytes: 0,
+        };
+        let (ps, hi, di, hf, nqi, b0, bsi) = (
+            qk_width as i64,
+            heads as i32,
+            dim as i32,
+            half as i32,
+            nq as i32,
+            block0 as i32,
+            bs as i32,
+        );
+        let stream = e.gpu.stream();
+        let name = match raw_dev {
+            Some(IdxRawDev::Q8(_)) => "q4e_idx_pf_prep_q8",
+            Some(IdxRawDev::F32(_)) => "q4e_idx_pf_prep_f32",
+            _ => return Err("idxpf: raw-key device cache is not q8_0 or f32".into()),
+        };
+        let f = e.func(name);
+        let mut b = stream.launch_builder(&f);
+        b.arg(&proj_view)
+            .arg(&ps)
+            .arg(&hi)
+            .arg(&di)
+            .arg(&norms_dev)
+            .arg(&qrope_dev)
+            .arg(&brope_dev)
+            .arg(&eps)
+            .arg(&hf)
+            .arg(&nqi)
+            .arg(&b0)
+            .arg(&bsi);
+        match raw_dev {
+            Some(IdxRawDev::Q8(raw)) => {
+                b.arg(raw);
+            }
+            Some(IdxRawDev::F32(raw)) => {
+                b.arg(raw);
+            }
+            _ => unreachable!("checked above"),
+        }
+        b.arg(&mut q_dev).arg(&mut *mirror);
+        unsafe {
+            b.launch(cfg)?;
+        }
+    }
+    *pooled_dev_rows = last_complete;
+    // Scores + top-k in the host path's row sub-batches (same scorer calls, device outputs).
+    let score_cap_mf: usize = std::env::var("MEMRA_Q4E_IDX_SCORE_CAP_MF")
+        .ok()
+        .and_then(|v| v.parse::<usize>().ok())
+        .filter(|v| *v > 0)
+        .unwrap_or(32);
+    let score_cap = score_cap_mf << 20;
+    let batch_max = last_complete;
+    let per = (score_cap / batch_max.max(1)).max(1);
+    let scale = (dim as f32).sqrt();
+    let mut sel_all = e.alloc_uninit::<i32>(nq * budget)?;
+    let mirror = pooled_dev.as_ref().ok_or("idxpf: no pooled-key mirror")?;
+    let mut done = 0usize;
+    while done < nq {
+        let n = per.min(nq - done);
+        // Slab-sized transients (up to 128 MB each) are freed per call, as in the host path:
+        // parked in the step pool they would stay resident across layers.
+        let mut scores_dev = e.uninit(n * batch_max)?;
+        if idx_gemm_on() && n > 1 {
+            let sub = ((32usize << 20) / (heads * batch_max).max(1)).clamp(1, n);
+            let mut s_all = e.uninit(sub * heads * batch_max)?;
+            let kview = mirror.slice(0..batch_max * dim);
+            let mut r0 = 0;
+            while r0 < n {
+                let nr = sub.min(n - r0);
+                let qv = q_dev.slice((done + r0) * heads * dim..(done + r0 + nr) * heads * dim);
+                e.linear_device_into(&qv, &kview, &mut s_all, nr * heads, dim, batch_max)?;
+                let f = e.func("qsa_idx_relu_sum_f32");
+                let cfg = LaunchConfig {
+                    grid_dim: (batch_max.div_ceil(256) as u32, nr as u32, 1),
+                    block_dim: (256, 1, 1),
+                    shared_mem_bytes: 0,
+                };
+                let (hi, nbi, ri) = (heads as i32, batch_max as i32, nr as i32);
+                let mut ov = scores_dev.slice_mut(r0 * batch_max..(r0 + nr) * batch_max);
+                let stream = e.gpu.stream();
+                let mut lb = stream.launch_builder(&f);
+                lb.arg(&s_all)
+                    .arg(&mut ov)
+                    .arg(&hi)
+                    .arg(&nbi)
+                    .arg(&ri)
+                    .arg(&scale);
+                unsafe {
+                    lb.launch(cfg)?;
+                }
+                r0 += nr;
+            }
+            drop(s_all);
+        } else {
+            let mut qb = e.uninit(n * heads * dim)?;
+            e.copy_range_into(&mut qb, 0, &q_dev, done * heads * dim, n * heads * dim)?;
+            launch_qsa_index_score(
+                e,
+                &qb,
+                mirror,
+                &mut scores_dev,
+                heads,
+                dim,
+                batch_max,
+                n,
+                scale,
+            )?;
+        }
+        let counts: Vec<i32> = (0..n)
+            .map(|i| ((base_pos + first_scored + done + i + 1) / bs) as i32)
+            .collect();
+        let counts_dev = ws.take_i32(e, "idxpf.cnt", &counts, 0)?;
+        {
+            let mut ov = sel_all.slice_mut(done * budget..(done + n) * budget);
+            let f = e.func("qsa_index_topk_u32");
+            let cfg = LaunchConfig {
+                grid_dim: (n as u32, 1, 1),
+                block_dim: (256, 1, 1),
+                shared_mem_bytes: 0,
+            };
+            let (st, bu, ro) = (batch_max as i32, budget as i32, n as i32);
+            let stream = e.gpu.stream();
+            let mut b = stream.launch_builder(&f);
+            b.arg(&scores_dev)
+                .arg(&counts_dev)
+                .arg(&mut ov)
+                .arg(&st)
+                .arg(&bu)
+                .arg(&ro);
+            unsafe {
+                b.launch(cfg)?;
+            }
+        }
+        ws.put_i32("idxpf.cnt", counts_dev);
+        drop(scores_dev);
+        done += n;
+    }
+    let words = t_kv.div_ceil(32);
+    let mut keep = e.alloc_uninit::<i32>(t * words)?;
+    {
+        let f = e.func("q4e_idx_pf_keep");
+        let cfg = LaunchConfig {
+            grid_dim: (t as u32, 1, 1),
+            block_dim: (256, 1, 1),
+            shared_mem_bytes: (words * 4) as u32,
+        };
+        let (bu, bsi, bp, fs, wi) = (
+            budget as i32,
+            bs as i32,
+            base_pos as i32,
+            first_scored as i32,
+            words as i32,
+        );
+        let stream = e.gpu.stream();
+        let mut b = stream.launch_builder(&f);
+        b.arg(&sel_all)
+            .arg(&bu)
+            .arg(&bsi)
+            .arg(&bp)
+            .arg(&fs)
+            .arg(&wi)
+            .arg(&mut keep);
+        unsafe {
+            b.launch(cfg)?;
+        }
+    }
+    ws.put_i32("qsa.keep", keep);
+    drop(sel_all);
+    drop(q_dev);
+    ws.put_f32("idxpf.norms", norms_dev);
+    ws.put_f32("idxpf.qrope", qrope_dev);
+    ws.put_f32("idxpf.brope", brope_dev);
+    ws.dev_keep = true;
+    Ok((0..t)
+        .map(|qt| RowSel {
+            full: qt < first_scored,
+            blocks: Vec::new(),
+            visible: base_pos + qt + 1,
+        })
+        .collect())
 }
 
 /// `q8twt`: verify-width (t 2..=8) resident trunkw8 matvecs take the compile-time-T twin
@@ -3926,6 +4294,9 @@ pub fn seam_state(name: &str) -> Option<bool> {
         "selv3" => sel_v3_on(),
         "gdnstep" => gdn_step_on(),
         "gdnmt" => gdn_mt_on(),
+        "hcshort" => hc_short_on(),
+        "idxpf" => idx_pf_on(),
+        "plegate" => ple_gate_dev_on(),
         "q8twt" => q8_twt_on(),
         "w8t" => w8t_on(),
         "pfcache" => pf_cache_on(),
@@ -4067,6 +4438,9 @@ fn seam_dispatch(name: &str, on: bool, value: Option<&str>, apply: bool) -> bool
         "selv3" => seam!(set_sel_v3(on)),
         "gdnstep" => seam!(set_gdn_step(on)),
         "gdnmt" => seam!(set_gdn_mt(on)),
+        "hcshort" => seam!(set_hc_short(on)),
+        "idxpf" => seam!(set_idx_pf(on)),
+        "plegate" => seam!(set_ple_gate_dev(on)),
         "q8twt" => seam!(set_q8_twt(on)),
         "w8t" => seam!(set_w8t(on)),
         "pfcache" => seam!(set_pf_cache(on)),
@@ -4222,10 +4596,6 @@ fn prof_section<T>(e: &Engine, name: &'static str, f: impl FnOnce() -> Res<T>) -
 }
 
 // ---------------------------------------------------------------- host twins (oracle math)
-
-fn host_sigmoid(x: f32) -> f32 {
-    1.0 / (1.0 + (-x).exp())
-}
 
 /// memra_reference `softmax_in_place` twin.
 fn host_softmax(values: &mut [f32]) {
@@ -14008,6 +14378,59 @@ impl Qwen4ExpGpu {
         let rank = gate_rank(gate, hidden, streams)?;
         let micro_norm = micro_norm_on();
         let micro_inj = micro_inj_on();
+        // hcshort: short non-verify chunks (13..PFGEMM_MIN_T rows: a later turn's prefill) run
+        // the MT gate program in groups of 12 rows (each row the decode gate program, as verify
+        // rows run it) instead of the fused chain's per-row matvecs. t <= 12 non-verify chunks
+        // take the MT program directly below.
+        const MT_ROWS: usize = 12;
+        if !exact
+            && t > MT_ROWS
+            && t < PFGEMM_MIN_T
+            && hc_short_on()
+            && hc_diet_on()
+            && trunk_bf16_on()
+            && micro_inj
+            && planes.len() == streams
+        {
+            let stream = e.gpu.stream();
+            let base: Vec<u64> = planes.iter().map(|p| p.device_ptr(&stream).0).collect();
+            let mut mixed = ws.take_f32(e, "hc.mixed.c", t * hidden, 0)?;
+            let mut all = if with_inject {
+                Some(ws.take_f32(e, "hc.inj_all.c", streams * t, 0)?)
+            } else {
+                None
+            };
+            let mut c0 = 0usize;
+            while c0 < t {
+                let tc = (t - c0).min(MT_ROWS);
+                let tab: Vec<u64> = base.iter().map(|&p| p + (c0 * hidden * 4) as u64).collect();
+                let ptrs_c = ws.take_u64_h2d(e, "hc.ptrs.c", &tab, 0)?;
+                let (m, inj) =
+                    self.gate_read_inner(e, ws, &ptrs_c, gate, planes, tc, eps, with_inject, true)?;
+                ws.put_u64("hc.ptrs.c", ptrs_c);
+                e.copy_range_into(&mut mixed, c0 * hidden, &m, 0, tc * hidden)?;
+                ws.put_f32("hc.mixed", m);
+                match inj {
+                    InjectOut::Slab(s) => {
+                        if let Some(all) = all.as_mut() {
+                            for st in 0..streams {
+                                e.copy_range_into(all, st * t + c0, &s, st * tc, tc)?;
+                            }
+                        }
+                        ws.put_f32("hc.inj_all", s);
+                    }
+                    InjectOut::Rows(rows) => put_inject(ws, InjectOut::Rows(rows)),
+                }
+                c0 += tc;
+            }
+            let inject_out = match all {
+                Some(all) => InjectOut::Slab(all),
+                None => InjectOut::Rows(Vec::new()),
+            };
+            return Ok((mixed, inject_out));
+        }
+        // t <= 12 non-verify chunks: the MT program too (the chunk rows the decode gate program)
+        let exact = exact || (t > 1 && t <= MT_ROWS && hc_short_on());
         // Hyper-gate diet (round 4): the whole read gate in THREE launches. Requires the
         // bf16 twins + the Slab inject posture (micro_inj — take_inject's form contract)
         // + real geometry; anything else falls back to the fused chain below.
@@ -14893,7 +15316,38 @@ impl Qwen4ExpGpu {
                 .as_ref()
                 .is_some_and(|m| m.len() >= last_complete * idx_dim)
             && *pooled_dev_rows + 1 >= dec_complete;
-        if *raw_dev_rows > host_rows && !(dev_cache && all_full) && !dev_dec && !dev_dec_rows {
+        // idxpf: a prefill chunk past the budget selects on the device (see IDX_PF_DEFAULT).
+        let budget_blocks = overlay.budget_blocks as usize;
+        let first_scored = ((budget_blocks + 1) * block_size)
+            .saturating_sub(base_pos + 1)
+            .min(t);
+        let dev_pf = idx_pf_on()
+            && ws.dev_sel_ok
+            && !exact
+            && t >= PFGEMM_MIN_T
+            && prefill_fa_on()
+            && qsa.attn.key_head_dim as usize == 256
+            && !all_full
+            && first_scored < t
+            && dev_cache
+            && step_ws_on()
+            && idx_dev_on()
+            && idx_sel_on()
+            && !idx_sel_audit_on()
+            && idx_audit.is_none()
+            && idx_dim <= 512
+            && *raw_dev_rows == base_pos
+            && host_rows <= base_pos
+            && matches!(&*raw_keys, IdxRawCache::Q8(_) | IdxRawCache::F32(_))
+            && t_kv.div_ceil(32) <= 12288
+            && (t - first_scored) + ((base_pos + t) / block_size).saturating_sub(*pooled_dev_rows)
+                <= 65535;
+        if *raw_dev_rows > host_rows
+            && !(dev_cache && all_full)
+            && !dev_dec
+            && !dev_dec_rows
+            && !dev_pf
+        {
             // Lazy host materialization (or an ON->OFF flip's debt): dtoh the delta
             // VERBATIM — quantized formats materialize their own bytes, no re-quant,
             // so the seam's bit-identity contract is preserved per format.
@@ -15044,6 +15498,83 @@ impl Qwen4ExpGpu {
             for row in 0..t {
                 twin.extend_from_slice(&rows_f[row * qk_width + q_off..(row + 1) * qk_width]);
             }
+        }
+        if dev_pf {
+            let sels = prof_section(e, "qsa.idx_dev_pf", || {
+                idx_pf_select_dev(
+                    e,
+                    ws,
+                    qsa,
+                    eps,
+                    &idx_proj,
+                    raw_dev,
+                    pooled_dev,
+                    pooled_dev_rows,
+                    base_pos,
+                    t,
+                    pos_off,
+                    first_scored,
+                )
+            })?;
+            if idx_pf_check_on() {
+                // Instrument: the host selection over the same chunk (host raw/pooled caches
+                // materialized), then pooled rows and keep words compared bit for bit.
+                idx_materialize_host(e, raw_keys, raw_dev, *raw_dev_rows, idx_dim)?;
+                let idx_rows = e.dtoh_view(&idx_proj.slice(0..t * qk_width))?;
+                let host_sels = indexer_select_rows(
+                    overlay,
+                    base,
+                    qsa.yarn.as_ref().map(|y| (y.ff_host.as_slice(), y.mscale)),
+                    eps,
+                    &qsa.idx_q_norm,
+                    &qsa.idx_k_norm,
+                    &idx_rows,
+                    raw_keys,
+                    pooled_keys,
+                    Some((e, pooled_dev, pooled_dev_rows)),
+                    base_pos,
+                    t,
+                    t_kv,
+                    pos_off,
+                )?;
+                let last_complete = t_kv / block_size;
+                let mirror = pooled_dev.as_ref().ok_or("idxpf check: no mirror")?;
+                let dev_pooled = e.dtoh_view(&mirror.slice(0..last_complete * idx_dim))?;
+                let bad_pool = dev_pooled
+                    .iter()
+                    .zip(&pooled_keys[..last_complete * idx_dim])
+                    .filter(|(a, b)| a.to_bits() != b.to_bits())
+                    .count();
+                let words = t_kv.div_ceil(32);
+                let mut host_keep = vec![0u32; t * words];
+                for (r, sel) in host_sels.iter().enumerate() {
+                    fill_keep_row(&mut host_keep[r * words..(r + 1) * words], sel, block_size);
+                }
+                let keep = ws.take_i32_slot(e, "qsa.keep", t * words, 0)?;
+                let mut dev_keep = e.dtoh_i32(&keep)?;
+                dev_keep.truncate(t * words);
+                ws.put_i32("qsa.keep", keep);
+                let bad_keep = dev_keep
+                    .iter()
+                    .zip(&host_keep)
+                    .filter(|(a, b)| **a as u32 != **b)
+                    .count();
+                if bad_pool + bad_keep > 0 {
+                    return Err(format!(
+                        "idxpf check: base_pos {base_pos} t {t}: pooled {bad_pool} / keep \
+                         {bad_keep} words differ from the host selection"
+                    )
+                    .into());
+                }
+                eprintln!(
+                    "[idxpf-check] base_pos {base_pos} t {t}: pooled {} rows, keep {} words: \
+                     equal (bits)",
+                    last_complete,
+                    t * words
+                );
+            }
+            ws.put_f32("qsa.idxp", idx_proj);
+            return Ok(sels);
         }
         if dev_dec_rows {
             let budget = overlay.budget_blocks as usize;
@@ -15482,68 +16013,53 @@ impl Qwen4ExpGpu {
         // visible); else each selected block plus the incomplete tail block).
         let pffa_mask =
             !pffa && t >= PFGEMM_MIN_T && prefill_fa_on() && hd == 256 && sels.len() == t;
+        let dev_keep = std::mem::take(&mut ws.dev_keep);
+        if dev_keep && !pffa_mask {
+            return Err("idxpf: a device keep bitmap without the masked prefill attention".into());
+        }
         // fdec: decode / verify rows on the split-K block-list kernels (either cache form; the
         // f32 cache's masked path reads the same positions).
         let fdec = !pffa && !pffa_mask && fdec_on() && t <= FDEC_MAX_T && sels.len() == t;
         let attended = if pffa_mask {
             prof_section(e, "qsa.fa_mask", || {
                 let words = t_kv.div_ceil(32);
-                let mut keep = vec![0u32; t * words];
                 // Same bits as the per-position loop: a block whose positions stay inside one
                 // 32-bit word (block_size divides 32, block-aligned starts) is one mask OR; rows
                 // fill on host threads (independent rows), then the words upload as-is.
-                let fill_row = |row: &mut [u32], sel: &RowSel| {
-                    fn setb(row: &mut [u32], p: usize) {
-                        row[p >> 5] |= 1u32 << (p & 31);
-                    }
-                    if sel.full {
-                        (0..sel.visible).for_each(|p| setb(row, p));
-                    } else {
-                        let word_block = block_size > 0 && 32 % block_size == 0;
-                        let bmask: u32 = if word_block && block_size < 32 {
-                            (1u32 << block_size) - 1
-                        } else {
-                            u32::MAX
-                        };
-                        for &block in &sel.blocks {
-                            let first = block as usize * block_size;
-                            if word_block {
-                                row[first >> 5] |= bmask << (first & 31);
-                            } else {
-                                (first..first + block_size).for_each(|p| setb(row, p));
-                            }
-                        }
-                        let complete = sel.visible / block_size;
-                        (complete * block_size..sel.visible).for_each(|p| setb(row, p));
-                    }
-                };
-                const KEEP_PAR_MIN: usize = 256;
-                if t >= KEEP_PAR_MIN {
-                    let threads = std::thread::available_parallelism()
-                        .map(|n| n.get())
-                        .unwrap_or(1)
-                        .clamp(1, 16);
-                    let per = t.div_ceil(threads);
-                    std::thread::scope(|scope| {
-                        for (ci, part) in keep.chunks_mut(per * words).enumerate() {
-                            let sels = &sels;
-                            let fill_row = &fill_row;
-                            scope.spawn(move || {
-                                for (j, row) in part.chunks_mut(words).enumerate() {
-                                    fill_row(row, &sels[ci * per + j]);
-                                }
-                            });
-                        }
-                    });
+                let fill_row = |row: &mut [u32], sel: &RowSel| fill_keep_row(row, sel, block_size);
+                let keep_dev = if dev_keep {
+                    ws.take_i32_slot(e, "qsa.keep", t * words, 0)?
                 } else {
-                    for (r, sel) in sels.iter().enumerate() {
-                        fill_row(&mut keep[r * words..(r + 1) * words], sel);
+                    let mut keep = vec![0u32; t * words];
+                    const KEEP_PAR_MIN: usize = 256;
+                    if t >= KEEP_PAR_MIN {
+                        let threads = std::thread::available_parallelism()
+                            .map(|n| n.get())
+                            .unwrap_or(1)
+                            .clamp(1, 16);
+                        let per = t.div_ceil(threads);
+                        std::thread::scope(|scope| {
+                            for (ci, part) in keep.chunks_mut(per * words).enumerate() {
+                                let sels = &sels;
+                                let fill_row = &fill_row;
+                                scope.spawn(move || {
+                                    for (j, row) in part.chunks_mut(words).enumerate() {
+                                        fill_row(row, &sels[ci * per + j]);
+                                    }
+                                });
+                            }
+                        });
+                    } else {
+                        for (r, sel) in sels.iter().enumerate() {
+                            fill_row(&mut keep[r * words..(r + 1) * words], sel);
+                        }
                     }
-                }
-                // u32 -> i32 is a bit-preserving reinterpretation of the same words.
-                let keep_i: &[i32] =
-                    unsafe { std::slice::from_raw_parts(keep.as_ptr() as *const i32, keep.len()) };
-                let keep_dev = e.htod_i32(keep_i)?;
+                    // u32 -> i32 is a bit-preserving reinterpretation of the same words.
+                    let keep_i: &[i32] = unsafe {
+                        std::slice::from_raw_parts(keep.as_ptr() as *const i32, keep.len())
+                    };
+                    e.htod_i32(keep_i)?
+                };
                 let n_kv = t_kv * nkv * hd;
                 // q8q8 cache: dequantize straight to bf16 (the values the f32 -> bf16 pass would
                 // produce) and hand the masked kernel bf16 K/V — no f32 intermediates.
@@ -18563,10 +19079,10 @@ impl Qwen4ExpGpu {
             }
             Ok(out)
         };
-        let (value, mut dots_host) = prof_section(e, "ple.key_gate", || {
+        let (value, gates) = prof_section(e, "ple.key_gate", || {
             let value = lin_rows(&emb, &ple.value_proj, embed_dim, hidden)?;
             let ones = e.htod(&vec![1.0f32; hidden])?;
-            let mut dots_host = vec![0.0f32; streams * t];
+            let mut dots_all = e.uninit(streams * t)?;
             for s in 0..streams {
                 let key = lin_rows(&emb, &ple.key_proj[s], embed_dim, hidden)?;
                 let mut key_normed = e.uninit(t * hidden)?;
@@ -18576,27 +19092,47 @@ impl Qwen4ExpGpu {
                 let mut prod = e.uninit(t * hidden)?;
                 e.mul(&key_normed, &query, &mut prod, t * hidden)?;
                 let dots = lin_rows(&prod, &ones, hidden, 1)?;
-                dots_host[s * t..(s + 1) * t].copy_from_slice(&e.dtoh(&dots)?);
+                e.copy_range_into(&mut dots_all, s * t, &dots, 0, t)?;
             }
-            Ok((value, dots_host))
-        })?;
-        // signed sqrt + sigmoid (modular L770; torch sign(0) = 0) — host scalars.
-        for dot in dots_host.iter_mut() {
-            let gate = *dot / (hidden as f32).sqrt();
-            let magnitude = gate.abs().max(1e-6).sqrt();
-            let signed = if gate > 0.0 {
-                magnitude
-            } else if gate < 0.0 {
-                -magnitude
+            // signed sqrt + sigmoid (modular L770; torch sign(0) = 0) on the device:
+            // ple_gate_f32 is the host gate's arithmetic (correctly rounded exp), so the
+            // chunk keeps its stream (no per-stream dtoh). `plegate=0`: the host gate.
+            let mut gates = e.uninit(streams * t)?;
+            if !ple_gate_dev_on() {
+                let mut host = e.dtoh(&dots_all)?;
+                for dot in host.iter_mut() {
+                    let gate = *dot / (hidden as f32).sqrt();
+                    let magnitude = gate.abs().max(1e-6).sqrt();
+                    let signed = if gate > 0.0 {
+                        magnitude
+                    } else if gate < 0.0 {
+                        -magnitude
+                    } else {
+                        0.0
+                    };
+                    *dot = 1.0 / (1.0 + (-signed).exp());
+                }
+                let up = e.htod(&host)?;
+                e.copy_range_into(&mut gates, 0, &up, 0, streams * t)?;
             } else {
-                0.0
-            };
-            *dot = host_sigmoid(signed);
-        }
+                let f = e.func("ple_gate_f32");
+                let n = (streams * t) as i32;
+                let sq = (hidden as f32).sqrt();
+                let cfg = LaunchConfig::for_num_elems(n as u32);
+                let stream = e.gpu.stream();
+                let mut lb = stream.launch_builder(&f);
+                lb.arg(&dots_all).arg(&mut gates).arg(&n).arg(&sq);
+                unsafe {
+                    lb.launch(cfg)?;
+                }
+            }
+            Ok((value, gates))
+        })?;
 
         prof_section(e, "ple.conv_write", || {
+            let mut g = e.uninit(t)?;
             for s in 0..streams {
-                let g = e.htod(&dots_host[s * t..(s + 1) * t])?;
+                e.copy_range_into(&mut g, 0, &gates, s * t, t)?;
                 let mut gated = e.zeros(t * hidden)?;
                 e.add_scaled_rows(&value, &g, &mut gated, hidden, t)?;
                 let mut normed = e.uninit(t * hidden)?;
