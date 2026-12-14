@@ -859,8 +859,13 @@ fn serve_loop(
                     .take()
                     .expect("an active request's slot holds a state");
                 let mut run = |st: &mut Qwen4ExpState| {
-                    up.model
-                        .prefill_extend(&up.e, &a.prompt[s0..s1], st, cfg.chunk)
+                    up.model.prefill_extend_ahead(
+                        &up.e,
+                        &a.prompt[s0..s1],
+                        st,
+                        cfg.chunk,
+                        &a.prompt[s1..],
+                    )
                 };
                 let t_pf = Instant::now();
                 let mut out = run(&mut st);

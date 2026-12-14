@@ -604,6 +604,29 @@ struct PleState {
     ngram_ids: Vec<i64>,
     ngram_history: Vec<i64>,
     ngram_last_eos: i64,
+    /// `plepre`: the next chunk's gathered n-gram rows, built on threads while the previous
+    /// chunk ran: (start position, hash of the history before it, its tokens, rows
+    /// [tokens, embed_dim]). Used only when all three keys match the chunk being run.
+    pre: Option<PlePre>,
+}
+
+struct PlePre {
+    start: usize,
+    hist_hash: u64,
+    tokens: Vec<u32>,
+    rows: Vec<f32>,
+}
+
+/// FNV-1a over token ids (the `plepre` history key).
+fn tok_hash(tokens: &[u32]) -> u64 {
+    let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+    for &t in tokens {
+        for b in t.to_le_bytes() {
+            h ^= u64::from(b);
+            h = h.wrapping_mul(0x0100_0000_01b3);
+        }
+    }
+    h
 }
 
 // ---- Quantized-cache storage (kvq/idxq lanes) --------------------------------------
@@ -2983,6 +3006,21 @@ fn ple_warm_on() -> bool {
     PLE_WARM.load(std::sync::atomic::Ordering::Relaxed)
 }
 
+/// `plepre` (default ON, with plewarm): the lookahead threads build the next chunk's gathered
+/// n-gram rows (not only fault their pages), and the chunk's PLE block takes them when start,
+/// history and tokens match: the chunk boundary no longer waits on the host gather. Same rows
+/// (the gather's own reads). OFF = plewarm's page faulting only.
+pub const PLE_PRE_DEFAULT: bool = true;
+static PLE_PRE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(PLE_PRE_DEFAULT);
+
+pub fn set_ple_pre(on: bool) {
+    PLE_PRE.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+fn ple_pre_on() -> bool {
+    PLE_PRE.load(std::sync::atomic::Ordering::Relaxed)
+}
+
 /// `pfhi` (default ON): prefill dense GEMMs run the bf16 HI plane only
 /// (activations rounded to bf16) instead of the hi + lo split pair.
 pub const PF_HI_ONLY_DEFAULT: bool = true;
@@ -4296,6 +4334,7 @@ pub fn seam_state(name: &str) -> Option<bool> {
         "gdnmt" => gdn_mt_on(),
         "hcshort" => hc_short_on(),
         "idxpf" => idx_pf_on(),
+        "plepre" => ple_pre_on(),
         "plegate" => ple_gate_dev_on(),
         "q8twt" => q8_twt_on(),
         "w8t" => w8t_on(),
@@ -4440,6 +4479,7 @@ fn seam_dispatch(name: &str, on: bool, value: Option<&str>, apply: bool) -> bool
         "gdnmt" => seam!(set_gdn_mt(on)),
         "hcshort" => seam!(set_hc_short(on)),
         "idxpf" => seam!(set_idx_pf(on)),
+        "plepre" => seam!(set_ple_pre(on)),
         "plegate" => seam!(set_ple_gate_dev(on)),
         "q8twt" => seam!(set_q8_twt(on)),
         "w8t" => seam!(set_w8t(on)),
@@ -13729,6 +13769,7 @@ impl Qwen4ExpGpu {
                         ngram_ids: Vec::new(),
                         ngram_history: Vec::new(),
                         ngram_last_eos: -1,
+                        pre: None,
                     })
                 }
             };
@@ -13765,6 +13806,20 @@ impl Qwen4ExpGpu {
         state: &mut Qwen4ExpState,
         chunk: usize,
     ) -> Res<Vec<f32>> {
+        self.prefill_extend_ahead(e, ids, state, chunk, &[])
+    }
+
+    /// `prefill_extend` that also knows the tokens the NEXT call will prefill (`upcoming`: a
+    /// server prefilling a long prompt one step-sized slice at a time), so the last piece's
+    /// lookahead (plewarm / plepre) prepares the next call's first piece too.
+    pub fn prefill_extend_ahead(
+        &self,
+        e: &Engine,
+        ids: &[u32],
+        state: &mut Qwen4ExpState,
+        chunk: usize,
+        upcoming: &[u32],
+    ) -> Res<Vec<f32>> {
         if ids.is_empty() || chunk == 0 {
             return Err("qwen4exp_gpu: prefill_extend needs ids and a chunk size".into());
         }
@@ -13780,11 +13835,22 @@ impl Qwen4ExpGpu {
             // plewarm: while this chunk runs, threads fault in the NEXT chunk's PLE n-gram rows
             // (ids are a pure function of the token history), so its gather reads RAM.
             let mut warm: Vec<(&NgramTable, usize, Vec<i64>)> = Vec::new();
-            if let (Some(next), true) = (pieces.get(pi + 1), ple_warm_on()) {
+            let next: Option<&[u32]> = match pieces.get(pi + 1) {
+                Some(n) => Some(*n),
+                None if !upcoming.is_empty() => Some(&upcoming[..upcoming.len().min(chunk)]),
+                None => None,
+            };
+            // plepre targets: (layer index, embed_dim) per PLE layer.
+            let mut pre_layers: Vec<(usize, usize)> = Vec::new();
+            let mut pre_key: Option<(usize, u64, Vec<u32>)> = None;
+            if let (Some(next), true) = (next, ple_warm_on()) {
                 let mut hist: Vec<u32> = state.tokens.clone();
                 hist.extend_from_slice(piece);
+                if ple_pre_on() {
+                    pre_key = Some((hist.len(), tok_hash(&hist), next.to_vec()));
+                }
                 hist.extend_from_slice(next);
-                for layer in &self.layers {
+                for (li, layer) in self.layers.iter().enumerate() {
                     if let Some(ple) = layer.ple.as_ref() {
                         let plan = &ple.plan;
                         let heads = plan.ngram_heads as usize;
@@ -13799,6 +13865,9 @@ impl Qwen4ExpGpu {
                             plan.eos_token_id,
                         );
                         let from = (hist.len() - next.len()) * heads;
+                        if pre_key.is_some() && self.rows_tier.is_none() {
+                            pre_layers.push((li, plan.embed_dim as usize));
+                        }
                         warm.push((
                             &ple.table,
                             plan.head_embed_dim as usize,
@@ -13807,24 +13876,74 @@ impl Qwen4ExpGpu {
                     }
                 }
             }
+            let pre_on = !pre_layers.is_empty();
+            let mut gathered: Vec<Option<Vec<f32>>> = Vec::new();
             std::thread::scope(|scope| -> Res<()> {
+                // plepre: each PLE layer's next-chunk rows gathered (the gather's own row
+                // layout: token-major, heads in order) on 8 threads; plain plewarm only
+                // faults the pages in.
+                let mut handles = Vec::new();
                 for (table, head_dim, wids) in &warm {
                     let rows = table.rows(*head_dim);
                     let per = wids.len().div_ceil(8).max(1);
+                    let mut parts = Vec::new();
                     for part in wids.chunks(per) {
-                        scope.spawn(move || {
-                            let mut buf = vec![0.0f32; *head_dim];
-                            for &id in part {
-                                if id >= 0 && (id as usize) < rows {
-                                    table.gather_into(id as usize, *head_dim, &mut buf);
+                        parts.push(scope.spawn(move || -> Option<Vec<f32>> {
+                            let mut out = vec![
+                                0.0f32;
+                                if pre_on {
+                                    part.len() * *head_dim
+                                } else {
+                                    *head_dim
                                 }
+                            ];
+                            for (i, &id) in part.iter().enumerate() {
+                                if id < 0 || (id as usize) >= rows {
+                                    return None;
+                                }
+                                let dst = if pre_on {
+                                    &mut out[i * *head_dim..(i + 1) * *head_dim]
+                                } else {
+                                    &mut out[..]
+                                };
+                                table.gather_into(id as usize, *head_dim, dst);
                             }
+                            Some(out)
+                        }));
+                    }
+                    handles.push(parts);
+                }
+                last = self.forward_with(e, piece, state, None, head)?;
+                for parts in handles {
+                    let mut rows: Option<Vec<f32>> = Some(Vec::new());
+                    for h in parts {
+                        let part = h.join().map_err(|_| "plewarm thread panicked")?;
+                        match (rows.as_mut(), part) {
+                            (Some(r), Some(p)) if pre_on => r.extend_from_slice(&p),
+                            (_, None) => rows = None,
+                            _ => {}
+                        }
+                    }
+                    gathered.push(rows);
+                }
+                Ok(())
+            })?;
+            if let (true, Some((start, hist_hash, toks))) = (pre_on, pre_key) {
+                for ((li, embed_dim), rows) in pre_layers.into_iter().zip(gathered) {
+                    let Some(rows) = rows else { continue };
+                    if rows.len() != toks.len() * embed_dim {
+                        continue;
+                    }
+                    if let Some(ps) = state.layers.get_mut(li).and_then(|l| l.ple.as_mut()) {
+                        ps.pre = Some(PlePre {
+                            start,
+                            hist_hash,
+                            tokens: toks.clone(),
+                            rows,
                         });
                     }
                 }
-                last = self.forward_with(e, piece, state, None, head)?;
-                Ok(())
-            })?;
+            }
         }
         Ok(last)
     }
@@ -18960,6 +19079,22 @@ impl Qwen4ExpGpu {
             &ids
         };
         let chunk_ids = &all_ids[(tokens.len() - t) * total_heads..];
+        // plepre: rows gathered ahead for exactly this chunk (same start, same history, same
+        // tokens) are the gather's own output; the id cache above still advanced.
+        if let Some(pre) = ple_state.pre.take() {
+            let start = tokens.len() - t;
+            if self.rows_tier.is_none()
+                && pre.start == start
+                && pre.tokens.len() >= t
+                && pre.tokens[..t] == tokens[start..]
+                && pre.rows.len() >= t * embed_dim
+                && pre.hist_hash == tok_hash(&tokens[..start])
+            {
+                let mut rows = pre.rows;
+                rows.truncate(t * embed_dim);
+                return Ok(crate::ple_rows_tier::GatheredRows::legacy(rows));
+            }
+        }
         if let Some(tier) = &self.rows_tier {
             if heads.checked_mul(head_dim) != Some(embed_dim) {
                 return Err("PLE tier: invalid embedding geometry".into());
@@ -20484,6 +20619,7 @@ impl Qwen4ExpGpu {
                 ps.ngram_ids.clone_from(ids);
                 ps.ngram_history.clone_from(history);
                 ps.ngram_last_eos = *last_eos;
+                ps.pre = None;
             }
         }
         state.graphs = StepGraphs::default();
@@ -24102,6 +24238,7 @@ impl Qwen4ExpGpu {
                         ngram_ids: Vec::new(),
                         ngram_history: Vec::new(),
                         ngram_last_eos: -1,
+                        pre: None,
                     })
                 }
             };
@@ -25406,6 +25543,7 @@ impl Qwen4ExpGpu {
                         ngram_ids: Vec::new(),
                         ngram_history: Vec::new(),
                         ngram_last_eos: -1,
+                        pre: None,
                     })
                 }
             };
@@ -27242,6 +27380,7 @@ impl Qwen4ExpGpu {
                                 ngram_ids: Vec::new(),
                                 ngram_history: Vec::new(),
                                 ngram_last_eos: -1,
+                                pre: None,
                             };
                             let input: Vec<f32> = (0..t * self.hidden)
                                 .map(|i| ((i % 17) as f32 - 8.) / 16.)
