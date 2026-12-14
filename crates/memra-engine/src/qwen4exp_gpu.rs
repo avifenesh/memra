@@ -6348,7 +6348,19 @@ fn launch_gdn_scan_step_multi(
     eps: f32,
 ) -> Res<()> {
     e.gdn_scan_step_multi(
-        conv_out, g_log, beta_raw, state, snaps, o, t, nk, nv, hk, hv, scale, eps,
+        conv_out,
+        g_log,
+        beta_raw,
+        state,
+        Some(snaps),
+        o,
+        t,
+        nk,
+        nv,
+        hk,
+        hv,
+        scale,
+        eps,
     )
 }
 
@@ -7333,7 +7345,7 @@ fn launch_qmatvec_bf16w(
         if rin != in_f || batch != 1 {
             return Err("trunkw8: resident q8_0 slab with a mismatched in_f or batch".into());
         }
-        if t <= 12 && x_tstride == in_f {
+        if t < PFGEMM_MIN_T && x_tstride == in_f {
             let yp = y.device_ptr_mut(&e.gpu.stream()).0;
             if w8_matvec(e, w, in_f, 0, x, 0, yp, out_f, t)? {
                 return Ok(());
@@ -7449,7 +7461,9 @@ fn launch_qmatvec_bf16w_off(
         if rin != in_f {
             return Err("trunkw8: resident q8_0 slab with a mismatched in_f".into());
         }
-        if t <= 12 {
+        // decode, verify and short prefill rows (below the prefill GEMM floor) stay on the
+        // resident q8_0 kernels; only GEMM-sized chunks rebuild bf16 rows
+        if t < PFGEMM_MIN_T {
             let yp = y.device_ptr_mut(&e.gpu.stream()).0;
             if w8_matvec(e, w_stack, in_f, row_off, x, 0, yp, out_f, t)? {
                 return Ok(());
@@ -8138,7 +8152,7 @@ fn w8_matvec(
     out_f: usize,
     t: usize,
 ) -> Res<bool> {
-    if in_f % 32 != 0 || t == 0 || t > 32 || out_f == 0 || x.len() < x_off + t * in_f {
+    if in_f % 32 != 0 || t == 0 || t >= PFGEMM_MIN_T || out_f == 0 || x.len() < x_off + t * in_f {
         return Ok(false);
     }
     let stream = e.gpu.stream();
@@ -8215,6 +8229,10 @@ fn w8_matvec(
         } else {
             if w8t_on() && e.q8_rp_rows_t(mirror, aq, ad, y_ptr, in_f, out_f, t)? {
                 return Ok(true);
+            }
+            if t > 32 {
+                // past the rows_tw32 width: the caller rebuilds bf16 rows
+                return Ok(false);
             }
             let f = e.func(if t <= 8 && q8_twt_on() {
                 "qmatvec_q8_0_rows_twt"
@@ -13446,6 +13464,31 @@ impl Qwen4ExpGpu {
         self.forward(e, &[token], state, None)
     }
 
+    /// One decode step returning the row's device top-`k` (id, logit) pairs, value-descending,
+    /// instead of the [vocab] logits row: the sampled serving path's 4-byte-per-candidate readback
+    /// (the spec loop's `topk_rows` arm). `k` in 1..=32.
+    pub fn decode_step_topk(
+        &self,
+        e: &Engine,
+        token: u32,
+        state: &mut Qwen4ExpState,
+        k: usize,
+    ) -> Res<Vec<(u32, f32)>> {
+        if !(1..=32).contains(&k) {
+            return Err("qwen4exp_gpu: decode_step_topk takes k in 1..=32".into());
+        }
+        state.ws.topk_k = k;
+        let out = self.forward(e, &[token], state, None);
+        state.ws.topk_k = 0;
+        out?;
+        let mut rows = std::mem::take(&mut state.ws.topk_out);
+        if rows.len() < k {
+            return Err("qwen4exp_gpu: decode_step_topk: top-k rows missing".into());
+        }
+        rows.truncate(k);
+        Ok(rows)
+    }
+
     /// Prefill with per-layer parity capture (the transformers hidden-goldens hook
     /// points): post-layer WIDE rows per trunk layer + the exit mixer output.
     pub fn prefill_captured(
@@ -15993,6 +16036,15 @@ impl Qwen4ExpGpu {
                             eng, conv_out, &g_log, &beta_raw, state, o, nk, nv, hk, hv, scale, eps,
                         )?;
                     }
+                    // Short multi-token chunks (a later turn's prefill, 2..PFGEMM_MIN_T tokens):
+                    // the decode step's program per token in one launch, no snapshots — instead of
+                    // the naive sequential scan.
+                    None if t > 1 && t < PFGEMM_MIN_T && step_ok && gdn_mt_on() => {
+                        eng.gdn_scan_step_multi(
+                            conv_out, &g_log, &beta_raw, state, None, o, t, nk, nv, hk, hv, scale,
+                            eps,
+                        )?;
+                    }
                     None if t >= PFGEMM_MIN_T
                         && gdn_chunk_on()
                         && hk == 128
@@ -16314,7 +16366,10 @@ impl Qwen4ExpGpu {
             }
         }
         let n_split = max_count.div_ceil(FDEC_CH).max(1);
-        if !batched || !v8_all || n_split > 64 || hd > 256 || hd % 32 != 0 || nh / nkv > 8 {
+        // n_split <= 128: the combine's split table (q4e_sdpa_fd_combine, w[128]), the single-row
+        // path's bound; a row past the indexer budget selects 2,048 + an incomplete block = 65
+        // splits of 32, which the old 64 refused for every batched session past ~8K.
+        if !batched || !v8_all || n_split > 128 || hd > 256 || hd % 32 != 0 || nh / nkv > 8 {
             return Err(
                 "qwen4exp_gpu: batched QSA attention outside the table kernel's geometry".into(),
             );
@@ -19715,6 +19770,211 @@ fn sample_from_topk(cfg: &SpecSamplerCfg, rng: &mut SpecRng, top: &[(u32, f32)])
         }
     }
     top[cut - 1].0
+}
+
+/// Seeded host sampler for serving routes: the spec loop's temperature / top_k / top_p draw
+/// (`sample_row`, `sample_from_topk`) behind a public face. `None` temperature <= 0 = greedy
+/// (host argmax, the plain chain's tie rule).
+pub struct Q4eSampler {
+    cfg: Option<SpecSamplerCfg>,
+    rng: SpecRng,
+}
+
+impl Q4eSampler {
+    pub fn new(temperature: f32, top_p: f32, top_k: usize, seed: u64) -> Self {
+        let cfg = (temperature > 0.0).then_some(SpecSamplerCfg {
+            temperature,
+            top_p: if top_p > 0.0 && top_p <= 1.0 {
+                top_p
+            } else {
+                1.0
+            },
+            top_k: if top_k == 0 { usize::MAX } else { top_k },
+            seed,
+        });
+        Q4eSampler {
+            cfg,
+            rng: SpecRng(seed | 1),
+        }
+    }
+
+    pub fn greedy(&self) -> bool {
+        self.cfg.is_none()
+    }
+
+    /// One token from a full logits row.
+    pub fn sample_row(&mut self, row: &[f32]) -> u32 {
+        match self.cfg.as_ref() {
+            None => host_argmax(row) as u32,
+            Some(cfg) => sample_row(cfg, &mut self.rng, row),
+        }
+    }
+
+    /// One token from a value-descending (id, logit) top-k list.
+    pub fn sample_topk(&mut self, top: &[(u32, f32)]) -> u32 {
+        match self.cfg.as_ref() {
+            None => top.first().map_or(0, |&(id, _)| id),
+            Some(cfg) => sample_from_topk(cfg, &mut self.rng, top),
+        }
+    }
+}
+
+/// A trunk state's restorable point (serving prefix reuse): the recurrent GDN matrices and conv
+/// histories and the PLE conv histories copied device to device, the append-only caches (QSA KV,
+/// indexer raw/pooled keys, PLE n-gram ids) as their lengths. `restore` brings a state that has
+/// run past the point back to it, exactly: every later row is truncated or overwritten.
+pub struct Qwen4ExpSnap {
+    pos: usize,
+    tokens: Vec<u32>,
+    layers: Vec<SnapLayer>,
+}
+
+impl Qwen4ExpSnap {
+    pub fn position(&self) -> usize {
+        self.pos
+    }
+    pub fn tokens(&self) -> &[u32] {
+        &self.tokens
+    }
+}
+
+struct SnapLayer {
+    gdn: Option<(CudaSlice<f32>, CudaSlice<f32>)>,
+    ple: Option<(Vec<CudaSlice<f32>>, Vec<i64>, Vec<i64>, i64)>,
+}
+
+impl Qwen4ExpGpu {
+    /// Snapshot `state` at its current position (see `Qwen4ExpSnap`).
+    pub fn snapshot(&self, e: &Engine, state: &Qwen4ExpState) -> Res<Qwen4ExpSnap> {
+        if state.tp2.is_some() {
+            return Err("qwen4exp_gpu: snapshot of a TP2 state".into());
+        }
+        let mut layers = Vec::with_capacity(state.layers.len());
+        for ls in &state.layers {
+            let gdn = match &ls.mixer {
+                MixerState::Gdn { conv, state: rec } => {
+                    let mut c = e.uninit(conv.len())?;
+                    e.copy_range_into(&mut c, 0, conv, 0, conv.len())?;
+                    let mut r = e.uninit(rec.len())?;
+                    e.copy_range_into(&mut r, 0, rec, 0, rec.len())?;
+                    Some((c, r))
+                }
+                MixerState::Qsa { .. } => None,
+            };
+            let ple = match ls.ple.as_ref() {
+                Some(ps) => {
+                    let mut hist = Vec::with_capacity(ps.conv_hist.len());
+                    for h in &ps.conv_hist {
+                        let mut c = e.uninit(h.len())?;
+                        e.copy_range_into(&mut c, 0, h, 0, h.len())?;
+                        hist.push(c);
+                    }
+                    Some((
+                        hist,
+                        ps.ngram_ids.clone(),
+                        ps.ngram_history.clone(),
+                        ps.ngram_last_eos,
+                    ))
+                }
+                None => None,
+            };
+            layers.push(SnapLayer { gdn, ple });
+        }
+        Ok(Qwen4ExpSnap {
+            pos: state.pos,
+            tokens: state.tokens.clone(),
+            layers,
+        })
+    }
+
+    /// Bring `state` back to `snap`'s point. The state must have run on from the snapshot:
+    /// its token history starts with the snapshot's.
+    pub fn restore(&self, e: &Engine, state: &mut Qwen4ExpState, snap: &Qwen4ExpSnap) -> Res<()> {
+        if state.pos < snap.pos
+            || state.tokens.len() < snap.tokens.len()
+            || state.tokens[..snap.tokens.len()] != snap.tokens[..]
+            || state.layers.len() != snap.layers.len()
+        {
+            return Err("qwen4exp_gpu: restore of a snapshot this state did not run from".into());
+        }
+        let p = snap.pos;
+        state.pos = p;
+        state.tokens.truncate(snap.tokens.len());
+        for ((layer, ls), sl) in self
+            .layers
+            .iter()
+            .zip(state.layers.iter_mut())
+            .zip(&snap.layers)
+        {
+            match (&layer.mixer, &mut ls.mixer) {
+                (
+                    MixerW::Qsa(qsa),
+                    MixerState::Qsa {
+                        raw_keys,
+                        pooled_keys,
+                        pooled_dev_rows,
+                        raw_dev_rows,
+                        idx_audit,
+                        ..
+                    },
+                ) => {
+                    let idx_dim = qsa.overlay.head_dim as usize;
+                    let block = qsa.overlay.block_size as usize;
+                    raw_keys.truncate_rows(p, idx_dim);
+                    pooled_keys.truncate((p / block) * idx_dim);
+                    *pooled_dev_rows = (*pooled_dev_rows).min(p / block);
+                    *raw_dev_rows = (*raw_dev_rows).min(p);
+                    if let Some(audit) = idx_audit.as_deref_mut() {
+                        audit.raw_f32.truncate_rows(p, idx_dim);
+                        audit.pooled_f32.truncate((p / block) * idx_dim);
+                    }
+                }
+                (MixerW::Gdn(_), MixerState::Gdn { conv, state: rec }) => {
+                    let (c, r) = sl
+                        .gdn
+                        .as_ref()
+                        .ok_or("qwen4exp_gpu: GDN layer without a snapshot")?;
+                    e.copy_range_into(conv, 0, c, 0, c.len())?;
+                    e.copy_range_into(rec, 0, r, 0, r.len())?;
+                }
+                _ => return Err("qwen4exp_gpu: mixer/state mismatch in restore".into()),
+            }
+            if let (Some(ps), Some((hist, ids, history, last_eos))) =
+                (ls.ple.as_mut(), sl.ple.as_ref())
+            {
+                for (dst, src) in ps.conv_hist.iter_mut().zip(hist) {
+                    e.copy_range_into(dst, 0, src, 0, src.len())?;
+                }
+                ps.ngram_ids.clone_from(ids);
+                ps.ngram_history.clone_from(history);
+                ps.ngram_last_eos = *last_eos;
+            }
+        }
+        state.graphs = StepGraphs::default();
+        if let Some(v) = state.verify.as_mut() {
+            v.chunk = None;
+            v.fused_chunk = None;
+        }
+        Ok(())
+    }
+
+    /// Tokens a state has run (its history), for prefix matching by a serving route.
+    pub fn state_tokens<'s>(&self, state: &'s Qwen4ExpState) -> &'s [u32] {
+        &state.tokens
+    }
+
+    /// The state's capacity in positions.
+    pub fn state_capacity(&self, state: &Qwen4ExpState) -> usize {
+        state.capacity
+    }
+
+    /// Hand a state's step workspace back to the pool (the chunk-sized prefill transients a
+    /// finished prefill no longer needs; decode regrows its small slots). Captured graphs bake
+    /// slot addresses, so they go too. Returns the bytes released.
+    pub fn shed_workspace(&self, state: &mut Qwen4ExpState) -> usize {
+        state.graphs = StepGraphs::default();
+        state.ws.shed()
+    }
 }
 
 /// Host argmax with the plain chain's tie rule (strictly-greater keeps the smallest

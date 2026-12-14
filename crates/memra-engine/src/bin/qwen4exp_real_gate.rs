@@ -5473,8 +5473,16 @@ fn main() -> Res<()> {
                 // chunks, then a sync-bounded section profile of chunks ONLY.
                 if !args.ladder_vcost.is_empty() {
                     let tmax = *args.ladder_vcost.iter().max().unwrap();
-                    model.spec_arm(&engine, &mut state, tmax)?;
-                    model.set_verify_want_argmax(&mut state, true)?;
+                    // MEMRA_VCOST_PLAIN=1: plain prefill chunks (no verify arming) — the serving
+                    // route's small prefills (later turns) instead of spec verify rows.
+                    let plain_v = std::env::var("MEMRA_VCOST_PLAIN").ok();
+                    let plain = matches!(plain_v.as_deref(), Some("1") | Some("2"));
+                    // `2`: through prefill_extend (last-row head), the serving route's call
+                    let plain_ext = plain_v.as_deref() == Some("2");
+                    if !plain {
+                        model.spec_arm(&engine, &mut state, tmax)?;
+                        model.set_verify_want_argmax(&mut state, true)?;
+                    }
                     let arms_env =
                         std::env::var("MEMRA_VCOST_ARMS").unwrap_or_else(|_| "exact,vfuse".into());
                     for (fused, arm) in [(false, "exact"), (true, "vfuse")] {
@@ -5489,13 +5497,21 @@ fn main() -> Res<()> {
                                 v
                             };
                             let w = take(t);
-                            let _ = model.prefill(&engine, &w, &mut state)?;
+                            let _ = if plain_ext {
+                                model.prefill_extend(&engine, &w, &mut state, 4096)?
+                            } else {
+                                model.prefill(&engine, &w, &mut state)?
+                            };
                             pos += t;
                             let mut v = Vec::new();
                             for _ in 0..VCOST_TIMED {
                                 let c = take(t);
                                 let at = Instant::now();
-                                let _ = model.prefill(&engine, &c, &mut state)?;
+                                let _ = if plain_ext {
+                                    model.prefill_extend(&engine, &c, &mut state, 4096)?
+                                } else {
+                                    model.prefill(&engine, &c, &mut state)?
+                                };
                                 v.push(ms(at));
                                 pos += t;
                             }
@@ -5513,7 +5529,11 @@ fn main() -> Res<()> {
                             memra_engine::qwen4exp_gpu::prof::enable();
                             for _ in 0..VCOST_PROF {
                                 let c = take(t);
-                                let _ = model.prefill(&engine, &c, &mut state)?;
+                                let _ = if plain_ext {
+                                    model.prefill_extend(&engine, &c, &mut state, 4096)?
+                                } else {
+                                    model.prefill(&engine, &c, &mut state)?
+                                };
                                 pos += t;
                             }
                             let mut rows = memra_engine::qwen4exp_gpu::prof::take();

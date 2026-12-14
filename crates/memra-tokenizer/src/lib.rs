@@ -669,13 +669,25 @@ impl Tokenizer {
     ///   - pre-tokenizer: `tokenizer_config.pretokenize_regex`, else the `Split` step regexes of
     ///     `tokenizer.json`'s own `pre_tokenizer`, matched against the supported patterns.
     pub fn from_hf_dir(dir: &std::path::Path) -> Result<Self, String> {
-        let tj_path = dir.join("tokenizer.json");
+        // A checkpoint whose native tokenizer is not HF's (Qwen4 ships tiktoken + its own encoder)
+        // may carry the HF-format files in `tokenizer-compat/`: the tokenizer, its config and the
+        // compatibility chat template come from there, the model's own config and generation
+        // config from the checkpoint directory.
+        let compat = dir.join("tokenizer-compat");
+        let tok_dir =
+            if !dir.join("tokenizer.json").exists() && compat.join("tokenizer.json").exists() {
+                compat.as_path()
+            } else {
+                dir
+            };
+        let tj_path = tok_dir.join("tokenizer.json");
         let text = std::fs::read_to_string(&tj_path)
             .map_err(|e| format!("read {}: {e}", tj_path.display()))?;
         let sidecar = |name: &str| std::fs::read_to_string(dir.join(name)).ok();
-        let tokenizer_config = sidecar("tokenizer_config.json");
+        let tok_sidecar = |name: &str| std::fs::read_to_string(tok_dir.join(name)).ok();
+        let tokenizer_config = tok_sidecar("tokenizer_config.json");
         let generation_config = sidecar("generation_config.json");
-        let chat_template_jinja = sidecar("chat_template.jinja");
+        let chat_template_jinja = tok_sidecar("chat_template.jinja");
         let config = sidecar("config.json");
         Self::from_hf_files(&HfTokenizerFiles {
             origin: dir,

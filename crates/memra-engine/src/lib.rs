@@ -23882,9 +23882,55 @@ impl Engine {
     ) -> Result<bool, Box<dyn std::error::Error>> {
         static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
         let on = *ON.get_or_init(|| std::env::var("MEMRA_W8T").as_deref() != Ok("0"));
-        if !on || !(2..=8).contains(&t) || in_f % 32 != 0 || out_f == 0 {
+        if !on || t < 2 || in_f % 32 != 0 || out_f == 0 {
             return Ok(false);
         }
+        if t > 8 {
+            // Wider calls walk the columns in groups of up to 8 (the kernels' register widths):
+            // each group reads the weights once, every column keeps its single-row value.
+            if aq.len() < t * in_f || ad.len() < t * (in_f / 32) {
+                return Ok(false);
+            }
+            let nblk = in_f / 32;
+            let mut c0 = 0usize;
+            while c0 < t {
+                let n = (t - c0).min(8);
+                if n == 1 {
+                    // a lone tail column runs the single-row kernel, the value every column has
+                    let aqv = aq.slice(c0 * in_f..(c0 + 1) * in_f);
+                    let adv = ad.slice(c0 * nblk..(c0 + 1) * nblk);
+                    let yp = y_ptr + (c0 * out_f * 4) as u64;
+                    if !self.q8_rp_row1(mirror, &aqv, &adv, yp, in_f, out_f)? {
+                        return Ok(false);
+                    }
+                } else {
+                    let aqv = aq.slice(c0 * in_f..(c0 + n) * in_f);
+                    let adv = ad.slice(c0 * nblk..(c0 + n) * nblk);
+                    let yp = y_ptr + (c0 * out_f * 4) as u64;
+                    if !self.q8_rp_rows_t_views(mirror, &aqv, &adv, yp, in_f, out_f, n)? {
+                        return Ok(false);
+                    }
+                }
+                c0 += n;
+            }
+            return Ok(true);
+        }
+        let aqv = aq.slice(0..t * in_f);
+        let adv = ad.slice(0..t * (in_f / 32));
+        self.q8_rp_rows_t_views(mirror, &aqv, &adv, y_ptr, in_f, out_f, t)
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn q8_rp_rows_t_views(
+        &self,
+        mirror: &CudaSlice<u8>,
+        aq: &cudarc::driver::CudaView<i8>,
+        ad: &cudarc::driver::CudaView<f32>,
+        y_ptr: u64,
+        in_f: usize,
+        out_f: usize,
+        t: usize,
+    ) -> Result<bool, Box<dyn std::error::Error>> {
         let row_kernel = matches!(in_f, 1024 | 2048 | 4096);
         let f = self.func(if row_kernel {
             "q4e_w8_matvec_rp_t"
@@ -23912,6 +23958,41 @@ impl Engine {
         Ok(true)
     }
 
+    /// One column through the single-row planar kernel (`q4e_w8_matvec_rp`, in_f 1024/2048/4096
+    /// only): the tail of a wide `q8_rp_rows_t` walk. Ok(false) outside those shapes.
+    fn q8_rp_row1(
+        &self,
+        mirror: &CudaSlice<u8>,
+        aq: &cudarc::driver::CudaView<i8>,
+        ad: &cudarc::driver::CudaView<f32>,
+        y_ptr: u64,
+        in_f: usize,
+        out_f: usize,
+    ) -> Result<bool, Box<dyn std::error::Error>> {
+        if !matches!(in_f, 1024 | 2048 | 4096) {
+            return Ok(false);
+        }
+        let f = self.func("q4e_w8_matvec_rp");
+        let cfg = LaunchConfig {
+            grid_dim: ((out_f as u32).div_ceil(4), 1, 1),
+            block_dim: (32, 4, 1),
+            shared_mem_bytes: 0,
+        };
+        let (ini, outi) = (in_f as i32, out_f as i32);
+        let s = self.gpu.stream();
+        let mut b = s.launch_builder(&f);
+        b.arg(mirror)
+            .arg(aq)
+            .arg(ad)
+            .arg(&y_ptr)
+            .arg(&ini)
+            .arg(&outi);
+        unsafe {
+            b.launch(cfg)?;
+        }
+        Ok(true)
+    }
+
     /// Multi-column GDN recurrent step (`gdn_scan_step_multi_f32`): `t` consecutive tokens of ONE
     /// sequence in one launch, the state row in a register across tokens, token j's post-step
     /// state written to `snaps[j * state_len..]` (rewind checkpoints). Per-token math is the
@@ -23925,7 +24006,7 @@ impl Engine {
         g_log: &CudaSlice<f32>,
         beta_raw: &CudaSlice<f32>,
         state: &mut CudaSlice<f32>,
-        snaps: &mut CudaSlice<f32>,
+        snaps: Option<&mut CudaSlice<f32>>,
         o: &mut CudaSlice<f32>,
         t: usize,
         nk: usize,
@@ -23939,9 +24020,18 @@ impl Engine {
             return Err("gdn_scan_step_multi_f32: hk must be a multiple of 32 and <= 1024".into());
         }
         let state_len = nv * hv * hk;
-        if snaps.len() < t * state_len || state.len() < state_len || o.len() < t * nv * hv {
+        if snaps.as_ref().is_some_and(|s| s.len() < t * state_len)
+            || state.len() < state_len
+            || o.len() < t * nv * hv
+        {
             return Err("gdn_scan_step_multi_f32: buffer too short".into());
         }
+        use cudarc::driver::DevicePtrMut;
+        let s0 = self.gpu.stream();
+        let snaps_ptr: u64 = match snaps {
+            Some(s) => s.device_ptr_mut(&s0).0,
+            None => 0,
+        };
         let f = self.func("gdn_scan_step_multi_f32");
         let cfg = LaunchConfig {
             grid_dim: (nv as u32, hv as u32, 1),
@@ -23955,7 +24045,7 @@ impl Engine {
             .arg(g_log)
             .arg(beta_raw)
             .arg(&mut *state)
-            .arg(&mut *snaps)
+            .arg(&snaps_ptr)
             .arg(&mut *o)
             .arg(&nki)
             .arg(&nvi)
