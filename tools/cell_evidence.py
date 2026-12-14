@@ -809,6 +809,19 @@ def build(repo, commit, target, work, log, role="tree", bins=None, package=None)
         out.flush()
         result = subprocess.run(command, cwd=tree, env=build_env(target, tree), stdout=out, stderr=subprocess.STDOUT)
     require(result.returncode == 0, f"build failed for {commit[:12]} (see {log})")
+    # serve-smoke builds the server ALONE (`cargo build --release -p memra-server --bin
+    # memra-server`). Alone, memra-engine resolves without its `default` feature name (the same
+    # three package features, enabled through memra-server), a different fingerprint than the
+    # combined build above, so serve-smoke recompiled the engine and relinked a server whose bytes
+    # were not the hashed ones ("binaries changed during serve-smoke"). Building it the serve-smoke
+    # way here makes that build a no-op and the hashed server the one the cells run.
+    server_cmd = ["flock", str(BUILD_LOCK), "nice", "-n", "15", "cargo", "build", "--release", "--locked",
+                  "-p", "memra-server", "--bin", "memra-server"]
+    with open(log, "ab") as out:
+        out.write(f"$ {shown_command(server_cmd)}  (commit {commit}, target {target}, serve-smoke shape)\n".encode())
+        out.flush()
+        result = subprocess.run(server_cmd, cwd=tree, env=build_env(target, tree), stdout=out, stderr=subprocess.STDOUT)
+    require(result.returncode == 0, f"server build failed at {commit[:12]} (see {log})")
     if package:
         pkg_cmd = ["flock", str(BUILD_LOCK), "nice", "-n", "15", "cargo", "build", "--release", "--locked",
                    "-p", package, "--bin", package]
