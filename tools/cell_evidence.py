@@ -686,6 +686,16 @@ def research_kept(repo, commit):
         _, owners = vp.workspace(tree)
         census = [k for k in vp.included_inputs(tree, owners) if k.startswith("research/")]
     except (ImportError, subprocess.SubprocessError, OSError, ValueError, KeyError) as error:
+        # A stale build-script pin is the one census refusal the author fixes in one line, and it
+        # costs the most when missed: the run falls back to a whole checkout, its record cannot
+        # be reused by any later research or docs commit (research_drift fails closed without the
+        # census), and the next such commit re-runs every device. Refuse before any device time.
+        stale = "build-script input contract changed or missing: "
+        require(stale not in str(error),
+                f"{str(error)[str(error).find(stale):]} at {commit[:12]}: review that script's inputs and "
+                "re-pin its sha256 in tools/validation_inputs.json (the validation-selection doc) before "
+                "producing evidence; without the pin the include census cannot answer, the cell tree is a "
+                "whole checkout and no later research or docs commit can reuse the record")
         return _whole(f"the include census cannot answer ({type(error).__name__}: {error})")
     grep = subprocess.run(["git", "-C", str(repo), "grep", "-n", "-I", "-F", "-e", "research/", commit,
                            "--", "crates"], capture_output=True)
