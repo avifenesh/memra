@@ -1021,7 +1021,16 @@ pub(crate) fn f8f4_route_on_dev(env: Option<&str>, dev: bool) -> bool {
     }
 }
 
+/// True when this build has no sm_80-class tensor-core paths: the portable lane minus the arches that
+/// re-admit them (Hopper's `memra_hopper_mma`, Ada's `memra_ada_mma`: bf16/f16 mma.sync, ldmatrix,
+/// cp.async). Hopper-only wgmma/TMA/cluster paths key on `memra_hopper_mma` itself.
 pub(crate) const fn portable_mma_gated() -> bool {
+    cfg!(memra_portable_cuda) && !cfg!(memra_hopper_mma) && !cfg!(memra_ada_mma)
+}
+
+/// The vendored MMQ archive routes stay off on Ada: their sm_89 objects are compiled but not yet
+/// qualified there (kernel-check battery), so Ada keeps the portable lane's answer for them.
+pub(crate) const fn portable_mmq_gated() -> bool {
     cfg!(memra_portable_cuda) && !cfg!(memra_hopper_mma)
 }
 
@@ -36752,6 +36761,12 @@ impl Engine {
                         // RMSNorm and the ssm_out GEMM's F8F4 v2 activation, the bytes
                         // gated_rmsnorm_e4m3v2_f32 writes from this pass's o. One cluster of two
                         // CTAs per head; kernel-check GDN-K45-NORM pins it against the pair.
+                        // A 2-CTA cluster kernel: sm_89 has no thread-block clusters, so the Ada build
+                        // compiles it out (cu/hybrid.cu, MEMRA_ADA_MMA) and refuses here, not at lookup.
+                        if cfg!(memra_ada_mma) {
+                            return Err("gdn out-norm K45 needs thread-block clusters (sm_90+);                                         unset MEMRA_GDN_K45 on this sm_89 build"
+                                .into());
+                        }
                         let f = self.func("gdn_chunk_state_output_norm_mma");
                         // cu/hybrid.cu static_asserts the struct sizes against this
                         const K45_NORM_SMEM: u32 = 42_000;

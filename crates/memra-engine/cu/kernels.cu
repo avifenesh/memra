@@ -4346,15 +4346,14 @@ __device__ __forceinline__ float q4e_ue4m3(unsigned char sb) {
 __device__ __forceinline__ float q4e_dot8(const float* lut, unsigned u, const float* xp) {
     float4 a = reinterpret_cast<const float4*>(xp)[0];
     float4 b = reinterpret_cast<const float4*>(xp)[1];
-    float d = 0.0f;
-    d += lut[u & 15] * a.x;
-    d += lut[(u >> 4) & 15] * a.y;
-    d += lut[(u >> 8) & 15] * a.z;
-    d += lut[(u >> 12) & 15] * a.w;
-    d += lut[(u >> 16) & 15] * b.x;
-    d += lut[(u >> 20) & 15] * b.y;
-    d += lut[(u >> 24) & 15] * b.z;
-    d += lut[(u >> 28) & 15] * b.w;
+    float d = __fmul_rn(lut[u & 15], a.x);
+    d = __fmaf_rn(lut[(u >> 4) & 15], a.y, d);
+    d = __fmaf_rn(lut[(u >> 8) & 15], a.z, d);
+    d = __fmaf_rn(lut[(u >> 12) & 15], a.w, d);
+    d = __fmaf_rn(lut[(u >> 16) & 15], b.x, d);
+    d = __fmaf_rn(lut[(u >> 20) & 15], b.y, d);
+    d = __fmaf_rn(lut[(u >> 24) & 15], b.z, d);
+    d = __fmaf_rn(lut[(u >> 28) & 15], b.w, d);
     return d;
 }
 
@@ -4387,8 +4386,8 @@ extern "C" __global__ void qmatvec_nvfp4_modelopt_sel_f32_v2(
         float dA1 = q4e_dot8(e2m1, ca.z, xp + 16) + q4e_dot8(e2m1, ca.w, xp + 24);
         float dB0 = q4e_dot8(e2m1, cb.x, xp) + q4e_dot8(e2m1, cb.y, xp + 8);
         float dB1 = q4e_dot8(e2m1, cb.z, xp + 16) + q4e_dot8(e2m1, cb.w, xp + 24);
-        acc0 += q4e_ue4m3(s0[2 * p]) * dA0 + q4e_ue4m3(s0[2 * p + 1]) * dA1;
-        acc1 += q4e_ue4m3(s1[2 * p]) * dB0 + q4e_ue4m3(s1[2 * p + 1]) * dB1;
+        acc0 = __fadd_rn(acc0, __fmaf_rn(q4e_ue4m3(s0[2 * p + 1]), dA1, __fmul_rn(q4e_ue4m3(s0[2 * p]), dA0)));
+        acc1 = __fadd_rn(acc1, __fmaf_rn(q4e_ue4m3(s1[2 * p + 1]), dB1, __fmul_rn(q4e_ue4m3(s1[2 * p]), dB0)));
     }
     #pragma unroll
     for (int off = 16; off > 0; off >>= 1) {
@@ -4514,10 +4513,10 @@ extern "C" __global__ void qmatvec_nvfp4_modelopt_sel_f32_v3(
         float dC1 = q4e_dot8(e2m1, cc.z, xp + 16) + q4e_dot8(e2m1, cc.w, xp + 24);
         float dD0 = q4e_dot8(e2m1, cd.x, xp) + q4e_dot8(e2m1, cd.y, xp + 8);
         float dD1 = q4e_dot8(e2m1, cd.z, xp + 16) + q4e_dot8(e2m1, cd.w, xp + 24);
-        acc0 += q4e_ue4m3((unsigned char)(sa & 0xFF)) * dA0 + q4e_ue4m3((unsigned char)(sa >> 8)) * dA1;
-        acc1 += q4e_ue4m3((unsigned char)(sb & 0xFF)) * dB0 + q4e_ue4m3((unsigned char)(sb >> 8)) * dB1;
-        acc2 += q4e_ue4m3((unsigned char)(sc & 0xFF)) * dC0 + q4e_ue4m3((unsigned char)(sc >> 8)) * dC1;
-        acc3 += q4e_ue4m3((unsigned char)(sd & 0xFF)) * dD0 + q4e_ue4m3((unsigned char)(sd >> 8)) * dD1;
+        acc0 = __fadd_rn(acc0, __fmaf_rn(q4e_ue4m3((unsigned char)(sa >> 8)), dA1, __fmul_rn(q4e_ue4m3((unsigned char)(sa & 0xFF)), dA0)));
+        acc1 = __fadd_rn(acc1, __fmaf_rn(q4e_ue4m3((unsigned char)(sb >> 8)), dB1, __fmul_rn(q4e_ue4m3((unsigned char)(sb & 0xFF)), dB0)));
+        acc2 = __fadd_rn(acc2, __fmaf_rn(q4e_ue4m3((unsigned char)(sc >> 8)), dC1, __fmul_rn(q4e_ue4m3((unsigned char)(sc & 0xFF)), dC0)));
+        acc3 = __fadd_rn(acc3, __fmaf_rn(q4e_ue4m3((unsigned char)(sd >> 8)), dD1, __fmul_rn(q4e_ue4m3((unsigned char)(sd & 0xFF)), dD0)));
     }
     #pragma unroll
     for (int off = 16; off > 0; off >>= 1) {
@@ -4589,10 +4588,10 @@ extern "C" __global__ void qmatvec_nvfp4_modelopt_sel_f32_v3c(
         float dC1 = q4e_dot8(e2m1, cc.z, xp + 16) + q4e_dot8(e2m1, cc.w, xp + 24);
         float dD0 = q4e_dot8(e2m1, cd.x, xp) + q4e_dot8(e2m1, cd.y, xp + 8);
         float dD1 = q4e_dot8(e2m1, cd.z, xp + 16) + q4e_dot8(e2m1, cd.w, xp + 24);
-        acc0 += q4e_ue4m3((unsigned char)(sa & 0xFF)) * dA0 + q4e_ue4m3((unsigned char)(sa >> 8)) * dA1;
-        acc1 += q4e_ue4m3((unsigned char)(sb & 0xFF)) * dB0 + q4e_ue4m3((unsigned char)(sb >> 8)) * dB1;
-        acc2 += q4e_ue4m3((unsigned char)(sc & 0xFF)) * dC0 + q4e_ue4m3((unsigned char)(sc >> 8)) * dC1;
-        acc3 += q4e_ue4m3((unsigned char)(sd & 0xFF)) * dD0 + q4e_ue4m3((unsigned char)(sd >> 8)) * dD1;
+        acc0 = __fadd_rn(acc0, __fmaf_rn(q4e_ue4m3((unsigned char)(sa >> 8)), dA1, __fmul_rn(q4e_ue4m3((unsigned char)(sa & 0xFF)), dA0)));
+        acc1 = __fadd_rn(acc1, __fmaf_rn(q4e_ue4m3((unsigned char)(sb >> 8)), dB1, __fmul_rn(q4e_ue4m3((unsigned char)(sb & 0xFF)), dB0)));
+        acc2 = __fadd_rn(acc2, __fmaf_rn(q4e_ue4m3((unsigned char)(sc >> 8)), dC1, __fmul_rn(q4e_ue4m3((unsigned char)(sc & 0xFF)), dC0)));
+        acc3 = __fadd_rn(acc3, __fmaf_rn(q4e_ue4m3((unsigned char)(sd >> 8)), dD1, __fmul_rn(q4e_ue4m3((unsigned char)(sd & 0xFF)), dD0)));
     }
     #pragma unroll
     for (int off = 16; off > 0; off >>= 1) {
@@ -5692,8 +5691,7 @@ __device__ __forceinline__ void q4e_sel_rows_g(
         for (int r = 0; r < ROWS; r++) {
             float d0 = q4e_dot8(e2m1, cw[r].x, xp) + q4e_dot8(e2m1, cw[r].y, xp + 8);
             float d1 = q4e_dot8(e2m1, cw[r].z, xp + 16) + q4e_dot8(e2m1, cw[r].w, xp + 24);
-            acc[r] += q4e_ue4m3((unsigned char)(sw[r] & 0xFF)) * d0
-                    + q4e_ue4m3((unsigned char)(sw[r] >> 8)) * d1;
+            acc[r] = __fadd_rn(acc[r], __fmaf_rn(q4e_ue4m3((unsigned char)(sw[r] >> 8)), d1, __fmul_rn(q4e_ue4m3((unsigned char)(sw[r] & 0xFF)), d0)));
         }
     }
 }

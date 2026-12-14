@@ -1,0 +1,35 @@
+steps 60: wall 14640 us/step (68.3 tok/s), kernel busy 10072 us (69%), 1268 kernels/step, mean kernel 7.9 us, idle 4568 us/step
+inter-kernel gap: median 0.6 us, p90 0.9 us, sum/step 4533 us
+kernel                                                us/step  calls  us/call  %busy
+qmatvec_bf16w_mt_f32                                   4531.0  300.5     15.1   45.2
+qmatvec_nvfp4_modelopt_sel_gu__6...                    1077.5   35.0     30.8   10.8
+hc_diet_stage1_mt_f32                                   732.7   69.6     10.5    7.3
+hc_diet_stage3_mt_f32                                   579.4   69.6      8.3    5.8
+qmatvec_nvfp4_modelopt_sel_g_f_7...                     565.6   35.0     16.2    5.6
+gdn_scan_step_multi_f32                                 389.5   25.0     15.6    3.9
+kernel                                                  362.0   38.5      9.4    3.6
+qmatvec_bf16w_f32                                       276.4    5.5     49.9    2.8
+qwen4exp_route_topk_f32                                 203.6   35.0      5.8    2.0
+q4e_sdpa_fd_partial_q8q8                                159.4   10.0     15.9    1.6
+axpy_rows_seq_f32                                       151.0  102.8      1.5    1.5
+hc_diet_stage0_mt_f32                                   149.6   69.6      2.1    1.5
+hc_write_planes_f32                                      91.5   70.0      1.3    0.9
+hc_diet_stage2_f32                                       83.3   69.6      1.2    0.8
+rms_norm_f32_v2                                          64.0   33.3      1.9    0.6
+dwconv_causal_f32                                        62.7   28.3      2.2    0.6
+sigmoid_dot_rows_f32                                     52.4   35.0      1.5    0.5
+qmatvec_bf16w_multi4_f32                                 47.4    1.9     24.5    0.5
+add_scaled_rows_f32                                      46.4   38.3      1.2    0.5
+silu_mul_f32                                             46.1   35.0      1.3    0.5
+topk_rows_wshard_k32_f32                                 44.7    0.8     53.6    0.4
+rms_sigmul_f32                                           42.5   25.0      1.7    0.4
+gdn_glog_f32                                             30.6   25.0      1.2    0.3
+hc_diet_stage1_f32                                       28.9    2.9     10.0    0.3
+q4e_sdpa_fd_combine                                      26.8   10.0      2.7    0.3
+rope_neox_f32                                            25.6   20.0      1.3    0.3
+hc_diet_stage23_f32                                      21.4    2.9      7.4    0.2
+q_gate_split_f32                                         15.5   10.0      1.6    0.2
+mul_f32                                                  14.3   13.3      1.1    0.1
+q4e_kv_append_q8q8_rows                                  14.0   10.0      1.4    0.1
+dot_kernel                                               12.4   10.0      1.2    0.1
+reduce_1Block_kernel                                     12.2   10.0      1.2    0.1

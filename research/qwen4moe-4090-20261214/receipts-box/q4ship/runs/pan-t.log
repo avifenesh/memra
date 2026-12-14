@@ -1,0 +1,13 @@
+# qwen4exp_real_gate	label=pan-t	binary_sha256=2d1767c62dc12ee29024592a8e10e28eefce6eb336a261def325cdf811e17f70	ckpt=/data/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=false	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
+# cache	kv_quant=q8_0/q8_0	idxq=q8	golden_pin=true	seams_env=kvq,idxq=q8
+# vram	post-engine	0, 429 MiB, 24564 MiB
+# panel	24/288	24s
+# panel	48/288	46s
+# panel	72/288	67s
+# panel	96/288	88s
+# panel	120/288	110s
+# panel	144/288	130s
+# panel	168/288	149s
+# panel	192/288	170s
+# panel	216/288	188s

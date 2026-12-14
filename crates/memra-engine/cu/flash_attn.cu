@@ -108,7 +108,7 @@ static __device__ __forceinline__ void ld_A(ATile& t, const __nv_bfloat16* xs0, 
     int* xi = (int*)t.x;
     const uint32_t* xs = (const uint32_t*)xs0 + (threadIdx.x % 16)*stride_pairs + (threadIdx.x / 16)*4;
     uint32_t addr = (uint32_t)__cvta_generic_to_shared(xs);
-    asm volatile("ldmatrix.sync.aligned.m8n8.x4.b16 {%0,%1,%2,%3}, [%4];"
+    asm volatile("ldmatrix.sync.aligned.m8n8.x4.shared.b16 {%0,%1,%2,%3}, [%4];"
         : "=r"(xi[0]),"=r"(xi[1]),"=r"(xi[2]),"=r"(xi[3]) : "r"(addr));
 }
 // Swizzled ldmatrix variants (P1 swizzle, engine-study mech 4): 512B smem rows put every
@@ -121,7 +121,7 @@ static __device__ __forceinline__ void ld_A_sw(ATile& t, const __nv_bfloat16* sm
     const int c = chunk0 + ((int)threadIdx.x / 16);
     const uint32_t* xs = (const uint32_t*)smem_base + (size_t)r*row_chunks*4 + (size_t)(c ^ (r & 7))*4;
     uint32_t addr = (uint32_t)__cvta_generic_to_shared(xs);
-    asm volatile("ldmatrix.sync.aligned.m8n8.x4.b16 {%0,%1,%2,%3}, [%4];"
+    asm volatile("ldmatrix.sync.aligned.m8n8.x4.shared.b16 {%0,%1,%2,%3}, [%4];"
         : "=r"(xi[0]),"=r"(xi[1]),"=r"(xi[2]),"=r"(xi[3]) : "r"(addr));
 }
 // Four-chunk-row twin for P[64][32].  The row mask must stay within the
@@ -133,7 +133,7 @@ static __device__ __forceinline__ void ld_A_sw4(ATile& t, const __nv_bfloat16* s
     const int c = chunk0 + ((int)threadIdx.x / 16);
     const uint32_t* xs = (const uint32_t*)smem_base + (size_t)r*row_chunks*4 + (size_t)(c ^ (r & 3))*4;
     uint32_t addr = (uint32_t)__cvta_generic_to_shared(xs);
-    asm volatile("ldmatrix.sync.aligned.m8n8.x4.b16 {%0,%1,%2,%3}, [%4];"
+    asm volatile("ldmatrix.sync.aligned.m8n8.x4.shared.b16 {%0,%1,%2,%3}, [%4];"
         : "=r"(xi[0]),"=r"(xi[1]),"=r"(xi[2]),"=r"(xi[3]) : "r"(addr));
 }
 static __device__ __forceinline__ void ld_A_trans_sw(ATile& t, const __nv_bfloat16* smem_base,
@@ -143,7 +143,7 @@ static __device__ __forceinline__ void ld_A_trans_sw(ATile& t, const __nv_bfloat
     const int c = chunk0 + ((int)threadIdx.x / 16);
     const uint32_t* xs = (const uint32_t*)smem_base + (size_t)r*row_chunks*4 + (size_t)(c ^ (r & 7))*4;
     uint32_t addr = (uint32_t)__cvta_generic_to_shared(xs);
-    asm volatile("ldmatrix.sync.aligned.m8n8.x4.trans.b16 {%0,%1,%2,%3}, [%4];"
+    asm volatile("ldmatrix.sync.aligned.m8n8.x4.trans.shared.b16 {%0,%1,%2,%3}, [%4];"
         : "=r"(xi[0]),"=r"(xi[2]),"=r"(xi[1]),"=r"(xi[3]) : "r"(addr));
 }
 
@@ -153,7 +153,7 @@ static __device__ __forceinline__ void ld_A_trans(ATile& t, const __nv_bfloat16*
     int* xi = (int*)t.x;
     const uint32_t* xs = (const uint32_t*)xs0 + (threadIdx.x % 16)*stride_pairs + (threadIdx.x / 16)*4;
     uint32_t addr = (uint32_t)__cvta_generic_to_shared(xs);
-    asm volatile("ldmatrix.sync.aligned.m8n8.x4.trans.b16 {%0,%1,%2,%3}, [%4];"
+    asm volatile("ldmatrix.sync.aligned.m8n8.x4.trans.shared.b16 {%0,%1,%2,%3}, [%4];"
         : "=r"(xi[0]),"=r"(xi[2]),"=r"(xi[1]),"=r"(xi[3]) : "r"(addr));
 }
 // mma m16n8k16 .f32.bf16.bf16.f32 (mma.cuh:1187). D[16x8] += A[16x16] @ B[8x16]^T.

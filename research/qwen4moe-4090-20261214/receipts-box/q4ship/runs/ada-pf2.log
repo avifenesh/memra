@@ -1,0 +1,9 @@
+# qwen4exp_real_gate	label=ada-pf2	binary_sha256=e0d8451dd254c26a1001ed2178f6f62363a7367d3bb0fe8ba67de0767ff38006	ckpt=/data/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=false	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
+# cache	kv_quant=q8_0/q8_0	idxq=q8	golden_pin=true	seams_env=kvq,idxq=q8,trunkw8
+# vram	post-engine	0, 429 MiB, 24564 MiB
+# load	44.3s
+# vram	post-load	0, 22349 MiB, 24564 MiB
+# trunk-w8-diet	freed=1733.2MiB
+# vram	post-w8-diet	0, 22957 MiB, 24564 MiB	pool_used=20057MiB pool_reserved=22560MiB
+Error: DriverError(CUDA_ERROR_ILLEGAL_ADDRESS, "an illegal memory access was encountered")

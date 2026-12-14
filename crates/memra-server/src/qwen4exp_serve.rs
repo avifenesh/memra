@@ -16,7 +16,10 @@
 //!
 //! Residency (env, read at load): `MEMRA_Q4E_SEAMS` (default `kvq,idxq=q8,trunkw8,hostcache=128`),
 //! `MEMRA_Q4E_PROMOTE_RESERVE_MIB` (default 3200: expert layers move onto the card in layer order
-//! keeping this much free), the n-gram table read in place from the checkpoint.
+//! keeping this much free), `MEMRA_Q4E_EXPERTS` (`host` default: the 24 GB RTX 5090 Laptop layout,
+//! expert banks in host RAM and promoted by budget; `device`: every expert bank loads straight onto the
+//! card, for a 24 GB card whose host RAM cannot also hold the 17 GB of banks, the RTX 4090 box), the
+//! n-gram table read in place from the checkpoint.
 //!
 //! Sampling. Temperature / top_k / top_p through the engine's seeded host sampler (`Q4eSampler`);
 //! temperature 0 is greedy. `min_p` other than 0, penalties, grammar and images are refused.
@@ -99,6 +102,7 @@ struct EngineCfg {
     eos: u32,
     chunk: usize,
     promote_reserve_mib: usize,
+    experts_device: bool,
     /// the chat dialect's turn-header token (`<|im_start|>`), where restorable points go
     turn_start: Option<u32>,
 }
@@ -194,6 +198,15 @@ pub fn load(name: &str, dir: &Path, tok: Arc<Tokenizer>) -> Result<Qwen4ExpModel
         .min(crate::route_contract::hybrid_interactive_cap().max(1));
     let promote_reserve_mib =
         env_usize("MEMRA_Q4E_PROMOTE_RESERVE_MIB", DEFAULT_PROMOTE_RESERVE_MIB)?;
+    let experts_device = match std::env::var("MEMRA_Q4E_EXPERTS").as_deref() {
+        Err(_) | Ok("host") => false,
+        Ok("device") => true,
+        Ok(other) => {
+            return Err(format!(
+                "MEMRA_Q4E_EXPERTS={other:?}: expected host or device"
+            ));
+        }
+    };
     let turn_start = {
         let ids = tok.encode("<|im_start|>", false);
         (ids.len() == 1).then(|| ids[0])
@@ -208,6 +221,7 @@ pub fn load(name: &str, dir: &Path, tok: Arc<Tokenizer>) -> Result<Qwen4ExpModel
         sessions,
         chunk,
         promote_reserve_mib,
+        experts_device,
     };
     let (ready_tx, ready_rx) = std::sync::mpsc::channel::<Result<Ready, String>>();
     let (start_tx, start_rx) = std::sync::mpsc::channel::<Start>();
@@ -263,13 +277,23 @@ fn bring_up(cfg: &EngineCfg) -> Result<Up, String> {
     q::apply_env_seams();
     let e = Engine::new(0).map_err(err)?;
     let opts = LoadOptions {
-        host_nvfp4_banks: true,
+        host_nvfp4_banks: !cfg.experts_device,
         ngram_mapped: true,
         diet_at_load: true,
         ..LoadOptions::default()
     };
     let tl = Instant::now();
     let mut model = Qwen4ExpGpu::load_from_dir_with(&e, &cfg.dir, opts).map_err(err)?;
+    if let Ok(dir) = std::env::var("MEMRA_Q4E_NGRAM_NVFP4") {
+        let held = model
+            .load_ngram_nvfp4(std::path::Path::new(&dir))
+            .map_err(err)?;
+        eprintln!(
+            "[q4e-serve] {}: NVFP4 n-gram table from {dir} in host RAM ({:.2} GiB)",
+            cfg.name,
+            held as f64 / (1u64 << 30) as f64
+        );
+    }
     let mut freed = 0usize;
     if q::seam_state("trunkw8") == Some(true) {
         freed += model.trunk_w8_diet(&e).map_err(err)?;

@@ -615,6 +615,11 @@ impl Drop for MeasureLock {
 }
 
 struct Args {
+    /// Replace the PLE n-gram table with this Flare-layout dir's NVFP4 table, in host RAM.
+    ngram_nvfp4: Option<PathBuf>,
+    /// Fidelity panel: prefixes file (u32 n, then per prefix u32 len + u32 ids) and the f32
+    /// last-row logits output ([n, vocab]), one fresh state per prefix.
+    panel: Option<(PathBuf, PathBuf)>,
     ckpt: PathBuf,
     out: PathBuf,
     label: String,
@@ -840,6 +845,8 @@ fn parse_args() -> Res<Args> {
     let ckpt = PathBuf::from(it.next().ok_or(usage)?);
     let out = PathBuf::from(it.next().ok_or(usage)?);
     let mut args = Args {
+        ngram_nvfp4: None,
+        panel: None,
         ckpt,
         out,
         label: String::new(),
@@ -969,6 +976,12 @@ fn parse_args() -> Res<Args> {
             "--host-bf16-banks" => args.opts.host_bf16_banks = true,
             "--host-nvfp4-banks" => args.opts.host_nvfp4_banks = true,
             "--ngram-mapped" => args.opts.ngram_mapped = true,
+            "--panel" => {
+                let ids = PathBuf::from(value("--panel")?);
+                let out = PathBuf::from(value("--panel")?);
+                args.panel = Some((ids, out));
+            }
+            "--ngram-nvfp4" => args.ngram_nvfp4 = Some(PathBuf::from(value("--ngram-nvfp4")?)),
             "--diet-at-load" => args.opts.diet_at_load = true,
             "--indexer-norm-raw" => args.opts.indexer_norm_raw = true,
             "--mtp" => args.opts.load_mtp = true,
@@ -1407,6 +1420,45 @@ fn main() -> Res<()> {
     };
     // The DRAFT engine: card 1 under --mtp-dev1, else the trunk's own card. Every draft
     // state / spec call below presents this one.
+    if let Some(dir) = args.ngram_nvfp4.as_ref() {
+        let t = Instant::now();
+        let held = model.load_ngram_nvfp4(dir)?;
+        println!(
+            "# ngram-nvfp4\tdir={}\theld_gib={:.2}\tload_s={:.1}",
+            dir.display(),
+            held as f64 / (1u64 << 30) as f64,
+            t.elapsed().as_secs_f64()
+        );
+    }
+    if let Some((ids_path, out_path)) = args.panel.as_ref() {
+        let raw = std::fs::read(ids_path)?;
+        let word = |i: usize| u32::from_le_bytes(raw[4 * i..4 * i + 4].try_into().unwrap());
+        let n = word(0) as usize;
+        let mut at = 1usize;
+        let mut out: Vec<u8> = Vec::new();
+        let t = Instant::now();
+        for k in 0..n {
+            let len = word(at) as usize;
+            let ids: Vec<u32> = (0..len).map(|i| word(at + 1 + i)).collect();
+            at += 1 + len;
+            let chunk = 1024usize;
+            let mut st = model.alloc_state_reserve(&engine, len + 8, chunk, None)?;
+            let last = model.prefill_extend(&engine, &ids, &mut st, chunk)?;
+            for v in &last {
+                out.extend_from_slice(&v.to_le_bytes());
+            }
+            if k % 24 == 23 {
+                println!("# panel\t{}/{n}\t{:.0}s", k + 1, t.elapsed().as_secs_f64());
+            }
+        }
+        std::fs::write(out_path, &out)?;
+        println!(
+            "# panel-done\tn={n}\tout={}\t{:.0}s",
+            out_path.display(),
+            t.elapsed().as_secs_f64()
+        );
+        return Ok(());
+    }
     let de: &Engine = draft_engine.as_ref().unwrap_or(&engine);
     if args.profile > 0 && args.tp2 {
         return Err("--profile is a single-card instrument; drop --tp2".into());

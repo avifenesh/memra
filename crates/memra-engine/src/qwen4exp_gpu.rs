@@ -307,6 +307,16 @@ enum NgramTable {
         rows_per_shard: usize,
         scale: f32,
     },
+    /// NVFP4 table in host RAM (the Flare checkpoint layout, `Qwen4ExpGpu::load_ngram_nvfp4`):
+    /// per row `head_dim/2` code bytes (e2m1 pairs, low nibble first) and `head_dim/16` e4m3
+    /// block scales, one F32 tensor scale. Row value = (e2m1 * block scale) * scale2: the first
+    /// product is exact in f32, the second rounds once. 11.5 GB for the 10M-row table, so it fits
+    /// a 24 GB-RAM host where the 19 GiB FP8 table can only stay SSD-mapped.
+    Nvfp4 {
+        codes: Vec<u8>,
+        scales: Vec<u8>,
+        scale2: f32,
+    },
 }
 
 impl NgramTable {
@@ -367,6 +377,7 @@ impl NgramTable {
                 rows_per_shard,
                 ..
             } => shards.len() * rows_per_shard,
+            Self::Nvfp4 { codes, .. } => codes.len() * 2 / head_dim,
         }
     }
 
@@ -397,6 +408,23 @@ impl NgramTable {
                 let at = start + (row % rows_per_shard) * head_dim;
                 for (out, &b) in dst.iter_mut().zip(&map[at..at + head_dim]) {
                     *out = memra_gguf::dsv41_forward::e4m3(b) * *scale;
+                }
+            }
+            Self::Nvfp4 {
+                codes,
+                scales,
+                scale2,
+            } => {
+                const E2M1: [f32; 16] = [
+                    0.0, 0.5, 1.0, 1.5, 2.0, 3.0, 4.0, 6.0, -0.0, -0.5, -1.0, -1.5, -2.0, -3.0,
+                    -4.0, -6.0,
+                ];
+                let c = &codes[row * head_dim / 2..(row + 1) * head_dim / 2];
+                let sc = &scales[row * head_dim / 16..(row + 1) * head_dim / 16];
+                for (i, out) in dst.iter_mut().enumerate() {
+                    let code = (c[i / 2] >> (4 * (i & 1))) & 15;
+                    let block = memra_gguf::dsv41_forward::e4m3(sc[i / 16]);
+                    *out = (E2M1[code as usize] * block) * *scale2;
                 }
             }
         }
@@ -19102,8 +19130,12 @@ impl Qwen4ExpGpu {
             let source = match table {
                 NgramTable::F32(v) => crate::ple_rows_tier::HostTable::F32(v),
                 NgramTable::Bf16(v) => crate::ple_rows_tier::HostTable::Bf16(v),
-                NgramTable::Fp8E4m3 { .. } | NgramTable::Fp8E4m3Mapped { .. } => {
-                    return Err("PLE tier: the FP8 n-gram table has no tier encoding yet".into());
+                NgramTable::Fp8E4m3 { .. }
+                | NgramTable::Fp8E4m3Mapped { .. }
+                | NgramTable::Nvfp4 { .. } => {
+                    return Err(
+                        "PLE tier: the FP8/NVFP4 n-gram tables have no tier encoding yet".into(),
+                    );
                 }
             };
             return Ok(tier.gather(source, layer.index, head_dim, chunk_ids)?);
@@ -19809,6 +19841,71 @@ impl Qwen4ExpGpu {
 
     /// Allocate the draft's persistent state (its own KV plane; `capacity` rows).
     /// With the card-1 placement, `e` must be the DRAFT engine.
+    /// Replace every PLE layer's n-gram table with the NVFP4 table of a Flare-layout checkpoint
+    /// directory (`shard_{i}.weight` U8 [rows, head_dim/2], `shard_{i}.weight_scale` F8_E4M3
+    /// [rows, head_dim/16], `weight_scale_2` F32 [1]), read into host RAM. Returns the bytes held.
+    /// The shard count and rows must match the table it replaces.
+    pub fn load_ngram_nvfp4(&mut self, dir: &std::path::Path) -> Res<usize> {
+        let model = memra_gguf::safetensors::StModel::open(dir)
+            .map_err(|err| format!("qwen4exp_gpu: n-gram dir {}: {err}", dir.display()))?;
+        let mut held = 0usize;
+        for layer in self.layers.iter_mut() {
+            let index = layer.index;
+            let Some(ple) = layer.ple.as_mut() else {
+                continue;
+            };
+            let head_dim = ple.plan.head_embed_dim as usize;
+            let want_rows = ple.table.rows(head_dim);
+            let stem =
+                format!("model.language_model.layers.{index}.ple.ple_embedding.ngram_embedding");
+            let (s2_info, s2_bytes) = model
+                .raw(&format!("{stem}.weight_scale_2"))
+                .ok_or_else(|| format!("qwen4exp_gpu: {stem}.weight_scale_2 missing"))?;
+            if s2_info.dtype != "F32" || s2_bytes.len() != 4 {
+                return Err(format!("qwen4exp_gpu: {stem}.weight_scale_2 is not F32 [1]").into());
+            }
+            let scale2 = f32::from_le_bytes(s2_bytes.try_into().unwrap());
+            if !(scale2.is_finite() && scale2 > 0.0) {
+                return Err(format!("qwen4exp_gpu: {stem} scale2 {scale2}").into());
+            }
+            let (mut codes, mut scales) = (Vec::new(), Vec::new());
+            let mut shard = 0usize;
+            while let Some((info, bytes)) = model.raw(&format!("{stem}.shard_{shard}.weight")) {
+                let (sinfo, sbytes) = model
+                    .raw(&format!("{stem}.shard_{shard}.weight_scale"))
+                    .ok_or_else(|| format!("qwen4exp_gpu: {stem}.shard_{shard} has no scales"))?;
+                if info.dtype != "U8"
+                    || info.shape.get(1).copied() != Some((head_dim / 2) as u64)
+                    || sinfo.dtype != "F8_E4M3"
+                    || sinfo.shape.get(1).copied() != Some((head_dim / 16) as u64)
+                    || sinfo.shape.first() != info.shape.first()
+                {
+                    return Err(format!("qwen4exp_gpu: {stem}.shard_{shard} layout").into());
+                }
+                codes.extend_from_slice(bytes);
+                scales.extend_from_slice(sbytes);
+                shard += 1;
+            }
+            let table = NgramTable::Nvfp4 {
+                codes,
+                scales,
+                scale2,
+            };
+            if table.rows(head_dim) != want_rows {
+                return Err(format!(
+                    "qwen4exp_gpu: NVFP4 n-gram table has {} rows, the checkpoint's {want_rows}",
+                    table.rows(head_dim)
+                )
+                .into());
+            }
+            if let NgramTable::Nvfp4 { codes, scales, .. } = &table {
+                held += codes.len() + scales.len();
+            }
+            ple.table = table;
+        }
+        Ok(held)
+    }
+
     pub fn mtp_state(&self, e: &Engine, capacity: usize) -> Res<MtpDraftState> {
         self.check_draft_engine(e)?;
         let mtp = self
@@ -27330,7 +27427,10 @@ impl Qwen4ExpGpu {
         let ple = self.layers[index].ple.as_ref().unwrap();
         let table = match &ple.table {
             NgramTable::F32(v) => v.clone(),
-            NgramTable::Bf16(_) | NgramTable::Fp8E4m3 { .. } | NgramTable::Fp8E4m3Mapped { .. } => {
+            NgramTable::Bf16(_)
+            | NgramTable::Fp8E4m3 { .. }
+            | NgramTable::Fp8E4m3Mapped { .. }
+            | NgramTable::Nvfp4 { .. } => {
                 return Err("PLE rows gate requires the F32 tiny fixture".into());
             }
         };
