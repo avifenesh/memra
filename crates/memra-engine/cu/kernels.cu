@@ -3880,11 +3880,13 @@ extern "C" __global__ void gdn_scan_step_batch_f32(
 // a register across columns, the per-column snapshot (the rewind checkpoint) is written from
 // that register, and the shared per-column math is gdn_scan_step_core — the SAME function the
 // t == 1 decode kernel runs, so every column is bit-identical to a per-token launch followed
-// by a state copy, without T state reloads/stores and T device copies.
+// by a state copy, without T state reloads/stores and T device copies. Verification
+// only needs the proper prefixes: the full chunk already lives in state.
 extern "C" __global__ void gdn_scan_step_multi_f32(
         const float* __restrict__ conv_out, const float* __restrict__ g_log,
         const float* __restrict__ beta_raw, float* __restrict__ state, float* __restrict__ snaps,
-        float* __restrict__ o, int nk, int nv, int hk, int hv, float scale, float eps, int T) {
+        float* __restrict__ o, int nk, int nv, int hk, int hv, float scale, float eps, int T,
+        int snap_count) {
     __shared__ float redq[32];
     __shared__ float redk[32];
     const int conv_dim = 2 * nk * hk + nv * hv;
@@ -3896,7 +3898,7 @@ extern "C" __global__ void gdn_scan_step_multi_f32(
         s = gdn_scan_step_core(conv_out + (size_t)tok * conv_dim, g_log + (size_t)tok * nv,
                                beta_raw + (size_t)tok * nv, s, o + (size_t)tok * nv * hv, nk, nv,
                                hk, hv, scale, eps, redq, redk);
-        if (snaps) snaps[(size_t)tok * state_len + idx] = s;
+        if (tok < snap_count) snaps[(size_t)tok * state_len + idx] = s;
     }
     state[idx] = s;
 }

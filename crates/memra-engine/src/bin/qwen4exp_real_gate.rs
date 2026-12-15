@@ -2995,6 +2995,9 @@ fn main() -> Res<()> {
                     Ok((a.parse::<usize>()?, b.parse::<usize>()?))
                 })
                 .collect::<Res<_>>()?;
+            if pattern.is_empty() || pattern.iter().any(|&(t, keep)| keep == 0 || keep > t) {
+                return Err("rewind replay needs at least one round with 1 <= keep <= t".into());
+            }
             let ids: Vec<u32> = match args.prompts.as_ref() {
                 Some(path) => read_prompts(path)?
                     .first()
@@ -3056,7 +3059,8 @@ fn main() -> Res<()> {
                         rows_done + r
                     ));
                 }
-                if tlen > 1 && keep_r < tlen {
+                // Block drafting also calls rewind when every proposal matches.
+                if tlen > 1 {
                     model.verify_rewind(&engine, &mut sc, keep_r)?;
                 }
                 rows_done += keep_r;
@@ -3074,7 +3078,9 @@ fn main() -> Res<()> {
                 path.display()
             );
             if !pass {
-                eprintln!("rewind-bit-replay FAILED (receipt {})", path.display());
+                return Err(
+                    format!("rewind-bit-replay FAILED (receipt {})", path.display()).into(),
+                );
             }
         }
         // ---- REWIND-row BIT gate (mtp11): the verify-bit statement EXTENDED across

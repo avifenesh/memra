@@ -24025,11 +24025,49 @@ impl Engine {
         scale: f32,
         eps: f32,
     ) -> Result<(), Box<dyn std::error::Error>> {
+        self.gdn_scan_step_with_snapshots(
+            conv_out,
+            g_log,
+            beta_raw,
+            state,
+            snaps.map(|s| (s, t)),
+            o,
+            t,
+            nk,
+            nv,
+            hk,
+            hv,
+            scale,
+            eps,
+        )
+    }
+
+    /// Write only the first `count` post-step states when the last state
+    /// already serves as the full-accept checkpoint.
+    #[allow(clippy::too_many_arguments)]
+    fn gdn_scan_step_with_snapshots(
+        &self,
+        conv_out: &CudaSlice<f32>,
+        g_log: &CudaSlice<f32>,
+        beta_raw: &CudaSlice<f32>,
+        state: &mut CudaSlice<f32>,
+        snaps: Option<(&mut CudaSlice<f32>, usize)>,
+        o: &mut CudaSlice<f32>,
+        t: usize,
+        nk: usize,
+        nv: usize,
+        hk: usize,
+        hv: usize,
+        scale: f32,
+        eps: f32,
+    ) -> Result<(), Box<dyn std::error::Error>> {
         if hk % 32 != 0 || hk > 1024 {
             return Err("gdn_scan_step_multi_f32: hk must be a multiple of 32 and <= 1024".into());
         }
         let state_len = nv * hv * hk;
-        if snaps.as_ref().is_some_and(|s| s.len() < t * state_len)
+        if snaps
+            .as_ref()
+            .is_some_and(|(s, count)| *count > t || s.len() < count * state_len)
             || state.len() < state_len
             || o.len() < t * nv * hv
         {
@@ -24037,9 +24075,9 @@ impl Engine {
         }
         use cudarc::driver::DevicePtrMut;
         let s0 = self.gpu.stream();
-        let snaps_ptr: u64 = match snaps {
-            Some(s) => s.device_ptr_mut(&s0).0,
-            None => 0,
+        let (snaps_ptr, snap_count): (u64, i32) = match snaps {
+            Some((s, count)) => (s.device_ptr_mut(&s0).0, count.try_into()?),
+            None => (0, 0),
         };
         let f = self.func("gdn_scan_step_multi_f32");
         let cfg = LaunchConfig {
@@ -24062,7 +24100,8 @@ impl Engine {
             .arg(&hvi)
             .arg(&scale)
             .arg(&eps)
-            .arg(&ti);
+            .arg(&ti)
+            .arg(&snap_count);
         unsafe {
             b.launch(cfg)?;
         }
