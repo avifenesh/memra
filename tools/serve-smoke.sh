@@ -48,7 +48,7 @@ SMOKE_BOOT=0
 PASS() { echo "  ok: $1"; }
 FAIL() { echo "  FAIL: $1"; FAILS=$((FAILS+1)); }
 
-# Build UNCONDITIONALLY (cargo is incremental — a no-op when fresh, cheap). The old
+# Standalone runs always build. Cell evidence supplies the expected digest instead. The old
 # `[ -x BIN ] || cargo build` idiom silently ran a STALE binary whenever one merely
 # existed: on 2026-08-11 it booted a week-old (Aug-4) memra-server carrying the
 # already-fixed gemma4 decode_step_batch panic, reporting a phantom regression against
@@ -59,7 +59,16 @@ case "$SERVER_PKG" in
   memra-server|memra-5090|memra-6k|memra-spark) ;;
   *) echo "serve-smoke: unsupported SERVE_SMOKE_PACKAGE=$SERVER_PKG" >&2; exit 2 ;;
 esac
-cargo build --release -p "$SERVER_PKG" --bin "$SERVER_PKG" || { echo "serve-smoke: build FAILED"; exit 1; }
+if [[ ${SERVE_SMOKE_SHA256+x} ]]; then
+  server="${CARGO_TARGET_DIR:-target}/release/$SERVER_PKG"
+  actual=$(sha256sum < "$server") || exit 1
+  if [[ ! -x "$server" || "${actual%% *}" != "$SERVE_SMOKE_SHA256" ]]; then
+    echo "serve-smoke: $SERVER_PKG does not match the recorded build" >&2
+    exit 1
+  fi
+else
+  cargo build --release -p "$SERVER_PKG" --bin "$SERVER_PKG" || { echo "serve-smoke: build FAILED"; exit 1; }
+fi
 
 # Scratch and every boot's server log in one run directory (not a fixed /tmp path): each boot
 # moves the previous boot's log aside, so the [spec-pool] and [spec-cost] lines of every arm

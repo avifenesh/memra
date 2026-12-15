@@ -164,6 +164,33 @@ class Repo:
         return record
 
 
+class SmokeBinary(unittest.TestCase):
+    def test_smoke_verifies_recorded_server_and_builds_only_when_standalone(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "tools").mkdir()
+            (root / "tools/port-guard.sh").write_text("memra_port_guard() { return 0; }\n")
+            script = root / "tools/serve-smoke.sh"
+            # Stop before the GPU work, after the real binary selection block.
+            script.write_text((ROOT / "tools/serve-smoke.sh").read_text().split("# Scratch and every boot")[0])
+            cargo = root / "cargo"
+            cargo.write_text("#!/bin/sh\ntouch cargo-ran\n")
+            cargo.chmod(0o755)
+            server = root / "release/memra-server"
+            server.parent.mkdir()
+            server.write_bytes(b"original")
+            server.chmod(0o755)
+            env = {"PATH": tmp + os.pathsep + os.environ["PATH"], "CARGO_TARGET_DIR": tmp}
+            binaries = {"memra-server": {"sha256": hashlib.sha256(b"original").hexdigest()}}
+            row = {"serve_model": str(server)}
+            self.assertEqual(ce.run_serving(root, row, root, env, binaries), 0)
+            server.write_bytes(b"modified")
+            self.assertNotEqual(ce.run_serving(root, row, root, env, binaries), 0)
+            self.assertFalse((root / "cargo-ran").exists())
+            subprocess.run(["bash", str(script), str(server)], env=env, check=True)
+            self.assertTrue((root / "cargo-ran").exists())
+
+
 class CellGate(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
