@@ -3,6 +3,7 @@ import argparse
 import ast
 from collections import defaultdict
 import json
+import math
 from pathlib import Path
 import re
 import subprocess
@@ -45,7 +46,38 @@ def paired(baseline, candidate):
         print(name, "kept KL, tail KL, top1", a[rows].mean(axis=(0,1)), b[rows].mean(axis=(0,1)))
     print("all",a.mean(axis=0),b.mean(axis=0))
     print("difference", (b-a).mean(axis=0), "paired percentile 95% intervals",
-          np.quantile(sum(samples)/36, [0.025, 0.975], axis=0))
+           np.quantile(sum(samples)/36, [0.025, 0.975], axis=0))
+
+
+def paired_choices(baseline, candidate):
+    def load(path):
+        rows = list(map(json.loads, path.read_text().splitlines()))
+        if rows[0]["kind"] != "config" or rows[-1] != {"kind": "complete"}:
+            raise ValueError(f"incomplete: {path}")
+        rows = [r for r in rows if r["kind"] == "choice"]
+        if len(rows) != 120 or len({r["name"] for r in rows}) != 120:
+            raise ValueError("expected 120 distinct questions")
+        for r in rows:
+            scores = np.asarray(r["scores"], dtype=float)
+            if (scores.ndim != 1 or not 2 <= scores.size <= 10 or not np.isfinite(scores).all()
+                    or r["letter"] != "ABCDEFGHIJ"[scores.argmax()] or type(r["correct"]) is not bool):
+                raise ValueError(r["name"])
+        return rows
+
+    a, b = load(baseline), load(candidate)
+    for x, y in zip(a, b):
+        if (x["name"] != y["name"] or x["input_sha256"] != y["input_sha256"]
+                or len(x["scores"]) != len(y["scores"])
+                or (x["letter"] == y["letter"] and x["correct"] != y["correct"])
+                or (x["letter"] != y["letter"] and x["correct"] and y["correct"])):
+            raise ValueError(f"unmatched question or answer key: {x['name']}")
+    wins = sum(y["correct"] > x["correct"] for x, y in zip(a, b))
+    losses = sum(x["correct"] > y["correct"] for x, y in zip(a, b))
+    n = wins + losses
+    p = min(1., 2 * sum(math.comb(n, k) for k in range(min(wins, losses) + 1)) / 2**n)
+    print("choices", sum(x["correct"] for x in a), "->", sum(y["correct"] for y in b),
+          "same letter", sum(x["letter"] == y["letter"] for x, y in zip(a, b)),
+          "wins", wins, "losses", losses, "exact two-sided p", p)
 
 
 def code_gate(text):
@@ -84,10 +116,13 @@ print('passed 7')
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--panel",type=Path,nargs=2)
+    p.add_argument("--choices",type=Path,nargs=2)
     p.add_argument("--code",type=Path,nargs="+")
     a=p.parse_args()
     if a.panel:
         paired(*a.panel)
+    if a.choices:
+        paired_choices(*a.choices)
     for path in a.code or []:
         row, = [r for r in map(json.loads,path.read_text().splitlines()) if r.get("name")=="py"]
         print(path, "merge_intervals:",code_gate(row["text"]))

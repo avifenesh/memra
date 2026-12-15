@@ -77,6 +77,8 @@ cache reuse. See [input hashes](warm-inputs.sha256) and [raw timings](receipts/a
 | Memra BF16 trunk, published | 2 | 159.9 | 147.7 | 104.3 |
 | ExLlamaV3 1.7.4, published | 0 | 165.9 | 157.3 | 75.3 |
 | ExLlamaV3 1.7.4, published | 2 | 232.5 | 217.8 | 68.8 |
+| ExLlamaV3 1.7.4, published, Q8 cache | 0 | 178.0 | 170.6 | 58.1 |
+| ExLlamaV3 1.7.4, published, Q8 cache | 2 | 231.7 | 218.2 | 65.0 |
 | NInfer-4090, low-RAM | 0 | 272.6 | 263.5 | 27.8 |
 | NInfer-4090, low-RAM | 3 | 274.1 | 263.7 | 30.3 |
 | llama.cpp, NVFP4 Q6K + Q8_0 n-grams | plain | 152.8 | 147.3 | 53.1 |
@@ -88,7 +90,7 @@ Geometric means over 16 requests per arm, one run per cell. Decode uses
 191 tokens after the first, wall uses all 192. The engines expose different
 timing boundaries: Memra starts after state allocation, ExLlamaV3 reports
 generator phases and NInfer reports prompt and generation phases. Memra
-used chunk 128 and Q8 KV/index, ExLlamaV3 chunk 1024 and 16-bit KV,
+used chunk 128 and Q8 KV/index, ExLlamaV3 chunk 1024 and 16-bit KV unless labeled Q8,
 NInfer FP8 KV. llama.cpp used Q8_0 KV and streaming HTTP; first token
 means the first nonempty text fragment. The cross-engine sweep was not
 interleaved. See the [additional runs](receipts/ada/additional.tsv).
@@ -97,7 +99,13 @@ interleaved. See the [additional runs](receipts/ada/additional.tsv).
 cd receipts/ada
 python3 ../../tools/ada_compare.py bank-warm/*.decoded.jsonl exl-warm/*.jsonl ni-warm/*.decoded.jsonl
 python3 ../../tools/ada_compare.py ni-warm/speed-k0.decoded.jsonl baselines/llama-[01].jsonl nvfp4-piece/speed-*.decoded.jsonl
+python3 ../../tools/ada_compare.py exl-warm/*.jsonl exl-q8/*.jsonl
 ```
+
+ExLlamaV3 plain and MTP2 produced the same text on 4/26 requests with
+16-bit KV and 1/26 with [Q8 KV](receipts/ada/exl-q8/). Switching from 16-bit
+to Q8 preserved 1/26 plain texts and 4/26 MTP2 texts. The [timings](receipts/ada/exl-cache.tsv)
+therefore compare repeatable runs on the same prompts, not identical outputs.
 
 The [three alternating A/B pairs](receipts/ada/ab-bank/summary.json)
 isolate the expert-bank change at depth two on the same warmed suite.
@@ -158,8 +166,18 @@ had identical logits. Graph and depths two and eight also matched
 [plain generation](receipts/ada/pub-tail/test-k0.jsonl) on all 18
 boundary prompts.
 
+On the same published weights, [ExLlamaV3 with 16-bit KV](receipts/ada/exl-fidelity.jsonl)
+scored 0.029923 KL, 275/288 top-1 and 75/120 choices. Compared with Memra,
+the [paired KL difference](receipts/ada/pub-v-exl.txt) was −0.000666
+(95% interval −0.004745 to +0.002636). The engines chose the same letter
+104 times and each won four questions. ExLlamaV3 retrieved both codes
+exactly and passed all seven interval-merger tests.
+
 At the same 1,024-token math budget, [llama.cpp plain](receipts/ada/math/llama.jsonl)
-scored 40/40. [Memra depth two](receipts/ada/math/memra-published-k2.jsonl)
+and [ExLlamaV3 plain](receipts/ada/math/exl-published-k0.jsonl) scored 40/40.
+[Memra plain](receipts/ada/math/memra-published-k0.jsonl) matched
+[Memra depth two](receipts/ada/math/memra-published-k2.jsonl) on all 42
+continuations and stops, including the two warmups. Memra
 and [NInfer-4090 plain](receipts/ada/math/ninfer.jsonl) each scored 39/40.
 Both answered 12 instead of 11 on Hebrew question 99. NInfer-4090
 [retrieved the code](receipts/ada/baselines/ni/short-retrieval-k0.decoded.jsonl)
