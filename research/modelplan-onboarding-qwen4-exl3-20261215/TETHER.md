@@ -151,3 +151,27 @@ and [candidate](receipts/tether-workstation/v2/quality-443/). Depth 3 also
 reproduced the first build's per-request acceptance counts. The [DFlash2
 control](receipts/tether-workstation/v2/d2-control/test-k3.jsonl) matched
 the published target's plain answers.
+
+### Wide verification on the published checkpoint
+
+At depth four the verifier reads five rows. Sharing BF16 matrix and packed
+head reads across rows 5–9 reduced the [median verification time](tether/wide/k4-audit.json)
+from 15.60 to 11.92 ms per round. Draft time stayed at 2.66 versus
+2.65 ms. In [three interleaved pairs](tether/wide/ab/summary.json) on the
+same workstation, median decode went from 133.51 to 167.28 tokens/s
+(median paired ratio 1.252). Wall throughput went from 126.91 to 156.91
+(1.235). All six runs matched plain on 26 requests. They accepted 1,754
+of 5,140 proposals across 1,294 rounds on the 16 timed requests, with
+identical per-request counts. These builds predate TF32 telemetry.
+
+The [depth sweep](tether/wide/matched.tsv) still favored depth two at
+178.30 tokens/s, behind MTP2 at 204.12. Depth eight reached 120.36,
+below plain at 141.86. More accepted proposals did not offset the cost
+of verifying nine rows. The paired result isolates the wider kernels;
+it excludes the separate warp selector and prefix snapshot experiments.
+
+The RTX 5090 Laptop matched the original [eight-slot reference](tether/wide/training8.log)
+and passed the [dense](tether/wide/split-120a.tsv) and [head](tether/wide/head-120a.log)
+bit checks. Run [the campaign](tools/ada_tether_wide.sh) with the
+eight-slot fixture, then check the raw timings with
+`python tools/ada_validate_pairs.py OUT/ab OUT/speed/speed-k0.jsonl warmed/speed.jsonl WIDE_SHA BASE_SHA --depth 4`.

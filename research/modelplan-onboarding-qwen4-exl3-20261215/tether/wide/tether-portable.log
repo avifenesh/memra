@@ -1,0 +1,10 @@
+[topk-shards] engaged: rows=1 cols=248320 k=16 shards=16 (MEMRA_TOPK_SHARDS=1)
+width=1 layers=5 worst_rel_to_max=8.573894e-7 selector=[116073] PASS
+width=2 layers=5 worst_rel_to_max=1.4943429e-6 selector=[116073, 226110] PASS
+width=3 layers=5 worst_rel_to_max=1.4111497e-6 selector=[116073, 226110, 226864] PASS
+width=4 layers=5 worst_rel_to_max=1.4038162e-6 selector=[116073, 226110, 226864, 234624] PASS
+width=5 layers=5 worst_rel_to_max=1.3076381e-6 selector=[116073, 226110, 226864, 234624, 240717] PASS
+width=6 layers=5 worst_rel_to_max=1.642158e-6 selector=[116073, 226110, 226864, 234624, 240717, 32838] PASS
+width=7 layers=5 worst_rel_to_max=1.642158e-6 selector=[116073, 226110, 226864, 234624, 240717, 32838, 81258] PASS
+width=8 layers=5 worst_rel_to_max=1.642158e-6 selector=[116073, 226110, 226864, 234624, 240717, 32838, 81258, 107476] PASS
+tether_parity: ALL PASS
