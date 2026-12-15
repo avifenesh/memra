@@ -104,7 +104,15 @@ same on both sides of a token comparison. New raw configs record
 `tf32_override` (`null` means unset); older configs lack that field.
 The [depth 2](tether/rollback/test-k2.jsonl), [3](tether/rollback/test-k3.jsonl),
 [4](tether/rollback/test-k4.jsonl) and [8](tether/rollback/test-k8.jsonl)
-runs agreed with each other on all 13 short-budget requests.
+runs matched the [TF32-disabled plain control](tether/tf32/rollback-120a-0.jsonl)
+on all 13 short-budget requests, including stop offsets and processed counts.
+In a [two-build control](tether/tf32/program.sha256) on the RTX 5090 Laptop,
+the earlier and integrated binaries produced identical plain results at
+each setting. Only 7/13 matched between settings. The first differing
+output was already the first token for prompt lengths 1,024, 1,025 and
+1,067. The effect therefore precedes any draft verification. Compare
+the [default run](tether/tf32/rollback-120a-default.jsonl) with the
+disabled run above. Here `default` means the variable was unset.
 
 The [campaign](tools/ada_tether.sh) checks continuations and stop offsets
 against plain generation, times the warmed suite at multiple depths and

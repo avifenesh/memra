@@ -115,16 +115,31 @@ def run(a, label, kind, depth, graph=False):
     return raw
 
 
+def arithmetic(path, cfg):
+    # Old binaries do not identify their program. Never infer an unset
+    # override from a missing field in an old receipt.
+    flags = set()
+    if "tf32_override" in cfg:
+        flags.add(cfg["tf32_override"])
+    meta = Path(path).with_suffix(".meta.json")
+    if meta.exists():
+        settings = json.loads(meta.read_text()).get("settings", {})
+        if "NVIDIA_TF32_OVERRIDE" in settings:
+            flags.add(settings["NVIDIA_TF32_OVERRIDE"])
+    if len(flags) > 1:
+        raise ValueError(f"{path}: inconsistent NVIDIA_TF32_OVERRIDE in binary and campaign")
+    return flags
+
+
 def compare(base, other):
     cfg_a, *a = load(base)
     cfg_b, *b = load(other)
-    if ("tf32_override" in cfg_a and "tf32_override" in cfg_b
-            and cfg_a["tf32_override"] != cfg_b["tf32_override"]):
+    if len(arithmetic(base, cfg_a) | arithmetic(other, cfg_b)) > 1:
         raise ValueError(f"{other}: NVIDIA_TF32_OVERRIDE differs from {base}")
     if not a or len(a) != len(b):
         raise ValueError("unmatched suite")
     for x,y in zip(a,b):
-        if any(x[k]!=y[k] for k in ("name","tokens","stop")):
+        if any(x[k]!=y[k] for k in ("name","tokens","stop","prompt","processed")):
             pos = next((i for i,(u,v) in enumerate(zip(x["tokens"],y["tokens"])) if u!=v),
                        min(len(x["tokens"]),len(y["tokens"])))
             raise ValueError(f"{other}: {x['name']} differs at token {pos}")
