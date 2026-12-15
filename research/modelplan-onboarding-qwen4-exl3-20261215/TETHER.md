@@ -218,12 +218,35 @@ continuations and stops, including eight repeated prompts. Depths 1, 3
 and 8 matched plain on all 18 boundary requests per target. Depth 3
 recovered the code at both 3,049 and 14,549 tokens on each target.
 
-On [published](tether/ada-v2/published/acceptance.tsv), Tether 3 needed
-1,386 rounds versus MTP2's 1,424, but spent 3.80 vs 2.36 seconds drafting
-and 17.75 vs 16.24 seconds verifying. On the
-[candidate](tether/ada-v2/candidate/acceptance.tsv), Tether 3 needed
-1,348 rounds versus 1,396. The raw `speed/` receipts and adjacent program
-hashes support independent reconstruction of block yields.
+Compare at the same depth: two proposals normally verify three target
+rows. The original Tether timer includes rollback dispatch; MTP's stops
+after target readback. The small verification gap does not isolate a
+kernel difference. Draft time below excludes draft prefill and includes
+MTP catch-up. Each time is a total divided by the timed round count.
+
+| Target | Draft | Draft ms/round | Verify ms/round | Accepted / proposed | Rounds |
+|---|---|---:|---:|---:|---:|
+| [Published](tether/ada-v2/published/acceptance.tsv) | MTP2 | 1.64 | 11.40 | 1640 / 2848 | 1424 |
+| Published | Tether 2 | 2.61 | 11.55 | 1542 / 3006 | 1506 |
+| [Candidate](tether/ada-v2/candidate/acceptance.tsv) | MTP2 | 1.84 | 11.47 | 1670 / 2792 | 1396 |
+| Candidate | Tether 2 | 2.67 | 11.54 | 1576 / 2932 | 1472 |
+
+### Isolated RTX 4090 kernels
+
+The [top-16 probe](tether/ada-probes/topk-89.tsv) compared the original
+sharded selection with a warp merge. At three proposal rows it fell from
+583.00 to 33.45 microseconds. IDs and scores matched at all eight widths,
+including ties and vocabulary padding. This measures GPU candidate
+selection only, before host transfer and the trilinear walk.
+
+The [split dense kernel](tether/ada-probes/split-89.tsv) improved all 40
+width 5–9 cases by 1.07–1.55×. The geometric mean ratio at widths 2–4 was
+0.9994. [Sharing head reads](tether/ada-probes/head-89.log) at widths 5–9
+gave 2.74–3.06× for six-bit and 3.27–3.81× for eight-bit weights relative
+to independent reads. All outputs matched bitwise. The separate
+[load pipeline experiment](tether/ada-probes/head-ilp-89.tsv) showed no
+consistent improvement at hidden size 2,048. These isolated ratios do not
+predict end-to-end throughput or change the eight-slot results above.
 
 ## Workstation results
 
