@@ -1,13 +1,10 @@
 //! DFlash block-diffusion drafter (DFLASH-BRINGUP-PLAN.md, 2026-07-13).
 //!
-//! 5-layer qwen3-class mini-transformer that drafts a 16-token block in ONE non-causal
-//! forward, conditioned on the TARGET's hidden states at 6 tapped layers (concatenated
-//! through `fc` + `hidden_norm`). No embed / lm_head of its own — the round reuses the
-//! target's. Reference: z-lab/dflash `dflash/model.py` (semantics frozen in the plan doc);
-//! oracle: tools/dflash_oracle.py -> /data/cache/dflash-oracle.npz.
-//!
-//! FIRST LIGHT = f32-resident weights + fresh full-context forward (no draft KV cache) —
-//! correctness vs the oracle, then the cache/quant/window arms land measurement-gated.
+//! A single forward proposes a block conditioned on target layer taps through
+//! `fc` and `hidden_norm`. The target supplies the embedding and vocabulary head.
+//! Plain DFlash uses full block attention. DFlash2 uses a sliding window with
+//! either symmetric attention or an explicitly selected causal mask.
+//! Reference: z-lab/dflash `dflash/model.py`; see tools/dflash{,2}_oracle.py.
 
 use crate::Engine;
 use crate::model::GpuTensor;
@@ -690,7 +687,7 @@ pub(crate) fn dspark_accept_sampled(
     Ok((m, next))
 }
 
-/// The DFlash2 round attention over the non-causal symmetric window: one seam for both the
+/// DFlash2 round attention over the configured window: one seam for both the
 /// first-light (`forward_block`) and cached (`forward_round`) arms, dispatching the clipped
 /// kernel unless the rollback door is thrown.
 ///
@@ -728,7 +725,7 @@ fn d2_windowed_attn(
         t,
         t_kv,
         scale,
-        false,
+        c.is_causal.ok_or("DFlash2 missing explicit mask policy")?,
         c.sliding_window,
         floor,
     )
@@ -870,6 +867,23 @@ impl DflashDraft {
     /// Load the backbone-only checkpoint dir (config.json + model.safetensors, bf16).
     /// Config scalars ride a minimal extractor (no json dep in-tree — HfConfig precedent).
     pub fn load(e: &Engine, dir: &std::path::Path) -> Result<Self, Box<dyn std::error::Error>> {
+        Self::load_with_mask(e, dir, false)
+    }
+
+    /// Separate entry point so an existing symmetric-window target cannot
+    /// silently bind a causal export with the same tensor dimensions.
+    pub fn load_causal_dflash2(
+        e: &Engine,
+        dir: &std::path::Path,
+    ) -> Result<Self, Box<dyn std::error::Error>> {
+        Self::load_with_mask(e, dir, true)
+    }
+
+    fn load_with_mask(
+        e: &Engine,
+        dir: &std::path::Path,
+        causal: bool,
+    ) -> Result<Self, Box<dyn std::error::Error>> {
         trace_allocation_phase(e, "draft-weights-before")?;
         let txt = std::fs::read_to_string(dir.join("config.json"))?;
         fn num(txt: &str, key: &str) -> Option<f64> {
@@ -998,10 +1012,11 @@ impl DflashDraft {
         };
         // Explicit top-level is_causal (z-lab reference: overrides the layer-type
         // default). Parsed as a bare bool; absent = None (historical arms unchanged).
-        let is_causal = txt
-            .find("\"is_causal\"")
-            .and_then(|i| txt[i..].find(':').map(|c| i + c + 1))
-            .map(|v| txt[v..].trim_start().starts_with("true"));
+        let config: serde_json::Value = serde_json::from_str(&txt)?;
+        let is_causal = config.get("is_causal").and_then(serde_json::Value::as_bool);
+        if causal && !is_dflash2 {
+            return Err("causal draft requires DFlash2DraftModel".into());
+        }
         let cfg = DflashCfg {
             hidden: g("hidden_size")?,
             n_head: g("num_attention_heads")?,
@@ -1071,13 +1086,9 @@ impl DflashDraft {
         validate_dflash_attention_geometry(cfg.n_head, cfg.n_kv, cfg.head_dim)?;
         validate_layer_layout(&cfg.layer_sliding, cfg.n_layer)?;
         if is_dflash2 {
-            // The windowed round arm implements the reference's NON-causal symmetric
-            // window only (config `is_causal: false` on the q38 DFlash2 export). A
-            // causal DFlash2 variant is a different mask program — refuse it rather
-            // than run the wrong one fluently.
-            if cfg.is_causal != Some(false) {
+            if cfg.is_causal != Some(causal) {
                 return Err(format!(
-                    "DFlash2 requires explicit is_causal=false; got {:?}",
+                    "DFlash2 requires explicit is_causal={causal}; got {:?}",
                     cfg.is_causal
                 )
                 .into());
@@ -1925,14 +1936,6 @@ impl DflashDraft {
         }
     }
 
-    /// FIRST-LIGHT forward (oracle contract): full non-causal attention over
-    /// [ctx_features ; block], NO draft KV cache, NO sliding window (the oracle bypasses
-    /// the reference mask machinery the same way — window/caching land in the round arm).
-    ///
-    /// `target_hidden`: [ctx, n_taps*hidden] (f32, device)  — raw tapped states.
-    /// `noise_emb`:     [block, hidden] — target embed rows for [accepted, MASK x b-1].
-    /// `pos`:           absolute positions for ctx rows THEN block rows (ctx+block i32).
-    /// Returns final normed hidden [block, hidden] (feed target lm_head for draft logits).
     /// ctx features for `t` tapped rows: hidden_norm(fc(taps)) — the drafter's context
     /// representation, cacheable across rounds (append-only in committed-token order).
     pub fn ctx_features(
@@ -1949,6 +1952,9 @@ impl DflashDraft {
         Ok(out)
     }
 
+    /// Uncached oracle forward. Positions cover context taps followed by
+    /// the anchor and mask embeddings. DFlash2 applies the export's window
+    /// and mask policy, just as in the cached round.
     pub fn forward(
         &self,
         e: &Engine,
@@ -2061,7 +2067,7 @@ impl DflashDraft {
                 self.rope_rows(e, &mut k, &pos_all, nkv, ctx + b)?;
             }
 
-            // full non-causal attention: every block query sees all ctx+b keys.
+            // Plain DFlash sees every key; DFlash2 restricts the key range per query.
             let mut attn = e.uninit(b * nh * hd)?;
             let scale = 1.0f32 / (hd as f32).sqrt();
             // NAIVE SDPA: the block attention stays on it. The attn maxdiff 0.34 once read as
@@ -2072,9 +2078,8 @@ impl DflashDraft {
             // (FLAGS.md, removed doors 2026-11-03; darklanes VERDICT:dflash-fa-door-removed).
             // The 16 x (ctx+16) block attention is tiny.
             if self.dflash2.is_some() && c.layer_sliding[li] {
-                // DFlash2 non-causal symmetric window (config is_causal=false, all
-                // layers sliding). The kernel masks only keys OLDER than
-                // q_pos-(window-1); the future side (k - q < window) never binds
+                // Causal exports also exclude future keys. For symmetric
+                // exports the future side (k - q < window) never binds
                 // because keys reach at most q_pos + block <= q_pos + window
                 // (asserted at load). Positions must be contiguous — q_pos is derived
                 // in-kernel as (T_kv - T) + qt.
@@ -2632,7 +2637,7 @@ impl DflashDraft {
         Ok(())
     }
 
-    /// Block forward over the CACHED ctx KV: only the 16 block rows are projected per layer;
+    /// Block forward over the CACHED ctx KV: only the block rows are projected per layer;
     /// block K/V land transiently at kv[len..len+b]. Bit-class-identical to forward_block
     /// (same kernels, same per-row programs; ONLY the ctx K/V recompute is cached).
     pub fn forward_round(
@@ -2644,8 +2649,17 @@ impl DflashDraft {
     ) -> Result<CudaSlice<f32>, Box<dyn std::error::Error>> {
         let c = &self.cfg;
         let (h, nh, nkv, hd) = (c.hidden, c.n_head, c.n_kv, c.head_dim);
-        let b = c.block_size;
-        assert_eq!(pos_block.len(), b);
+        // In a causal DFlash2 block neither attention nor the two dynamic
+        // convolutions can read later rows. A shorter prefix is therefore
+        // sufficient when verifying fewer than block_size - 1 drafts.
+        let b = pos_block.len();
+        if b == 0
+            || b > c.block_size
+            || (b != c.block_size && (self.dflash2.is_none() || c.is_causal != Some(true)))
+            || noise_emb.len() < b * h
+        {
+            return Err("invalid draft block length or noise embedding".into());
+        }
         let ctx = kv.len;
         // Ring: the block's transient rows land past the resident window; make room first,
         // then address everything physically. `ctx` stays logical for the rope positions.
@@ -2691,11 +2705,8 @@ impl DflashDraft {
             let mut attn = e.uninit(b * nh * hd)?;
             let scale = 1.0f32 / (hd as f32).sqrt();
             if self.dflash2.is_some() && c.layer_sliding[li] {
-                // Non-causal symmetric window (config is_causal=false): kv row index
-                // == absolute position for BOTH ctx rows (committed order) and the
-                // transient block rows, so the kernel's q_pos = (T_kv - T) + qt is the
-                // absolute position and the old-side mask is exact. The future side
-                // never binds (block <= window, asserted at load).
+                // Context and transient rows share the same physical origin,
+                // so both the causal and old-side masks survive compaction.
                 d2_windowed_attn(
                     e,
                     &q,

@@ -13,11 +13,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<_> = std::env::args().collect();
     let path = Path::new(
         args.get(1)
-            .ok_or("usage: qwen4exp_ids CHECKPOINT [MTP_DEPTH] [CHUNK] [DRAFT_IDS]")?,
+            .ok_or("usage: qwen4exp_ids CHECKPOINT [DEPTH] [CHUNK] [DRAFT_IDS | --dflash2 DIR]")?,
     );
     let depth: usize = args.get(2).map_or(Ok(0), |s| s.parse())?;
     let chunk: usize = args.get(3).map_or(Ok(256), |s| s.parse())?;
-    if chunk == 0 || depth > 8 || args.len() > 5 || (args.len() == 5 && depth == 0) {
+    let block = args.get(4).is_some_and(|s| s == "--dflash2");
+    if chunk == 0
+        || depth > 8
+        || (args.len() >= 5 && depth == 0)
+        || (block && (args.len() != 6 || depth > 7))
+        || (!block && args.len() > 5)
+    {
         return Err("invalid chunk or draft depth".into());
     }
     q::apply_env_seams();
@@ -32,12 +38,20 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             exl3_trunk_bf16,
             diet_at_load: true,
             ngram_mapped: true,
-            load_mtp: depth > 0,
+            load_mtp: depth > 0 && !block,
             ..Default::default()
         },
     )?
     .for_generation(&e, tokens_in_vocab)?;
-    if let Some(file) = args.get(4) {
+    let d2 = if block {
+        Some(memra_engine::dflash::DflashDraft::load_causal_dflash2(
+            &e,
+            Path::new(&args[5]),
+        )?)
+    } else {
+        None
+    };
+    if let Some(file) = args.get(4).filter(|_| !block) {
         let ids = std::fs::read_to_string(file)?
             .split_whitespace()
             .map(str::parse)
@@ -51,6 +65,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!(
         "{}",
         json!({"kind":"config","depth":depth,"chunk":chunk,"load_s":start.elapsed().as_secs_f64(),
+        "drafter":if block {"dflash2"} else if depth>0 {"mtp"} else {"none"},
         "tokens_in_vocab":tokens_in_vocab,"draft_width":model.draft_logits_width(),"exl3_trunk_bf16":exl3_trunk_bf16,"free_bytes":free,"total_bytes":total,"seams":std::env::var("MEMRA_Q4E_SEAMS").unwrap_or_default()})
     );
     for line in io::stdin().lock().lines() {
@@ -70,7 +85,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             return Err("invalid request".into());
         }
         let mut state = model.alloc_state_reserve(&e, capacity, chunk, None)?;
-        let mut draft = if depth > 0 {
+        let mut draft = if depth > 0 && !block {
             Some(model.mtp_state(&e, capacity)?)
         } else {
             None
@@ -79,8 +94,19 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let mut stats = Value::Null;
         let mut times = Vec::new();
         let start = Instant::now();
-        if let Some(ds) = &mut draft {
-            let report = model.spec_generate_ext(
+        let report = if let Some(draft) = &d2 {
+            Some(model.dflash2_generate(
+                &e,
+                draft,
+                &ids,
+                limit,
+                depth,
+                &mut state,
+                chunk,
+                &[248046, 248044],
+            )?)
+        } else if let Some(ds) = &mut draft {
+            Some(model.spec_generate_ext(
                 &e,
                 &e,
                 &ids,
@@ -96,7 +122,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     ..Default::default()
                 },
                 None,
-            )?;
+            )?)
+        } else {
+            None
+        };
+        if let Some(report) = report {
             tokens = report.tokens;
             stats = json!({"accepted":report.accepted,"drafted":report.drafted,"rounds":report.rounds,
                 "prefill_ms":report.prefill_ms,"first_token_ms":report.first_token_ms,"draft_ms":report.draft_ms,"verify_ms":report.verify_ms,

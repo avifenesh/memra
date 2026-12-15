@@ -3,12 +3,12 @@
 
 Runs the z-lab REFERENCE `DFlash2DraftModel` (dflash/model.py — the semantic program
 the checkpoint was trained against; sha-pinned in the darklanes census,
-DFLASH2-EVAL-20260820.md §1) on the q38 DFlash2 export with FIXED-SEED synthetic
+DFLASH2-EVAL-20260820.md §1) on a symmetric or causal DFlash2 export with FIXED-SEED synthetic
 inputs, dumping every stage the memra port must reproduce:
 
   stage 1  ctx_features   = hidden_norm(fc(taps))                    [CTX, H]
   stage 2  layer{i}_out   per-layer residual block rows (conv-wrapped
-           attention + conv-wrapped mlp, symmetric-window mask)       [BLK, H]
+           attention + conv-wrapped mlp, configured window mask)      [BLK, H]
   stage 3  final          = norm(x)                                   [BLK, H]
   stage 3w final_win      = full forward at a REDUCED window (win_window,
            ctx win_ctx > window) — exercises the per-query old-side mask
@@ -31,7 +31,7 @@ Requires transformers >= 5 (the checkpoint's rope_parameters config style — pr
 fail-closed). Reference model.py is passed by PATH and imported standalone.
 
 Usage:
-  python tools/dflash2_oracle.py <export_dir> <out.npz> <model_py_path>
+  python tools/dflash2_oracle.py <export_dir> <out.npz> <model_py_path> [target_config.json]
 """
 
 import hashlib
@@ -69,11 +69,17 @@ from transformers.models.qwen3.modeling_qwen3 import Qwen3Config  # noqa: E402
 
 raw = json.load(open(f"{ckpt_dir}/config.json"))
 assert raw["architectures"] == ["DFlash2DraftModel"], raw["architectures"]
+if raw.get("num_target_layers") is None and len(sys.argv) == 5:
+    # The reference eagerly computes a fallback even with explicit tap IDs.
+    target = json.load(open(sys.argv[4]))
+    raw["num_target_layers"] = target.get("text_config", target)["num_hidden_layers"]
+    assert max(raw["dflash_config"]["target_layer_ids"]) < raw["num_target_layers"]
 config = Qwen3Config(**{k: v for k, v in raw.items() if k not in ("architectures",)})
 config._attn_implementation = "eager"
 
 torch.manual_seed(0)
 model = DFlash2DraftModel(config)
+assert list(model.target_layer_ids) == raw["dflash_config"]["target_layer_ids"]
 from safetensors.torch import load_file  # noqa: E402
 
 sd = load_file(f"{ckpt_dir}/model.safetensors")
@@ -129,7 +135,7 @@ with torch.inference_mode():
     dump["ctx_features"] = ctx_f.numpy().reshape(CTX, H)
 
     # stages 2-3: block forward (conv-wrapped layers; each attention builds the
-    # symmetric-window mask itself — is_causal False + sliding_window from config)
+    # window mask itself, using the checkpoint's explicit causal setting)
     pos = torch.arange(CTX + BLK).unsqueeze(0)
     hidden = noise
     pos_emb = model.rotary_emb(hidden, pos)
@@ -159,7 +165,7 @@ with torch.inference_mode():
     model_win = model_win.to(torch.float32).eval()
     for lay in model_win.layers:
         assert lay.self_attn.sliding_window == WIN_WINDOW
-        assert lay.self_attn.is_causal is False
+        assert lay.self_attn.is_causal is raw["is_causal"]
     ctx_f_win = model_win.hidden_norm(model_win.fc(taps_win))
     final_win = model_win(
         position_ids=torch.arange(WIN_CTX + BLK).unsqueeze(0),
