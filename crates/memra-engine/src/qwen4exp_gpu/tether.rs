@@ -8,6 +8,54 @@ use std::path::Path;
 
 const H: usize = 2048;
 const V: usize = 248320;
+const PREFIX: usize = 98304;
+const TAIL: usize = 247936;
+pub(super) const COMPACT: usize = PREFIX + V - TAIL;
+
+#[derive(Default)]
+pub(super) struct DraftHead {
+    enabled: bool,
+    audit: bool,
+    rounds: usize,
+}
+
+fn eligible(tokens: &[u32], bonus: u32) -> bool {
+    // Examine only retained IDs, including the bonus about to be verified.
+    // A discarded proposal or a previous request must not force full mode.
+    !tokens
+        .iter()
+        .copied()
+        .chain([bonus])
+        .any(|id| (98304..248000).contains(&id))
+}
+
+fn global_id(col: usize) -> Option<usize> {
+    match col {
+        0..PREFIX => Some(col),
+        _ if (PREFIX + 64..PREFIX + 141).contains(&col) => Some(col + TAIL - PREFIX),
+        _ => None,
+    }
+}
+
+impl Qwen4ExpState {
+    /// Opt-in draft-only experiment. Audit compares every retained output
+    /// against the shared full head and every masked column against -inf.
+    pub fn enable_tether_compact(&mut self, audit: bool) -> Res<()> {
+        if self.pos != 0 || self.verify.is_some() {
+            return Err("enable compact Tether before prefill".into());
+        }
+        self.tether_head = DraftHead {
+            enabled: true,
+            audit,
+            rounds: 0,
+        };
+        Ok(())
+    }
+
+    pub fn tether_compact_rounds(&self) -> usize {
+        self.tether_head.rounds
+    }
+}
 const QSA: [usize; 5] = [11, 19, 27, 35, 39];
 const GDN: [usize; 5] = [10, 18, 26, 34, 38];
 const EPS: f32 = 1e-6;
@@ -481,14 +529,26 @@ impl Tether {
         Ok((u, head))
     }
 
-    fn select(&self, e: &Engine, u: &F, logits: &F, n: usize, bonus: u32) -> Res<TetherSelection> {
-        // The selector always takes 16 candidates over the full physical head.
+    fn select(
+        &self,
+        e: &Engine,
+        u: &F,
+        logits: &F,
+        n: usize,
+        bonus: u32,
+        width: usize,
+    ) -> Res<TetherSelection> {
         // Use the exact warp merge (descending score, then ascending token ID).
         let (vals, ids) = e
-            .topk_rows_warp(logits, n, V, 16)?
+            .topk_rows_warp(logits, n, width, 16)?
             .ok_or("Tether requires the top-16 warp selector")?;
         let proj = self.selector.apply(e, u, n)?;
-        let ids = e.dtoh_u32(&ids)?;
+        let mut ids = e.dtoh_u32(&ids)?;
+        if width == COMPACT {
+            for id in &mut ids {
+                *id = global_id(*id as usize).ok_or("masked compact Tether candidate")? as u32;
+            }
+        }
         dflash2_guard_candidates(&ids, 248077, "Tether")?;
         let (vals, proj) = e.dtoh_pair(&vals, &proj)?;
         if !vals.iter().chain(&proj).all(|x| x.is_finite()) {
@@ -510,6 +570,7 @@ impl Tether {
             || m.layers.len() != 40
             || m.vocab != V
             || m.exl3_head.is_none()
+            || m.has_mtp()
             || m.sampling_tail.as_ref().map(|x| x.len()) != Some(V - 248077)
             || m.draft_trim.is_some()
         {
@@ -686,9 +747,41 @@ impl Tether {
             }
         }
         let (u, head) = self.finish(e, &h, n)?;
-        let mut logits = s.ws.take_f32(e, "tether.logits", n * V, 0)?;
-        m.project_head(e, &mut s.ws, &head, &mut logits, n)?;
-        let proposals = self.select(e, &u, &logits, n, bonus)?;
+        let compact =
+            s.tether_head.enabled && n >= 2 && capture.is_none() && eligible(&s.tokens, bonus);
+        let width = if compact { COMPACT } else { V };
+        let mut logits = s.ws.take_f32(e, "tether.logits", n * width, 0)?;
+        if compact {
+            m.exl3_head.as_ref().ok_or("missing packed head")?.project(
+                e,
+                &mut s.ws,
+                &head,
+                &mut logits,
+                n,
+                true,
+            )?;
+            if s.tether_head.audit {
+                let mut full = e.uninit(n * V)?;
+                m.project_head(e, &mut s.ws, &head, &mut full, n)?;
+                let (got, expected) = e.dtoh_pair(&logits, &full)?;
+                for (i, &value) in got[..n * COMPACT].iter().enumerate() {
+                    let reference = global_id(i % COMPACT)
+                        .map_or(f32::NEG_INFINITY, |id| expected[i / COMPACT * V + id]);
+                    if value.to_bits() != reference.to_bits() {
+                        return Err(format!(
+                            "compact Tether mismatch at row {} col {}",
+                            i / COMPACT,
+                            i % COMPACT
+                        )
+                        .into());
+                    }
+                }
+            }
+            s.tether_head.rounds += 1;
+        } else {
+            m.project_head(e, &mut s.ws, &head, &mut logits, n)?;
+        }
+        let proposals = self.select(e, &u, &logits, n, bonus, width)?;
         if let Some(dir) = capture {
             save("u", &u)?;
             save("head", &head)?;
@@ -817,7 +910,9 @@ impl Tether {
             let (u, head) = self.finish(e, &h, n)?;
             check("u", &u)?;
             check("head", &head)?;
-            let ids = self.select(e, &u, &e.htod(&logits[..n * V])?, n, 314)?.path;
+            let ids = self
+                .select(e, &u, &e.htod(&logits[..n * V])?, n, 314, V)?
+                .path;
             if ids != path[..n] {
                 return Err(format!("Tether width {n} selector mismatch: {ids:?}").into());
             }
@@ -830,6 +925,14 @@ impl Tether {
 #[cfg(test)]
 mod tests {
     use super::positions;
+    #[test]
+    fn compact_keeps_special_ids_and_rejects_nonprefix_history() {
+        let ids: Vec<_> = (0..super::COMPACT).filter_map(super::global_id).collect();
+        assert!(ids.into_iter().eq((0..98304).chain(248000..248077)));
+        assert!(super::eligible(&[98303, 248000], 248044));
+        assert!(!super::eligible(&[98304, 248000], 1));
+        assert!(!super::eligible(&[0, 248044], 247999));
+    }
     #[test]
     fn tether_window_includes_anchor_and_excludes_speculative_suffix() {
         for len in [1, 15, 16, 17, 1023, 1024, 1025, 1067, 14549, 122049] {

@@ -138,7 +138,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let fixed: Option<f32> = serde_json::from_value(case["fixed_cost"].clone())?;
         let inspect: bool =
             serde_json::from_value(case.get("inspect").cloned().unwrap_or(json!(false)))?;
+        let compact: bool =
+            serde_json::from_value(case.get("compact").cloned().unwrap_or(json!(false)))?;
+        let audit: bool =
+            serde_json::from_value(case.get("audit_head").cloned().unwrap_or(json!(false)))?;
         if !(0.0..=1.0).contains(&cutoff)
+            || (compact && (!tether || depth < 2))
+            || (audit && !compact)
             || (depth == 0 && (adaptive || cutoff > 0.0))
             || fixed.is_some_and(|c| !tether || !c.is_finite() || c <= 0.0 || cutoff > 0.0)
             || (inspect && (!tether || adaptive || cutoff > 0.0 || fixed.is_some()))
@@ -160,6 +166,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         // Reset after the preceding request's state has gone out of scope.
         e.pool_high_water_reset_checked();
         let mut state = model.alloc_state_reserve(&e, capacity, chunk, None)?;
+        if compact {
+            state.enable_tether_compact(audit)?;
+        }
         let mut draft = if depth > 0 && !block {
             Some(model.mtp_state(&e, capacity)?)
         } else {
@@ -283,6 +292,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             "{}",
             json!({"name":case["name"],"kind":case["kind"],"prompt":ids.len(),"tokens":tokens,
             "processed":processed,"stop":stop,"wall_s":wall,"token_times_s":times,"spec":stats,"inspection":trace,
+            "compact":compact,"audit_head":audit,"compact_rounds":state.tether_compact_rounds(),
             "capacity":capacity,"request_pool_bytes":pool_sample(&e),
             "free_bytes":e.ctx().mem_get_info()?.0})
         );

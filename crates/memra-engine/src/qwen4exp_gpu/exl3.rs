@@ -313,12 +313,25 @@ impl Head {
         y: &mut CudaSlice<f32>,
         t: usize,
     ) -> Res<()> {
+        self.project(e, ws, x, y, t, false)
+    }
+
+    pub(super) fn project(
+        &self,
+        e: &Engine,
+        ws: &mut StepPool,
+        x: &CudaSlice<f32>,
+        y: &mut CudaSlice<f32>,
+        t: usize,
+        compact: bool,
+    ) -> Res<()> {
         let (k, n) = (self.su.len() / 2, self.sv.len() / 2);
-        if x.len() < t * k || y.len() < t * n {
+        let width = if compact { tether::COMPACT } else { n };
+        if x.len() < t * k || y.len() < t * width {
             return Err("EXL3 head workspace mismatch".into());
         }
         let mut xh = ws.take_f32(e, "exl3.head.x", t * k, 0)?;
-        let mut yh = ws.take_f32(e, "exl3.head.y", t * n, 0)?;
+        let mut yh = ws.take_f32(e, "exl3.head.y", t * width, 0)?;
         let s = e.gpu.stream();
         let err = unsafe {
             memra_exl3_apply_rows(
@@ -328,8 +341,8 @@ impl Head {
                 k as i32,
                 n as i32,
                 k as i32,
-                n as i32,
-                n as i32,
+                width as i32,
+                width as i32,
                 1,
                 self.raw.device_ptr(&s).0,
                 self.su.device_ptr(&s).0,
@@ -340,7 +353,7 @@ impl Head {
                 y.device_ptr_mut(&s).0,
                 s.cu_stream() as *mut c_void,
                 1,
-                2, // share packed K6/K8 head reads across 2..=9 verify rows
+                if compact { 3 } else { 2 },
             )
         };
         ws.put_f32("exl3.head.x", xh);

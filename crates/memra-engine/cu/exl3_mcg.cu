@@ -14,7 +14,11 @@ struct Exl3Plane {
 };
 static_assert(sizeof(Exl3Plane) == 32);
 namespace {
-template <bool Input, bool Group = false, bool GateUp = false, bool Mapped = false>
+// Tether's two ranges are [0,98304) and [248000,248077). Round the latter
+// outwards to whole butterflies and mask the two overhangs after rotation.
+constexpr int kPrefix = 98304, kTail = 247936, kCompact = kPrefix + 384;
+template <bool Input, bool Group = false, bool GateUp = false, bool Mapped = false,
+          bool Compact = false>
 __global__ void rotate(const float *x, const __half *scale, float *y,
                        int src_stride, int dst_stride, int logical,
                        int elem_stride, const Exl3Plane *selection = nullptr,
@@ -72,7 +76,12 @@ __global__ void rotate(const float *x, const __half *scale, float *y,
   float value = cur * 0.08838834764831845f;
   if constexpr (Input)
     y[static_cast<size_t>(row) * dst_stride + col] = value;
-  else if (col < logical)
+  else if constexpr (Compact) {
+    const unsigned id = col < kPrefix ? col : col + kTail - kPrefix;
+    y[static_cast<size_t>(row) * dst_stride + col] =
+        id < kPrefix || (id >= 248000 && id < 248077)
+            ? value * __half2float(scale[id]) : -__int_as_float(0x7f800000);
+  } else if (col < logical)
     y[static_cast<size_t>(dst_row) * dst_stride + col * elem_stride] =
         value * __half2float(scale[col]);
 }
@@ -735,7 +744,7 @@ __global__ void __launch_bounds__(128) routed_group_mma(const Exl3Plane *selecti
 
 // K6/K8 MUL1 verifier: stage each packed tile once and share the eight weights
 // across target rows. Match product_body's two half-column sums bit for bit.
-template <int Bits, int Rows>
+template <int Bits, int Rows, bool Compact = false>
 __global__ void exl3_head_rows(const uint32_t *raw, const float *x, float *y,
                                int k, int n) {
   const unsigned tid = threadIdx.x, warp = tid / 32, lane = tid % 32;
@@ -744,8 +753,10 @@ __global__ void exl3_head_rows(const uint32_t *raw, const float *x, float *y,
   __shared__ uint32_t buf[8][words];
   __shared__ float partial[Rows][8][16];
   float sum[Rows] = {};
+  const unsigned src_block = Compact && blockIdx.x >= kPrefix / 16
+      ? blockIdx.x + (kTail - kPrefix) / 16 : blockIdx.x;
   for (unsigned tile = warp; tile < k / 16; tile += 8) {
-    const auto src = raw + (static_cast<size_t>(tile) * (n / 16) + blockIdx.x) * words;
+    const auto src = raw + (static_cast<size_t>(tile) * (n / 16) + src_block) * words;
 #pragma unroll
     for (int j = lane; j < words; j += 32) buf[warp][j] = __ldcs(src + j);
     __syncwarp();
@@ -768,7 +779,7 @@ __global__ void exl3_head_rows(const uint32_t *raw, const float *x, float *y,
     float a = 0.f;
 #pragma unroll
     for (int w = 0; w < 8; w++) a += partial[tid / 16][w][col];
-    y[(tid / 16) * n + blockIdx.x * 16 + col] = a;
+    y[(tid / 16) * (Compact ? kCompact : n) + blockIdx.x * 16 + col] = a;
   }
 }
 
@@ -785,6 +796,11 @@ int apply_rows(int bits, int rows, int k, int n,
       elem_stride <= 0 || dst_stride < (int64_t)(emit - 1) * elem_stride + 1 ||
       bits < 1 || bits > 8 || !raw || !su || !sv || !x || !xh || !yh || !y)
     return cudaErrorInvalidValue;
+  const bool compact = grouped_rows == 3;
+  if (compact && (!Mul1 || rows < 2 || rows > 8 || (bits != 6 && bits != 8) ||
+                  k != 2048 || logical_k != k || n != 248320 ||
+                  emit != kCompact || dst_stride != emit || elem_stride != 1))
+    return cudaErrorInvalidValue;
   auto stream = static_cast<cudaStream_t>(stream_ptr);
   rotate<true><<<dim3(k / 128, rows), 128, 0, stream>>>(x, su, xh, logical_k, k,
                                                         logical_k, 1);
@@ -795,7 +811,21 @@ int apply_rows(int bits, int rows, int k, int n,
     product<B, Mul1><<<dim3(n / 16, rows), 256, 0, stream>>>(raw, xh, yh, k, n,      \
                                                        warp_layout != 0);      \
     break
-  if (Mul1 && grouped_rows == 2 && rows >= 2 && rows <= 9 && (bits == 6 || bits == 8)) {
+  if (compact) {
+#define COMPACT_ROWS(B, R) case B * 10 + R: exl3_head_rows<B, R, true><<<kCompact / 16, 256, 0, stream>>>(raw, xh, yh, k, n); break
+    switch (bits * 10 + rows) {
+      COMPACT_ROWS(6, 2); COMPACT_ROWS(6, 3); COMPACT_ROWS(6, 4); COMPACT_ROWS(6, 5);
+      COMPACT_ROWS(6, 6); COMPACT_ROWS(6, 7); COMPACT_ROWS(6, 8);
+      COMPACT_ROWS(8, 2); COMPACT_ROWS(8, 3); COMPACT_ROWS(8, 4); COMPACT_ROWS(8, 5);
+      COMPACT_ROWS(8, 6); COMPACT_ROWS(8, 7); COMPACT_ROWS(8, 8);
+      default: return cudaErrorInvalidValue;
+    }
+#undef COMPACT_ROWS
+    if (auto err = cudaGetLastError(); err != cudaSuccess) return err;
+    rotate<false, false, false, false, true><<<dim3(kCompact / 128, rows), 128, 0, stream>>>(
+        yh, sv, y, kCompact, kCompact, kCompact, 1);
+    return cudaGetLastError();
+  } else if (Mul1 && grouped_rows == 2 && rows >= 2 && rows <= 9 && (bits == 6 || bits == 8)) {
 #define HEAD_ROWS(B, R) case B * 10 + R: exl3_head_rows<B, R><<<n / 16, 256, 0, stream>>>(raw, xh, yh, k, n); break
     switch (bits * 10 + rows) {
       HEAD_ROWS(6, 2); HEAD_ROWS(6, 3); HEAD_ROWS(6, 4);

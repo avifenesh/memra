@@ -1086,6 +1086,7 @@ pub struct Qwen4ExpState {
     tp2: Option<Tp2State>,
     /// Verify-chunk stash (mtp-spec lane), armed by `spec_arm`.
     verify: Option<VerifyStash>,
+    tether_head: tether::DraftHead,
 }
 
 /// Named-slot device workspace for the forward step (perf lane item 2a: PROFILE-0
@@ -13992,6 +13993,7 @@ impl Qwen4ExpGpu {
             tokens: Vec::new(),
             layers,
             ws: StepPool::default(),
+            tether_head: Default::default(),
             graphs: StepGraphs::default(),
             tp2: None,
             verify: None,
