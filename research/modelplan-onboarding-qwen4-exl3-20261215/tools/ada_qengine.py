@@ -1,5 +1,6 @@
 """Fresh-state QEngine 2.4.0 (qflash_q35) token-ID and raw-logit probe."""
 import argparse
+import ctypes
 import hashlib
 import json
 import os
@@ -9,6 +10,13 @@ import sys
 from time import perf_counter
 
 import numpy as np
+
+
+def draft_counters(engine, slot):
+    # qe_draft_stats counts both neural engines in the same two columns.
+    values = (ctypes.c_longlong * 5)()
+    engine.lib.qe_draft_stats(engine.h, slot, values)
+    return tuple(values)
 
 
 def rows(path):
@@ -35,7 +43,7 @@ def start(engine, ids, depth, limit, capture):
     slot = engine.start_begin(ids, k=depth)
     engine.set_sampling(0)
     engine.set_limit(slot, limit)
-    if depth == 0:
+    if depth == 0 or os.environ.get("FLASH_LOOKUP") == "0":
         engine.set_no_lookup(slot)
     if capture:
         engine.mask_buffer(slot).fill(0xffffffff)
@@ -56,6 +64,7 @@ def generate(engine, case, depth):
     tokens = [first]
     rounds = 0
     try:
+        before = draft_counters(engine, slot)
         while len(tokens) < limit and tokens[-1] not in (248046, 248044):
             batch = engine.step()
             if not batch:
@@ -66,6 +75,11 @@ def generate(engine, case, depth):
                 if token in (248046, 248044) or len(tokens) == limit:
                     break
         wall = perf_counter() - begin
+        after = draft_counters(engine, slot)
+        steps, drafted, accepted, looked, hits = (x-y for x,y in zip(after,before))
+        if (steps != rounds or not 0 <= accepted <= drafted or not 0 <= hits <= looked
+                or (not depth and (drafted or looked)) or (os.environ.get("FLASH_LOOKUP") == "0" and looked)):
+            raise RuntimeError(f"inconsistent step counters: {before=} {after=} {rounds=}")
         n = len(tokens)
         stop = None
         if tokens[-1] in (248046, 248044):
@@ -76,7 +90,8 @@ def generate(engine, case, depth):
         return dict(kind=case["kind"], name=case["name"], prompt=len(case["ids"]),
                     tokens=tokens, processed=n, stop=stop, cached=0, wall_s=wall,
                     ttft_s=ttft, decode_s=wall-ttft, token_times_s=[], spec=None,
-                    rounds=rounds)
+                     rounds=rounds, neural_drafted=drafted, neural_accepted=accepted,
+                     lookup_drafted=looked, lookup_accepted=hits)
     finally:
         engine.release(slot)
 
@@ -99,10 +114,13 @@ def main():
     cfg = dict(kind="config", depth=a.depth, binary=hashlib.sha256(lib.read_bytes()).hexdigest(),
                inputs=hashlib.sha256(a.inputs.read_bytes()).hexdigest(),
                settings={k:v for k,v in os.environ.items() if k in {
-                   "FLASH_DFLASH", "FLASH_DFLASH_MODEL", "FLASH_MAX_SEQS", "FLASH_KV_BITS"}})
+                    "FLASH_DFLASH", "FLASH_DFLASH_MODEL", "FLASH_MAX_SEQS", "FLASH_KV_BITS",
+                    "FLASH_DFLASH_MODE", "FLASH_DFLASH_ADAPT", "FLASH_DFLASH_B", "FLASH_LOOKUP"}})
     t = perf_counter()
     engine = Engine(str(a.model), devices="0", max_t=16384, lib_path=str(lib))
     try:
+        engine.lib.qe_draft_stats.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.POINTER(ctypes.c_longlong)]
+        engine.lib.qe_draft_stats.restype = None
         if engine.vocab() != 248320 or not engine.caps["chunked"] or "qe_reset" not in engine.fns:
             raise RuntimeError("unexpected model or API")
         cfg.update(load_s=perf_counter()-t, context=engine.max_t, kv_in_ram=engine.kv_in_ram)

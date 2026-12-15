@@ -68,10 +68,19 @@ generate() {
         "$py" scripts/ada_campaign.py ninfer "$model" "$out/$arm" --bin "$bin/ninfer_all_ids" \
             --tokenizer "$tok" --inputs "$root" --suite "$suite" --depths "$depth" || return 1
     else
-        if [[ $arm == dflash ]]; then export FLASH_DFLASH=1; fi
+        case "$arm" in
+            dflash) export FLASH_DFLASH=1 ;;
+            fixed) export FLASH_DFLASH=1 FLASH_DFLASH_MODE=1 FLASH_DFLASH_ADAPT=0 FLASH_DFLASH_B=6 FLASH_LOOKUP=0 ;;
+        esac
         mkdir -p "$out/$arm" || return 1
         raw=$out/$arm/$suite-k$depth.jsonl
         "$py" scripts/ada_qengine.py "$repo" "$base" "$root/$suite.jsonl" "$raw" --depth "$depth" || return 1
+        if [[ $arm == dflash || $arm == fixed ]]; then
+            if ! grep -qF '[flash] DFlash2 drafter:' "$out/$arm.log" || grep -qF 'MTP drafts only' "$out/$arm.log"; then
+                echo 'DFlash2 load not confirmed'
+                return 1
+            fi
+        fi
         "$py" scripts/ada_native.py --inputs "$root" --suite "$suite" --tokenizer "$tok" "$raw" || return 1
     fi
 }
@@ -109,12 +118,15 @@ else
     depth=4
 fi
 run dflash generate speed dflash "$depth" || true
+if [[ $engine == qengine ]]; then
+    run fixed generate speed fixed 2 || true
+fi
 for suite in math extended short-retrieval; do
     run "$suite" generate "$suite" plain 0 || true
 done
 run choice capture choice && run panel capture panel || true
 run matched "$py" scripts/ada_compare.py runs/ni-warm/speed-k0.decoded.jsonl "$out"/*/speed-*.decoded.jsonl
-for arm in "$out"/{mtp,dflash}/speed-k?.jsonl; do
+for arm in "$out"/{mtp,dflash,fixed}/speed-k?.jsonl; do
     [[ -f $arm ]] || continue
     run "$(basename "$(dirname "$arm")")-parity" env PYTHONPATH=scripts "$py" -c \
         'import sys,pathlib,ada_campaign;ada_campaign.compare(*map(pathlib.Path,sys.argv[1:]))' "$out/plain/speed-k0.jsonl" "$arm" || true
