@@ -2911,6 +2911,7 @@ fn pinned_tiny_oracle(family: &str) -> Option<&'static str> {
         "qwen3_moe" => Some(include_str!("../tests/fixtures/tiny-oracle/qwen3_moe.tsv")),
         "qwen35" => Some(include_str!("../tests/fixtures/tiny-oracle/qwen35.tsv")),
         "qwen35_moe" => Some(include_str!("../tests/fixtures/tiny-oracle/qwen35_moe.tsv")),
+        "qwen4_moe" => Some(include_str!("../tests/fixtures/tiny-oracle/qwen4_moe.tsv")),
         "glm5_next" => Some(include_str!("../tests/fixtures/tiny-oracle/glm5_next.tsv")),
         "glm_dsa" => Some(include_str!("../tests/fixtures/tiny-oracle/glm_dsa.tsv")),
         "gemma4_dense" => Some(include_str!(

@@ -37,8 +37,8 @@ pub static PACK: ModelPack = ModelPack {
     config_layout: ConfigLayout::FlatOrTextConfig,
     tokenizer_sources: &[TokenizerSource::TokenizerJson],
     template: TemplateContract::ArtifactRequired,
-    // Bring-up only: no record in docs/support-records.toml claims a state for this family.
-    support: None,
+    // CPU fixture only. No checkpoint, rewrite or serving qualification.
+    support: Some(NativeSupport::NativeReference),
     gates: &[
         Gate::Config,
         Gate::TokenizerTemplate,
@@ -48,7 +48,13 @@ pub static PACK: ModelPack = ModelPack {
         Gate::RewriteParity,
         Gate::Serve,
     ],
-    checkpoint_parity: None,
+    // F32 reference vs Transformers 5.27: max logit delta 1.50e-7 on the
+    // fixture. No wider reduced-precision checkpoint class is registered.
+    checkpoint_parity: Some(CheckpointParityGate {
+        max_abs: 1e-5,
+        max_rel: 1e-5,
+        require_argmax: true,
+    }),
     checkpoint_parity_classes: &[],
     checkpoint_probe: None,
     checkpoint_requests: &[],
@@ -70,8 +76,8 @@ fn tensor_schema(
     qwen4_exp::tensor_contract_for_layout(config, plan, dialect, ARTIFACT_LAYOUT)
 }
 
-/// 4-layer miniature carrying every family key scaled down; it protects the parse and the
-/// plan arms for this model_type, not numeric behavior.
+/// Four-layer text miniature. The CLI pins the main and MTP logit streams
+/// against the family-specific oracle in modelplan-onboarding-qwen4-exl3-20261215.
 fn tiny_plan() -> Result<ModelPlan, PlanCompileError> {
     canonical_plan(&ModelConfig::from_hf(&HfConfig::parse(
         r#"{"model_type":"qwen4_moe","text_config":{
