@@ -253,6 +253,23 @@ Against ExLlamaV3 1.7.4 the native F32 maximum absolute errors were
 These are different arithmetic programs. Neither comparison passes the
 F32 band or qualifies the packed checkpoint.
 
+The [embedding check](receipts/embedding-v1.json) isolates the shared
+six-bit token table before the first layer. The native Rust ring decoder
+and butterfly matched ExLlamaV3's CPU `dequant_rows` bit for bit on all
+248,320 × 2,048 values, including the padded vocabulary rows. This tests
+the codec independently of model loading, the GPU lookup and later layers.
+To repeat from the repository root with the ExLlamaV3 1.7.4 source tree:
+
+```sh
+tools=research/modelplan-onboarding-qwen4-exl3-20261215/tools
+cargo build --release -p memra-quant
+deps=${CARGO_TARGET_DIR:-target}/release
+rustc --edition 2024 -O --extern memra_quant="$deps/libmemra_quant.rlib" \
+  -L dependency="$deps/deps" "$tools/ada_embedding.rs" -o "$deps/ada_embedding"
+OMP_NUM_THREADS=6 python "$tools/ada_embedding.py" "$TARGET" \
+  "$EXLLAMA/exllamav3/modules/quant/exl3_lib/ngram_codec.py" "$deps/ada_embedding"
+```
+
 ## Numeric gates
 
 On the published checkpoint, F32 short-row projections originally changed
