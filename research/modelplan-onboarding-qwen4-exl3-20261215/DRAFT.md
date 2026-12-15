@@ -52,3 +52,28 @@ the loaders rejected both [causal-as-symmetric](draft/refuse-causal.log)
 and [symmetric-as-causal](draft/refuse-symmetric.log) inputs. These checks
 cover the drafter on fixed inputs. End-to-end generation is compared separately
 against plain target tokens and stop offsets.
+
+## RTX 4090 results
+
+On both targets, the Q4 DFlash2 drafter did best at three proposals.
+The same binary ran all five arms, including the target's own MTP
+control. Values are geometric means of decode and wall tokens/s over
+16 timed requests (eight prompts in forward and reverse order).
+
+| Arm | [Published](receipts/ada/dflash2/matched.tsv) decode / wall | [Candidate](receipts/ada/dflash2-candidate/matched.tsv) decode / wall |
+| --- | ---: | ---: |
+| Plain | 112.934 / 108.621 | 111.990 / 107.740 |
+| DFlash2 K2 | 144.499 / 137.095 | 144.563 / 137.114 |
+| DFlash2 K3 | 145.897 / 138.237 | 145.899 / 138.206 |
+| DFlash2 K4 | 127.394 / 121.529 | 126.158 / 120.371 |
+| MTP K2 | 166.089 / 156.258 | 165.476 / 155.708 |
+
+K3 accepted [1,608 of 4,300](receipts/ada/dflash2/acceptance.tsv)
+proposals in 1,440 rounds on the published target and
+[1,630 of 4,218](receipts/ada/dflash2-candidate/acceptance.tsv)
+in 1,416 rounds on the candidate. Both targets matched their own plain
+token IDs and stop offsets on all 26 speed requests, including warmups,
+and all 18 boundary requests at K2, K4 and K7. The K3 retrieval runs
+matched plain on four requests each, including prompts of 3,049 and
+14,549 tokens. The long-run logs confirm Q4 under the default setting.
+These runs predate explicit TF32 override telemetry.
