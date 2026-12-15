@@ -4264,13 +4264,13 @@ extern "C" __global__ void qmatvec_bf16w_sel_f32(
 }
 
 // Short verify windows: keep every accumulator in a register. Each of the
-// four warps publishes one partial per token, then warp j finishes token j
+// four warps publishes one partial per token, then warp j finishes tokens j, j+4, ...
 // with the same zero-padded 32-lane reduction as the generic program.
 template<int T>
 __device__ __forceinline__ void q4e_bf16_short(
         const uint4* __restrict__ wrow, const float* __restrict__ x,
         float* __restrict__ y, int n8, int out_f, long x_tstride) {
-    static_assert(T >= 2 && T <= 4);
+    static_assert(T >= 2 && T <= 9);
     const int tid = threadIdx.x;
     float acc[T] = {};
     for (int g = tid; g < n8; g += 128) {
@@ -4305,12 +4305,36 @@ __device__ __forceinline__ void q4e_bf16_short(
         if (lane == 0) sums[j][warp] = acc[j];
     }
     __syncthreads();
-    if (warp < T) {
-        float v = lane < 4 ? sums[warp][lane] : 0.f;
+    #pragma unroll
+    for (int i = 0; i < T; i += 4) {
+        const int j = i + warp;
+        if (j >= T) break;
+        float v = lane < 4 ? sums[j][lane] : 0.f;
         #pragma unroll
         for (int off = 16; off > 0; off >>= 1)
             v += __shfl_down_sync(0xffffffff, v, off);
-        if (lane == 0) y[(long)warp * out_f] = v;
+        if (lane == 0) y[(long)j * out_f] = v;
+    }
+}
+
+// Keep the larger register footprint of 5–9 rows out of the common 2–4 row kernel.
+extern "C" __global__ void qmatvec_bf16w_wide_f32(
+        const unsigned short* __restrict__ w, const float* __restrict__ x,
+        float* __restrict__ y, int in_f, int out_f, int t,
+        long w_bstride, long x_bstride, long x_tstride, long y_bstride) {
+    const int o = blockIdx.x, b = blockIdx.z;
+    if (o >= out_f || blockDim.x != 128) return;
+    const uint4* wrow = reinterpret_cast<const uint4*>(
+        w + (long)b * w_bstride + (size_t)o * (size_t)in_f);
+    const float* xbase = x + (long)b * x_bstride;
+    float* dst = y + (long)b * y_bstride + o;
+    const int n8 = in_f >> 3;
+    switch (t) {
+        case 5: return q4e_bf16_short<5>(wrow, xbase, dst, n8, out_f, x_tstride);
+        case 6: return q4e_bf16_short<6>(wrow, xbase, dst, n8, out_f, x_tstride);
+        case 7: return q4e_bf16_short<7>(wrow, xbase, dst, n8, out_f, x_tstride);
+        case 8: return q4e_bf16_short<8>(wrow, xbase, dst, n8, out_f, x_tstride);
+        case 9: return q4e_bf16_short<9>(wrow, xbase, dst, n8, out_f, x_tstride);
     }
 }
 

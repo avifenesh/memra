@@ -8155,7 +8155,11 @@ fn launch_qmatvec_bf16w_mt(
         }
     }
     let wv = w_stack.slice(byte_off..w_stack.len());
-    let f = e.func("qmatvec_bf16w_mt_f32");
+    let f = if (5..=9).contains(&t) {
+        e.func("qmatvec_bf16w_wide_f32")
+    } else {
+        e.func("qmatvec_bf16w_mt_f32")
+    };
     let cfg = LaunchConfig {
         grid_dim: (out_f as u32, 1, 1),
         block_dim: (128, 1, 1),
@@ -12486,7 +12490,17 @@ pub fn gate_qmatvec_bf16(e: &Engine) -> Res<String> {
     // BIT-IDENTICAL per (row, token) to the per-token grid on the same operands —
     // Include the short register paths, multiple FMA iterations and a
     // non-power-of-two input width alongside the generic odd-t case.
-    for (in_f, t) in [(64usize, 5usize), (512, 2), (2048, 3), (4104, 4)] {
+    for (in_f, t) in [
+        (64usize, 11usize),
+        (512, 2),
+        (2048, 3),
+        (4104, 4),
+        (2048, 5),
+        (512, 6),
+        (2048, 7),
+        (4096, 8),
+        (4104, 9),
+    ] {
         let out_f = 33;
         let w_elems = out_f * in_f;
         let mut w_bytes = Vec::with_capacity(w_elems * 2);
