@@ -1434,6 +1434,8 @@ impl Qwen4ExpState {
 /// hook points (`make-goldens.py`): decoder-layer outputs on the WIDE stream and the
 /// exit `hyper_connection_mixer` output.
 pub struct PrefillCapture {
+    /// Final prompt row at the first block's residual boundaries.
+    pub first_block: Vec<(&'static str, Vec<f32>)>,
     /// One entry per trunk layer: post-layer wide rows, token-major [t, streams*hidden].
     pub layer_wide: Vec<Vec<f32>>,
     /// Exit mixer output [t, hidden].
@@ -14166,6 +14168,7 @@ impl Qwen4ExpGpu {
         state: &mut Qwen4ExpState,
     ) -> Res<(Vec<f32>, PrefillCapture)> {
         let mut capture = PrefillCapture {
+            first_block: Vec::new(),
             layer_wide: Vec::with_capacity(self.layers.len()),
             exit_mixed: Vec::new(),
         };
@@ -14384,6 +14387,14 @@ impl Qwen4ExpGpu {
         }
 
         for (li, (layer, lstate)) in self.layers.iter().zip(state.layers.iter_mut()).enumerate() {
+            if li == 0
+                && let Some(c) = capture.as_deref_mut()
+            {
+                c.first_block.push((
+                    "entry",
+                    e.dtoh_view(&planes[0].slice((t - 1) * hidden..t * hidden))?,
+                ));
+            }
             if let (Some(ple), Some(ple_state)) = (layer.ple.as_ref(), lstate.ple.as_mut()) {
                 let ps = if exact {
                     stash_ple
@@ -14421,6 +14432,14 @@ impl Qwen4ExpGpu {
             if let Some(reads) = taps.as_deref_mut() {
                 reads.capture(e, li, &mixed, hidden, t)?;
             }
+            if li == 0
+                && let Some(c) = capture.as_deref_mut()
+            {
+                c.first_block.push((
+                    "attn_mix",
+                    e.dtoh_view(&mixed.slice((t - 1) * hidden..t * hidden))?,
+                ));
+            }
             let block_out = match &layer.mixer {
                 MixerW::Qsa(qsa) => self.qsa_forward(
                     e,
@@ -14447,9 +14466,26 @@ impl Qwen4ExpGpu {
                 }
             };
             ws.put_f32("hc.mixed", mixed);
+            if li == 0
+                && let Some(c) = capture.as_deref_mut()
+            {
+                c.first_block.push((
+                    "attn_out",
+                    e.dtoh_view(&block_out.slice((t - 1) * hidden..t * hidden))?,
+                ));
+            }
             prof_section(e, "hyper.write", || {
                 self.gate_write(e, &mut planes, &ptrs, &block_out, &inject, t)
             })?;
+            if li == 0
+                && let Some(c) = capture.as_deref_mut()
+            {
+                let mut row = Vec::with_capacity(self.streams * hidden);
+                for plane in &planes {
+                    row.extend(e.dtoh_view(&plane.slice((t - 1) * hidden..t * hidden))?);
+                }
+                c.first_block.push(("attn_wide", row));
+            }
             ws.put_f32("mixer.out", block_out);
             put_inject(ws, inject);
             let (mixed, inject) = prof_section(e, "hyper.read", || {
@@ -14482,7 +14518,23 @@ impl Qwen4ExpGpu {
             // on both arms is also the honest cost model — this section cannot be a vfuse
             // win, and the A/B must not pretend otherwise in either direction.
             let grouped = exact || vfused || head != HeadMode::All || prefill_grouped_all_on();
+            if li == 0
+                && let Some(c) = capture.as_deref_mut()
+            {
+                c.first_block.push((
+                    "mlp_mix",
+                    e.dtoh_view(&mixed.slice((t - 1) * hidden..t * hidden))?,
+                ));
+            }
             let mlp = self.moe_forward(e, ws, &layer.moe, &mixed, t, grouped, layer.index)?;
+            if li == 0
+                && let Some(c) = capture.as_deref_mut()
+            {
+                c.first_block.push((
+                    "mlp_out",
+                    e.dtoh_view(&mlp.slice((t - 1) * hidden..t * hidden))?,
+                ));
+            }
             ws.put_f32("hc.mixed", mixed);
             prof_section(e, "hyper.write", || {
                 self.gate_write(e, &mut planes, &ptrs, &mlp, &inject, t)
