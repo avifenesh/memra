@@ -1000,7 +1000,8 @@ struct LayerState {
 /// Per-GDN-layer verify-chunk stash (mtp-spec lane): per-column recurrent snapshots +
 /// the chunk's conv-rewind inputs. Sized once at `spec_arm` (k_cap columns).
 struct GdnStash {
-    /// [k_cap, nv*hv*hk] — recurrent state AFTER column i (D2D snapshot per column).
+    /// [k_cap - 1, nv*hv*hk] — recurrent state after each proper prefix.
+    /// Full acceptance uses the live state, so it needs no snapshot.
     states: CudaSlice<f32>,
     /// [pad, conv_dim] — pre-chunk conv history (rewind rebuild input).
     conv_pre: CudaSlice<f32>,
@@ -6811,12 +6812,12 @@ fn launch_gdn_scan_step_multi(
     scale: f32,
     eps: f32,
 ) -> Res<()> {
-    e.gdn_scan_step_multi(
+    e.gdn_scan_step_with_snapshots(
         conv_out,
         g_log,
         beta_raw,
         state,
-        Some(snaps),
+        Some((snaps, t - 1)),
         o,
         t,
         nk,
@@ -12246,9 +12247,10 @@ pub fn gate_gdn_step_kernels(e: &Engine) -> Res<String> {
         }
     }
     // (c) gdnmt: the multi-column verify launch vs per-token step launches + state copies,
-    // BIT-identical (o, every snapshot, final state) at the real geometry and T 2..=12.
+    // BIT-identical (o, every proper prefix, final state). Leave a sentinel
+    // column behind the prefix to catch a redundant final snapshot write.
     for (nk, nv, hk, hv) in [(16usize, 32usize, 128usize, 128usize), (2, 4, 32, 8)] {
-        for t in [2usize, 5, 8, 12] {
+        for t in [2usize, 3, 4, 5, 6, 7, 8, 9, 12] {
             let conv_dim = 2 * nk * hk + nv * hv;
             let state_len = nv * hv * hk;
             let qkv = e.htod(&(0..t * conv_dim).map(|_| next_f32()).collect::<Vec<_>>())?;
@@ -12268,7 +12270,9 @@ pub fn gate_gdn_step_kernels(e: &Engine) -> Res<String> {
                 launch_gdn_scan_step_at(
                     e, &qkv, &g_log, &beta, &mut st_a, &mut o_a, tok, nk, nv, hk, hv, scale, eps,
                 )?;
-                e.copy_range_into(&mut sn_a, tok * state_len, &st_a, 0, state_len)?;
+                if tok + 1 < t {
+                    e.copy_range_into(&mut sn_a, tok * state_len, &st_a, 0, state_len)?;
+                }
             }
             let mut st_b = e.htod(&st0)?;
             let mut o_b = e.zeros(t * nv * hv)?;
@@ -12277,10 +12281,35 @@ pub fn gate_gdn_step_kernels(e: &Engine) -> Res<String> {
                 e, &qkv, &g_log, &beta, &mut st_b, &mut sn_b, &mut o_b, t, nk, nv, hk, hv, scale,
                 eps,
             )?;
+            // Exercise the public full-snapshot API independently. It must
+            // still write the final column, unlike the verification path.
+            let mut st_full = e.htod(&st0)?;
+            let mut sn_full = e.zeros(t * state_len)?;
+            let mut o_full = e.zeros(t * nv * hv)?;
+            e.gdn_scan_step_multi(
+                &qkv,
+                &g_log,
+                &beta,
+                &mut st_full,
+                Some(&mut sn_full),
+                &mut o_full,
+                t,
+                nk,
+                nv,
+                hk,
+                hv,
+                scale,
+                eps,
+            )?;
+            let mut expected_full = e.dtoh(&sn_a)?;
+            expected_full[(t - 1) * state_len..].copy_from_slice(&e.dtoh(&st_a)?);
             for (name, a, b) in [
                 ("o", e.dtoh(&o_a)?, e.dtoh(&o_b)?),
                 ("snaps", e.dtoh(&sn_a)?, e.dtoh(&sn_b)?),
                 ("state", e.dtoh(&st_a)?, e.dtoh(&st_b)?),
+                ("full outputs", e.dtoh(&o_a)?, e.dtoh(&o_full)?),
+                ("full snapshots", expected_full, e.dtoh(&sn_full)?),
+                ("full state", e.dtoh(&st_a)?, e.dtoh(&st_full)?),
             ] {
                 if let Some(i) = a
                     .iter()
@@ -16873,7 +16902,9 @@ impl Qwen4ExpGpu {
                                     hv, scale, eps,
                                 )?;
                             }
-                            eng.copy_range_into(states, tok * state_len, state, 0, state_len)?;
+                            if tok + 1 < t {
+                                eng.copy_range_into(states, tok * state_len, state, 0, state_len)?;
+                            }
                         }
                     }
                     None if t == 1 && step_ok => {
@@ -21256,7 +21287,9 @@ impl Qwen4ExpGpu {
                     let conv_dim = 2 * nk * hk + nv * hv;
                     let pad = p.conv_kernel as usize - 1;
                     Some(GdnStash {
-                        states: e.zeros(k_cap * nv * hv * hk)?,
+                        // Exact verification only runs for t >= 2. Keep a legal
+                        // allocation for a decode-only (k_cap == 1) instrument.
+                        states: e.zeros((k_cap.saturating_sub(1) * nv * hv * hk).max(1))?,
                         conv_pre: e.zeros(pad * conv_dim)?,
                         qkv_rows: e.zeros(k_cap * conv_dim)?,
                     })
