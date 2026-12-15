@@ -138,7 +138,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let fixed: Option<f32> = serde_json::from_value(case["fixed_cost"].clone())?;
         let inspect: bool =
             serde_json::from_value(case.get("inspect").cloned().unwrap_or(json!(false)))?;
+        let graph: bool =
+            serde_json::from_value(case.get("draft_graph").cloned().unwrap_or(json!(false)))?;
+        let audit: bool =
+            serde_json::from_value(case.get("audit_graph").cloned().unwrap_or(json!(false)))?;
         if !(0.0..=1.0).contains(&cutoff)
+            || (graph && (!tether || inspect || adaptive))
+            || (audit && !graph)
             || (depth == 0 && (adaptive || cutoff > 0.0))
             || fixed.is_some_and(|c| !tether || !c.is_finite() || c <= 0.0 || cutoff > 0.0)
             || (inspect && (!tether || adaptive || cutoff > 0.0 || fixed.is_some()))
@@ -183,7 +189,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             .map(q::BlockDraft::DFlash2)
             .or_else(|| t4.as_ref().map(q::BlockDraft::Tether))
         {
-            Some(model.block_generate_with_admission(
+            Some(model.block_generate_probe(
                 &e,
                 draft,
                 &ids,
@@ -193,6 +199,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 chunk,
                 &[248046, 248044],
                 adaptive,
+                graph,
+                audit,
                 |q| {
                     let keep = fixed.map_or_else(|| prefix_len(q, cutoff), |c| best_rate_len(q, c));
                     widths.push((q.len(), keep));
@@ -226,6 +234,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         if let Some(report) = report {
             tokens = report.tokens;
             stats = json!({"accepted":report.accepted,"drafted":report.drafted,"rounds":report.rounds,
+                "draft_graph":graph,"audit_graph":audit,"draft_graph_rounds":report.draft_graph_rounds,
                 "adaptive":adaptive,"cutoff":cutoff,"fixed_cost":fixed,"block_widths":widths,
                 "guard_stops":report.guard_stops,"zero_draft_rounds":report.zero_draft_rounds,
                 "rewind_ms":report.rewind_ms,"chain_ms":report.chain_ms,"replay_ms":report.replay_ms,

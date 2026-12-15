@@ -243,6 +243,35 @@ struct Window {
     n: usize,
 }
 
+/// One fixed proposal width, scoped to a single fresh generation. The graph
+/// borrows the target's KV, recurrent state and draft weights. It must be
+/// dropped before either model or the request state can be replaced.
+pub(super) struct DraftGraph {
+    graph: GraphEntry,
+    win: Window,
+    wide: F,
+    token: F,
+    ple: F,
+    u: F,
+    head: F,
+}
+
+impl Window {
+    fn refresh(&mut self, e: &Engine, len: usize) -> Res<()> {
+        let rows = positions(len);
+        if rows.len() > self.pos.len() {
+            return Err("Tether graph window overflow".into());
+        }
+        // The partial kernel uses row_meta's live count; empty splits
+        // contribute (-inf,0,0) and never dereference unused positions.
+        e.htod_i32_into(&mut self.pos, &rows)?;
+        e.htod_i32_into(&mut self.meta, &[0, rows.len() as i32].repeat(self.n))?;
+        let query: Vec<_> = (0..self.n).map(|i| (len - 1 + i) as i32).collect();
+        e.htod_i32_into(&mut self.query, &query)?;
+        Ok(())
+    }
+}
+
 fn positions(len: usize) -> Vec<i32> {
     let sink = len.min(16);
     (0..sink)
@@ -556,8 +585,22 @@ impl Tether {
         bonus: u32,
         n: usize,
     ) -> Res<(Vec<u32>, Vec<f32>)> {
-        let selection = self.propose_inner(e, m, s, bonus, n, None)?;
+        let selection = self.propose_inner(e, m, s, bonus, n, None, None)?;
         Ok((selection.path, selection.confidence))
+    }
+
+    pub(super) fn graph_propose(
+        &self,
+        e: &Engine,
+        m: &Qwen4ExpGpu,
+        s: &mut Qwen4ExpState,
+        bonus: u32,
+        n: usize,
+        graph: &mut Option<DraftGraph>,
+        audit: bool,
+    ) -> Res<(Vec<u32>, Vec<f32>)> {
+        let pick = self.propose_inner(e, m, s, bonus, n, None, Some((graph, audit)))?;
+        Ok((pick.path, pick.confidence))
     }
 
     /// Inspect a draft on a plain decode trajectory without advancing it.
@@ -582,7 +625,7 @@ impl Tether {
         {
             return Err("invalid Tether inspection state".into());
         }
-        self.propose_inner(e, m, s, bonus, n, None)
+        self.propose_inner(e, m, s, bonus, n, None, None)
     }
 
     fn propose_inner(
@@ -593,27 +636,13 @@ impl Tether {
         bonus: u32,
         n: usize,
         capture: Option<&Path>,
+        replay: Option<(&mut Option<DraftGraph>, bool)>,
     ) -> Res<TetherSelection> {
         let len = s.pos;
-        let win = Window::new(e, len, n)?;
-        let save = |name: &str, x: &F| -> Res<()> {
-            if let Some(dir) = capture {
-                let data: Vec<u8> = e.dtoh(x)?.into_iter().flat_map(f32::to_le_bytes).collect();
-                std::fs::write(dir.join(format!("{name}.f32")), data)?;
-            }
-            Ok(())
-        };
         let v = s.verify.as_ref().ok_or("missing Tether residual ring")?;
-        let mut wide = e.uninit(4 * H)?;
-        e.copy_range_into(
-            &mut wide,
-            0,
-            &v.wide,
-            ((len - 1) % v.ring_rows) * 4 * H,
-            4 * H,
-        )?;
+        let wide_off = ((len - 1) % v.ring_rows) * 4 * H;
         let off = bonus as usize * H;
-        let token = e.htod(&m.embed_host[off..off + H])?;
+        let token = &m.embed_host[off..off + H];
         let p = m.layers[1].ple.as_ref().ok_or("missing Tether PLE")?;
         let mut ids = s.tokens[len.saturating_sub(2)..len].to_vec();
         ids.push(bonus);
@@ -636,16 +665,94 @@ impl Tether {
             }
             p.table.gather_into(row as usize, 128, dst);
         }
-        let ple = e.htod(&ple)?;
-        let mut h = self.encode(e, &wide, &token, &ple, n)?;
-        if let Some(dir) = capture {
-            save("wide", &wide)?;
-            save("embedding", &token)?;
-            save("ple", &ple)?;
-            let meta = serde_json::json!({"length":len,"slots":n,"tokens":ids,
+        let (u, head) = if let Some((slot, audit)) = replay {
+            if slot.is_none() {
+                let mut win = Window::new(e, len, n)?;
+                win.pos = e.alloc_i32_zeroed(s.capacity.min(1024))?;
+                win.refresh(e, len)?;
+                let mut wide = e.uninit(4 * H)?;
+                e.copy_range_into(&mut wide, 0, &v.wide, wide_off, 4 * H)?;
+                let token = e.htod(token)?;
+                let ple = e.htod(&ple)?;
+                let mut u = e.uninit(n * H)?;
+                let mut head = e.uninit(n * H)?;
+                // Capture only the device-only trunk. The graph's transient
+                // allocations die inside capture; copy outputs into stable buffers.
+                let graph = e.capture_graph_retained_nowarm(|eng| {
+                    let h = self.encode(eng, &wide, &token, &ple, n)?;
+                    let (a, b) = self.features(eng, s, &win, h, None)?;
+                    eng.copy_range_into(&mut u, 0, &a, 0, n * H)?;
+                    eng.copy_range_into(&mut head, 0, &b, 0, n * H)?;
+                    Ok(())
+                })?;
+                *slot = Some(DraftGraph {
+                    graph,
+                    win,
+                    wide,
+                    token,
+                    ple,
+                    u,
+                    head,
+                });
+            } else if let Some(g) = slot.as_mut() {
+                if g.win.n != n {
+                    return Err("Tether graph width changed".into());
+                }
+                g.win.refresh(e, len)?;
+                e.copy_range_into(&mut g.wide, 0, &v.wide, wide_off, 4 * H)?;
+                e.htod_f32_into(token, &mut g.token)?;
+                e.htod_f32_into(&ple, &mut g.ple)?;
+            }
+            let g = slot.as_ref().unwrap();
+            g.graph.0.launch()?;
+            if audit {
+                let win = Window::new(e, len, n)?;
+                let h = self.encode(e, &g.wide, &g.token, &g.ple, n)?;
+                let (a, b) = self.features(e, s, &win, h, None)?;
+                for (name, actual, expected) in [("selector", &g.u, &a), ("head", &g.head, &b)] {
+                    let (got, reference) = e.dtoh_pair(actual, expected)?;
+                    if let Some(i) = got
+                        .iter()
+                        .zip(reference)
+                        .position(|(x, y)| !y.is_finite() || x.to_bits() != y.to_bits())
+                    {
+                        return Err(format!(
+                            "Tether graph {name} mismatch at position {len} element {i}"
+                        )
+                        .into());
+                    }
+                }
+            }
+            return self.project_select(e, m, s, &g.u, &g.head, n, bonus, None);
+        } else {
+            let win = Window::new(e, len, n)?;
+            let mut wide = e.uninit(4 * H)?;
+            e.copy_range_into(&mut wide, 0, &v.wide, wide_off, 4 * H)?;
+            let token = e.htod(token)?;
+            let ple = e.htod(&ple)?;
+            let h = self.encode(e, &wide, &token, &ple, n)?;
+            if let Some(dir) = capture {
+                save(e, dir, "wide", &wide)?;
+                save(e, dir, "embedding", &token)?;
+                save(e, dir, "ple", &ple)?;
+                let meta = serde_json::json!({"length":len,"slots":n,"tokens":ids,
                 "multipliers":p.multipliers,"sizes":p.sizes,"offsets":p.offsets,"rows":&rows[rows.len()-16..]});
-            std::fs::write(dir.join("input.json"), serde_json::to_vec(&meta)?)?;
-        }
+                std::fs::write(dir.join("input.json"), serde_json::to_vec(&meta)?)?;
+            }
+            self.features(e, s, &win, h, capture)?
+        };
+        self.project_select(e, m, s, &u, &head, n, bonus, capture)
+    }
+
+    fn features(
+        &self,
+        e: &Engine,
+        s: &Qwen4ExpState,
+        win: &Window,
+        mut h: F,
+        capture: Option<&Path>,
+    ) -> Res<(F, F)> {
+        let len = s.pos;
         for (i, l) in self.layers.iter().enumerate() {
             let MixerState::Qsa { kv, .. } = &s.layers[QSA[i]].mixer else {
                 return Err("missing QSA tap".into());
@@ -653,7 +760,7 @@ impl Tether {
             let MixerState::Gdn { state, .. } = &s.layers[GDN[i]].mixer else {
                 return Err("missing GDN tap".into());
             };
-            if capture.is_some() {
+            if let Some(dir) = capture {
                 let (mut keys, mut values) = (e.uninit(len * 512)?, e.uninit(len * 512)?);
                 match kv {
                     QsaKvStore::F32 { k, v } => {
@@ -672,27 +779,40 @@ impl Tether {
                         *v8,
                     )?,
                 }
-                save(&format!("k{i}"), &keys)?;
-                save(&format!("v{i}"), &values)?;
-                save(&format!("s{i}"), state)?;
+                save(e, dir, &format!("k{i}"), &keys)?;
+                save(e, dir, &format!("v{i}"), &values)?;
+                save(e, dir, &format!("s{i}"), state)?;
             }
             let kv = match kv {
                 QsaKvStore::F32 { k, v } => FdKv::F32(k.slice(..), v.slice(..)),
                 QsaKvStore::Q8Q5 { k, v, v8 } => FdKv::Q8Q5(k, v, *v8),
             };
-            h = l.forward(e, h, &win, kv, state, &self.gdn_scale)?;
-            if capture.is_some() {
-                save(&format!("layer{i}"), &h)?;
+            h = l.forward(e, h, win, kv, state, &self.gdn_scale)?;
+            if let Some(dir) = capture {
+                save(e, dir, &format!("layer{i}"), &h)?;
             }
         }
-        let (u, head) = self.finish(e, &h, n)?;
+        self.finish(e, &h, win.n)
+    }
+
+    fn project_select(
+        &self,
+        e: &Engine,
+        m: &Qwen4ExpGpu,
+        s: &mut Qwen4ExpState,
+        u: &F,
+        head: &F,
+        n: usize,
+        bonus: u32,
+        capture: Option<&Path>,
+    ) -> Res<TetherSelection> {
         let mut logits = s.ws.take_f32(e, "tether.logits", n * V, 0)?;
-        m.project_head(e, &mut s.ws, &head, &mut logits, n)?;
-        let proposals = self.select(e, &u, &logits, n, bonus)?;
+        m.project_head(e, &mut s.ws, head, &mut logits, n)?;
+        let proposals = self.select(e, u, &logits, n, bonus)?;
         if let Some(dir) = capture {
-            save("u", &u)?;
-            save("head", &head)?;
-            save("logits", &logits)?;
+            save(e, dir, "u", u)?;
+            save(e, dir, "head", head)?;
+            save(e, dir, "logits", &logits)?;
             std::fs::write(dir.join("path.json"), serde_json::to_vec(&proposals.path)?)?;
         }
         s.ws.put_f32("tether.logits", logits);
@@ -726,7 +846,9 @@ impl Tether {
         if s.pos != 1067 || s.tokens[1065..] != feed[..2] || bonus >= 248077 {
             return Err("invalid retained prefix".into());
         }
-        let proposals = self.propose_inner(e, m, &mut s, bonus, 8, Some(dir))?.path;
+        let proposals = self
+            .propose_inner(e, m, &mut s, bonus, 8, Some(dir), None)?
+            .path;
         println!("Tether retained=2 rejected=7 bonus={bonus} proposals={proposals:?}");
         Ok(())
     }
@@ -825,6 +947,12 @@ impl Tether {
         }
         Ok(())
     }
+}
+
+fn save(e: &Engine, dir: &Path, name: &str, x: &F) -> Res<()> {
+    let data: Vec<u8> = e.dtoh(x)?.into_iter().flat_map(f32::to_le_bytes).collect();
+    std::fs::write(dir.join(format!("{name}.f32")), data)?;
+    Ok(())
 }
 
 #[cfg(test)]

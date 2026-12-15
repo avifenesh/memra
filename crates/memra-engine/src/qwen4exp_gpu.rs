@@ -21147,6 +21147,7 @@ fn embed_gather_rows_into(
 pub struct SpecReport {
     pub tokens: Vec<u32>,
     pub rounds: usize,
+    pub draft_graph_rounds: usize,
     pub drafted: u64,
     pub accepted: u64,
     /// hist[a] = rounds that accepted exactly `a` drafts (a in 0..=k).
