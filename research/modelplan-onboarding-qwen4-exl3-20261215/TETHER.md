@@ -78,7 +78,17 @@ On the published checkpoint, [13 boundary cases](tether/boundary.json)
 covered budgets 1–12 and 23, one-token prompts, EOS resets and lengths
 around 16, 128 and 1,024 tokens. Both depth 3 and depth 8 matched plain
 tokens and stop offsets with Q8 KV/index and again with F32 KV/index.
-The BF16 trunk was common to both cache settings.
+The BF16 trunk was common to both cache settings. The [DFlash2 control](tether/d2-test-k3.jsonl)
+matched the same [Q8 plain run](tether/q8-test-k0.jsonl). Rebuild the
+input from the evaluation kit with `python scripts/ada_edges.py short --tether`.
+`short/test.jsonl` has SHA-256 `20c7a1f9152ac2df26fa9281d425931a98a84659aab50c64b67c5caaad06fc68`.
+
+`tether_parity --rollback "$TARGET"` measures the target's live CUDA
+pool allocation before and after arming rollback, with 1,100 positions
+and a 256-row residual ring. It synchronizes the stream at both readings.
+`qwen4exp_ids` separately records live and reserved pool bytes and their
+high-water marks for load and each fresh request. These are pool metrics;
+`free_bytes` is a board-wide sample taken after generation.
 
 The [campaign](tools/ada_tether.sh) checks continuations and stop offsets
 against plain generation, times the warmed suite at multiple depths and
@@ -86,3 +96,34 @@ compares the same binary's MTP2 control. Run it under the GPU lease with
 the input kits described in the [main report](README.md). The
 [checksums](tether.sha256) cover the reference summaries, build digests,
 and manifests for regenerating the raw arrays.
+
+## Workstation results
+
+One process per arm on an RTX PRO 6000 Blackwell Max-Q, BF16 trunk,
+Q8 KV and index, chunk 128. The first build supported seven proposal
+slots. Each process ran two warmups and primed eight prompts, then
+generated 192 tokens per prompt in forward and reverse order. The table
+shows geometric means over the 16 timed requests. All Tether depths
+(2, 3, 4, 5, 7) and MTP2 reproduced all 26 plain continuations and
+stop offsets on each checkpoint.
+
+| Target | Plain decode | Tether 2 | Tether 3 | MTP2 | Best Tether wall | MTP2 wall |
+|---|---:|---:|---:|---:|---:|---:|
+| [Published](receipts/tether-workstation/v1/published/matched.tsv) | 141.85 | 177.95 | 177.04 | 203.34 | 167.11 | 187.98 |
+| [Candidate](receipts/tether-workstation/v1/quality-443/matched.tsv) | 142.17 | 180.04 | 178.30 | 200.02 | 168.89 | 185.09 |
+
+All rates are tokens/s. Tether 3 used fewer verification rounds than MTP2
+on both targets, but each round cost more. On [published](receipts/tether-workstation/v1/published/acceptance.tsv)
+it took 1,368 rounds versus 1,390, with 3.37 versus 2.06 seconds drafting
+and 14.24 versus 13.01 seconds verifying. The [candidate](receipts/tether-workstation/v1/quality-443/acceptance.tsv)
+took 1,350 versus 1,412 rounds. Tether 3 reproduced all four plain
+retrieval-suite continuations per model. Both returned the code at 3,049
+and 14,549 tokens, but only the candidate's longer answer matched the
+requested format exactly.
+
+The [eight-slot build](receipts/tether-workstation/v2/parity.log) matched
+plain on 18 boundary cases at depths 3 and 8 on [published](receipts/tether-workstation/v2/published/)
+and [candidate](receipts/tether-workstation/v2/quality-443/). Depth 3 also
+reproduced the first build's per-request acceptance counts. The [DFlash2
+control](receipts/tether-workstation/v2/d2-control/test-k3.jsonl) matched
+the published target's plain answers.
