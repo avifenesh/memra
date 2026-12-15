@@ -144,8 +144,12 @@ impl Qwen4ExpGpu {
         proposals: usize,
         stops: &[u32],
     ) -> Res<(Vec<u32>, usize)> {
+        // An armed state can also come from the generic speculative API.
+        // Check the target geometry before indexing the trained taps.
+        draft.validate(self)?;
         let vocab = self.vocab - self.sampling_tail.as_ref().map_or(0, |tail| tail.len());
         if state.pos == 0
+            || state.tp2.is_some()
             || !(1..=8).contains(&proposals)
             || bonus as usize >= vocab
             || state.capacity.saturating_sub(state.pos) < proposals + 1
