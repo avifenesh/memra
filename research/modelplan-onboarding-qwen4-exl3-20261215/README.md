@@ -270,6 +270,32 @@ OMP_NUM_THREADS=6 python "$tools/ada_embedding.py" "$TARGET" \
   "$EXLLAMA/exllamav3/modules/quant/exl3_lib/ngram_codec.py" "$deps/ada_embedding"
 ```
 
+The [published](receipts/trace-v3-published/f32.tsv) and
+[candidate](receipts/trace-v3-quality-443/f32.tsv) traces follow the last
+row of `[1,2,3,4]` through both sublayers of block zero and all 40 block
+outputs. Both engines reproduced their own uninstrumented last-row logits
+byte for byte. The first observed difference is the attention input mixer:
+the embeddings match, but the mixed values differ by up to `1.205e-3`.
+
+The [CPU check](tools/ada_hc_reference.py) recomputes the two mixer reads
+in float64 from the checkpoint and each engine's own incoming streams.
+On [both](receipts/trace-v3-published/hc.json)
+[targets](receipts/trace-v3-quality-443/hc.json), maximum first-read error
+was `4.43e-7` or less for Memra and `1.205e-3` for ExLlamaV3. Rounding
+the CPU result to half still leaves 171 of 2,048 ExLlamaV3 values
+different. This isolates a difference before the recurrent mixer; it
+does not explain the entire logit gap or qualify the packed program.
+The `vs_double` error uses float64; its mismatch count compares F32 bit
+patterns after conversion. Reproduce after `ada_checkpoint.py`, with
+`REFERENCE` pointing to that run and `TRACE` a new directory:
+
+```sh
+python "$tools/ada_trace.py" "$TARGET" "$TRACE" "$REFERENCE" "$GATE" \
+  --gate-sha256 "$GATE_SHA256"
+OMP_NUM_THREADS=4 CUDA_VISIBLE_DEVICES='' python "$tools/ada_hc_reference.py" \
+  "$TARGET" "$EXLLAMA/exllamav3/modules/quant/exl3_lib/ngram_codec.py" "$TRACE" "$REFERENCE"
+```
+
 ## Numeric gates
 
 On the published checkpoint, F32 short-row projections originally changed
