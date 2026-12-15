@@ -98,6 +98,29 @@ and an `accept_hist` whose bin `i` counts rounds accepting `i` proposals,
 excluding the known bonus. The bin counts sum to `rounds` and their
 index-weighted sum equals `accepted`.
 
+### Prefix-only rollback
+
+The verifier now saves the states after columns 1 through `width - 1`.
+Full acceptance uses the live state. The public multi-step scan still
+writes all requested snapshots. On an RTX PRO 6000 Blackwell Max-Q
+workstation, [live allocations](tether/prefix/measure.jsonl) dropped by
+`30 × 32 × 128 × 128 × 4 = 62,914,560` bytes per sequence at widths 2–9.
+At width nine this takes rollback from 587,005,988 to 524,091,428 bytes.
+The high-water mark for live pool bytes fell by the same amount on all
+13 short requests, relative to the [full-snapshot control](tether/prefix/controls/test-k8.jsonl).
+
+The [replay](tools/ada_rewind.sh) tests every keep count and follows the
+final full accept with another round. Both the [multi-column scan](tether/prefix/replay/rewind-bit-replay-mt1.tsv)
+and the [per-token fallback](tether/prefix/replay/rewind-bit-replay-mt0.tsv)
+matched all 166 committed vocabulary rows bit for bit over 45 rounds.
+Depth-eight tokens, stops and proposal counts also matched with
+[`gdnmt=1`](tether/prefix/k8-mt1.jsonl) and [`gdnmt=0`](tether/prefix/k8-mt0.jsonl).
+The [audit](tools/ada_prefix_audit.sh) runs the [synthetic oracle](tether/prefix/gate.tsv)
+with F32 cache settings. Forcing the checkpoint's Q8 settings into that
+oracle fails one row on both binaries with either TF32 setting tested;
+all [paired receipt lines](tether/prefix/crossover.json) after the binary
+header matched. The real replay uses Q8 caches and default arithmetic.
+
 The [pool measurements](tether/rollback/) used `NVIDIA_TF32_OVERRIDE=0`
 for the entire process, including target prefill. Keep this setting the
 same on both sides of a token comparison. New raw configs record
