@@ -79,17 +79,24 @@ cache reuse. See [input hashes](warm-inputs.sha256) and [raw timings](receipts/a
 | ExLlamaV3 1.7.4, published | 2 | 232.5 | 217.8 | 68.8 |
 | NInfer-4090, low-RAM | 0 | 272.6 | 263.5 | 27.8 |
 | NInfer-4090, low-RAM | 3 | 274.1 | 263.7 | 30.3 |
+| llama.cpp, NVFP4 Q6K + Q8_0 n-grams | plain | 152.8 | 147.3 | 53.1 |
+| llama.cpp, NVFP4 Q6K + Q8_0 n-grams | MTP | 172.6 | 164.8 | 58.4 |
+| Memra NVFP4 + Flare n-grams, repaired | 0 eager | 111.3 | 106.9 | 79.3 |
+| Memra NVFP4 + Flare n-grams, repaired | 2 | 137.8 | 130.0 | 88.6 |
 
 Geometric means over 16 requests per arm, one run per cell. Decode uses
 191 tokens after the first, wall uses all 192. The engines expose different
 timing boundaries: Memra starts after state allocation, ExLlamaV3 reports
 generator phases and NInfer reports prompt and generation phases. Memra
 used chunk 128 and Q8 KV/index, ExLlamaV3 chunk 1024 and 16-bit KV,
-NInfer FP8 KV. The cross-engine sweep was not interleaved.
+NInfer FP8 KV. llama.cpp used Q8_0 KV and streaming HTTP; first token
+means the first nonempty text fragment. The cross-engine sweep was not
+interleaved. See the [additional runs](receipts/ada/additional.tsv).
 
 ```sh
 cd receipts/ada
 python3 ../../tools/ada_compare.py bank-warm/*.decoded.jsonl exl-warm/*.jsonl ni-warm/*.decoded.jsonl
+python3 ../../tools/ada_compare.py ni-warm/speed-k0.decoded.jsonl baselines/llama-[01].jsonl nvfp4-piece/speed-*.decoded.jsonl
 ```
 
 The [three alternating A/B pairs](receipts/ada/ab-bank/summary.json)
@@ -114,11 +121,15 @@ read gate's first and third multi-row stages together accounted for 12.7%.
 The [section profile](receipts/ada/spec-profile-k2-pub.tsv) is a separate
 instrumented run; those section percentages use attributed wall time.
 
-For comparison the [Memra NVFP4 run](receipts/ada/nvfp4-warm/speed-k0.meta.json)
-with the Flare n-gram table gave 111.7 eager and 116.3 graph decode tok/s.
-Graph matched all eager continuations. Depth two changed six of the eight
-distinct timed prompts, first at token offset four on `rust-0`; exclude
-that arm from matched-performance claims.
+The [original Memra NVFP4 run](receipts/ada/nvfp4-warm/speed-k0.meta.json)
+matched eager generation in graph mode, but depth two changed six of
+eight distinct prompts. After the co-prefill repair, [depth two](receipts/ada/nvfp4-piece/speed-k2.jsonl)
+matched [plain](receipts/ada/nvfp4-piece/speed-k0.jsonl) on all 26 token
+sequences and stop offsets. Only the repaired pair appears above.
+The llama.cpp [plain](receipts/ada/baselines/llama-0.jsonl) and
+[MTP](receipts/ada/baselines/llama-1.jsonl) texts matched each other
+on just one of 26 requests. Both were repeatable, but their timings
+describe different continuations.
 
 The [NInfer scorer](tools/ninfer_panel.cpp) captured physical BF16 logits
 before normalization. The public 248,077-row argmax matched and the worst
@@ -126,6 +137,23 @@ checked log-probability error was [0.00000715 or less](receipts/ada/ni-fidelity/
 Scoring all physical rows gave [0.049344 KL and 269/288 top-1](receipts/ada/ni-fidelity/ni-panel.jsonl);
 it answered [76/120 choices](receipts/ada/ni-fidelity/ni-choice.jsonl) correctly.
 Those scores include its different checkpoint and arithmetic.
+
+On this same GPU, Memra BF16 with the published EXL3 checkpoint scored
+[0.030590 KL and 270/288 top-1](receipts/ada/pub-fidelity/panel.jsonl)
+and [75/120 choices](receipts/ada/pub-fidelity/choice.jsonl). The paired
+[KL difference](receipts/ada/ni-v-pub.txt) versus NInfer-4090 was
+−0.018754 (95% interval −0.032225 to −0.009454). The first
+[12 fresh and extended prefixes](receipts/ada/pub-fidelity/dumps.sha256)
+had identical logits. Graph and depths two and eight also matched
+[plain generation](receipts/ada/pub-tail/test-k0.jsonl) on all 18
+boundary prompts.
+
+At the same 1,024-token math budget, [llama.cpp plain](receipts/ada/math/llama.jsonl)
+scored 40/40. [Memra depth two](receipts/ada/math/memra-published-k2.jsonl)
+and [NInfer-4090 plain](receipts/ada/math/ninfer.jsonl) each scored 39/40.
+Both answered 12 instead of 11 on Hebrew question 99. NInfer-4090
+[retrieved the code](receipts/ada/baselines/ni/short-retrieval-k0.decoded.jsonl)
+at both lengths, but added prose at 14,549 tokens and failed exact formatting.
 
 The Memra HTTP [cache isolation probe](receipts/ada/pub-ple/http.cache.jsonl)
 reported 0/0/26 reused tokens for salts A/B/B. All seven [subsequent requests](receipts/ada/pub-ple/http.jsonl)
@@ -153,6 +181,15 @@ The fixture has three token positions, 64 vocabulary rows and a tied test
 head. It exercises the text math, not the checkpoint's separate head,
 EXL3 storage, vision or indexer eviction. The F32 tolerance is 1e-5 absolute
 plus 1e-5 relative. No reduced-precision checkpoint tolerance is inferred.
+
+The separate [checkpoint probe](tools/ada_checkpoint.py) rehashed each
+manifest and compared all 248,320 final logits on IDs `[1,2,3,4]` on
+the RTX PRO 6000. ExLlamaV3 and both native programs chose token 5.
+Against ExLlamaV3 1.7.4 the native F32 maximum absolute errors were
+[0.622045](receipts/probe-v2-published/comparison.json) and
+[0.053630](receipts/probe-v2-quality-443/comparison.json), respectively.
+These are different arithmetic programs. Neither comparison passes the
+F32 band or qualifies the packed checkpoint.
 
 ## Numeric gates
 

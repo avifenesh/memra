@@ -1,0 +1,13 @@
+speed-k0
+runs/nvfp4-piece/speed-k0.jsonl {'kind': 'config', 'depth': 0, 'chunk': 128, 'load_s': 59.481123646, 'tokens_in_vocab': 248077, 'draft_width': 248320, 'exl3_trunk_bf16': True, 'free_bytes': 1870331904, 'total_bytes': 25304104960, 'seams': 'kvq,idxq=q8,trunkw8=0,graph=0'}
+quality {} full-speed rows 16 wall 106.92059181441793 decode 111.32413971919469
+speed-k0.decoded.jsonl 16 full sequences
+{'wall': 106.921, 'decode': 111.324, 'ttft_ms': 79.321}
+device used at load / max observed after request (GiB) 21.824 21.86
+speed-k2
+runs/nvfp4-piece/speed-k2.jsonl {'kind': 'config', 'depth': 2, 'chunk': 128, 'load_s': 60.322701069, 'tokens_in_vocab': 248077, 'draft_width': 248320, 'exl3_trunk_bf16': True, 'free_bytes': 1232797696, 'total_bytes': 25304104960, 'seams': 'kvq,idxq=q8,trunkw8=0,graph=0'}
+quality {} full-speed rows 16 wall 130.036982071071 decode 137.79502760238722
+speed-k2.decoded.jsonl 16 full sequences
+{'wall': 130.037, 'decode': 137.795, 'ttft_ms': 88.598}
+device used at load / max observed after request (GiB) 22.418 22.922
+runs/nvfp4-piece/speed-k2.jsonl: 26 identical continuations and stops

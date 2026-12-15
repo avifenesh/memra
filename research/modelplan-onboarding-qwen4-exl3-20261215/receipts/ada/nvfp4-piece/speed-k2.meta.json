@@ -1,0 +1,37 @@
+{
+  "args": {
+    "engine": "memra",
+    "ckpt": "models/qwen4-35b-a3b-nvfp4",
+    "out": "runs/nvfp4-piece",
+    "bin": "piece-89/qwen4exp_ids",
+    "tokenizer": "models/qwen4-35b-a3b-nvfp4/tokenizer-compat/tokenizer.json",
+    "inputs": "warmed",
+    "trunk": "bf16",
+    "seams": "kvq,idxq=q8,trunkw8=0",
+    "depths": [
+      0,
+      2
+    ],
+    "graph": false,
+    "chunk": 128,
+    "context": 16384,
+    "kv": 16,
+    "suite": "speed"
+  },
+  "command": [
+    "piece-89/qwen4exp_ids",
+    "models/qwen4-35b-a3b-nvfp4",
+    "2",
+    "128"
+  ],
+  "binary": "ecb7e646626124804449b9ef664b182781209b7ffccadd0f0a9bff38b5221d80",
+  "manifest": null,
+  "inputs": "9c44767ad04d6d5b7112fea51b4ac179d80488221b4335efebe4b74a7065ac0d",
+  "settings": {
+    "MEMRA_Q4E_NGRAM_NVFP4": "models/flare-ngram",
+    "MEMRA_Q4E_EXPERTS": "device",
+    "MEMRA_Q4E_SESSIONS": "1",
+    "MEMRA_Q4E_EXL3_TRUNK": "bf16",
+    "MEMRA_Q4E_SEAMS": "kvq,idxq=q8,trunkw8=0,graph=0"
+  }
+}

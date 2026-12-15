@@ -12,7 +12,7 @@ for name in ids panel; do
 done
 if [[ ${3:-} == --compile-only ]]; then exit 0; fi
 python3 - "$out" <<'PY'
-import pathlib, shlex, subprocess, sys
+import os, pathlib, shlex, subprocess, sys
 out = pathlib.Path(sys.argv[1])
 cmd = subprocess.check_output(["ninja", "-t", "commands", "apps/ninfer-perplexity"], text=True)
 line = shlex.split(cmd.splitlines()[-1])
@@ -20,6 +20,9 @@ libs = line[line.index("apps/ninfer-perplexity")+1:]
 if libs[-2:] == ["&&", ":"]:
     libs = libs[:-2]
 assert "src/runtime/libninfer_engine.a" in libs
+# Cross-link against the target's libm if its glibc predates the build host.
+if path := os.environ.get("TARGET_LIBM"):
+    libs[libs.index("-lm")] = str(pathlib.Path(path).resolve(strict=True))
 for name in ("ids", "panel"):
     binfile = out / ("ninfer_all_" + name)
     wrap = ["-Wl,--wrap=_ZN6ninfer3ops15target_logprobsERKNS_6TensorES3_iRS1_P11CUstream_st"] if name == "panel" else []
