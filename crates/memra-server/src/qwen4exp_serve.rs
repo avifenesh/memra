@@ -313,12 +313,25 @@ fn bring_up(cfg: &EngineCfg) -> Result<Up, String> {
         host_nvfp4_banks: !cfg.experts_device,
         ngram_mapped: true,
         diet_at_load: true,
+        load_mtp: false,
         ..LoadOptions::default()
     };
     let tl = Instant::now();
     let mut model = Qwen4ExpGpu::load_from_dir_with(&e, &cfg.dir, opts)
         .and_then(|m| m.for_generation(&e, cfg.tok.vocab_size()))
         .map_err(err)?;
+    if model.has_mtp() {
+        return Err("unexpected MTP block on the plain/Tether route".into());
+    }
+    eprintln!(
+        "[q4e-serve] drafter={} mtp_loaded={}",
+        if cfg.tether.is_some() {
+            "tether-v4"
+        } else {
+            "none"
+        },
+        model.has_mtp()
+    );
     if let Ok(dir) = std::env::var("MEMRA_Q4E_NGRAM_NVFP4") {
         let held = model
             .load_ngram_nvfp4(std::path::Path::new(&dir))

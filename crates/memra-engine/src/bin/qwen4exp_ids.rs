@@ -74,6 +74,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let e = Engine::new(0)?;
     let start = Instant::now();
     let exl3_trunk_bf16 = std::env::var("MEMRA_Q4E_EXL3_TRUNK").as_deref() == Ok("bf16");
+    let load_mtp = depth > 0 && !block;
     let mut model = Qwen4ExpGpu::load_from_dir_with(
         &e,
         path,
@@ -81,11 +82,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             exl3_trunk_bf16,
             diet_at_load: true,
             ngram_mapped: true,
-            load_mtp: depth > 0 && !block,
+            load_mtp,
             ..Default::default()
         },
     )?
     .for_generation(&e, tokens_in_vocab)?;
+    if model.has_mtp() != load_mtp {
+        return Err("loaded MTP block does not match selected drafter".into());
+    }
     let target_pool = pool_sample(&e);
     let t4 = if tether {
         Some(q::Tether::load(&e, Path::new(&args[5]))?)
@@ -119,7 +123,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         json!({"kind":"config","depth":depth,"chunk":chunk,"load_s":start.elapsed().as_secs_f64(),
         "target_pool_bytes":target_pool,"loaded_pool_bytes":loaded_pool,
         "tf32_override":std::env::var("NVIDIA_TF32_OVERRIDE").ok(),
-        "mtp_defer":defer,
+        "mtp_defer":defer,"mtp_loaded":model.has_mtp(),
         "drafter":if tether {"tether-v4"} else if block {"dflash2"} else if depth>0 {"mtp"} else {"none"},
         "tokens_in_vocab":tokens_in_vocab,"draft_width":model.draft_logits_width(),"exl3_trunk_bf16":exl3_trunk_bf16,"free_bytes":free,"total_bytes":total,"seams":std::env::var("MEMRA_Q4E_SEAMS").unwrap_or_default()})
     );
