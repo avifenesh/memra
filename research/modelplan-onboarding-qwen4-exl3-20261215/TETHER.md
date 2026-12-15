@@ -89,6 +89,22 @@ and a 256-row residual ring. It synchronizes the stream at both readings.
 `qwen4exp_ids` separately records live and reserved pool bytes and their
 high-water marks for load and each fresh request. These are pool metrics;
 `free_bytes` is a board-wide sample taken after generation.
+The [RTX 5090 Laptop measurements](tether/rollback/measure.jsonl) matched
+the [drinkme model](https://github.com/avifenesh/drinkme/blob/e5099b7/src/drinkme/doors.py)
+at every width from 2 through 9: `11,632,640 + width × 63,930,372`
+bytes per sequence. The [load delta](tether/rollback/test-k2.jsonl)
+was exactly 787,128,960 bytes. Each speculative row reports `plain_steps`
+and an `accept_hist` whose bin `i` counts rounds accepting `i` proposals,
+excluding the known bonus. The bin counts sum to `rounds` and their
+index-weighted sum equals `accepted`.
+
+The [pool measurements](tether/rollback/) used `NVIDIA_TF32_OVERRIDE=0`
+for the entire process, including target prefill. Keep this setting the
+same on both sides of a token comparison. New raw configs record
+`tf32_override` (`null` means unset); older configs lack that field.
+The [depth 2](tether/rollback/test-k2.jsonl), [3](tether/rollback/test-k3.jsonl),
+[4](tether/rollback/test-k4.jsonl) and [8](tether/rollback/test-k8.jsonl)
+runs agreed with each other on all 13 short-budget requests.
 
 The [campaign](tools/ada_tether.sh) checks continuations and stop offsets
 against plain generation, times the warmed suite at multiple depths and

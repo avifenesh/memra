@@ -9,6 +9,16 @@ use std::{
     time::Instant,
 };
 
+// The CUDA async pool can retain pages. Separate live allocations from
+// reservations and from the board-wide free-memory samples below.
+fn pool_sample(e: &Engine) -> Option<Value> {
+    let (reserved, used) = e.pool_reserved_used();
+    let (peak_reserved, peak_used) = e.pool_high_water_reset_checked()?;
+    Some(
+        json!({"reserved":reserved,"used":used,"peak_reserved":peak_reserved,"peak_used":peak_used}),
+    )
+}
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<_> = std::env::args().collect();
     let path = Path::new(args.get(1).ok_or(
@@ -43,6 +53,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         },
     )?
     .for_generation(&e, tokens_in_vocab)?;
+    let target_pool = pool_sample(&e);
     let t4 = if tether {
         Some(q::Tether::load(&e, Path::new(&args[5]))?)
     } else {
@@ -67,9 +78,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         model.load_ngram_nvfp4(Path::new(&dir))?;
     }
     let (free, total) = e.ctx().mem_get_info()?;
+    let loaded_pool = pool_sample(&e);
     println!(
         "{}",
         json!({"kind":"config","depth":depth,"chunk":chunk,"load_s":start.elapsed().as_secs_f64(),
+        "target_pool_bytes":target_pool,"loaded_pool_bytes":loaded_pool,
+        "tf32_override":std::env::var("NVIDIA_TF32_OVERRIDE").ok(),
         "drafter":if tether {"tether-v4"} else if block {"dflash2"} else if depth>0 {"mtp"} else {"none"},
         "tokens_in_vocab":tokens_in_vocab,"draft_width":model.draft_logits_width(),"exl3_trunk_bf16":exl3_trunk_bf16,"free_bytes":free,"total_bytes":total,"seams":std::env::var("MEMRA_Q4E_SEAMS").unwrap_or_default()})
     );
@@ -89,6 +103,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         {
             return Err("invalid request".into());
         }
+        // Reset after the preceding request's state has gone out of scope.
+        e.pool_high_water_reset_checked();
         let mut state = model.alloc_state_reserve(&e, capacity, chunk, None)?;
         let mut draft = if depth > 0 && !block {
             Some(model.mtp_state(&e, capacity)?)
@@ -138,6 +154,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         if let Some(report) = report {
             tokens = report.tokens;
             stats = json!({"accepted":report.accepted,"drafted":report.drafted,"rounds":report.rounds,
+                "accept_hist":report.accept_hist,"plain_steps":report.plain_steps,
                 "prefill_ms":report.prefill_ms,"first_token_ms":report.first_token_ms,"draft_ms":report.draft_ms,"verify_ms":report.verify_ms,
                 "round_wall_ms":report.round_wall,"draft_prefill_ms":report.draft_prefill_ms});
         } else {
@@ -179,6 +196,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             "{}",
             json!({"name":case["name"],"kind":case["kind"],"prompt":ids.len(),"tokens":tokens,
             "processed":processed,"stop":stop,"wall_s":wall,"token_times_s":times,"spec":stats,
+            "capacity":capacity,"request_pool_bytes":pool_sample(&e),
             "free_bytes":e.ctx().mem_get_info()?.0})
         );
     }

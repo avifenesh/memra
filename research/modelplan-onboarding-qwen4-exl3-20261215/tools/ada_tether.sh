@@ -16,12 +16,13 @@ grep -Eq '^(4e8f6e748ae644b773321b11501eb954c24095cdac506a6bba83fc08dbaf4571|ad6
 nvidia-smi --query-gpu=name,uuid,memory.total,driver_version --format=csv >"$out/device.csv"
 (cd tether-ref && sha256sum --quiet -c ../tether-ref.sha256)
 "$bin/tether_parity" "$draft" tether-ref 2>&1 |tee "$out/parity.log"
+grep -q '^width=8 layers=5 .* PASS$' "$out/parity.log"
 run() {
     "$py" scripts/ada_campaign.py memra "$ck" "$out/$1" --bin "$bin/qwen4exp_ids" \
         --chunk 128 --inputs "$2" --suite "$3" "${@:4}" |tee "$out/$1.log"
 }
 run boundary edges-v2 test --tether "$draft" --depths 0 1 3 8
-run speed warmed speed --tether "$draft" --depths 0 2 3 4 5 7
+run speed warmed speed --tether "$draft" --depths 0 2 3 4 5 7 8
 run mtp warmed speed --depths 2
 run long inputs short-retrieval --tether "$draft" --depths 0 3
 "$py" scripts/ada_compare.py "$out"/{speed,mtp}/*.decoded.jsonl |tee "$out/matched.tsv"
@@ -32,7 +33,7 @@ from ada_campaign import load, compare
 out=Path(sys.argv[1])
 compare(out/"speed/speed-k0.jsonl",out/"mtp/speed-k2.jsonl")
 print("arm\taccepted\tdrafted\trounds\tverify_ms\tdraft_ms\temitted_per_round")
-for path in sorted(out.glob("*/speed-k[1-7].jsonl")):
+for path in sorted(out.glob("*/speed-k[1-8].jsonl")):
     cfg,*rows=load(path)
     expected="mtp" if path.parent.name=="mtp" else "tether-v4"
     if cfg["drafter"]!=expected or cfg["depth"]!=int(path.stem[-1]):

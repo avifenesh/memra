@@ -79,7 +79,9 @@ def run(a, label, kind, depth, graph=False):
                        draft_ids=digest(a.draft_ids) if depth and getattr(a, "draft_ids", None) else None,
                        manifest=digest(a.ckpt/"MANIFEST.sha256") if (a.ckpt/"MANIFEST.sha256").exists() else None,
                        inputs=digest(inp if native else a.inputs/"cases.json"),
-                       settings={k:v for k,v in env.items() if k.startswith("MEMRA_Q4E_") or k=="MEMRA_DFLASH_PREC"}),
+                       settings={"NVIDIA_TF32_OVERRIDE": env.get("NVIDIA_TF32_OVERRIDE"),
+                                 **{k:v for k,v in env.items()
+                                    if k.startswith("MEMRA_Q4E_") or k=="MEMRA_DFLASH_PREC"}}),
                   f, default=str, indent=2)
     print(label, flush=True)
     with prefix.with_suffix(".log").open("x") as log, prefix.with_suffix(".gpu.csv").open("x") as gpu:
@@ -114,7 +116,11 @@ def run(a, label, kind, depth, graph=False):
 
 
 def compare(base, other):
-    a, b = load(base)[1:], load(other)[1:]
+    cfg_a, *a = load(base)
+    cfg_b, *b = load(other)
+    if ("tf32_override" in cfg_a and "tf32_override" in cfg_b
+            and cfg_a["tf32_override"] != cfg_b["tf32_override"]):
+        raise ValueError(f"{other}: NVIDIA_TF32_OVERRIDE differs from {base}")
     if not a or len(a) != len(b):
         raise ValueError("unmatched suite")
     for x,y in zip(a,b):
