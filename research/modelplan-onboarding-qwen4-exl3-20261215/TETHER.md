@@ -236,6 +236,52 @@ and manifests for regenerating the raw arrays.
 
 ## RTX 4090 results
 
+### Integrated verifier, selector and prefix rollback
+
+One warmed sweep per arm at [ad3875f10e](https://github.com/avifenesh/memra/commit/ad3875f10ec33cfc98835a4500771efcd260813c)
+on a single RTX 4090, driver 620.70.06. The [binary hashes](tether/ada-integrated/integrated-v1-89.sha256)
+identify the ID probe and HTTP server. Each arm ran two warmups, eight
+primes and 16 timed fresh requests (eight prompts in both orders, 192
+tokens each). Rates are geometric means in tokens/s. Decode excludes
+time to first token; wall includes prefill but excludes model loading,
+state allocation and tokenization. Same BF16 trunk, Q8 KV and index,
+chunk 128, eager target and unset TF32 override across the sweep.
+
+| Target | Plain decode | Tether 2 | Tether 3 | Tether 8 | MTP2 | Best Tether wall | MTP2 wall |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| [Published](tether/ada-integrated/published/matched.tsv) | 113.57 | 155.04 | 153.94 | 118.96 | 170.11 | 146.65 | 159.79 |
+| [Candidate](tether/ada-integrated/candidate/matched.tsv) | 111.93 | 156.68 | 157.13 | 121.95 | 169.50 | 148.39 | 159.23 |
+
+On the published target, Tether 2 needed 1,506 rounds versus 1,424 for
+MTP2. Drafting took 2.057 versus 1.642 ms/round excluding draft prefill.
+On the candidate the same comparison was 1,472 versus 1,396 rounds and
+2.120 versus 1.832 ms/round. Tether still spent more time drafting and
+accepted fewer proposals. This build predates separate rewind timing.
+The earlier eight-slot run below was separate, not an interleaved A/B.
+
+The published plain and Tether probes both started with 20,291,052,168
+live device bytes; the candidate started with 22,230,131,336. Tether
+added exactly 787,128,960 bytes on either target. The separate MTP2
+controls started 723,920,896 bytes above plain. These are pool allocations
+before requests, not board usage or peak memory.
+
+The [checker](tools/ada_integrated_check.py) compares every arm against
+plain and the earlier build. Tokens, stops and speculative round boundaries
+matched on both targets, including all 18 boundary cases and the two long
+retrievals. The [rollback check](tether/ada-integrated/rollback.log)
+covered verifier widths 2 through 9. Both recurrent paths replayed
+[166 full-vocabulary rows](tether/ada-integrated/replay.log) bitwise.
+The [published](tether/ada-integrated/http-published/) and
+[candidate](tether/ada-integrated/http-candidate/) HTTP runs each matched
+30 plain cases at depths 2 and 8, with 27 speculative responses per depth.
+These experimental checks do not qualify general serving.
+
+```sh
+python tools/ada_integrated_check.py tether/ada-integrated tether/ada-v2
+```
+
+### Original eight-slot build
+
 On a single 24 GB RTX 4090, the eight-slot build reached about 145–147
 tokens/s at depths two and three. MTP2 was faster on both checkpoints.
 These are warmed geometric means over 16 requests of 192 tokens each,
