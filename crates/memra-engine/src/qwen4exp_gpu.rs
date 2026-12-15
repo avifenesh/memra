@@ -66,8 +66,12 @@ use memra_reference::{ReferenceTensor, ReferenceWeights};
 
 use crate::Engine;
 
+mod block_draft;
 mod exl3;
+mod tether;
+pub use block_draft::BlockDraft;
 pub use exl3::gate_exl3_routed;
+pub use tether::Tether;
 
 type Res<T> = Result<T, Box<dyn std::error::Error>>;
 
@@ -14187,8 +14191,20 @@ impl Qwen4ExpGpu {
         e: &Engine,
         ids: &[u32],
         state: &mut Qwen4ExpState,
+        capture: Option<&mut PrefillCapture>,
+        head: HeadMode,
+    ) -> Res<Vec<f32>> {
+        self.forward_tapped(e, ids, state, capture, head, None)
+    }
+
+    fn forward_tapped(
+        &self,
+        e: &Engine,
+        ids: &[u32],
+        state: &mut Qwen4ExpState,
         mut capture: Option<&mut PrefillCapture>,
         head: HeadMode,
+        mut taps: Option<&mut block_draft::AttentionReads>,
     ) -> Res<Vec<f32>> {
         let t = ids.len();
         let hidden = self.hidden;
@@ -14240,6 +14256,7 @@ impl Qwen4ExpGpu {
             && hc_fused_gate_on()
             && !prof::on()
             && capture.is_none()
+            && taps.is_none()
             && state.verify.is_none();
         let tokens = &state.tokens;
         let ws = &mut state.ws;
@@ -14288,7 +14305,7 @@ impl Qwen4ExpGpu {
                         vfused,
                         Some(&mut v.gdn),
                         Some(&mut v.ple),
-                        Some((&mut v.wide, v.ring_rows)),
+                        taps.is_none().then_some((&mut v.wide, v.ring_rows)),
                         // The fused arm feeds the SAME argmax sink, so the A/B compares
                         // programs and not readback sizes (a full [t, vocab] dtoh on one
                         // arm only would be ~6 MB of measured noise at t=6).
@@ -14387,6 +14404,9 @@ impl Qwen4ExpGpu {
                     exact,
                 )
             })?;
+            if let Some(reads) = taps.as_deref_mut() {
+                reads.capture(e, li, &mixed, hidden, t)?;
+            }
             let block_out = match &layer.mixer {
                 MixerW::Qsa(qsa) => self.qsa_forward(
                     e,

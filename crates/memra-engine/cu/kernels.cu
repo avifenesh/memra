@@ -2440,6 +2440,47 @@ extern "C" __global__ void dflash2_dynconv_f32(const float* __restrict__ X,
     OUT[idx] = acc;
 }
 
+// Tether v4. One 2048-wide row per proposed token; slot zero predicts
+// the successor of the bonus token, rather than echoing the bonus.
+extern "C" __global__ void tether_slots_f32(
+        const float* hc, const float* tok, const float* ple, const float* hc_gate,
+        const float* bias, const float* scale, const float* bonus_gate,
+        const float* emb, const float* ple_gate, float* out) {
+    const int i = blockIdx.x * 256 + threadIdx.x, c = i % 2048;
+    const float ctx = hc[2048+c] + bias[i];
+    out[i] = hc[c]*hc_gate[i] + ctx/(1.f+expf(-ctx))*scale[i]
+           + tok[c]*bonus_gate[i] + emb[i] + ple[c]*ple_gate[i];
+}
+
+// The target stores sibling V heads at g and g+16. Tether's output projection
+// expects them at 2*g and 2*g+1. Read the live recurrent matrix without mutating it.
+extern "C" __global__ void tether_gdn_read_f32(
+        const float* state, const float* q, float* out) {
+    const int d = blockIdx.x * 8 + (threadIdx.x >> 5), lane = threadIdx.x & 31;
+    const int v = d / 128, g = v / 2;
+    const float* s = state + ((g + (v & 1)*16)*128 + d%128)*128;
+    const float* x = q + (blockIdx.y * 16 + g)*128;
+    float a = 0.f;
+    #pragma unroll
+    for (int j=lane; j<128; j+=32) a = fmaf(s[j], x[j], a);
+    #pragma unroll
+    for (int j=16; j; j>>=1) a += __shfl_down_sync(0xffffffff, a, j);
+    if (!lane) out[blockIdx.y*4096 + d] = a;
+}
+
+extern "C" __global__ void tether_gdn_gate_f32(float* y, const float* z, const float* bias) {
+    const int i = blockIdx.x * 256 + threadIdx.x, v = i / 128;
+    const float a = z[v] + bias[v % 32];
+    y[i] *= a / (1.f + expf(-a));
+}
+
+// Gates are tanh-folded once at upload. The adjacent highway has zero left padding.
+extern "C" __global__ void tether_gate_add_f32(
+        float* dst, const float* x, const float* gate, int shift) {
+    const int i = blockIdx.x * 256 + threadIdx.x;
+    if (i >= shift) dst[i] += x[i-shift] * gate[i % 2048];
+}
+
 // Per-row top-k (k <= 32) over a [n_rows, n_cols] f32 matrix (DFlash2 candidate
 // selector: k=16 over the vocab). One block per row: per-thread top-k over strided
 // columns (descending insertion list), then a single-thread k-way merge of the
