@@ -1,5 +1,5 @@
-//! Causal DFlash2, greedy probe. The target owns the embedding, packed head,
-//! verification and rollback. Draft KV contains only committed target inputs.
+//! Greedy block proposals. Both drafters use the same target-owned verification
+//! and rollback. Only DFlash2 allocates a draft KV or ingests target reads.
 use super::*;
 use crate::dflash::{DflashDraft, DflashKv};
 use std::time::Instant;
@@ -58,13 +58,57 @@ impl AttentionReads {
     }
 }
 
+pub enum BlockDraft<'a> {
+    DFlash2(&'a DflashDraft),
+    Tether(&'a Tether),
+}
+
+struct D2State<'a> {
+    draft: &'a DflashDraft,
+    kv: DflashKv,
+    taps: AttentionReads,
+    noise: Vec<f32>,
+}
+
+impl D2State<'_> {
+    fn propose(
+        &mut self,
+        e: &Engine,
+        m: &Qwen4ExpGpu,
+        s: &mut Qwen4ExpState,
+        anchor: u32,
+        n: usize,
+    ) -> Res<Vec<u32>> {
+        let h = m.hidden;
+        let off = anchor as usize * h;
+        self.noise[..h].copy_from_slice(&m.embed_host[off..off + h]);
+        let pos: Vec<_> = (self.kv.len as i32..(self.kv.len + n + 1) as i32).collect();
+        let block = self.draft.forward_round(
+            e,
+            &mut self.kv,
+            &e.htod(&self.noise[..(n + 1) * h])?,
+            &pos,
+        )?;
+        // DFlash2 row zero is the known anchor; Tether row zero is a proposal.
+        let mut rows = e.uninit(n * h)?;
+        e.copy_range_into(&mut rows, 0, &block, h, n * h)?;
+        let mut logits = s.ws.take_f32(e, "d2.logits", n * m.vocab, 0)?;
+        m.project_head(e, &mut s.ws, &rows, &mut logits, n)?;
+        let proposals = self
+            .draft
+            .dflash2_propose_greedy(e, &logits, &rows, n, m.vocab, anchor, None)?;
+        s.ws.put_f32("d2.logits", logits);
+        Ok(proposals)
+    }
+}
+
 impl Qwen4ExpGpu {
     /// Fresh-state, single-device probe for the five-tap EXL3 target.
     #[allow(clippy::too_many_arguments)]
-    pub fn dflash2_generate(
+    pub fn block_generate(
         &self,
         e: &Engine,
-        draft: &DflashDraft,
+        drafter: BlockDraft<'_>,
         prompt: &[u32],
         max_new: usize,
         depth: usize,
@@ -72,23 +116,31 @@ impl Qwen4ExpGpu {
         chunk: usize,
         stops: &[u32],
     ) -> Res<SpecReport> {
-        let c = &draft.cfg;
         let h = self.hidden;
-        let b = c.block_size;
+        let b = match &drafter {
+            BlockDraft::DFlash2(_) => 8, // mask block includes its known first row
+            BlockDraft::Tether(_) => 9,  // eight proposals plus the bonus
+        };
         let vocab = self.vocab - self.sampling_tail.as_ref().map_or(0, |tail| tail.len());
-        if self.exl3_head.is_none()
-            || self.layers.len() != 40
-            || self.streams != 4
-            || c.target_layer_ids != [19, 23, 27, 31, 35]
-            || c.hidden != h
-            || h != 2048
-            || c.is_causal != Some(true)
-            || b != 8
-            || c.mask_token_id as usize != vocab
-            || vocab >= self.vocab
-            || draft.dflash2.as_ref().map(|d| d.vocab) != Some(self.vocab)
-        {
-            return Err("incompatible causal DFlash2 target, taps, mask or vocabulary".into());
+        if let BlockDraft::DFlash2(draft) = &drafter {
+            let c = &draft.cfg;
+            if self.exl3_head.is_none()
+                || self.layers.len() != 40
+                || self.streams != 4
+                || c.target_layer_ids != [19, 23, 27, 31, 35]
+                || c.hidden != h
+                || h != 2048
+                || c.is_causal != Some(true)
+                || c.block_size != b
+                || chunk > c.sliding_window
+                || c.mask_token_id as usize != vocab
+                || vocab >= self.vocab
+                || draft.dflash2.as_ref().map(|d| d.vocab) != Some(self.vocab)
+            {
+                return Err("incompatible causal DFlash2 target, taps, mask or vocabulary".into());
+            }
+        } else if let BlockDraft::Tether(draft) = &drafter {
+            draft.validate(self)?;
         }
         if state.pos != 0
             || state.verify.is_some()
@@ -96,24 +148,37 @@ impl Qwen4ExpGpu {
             || prompt.is_empty()
             || max_new == 0
             || !(1..b).contains(&depth)
-            || !(1..=c.sliding_window).contains(&chunk)
+            || chunk == 0
             || prompt.iter().any(|&id| id as usize >= vocab)
             || prompt.len().saturating_add(max_new).saturating_add(depth) > state.capacity
             || state.capacity > (i32::MAX as usize) - b
         {
-            return Err("invalid DFlash2 request, state or verification mode".into());
+            return Err("invalid block request, state or verification mode".into());
         }
         let start = Instant::now();
         let mut report = SpecReport {
             accept_hist: vec![0; depth + 1],
             ..Default::default()
         };
-        self.spec_arm_ring(e, state, depth + 1, depth + 3)?;
+        self.spec_arm_ring(
+            e,
+            state,
+            depth + 1,
+            (depth + 3).max(2 * chunk.min(prompt.len())),
+        )?;
         self.set_verify_want_argmax(state, true)?;
-        let mut kv = DflashKv::new(e, c, state.capacity)?;
-        let mut taps = AttentionReads::new(e, self, draft, chunk.max(b))?;
-        let mask = c.mask_token_id as usize * h;
-        let mut noise = self.embed_host[mask..mask + h].repeat(b);
+        let mut d2 = match &drafter {
+            BlockDraft::Tether(_) => None,
+            BlockDraft::DFlash2(draft) => {
+                let mask = draft.cfg.mask_token_id as usize * h;
+                Some(D2State {
+                    draft,
+                    kv: DflashKv::new(e, &draft.cfg, state.capacity)?,
+                    taps: AttentionReads::new(e, self, draft, chunk.max(b))?,
+                    noise: self.embed_host[mask..mask + h].repeat(b),
+                })
+            }
+        };
         let mut last = Vec::new();
         for ids in prompt.chunks(chunk) {
             let head = if state.pos + ids.len() == prompt.len() {
@@ -121,16 +186,19 @@ impl Qwen4ExpGpu {
             } else {
                 HeadMode::Skip
             };
-            let logits = self.forward_tapped(e, ids, state, None, head, Some(&mut taps))?;
+            let logits =
+                self.forward_tapped(e, ids, state, None, head, d2.as_mut().map(|s| &mut s.taps))?;
             if head == HeadMode::LastRow {
                 last = logits;
             }
-            let at = Instant::now();
-            taps.ingest(e, draft, &mut kv, state.pos)?;
-            report.draft_prefill_ms += at.elapsed().as_secs_f64() * 1000.;
+            if let Some(s) = &mut d2 {
+                let at = Instant::now();
+                s.taps.ingest(e, s.draft, &mut s.kv, state.pos)?;
+                report.draft_prefill_ms += at.elapsed().as_secs_f64() * 1000.;
+            }
         }
         if last.len() != self.vocab || !last[..vocab].iter().all(|v| v.is_finite()) {
-            return Err("invalid DFlash2 prefill logits".into());
+            return Err("invalid block prefill logits".into());
         }
         let mut anchor = host_argmax(&last) as u32;
         report.tokens.push(anchor);
@@ -153,18 +221,11 @@ impl Qwen4ExpGpu {
             }
             let at = Instant::now();
             let n = depth.min(remaining - 1);
-            let off = anchor as usize * h;
-            noise[..h].copy_from_slice(&self.embed_host[off..off + h]);
-            let pos: Vec<_> = (kv.len as i32..(kv.len + n + 1) as i32).collect();
-            let block = draft.forward_round(e, &mut kv, &e.htod(&noise[..(n + 1) * h])?, &pos)?;
-            // Row zero is the known anchor, never a proposal.
-            let mut rows = e.uninit(n * h)?;
-            e.copy_range_into(&mut rows, 0, &block, h, n * h)?;
-            let mut logits = state.ws.take_f32(e, "d2.logits", n * self.vocab, 0)?;
-            self.project_head(e, &mut state.ws, &rows, &mut logits, n)?;
-            let proposals =
-                draft.dflash2_propose_greedy(e, &logits, &rows, n, self.vocab, anchor, None)?;
-            state.ws.put_f32("d2.logits", logits);
+            let proposals = match (&drafter, &mut d2) {
+                (BlockDraft::Tether(t), None) => t.propose(e, self, state, anchor, n)?,
+                (BlockDraft::DFlash2(_), Some(d)) => d.propose(e, self, state, anchor, n)?,
+                _ => return Err("inconsistent block draft state".into()),
+            };
             if proposals.len() != n || proposals.iter().any(|&id| id as usize >= vocab) {
                 return Err("invalid draft proposal".into());
             }
@@ -172,7 +233,14 @@ impl Qwen4ExpGpu {
             let at = Instant::now();
             let mut feed = vec![anchor];
             feed.extend_from_slice(&proposals);
-            self.forward_tapped(e, &feed, state, None, HeadMode::All, Some(&mut taps))?;
+            self.forward_tapped(
+                e,
+                &feed,
+                state,
+                None,
+                HeadMode::All,
+                d2.as_mut().map(|s| &mut s.taps),
+            )?;
             let targets = self.verify_argmax_rows(state)?;
             if targets.len() != n + 1 || targets.iter().any(|&id| id as usize >= vocab) {
                 return Err("missing or invalid verification rows".into());
@@ -197,10 +265,13 @@ impl Qwen4ExpGpu {
             report.accepted += accepted as u64;
             report.accept_hist[accepted] += 1;
             report.rounds += 1;
-            if report.tokens.len() < max_new && !stops.contains(&anchor) {
+            if let Some(s) = &mut d2
+                && report.tokens.len() < max_new
+                && !stops.contains(&anchor)
+            {
                 // Rejecting a suffix must never advance projectors or KV over it.
                 let at = Instant::now();
-                taps.ingest(e, draft, &mut kv, state.pos)?;
+                s.taps.ingest(e, s.draft, &mut s.kv, state.pos)?;
                 report.replay_ms += at.elapsed().as_secs_f64() * 1000.;
             }
             report

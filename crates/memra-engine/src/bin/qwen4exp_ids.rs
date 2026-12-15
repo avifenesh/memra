@@ -11,17 +11,17 @@ use std::{
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<_> = std::env::args().collect();
-    let path = Path::new(
-        args.get(1)
-            .ok_or("usage: qwen4exp_ids CHECKPOINT [DEPTH] [CHUNK] [DRAFT_IDS | --dflash2 DIR]")?,
-    );
+    let path = Path::new(args.get(1).ok_or(
+        "usage: qwen4exp_ids CHECKPOINT [DEPTH] [CHUNK] [DRAFT_IDS | --dflash2 DIR | --tether DIR]",
+    )?);
     let depth: usize = args.get(2).map_or(Ok(0), |s| s.parse())?;
     let chunk: usize = args.get(3).map_or(Ok(256), |s| s.parse())?;
-    let block = args.get(4).is_some_and(|s| s == "--dflash2");
+    let tether = args.get(4).is_some_and(|s| s == "--tether");
+    let block = tether || args.get(4).is_some_and(|s| s == "--dflash2");
     if chunk == 0
         || depth > 8
         || (args.len() >= 5 && depth == 0)
-        || (block && (args.len() != 6 || depth > 7))
+        || (block && (args.len() != 6 || (!tether && depth > 7)))
         || (!block && args.len() > 5)
     {
         return Err("invalid chunk or draft depth".into());
@@ -43,7 +43,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         },
     )?
     .for_generation(&e, tokens_in_vocab)?;
-    let d2 = if block {
+    let t4 = if tether {
+        Some(q::Tether::load(&e, Path::new(&args[5]))?)
+    } else {
+        None
+    };
+    let d2 = if block && !tether {
         Some(memra_engine::dflash::DflashDraft::load_causal_dflash2(
             &e,
             Path::new(&args[5]),
@@ -65,7 +70,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!(
         "{}",
         json!({"kind":"config","depth":depth,"chunk":chunk,"load_s":start.elapsed().as_secs_f64(),
-        "drafter":if block {"dflash2"} else if depth>0 {"mtp"} else {"none"},
+        "drafter":if tether {"tether-v4"} else if block {"dflash2"} else if depth>0 {"mtp"} else {"none"},
         "tokens_in_vocab":tokens_in_vocab,"draft_width":model.draft_logits_width(),"exl3_trunk_bf16":exl3_trunk_bf16,"free_bytes":free,"total_bytes":total,"seams":std::env::var("MEMRA_Q4E_SEAMS").unwrap_or_default()})
     );
     for line in io::stdin().lock().lines() {
@@ -94,8 +99,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let mut stats = Value::Null;
         let mut times = Vec::new();
         let start = Instant::now();
-        let report = if let Some(draft) = &d2 {
-            Some(model.dflash2_generate(
+        let report = if let Some(draft) = d2
+            .as_ref()
+            .map(q::BlockDraft::DFlash2)
+            .or_else(|| t4.as_ref().map(q::BlockDraft::Tether))
+        {
+            Some(model.block_generate(
                 &e,
                 draft,
                 &ids,

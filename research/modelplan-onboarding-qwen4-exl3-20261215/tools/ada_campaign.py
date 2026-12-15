@@ -65,6 +65,10 @@ def run(a, label, kind, depth, graph=False):
         cmd = [str(a.bin.resolve()), str(a.ckpt), str(depth), str(a.context if a.engine=="ninfer" else a.chunk)]
         if a.engine == "memra" and depth and getattr(a, "draft_ids", None):
             cmd.append(str(a.draft_ids))
+        if a.engine == "memra" and depth and getattr(a, "dflash2", None):
+            cmd.extend(["--dflash2",str(a.dflash2)])
+        if a.engine == "memra" and depth and getattr(a, "tether", None):
+            cmd.extend(["--tether", str(a.tether)])
     else:
         cmd = [sys.executable, str(script/"ada_bench.py"), str(raw), "--model", str(a.ckpt),
                "--inputs", str(a.inputs), "--tasks", "long" if kind=="retrieval" else kind,
@@ -75,7 +79,7 @@ def run(a, label, kind, depth, graph=False):
                        draft_ids=digest(a.draft_ids) if depth and getattr(a, "draft_ids", None) else None,
                        manifest=digest(a.ckpt/"MANIFEST.sha256") if (a.ckpt/"MANIFEST.sha256").exists() else None,
                        inputs=digest(inp if native else a.inputs/"cases.json"),
-                       settings={k:v for k,v in env.items() if k.startswith("MEMRA_Q4E_")}),
+                       settings={k:v for k,v in env.items() if k.startswith("MEMRA_Q4E_") or k=="MEMRA_DFLASH_PREC"}),
                   f, default=str, indent=2)
     print(label, flush=True)
     with prefix.with_suffix(".log").open("x") as log, prefix.with_suffix(".gpu.csv").open("x") as gpu:
@@ -128,7 +132,10 @@ def main():
     p.add_argument("out", type=Path)
     p.add_argument("--bin", type=Path, default=Path("qwen4exp_ids"))
     p.add_argument("--tokenizer", type=Path)
-    p.add_argument("--draft-ids", type=Path, help="Memra draft shortlist; EXL3 requires aligned 128-row blocks")
+    mode = p.add_mutually_exclusive_group()
+    mode.add_argument("--draft-ids", type=Path, help="Memra draft shortlist; EXL3 requires aligned 128-row blocks")
+    mode.add_argument("--dflash2", type=Path, help="Causal DFlash2 export instead of MTP")
+    mode.add_argument("--tether", type=Path, help="Qwen4 Tether v4 export instead of MTP")
     p.add_argument("--inputs", type=Path, default=Path("inputs"))
     p.add_argument("--trunk", choices=["bf16", "f32"], default="bf16")
     p.add_argument("--seams", default="kvq,idxq=q8,trunkw8=0")
@@ -141,6 +148,9 @@ def main():
     a = p.parse_args()
     if a.draft_ids and (a.engine != "memra" or not any(a.depths)):
         p.error("--draft-ids requires Memra with a positive draft depth")
+    limit = 8 if a.tether else 7
+    if (a.dflash2 or a.tether) and (a.engine != "memra" or not any(a.depths) or not all(0<=d<=limit for d in a.depths)):
+        p.error(f"block drafting requires Memra and at least one depth in 1..{limit}")
     if a.engine=="exl" and (a.suite in ("test", "short-retrieval") or a.graph):
         p.error("test, short-retrieval and graph are native-only")
     if a.engine=="ninfer" and (not a.tokenizer or a.graph):

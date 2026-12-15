@@ -68,7 +68,10 @@ use crate::Engine;
 
 mod block_draft;
 mod exl3;
+mod tether;
+pub use block_draft::BlockDraft;
 pub use exl3::gate_exl3_routed;
+pub use tether::Tether;
 
 type Res<T> = Result<T, Box<dyn std::error::Error>>;
 
