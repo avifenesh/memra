@@ -23,6 +23,24 @@ fn prefix_len(q: &[f32], cutoff: f32) -> usize {
     q.len()
 }
 
+// Same cost model as Tether v4: one guaranteed token plus the sum of
+// cumulative prefix probabilities. Clamp the winning width to at least two
+// (or one on short tails), and prefer the shorter block on equal rates.
+fn best_rate_len(q: &[f32], fixed: f32) -> usize {
+    let (mut survival, mut expected) = (1.0, 1.0);
+    let (mut best, mut depth) = (0.0, 1);
+    for (i, &p) in q.iter().enumerate() {
+        survival *= p;
+        expected += survival;
+        let rate = expected / (fixed + (i + 1) as f32);
+        if rate > best {
+            best = rate;
+            depth = i + 1;
+        }
+    }
+    depth.max(2).min(q.len())
+}
+
 // The CUDA async pool can retain pages. Separate live allocations from
 // reservations and from the board-wide free-memory samples below.
 fn pool_sample(e: &Engine) -> Option<Value> {
@@ -113,7 +131,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             serde_json::from_value(case.get("adaptive").cloned().unwrap_or(json!(false)))?;
         let cutoff: f32 =
             serde_json::from_value(case.get("cutoff").cloned().unwrap_or(json!(0.0)))?;
-        if !(0.0..=1.0).contains(&cutoff) || (depth == 0 && (adaptive || cutoff > 0.0)) {
+        let fixed: Option<f32> = serde_json::from_value(case["fixed_cost"].clone())?;
+        let inspect: bool =
+            serde_json::from_value(case.get("inspect").cloned().unwrap_or(json!(false)))?;
+        if !(0.0..=1.0).contains(&cutoff)
+            || (depth == 0 && (adaptive || cutoff > 0.0))
+            || fixed.is_some_and(|c| !tether || !c.is_finite() || c <= 0.0 || cutoff > 0.0)
+            || (inspect && (!tether || adaptive || cutoff > 0.0 || fixed.is_some()))
+        {
             return Err("invalid speculative admission policy".into());
         }
         let capacity = ids
@@ -140,12 +165,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let mut stats = Value::Null;
         let mut times = Vec::new();
         let mut widths = Vec::new();
+        let mut trace = Vec::new();
         let profile = case["profile"] == true;
         if profile {
             cudarc::driver::profiler_start()?;
         }
         let start = Instant::now();
-        let report = if let Some(draft) = d2
+        let report = if inspect {
+            model.arm_tether(&e, &mut state, t4.as_ref().unwrap(), depth, chunk)?;
+            None
+        } else if let Some(draft) = d2
             .as_ref()
             .map(q::BlockDraft::DFlash2)
             .or_else(|| t4.as_ref().map(q::BlockDraft::Tether))
@@ -161,7 +190,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 &[248046, 248044],
                 adaptive,
                 |q| {
-                    let keep = prefix_len(q, cutoff);
+                    let keep = fixed.map_or_else(|| prefix_len(q, cutoff), |c| best_rate_len(q, c));
                     widths.push((q.len(), keep));
                     keep
                 },
@@ -193,7 +222,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         if let Some(report) = report {
             tokens = report.tokens;
             stats = json!({"accepted":report.accepted,"drafted":report.drafted,"rounds":report.rounds,
-                "adaptive":adaptive,"cutoff":cutoff,"block_widths":widths,
+                "adaptive":adaptive,"cutoff":cutoff,"fixed_cost":fixed,"block_widths":widths,
                 "guard_stops":report.guard_stops,"zero_draft_rounds":report.zero_draft_rounds,
                 "rewind_ms":report.rewind_ms,"chain_ms":report.chain_ms,"replay_ms":report.replay_ms,
                 "accept_hist":report.accept_hist,"plain_steps":report.plain_steps,
@@ -221,6 +250,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 if tokens.len() == limit || matches!(next, 248046 | 248044) {
                     break;
                 }
+                if inspect {
+                    let pick = t4
+                        .as_ref()
+                        .unwrap()
+                        .inspect_selection(&e, &model, &mut state, next, depth)?;
+                    trace.push(
+                        json!({"path":pick.path,"q":pick.confidence,"candidates":pick.candidates}),
+                    );
+                }
                 let top = model.decode_step_topk(&e, next, &mut state, 1)?[0];
                 if !top.1.is_finite() {
                     return Err("invalid decode logits".into());
@@ -240,7 +278,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         println!(
             "{}",
             json!({"name":case["name"],"kind":case["kind"],"prompt":ids.len(),"tokens":tokens,
-            "processed":processed,"stop":stop,"wall_s":wall,"token_times_s":times,"spec":stats,
+            "processed":processed,"stop":stop,"wall_s":wall,"token_times_s":times,"spec":stats,"inspection":trace,
             "capacity":capacity,"request_pool_bytes":pool_sample(&e),
             "free_bytes":e.ctx().mem_get_info()?.0})
         );
@@ -250,7 +288,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 #[cfg(test)]
 mod tests {
-    use super::prefix_len;
+    use super::{best_rate_len, prefix_len};
+
+    #[test]
+    fn rate_gate_trades_expected_prefix_against_incremental_cost() {
+        assert_eq!(best_rate_len(&[0.1], 4.5), 1);
+        assert_eq!(best_rate_len(&[0.01, 0.01, 1.0], 4.5), 2);
+        assert_eq!(best_rate_len(&[0.95, 0.9, 0.8, 0.01], 4.5), 3);
+        assert_eq!(best_rate_len(&[1.0; 8], 4.5), 8);
+        assert_eq!(best_rate_len(&[1.0; 8], 1.0), 2);
+    }
 
     #[test]
     fn prefix_gate_accounts_for_earlier_slots_and_keeps_equality() {
