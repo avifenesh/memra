@@ -5,6 +5,8 @@ use crate::dflash::{dflash2_guard_candidates, dflash2_walk_greedy_q};
 use memra_gguf::safetensors::StShard;
 use sha2::{Digest, Sha256};
 use std::path::Path;
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::time::Instant;
 
 const H: usize = 2048;
 const V: usize = 248320;
@@ -95,6 +97,14 @@ pub struct Tether {
     succ: Vec<u8>,
     ones: F,
     gdn_scale: F,
+    ple_probe: Option<PleProbe>,
+}
+
+struct PleProbe {
+    prefetch: bool,
+    rounds: AtomicU64,
+    advise_ns: AtomicU64,
+    gather_ns: AtomicU64,
 }
 
 struct Loader<'a> {
@@ -384,6 +394,27 @@ impl Layer {
 }
 
 impl Tether {
+    /// Per-request A/B probe for the bonus-token gather only. No change to
+    /// target PLE, verifier width, KV storage or candidate selection.
+    pub fn probe_ple(&mut self, prefetch: Option<bool>) {
+        self.ple_probe = prefetch.map(|prefetch| PleProbe {
+            prefetch,
+            rounds: AtomicU64::new(0),
+            advise_ns: AtomicU64::new(0),
+            gather_ns: AtomicU64::new(0),
+        });
+    }
+
+    pub fn ple_probe_totals(&self) -> Option<(u64, u64, u64)> {
+        self.ple_probe.as_ref().map(|p| {
+            (
+                p.rounds.load(Ordering::Relaxed),
+                p.advise_ns.load(Ordering::Relaxed),
+                p.gather_ns.load(Ordering::Relaxed),
+            )
+        })
+    }
+
     /// Bind only the published v4 export. Earlier exports with the same family
     /// name can have different tap order, feedback paths and position semantics.
     pub fn load(e: &Engine, dir: &Path) -> Res<Self> {
@@ -440,6 +471,7 @@ impl Tether {
                 .to_vec(),
             ones: e.htod(&[1.; H])?,
             gdn_scale: e.htod(&[1. / 128.; 128])?,
+            ple_probe: None,
         })
     }
 
@@ -595,6 +627,31 @@ impl Tether {
         capture: Option<&Path>,
     ) -> Res<TetherSelection> {
         let len = s.pos;
+        let p = m.layers[1].ple.as_ref().ok_or("missing Tether PLE")?;
+        let mut ids = s.tokens[len.saturating_sub(2)..len].to_vec();
+        ids.push(bonus);
+        let rows = host_ngram_ids(
+            &ids,
+            &p.multipliers,
+            &p.sizes,
+            &p.offsets,
+            3,
+            8,
+            p.plan.eos_token_id,
+        );
+        let bonus_rows = &rows[rows.len() - 16..];
+        // A cold mapped table can serialize sixteen independent page faults
+        // before the draft starts. Use the target's existing page iterator
+        // (including split 130-byte rows) ahead of window/residual uploads.
+        if let Some(probe) = &self.ple_probe
+            && probe.prefetch
+        {
+            let at = Instant::now();
+            p.table.prefetch_rows(bonus_rows.iter().copied(), 128);
+            probe
+                .advise_ns
+                .fetch_add(at.elapsed().as_nanos() as u64, Ordering::Relaxed);
+        }
         let win = Window::new(e, len, n)?;
         let save = |name: &str, x: &F| -> Res<()> {
             if let Some(dir) = capture {
@@ -614,27 +671,19 @@ impl Tether {
         )?;
         let off = bonus as usize * H;
         let token = e.htod(&m.embed_host[off..off + H])?;
-        let p = m.layers[1].ple.as_ref().ok_or("missing Tether PLE")?;
-        let mut ids = s.tokens[len.saturating_sub(2)..len].to_vec();
-        ids.push(bonus);
-        let rows = host_ngram_ids(
-            &ids,
-            &p.multipliers,
-            &p.sizes,
-            &p.offsets,
-            3,
-            8,
-            p.plan.eos_token_id,
-        );
+        let gather = self.ple_probe.as_ref().map(|_| Instant::now());
         let mut ple = [0.; H];
-        for (&row, dst) in rows[rows.len() - 16..]
-            .iter()
-            .zip(ple.chunks_exact_mut(128))
-        {
+        for (&row, dst) in bonus_rows.iter().zip(ple.chunks_exact_mut(128)) {
             if row as usize >= p.table.rows(128) {
                 return Err("invalid Tether PLE index".into());
             }
             p.table.gather_into(row as usize, 128, dst);
+        }
+        if let (Some(probe), Some(at)) = (&self.ple_probe, gather) {
+            probe
+                .gather_ns
+                .fetch_add(at.elapsed().as_nanos() as u64, Ordering::Relaxed);
+            probe.rounds.fetch_add(1, Ordering::Relaxed);
         }
         let ple = e.htod(&ple)?;
         let mut h = self.encode(e, &wide, &token, &ple, n)?;
@@ -643,7 +692,7 @@ impl Tether {
             save("embedding", &token)?;
             save("ple", &ple)?;
             let meta = serde_json::json!({"length":len,"slots":n,"tokens":ids,
-                "multipliers":p.multipliers,"sizes":p.sizes,"offsets":p.offsets,"rows":&rows[rows.len()-16..]});
+                "multipliers":p.multipliers,"sizes":p.sizes,"offsets":p.offsets,"rows":bonus_rows});
             std::fs::write(dir.join("input.json"), serde_json::to_vec(&meta)?)?;
         }
         for (i, l) in self.layers.iter().enumerate() {

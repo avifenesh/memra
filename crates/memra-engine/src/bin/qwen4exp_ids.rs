@@ -91,7 +91,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         return Err("loaded MTP block does not match selected drafter".into());
     }
     let target_pool = pool_sample(&e);
-    let t4 = if tether {
+    let mut t4 = if tether {
         Some(q::Tether::load(&e, Path::new(&args[5]))?)
     } else {
         None
@@ -138,12 +138,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let fixed: Option<f32> = serde_json::from_value(case["fixed_cost"].clone())?;
         let inspect: bool =
             serde_json::from_value(case.get("inspect").cloned().unwrap_or(json!(false)))?;
+        let ple_prefetch: Option<bool> = serde_json::from_value(case["ple_prefetch"].clone())?;
         if !(0.0..=1.0).contains(&cutoff)
+            || (ple_prefetch.is_some() && (!tether || inspect))
             || (depth == 0 && (adaptive || cutoff > 0.0))
             || fixed.is_some_and(|c| !tether || !c.is_finite() || c <= 0.0 || cutoff > 0.0)
             || (inspect && (!tether || adaptive || cutoff > 0.0 || fixed.is_some()))
         {
             return Err("invalid speculative admission policy".into());
+        }
+        if let Some(draft) = t4.as_mut() {
+            draft.probe_ple(ple_prefetch);
         }
         let capacity = ids
             .len()
@@ -271,6 +276,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
         }
         let wall = start.elapsed().as_secs_f64();
+        if let Some((rounds, advise_ns, gather_ns)) =
+            t4.as_ref().and_then(q::Tether::ple_probe_totals)
+        {
+            if stats["rounds"] != rounds {
+                return Err("Tether PLE probe missed a round".into());
+            }
+            stats["bonus_ple"] = json!({"prefetch":ple_prefetch,"rounds":rounds,
+                "advise_ns":advise_ns,"gather_ns":gather_ns});
+        }
         if profile {
             cudarc::driver::profiler_stop()?;
         }
