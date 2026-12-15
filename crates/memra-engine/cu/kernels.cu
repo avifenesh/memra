@@ -5380,6 +5380,25 @@ __device__ __forceinline__ void hc_diet_stage1_mt_body(
     }
 }
 
+// The shared switch below inherits the register footprint of its widest case.
+// Separate short kernels also fold the two weight prefetches at compile time.
+// Keep the original per-row FMA sequence, shuffle tree and output layout.
+extern "C" __global__ void hc_diet_stage1_pair2_f32(
+        const unsigned long long* planes, const float* nw, const float* inv_in,
+        const unsigned short* wdown, const unsigned short* winj, float* parts, float* inj_parts) {
+    hc_diet_stage1_mt_body<2>(planes, nw, inv_in, wdown, winj, parts, inj_parts, 2048, 256, 4, 4, 2);
+}
+extern "C" __global__ void hc_diet_stage1_pair3_f32(
+        const unsigned long long* planes, const float* nw, const float* inv_in,
+        const unsigned short* wdown, const unsigned short* winj, float* parts, float* inj_parts) {
+    hc_diet_stage1_mt_body<3>(planes, nw, inv_in, wdown, winj, parts, inj_parts, 2048, 256, 4, 4, 2);
+}
+extern "C" __global__ void hc_diet_stage1_pair4_f32(
+        const unsigned long long* planes, const float* nw, const float* inv_in,
+        const unsigned short* wdown, const unsigned short* winj, float* parts, float* inj_parts) {
+    hc_diet_stage1_mt_body<4>(planes, nw, inv_in, wdown, winj, parts, inj_parts, 2048, 256, 4, 4, 2);
+}
+
 // grid (ceil((rank+n_inj)/rows_pb), 1, streams), block 256. t <= 12.
 extern "C" __global__ void hc_diet_stage1_mt_f32(
         const unsigned long long* __restrict__ planes, const float* __restrict__ nw,

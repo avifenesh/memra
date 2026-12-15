@@ -7590,20 +7590,25 @@ fn launch_hc_diet_stage1_mt(
         }
         return Ok(());
     }
-    // Rows per block (bit-identical per-row math at any value): MEMRA_HC_MT_RPB, default 4 (30k t=8 26.38 -> 25.83 ms vs 1).
-    #[allow(non_snake_case)]
-    let ROWS_PB: usize = std::env::var("MEMRA_HC_MT_RPB")
+    let short = (hidden, rank, streams, n_inj) == (2048, 256, 4, 4) && t <= 4;
+    let rows_pb = std::env::var("MEMRA_HC_MT_RPB")
         .ok()
         .and_then(|v| v.parse::<usize>().ok())
-        .filter(|v| *v >= 1)
-        .unwrap_or(4);
+        .filter(|v| (1..=i32::MAX as usize).contains(v))
+        .unwrap_or(if short { 2 } else { 4 });
     let total_rows = rank + n_inj;
     if parts.len() < t * streams * rank || (n_inj > 0 && inj_parts.len() < t * n_inj * streams) {
         return Err("hc_diet_stage1_mt_f32: output buffers too short".into());
     }
-    let f = e.func("hc_diet_stage1_mt_f32");
+    let pair = short && rows_pb == 2;
+    let f = e.func(match (pair, t) {
+        (true, 2) => "hc_diet_stage1_pair2_f32",
+        (true, 3) => "hc_diet_stage1_pair3_f32",
+        (true, 4) => "hc_diet_stage1_pair4_f32",
+        _ => "hc_diet_stage1_mt_f32",
+    });
     let cfg = LaunchConfig {
-        grid_dim: (total_rows.div_ceil(ROWS_PB) as u32, 1, streams as u32),
+        grid_dim: (total_rows.div_ceil(rows_pb) as u32, 1, streams as u32),
         block_dim: (256, 1, 1),
         shared_mem_bytes: 0,
     };
@@ -7612,7 +7617,7 @@ fn launch_hc_diet_stage1_mt(
         rank as i32,
         streams as i32,
         n_inj as i32,
-        ROWS_PB as i32,
+        rows_pb as i32,
         t as i32,
     );
     let winj = winj_b16.unwrap_or(wdown_b16);
@@ -7624,13 +7629,10 @@ fn launch_hc_diet_stage1_mt(
         .arg(wdown_b16)
         .arg(winj)
         .arg(&mut *parts)
-        .arg(&mut *inj_parts)
-        .arg(&hi)
-        .arg(&ri)
-        .arg(&si)
-        .arg(&nji)
-        .arg(&rpb)
-        .arg(&ti);
+        .arg(&mut *inj_parts);
+    if !pair {
+        b.arg(&hi).arg(&ri).arg(&si).arg(&nji).arg(&rpb).arg(&ti);
+    }
     unsafe {
         b.launch(cfg)?;
     }
@@ -10417,11 +10419,21 @@ fn gate_nvfp4_sel_group_inner(e: &Engine) -> Res<String> {
 /// the %8 geometry guard, so the tiny arms never reach these kernels): the THREE-launch
 /// diet chain (stage 1/2/3) vs the classic fused chain (hc_norm_planes + batched bf16w
 /// down + lowrank reduce + batched bf16w up + mix epilogue + two-stage inject) on
-/// IDENTICAL bf16 weights at streams 4, hidden 2560, rank 320, t 1. Tolerance class
+/// IDENTICAL bf16 weights at both four-stream geometries. Tolerance class
 /// (new reduce widths; 1e-4 rel, worst reported) over low_act, the inject slab, and
 /// mixed.
 pub fn gate_hc_diet_kernels(e: &Engine) -> Res<String> {
-    let (streams, hidden, rank, t) = (4usize, 2560usize, 320usize, 1usize);
+    let wide = gate_hc_diet_shape(e, 2560, 320, &[3])?;
+    let short = gate_hc_diet_shape(e, 2048, 256, &[2, 3, 4])?;
+    Ok(format!(
+        "hc-diet real-geometry oracle: streams 4, worst rel vs classic at t 1: \
+         hidden 2560 rank 320 {wide:.3e}, hidden 2048 rank 256 {short:.3e}; \
+         t 3 and t 2/3/4 respectively: token-grid and mt BIT-IDENTICAL to per-token launches"
+    ))
+}
+
+fn gate_hc_diet_shape(e: &Engine, hidden: usize, rank: usize, widths: &[usize]) -> Res<f32> {
+    let (streams, t) = (4usize, 1usize);
     let wide = streams * hidden;
     let mut lcg = 0x8badf00d_u64;
     let mut next_f32 = move || -> f32 {
@@ -10556,7 +10568,7 @@ pub fn gate_hc_diet_kernels(e: &Engine) -> Res<String> {
             if rel > *worst {
                 *worst = rel;
             }
-            if rel > 1e-4 {
+            if !rel.is_finite() || rel > 1e-4 {
                 return Err(format!(
                     "hc-diet oracle: {name} idx {i}: diet {x} classic {y} (rel {rel:.3e})"
                 )
@@ -10569,11 +10581,8 @@ pub fn gate_hc_diet_kernels(e: &Engine) -> Res<String> {
     check("inject", &e.dtoh(&all_d)?, &e.dtoh(&all_c)?, &mut worst)?;
     check("mixed", &e.dtoh(&mixed_d)?, &e.dtoh(&mixed_c)?, &mut worst)?;
 
-    // Token-dim extension (mtp-spec verify chunks): the SAME kernels at t = 3 must
-    // produce per-token rows BIT-IDENTICAL to three t = 1 launches at plane offsets —
-    // the spec byte-identity contract for the read gates.
-    {
-        let t3 = 3usize;
+    // Each verification width must reproduce independent one-token reads.
+    for &t3 in widths {
         let planes3_host: Vec<Vec<f32>> = (0..streams).map(|_| rand_vec(t3 * hidden)).collect();
         let planes3: Vec<CudaSlice<f32>> = planes3_host
             .iter()
@@ -10674,9 +10683,9 @@ pub fn gate_hc_diet_kernels(e: &Engine) -> Res<String> {
             )?;
             let bit_check_mt = |name: &str, a: &[f32], b: &[f32]| -> Res<()> {
                 for (i, (&x, &y)) in a.iter().zip(b).enumerate() {
-                    if x.to_bits() != y.to_bits() {
+                    if !x.is_finite() || x.to_bits() != y.to_bits() {
                         return Err(format!(
-                            "hc-diet mt oracle: {name} idx {i}: mt {x} vs grid {y} NOT \
+                            "hc-diet mt oracle h={hidden} t={t3}: {name} idx {i}: mt {x} vs grid {y} NOT \
                              bit-identical"
                         )
                         .into());
@@ -10685,6 +10694,8 @@ pub fn gate_hc_diet_kernels(e: &Engine) -> Res<String> {
                 Ok(())
             };
             bit_check_mt("inv", &e.dtoh(&inv_mt)?, &e.dtoh(&inv3)?)?;
+            bit_check_mt("parts", &e.dtoh(&parts_mt)?, &e.dtoh(&parts3)?)?;
+            bit_check_mt("inject parts", &e.dtoh(&injp_mt)?, &e.dtoh(&injp3)?)?;
             bit_check_mt("low_act", &e.dtoh(&low_mt)?, &low3_h)?;
             bit_check_mt("inject", &e.dtoh(&all_mt)?, &all3_h)?;
             bit_check_mt("mixed", &e.dtoh(&mixed_mt)?, &mixed3_h)?;
@@ -10693,7 +10704,7 @@ pub fn gate_hc_diet_kernels(e: &Engine) -> Res<String> {
             for (i, (&x, &y)) in a.iter().zip(b).enumerate() {
                 if x.to_bits() != y.to_bits() {
                     return Err(format!(
-                        "hc-diet t-ext oracle: {name} idx {i}: t3 {x} vs t1 {y} NOT bit-identical"
+                        "hc-diet t-ext oracle h={hidden}: {name} idx {i}: t{t3} {x} vs t1 {y} NOT bit-identical"
                     )
                     .into());
                 }
@@ -10758,11 +10769,7 @@ pub fn gate_hc_diet_kernels(e: &Engine) -> Res<String> {
             )?;
         }
     }
-    Ok(format!(
-        "hc-diet real-geometry oracle: streams 4 hidden 2560 rank 320, worst rel \
-         {worst:.3e} vs the classic fused chain at t 1; t 3 token-dim AND the mt \
-         weight-shared stages BIT-IDENTICAL to per-token t 1 launches"
-    ))
+    Ok(worst)
 }
 
 /// Kernel-vs-host oracle for the bf16 trunk matvec (`qmatvec_bf16w_f32`). The tiny
