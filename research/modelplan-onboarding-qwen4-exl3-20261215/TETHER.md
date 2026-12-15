@@ -199,6 +199,32 @@ the input kits described in the [main report](README.md). The
 [checksums](tether.sha256) cover the reference summaries, build digests,
 and manifests for regenerating the raw arrays.
 
+## RTX 4090 results
+
+On a single 24 GB RTX 4090, the eight-slot build reached about 145–147
+tokens/s at depths two and three. MTP2 was faster on both checkpoints.
+These are warmed geometric means over 16 requests of 192 tokens each,
+with BF16 trunk, Q8 KV and index, and chunk 128. The build predates the
+wide verifier, warp selector, prefix rollback and TF32 telemetry.
+
+| Target | Plain decode | Tether 2 | Tether 3 | Tether 8 | MTP2 | Best Tether wall | MTP2 wall |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| [Published](tether/ada-v2/published/matched.tsv) | 113.37 | 144.97 | 144.98 | 90.39 | 165.96 | 137.63 | 156.14 |
+| [Candidate](tether/ada-v2/candidate/matched.tsv) | 112.26 | 147.43 | 147.41 | 87.52 | 165.15 | 139.83 | 155.39 |
+
+The [eight-slot oracle](tether/ada-v2/published/parity.log) matched the
+selector at every width. Every measured depth matched all 26 plain
+continuations and stops, including eight repeated prompts. Depths 1, 3
+and 8 matched plain on all 18 boundary requests per target. Depth 3
+recovered the code at both 3,049 and 14,549 tokens on each target.
+
+On [published](tether/ada-v2/published/acceptance.tsv), Tether 3 needed
+1,386 rounds versus MTP2's 1,424, but spent 3.80 vs 2.36 seconds drafting
+and 17.75 vs 16.24 seconds verifying. On the
+[candidate](tether/ada-v2/candidate/acceptance.tsv), Tether 3 needed
+1,348 rounds versus 1,396. The raw `speed/` receipts and adjacent program
+hashes support independent reconstruction of block yields.
+
 ## Workstation results
 
 One process per arm on an RTX PRO 6000 Blackwell Max-Q, BF16 trunk,
