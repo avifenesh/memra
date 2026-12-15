@@ -1,0 +1,36 @@
+{
+  "args": {
+    "engine": "memra",
+    "ckpt": "models/drinkme-q4-24gb",
+    "out": "runs/trim-pub-32768",
+    "bin": "trim-89/qwen4exp_ids",
+    "tokenizer": null,
+    "draft_ids": "trim-kit/blocks/draft-32768.ids",
+    "inputs": "warmed",
+    "trunk": "bf16",
+    "seams": "kvq,idxq=q8,trunkw8=0",
+    "depths": [
+      2
+    ],
+    "graph": false,
+    "chunk": 128,
+    "context": 16384,
+    "kv": 16,
+    "suite": "speed"
+  },
+  "command": [
+    "./trim-89/qwen4exp_ids",
+    "models/drinkme-q4-24gb",
+    "2",
+    "128",
+    "trim-kit/blocks/draft-32768.ids"
+  ],
+  "binary": "55b0c0c7aee50d6ee8bdbbaeb80a1d36c599a4edb3a588c36c8bb1be0d672845",
+  "draft_ids": "fe120ff4b2ed9073aaf7a37c9224e71d4c6fd83d293aedd127e723c48caf0cb3",
+  "manifest": "4e8f6e748ae644b773321b11501eb954c24095cdac506a6bba83fc08dbaf4571",
+  "inputs": "9c44767ad04d6d5b7112fea51b4ac179d80488221b4335efebe4b74a7065ac0d",
+  "settings": {
+    "MEMRA_Q4E_EXL3_TRUNK": "bf16",
+    "MEMRA_Q4E_SEAMS": "kvq,idxq=q8,trunkw8=0,graph=0"
+  }
+}

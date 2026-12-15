@@ -1,0 +1,32 @@
+{
+  "args": {
+    "ckpt": "models/drinkme-q4-24gb",
+    "out": "runs/ab-bank",
+    "native": "bank/qwen4exp_ids",
+    "other": "bin/qwen4exp_ids",
+    "depth": 2,
+    "other_depth": null,
+    "chunk": 128,
+    "trunk": "bf16",
+    "kv": 16,
+    "context": 16384,
+    "inputs": "warmed",
+    "seams": "kvq,idxq=q8,trunkw8=0",
+    "pairs": 3,
+    "engine": "memra",
+    "bin": "bin/qwen4exp_ids"
+  },
+  "command": [
+    "./bin/qwen4exp_ids",
+    "models/drinkme-q4-24gb",
+    "2",
+    "128"
+  ],
+  "binary": "a62710d7c58e0ec145dd9a000a9aed2c00d3bac6ee63d99cb57494540be6e53a",
+  "manifest": "4e8f6e748ae644b773321b11501eb954c24095cdac506a6bba83fc08dbaf4571",
+  "inputs": "9c44767ad04d6d5b7112fea51b4ac179d80488221b4335efebe4b74a7065ac0d",
+  "settings": {
+    "MEMRA_Q4E_EXL3_TRUNK": "bf16",
+    "MEMRA_Q4E_SEAMS": "kvq,idxq=q8,trunkw8=0,graph=0"
+  }
+}

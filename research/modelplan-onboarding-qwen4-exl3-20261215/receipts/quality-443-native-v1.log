@@ -1,0 +1,17 @@
+# qwen4exp_real_gate	label=exl3-f32	binary_sha256=9abefa77fa42693631054715c3f3d497f6dd38f5d12ad4d3d8ceb8ea4081f1c4	ckpt=quality-443	host_bf16_banks=false	host_nvfp4_banks=false	ngram_mapped=false	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
+# cache	kv_quant=q8_0/q8_0	idxq=q8	golden_pin=false	seams_env=(unset)
+# vram	post-engine	0, 22442 MiB, 97887 MiB | 1, 20542 MiB, 97887 MiB | 2, 23734 MiB, 97887 MiB | 3, 596 MiB, 97887 MiB
+# panel	24/288	60s
+# panel	48/288	120s
+# panel	72/288	181s
+# panel	96/288	243s
+# panel	120/288	304s
+# panel	144/288	366s
+# panel	168/288	428s
+# panel	192/288	490s
+# panel	216/288	552s
+# panel	240/288	616s
+# panel	264/288	679s
+# panel	288/288	741s
+# panel-done	n=288	out=quality-443-native-v1.f32	741s

@@ -1,0 +1,233 @@
+# Qwen4-35B-A3B EXL3: native text bring-up, 2026-12-15
+
+The higher-rate candidate reduced BF16-reference KL in both engines. It did
+not establish a task accuracy win. The published build ran on a physical
+RTX 4090 in Memra and ExLlamaV3. The fastest measured engine on the warmed
+short prompts was NInfer-4090 with its own low-RAM weights.
+
+## Artifacts
+
+| Label | Routed average | Head | SHA-256 of `MANIFEST.sha256` |
+|---|---:|---:|---|
+| [Published](https://huggingface.co/Avifenesh/Qwen4-35B-A3B-EXL3-24GB/tree/0f66aed15f29b6cba390ec5a219482f2245baba8) | 3.9833 | 6 | `4e8f6e748ae644b773321b11501eb954c24095cdac506a6bba83fc08dbaf4571` |
+| `quality-443`, experimental | 4.4333 | 8 | `ad610adc0a86c6988079cc009ac8564fbcac23b08a0a49d5d7ae9ef0d0c3e6e1` |
+
+Both [published](receipts/lock-published/artifact.lock) and
+[candidate](receipts/lock-quality-443/artifact.lock) bind 128,805 tensors to
+the same plan. The physical shard list includes the n-gram table outside the
+main weight map. Its 20,800,491,544 bytes are host-mapped; measure page faults
+and available host memory separately from device allocations.
+
+## Fidelity
+
+One deterministic pass per cell on an RTX PRO 6000 Blackwell Max-Q.
+The 36 source chunks contribute eight nested
+prefixes each (24 wiki chunks, 12 code chunks). Preserve all 248,320 head
+rows when normalizing, including 243 outside the tokenizer. Score BF16's
+retained support plus one residual probability bucket. Lower KL is better.
+The input hashes are in [inputs.sha256](inputs.sha256); evaluation content
+and full logit dumps stay out of this tree.
+
+| Executor | Published KL | Candidate KL | Published top-1 | Candidate top-1 |
+|---|---:|---:|---:|---:|
+| Memra, reconstructed F32, Q8 KV and index | [0.033147](receipts/pub-native-v1.jsonl) | [0.020231](receipts/quality-443-native-v1.jsonl) | 270/288 | 271/288 |
+| Memra, BF16 trunk, Q8 KV and index | [0.031908](receipts/published-native-bf16-panel.jsonl) | [0.020838](receipts/quality-443-native-bf16-panel.jsonl) | 271/288 | 271/288 |
+| ExLlamaV3 1.7.4, 16-bit cache | [0.028660](receipts/published-panel-v2.jsonl) | [0.018571](receipts/quality-443-panel-v2.jsonl) | 268/288 | 275/288 |
+
+Resampling paired chunks within each domain (10,000 draws, seed 4090)
+puts the [native](receipts/native-panel-comparison.txt) KL difference at
+−0.012916, 95% percentile interval [−0.023606, −0.004239]. The top-1
+interval includes zero. The [oracle](receipts/oracle-panel-comparison.txt)
+also favors the candidate on KL. The cache and arithmetic differ across
+engines, so these rows do not isolate the cost of either difference.
+
+```sh
+python3 tools/ada_quality.py --panel receipts/pub-native-v1.jsonl receipts/quality-443-native-v1.jsonl
+python3 tools/ada_quality.py --panel receipts/published-panel-v2.jsonl receipts/quality-443-panel-v2.jsonl
+```
+
+The [BF16 trunk comparison](receipts/bf16-panel-comparison.txt) gives a
+paired KL difference of −0.011070 [−0.019753, −0.003330]. Changing the
+candidate's [trunk from F32 to BF16](receipts/candidate-trunk-comparison.txt)
+gave +0.000607 [−0.003074, +0.004822].
+
+| Executor | Published choices | Candidate choices | Published math | Candidate math |
+|---|---:|---:|---:|---:|
+| Memra BF16 | [75/120](receipts/published-native-bf16-choice.jsonl) | [71/120](receipts/quality-443-native-bf16-choice.jsonl) | [39/40](receipts/longmath-memra-published/math-k0.decoded.jsonl) | [39/40](receipts/longmath-memra-quality-443/math-k0.decoded.jsonl) |
+| ExLlamaV3 | [72/120](receipts/published-choice.jsonl) | [73/120](receipts/quality-443-choice.jsonl) | [40/40](receipts/longmath-exl-published/math-k0.jsonl) | [39/40](receipts/longmath-exl-quality-443/math-k0.jsonl) |
+
+Choices use the highest next-token logit among the allowed letters. Math
+uses the final answer with a 1,024-token budget, 20 English and 20 Hebrew
+questions. At 256 tokens some answers were cut off. The remaining native
+miss on each checkpoint was Hebrew question 99, which ended naturally.
+
+## RTX 4090
+
+One stream, greedy, official reasoning-off IDs. After two warmups and an
+untimed pass over the eight prompts, each engine generated 192 tokens for
+each prompt in forward and reverse order. Each request starts fresh. Input
+hashes and lengths match across engines. All eight texts repeated within
+each arm. This measures warm mapped-file access, not cold start or prefix
+cache reuse. See [input hashes](warm-inputs.sha256) and [raw timings](receipts/ada/warm.tsv).
+
+| Engine and weights | Depth | Decode tok/s | Wall tok/s | First token ms |
+|---|---:|---:|---:|---:|
+| Memra BF16 trunk, published | 0 eager | 113.4 | 109.1 | 75.3 |
+| Memra BF16 trunk, published | 0 graph | 119.6 | 114.7 | 75.7 |
+| Memra BF16 trunk, published | 2 | 159.9 | 147.7 | 104.3 |
+| ExLlamaV3 1.7.4, published | 0 | 165.9 | 157.3 | 75.3 |
+| ExLlamaV3 1.7.4, published | 2 | 232.5 | 217.8 | 68.8 |
+| NInfer-4090, low-RAM | 0 | 272.6 | 263.5 | 27.8 |
+| NInfer-4090, low-RAM | 3 | 274.1 | 263.7 | 30.3 |
+
+Geometric means over 16 requests per arm, one run per cell. Decode uses
+191 tokens after the first, wall uses all 192. The engines expose different
+timing boundaries: Memra starts after state allocation, ExLlamaV3 reports
+generator phases and NInfer reports prompt and generation phases. Memra
+used chunk 128 and Q8 KV/index, ExLlamaV3 chunk 1024 and 16-bit KV,
+NInfer FP8 KV. The cross-engine sweep was not interleaved.
+
+```sh
+cd receipts/ada
+python3 ../../tools/ada_compare.py bank-warm/*.decoded.jsonl exl-warm/*.jsonl ni-warm/*.decoded.jsonl
+```
+
+The [three alternating A/B pairs](receipts/ada/ab-bank/summary.json)
+isolate the expert-bank change at depth two on the same warmed suite.
+The median paired decode ratio was 1.055 and wall ratio 1.058. Each run
+accepted 1,640 of 2,848 drafts on timed prompts. All 26 token sequences
+and stop offsets matched across the six processes. The directory includes
+the 250 ms device samples, invocation hashes and request receipts.
+
+The [exact-indexer depth sweep](receipts/ada/depth.tsv) kept all 26
+continuations and stop offsets identical to eager decoding at each depth
+from two through eight. Depth two led at 159.1 decode tok/s and 146.9 wall
+tok/s. Increasing depth to eight cut rounds from 1,424 to 1,094, but raised
+total verification time from 16.97 to 24.80 seconds and draft time from
+2.38 to 6.87 seconds over the timed cases. At a 3,049-token fill, [K=3](receipts/ada/exact-pub-k3/verify-bit-deep-pub.tsv)
+and [K=8](receipts/ada/exact-pub-k8/verify-bit-deep-pub.tsv) each matched all
+24 plain verification rows bit for bit.
+
+In the [Ada kernel profile](receipts/ada/nsys-pub.csv), multi-row BF16
+projection accounted for 36.1% of GPU kernel time. The hyper-connection
+read gate's first and third multi-row stages together accounted for 12.7%.
+The [section profile](receipts/ada/spec-profile-k2-pub.tsv) is a separate
+instrumented run; those section percentages use attributed wall time.
+
+For comparison the [Memra NVFP4 run](receipts/ada/nvfp4-warm/speed-k0.meta.json)
+with the Flare n-gram table gave 111.7 eager and 116.3 graph decode tok/s.
+Graph matched all eager continuations. Depth two changed six of the eight
+distinct timed prompts, first at token offset four on `rust-0`; exclude
+that arm from matched-performance claims.
+
+The [NInfer scorer](tools/ninfer_panel.cpp) captured physical BF16 logits
+before normalization. The public 248,077-row argmax matched and the worst
+checked log-probability error was [0.00000715 or less](receipts/ada/ni-fidelity/ni-panel.log).
+Scoring all physical rows gave [0.049344 KL and 269/288 top-1](receipts/ada/ni-fidelity/ni-panel.jsonl);
+it answered [76/120 choices](receipts/ada/ni-fidelity/ni-choice.jsonl) correctly.
+Those scores include its different checkpoint and arithmetic.
+
+The Memra HTTP [cache isolation probe](receipts/ada/pub-ple/http.cache.jsonl)
+reported 0/0/26 reused tokens for salts A/B/B. All seven [subsequent requests](receipts/ada/pub-ple/http.jsonl)
+reported the expected prompt length and zero cached tokens. Retrieval was
+exact at 3,049 and 14,549 tokens. Both llama.cpp [plain](receipts/ada/llama-m0.jsonl)
+and [MTP](receipts/ada/llama-m1.jsonl) also retrieved both strings on the
+unprimed suite. All three generated interval mergers passed the seven
+isolated cases in `tools/ada_quality.py --code`.
+
+## Tiny reference
+
+`memra model verify tiny --against qwen4_moe --out tiny` runs the CPU
+fixture twice and compares all 384 logits with the [pinned oracle](../../crates/memra-cli/tests/fixtures/tiny-oracle/qwen4_moe.tsv).
+The [exporter](tools/q4_fixture.rs) emits the deterministic inputs and a
+separate file of reference outputs. The [oracle](tools/q4_tiny_oracle.py)
+loads the inputs into Transformers 5.27.0 `Qwen4MoeTextModel` on CPU.
+It assembles the MTP projection pair, decoder and mixer separately because
+Transformers omits the MTP wrapper. The reference outputs enter only after
+the oracle's forward pass, for comparison. All four wide trunk states and
+the draft state matched within 4.77e-7 absolute error. Main and MTP maximum
+logit errors were 1.50e-7 and 7.46e-8 or less. All six argmaxes agreed.
+See [version and comparison log](receipts/tiny/hf.log).
+
+The fixture has three token positions, 64 vocabulary rows and a tied test
+head. It exercises the text math, not the checkpoint's separate head,
+EXL3 storage, vision or indexer eviction. The F32 tolerance is 1e-5 absolute
+plus 1e-5 relative. No reduced-precision checkpoint tolerance is inferred.
+
+## Numeric gates
+
+On the published checkpoint, F32 short-row projections originally changed
+all [24 verification rows](receipts/before-f32/verify-bit-deep-f32.tsv).
+The greedy continuation first differed at index 21 of `queue-0`. Matching
+single-row dispatch for the affected projections restored bit identity on
+[F32](receipts/after-f32/verify-bit-deep-f32.tsv) and
+[BF16](receipts/after-bf16/verify-bit-deep-bf16.tsv). This gate seeds 41
+tokens and checks K=2 against plain rows. The `smoke-*`, `graph-*` and
+`after-*-k2` receipts record the six short continuations and stop offsets.
+These are diagnostic runs, not performance measurements.
+
+At 3,049 tokens the indexer GEMM changed [22 of 24 K=3 verification rows](receipts/deep-3-default/verify-bit-deep-probe.tsv).
+Keeping the single-row reduction fixed this with both [device](receipts/deep-3-idxgemm=0/verify-bit-deep-probe.tsv)
+and [host](receipts/deep-3-idxdec=0,idxgemm=0/verify-bit-deep-probe.tsv)
+selection. On the RTX PRO 6000, all 384 rows matched after the repair:
+24 rows × depths 1–8 × two checkpoints. See `receipts/exact-*-k*/` for
+each depth. Graph and all eight depths matched the six plain sequences
+and stop offsets on [published](receipts/exact-published/) and
+[candidate](receipts/exact-quality-443/). The [co-prefill gate](receipts/gpu120-piece.tsv)
+covers 8-, 17- and 32-token chunks with a rolling wide-state buffer.
+At chunk 128 on the workstation, both [published](receipts/piece-tail-published/)
+and [candidate](receipts/piece-tail-quality-443/) matched plain generation
+on all 18 boundary prompts for graph, K=2, K=3 and K=8. The [input hashes](boundary-inputs.sha256)
+bind the tail lengths 1–9 and rolling-buffer crossings.
+
+On the same workstation, [12 fresh and extended candidate prefixes](receipts/panel-reuse-443.txt)
+gave the same SHA-256 over every F32 logit. The extended pass reused 22,784
+tokens at exact chunk boundaries. `tools/ada_fidelity.sh` compares both
+outputs on the current checkpoint and device before enabling reuse.
+
+Keeping the full draft head won the workstation depth-two sweep. With
+16K, 32K and 64K aligned shortlists, the published model took 1,788,
+1,672 and 1,566 rounds versus 1,390 with the full head. The candidate
+took 1,816, 1,710 and 1,610 versus 1,412. Each shortlist matched all
+26 full-head continuations and stop offsets; reduced acceptance outweighed
+the lower draft cost. See `receipts/block-*/speed-k2.jsonl` and the
+corresponding input and shortlist hashes in `speed-k2.meta.json`.
+
+The [physical RTX 4090 sweep](receipts/ada/trim.tsv) reproduced the result.
+With the published weights, the full head accepted 1,640/2,848 drafts.
+The 16K, 32K and 64K heads accepted 1,232/3,652, 1,352/3,420 and
+1,468/3,188, respectively. All four arms generated identical continuations
+and stops. The [short BF16 projection gate](receipts/gpu120-dense.tsv)
+also passed. On the workstation, its [published](receipts/dense-tail-published/)
+and [candidate](receipts/dense-tail-quality-443/) boundary runs matched
+plain execution for graph and depths one through three. For matching
+depths two and three, the earlier build's acceptance counts did not change.
+
+The [CUDA gate](receipts/gpu120-head.tsv) includes routed MUL1 weights,
+non-monotone expert IDs and the existing Qwen4 regression cases. The
+[head probe](receipts/head-integrated-120.log) checks the packed K6 and K8
+two-, three- and four-row products against the original single-row reduction
+on an RTX 5090 Laptop. The probe times the head alone.
+
+The first attempt to combine the four-tile and shared-memory expert paths
+in one CUDA kernel [returned NaNs](receipts/bank-diff-120.log) even though
+the isolated implementation matched. Keep the four-tile implementation in a
+separate kernel. The [split-kernel probe](receipts/bank-split-120.log)
+compares every F32 output bit against the generic product at each tested
+shape, alternating launch order. The `ILP4` rows exercise the actual kernel
+for 3.5-, 4- and 5-bit banks with 1, 3 and 32 input rows. The `ILP2` rows
+are a research alternative. The probe uses synthetic weights; measured
+kernel times do not predict the speed of a full generation request.
+
+The CPU fixture is the pack's only reference record. Real checkpoint,
+rewrite and serving gates remain pending. These experiments exercise text only.
+
+## Receipt conventions
+
+The [receipt manifest](receipts.sha256) covers the archived files after
+replacing machine-specific path prefixes with relative paths. Original
+input, model, raw dump and executable digests refer to their unmodified
+bytes. The artifact locks predate the CPU reference record; their recorded
+support field describes the pack at inspection time.
+For math receipts, `text_sha256` identifies the original UTF-8 completion.
+The archive keeps the final answer line and score instead of the worked solution.

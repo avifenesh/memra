@@ -1,0 +1,38 @@
+{
+  "args": {
+    "engine": "memra",
+    "ckpt": "quality-443",
+    "out": "piece-tail-quality-443",
+    "bin": "piece-120/qwen4exp_ids",
+    "tokenizer": null,
+    "draft_ids": null,
+    "inputs": "edges-v2",
+    "trunk": "bf16",
+    "seams": "kvq,idxq=q8,trunkw8=0",
+    "depths": [
+      0,
+      2,
+      3,
+      8
+    ],
+    "graph": true,
+    "chunk": 128,
+    "context": 16384,
+    "kv": 16,
+    "suite": "test"
+  },
+  "command": [
+    "./piece-120/qwen4exp_ids",
+    "quality-443",
+    "0",
+    "128"
+  ],
+  "binary": "038a4e00716536e7aff7b03f764ed3c0c2cd8e303a7cbcb5b9e97bf4791f11cd",
+  "draft_ids": null,
+  "manifest": "ad610adc0a86c6988079cc009ac8564fbcac23b08a0a49d5d7ae9ef0d0c3e6e1",
+  "inputs": "25fa066100e900d80d14e6316471ec9a4f78f20e3f219130bb9139cc307fe905",
+  "settings": {
+    "MEMRA_Q4E_EXL3_TRUNK": "bf16",
+    "MEMRA_Q4E_SEAMS": "kvq,idxq=q8,trunkw8=0,graph=0"
+  }
+}

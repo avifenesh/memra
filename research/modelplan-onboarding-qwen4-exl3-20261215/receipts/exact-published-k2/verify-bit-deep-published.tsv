@@ -1,0 +1,30 @@
+# qwen4exp_real_gate	label=published	binary_sha256=a3ad18363c9cdd3d8214c411cfbe01ffca96ce50537df7a0763c160bc6ee3df9	ckpt=../../checkpoints/Qwen4-35B-A3B-EXL3-24GB	host_bf16_banks=false	host_nvfp4_banks=false	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { stop_ids: None, dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
+# cache	kv_quant=q8_0/q8_0	idxq=q8	golden_pin=false	seams_env=(unset)
+# verify-bit-deep: plain t==1 rows vs t==3 chunk rows, same fed tokens, SEEDED FROM A 3049-TOKEN CORPUS PREFIX (chunk 256), n=24, wide_ring_rows=512
+row	abs_pos	chunk	bit_identical
+0	3049	0	true
+1	3050	0	true
+2	3051	0	true
+3	3052	1	true
+4	3053	1	true
+5	3054	1	true
+6	3055	2	true
+7	3056	2	true
+8	3057	2	true
+9	3058	3	true
+10	3059	3	true
+11	3060	3	true
+12	3061	4	true
+13	3062	4	true
+14	3063	4	true
+15	3064	5	true
+16	3065	5	true
+17	3066	5	true
+18	3067	6	true
+19	3068	6	true
+20	3069	6	true
+21	3070	7	true
+22	3071	7	true
+23	3072	7	true
+# verdict	fill=3049	rows=24	mismatched=0	policy=bit-identity	pass=true	0, 2 MiB, 97887 MiB | 1, 20502 MiB, 97887 MiB | 2, 2 MiB, 97887 MiB | 3, 2 MiB, 97887 MiB

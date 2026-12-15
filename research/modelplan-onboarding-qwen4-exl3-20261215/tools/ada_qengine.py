@@ -1,0 +1,132 @@
+"""Fresh-state QEngine 2.4.0 (qflash_q35) token-ID and raw-logit probe."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import struct
+import sys
+from time import perf_counter
+
+import numpy as np
+
+
+def rows(path):
+    with path.open("rb") as f:
+        def word():
+            return struct.unpack("<I", f.read(4))[0]
+        count = word()
+        if not 1 <= count <= 4096:
+            raise ValueError("invalid row count")
+        for _ in range(count):
+            n = word()
+            if not 0 < n <= 4096:
+                raise ValueError("invalid length")
+            yield list(struct.unpack(f"<{n}I", f.read(4*n)))
+        if f.read(1):
+            raise ValueError("trailing panel data")
+
+
+def start(engine, ids, depth, limit, capture):
+    if not ids or len(ids) + limit > engine.max_t or not all(0 <= i < 248077 for i in ids):
+        raise ValueError("invalid input or insufficient context")
+    engine.reset()
+    begin = perf_counter()
+    slot = engine.start_begin(ids, k=depth)
+    engine.set_sampling(0)
+    engine.set_limit(slot, limit)
+    if depth == 0:
+        engine.set_no_lookup(slot)
+    if capture:
+        engine.mask_buffer(slot).fill(0xffffffff)
+        engine.constrain(slot)
+        engine.capture_logits(slot)
+    while not engine.prefill_more(4096, slot):
+        pass
+    first, reused, active = engine.start_finish(slot)
+    ttft = perf_counter() - begin
+    if active != slot or reused or engine.last_copied() or engine.last_from_archive() or first < 0:
+        raise RuntimeError(f"invalid start: {slot=} {active=} {reused=} {first=}")
+    return slot, first, begin, ttft
+
+
+def generate(engine, case, depth):
+    limit = case["limit"]
+    slot, first, begin, ttft = start(engine, case["ids"], depth, limit, False)
+    tokens = [first]
+    rounds = 0
+    try:
+        while len(tokens) < limit and tokens[-1] not in (248046, 248044):
+            batch = engine.step()
+            if not batch:
+                raise RuntimeError("empty step")
+            rounds += 1
+            for token in batch:
+                tokens.append(token)
+                if token in (248046, 248044) or len(tokens) == limit:
+                    break
+        wall = perf_counter() - begin
+        n = len(tokens)
+        stop = None
+        if tokens[-1] in (248046, 248044):
+            tokens.pop()
+            stop = len(tokens)
+        if any(not 0 <= t < 248077 for t in tokens):
+            raise RuntimeError("invalid generated ID")
+        return dict(kind=case["kind"], name=case["name"], prompt=len(case["ids"]),
+                    tokens=tokens, processed=n, stop=stop, cached=0, wall_s=wall,
+                    ttft_s=ttft, decode_s=wall-ttft, token_times_s=[], spec=None,
+                    rounds=rounds)
+    finally:
+        engine.release(slot)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("repo", type=Path)
+    parser.add_argument("model", type=Path)
+    parser.add_argument("inputs", type=Path)
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--depth", type=int, default=0, choices=range(8))
+    parser.add_argument("--lib", type=Path)
+    a = parser.parse_args()
+    sys.path.insert(0, str(a.repo / "server"))
+    from engine import Engine
+    lib = a.lib or a.repo / "build-89/libqflash_q35.so"
+    capture = a.inputs.suffix == ".ids"
+    if capture and a.depth:
+        parser.error("use depth 0 for logits")
+    cfg = dict(kind="config", depth=a.depth, binary=hashlib.sha256(lib.read_bytes()).hexdigest(),
+               inputs=hashlib.sha256(a.inputs.read_bytes()).hexdigest(),
+               settings={k:v for k,v in os.environ.items() if k in {
+                   "FLASH_DFLASH", "FLASH_DFLASH_MODEL", "FLASH_MAX_SEQS", "FLASH_KV_BITS"}})
+    t = perf_counter()
+    engine = Engine(str(a.model), devices="0", max_t=16384, lib_path=str(lib))
+    try:
+        if engine.vocab() != 248320 or not engine.caps["chunked"] or "qe_reset" not in engine.fns:
+            raise RuntimeError("unexpected model or API")
+        cfg.update(load_s=perf_counter()-t, context=engine.max_t, kv_in_ram=engine.kv_in_ram)
+        if capture:
+            with a.output.open("xb") as out:
+                for i, ids in enumerate(rows(a.inputs)):
+                    slot, token, _, _ = start(engine, ids, 0, 1, True)
+                    try:
+                        x = engine.logits_row(slot, 0)
+                        if x is None or not np.isfinite(x).all() or x[token] != x.max():
+                            raise ValueError(f"missing, masked or inconsistent raw logits: {i}")
+                        out.write(x.astype("<f4", copy=False).tobytes())
+                    finally:
+                        engine.release(slot)
+                    cfg["rows"] = i + 1
+            print(json.dumps(cfg), flush=True)
+        else:
+            with a.output.open("x") as out:
+                print(json.dumps(cfg), file=out, flush=True)
+                for case in map(json.loads, a.inputs.read_text().splitlines()):
+                    print(json.dumps(generate(engine, case, a.depth)), file=out, flush=True)
+    finally:
+        engine.close()
+
+
+if __name__ == "__main__":
+    main()
