@@ -259,6 +259,13 @@ On the candidate the same comparison was 1,472 versus 1,396 rounds and
 accepted fewer proposals. This build predates separate rewind timing.
 The earlier eight-slot run below was separate, not an interleaved A/B.
 
+In the original `acceptance.tsv` files the column labeled
+`emitted_per_round` is `1 + accepted / rounds`. A budget can end on an
+accepted MTP proposal without emitting the bonus. Counting actual output
+after the first token and excluding plain tails gives 2.1461 (MTP2) and
+2.0239 (Tether 2) on published, 2.1891 and 2.0707 on candidate. The
+checker reconstructs these values from the round boundaries.
+
 The published plain and Tether probes both started with 20,291,052,168
 live device bytes; the candidate started with 22,230,131,336. Tether
 added exactly 787,128,960 bytes on either target. The separate MTP2

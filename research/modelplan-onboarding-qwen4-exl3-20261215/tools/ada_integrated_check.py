@@ -31,7 +31,7 @@ def check(root, old):
     for w, r in zip(range(2, 10), load(root/"rollback.log"), strict=True):
         assert r["width"] == w and r["ring"] == 256 and r["capacity"] == 1100
         assert r["after"] - r["before"] == r["rollback_bytes"] == 11632640 + w*63930372 - 62914560
-    print("target\tarm\tdepth\tdecode\twall\taccepted\tdrafted\trounds\tdraft_ms\tverify_ms\ttarget_bytes\tloaded_bytes")
+    print("target\tarm\tdepth\tdecode\twall\taccepted\tdrafted\trounds\tdraft_ms\tverify_ms\ttarget_bytes\tloaded_bytes\temitted_per_round")
     for tag in ("published", "candidate"):
         http(root/f"http-{tag}")
         base = load(root/tag/"speed/speed-k0.jsonl")[0]["target_pool_bytes"]["used"]
@@ -78,12 +78,26 @@ def check(root, old):
                 def total(key):
                     return sum(r["spec"][key] for r in timed) if k else 0
                 rounds = total("rounds")
+                emitted = sum(r["processed"]-1 for r in timed) - total("plain_steps")
+                if k:
+                    for r in timed:
+                        s = r["spec"]
+                        ends = [1] + [i for i, _ in s["round_wall_ms"]]
+                        assert ends[-1] == r["processed"] and len(ends) == 1+s["rounds"]+s["plain_steps"]
+                        # The last MTP round may end on a proposal without a bonus.
+                        matches = [b-a-1 for a,b in zip(ends,ends[1:])][:s["rounds"]]
+                        extra = s["accepted"] - sum(matches)
+                        assert extra in (0,1) and (not extra or sub == "mtp")
+                        matches[-1] += extra
+                        assert len(matches) == sum(s["accept_hist"])
+                        assert [matches.count(i) for i in range(k+1)] == s["accept_hist"]
                 print(tag, cfg["drafter"], k,
                       round(geometric_mean(191/(r["wall_s"]-first(r)) for r in timed),3),
                       round(geometric_mean(192/r["wall_s"] for r in timed),3),
                       total("accepted"), total("drafted"), rounds,
                       round((total("draft_ms")-total("draft_prefill_ms"))/(rounds or 1),4),
-                      round(total("verify_ms")/(rounds or 1),4), before, after, sep="\t")
+                      round(total("verify_ms")/(rounds or 1),4), before, after,
+                      round(emitted/rounds,5) if rounds else "-", sep="\t")
 
 
 if __name__ == "__main__":
