@@ -155,7 +155,14 @@ pub fn output_head_for(
         .tensors
         .iter()
         .any(|row| HEAD_NAMES.contains(&row.entry.name.as_str()));
-    if head_present {
+    if head_present
+        || (family == "qwen4_moe"
+            && census.dialect == CheckpointDialect::HfSafetensors
+            && census
+                .tensors
+                .iter()
+                .any(|r| r.entry.name == "lm_head.trellis"))
+    {
         return Ok(OutputHead::Separate);
     }
     let policy = pack
@@ -237,6 +244,19 @@ pub fn bind_census(
         }
     })?;
     if dialect == CheckpointDialect::HfSafetensors {
+        if family == "qwen4_moe"
+            && census
+                .tensors
+                .iter()
+                .any(|r| r.entry.name == "lm_head.trellis")
+        {
+            contract = crate::model_packs::qwen4_moe::exl3::physical_contract(contract, census)
+                .map_err(|error| CheckpointBindError::Contract {
+                    family,
+                    dialect,
+                    error: Box::new(error),
+                })?;
+        }
         // The census names tensors through `canonical_hf_name` (wrapper prefixes dropped); a
         // contract that keeps the raw checkpoint path (the qwen4_exp program's packs, whose
         // engines read tensors by those names) binds under the same canonical names here.

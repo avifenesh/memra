@@ -460,10 +460,7 @@ impl StModel {
             }
             let weight_map = parse_index_weight_map_json_checked(&txt)
                 .map_err(|message| std::io::Error::new(std::io::ErrorKind::InvalidData, message))?;
-            // distinct shard file names, in stable sorted order
-            let mut files: Vec<String> = weight_map.values().cloned().collect();
-            files.sort();
-            files.dedup();
+            let files = index_shards(&weight_map);
             if files.len() > MAX_INDEX_SHARDS {
                 return Err(std::io::Error::new(
                     std::io::ErrorKind::InvalidData,
@@ -963,6 +960,26 @@ pub fn parse_header_json_checked(json: &str) -> Result<HashMap<String, StInfo>, 
     Ok(out)
 }
 
+/// Physical files required by the index, shared by mmap loading and local
+/// and remote inspection so the artifact lock covers the same bytes.
+pub fn index_shards(weights: &HashMap<String, String>) -> Vec<String> {
+    let mut files: Vec<_> = weights.values().cloned().collect();
+    // The Qwen4 EXL3 exporter puts PLE rows outside weight_map. The sidecar
+    // is required, and goes through the usual path and duplicate checks.
+    if weights.contains_key("model.language_model.embed_tokens.trellis")
+        && weights.contains_key("lm_head.mul1")
+        && weights.keys().any(|k| k.ends_with(".ple.key_proj.weight"))
+        && !weights
+            .keys()
+            .any(|k| k.contains(".ngram_embedding.shard_"))
+    {
+        files.push("ngram_embedding.safetensors".into());
+    }
+    files.sort();
+    files.dedup();
+    files
+}
+
 /// Parse `model.safetensors.index.json` into tensor-to-shard ownership.
 pub fn parse_index_weight_map_json(json: &str) -> HashMap<String, String> {
     parse_index_weight_map_json_checked(json).unwrap_or_default()
@@ -1426,6 +1443,34 @@ mod tests {
         assert!(model.raw("a.weight").is_some());
         assert!(model.raw("b.norm").is_some());
         std::fs::remove_dir_all(repo).ok();
+    }
+
+    #[test]
+    fn exl3_ple_shard_is_required_only_when_not_indexed() {
+        let mut weights = parse_index_weight_map_json_checked(
+            r#"{"weight_map":{
+            "model.language_model.embed_tokens.trellis":"core.safetensors",
+            "lm_head.mul1":"core.safetensors"
+        }}"#,
+        )
+        .unwrap();
+        assert_eq!(index_shards(&weights), ["core.safetensors"]);
+        weights.insert(
+            "model.language_model.layers.1.ple.key_proj.weight".into(),
+            "core.safetensors".into(),
+        );
+        assert_eq!(
+            index_shards(&weights),
+            ["core.safetensors", "ngram_embedding.safetensors"]
+        );
+        weights.insert(
+            "model.ple_embedding.ngram_embedding.shard_0.trellis".into(),
+            "rows.safetensors".into(),
+        );
+        assert_eq!(
+            index_shards(&weights),
+            ["core.safetensors", "rows.safetensors"]
+        );
     }
 
     #[test]

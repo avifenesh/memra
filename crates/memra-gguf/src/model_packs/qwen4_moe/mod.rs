@@ -18,6 +18,8 @@ use super::qwen4_exp::{self, ArtifactLayout, ExpertDialect, NgramLayout};
 use super::*;
 use crate::config::HfConfig;
 
+pub mod exl3;
+
 /// The `Avifenesh/Qwen4-35B-A3B-NVFP4` layout (census 2026-12-12).
 pub const ARTIFACT_LAYOUT: ArtifactLayout = ArtifactLayout {
     experts: ExpertDialect::PerExpertModelopt,

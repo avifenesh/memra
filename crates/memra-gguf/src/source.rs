@@ -583,6 +583,11 @@ fn safetensors_storage(
     if info.dtype == "I32" && auxiliaries.is_empty() {
         return Ok((info.shape.clone(), StorageLayout::Integer(IntegerType::I32)));
     }
+    // Count the physical words of an EXL3 trellis. Only a format-aware binder
+    // can recover the logical projection from these words and its other planes.
+    if info.dtype == "I16" && auxiliaries.is_empty() {
+        return Ok((info.shape.clone(), StorageLayout::Integer(IntegerType::I16)));
+    }
     if auxiliaries.is_empty() {
         return Err(format!(
             "unsupported standalone safetensors dtype {}",
@@ -791,7 +796,7 @@ pub fn census_from_safetensors_headers(
     })
 }
 
-fn census_from_safetensors_model(model: &StModel) -> Result<TensorCensus, String> {
+pub fn census_from_safetensors_model(model: &StModel) -> Result<TensorCensus, String> {
     let headers = model
         .names()
         .map(|name| {
@@ -3530,6 +3535,23 @@ mod tests {
             expert_activation_precision_from_quant_algo(None),
             ExpertActivationPrecision::F32
         );
+    }
+
+    #[test]
+    fn safetensors_census_preserves_packed_trellis_words() {
+        let headers = BTreeMap::from([(
+            "lm_head.trellis".to_string(),
+            StInfo {
+                dtype: "I16".to_string(),
+                shape: vec![32, 8],
+                data_offsets: [0, 512],
+            },
+        )]);
+        let census = census_from_safetensors_headers(&headers).unwrap();
+        let row = &census.tensors[0].entry;
+        assert_eq!(row.physical_bytes, 512);
+        assert_eq!(row.shape, vec![32, 8]);
+        assert_eq!(row.storage, StorageLayout::Integer(IntegerType::I16));
     }
 
     #[test]

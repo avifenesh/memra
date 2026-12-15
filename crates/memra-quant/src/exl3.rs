@@ -1,4 +1,4 @@
-//! CPU oracle for integer-rate EXL3 projections using the MCG and MUL1 codebooks.
+//! CPU oracle for EXL3 projections using the MCG and MUL1 codebooks.
 //! The stored trellis represents a matrix in a rotated basis. Input and output
 //! scales and both 128-wide Hadamard transforms are part of a projection.
 
@@ -65,17 +65,29 @@ pub fn decode_tile(
     if !(1..=8).contains(&bits) || packed.len() != 32 * bits {
         return Err("EXL3 tile requires exactly 32 bytes per integer bit/weight (1..8)");
     }
+    decode_tile_rate2(codebook, packed, 2 * bits)
+}
+
+/// Twice the bitrate, so half steps have an exact integer representation.
+pub fn decode_tile_rate2(
+    codebook: Codebook,
+    packed: &[u8],
+    rate2: usize,
+) -> Result<[u16; 256], &'static str> {
+    if !(2..=16).contains(&rate2) || packed.len() != 16 * rate2 {
+        return Err("EXL3 tile size disagrees with twice the bitrate");
+    }
     let word = |index: usize| {
         let offset = 4 * (index % (packed.len() / 4));
         u32::from_le_bytes(packed[offset..offset + 4].try_into().unwrap())
     };
     let table = codebook.table();
-    let ring_bits = 256 * bits;
+    let ring_bits = 128 * rate2;
     let mut result = [0; 256];
     for position in 0..256 {
         // Each codeword ends at this position's newly appended bits and wraps
         // across the last word of the tile for the first positions.
-        let start = ((position + 1) * bits + ring_bits - 16) % ring_bits;
+        let start = ((position + 1) * rate2 / 2 + ring_bits - 16) % ring_bits;
         let pair = (u64::from(word(start / 32)) << 32) | u64::from(word(start / 32 + 1));
         let index = (pair >> (48 - start % 32)) as u16;
         let thread = position / 8;
@@ -84,6 +96,115 @@ pub fn decode_tile(
         let col = thread / 4 + (lane & 4) * 2;
         result[row * 16 + col] = table[usize::from(index)];
     }
+    Ok(result)
+}
+
+/// Decode a little-endian MUL1 row ring. Its symbol order differs from the
+/// MSB-first linear tiles. The last two symbols seed the wrapped state.
+pub fn decode_embedding_ring(raw: &[u8], bits: usize, out: &mut [f32]) -> Result<(), &'static str> {
+    if !matches!(bits, 6 | 8)
+        || out.len() < 4
+        || out.len() % 8 != 0
+        || raw.len() != 2 + out.len() * bits / 8
+    {
+        return Err("invalid EXL3 embedding ring");
+    }
+    let scale = fp16_to_f32(u16::from_le_bytes([raw[0], raw[1]]));
+    let stream = &raw[2..];
+    let symbol = |i: usize| {
+        let b = i * bits;
+        let j = b / 8;
+        let word = u16::from(stream[j]) | (u16::from(stream.get(j + 1).copied().unwrap_or(0)) << 8);
+        (word >> (b % 8)) & ((1 << bits) - 1)
+    };
+    let table = Codebook::Mul1.table();
+    let mut state = (symbol(out.len() - 2) << bits) | symbol(out.len() - 1);
+    for (i, v) in out.iter_mut().enumerate() {
+        state = (state << bits) | symbol(i);
+        *v = fp16_to_f32(table[state as usize]) * scale;
+    }
+    Ok(())
+}
+
+/// Unnormalized Sylvester transform. Apply the normalization once after both
+/// axes for a matrix, or after the single rotation for a token embedding.
+pub fn butterfly(x: &mut [f32]) {
+    debug_assert!(x.len().is_power_of_two());
+    let mut step = 1;
+    while step < x.len() {
+        for pair in x.chunks_exact_mut(2 * step) {
+            let (left, right) = pair.split_at_mut(step);
+            for (a, b) in left.iter_mut().zip(right) {
+                (*a, *b) = (*a + *b, *a - *b);
+            }
+        }
+        step *= 2;
+    }
+}
+
+/// Reconstruct the linear map in HF [out, in] order. Each output block is
+/// independent, so peak scratch stays at one 128x128 block per worker.
+pub fn reconstruct_mul1(
+    raw: &[u8],
+    rate2: usize,
+    su: &[f32],
+    sv: &[f32],
+) -> Result<Vec<f32>, &'static str> {
+    let (k, n) = (su.len(), sv.len());
+    if k == 0
+        || n == 0
+        || k % 128 != 0
+        || n % 128 != 0
+        || !(2..=16).contains(&rate2)
+        || k.checked_mul(n).and_then(|a| (a / 16).checked_mul(rate2)) != Some(raw.len())
+    {
+        return Err("invalid EXL3 reconstruction geometry");
+    }
+    let mut result = vec![0.; n * k];
+    let stride = rate2 * 16;
+    let workers = std::thread::available_parallelism()
+        .map_or(1, |v| v.get())
+        .min(8);
+    let step = (n / 128).div_ceil(workers) * 128;
+    std::thread::scope(|scope| {
+        for (batch, rows) in result.chunks_mut(step * k).enumerate() {
+            scope.spawn(move || {
+                let mut block = [0f32; 128 * 128];
+                for (chunk, dest) in rows.chunks_exact_mut(128 * k).enumerate() {
+                    let j = batch * step + chunk * 128;
+                    for i in (0..k).step_by(128) {
+                        for a in 0..8 {
+                            for b in 0..8 {
+                                let p = ((i / 16 + a) * (n / 16) + j / 16 + b) * stride;
+                                let tile =
+                                    decode_tile_rate2(Codebook::Mul1, &raw[p..p + stride], rate2)
+                                        .unwrap();
+                                for r in 0..16 {
+                                    for c in 0..16 {
+                                        block[(16 * a + r) * 128 + 16 * b + c] =
+                                            fp16_to_f32(tile[r * 16 + c]);
+                                    }
+                                }
+                            }
+                        }
+                        for row in block.chunks_exact_mut(128) {
+                            butterfly(row);
+                        }
+                        for col in 0..128 {
+                            let row = &mut dest[col * k + i..col * k + i + 128];
+                            for r in 0..128 {
+                                row[r] = block[r * 128 + col];
+                            }
+                            butterfly(row);
+                            for r in 0..128 {
+                                row[r] *= su[i + r] * (sv[j + col] / 128.);
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    });
     Ok(result)
 }
 
@@ -164,6 +285,90 @@ pub fn project(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn mul1_alternating_steps_match_independent_trellis_oracle() {
+        // exllamav3 tests/testlib/trellis.py dequant_rotated, 3.5/4/5/8 bpw
+        for (rate, expected) in [
+            (7, 0x4fea13ad73a1f2bc),
+            (8, 0xc6924c0d3013c697),
+            (10, 0x32eafa176749adc3),
+            (16, 0xe8ac1ab767621de8),
+        ] {
+            let data: Vec<_> = (0..16 * rate).map(|i| (197 * i + 7) as u8).collect();
+            assert_eq!(
+                fingerprint(&decode_tile_rate2(Codebook::Mul1, &data, rate).unwrap()),
+                expected
+            );
+        }
+    }
+
+    #[test]
+    fn row_rings_match_ngram_codec_across_wrap_and_word_boundaries() {
+        // ExLlamaV3 ngram_codec.dequant_rows: scale 0.5, embedding signs +1.
+        for (bits, dim, expected) in [
+            (
+                6,
+                256,
+                [
+                    -0.6234865,
+                    -0.49504519,
+                    0.18165874,
+                    0.5630355,
+                    -0.14915276,
+                    0.31050777,
+                ],
+            ),
+            (
+                8,
+                128,
+                [
+                    0.8515625,
+                    -0.34594727,
+                    -0.068603516,
+                    0.2866211,
+                    0.07354736,
+                    -0.9248047,
+                ],
+            ),
+        ] {
+            let mut raw = 0x3800u16.to_le_bytes().to_vec();
+            for i in 0..dim * bits / 16 {
+                raw.extend_from_slice(&((3927 * i + 1123 + 32768) as u16).to_le_bytes());
+            }
+            let mut y = vec![0.; dim];
+            decode_embedding_ring(&raw, bits, &mut y).unwrap();
+            if bits == 6 {
+                butterfly(&mut y);
+                for v in &mut y {
+                    *v /= 16.;
+                }
+            }
+            for (i, v) in [0, 1, 7, 33, 63, dim - 1].into_iter().zip(expected) {
+                assert!(
+                    (y[i] - v).abs() < 1e-6,
+                    "K={bits} index {i}: {} vs {v}",
+                    y[i]
+                );
+            }
+            assert!(decode_embedding_ring(&raw[2..], bits, &mut y).is_err());
+        }
+    }
+
+    #[test]
+    fn dense_reconstruction_matches_rectangular_f64_matvec() {
+        let data: Vec<u8> = (0..128 * 256).map(|i| (i * 173 + i / 17) as u8).collect();
+        let su: Vec<u16> = (0..128).map(|i| 0x3800 + i).collect();
+        let sv: Vec<u16> = (0..256).map(|i| 0x3500 + i).collect();
+        let x: Vec<f64> = (0..128).map(|i| (i as f64 * 0.35).sin()).collect();
+        let expected = project(Codebook::Mul1, &data, 8, &su, &sv, &x).unwrap();
+        let scales = |v: &[u16]| v.iter().copied().map(fp16_to_f32).collect::<Vec<_>>();
+        let rows = reconstruct_mul1(&data, 16, &scales(&su), &scales(&sv)).unwrap();
+        for (row, y) in rows.chunks_exact(128).zip(expected) {
+            let actual: f64 = row.iter().zip(&x).map(|(a, b)| f64::from(*a) * b).sum();
+            assert!((actual - y).abs() < 1e-5);
+        }
+    }
 
     // Golden tiles and projection from exllamav3 db26d5d8, tests/testlib/trellis.py.
     #[test]
