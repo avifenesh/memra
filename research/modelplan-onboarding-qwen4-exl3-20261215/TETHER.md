@@ -67,6 +67,41 @@ excluding workspaces and target storage. The host tables use 254,279,680
 bytes. The probe uses the target's full packed head with generation padding
 masked. It does not load MTP alongside Tether.
 
+The ID probe checks the loaded MTP block against the selected drafter
+and reports `mtp_loaded` in the configuration line. On the HTTP route,
+check the `[q4e-serve] drafter=... mtp_loaded=false` startup line. The
+server also prints a global speculative policy table; that table is not
+a list of loaded tensors. For live device bytes, subtract the `used`
+field of `target_pool_bytes` from `loaded_pool_bytes` in a Tether run.
+The MTP control loads its block with the target, before the first sample.
+
+## Experimental draft admission
+
+The ID probe accepts per-request JSON fields. Omit them for fixed depth.
+
+* `adaptive: true` sets the next parallel draft depth to the preceding
+  accepted count plus one, capped at the requested depth.
+* `cutoff` in `[0,1]` limits verification to a prefix using cumulative
+  confidence. At least one proposal is retained. The block drafter still
+  computed every slot in `block_widths[i][0]`; only `block_widths[i][1]`
+  proposals go into the verifier, alongside the bonus.
+* For Tether, positive `fixed_cost` replaces the cutoff. It maximizes
+  `(1 + sum of cumulative slot probabilities) / (fixed_cost + depth)`,
+  breaking ties toward shorter blocks, with a minimum of two proposals
+  when available. The probabilities come from a softmax over the 16
+  candidates; they are not calibrated acceptance rates.
+* `inspect: true` follows plain greedy decoding and records the Tether
+  candidates, chosen path and confidence at every nonterminal anchor.
+  The [inspection runner](tools/ada_tether_inspect.py) reconstructs
+  block boundaries and accepted prefixes from this independent trajectory.
+
+The [admission runner](tools/ada_admission.py) reverses the order of
+policies on the second pass. `verify_ms` ends after target readback;
+`rewind_ms` measures host dispatch, not synchronized GPU time. `chain_ms`
+and `replay_ms` distinguish proposals from catch-up. Compare proposal
+depths on the same binary and report actual emitted tokens separately
+from `1 + accepted / rounds` when the budget truncates the last round.
+
 ## Reproduction
 
 The portable PyTorch check needs only the public config and weights.

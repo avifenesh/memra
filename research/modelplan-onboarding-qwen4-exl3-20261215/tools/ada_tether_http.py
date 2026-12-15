@@ -150,6 +150,9 @@ def main():
             reader.start()
             try:
                 check(loaded.wait(300) and proc.poll() is None, log.name)
+                mode = "tether-v4" if depth else "none"
+                check(f"[q4e-serve] drafter={mode} mtp_loaded=false" in Path(log.name).read_text(),
+                      "server did not confirm MTP-free residency")
                 rows = suite(args, "http://" + addr, depth, cases, reference)
                 if not depth:
                     reference = rows
