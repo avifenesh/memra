@@ -58,6 +58,7 @@ maximum absolute error divided by the reference absolute maximum must be
 at most `1e-5` separately for each layer, normalized selector input and
 pre-head state. The [RTX 5090 Laptop check](tether/sm120a.log) reached
 `1.77e-6` or less across all widths against the training implementation.
+The [portable check](tether/portable-sm120a.log) reached `1.65e-6` or less.
 
 The second check wraps a 256-row residual ring, verifies nine inputs,
 keeps two ending in EOS and discards seven. PyTorch reads the dequantized
@@ -72,6 +73,12 @@ were `5.55e-7` on [published](tether/published-portable.json) and
 `5.74e-7` on [candidate](tether/quality-443-portable.json) inputs.
 This comparison tests the drafter on target state. It does not independently
 qualify the target, packed head or serving path.
+
+On the published checkpoint, [13 boundary cases](tether/boundary.json)
+covered budgets 1–12 and 23, one-token prompts, EOS resets and lengths
+around 16, 128 and 1,024 tokens. Both depth 3 and depth 8 matched plain
+tokens and stop offsets with Q8 KV/index and again with F32 KV/index.
+The BF16 trunk was common to both cache settings.
 
 The [campaign](tools/ada_tether.sh) checks continuations and stop offsets
 against plain generation, times the warmed suite at multiple depths and

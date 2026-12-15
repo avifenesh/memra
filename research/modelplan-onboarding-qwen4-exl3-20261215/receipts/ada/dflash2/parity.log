@@ -1,0 +1,23 @@
+[dspark] precision=bf16 (MEMRA_DFLASH_PREC set)
+[dspark] harvest=dflash (checkpoint census dflash2=true strategy_dspark=false, MEMRA_DSPARK_HARVEST unset)
+[dspark] verify-window=Ladder (signal dflash2 selector-q, profile memra-server, MEMRA_DSPARK_VT unset)
+loaded dflash2 draft: 5 layers, hidden 2048, block 8, taps [19, 23, 27, 31, 35], window 2048 (is_causal Some(true))
+geometry OK (20 fields vs d2-oracle/dflash2-geometry.txt): ctx=8 hidden=2048 n_taps=5 block=8 window=2048 rank=256 top_k=16 conv k=2/g16 win-cell ctx=24 window=16 harvest=dflash (nd=7, first_row=1)
+ctx_features: maxdiff 2.384e-6 (idx 5997: got -4.6423435 want -4.642346), rel-to-max 5.136e-7 -> PASS
+final: maxdiff 6.342e-5 (idx 15124: got 6.555446 want 6.5553827), rel-to-max 3.565e-6 -> PASS
+[bf16-tc] flag=off (MEMRA_PP_BF16; engagement is the per-shape ENGAGED line + the dispatch counter)
+cached window: maxdiff 1.249e-4 (idx 14001: got 4.8659 want 4.866025), rel-to-max 3.869e-6 -> PASS
+causal prefix 2: maxdiff 3.165e-5 (idx 3444: got -0.40277633 want -0.40280798), rel-to-max 2.197e-6 -> PASS
+causal prefix 3: maxdiff 3.242e-5 (idx 4253: got -11.158332 want -11.158364), rel-to-max 1.623e-6 -> PASS
+causal prefix 4: maxdiff 5.054e-5 (idx 7306: got -3.8791497 want -3.8790991), rel-to-max 2.530e-6 -> PASS
+causal prefix 5: maxdiff 5.054e-5 (idx 7306: got -3.8791497 want -3.8790991), rel-to-max 2.530e-6 -> PASS
+causal prefix 6: maxdiff 5.388e-5 (idx 11397: got -4.8770914 want -4.8771453), rel-to-max 2.697e-6 -> PASS
+causal prefix 7: maxdiff 1.249e-4 (idx 14001: got 4.8659 want 4.866025), rel-to-max 3.869e-6 -> PASS
+final_win (window mask): maxdiff 8.392e-5 (idx 13818: got 4.693184 want 4.693268), rel-to-max 2.599e-6 -> PASS
+conv prepare: maxdiff 1.526e-5 (idx 10122: got 23.08559 want 23.085606), rel-to-max 2.926e-7 -> PASS
+conv finish: maxdiff 1.240e-5 (idx 10217: got 10.575321 want 10.575309), rel-to-max 2.094e-7 -> PASS
+[topk-shards] engaged: rows=7 cols=248320 k=16 shards=16 (MEMRA_TOPK_SHARDS=1)
+selector topk indices: PASS (EXACT)
+selector topk values: maxdiff 0.000e0 (idx 0: got 4.4563255 want 4.4563255), rel-to-max 0.000e0 -> PASS
+selector path: got [111268, 240182, 211990, 63375, 194408, 56403, 94659] want [111268, 240182, 211990, 63375, 194408, 56403, 94659] -> PASS (EXACT)
+== dflash2_parity: ALL PASS ==

@@ -1,0 +1,25 @@
+{
+  "base_objects_verified": 1190,
+  "dflash2_objects_verified": 81,
+  "dflash2_bindings": 91,
+  "bytes": 22429077760,
+  "transformation": {
+    "type": "append_dflash2_safetensors",
+    "parent_artifact_id": "903bbbf981e743e2b2e26187f850486d",
+    "source": {
+      "base": "4236d97bc7632ebd85dc76e5044935fcd1b73cf3",
+      "draft": "162f0a55c9d0649a91eaf7d4514df15f6c5c95c8",
+      "config_sha256": "62812584d0cb5a1824a8141d7996cd546a97df952fe785a8e6e0c07e96a0801f",
+      "safetensors_sha256": "50dd263ecee4e8e8ec26c1a7c3d3b9630450305483c35cad2f4b60cb7ad3dc9d",
+      "matrix_format": "bf16"
+    },
+    "dflash2_bytes": 790317568
+  },
+  "objects": 1271,
+  "object_map_sha256": "70d157e937e2265f9f8ff485988b9974b7b2ddf2695c7e7f8a3704d5daf23832",
+  "components_equal": true,
+  "physical_sha256": "f90048e58959d1e18e2edcf0ee744838796923e856629ae8d72da7264e74ef28",
+  "linux_sha256": "5e440ab9aa58c7ba6ff184d044e509660e601129ddd514c67dce568e9f28948c",
+  "physical_id": "296781af36d4410bab8f903df671f17d",
+  "linux_id": "ee90c9b5c7834a93a996a5bb76c2483e"
+}

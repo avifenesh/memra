@@ -18,6 +18,11 @@ the same plan. The physical shard list includes the n-gram table outside the
 main weight map. Its 20,800,491,544 bytes are host-mapped; measure page faults
 and available host memory separately from device allocations.
 
+The single-GPU runner supports two external drafters:
+[Tether v4](TETHER.md) reads live target state, while
+[causal DFlash2](DRAFT.md) builds a separate cache from five target reads.
+Both use the same target verifier and rewind after a rejection.
+
 ## Fidelity
 
 One deterministic pass per cell on an RTX PRO 6000 Blackwell Max-Q.
@@ -123,6 +128,35 @@ per-request acceptance counts matched across six runs. Timed requests
 used 1,424 rounds and accepted 1,640 of 2,848 drafts in every run.
 The [GPU gate](receipts/ada/dense-sm89.tsv) covers packed expert routing,
 short projections and chunked speculative prefill.
+
+Pairing two weight rows in the first hyper-connection stage improved
+MTP2 again. Across [three more alternating pairs](receipts/ada/ab-hc2/summary.json),
+median decode rose from 164.95 to 167.82 tok/s and wall throughput from
+155.17 to 157.66 tok/s. Median paired ratios were 1.017 and 1.016. All
+six processes matched on tokens, stops and per-request acceptance counts.
+The [boundary suite](receipts/ada/hc2-edges/) matched eager decoding on
+18 prompts at depths 1, 2, 3 and 8. On [Ada](receipts/ada/hc2-sm89.tsv)
+and [Blackwell Laptop](receipts/gpu120-hc2.tsv) the two-to-four-token
+stage matched independent one-token launches bit for bit.
+
+In a separate run, [Memra with a Q4 DFlash2 drafter](receipts/ada/dflash2/matched.tsv)
+peaked at 145.90 decode tok/s at depth three versus 112.93 plain and
+166.09 MTP2. The [timed requests](receipts/ada/dflash2/acceptance.tsv)
+took 1,440 DFlash2 rounds versus 1,424 MTP rounds. DFlash2 spent 3.30 s
+drafting and 18.40 s verifying versus 2.36 s and 16.22 s for MTP2.
+Both controls and all three DFlash2 depths matched plain tokens and stops.
+
+[NInfer-all](receipts/ada/ni-all/matched.log) used its own WaveCut
+IQ4_XS weights and FP8 cache. Its BF16 DFlash2 attachment raised decode
+from 255.96 to 262.19 tok/s and wall throughput from 248.17 to 253.43.
+The backend reported 614 accepted tokens from 2,068 drafts in 517 rounds.
+All 26 continuations and stops matched plain. The
+[attachment comparison](receipts/ada/ni-all/attachment.json) checks the
+1,271 object hashes and binding map across two builds with distinct IDs.
+On the plain arm, [math](receipts/ada/ni-all/math-k0.jsonl) scored 36/40.
+The [paired comparison](receipts/ada/ni-all/versus-pub.log) against Memra
+on the published checkpoint gave 69 versus 75 correct choices and tail KL
+0.03277 versus 0.03059. The interval for the KL difference included zero.
 
 The [exact-indexer depth sweep](receipts/ada/depth.tsv) kept all 26
 continuations and stop offsets identical to eager decoding at each depth
