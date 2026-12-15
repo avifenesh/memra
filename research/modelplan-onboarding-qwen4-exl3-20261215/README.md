@@ -296,6 +296,32 @@ OMP_NUM_THREADS=4 CUDA_VISIBLE_DEVICES='' python "$tools/ada_hc_reference.py" \
   "$TARGET" "$EXLLAMA/exllamav3/modules/quant/exl3_lib/ngram_codec.py" "$TRACE" "$REFERENCE"
 ```
 
+The [block-zero CPU replay](tools/ada_gdn_reference.py) decodes MUL1
+tiles and both Walsh transforms, then evaluates the four-token recurrence
+in trained head order, the residual update, the second mixer and the
+shared and routed experts. Weight reconstruction uses F32, with one
+BF16 rounding for the BF16 trunk. Activation math uses float64.
+
+| Maximum absolute difference, last token | Memra F32 | Memra BF16 | ExLlamaV3 |
+| --- | ---: | ---: | ---: |
+| Recurrent output from token IDs | 9.77e-7 | 4.11e-7 | 8.50e-3 |
+| Expert output from the captured mixer row | 7.04e-8 | 1.59e-7 | 9.96e-5 |
+| Expert output from token IDs | 8.25e-8 | 2.86e-7 | 7.77e-4 |
+
+Each entry bounds both the [published](receipts/trace-v3-published/gdn-moe.json)
+and [candidate](receipts/trace-v3-quality-443/gdn-moe.json) runs. ExLlamaV3
+is compared to the F32 reference. The CPU router picked the same ordered
+eight experts for every input; these are recomputed choices, not device
+traces. The smaller local error for ExLlamaV3 shows that the incoming
+activation accounts for much of the difference at this site.
+
+```sh
+# Set ROWS to the matching trace-v3-*/rows.sha256 file for the archived run.
+OMP_NUM_THREADS=4 CUDA_VISIBLE_DEVICES='' python "$tools/ada_gdn_reference.py" \
+  "$TARGET" "$EXLLAMA/exllamav3/modules/quant/exl3_lib/ngram_codec.py" \
+  "$TRACE" "$REFERENCE" --rows "$ROWS"
+```
+
 ## Numeric gates
 
 On the published checkpoint, F32 short-row projections originally changed
