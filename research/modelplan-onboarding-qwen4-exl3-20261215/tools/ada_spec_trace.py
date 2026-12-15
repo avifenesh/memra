@@ -4,7 +4,7 @@ from collections import Counter, namedtuple
 import json
 from pathlib import Path
 import sqlite3
-from statistics import median
+from statistics import mean, median
 
 
 Kernel = namedtuple("Kernel", "start end name gx gy")
@@ -64,6 +64,43 @@ def component(k):
     return "other"
 
 
+def rewind_intervals(kernels, copies, verifies, row):
+    """Count just the GDN state restores between consecutive full K3 blocks.
+
+    A prefix reject copies 32 x 128 x 128 FP32 values in each of 30 layers.
+    The end of the request can lack a bonus, so exclude the last block and
+    any interval followed by a short verification. No cutoff/adaptive runs.
+    """
+    spec = row["spec"]
+    assert row["stop"] is None and len(row["tokens"]) == row["processed"]
+    assert not spec["adaptive"] and not spec["cutoff"] and not spec.get("fixed_cost")
+    ends = [1] + [end for end, _ in spec["round_wall_ms"]]
+    assert ends[-1] == row["processed"] and len(ends) == 1 + spec["rounds"] + spec["plain_steps"]
+    if spec.get("block_widths"):
+        widths = spec["block_widths"]
+        assert len(widths) == spec["rounds"]
+        assert widths[:len(verifies)] == [[3, 3]] * len(verifies)
+        assert all(a == b < 3 for a, b in widths[len(verifies):])
+    else:
+        assert spec["drafted"] == 3 * spec["rounds"] and len(verifies) == spec["rounds"]
+    events = [(a, b) for a, b, kind, size in copies if kind == 8 and size == 32 * 128 * 128 * 4]
+    groups = {"reject": [], "full": []}
+    for i, ((_, prev_end), (next_start, _)) in enumerate(zip(verifies, verifies[1:])):
+        start, end = kernels[prev_end-1].end, kernels[next_start].start
+        kept = ends[i+1] - ends[i]
+        assert 1 <= kept <= 4 and end > start
+        restores = [(a, b) for a, b in events if start <= a < end]
+        assert len(restores) == (30 if kept < 4 else 0), (i, kept, len(restores))
+        assert all(a <= b <= end for a, b in restores)
+        groups["full" if kept == 4 else "reject"].append(
+            (end-start, len(restores), sum(b-a for a, b in restores)))
+    for kind, group in groups.items():
+        if group:
+            gaps, counts, durations = zip(*group)
+            print("inter_verify", kind, len(group), "mean_gap_us", round(mean(gaps)/1e3, 3),
+                  "gdn_copies_per_gap", counts[0], "mean_copy_sum_us", round(mean(durations)/1e3, 3))
+
+
 def analyze(path, receipt):
     cfg, *requests = [json.loads(s) for s in receipt.read_text().splitlines() if s.startswith("{")]
     assert cfg["depth"] == 3 and cfg["drafter"] in ("tether-v4", "mtp")
@@ -75,7 +112,7 @@ def analyze(path, receipt):
             "select k.start,k.end,s.value,k.gridX,k.gridY from CUPTI_ACTIVITY_KIND_KERNEL k "
             "join StringIds s on k.shortName=s.id order by k.start")]
         copies = list(db.execute("select start,end,copyKind,bytes from CUPTI_ACTIVITY_KIND_MEMCPY order by start"))
-    totals, handoff = {}, []
+    totals, handoff, verifies = {}, [], []
     for name, start, end in spans(kernels, tether):
         row = Counter()
         # CUPTI can report slightly overlapping intervals on one stream.
@@ -88,6 +125,8 @@ def analyze(path, receipt):
         row["kernel_sum"] = sum(row.values()) - row["between_kernels"]
         row["kernel_span"] = cursor - kernels[start].start
         row["kernel_union"] = row["kernel_span"] - row["between_kernels"]
+        if name == "verify":
+            verifies.append((start, end))
         if name == "tether":
             begin, finish = kernels[end-1].end, kernels[end].start
             block = [(a,b,kind,size) for a,b,kind,size in copies if begin <= a < finish]
@@ -106,6 +145,7 @@ def analyze(path, receipt):
              for key in sorted(set().union(*rows))}))
     if handoff:
         print("selector_to_verify_gap_median_us", round(median(handoff)/1e3, 3))
+    rewind_intervals(kernels, copies, verifies, requests[-1])
 
 
 if __name__ == "__main__":

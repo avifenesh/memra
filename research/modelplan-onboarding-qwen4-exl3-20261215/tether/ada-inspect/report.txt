@@ -1,0 +1,42 @@
+case anchors covered unary selected rescues losses
+queue-0 191 184 152 151 2 3
+archive-0 191 152 82 83 8 7
+rust-0 191 185 138 135 1 4
+json-0 191 180 164 162 3 5
+he-0 191 182 136 135 4 5
+ops-0 191 179 126 125 5 6
+ru-0 191 167 108 106 6 8
+sql-0 191 191 176 174 1 3
+all anchors: 1528 absent 108 in set but missed 349 net selector gains -11
+bucket N mean_confidence observed_first_slot_accuracy
+1 34 0.1723 0.1176
+2 104 0.2507 0.1923
+3 123 0.3486 0.252
+4 120 0.4524 0.3417
+5 85 0.5465 0.4353
+6 88 0.6465 0.5455
+7 97 0.7492 0.6495
+8 116 0.8535 0.7586
+9 761 0.9836 0.9711
+cost decode wall rounds computed verified accepted draft_ms verify_ms rewind_ms
+None 147.888 140.108 1318 5222 5222 1730 2.3249 13.7402 0.1427
+4.5 163.866 154.379 1354 5370 3326 1694 2.3107 11.6672 0.1184
+paired gain % [estimate, 95% lower, upper]: decode [10.804, 7.68, 13.926] wall [10.186, 7.174, 13.199]
+9.0 162.482 153.174 1332 5282 3586 1716 2.3145 11.9859 0.1259
+paired gain % [estimate, 95% lower, upper]: decode [9.869, 6.313, 13.462] wall [9.326, 5.928, 12.776]
+depth slot reached top16 unary selected rescues losses (unique prompts)
+2 1 753 675 480 473 17 24
+2 2 471 401 280 298 25 7
+matched round boundaries, both orders: 1506
+3 1 693 617 420 413 18 25
+3 2 412 344 244 256 22 10
+3 3 254 219 145 161 19 3
+matched round boundaries, both orders: 1386
+4 1 659 586 398 386 14 26
+4 2 385 315 223 241 24 6
+4 3 238 200 131 146 19 4
+4 4 146 133 84 92 12 4
+matched round boundaries, both orders: 1318
+unary simulated K4 rounds 661 tokens/round 2.3041
+selected simulated K4 rounds 659 tokens/round 2.3126
+coverage simulated K4 rounds 440 tokens/round 3.4659

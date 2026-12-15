@@ -236,6 +236,102 @@ and manifests for regenerating the raw arrays.
 
 ## RTX 4090 results
 
+### What limits Tether on the historical prompts?
+
+On the published target, MTP emitted more tokens per round in all six
+domains of the [historical suite](tether/historical-tether-suite.json).
+The difference persists at identical prefixes. Of 1,554 positions where
+both depth-three runs started a round with room for all proposals and
+a bonus, Tether won 153 and lost 360 by accepted prefix length. At depth
+two the counts were 158 wins and 339 losses at 1,735 shared positions.
+These are matched positions, not independent statistical trials.
+
+One warmed process per arm, ten warmups and 14 timed requests (6,016
+generated tokens per arm). The [inputs](tether/ada-cross/inputs.jsonl)
+use the reasoning-off template, including the same history for every
+turn. All four arms matched [plain](tether/ada-cross/plain.jsonl) on all
+24 requests. Same [binary and target](tether/ada-cross/program.sha256),
+BF16 trunk, Q8 KV/index, chunk 128, eager execution and unset TF32
+override. Decode and wall columns are geometric means of request rates.
+Yield is the arithmetic mean of actual emitted tokens per speculative
+round per request, excluding the first token and plain tails.
+
+| Draft | Decode tok/s | Wall tok/s | Yield | Rounds | Draft ms/round |
+|---|---:|---:|---:|---:|---:|
+| [Tether 2](tether/ada-cross/tether2.jsonl) | 117.11 | 110.21 | 2.2010 | 2,778 | 4.809 |
+| [MTP2](tether/ada-cross/mtp2.jsonl) | 135.60 | 126.15 | 2.3285 | 2,622 | 1.625 |
+| [Tether 3](tether/ada-cross/tether3.jsonl) | 113.50 | 106.93 | 2.5152 | 2,485 | 5.350 |
+| [MTP3](tether/ada-cross/mtp3.jsonl) | 130.63 | 121.70 | 2.7351 | 2,279 | 2.414 |
+
+Draft time is total time excluding draft prefill divided by total rounds.
+MTP2 omitted seven final bonuses and MTP3 omitted six. The [report](tether/ada-cross/report.txt)
+reconstructs these cases from the boundaries and checks acceptance
+histograms and device residency. The two drafters ran separately. This
+replays prompts and budgets, not another engine's cache, precision or
+counter semantics. Cross-engine acceptance comparisons need original
+drafted, accepted and emitted counts.
+
+### Paying for fewer verification rows
+
+The [depth-four experiment](tether/ada-inspect/report.txt) kept the draft
+block and chose the length of the prefix to verify. The `fixed_cost=4.5`
+policy verified 36% fewer proposals, gave up 36 accepted tokens and took
+36 extra rounds. Verification fell from 13.74 to 11.67 ms per round.
+Drafting stayed near 2.32 ms. This is a verification saving; the draft
+and target still run in separate stages.
+
+| Policy | Computed | Verified | Accepted | Decode tok/s | Wall tok/s |
+|---|---:|---:|---:|---:|---:|
+| Fixed depth 4 | 5,222 | 5,222 | 1,730 | 147.89 | 140.11 |
+| Cost 4.5 | 5,370 | 3,326 | 1,694 | 163.87 | 154.38 |
+| Cost 9 | 5,282 | 3,586 | 1,716 | 162.48 | 153.17 |
+
+One [warmed interleaved sweep](tether/ada-inspect/rates.jsonl) on the
+published target, two warmups, eight primes and 16 timed requests per
+policy. The second pass reversed the prompt and policy order. Every
+continuation and stop matched plain. Geometric mean paired decode gain
+for cost 4.5 was 10.80% (95% interval 7.68–13.93%); wall gain was 10.19%
+(7.17–13.20%). The [checker](tools/ada_selector_report.py) averages the
+two log ratios per prompt and resamples eight prompts 20,000 times. These
+intervals describe prompt variation within one sweep. Independent
+repetitions and thermal controls are still needed for a default.
+
+The [plain-path trace](tether/ada-inspect/inspect.jsonl) contains 1,528
+first-slot predictions. The correct ID appeared in 1,420 top-16 sets.
+The unary winner hit 1,082 times; the selected path hit 1,071 (30 rescues,
+41 losses). Later slots change that tradeoff: replaying the actual walk
+at depth four took 659 rounds versus 661 in a unary simulation. The
+checker reproduced every observed depth 2/3/4 boundary across
+1,506/1,386/1,318 timed rounds. The candidate sets alone do not explain
+the gap to MTP.
+
+```sh
+python tools/ada_cross_report.py tether/ada-cross tether/historical-tether-suite.json
+python tools/ada_selector_report.py tether/ada-inspect tether/ada-integrated/published/speed
+```
+
+### Draft handoff and rewind
+
+The [Tether](tether/ada-trace/tether3.trace.txt) and
+[MTP](tether/ada-trace/mtp3.trace.txt) Nsight captures each cover one
+64-token request after a warmup. Their 24 full four-row verification spans
+averaged 12.66 and 12.73 ms respectively. Tether's 2.08 ms draft span
+included 0.970 ms of dense kernels, 0.578 ms of packed head kernels and
+0.032 ms of top-k kernels. The median gap from the last draft kernel
+to the first target kernel was 79 µs, including transfers and host work.
+Eliminating that gap alone would recover less than 1% of a typical round.
+
+Between consecutive full-width verification blocks, each rejection
+restored 30 recurrent states of 2 MiB each. The mean summed device copy
+duration was 139 µs per rejected block in both captures. Full acceptance
+needed no such copies. The [parser](tools/ada_spec_trace.py) checks this
+against the actual commit boundaries: 17 rejected and six full for
+Tether, 15 rejected and eight full for MTP. These are profiled spans,
+not uninstrumented throughput. The [source hashes](tether/ada-trace/sources.sha256)
+identify the raw profiles. Given an exported SQLite trace, run
+`python tools/ada_spec_trace.py TRACE.sqlite tether/ada-trace/tether3.jsonl`
+or use the matching `mtp3.jsonl`.
+
 ### Integrated verifier, selector and prefix rollback
 
 One warmed sweep per arm at [ad3875f10e](https://github.com/avifenesh/memra/commit/ad3875f10ec33cfc98835a4500771efcd260813c)

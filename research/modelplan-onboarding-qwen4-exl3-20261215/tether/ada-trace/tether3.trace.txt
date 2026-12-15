@@ -1,0 +1,6 @@
+tether-v4 full K3 24 of 25 rounds
+tether 24 mean_us {"attention": 104.836, "between_kernels": 195.102, "dense": 969.845, "gdn": 25.324, "kernel_span": 2079.436, "kernel_sum": 1884.334, "kernel_union": 1884.334, "other": 173.713, "packed_head": 578.181, "topk": 32.436}
+verify 24 mean_us {"attention": 174.306, "between_kernels": 1503.705, "dense": 3998.635, "experts": 2225.59, "gdn": 635.392, "hc": 1565.983, "kernel_span": 12662.268, "kernel_sum": 11158.563, "kernel_union": 11158.563, "other": 1882.256, "packed_head": 676.401}
+selector_to_verify_gap_median_us 79.28
+inter_verify reject 17 mean_gap_us 2494.175 gdn_copies_per_gap 30 mean_copy_sum_us 138.927
+inter_verify full 6 mean_gap_us 2240.409 gdn_copies_per_gap 0 mean_copy_sum_us 0.0
