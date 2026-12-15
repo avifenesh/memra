@@ -13629,7 +13629,7 @@ impl Qwen4ExpGpu {
             (b, crate::QT_F32, hidden * 4)
         };
         let table = de.upload_u8(&bytes)?;
-        println!(
+        eprintln!(
             "[qwen4exp-spec] deferred-chain embed table armed: {} rows x {hidden} ({}, {:.1} MiB, dev {}{})",
             rows,
             if clean {
@@ -21152,7 +21152,10 @@ pub struct SpecReport {
     /// hist[a] = rounds that accepted exactly `a` drafts (a in 0..=k).
     pub accept_hist: Vec<u64>,
     pub draft_ms: f64,
+    /// Target forward through greedy readback. Excludes prefix rollback.
     pub verify_ms: f64,
+    /// Wall time dispatching target rollback, without a forced device sync.
+    pub rewind_ms: f64,
     pub prefill_ms: f64,
     /// Wall time until the first target token is available, including draft prefill.
     pub first_token_ms: f64,
@@ -22293,7 +22296,9 @@ impl Qwen4ExpGpu {
 
             // ---- rewind trunk to the accepted rows; draft catch-up replay.
             if tlen > 1 {
+                let rewind = Instant::now();
                 self.verify_rewind(e, state, a + 1)?;
+                report.rewind_ms += rewind.elapsed().as_secs_f64() * 1e3;
             }
             self.mtp_rewind(dstate, m)?;
             let t_draft2 = Instant::now();

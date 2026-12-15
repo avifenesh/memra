@@ -1,7 +1,7 @@
 //! Tether v4 reads the committed target state. The only sequence-dependent
 //! buffers here are indices into existing QSA pages; no draft KV or replay.
 use super::*;
-use crate::dflash::{dflash2_guard_candidates, dflash2_walk_greedy};
+use crate::dflash::{dflash2_guard_candidates, dflash2_walk_greedy_q};
 use memra_gguf::safetensors::StShard;
 use sha2::{Digest, Sha256};
 use std::path::Path;
@@ -473,7 +473,14 @@ impl Tether {
         Ok((u, head))
     }
 
-    fn select(&self, e: &Engine, u: &F, logits: &F, n: usize, bonus: u32) -> Res<Vec<u32>> {
+    fn select(
+        &self,
+        e: &Engine,
+        u: &F,
+        logits: &F,
+        n: usize,
+        bonus: u32,
+    ) -> Res<(Vec<u32>, Vec<f32>)> {
         // The selector always takes 16 candidates over the full physical head.
         // Use the exact warp merge (descending score, then ascending token ID).
         let (vals, ids) = e
@@ -486,7 +493,7 @@ impl Tether {
         if !vals.iter().chain(&proj).all(|x| x.is_finite()) {
             return Err("nonfinite Tether selection".into());
         }
-        Ok(dflash2_walk_greedy(
+        Ok(dflash2_walk_greedy_q(
             &self.pred, &self.succ, V, 256, 16, &vals, &ids, &proj, bonus, n,
         ))
     }
@@ -542,7 +549,7 @@ impl Tether {
         s: &mut Qwen4ExpState,
         bonus: u32,
         n: usize,
-    ) -> Res<Vec<u32>> {
+    ) -> Res<(Vec<u32>, Vec<f32>)> {
         self.propose_inner(e, m, s, bonus, n, None)
     }
 
@@ -554,7 +561,7 @@ impl Tether {
         bonus: u32,
         n: usize,
         capture: Option<&Path>,
-    ) -> Res<Vec<u32>> {
+    ) -> Res<(Vec<u32>, Vec<f32>)> {
         let len = s.pos;
         let win = Window::new(e, len, n)?;
         let save = |name: &str, x: &F| -> Res<()> {
@@ -654,7 +661,7 @@ impl Tether {
             save("u", &u)?;
             save("head", &head)?;
             save("logits", &logits)?;
-            std::fs::write(dir.join("path.json"), serde_json::to_vec(&proposals)?)?;
+            std::fs::write(dir.join("path.json"), serde_json::to_vec(&proposals.0)?)?;
         }
         s.ws.put_f32("tether.logits", logits);
         Ok(proposals)
@@ -687,7 +694,7 @@ impl Tether {
         if s.pos != 1067 || s.tokens[1065..] != feed[..2] || bonus >= 248077 {
             return Err("invalid retained prefix".into());
         }
-        let proposals = self.propose_inner(e, m, &mut s, bonus, 8, Some(dir))?;
+        let (proposals, _) = self.propose_inner(e, m, &mut s, bonus, 8, Some(dir))?;
         println!("Tether retained=2 rejected=7 bonus={bonus} proposals={proposals:?}");
         Ok(())
     }
@@ -778,7 +785,7 @@ impl Tether {
             let (u, head) = self.finish(e, &h, n)?;
             check("u", &u)?;
             check("head", &head)?;
-            let ids = self.select(e, &u, &e.htod(&logits[..n * V])?, n, 314)?;
+            let (ids, _) = self.select(e, &u, &e.htod(&logits[..n * V])?, n, 314)?;
             if ids != path[..n] {
                 return Err(format!("Tether width {n} selector mismatch: {ids:?}").into());
             }

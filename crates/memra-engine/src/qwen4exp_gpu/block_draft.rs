@@ -78,7 +78,7 @@ impl D2State<'_> {
         s: &mut Qwen4ExpState,
         anchor: u32,
         n: usize,
-    ) -> Res<Vec<u32>> {
+    ) -> Res<(Vec<u32>, Vec<f32>)> {
         let h = m.hidden;
         let off = anchor as usize * h;
         self.noise[..h].copy_from_slice(&m.embed_host[off..off + h]);
@@ -96,7 +96,7 @@ impl D2State<'_> {
         m.project_head(e, &mut s.ws, &rows, &mut logits, n)?;
         let proposals = self
             .draft
-            .dflash2_propose_greedy(e, &logits, &rows, n, m.vocab, anchor, None)?;
+            .dflash2_propose_greedy_q(e, &logits, &rows, n, m.vocab, anchor, None)?;
         s.ws.put_f32("d2.logits", logits);
         Ok(proposals)
     }
@@ -161,13 +161,14 @@ impl Qwen4ExpGpu {
         {
             return Err("invalid Tether step".into());
         }
-        let ids = draft.propose(e, self, state, bonus, proposals)?;
+        let (ids, _) = draft.propose(e, self, state, bonus, proposals)?;
         if ids.len() != proposals {
             return Err("missing Tether proposal".into());
         }
-        self.verify_block(e, state, bonus, &ids, stops, None)
+        self.verify_block(e, state, bonus, &ids, stops, None, None)
     }
 
+    #[allow(clippy::too_many_arguments)]
     fn verify_block(
         &self,
         e: &Engine,
@@ -176,11 +177,13 @@ impl Qwen4ExpGpu {
         proposals: &[u32],
         stops: &[u32],
         taps: Option<&mut AttentionReads>,
+        mut timing: Option<&mut SpecReport>,
     ) -> Res<(Vec<u32>, usize)> {
         let vocab = self.vocab - self.sampling_tail.as_ref().map_or(0, |tail| tail.len());
         if proposals.iter().any(|&id| id as usize >= vocab) {
             return Err("invalid draft proposal".into());
         }
+        let start = Instant::now();
         let mut feed = Vec::with_capacity(proposals.len() + 1);
         feed.push(anchor);
         feed.extend_from_slice(proposals);
@@ -188,6 +191,9 @@ impl Qwen4ExpGpu {
         let targets = self.verify_argmax_rows(state)?;
         if targets.len() != feed.len() || targets.iter().any(|&id| id as usize >= vocab) {
             return Err("missing or invalid verification rows".into());
+        }
+        if let Some(report) = timing.as_deref_mut() {
+            report.verify_ms += start.elapsed().as_secs_f64() * 1e3;
         }
         let mut accepted = 0;
         let mut keep = 0;
@@ -202,7 +208,11 @@ impl Qwen4ExpGpu {
             }
         }
         let committed = targets[..keep].to_vec();
+        let rewind = Instant::now();
         self.verify_rewind(e, state, keep)?;
+        if let Some(report) = timing {
+            report.rewind_ms += rewind.elapsed().as_secs_f64() * 1e3;
+        }
         Ok((committed, accepted))
     }
 
@@ -218,6 +228,39 @@ impl Qwen4ExpGpu {
         state: &mut Qwen4ExpState,
         chunk: usize,
         stops: &[u32],
+    ) -> Res<SpecReport> {
+        self.block_generate_with_admission(
+            e,
+            drafter,
+            prompt,
+            max_new,
+            depth,
+            state,
+            chunk,
+            stops,
+            false,
+            |q| q.len(),
+        )
+    }
+
+    /// Probe variable draft and verification widths independently. Adaptive
+    /// drafting caps the next block at last_accept + 1. After the parallel
+    /// draft, admit a nonempty prefix using the selector's top-16 confidences.
+    /// These are candidate-set scores, not calibrated acceptance probabilities.
+    /// Only admitted proposals count towards `drafted` and enter target state.
+    #[allow(clippy::too_many_arguments)]
+    pub fn block_generate_with_admission(
+        &self,
+        e: &Engine,
+        drafter: BlockDraft<'_>,
+        prompt: &[u32],
+        max_new: usize,
+        depth: usize,
+        state: &mut Qwen4ExpState,
+        chunk: usize,
+        stops: &[u32],
+        adaptive: bool,
+        mut admit: impl FnMut(&[f32]) -> usize,
     ) -> Res<SpecReport> {
         let h = self.hidden;
         let b = match &drafter {
@@ -308,6 +351,7 @@ impl Qwen4ExpGpu {
         report.first_token_ms = start.elapsed().as_secs_f64() * 1000.;
         report.prefill_ms = report.first_token_ms - report.draft_prefill_ms;
         report.draft_ms = report.draft_prefill_ms;
+        let mut next_depth = depth;
         while report.tokens.len() < max_new && !stops.contains(&anchor) {
             let remaining = max_new - report.tokens.len();
             if remaining == 1 {
@@ -323,29 +367,36 @@ impl Qwen4ExpGpu {
                 break;
             }
             let at = Instant::now();
-            let n = depth.min(remaining - 1);
-            let proposals = match (&drafter, &mut d2) {
+            let n = next_depth.min(remaining - 1);
+            let (proposals, confidence) = match (&drafter, &mut d2) {
                 (BlockDraft::Tether(t), None) => t.propose(e, self, state, anchor, n)?,
                 (BlockDraft::DFlash2(_), Some(d)) => d.propose(e, self, state, anchor, n)?,
                 _ => return Err("inconsistent block draft state".into()),
             };
-            if proposals.len() != n {
+            if proposals.len() != n || confidence.len() != n {
                 return Err("invalid draft proposal".into());
             }
+            let admitted = admit(&confidence);
+            if !(1..=n).contains(&admitted) {
+                return Err("invalid proposal prefix length".into());
+            }
+            report.guard_stops += usize::from(admitted < n);
             report.chain_ms += at.elapsed().as_secs_f64() * 1000.;
-            let at = Instant::now();
             let (committed, accepted) = self.verify_block(
                 e,
                 state,
                 anchor,
-                &proposals,
+                &proposals[..admitted],
                 stops,
                 d2.as_mut().map(|s| &mut s.taps),
+                Some(&mut report),
             )?;
             anchor = *committed.last().ok_or("empty verification result")?;
             report.tokens.extend_from_slice(&committed);
-            report.verify_ms += at.elapsed().as_secs_f64() * 1000.;
-            report.drafted += n as u64;
+            if adaptive {
+                next_depth = depth.min(accepted + 1);
+            }
+            report.drafted += admitted as u64;
             report.accepted += accepted as u64;
             report.accept_hist[accepted] += 1;
             report.rounds += 1;
