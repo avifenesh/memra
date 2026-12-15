@@ -121,6 +121,31 @@ oracle fails one row on both binaries with either TF32 setting tested;
 all [paired receipt lines](tether/prefix/crossover.json) after the binary
 header matched. The real replay uses Q8 caches and default arithmetic.
 
+### Top-16 selector
+
+The warp merge and paired score readback cut draft time by 27–29% per
+round on the RTX PRO 6000 Blackwell Max-Q workstation. Each row below
+compares three interleaved pairs against the original eight-slot build,
+before the wide verifier and prefix changes. Rates are median decode
+tokens/s. Gains are medians of paired ratios.
+
+| Target | Depth | Original | Warp | Decode gain | Wall gain |
+|---|---:|---:|---:|---:|---:|
+| [Published](tether/selector/published/ab-k2/audit.json) | 2 | 177.63 | 186.53 | 5.02% | 4.30% |
+| [Published](tether/selector/published/ab-k3/audit.json) | 3 | 176.79 | 184.24 | 4.14% | 3.66% |
+| [Candidate](tether/selector/quality-443/ab-k2/audit.json) | 2 | 178.38 | 187.69 | 4.67% | 4.03% |
+| [Candidate](tether/selector/quality-443/ab-k3/audit.json) | 3 | 178.58 | 185.65 | 4.13% | 3.52% |
+
+All 24 runs matched their plain reference on 26 requests. Within each
+depth the accepted, drafted and round counts matched per request.
+The [validator](tools/ada_validate_pairs.py) recomputes rates from the
+16 timed requests. These runs predate TF32 logging. The 18 boundary
+cases matched plain at depths 2, 3 and 8 on each target. The original
+campaign fixture covered seven slots; the [separate eight-slot check](tether/selector/selector-v1-120a-training8.log)
+matched all selector paths. The [workstation](tether/selector/topk-wrx.tsv)
+and [laptop](tether/selector/topk-120a.tsv) kernel probes matched scores
+and indices bit for bit at widths 1–8.
+
 The [pool measurements](tether/rollback/) used `NVIDIA_TF32_OVERRIDE=0`
 for the entire process, including target prefill. Keep this setting the
 same on both sides of a token comparison. New raw configs record
