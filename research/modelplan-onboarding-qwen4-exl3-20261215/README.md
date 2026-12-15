@@ -106,6 +106,16 @@ accepted 1,640 of 2,848 drafts on timed prompts. All 26 token sequences
 and stop offsets matched across the six processes. The directory includes
 the 250 ms device samples, invocation hashes and request receipts.
 
+The next [three alternating pairs](receipts/ada/ab-dense/summary.json)
+compared the specialized two-to-four-row BF16 projections against the
+previous binary at depth two. Median decode rose from 159.17 to 164.32
+tok/s and median wall throughput from 150.05 to 154.61 tok/s. The median
+paired ratios were 1.035 and 1.033. All 26 continuations, stops and
+per-request acceptance counts matched across six runs. Timed requests
+used 1,424 rounds and accepted 1,640 of 2,848 drafts in every run.
+The [GPU gate](receipts/ada/dense-sm89.tsv) covers packed expert routing,
+short projections and chunked speculative prefill.
+
 The [exact-indexer depth sweep](receipts/ada/depth.tsv) kept all 26
 continuations and stop offsets identical to eager decoding at each depth
 from two through eight. Depth two led at 159.1 decode tok/s and 146.9 wall
