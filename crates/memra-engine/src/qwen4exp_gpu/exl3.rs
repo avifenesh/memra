@@ -340,7 +340,7 @@ impl Head {
                 y.device_ptr_mut(&s).0,
                 s.cu_stream() as *mut c_void,
                 1,
-                2, // share packed K6/K8 head reads across 2..=4 verify rows
+                2, // share packed K6/K8 head reads across 2..=9 verify rows
             )
         };
         ws.put_f32("exl3.head.x", xh);
@@ -388,18 +388,31 @@ pub fn gate_exl3_routed(e: &Engine) -> Res<String> {
         {
             return Err("EXL3 trim accepted a split butterfly".into());
         }
-        for rows in [1, 3] {
-            let x = e.htod(
-                &(0..rows * k)
-                    .map(|i| (i as f32 * 0.71).sin())
-                    .collect::<Vec<_>>(),
-            )?;
+        let inputs: Vec<_> = (0..10 * k).map(|i| (i as f32 * 0.71).sin()).collect();
+        let mut reference = Vec::new();
+        for row in inputs.chunks_exact(k) {
+            let mut y = e.uninit(n)?;
+            full.apply(e, &mut StepPool::default(), &e.htod(row)?, &mut y, 1)?;
+            reference.extend(e.dtoh(&y)?);
+        }
+        for rows in 1..=10 {
+            let x = e.htod(&inputs[..rows * k])?;
             let apply = |head: &Head, width| -> Res<Vec<f32>> {
                 let mut y = e.uninit(rows * width)?;
                 head.apply(e, &mut StepPool::default(), &x, &mut y, rows)?;
                 Ok(e.dtoh(&y)?)
             };
             let expected = apply(&full, n)?;
+            if expected
+                .iter()
+                .zip(&reference)
+                .any(|(a, b)| !a.is_finite() || a.to_bits() != b.to_bits())
+            {
+                return Err(format!(
+                    "EXL3 K{bits} head differs from single-row launches at width {rows}"
+                )
+                .into());
+            }
             let got = apply(&trim, ids.len())?;
             for (i, value) in got.iter().enumerate() {
                 let j = i / ids.len() * n + ids[i % ids.len()] as usize;

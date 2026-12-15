@@ -34,7 +34,7 @@ int main() {
     puts("in\tout\tt\tlaunches\tbaseline_us\tcandidate_us\tratio\tbits");
     const int shapes[][2] = {{2048,8192}, {2048,4096}, {2048,512}, {2048,32},
                              {512,2048}, {4096,2048}, {2048,2048}, {2048,256}};
-    for (auto& shape: shapes) for (int t: {2,3,4,5,9}) {
+    for (auto& shape: shapes) for (int t: {2,3,4,5,6,7,8,9,10,12}) {
         int k = shape[0], n = shape[1];
         int reps = std::min(512, int(count / (n*k)));
         std::vector<float> ref(reps*n*t), got(ref.size()), times[2];
@@ -44,7 +44,8 @@ int main() {
             for (int j = 0; j < reps; ++j) {
                 auto src = w + j*k*n;
                 auto dst = y + j*n*t;
-                if (arm) qmatvec_bf16w_mt_f32<<<n,128>>>(src,x,dst,k,n,t,0,0,k,0);
+                if (arm && t >= 5 && t <= 9) qmatvec_bf16w_wide_f32<<<n,128>>>(src,x,dst,k,n,t,0,0,k,0);
+                else if (arm) qmatvec_bf16w_mt_f32<<<n,128>>>(src,x,dst,k,n,t,0,0,k,0);
                 else baseline<<<n,128>>>(src,x,dst,k,n,t,0,0,k,0);
             }
             CK(cudaEventRecord(finish));

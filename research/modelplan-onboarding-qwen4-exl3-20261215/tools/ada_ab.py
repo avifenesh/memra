@@ -13,6 +13,9 @@ def main():
     p.add_argument("out", type=Path)
     p.add_argument("native", type=Path)
     p.add_argument("--other", type=Path, help="second Memra binary; default ExLlamaV3")
+    mode = p.add_mutually_exclusive_group()
+    mode.add_argument("--tether", type=Path, help="Tether v4 on both Memra arms")
+    mode.add_argument("--dflash2", type=Path, help="DFlash2 on both Memra arms")
     p.add_argument("--depth", type=int, default=2)
     p.add_argument("--other-depth", type=int)
     p.add_argument("--chunk", type=int, default=256)
@@ -23,9 +26,15 @@ def main():
     p.add_argument("--seams", default="kvq,idxq=q8,trunkw8=0")
     p.add_argument("--pairs", type=int, choices=[3, 5], default=3)
     a = p.parse_args()
+    block = a.tether or a.dflash2
+    if block:
+        limit = 8 if a.tether else 7
+        if not a.other or not 1 <= a.depth <= limit or a.other_depth not in (None, a.depth):
+            p.error(f"block A/B requires --other and the same depth in 1..{limit} on both arms")
     a.out.mkdir(parents=True, exist_ok=True)
     arms = [[], []]
     ref = None
+    counters = None
     for i in range(a.pairs):
         for j in (i % 2, 1 - i % 2):
             label = f"p{i+1}-{'b' if j else 'a'}"
@@ -34,6 +43,17 @@ def main():
             depth = a.other_depth if j and a.other_depth is not None else a.depth
             path = run(a, label, "speed", depth)
             if a.engine == "memra":
+                if block:
+                    cfg, *rows = map(json.loads, path.read_text().splitlines())
+                    name = "tether-v4" if a.tether else "dflash2"
+                    if cfg["drafter"] != name or cfg["depth"] != depth or len(rows) != 26:
+                        raise ValueError(f"{path}: unexpected arm or request count")
+                    counts = [(r["name"], *(r["spec"][k] for k in ("accepted", "drafted", "rounds")))
+                              for r in rows]
+                    if counters is None:
+                        counters = counts
+                    if counts != counters:
+                        raise ValueError(f"{path}: acceptance changed")
                 if ref:
                     compare(ref, path)
                 else:
@@ -42,6 +62,8 @@ def main():
             arms[j].append(json.loads(path.with_suffix(".metrics.json").read_text()))
     all_results = arms[0]+arms[1]
     common = set.intersection(*(set(r) for r in all_results))
+    if block and len(common) != 16:
+        raise RuntimeError("block A/B requires all 16 timed requests")
     if not common:
         raise RuntimeError("no common full sequences")
     for name in common:

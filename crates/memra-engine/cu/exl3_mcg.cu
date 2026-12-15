@@ -795,11 +795,13 @@ int apply_rows(int bits, int rows, int k, int n,
     product<B, Mul1><<<dim3(n / 16, rows), 256, 0, stream>>>(raw, xh, yh, k, n,      \
                                                        warp_layout != 0);      \
     break
-  if (Mul1 && grouped_rows == 2 && rows >= 2 && rows <= 4 && (bits == 6 || bits == 8)) {
+  if (Mul1 && grouped_rows == 2 && rows >= 2 && rows <= 9 && (bits == 6 || bits == 8)) {
 #define HEAD_ROWS(B, R) case B * 10 + R: exl3_head_rows<B, R><<<n / 16, 256, 0, stream>>>(raw, xh, yh, k, n); break
     switch (bits * 10 + rows) {
       HEAD_ROWS(6, 2); HEAD_ROWS(6, 3); HEAD_ROWS(6, 4);
+      HEAD_ROWS(6, 5); HEAD_ROWS(6, 6); HEAD_ROWS(6, 7); HEAD_ROWS(6, 8); HEAD_ROWS(6, 9);
       HEAD_ROWS(8, 2); HEAD_ROWS(8, 3); HEAD_ROWS(8, 4);
+      HEAD_ROWS(8, 5); HEAD_ROWS(8, 6); HEAD_ROWS(8, 7); HEAD_ROWS(8, 8); HEAD_ROWS(8, 9);
     }
 #undef HEAD_ROWS
   } else if (grouped_rows == 1 && warp_layout && rows >= 2 && (bits == 3 || bits == 4)) {
