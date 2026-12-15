@@ -1,0 +1,147 @@
+//! Greedy, fresh-state Qwen4 probe over pre-rendered token IDs. JSON lines
+//! in/out; a separate elapsed time excludes state allocation and tokenization.
+use memra_engine::Engine;
+use memra_engine::qwen4exp_gpu::{self as q, LoadOptions, Qwen4ExpGpu, SpecOpts};
+use serde_json::{Value, json};
+use std::{
+    io::{self, BufRead},
+    path::Path,
+    time::Instant,
+};
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let args: Vec<_> = std::env::args().collect();
+    let path = Path::new(
+        args.get(1)
+            .ok_or("usage: qwen4exp_ids CHECKPOINT [MTP_DEPTH] [CHUNK] [DRAFT_IDS]")?,
+    );
+    let depth: usize = args.get(2).map_or(Ok(0), |s| s.parse())?;
+    let chunk: usize = args.get(3).map_or(Ok(256), |s| s.parse())?;
+    if chunk == 0 || depth > 8 || args.len() > 5 || (args.len() == 5 && depth == 0) {
+        return Err("invalid chunk or draft depth".into());
+    }
+    q::apply_env_seams();
+    let tokens_in_vocab = memra_tokenizer::Tokenizer::from_hf_dir(path)?.vocab_size();
+    let e = Engine::new(0)?;
+    let start = Instant::now();
+    let exl3_trunk_bf16 = std::env::var("MEMRA_Q4E_EXL3_TRUNK").as_deref() == Ok("bf16");
+    let mut model = Qwen4ExpGpu::load_from_dir_with(
+        &e,
+        path,
+        LoadOptions {
+            exl3_trunk_bf16,
+            diet_at_load: true,
+            ngram_mapped: true,
+            load_mtp: depth > 0,
+            ..Default::default()
+        },
+    )?
+    .for_generation(&e, tokens_in_vocab)?;
+    if let Some(file) = args.get(4) {
+        let ids = std::fs::read_to_string(file)?
+            .split_whitespace()
+            .map(str::parse)
+            .collect::<Result<Vec<u32>, _>>()?;
+        model.build_draft_trim(&e, &ids)?;
+    }
+    if let Some(dir) = std::env::var_os("MEMRA_Q4E_NGRAM_NVFP4") {
+        model.load_ngram_nvfp4(Path::new(&dir))?;
+    }
+    let (free, total) = e.ctx().mem_get_info()?;
+    println!(
+        "{}",
+        json!({"kind":"config","depth":depth,"chunk":chunk,"load_s":start.elapsed().as_secs_f64(),
+        "tokens_in_vocab":tokens_in_vocab,"draft_width":model.draft_logits_width(),"exl3_trunk_bf16":exl3_trunk_bf16,"free_bytes":free,"total_bytes":total,"seams":std::env::var("MEMRA_Q4E_SEAMS").unwrap_or_default()})
+    );
+    for line in io::stdin().lock().lines() {
+        let case: Value = serde_json::from_str(&line?)?;
+        let ids: Vec<u32> = serde_json::from_value(case["ids"].clone())?;
+        let limit: usize = serde_json::from_value(case["limit"].clone())?;
+        let capacity = ids
+            .len()
+            .checked_add(limit)
+            .and_then(|n| n.checked_add(depth + 4))
+            .ok_or("length overflow")?;
+        if ids.is_empty()
+            || limit == 0
+            || capacity > model.plan.context_length as usize
+            || ids.iter().any(|&id| id as usize >= tokens_in_vocab)
+        {
+            return Err("invalid request".into());
+        }
+        let mut state = model.alloc_state_reserve(&e, capacity, chunk, None)?;
+        let mut draft = if depth > 0 {
+            Some(model.mtp_state(&e, capacity)?)
+        } else {
+            None
+        };
+        let mut tokens = Vec::with_capacity(limit);
+        let mut stats = Value::Null;
+        let mut times = Vec::new();
+        let start = Instant::now();
+        if let Some(ds) = &mut draft {
+            let report = model.spec_generate_ext(
+                &e,
+                &e,
+                &ids,
+                limit,
+                depth,
+                &mut state,
+                ds,
+                None,
+                SpecOpts {
+                    prefill_chunk: Some(chunk),
+                    wide_ring: Some(4 * chunk),
+                    stop_ids: Some([248046, 248044]),
+                    ..Default::default()
+                },
+                None,
+            )?;
+            tokens = report.tokens;
+            stats = json!({"accepted":report.accepted,"drafted":report.drafted,"rounds":report.rounds,
+                "prefill_ms":report.prefill_ms,"first_token_ms":report.first_token_ms,"draft_ms":report.draft_ms,"verify_ms":report.verify_ms,
+                "round_wall_ms":report.round_wall,"draft_prefill_ms":report.draft_prefill_ms});
+        } else {
+            let logits = model.prefill_extend(&e, &ids, &mut state, chunk)?;
+            if logits.len() != model.plan.vocab_size as usize
+                || !logits[..tokens_in_vocab].iter().all(|x| x.is_finite())
+                || logits[tokens_in_vocab..]
+                    .iter()
+                    .any(|&x| x != f32::NEG_INFINITY)
+            {
+                return Err("invalid prefill logits".into());
+            }
+            let mut next = logits
+                .iter()
+                .enumerate()
+                .max_by(|a, b| a.1.total_cmp(b.1).then(b.0.cmp(&a.0)))
+                .unwrap()
+                .0 as u32;
+            loop {
+                tokens.push(next);
+                times.push(start.elapsed().as_secs_f64());
+                if tokens.len() == limit || matches!(next, 248046 | 248044) {
+                    break;
+                }
+                let top = model.decode_step_topk(&e, next, &mut state, 1)?[0];
+                if !top.1.is_finite() {
+                    return Err("invalid decode logits".into());
+                }
+                next = top.0;
+            }
+        }
+        let wall = start.elapsed().as_secs_f64();
+        let processed = tokens.len();
+        let stop = tokens.iter().position(|id| matches!(id, 248046 | 248044));
+        if let Some(i) = stop {
+            tokens.truncate(i);
+        }
+        println!(
+            "{}",
+            json!({"name":case["name"],"kind":case["kind"],"prompt":ids.len(),"tokens":tokens,
+            "processed":processed,"stop":stop,"wall_s":wall,"token_times_s":times,"spec":stats,
+            "free_bytes":e.ctx().mem_get_info()?.0})
+        );
+    }
+    Ok(())
+}

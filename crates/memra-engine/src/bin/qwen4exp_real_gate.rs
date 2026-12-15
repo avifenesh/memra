@@ -620,6 +620,8 @@ struct Args {
     /// Fidelity panel: prefixes file (u32 n, then per prefix u32 len + u32 ids) and the f32
     /// last-row logits output ([n, vocab]), one fresh state per prefix.
     panel: Option<(PathBuf, PathBuf)>,
+    /// Extend only strictly nested prefixes ending on a prefill chunk boundary.
+    panel_extend: bool,
     ckpt: PathBuf,
     out: PathBuf,
     label: String,
@@ -847,6 +849,7 @@ fn parse_args() -> Res<Args> {
     let mut args = Args {
         ngram_nvfp4: None,
         panel: None,
+        panel_extend: false,
         ckpt,
         out,
         label: String::new(),
@@ -976,13 +979,15 @@ fn parse_args() -> Res<Args> {
             "--host-bf16-banks" => args.opts.host_bf16_banks = true,
             "--host-nvfp4-banks" => args.opts.host_nvfp4_banks = true,
             "--ngram-mapped" => args.opts.ngram_mapped = true,
-            "--panel" => {
-                let ids = PathBuf::from(value("--panel")?);
-                let out = PathBuf::from(value("--panel")?);
+            "--panel" | "--panel-extend" => {
+                args.panel_extend = flag == "--panel-extend";
+                let ids = PathBuf::from(value(&flag)?);
+                let out = PathBuf::from(value(&flag)?);
                 args.panel = Some((ids, out));
             }
             "--ngram-nvfp4" => args.ngram_nvfp4 = Some(PathBuf::from(value("--ngram-nvfp4")?)),
             "--diet-at-load" => args.opts.diet_at_load = true,
+            "--exl3-trunk-bf16" => args.opts.exl3_trunk_bf16 = true,
             "--indexer-norm-raw" => args.opts.indexer_norm_raw = true,
             "--mtp" => args.opts.load_mtp = true,
             "--draft-gate" => {
@@ -1432,28 +1437,72 @@ fn main() -> Res<()> {
     }
     if let Some((ids_path, out_path)) = args.panel.as_ref() {
         let raw = std::fs::read(ids_path)?;
-        let word = |i: usize| u32::from_le_bytes(raw[4 * i..4 * i + 4].try_into().unwrap());
-        let n = word(0) as usize;
-        let mut at = 1usize;
-        let mut out: Vec<u8> = Vec::new();
-        let t = Instant::now();
+        if raw.len() % 4 != 0 {
+            return Err("partial token in panel".into());
+        }
+        let mut words = raw
+            .chunks_exact(4)
+            .map(|b| u32::from_le_bytes(b.try_into().unwrap()));
+        let n = words.next().ok_or("missing panel count")? as usize;
+        let chunk =
+            std::env::var("MEMRA_Q4E_PREFILL_CHUNK").map_or(Ok(1024usize), |s| s.parse())?;
+        if n == 0 || !(1..=4096).contains(&chunk) {
+            return Err("invalid panel size or chunk".into());
+        }
+        let mut prefixes = Vec::new();
         for k in 0..n {
-            let len = word(at) as usize;
-            let ids: Vec<u32> = (0..len).map(|i| word(at + 1 + i)).collect();
-            at += 1 + len;
-            let chunk = 1024usize;
-            let mut st = model.alloc_state_reserve(&engine, len + 8, chunk, None)?;
-            let last = model.prefill_extend(&engine, &ids, &mut st, chunk)?;
-            for v in &last {
-                out.extend_from_slice(&v.to_le_bytes());
+            let len = words.next().ok_or("missing panel row")? as usize;
+            if len == 0 || len > words.len() || len + 8 > model.plan.context_length as usize {
+                return Err(format!("invalid panel row {k} length {len}").into());
             }
-            if k % 24 == 23 {
-                println!("# panel\t{}/{n}\t{:.0}s", k + 1, t.elapsed().as_secs_f64());
+            let ids: Vec<u32> = words.by_ref().take(len).collect();
+            if ids.iter().any(|&id| id >= model.plan.vocab_size) {
+                return Err("invalid panel token".into());
+            }
+            prefixes.push(ids);
+        }
+        if words.next().is_some() {
+            return Err("trailing panel tokens".into());
+        }
+        // Partition at every change of document, repetition or partial chunk.
+        // Capacity follows each run's longest prefix. No generation cache is used.
+        let mut out = std::io::BufWriter::new(std::fs::File::create_new(out_path)?);
+        let t = Instant::now();
+        let mut k = 0;
+        let mut reused = 0;
+        while k < n {
+            let mut end = k + 1;
+            while args.panel_extend && end < n {
+                let prev = &prefixes[end - 1];
+                let next = &prefixes[end];
+                if prev.len() % chunk != 0 || next.len() <= prev.len() || !next.starts_with(prev) {
+                    break;
+                }
+                end += 1;
+            }
+            let len = prefixes[end - 1].len();
+            let mut st = model.alloc_state_reserve(&engine, len + 8, chunk.min(len), None)?;
+            while k < end {
+                let skip = model.state_tokens(&st).len();
+                reused += skip;
+                let last = model.prefill_extend(&engine, &prefixes[k][skip..], &mut st, chunk)?;
+                if last.len() != model.plan.vocab_size as usize
+                    || last.iter().any(|x| !x.is_finite())
+                {
+                    return Err(format!("invalid logits at panel row {k}").into());
+                }
+                for v in &last {
+                    out.write_all(&v.to_le_bytes())?;
+                }
+                out.flush()?;
+                k += 1;
+                if k % 24 == 0 {
+                    println!("# panel\t{k}/{n}\t{:.0}s", t.elapsed().as_secs_f64());
+                }
             }
         }
-        std::fs::write(out_path, &out)?;
         println!(
-            "# panel-done\tn={n}\tout={}\t{:.0}s",
+            "# panel-done\tn={n}\tchunk={chunk}\treused={reused}\tout={}\t{:.0}s",
             out_path.display(),
             t.elapsed().as_secs_f64()
         );

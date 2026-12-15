@@ -128,6 +128,26 @@ required for a tag: the release record admits only the plain battery command.
 
 ## Gate catalog
 
+For [Qwen4 EXL3](../research/modelplan-onboarding-qwen4-exl3-20261215/README.md),
+`qwen4exp_gpu_gate` checks routed products against CPU reconstruction.
+`qwen4exp_real_gate CHECKPOINT OUT --label exl3 --diet-at-load --ladder-ids IDS
+--verify-bit-deep 41 --spec-k 2 --ladder-chunk 128` requires bit-identical
+target rows from the same seed (`IDS` is whitespace-separated token IDs).
+Repeat with `--exl3-trunk-bf16` under a different label. For generation,
+`qwen4exp_ids CHECKPOINT DEPTH CHUNK` takes one JSON object per line with
+`name`, `kind`, `ids` and `limit`; compare emitted token IDs and stop offsets
+to depth zero under the same trunk and cache settings. An optional fourth
+argument names a whitespace-delimited draft shortlist. For EXL3, keep all
+128 consecutive token IDs of each selected, aligned output block in order.
+The full target vocabulary is still scored.
+
+`qwen4exp_real_gate CHECKPOINT OUT --panel IDS LOGITS` writes one physical
+F32 vocabulary row per prefix, with no sampling mask. `IDS` is little-endian
+u32: prefix count, then a token count and that many IDs for each prefix.
+`--panel-extend IDS LOGITS` can reuse a strictly nested previous prefix if
+it ended on a `MEMRA_Q4E_PREFILL_CHUNK` boundary. Compare its dump to the
+fresh-state `--panel` dump before using this shortcut for fidelity work.
+
 "Runs in" names the standing place a gate runs. "By hand" means no battery runs it: run it for any
 change in its area. Receipt paths are under `research/`.
 

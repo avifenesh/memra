@@ -4222,6 +4222,57 @@ extern "C" __global__ void qmatvec_bf16w_sel_f32(
     }
 }
 
+// Short verify windows: keep every accumulator in a register. Each of the
+// four warps publishes one partial per token, then warp j finishes token j
+// with the same zero-padded 32-lane reduction as the generic program.
+template<int T>
+__device__ __forceinline__ void q4e_bf16_short(
+        const uint4* __restrict__ wrow, const float* __restrict__ x,
+        float* __restrict__ y, int n8, int out_f, long x_tstride) {
+    static_assert(T >= 2 && T <= 4);
+    const int tid = threadIdx.x;
+    float acc[T] = {};
+    for (int g = tid; g < n8; g += 128) {
+        const uint4 p = wrow[g];
+        const float w[] = {
+            __uint_as_float(p.x << 16), __uint_as_float(p.x & 0xffff0000u),
+            __uint_as_float(p.y << 16), __uint_as_float(p.y & 0xffff0000u),
+            __uint_as_float(p.z << 16), __uint_as_float(p.z & 0xffff0000u),
+            __uint_as_float(p.w << 16), __uint_as_float(p.w & 0xffff0000u)
+        };
+        #pragma unroll
+        for (int j = 0; j < T; ++j) {
+            const float4* v = reinterpret_cast<const float4*>(x + j * x_tstride + 8L * g);
+            const float4 a = v[0], b = v[1];
+            acc[j] = fmaf(w[0], a.x, acc[j]);
+            acc[j] = fmaf(w[1], a.y, acc[j]);
+            acc[j] = fmaf(w[2], a.z, acc[j]);
+            acc[j] = fmaf(w[3], a.w, acc[j]);
+            acc[j] = fmaf(w[4], b.x, acc[j]);
+            acc[j] = fmaf(w[5], b.y, acc[j]);
+            acc[j] = fmaf(w[6], b.z, acc[j]);
+            acc[j] = fmaf(w[7], b.w, acc[j]);
+        }
+    }
+    __shared__ float sums[T][4];
+    const int lane = tid & 31, warp = tid >> 5;
+    #pragma unroll
+    for (int j = 0; j < T; ++j) {
+        #pragma unroll
+        for (int off = 16; off > 0; off >>= 1)
+            acc[j] += __shfl_down_sync(0xffffffff, acc[j], off);
+        if (lane == 0) sums[j][warp] = acc[j];
+    }
+    __syncthreads();
+    if (warp < T) {
+        float v = lane < 4 ? sums[warp][lane] : 0.f;
+        #pragma unroll
+        for (int off = 16; off > 0; off >>= 1)
+            v += __shfl_down_sync(0xffffffff, v, off);
+        if (lane == 0) y[(long)warp * out_f] = v;
+    }
+}
+
 // Multi-token WEIGHT-SHARED twin of qmatvec_bf16w_f32 (mtp-spec verify chunks): grid
 // (out_f, 1, batch), one block per output row; each weight uint4 is loaded ONCE and
 // FMA'd into every token's accumulator. Per (row, token) the fma CHAIN (g order, the
@@ -4240,6 +4291,12 @@ extern "C" __global__ void qmatvec_bf16w_mt_f32(
         w + (long)b * w_bstride + (size_t)o * (size_t)in_f);
     const float* xbase = x + (long)b * x_bstride;
     int n8 = in_f >> 3;
+    if (blockDim.x == 128 && t >= 2 && t <= 4) {
+        float* dst = y + (long)b * y_bstride + o;
+        if (t == 2) return q4e_bf16_short<2>(wrow, xbase, dst, n8, out_f, x_tstride);
+        if (t == 3) return q4e_bf16_short<3>(wrow, xbase, dst, n8, out_f, x_tstride);
+        return q4e_bf16_short<4>(wrow, xbase, dst, n8, out_f, x_tstride);
+    }
     float acc[12];
     for (int j = 0; j < 12; j++) acc[j] = 0.0f;
     for (int g = threadIdx.x; g < n8; g += blockDim.x) {

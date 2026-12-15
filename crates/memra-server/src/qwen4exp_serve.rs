@@ -4,7 +4,7 @@
 //!
 //! Sessions. Up to `MEMRA_Q4E_SESSIONS` (default 4) trunk states live at once, each with its token
 //! history and a restorable point (`Qwen4ExpSnap`) at the end of its last prompt. A request takes
-//! the idle session whose point is the longest prefix of its prompt (a later turn of the same
+//! the same-namespace idle session whose point is the longest prefix of its prompt (a later turn of the same
 //! conversation: the previous prompt is a prefix of the new one), restores it and prefills only the
 //! rest; the reused positions are the request's `cached_tokens`. Otherwise it takes the least
 //! recently used idle session with a fresh state sized to the prompt plus its budget.
@@ -94,6 +94,7 @@ struct Ready {
 }
 
 struct EngineCfg {
+    exl3: bool,
     name: String,
     dir: PathBuf,
     tok: Arc<Tokenizer>,
@@ -193,13 +194,22 @@ pub fn load(name: &str, dir: &Path, tok: Arc<Tokenizer>) -> Result<Qwen4ExpModel
         .unwrap_or(262_144) as usize;
     let max_seq = crate::worker::resolve_env_ctx(declared)
         .map_err(|e| format!("qwen4_moe model {name:?}: {e}"))?;
-    let chunk = env_usize("MEMRA_Q4E_PREFILL_CHUNK", DEFAULT_PREFILL_CHUNK)?;
-    let sessions = env_usize("MEMRA_Q4E_SESSIONS", DEFAULT_SESSIONS)?
-        .min(crate::route_contract::hybrid_interactive_cap().max(1));
+    let exl3 = json["quantization_config"]["quant_method"] == "exl3";
+    let chunk = env_usize(
+        "MEMRA_Q4E_PREFILL_CHUNK",
+        if exl3 { 256 } else { DEFAULT_PREFILL_CHUNK },
+    )?;
+    let sessions = env_usize(
+        "MEMRA_Q4E_SESSIONS",
+        if exl3 { 1 } else { DEFAULT_SESSIONS },
+    )?
+    .min(crate::route_contract::hybrid_interactive_cap().max(1));
     let promote_reserve_mib =
         env_usize("MEMRA_Q4E_PROMOTE_RESERVE_MIB", DEFAULT_PROMOTE_RESERVE_MIB)?;
     let experts_device = match std::env::var("MEMRA_Q4E_EXPERTS").as_deref() {
-        Err(_) | Ok("host") => false,
+        Err(_) => exl3,
+        Ok("host") if exl3 => return Err("EXL3 requires device-resident experts".into()),
+        Ok("host") => false,
         Ok("device") => true,
         Ok(other) => {
             return Err(format!(
@@ -212,6 +222,7 @@ pub fn load(name: &str, dir: &Path, tok: Arc<Tokenizer>) -> Result<Qwen4ExpModel
         (ids.len() == 1).then(|| ids[0])
     };
     let cfg = EngineCfg {
+        exl3,
         turn_start,
         name: name.to_string(),
         dir: dir.to_path_buf(),
@@ -267,23 +278,31 @@ fn bring_up(cfg: &EngineCfg) -> Result<Up, String> {
     use memra_engine::qwen4exp_gpu as q;
     let err = |e: Box<dyn std::error::Error>| e.to_string();
     // residency seams: the route's defaults first, then the operator's MEMRA_Q4E_SEAMS on top
-    for part in DEFAULT_SEAMS.split(',') {
+    let defaults = if cfg.exl3 {
+        "kvq,idxq=q8,trunkw8=0"
+    } else {
+        DEFAULT_SEAMS
+    };
+    for part in defaults.split(',') {
         let (n, v) = match part.split_once('=') {
             Some((n, v)) => (n, Some(v)),
             None => (part, None),
         };
-        q::set_seam(n, true, v);
+        q::set_seam(n, v != Some("0"), v);
     }
     q::apply_env_seams();
     let e = Engine::new(0).map_err(err)?;
     let opts = LoadOptions {
+        exl3_trunk_bf16: cfg.exl3 && std::env::var("MEMRA_Q4E_EXL3_TRUNK").as_deref() == Ok("bf16"),
         host_nvfp4_banks: !cfg.experts_device,
         ngram_mapped: true,
         diet_at_load: true,
         ..LoadOptions::default()
     };
     let tl = Instant::now();
-    let mut model = Qwen4ExpGpu::load_from_dir_with(&e, &cfg.dir, opts).map_err(err)?;
+    let mut model = Qwen4ExpGpu::load_from_dir_with(&e, &cfg.dir, opts)
+        .and_then(|m| m.for_generation(&e, cfg.tok.vocab_size()))
+        .map_err(err)?;
     if let Ok(dir) = std::env::var("MEMRA_Q4E_NGRAM_NVFP4") {
         let held = model
             .load_ngram_nvfp4(std::path::Path::new(&dir))
@@ -323,7 +342,12 @@ fn bring_up(cfg: &EngineCfg) -> Result<Up, String> {
         .map_err(err)?;
     let t = Q4eSampler::new(0.0, 1.0, 0, 0).sample_row(&last);
     let next = model.decode_step(&e, t, &mut st).map_err(err)?;
-    if last.iter().chain(&next).any(|x| !x.is_finite()) {
+    let vocab = cfg.tok.vocab_size();
+    if last[..vocab]
+        .iter()
+        .chain(&next[..vocab])
+        .any(|x| !x.is_finite())
+    {
         return Err("the warm-up answered non-finite logits".into());
     }
     drop(st);
@@ -460,6 +484,7 @@ struct Prepared {
 struct Slot {
     state: Option<Qwen4ExpState>,
     point: Option<Qwen4ExpSnap>,
+    cache_ns: String,
     busy: bool,
     used: Instant,
 }
@@ -508,6 +533,9 @@ fn prepare(
         ));
     }
     let prompt = crate::dsv4_serve::render_prompt_tok(tok, req)?;
+    if prompt.iter().any(|&id| id as usize >= tok.vocab_size()) {
+        return Err(EngineError::invalid_param("invalid token id", "prompt_ids"));
+    }
     let ctx = req.params.max_ctx.map_or(max_seq, |c| c.min(max_seq));
     if prompt.len() >= ctx {
         return Err(EngineError::context_length(format!(
@@ -586,12 +614,13 @@ fn render_loop(
 fn pick_slot(
     model: &Qwen4ExpGpu,
     slots: &[Slot],
+    cache_ns: &str,
     prompt: &[u32],
     need: usize,
 ) -> Option<(usize, usize)> {
     let mut best: Option<(usize, usize)> = None;
     for (i, s) in slots.iter().enumerate() {
-        if s.busy {
+        if s.busy || s.cache_ns != cache_ns {
             continue;
         }
         if let (Some(st), Some(p)) = (s.state.as_ref(), s.point.as_ref()) {
@@ -611,7 +640,9 @@ fn pick_slot(
     }
     if trace_on() {
         for (i, s) in slots.iter().enumerate() {
-            if let Some(p) = s.point.as_ref() {
+            if s.cache_ns == cache_ns
+                && let Some(p) = s.point.as_ref()
+            {
                 let common = p
                     .tokens()
                     .iter()
@@ -679,6 +710,7 @@ fn serve_loop(
         .map(|_| Slot {
             state: None,
             point: None,
+            cache_ns: String::new(),
             busy: false,
             used: Instant::now(),
         })
@@ -733,7 +765,9 @@ fn serve_loop(
             && let Some(head) = pending.front()
         {
             let need = head.prompt.len() + head.budget + 8;
-            let Some((si, reuse)) = pick_slot(&up.model, &slots, &head.prompt, need) else {
+            let Some((si, reuse)) =
+                pick_slot(&up.model, &slots, &head.req.cache_ns, &head.prompt, need)
+            else {
                 break;
             };
             let mut pr = pending.pop_front().expect("the head exists");
@@ -749,6 +783,7 @@ fn serve_loop(
                     }
                     slots[si].state = None;
                     slots[si].point = None;
+                    slots[si].cache_ns.clone_from(&pr.req.cache_ns);
                     // room for later turns of the conversation (the reply and a new question land
                     // after the restorable point): ~10 KB a position, so 4K positions is ~40 MB
                     let cap = (need.div_ceil(1024) * 1024 + TURN_HEADROOM).min(cfg.max_seq + 64);
@@ -882,7 +917,7 @@ fn serve_loop(
                     .state
                     .take()
                     .expect("an active request's slot holds a state");
-                let mut run = |st: &mut Qwen4ExpState| {
+                let run = |st: &mut Qwen4ExpState| {
                     up.model.prefill_extend_ahead(
                         &up.e,
                         &a.prompt[s0..s1],

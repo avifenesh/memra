@@ -66,6 +66,9 @@ use memra_reference::{ReferenceTensor, ReferenceWeights};
 
 use crate::Engine;
 
+mod exl3;
+pub use exl3::gate_exl3_routed;
+
 type Res<T> = Result<T, Box<dyn std::error::Error>>;
 
 // ---------------------------------------------------------------- weights
@@ -225,6 +228,7 @@ enum MixerW {
 /// freely — NVFP4 needs in_f % 16 == 0, which geometry (not policy) decides per
 /// projection.
 enum BankHalf {
+    Exl3(std::sync::Arc<exl3::Bank>),
     F32(CudaSlice<f32>),
     Nvfp4 {
         codes: CudaSlice<u8>,
@@ -287,6 +291,7 @@ struct MoeW {
 
 /// The n-gram embedding table stays HOST-resident (pure gather source).
 enum NgramTable {
+    Exl3(exl3::Ngrams),
     F32(Vec<f32>),
     Bf16(Vec<u8>),
     /// modelopt FP8 table with ONE tensor-wide F32 scale (qwen4_moe
@@ -327,13 +332,19 @@ impl NgramTable {
     /// Laptop (layout/slowmode-compact/). A no-op for the in-RAM forms; ids outside the table
     /// are skipped here and refused by the gather.
     fn prefetch_rows(&self, ids: impl Iterator<Item = i64>, head_dim: usize) {
-        let Self::Fp8E4m3Mapped {
-            shards,
-            rows_per_shard,
-            ..
-        } = self
-        else {
-            return;
+        let (shards, rows_per_shard, row_bytes) = match self {
+            Self::Fp8E4m3Mapped {
+                shards,
+                rows_per_shard,
+                ..
+            } => (shards.as_slice(), *rows_per_shard, head_dim),
+            Self::Exl3(table) => {
+                // Each ring stores a two-byte scale as well as its 8-bit codes.
+                // Include both pages when a row straddles their boundary.
+                let (shards, per) = table.mapped_rows();
+                (shards, per, head_dim + 2)
+            }
+            _ => return,
         };
         const PAGE: usize = 4096;
         let n_rows = shards.len() * rows_per_shard;
@@ -342,9 +353,9 @@ impl NgramTable {
             .flat_map(|id| {
                 let row = id as usize;
                 let shard = row / rows_per_shard;
-                let at = shards[shard].1 + (row % rows_per_shard) * head_dim;
+                let at = shards[shard].1 + (row % rows_per_shard) * row_bytes;
                 let first = at / PAGE;
-                let last = (at + head_dim - 1) / PAGE;
+                let last = (at + row_bytes - 1) / PAGE;
                 (first..=last).map(move |page| (shard, page))
             })
             .collect();
@@ -369,6 +380,7 @@ impl NgramTable {
 
     fn rows(&self, head_dim: usize) -> usize {
         match self {
+            Self::Exl3(v) => v.rows(),
             Self::F32(data) => data.len() / head_dim,
             Self::Bf16(bytes) => bytes.len() / 2 / head_dim,
             Self::Fp8E4m3 { bytes, .. } => bytes.len() / head_dim,
@@ -383,6 +395,7 @@ impl NgramTable {
 
     fn gather_into(&self, row: usize, head_dim: usize, dst: &mut [f32]) {
         match self {
+            Self::Exl3(v) => v.gather(row, dst),
             Self::F32(data) => {
                 dst.copy_from_slice(&data[row * head_dim..(row + 1) * head_dim]);
             }
@@ -511,6 +524,8 @@ struct MtpDev1 {
 /// bytes the full head would have read — a trimmed draft logit is bit-identical to its
 /// full-vocab twin at the same row.
 struct DraftTrim {
+    /// Packed output blocks, in the same order as `d2t`.
+    exl3: Option<exl3::Head>,
     /// Rows in the trimmed head.
     n: usize,
     /// `d2t[i]` = the TARGET vocab id of trimmed row i (rank order, most frequent first).
@@ -521,7 +536,7 @@ struct DraftTrim {
     /// artifact's post-load headroom is ~2.5 GiB).
     head_b16: Option<CudaSlice<u8>>,
     /// [n, hidden] gathered f32 rows — built ONLY when there is no bf16 twin to gather
-    /// from (the cuBLASLt fallback arm). At least one of the two is always present.
+    /// from (the cuBLASLt fallback arm), or absent for a packed EXL3 trim.
     head: Option<CudaSlice<f32>>,
 }
 
@@ -556,8 +571,11 @@ pub struct Qwen4ExpGpu {
     hidden: usize,
     streams: usize,
     vocab: usize,
+    /// Generation only. Raw checkpoint and fidelity probes retain the full LM head.
+    sampling_tail: Option<CudaSlice<f32>>,
     embed_host: Vec<f32>, // [vocab, H] — host row-gather source (reference embed twin)
     output: CudaSlice<f32>, // [vocab, H] lm head (tied to embed when absent)
+    exl3_head: Option<exl3::Head>,
     /// bf16 trunk-residency twin of the lm head (`TRUNK_BF16` guards + receipts).
     output_b16: Option<CudaSlice<u8>>,
     layers: Vec<LayerW>,
@@ -1085,7 +1103,7 @@ struct StepPool {
     dev_sel_ok: bool,
     /// `idxdec`: the device selection's position count; positions sit in `qsa.devpos`.
     dev_sel: Option<usize>,
-    /// `idxdec` on verify rows (t <= 8): per-row position counts; rows' positions sit back to
+    /// `idxdec` on verify rows: per-row position counts; rows' positions sit back to
     /// back in `qsa.devpos.rows`.
     dev_sel_rows: Option<Vec<usize>>,
     /// `idxpf`: the chunk's attention keep bitmap was built on the device and sits in the
@@ -5243,6 +5261,7 @@ fn indexer_select_rows(
     base_pos: usize,
     t: usize,
     t_kv: usize,
+    exact: bool,
     // Rope-position offset: cache row i carries absolute position i + pos_off. 0 for
     // the trunk; 1 for the MTP draft, whose row i holds TARGET position i + 1
     // (position 0 never enters the draft — SGLang alignment, SEMANTICS.md §MTP).
@@ -5389,7 +5408,10 @@ fn indexer_select_rows(
                 let qslab = &queries[done * heads * head_dim..(done + n) * heads * head_dim];
                 let q_dev = e.htod(qslab)?;
                 let mut scores_dev = e.uninit(n * batch_max)?;
-                if idx_gemm_on() && n > 1 {
+                // Verification must use the decode reduction even on a cache grow,
+                // a horizon crossing, or a host fallback. A near tie at the last
+                // selected block can otherwise change every downstream logit.
+                if !exact && idx_gemm_on() && n > 1 {
                     // GEMM form: sub-batches of rows so the per-head slab stays <= 32 M floats.
                     let sub = ((32usize << 20) / (heads * batch_max).max(1)).clamp(1, n);
                     let mut s_all = e.uninit(sub * heads * batch_max)?;
@@ -8153,37 +8175,66 @@ fn launch_qmatvec_bf16w_mt(
     Ok(())
 }
 
-/// Trunk dense linear off a STACKED bf16 twin (proj-stack residency): the bf16 arm is a
-/// row-offset view launch when the twin exists and the trunk seam is on, else the f32
-/// cuBLASLt path.
-#[allow(clippy::too_many_arguments)]
-fn linear_trunk_stacked_into(
-    e: &Engine,
-    w_f32: &CudaSlice<f32>,
-    stack_b16: &Option<CudaSlice<u8>>,
-    row_off: usize,
-    x: &CudaSlice<f32>,
-    y: &mut CudaSlice<f32>,
-    t: usize,
-    in_f: usize,
-    out_f: usize,
-) -> Res<()> {
-    if trunk_bf16_on() {
-        if let Some(w) = stack_b16 {
-            if (2..=12).contains(&t) && verify_mt_on() {
-                return launch_qmatvec_bf16w_mt(e, w, row_off, x, y, in_f, out_f, t);
+impl Qwen4ExpGpu {
+    /// EXL3 may have F32-only matrices even in a BF16-resident trunk (e.g. router).
+    /// cuBLASLt can change the reduction tree with the number of rows. Match single
+    /// token decode for the same short-row bucket used by verification and batching.
+    #[allow(clippy::too_many_arguments)]
+    fn trunk_f32_rows(
+        &self,
+        e: &Engine,
+        x: &CudaSlice<f32>,
+        w: &CudaSlice<f32>,
+        y: &mut CudaSlice<f32>,
+        t: usize,
+        in_f: usize,
+        out_f: usize,
+    ) -> Res<()> {
+        if self.exl3_head.is_some() && (2..=12).contains(&t) {
+            let wv = w.slice(..);
+            for r in 0..t {
+                let xv = x.slice(r * in_f..(r + 1) * in_f);
+                let mut yv = y.slice_mut(r * out_f..(r + 1) * out_f);
+                e.linear_device_into(&xv, &wv, &mut yv, 1, in_f, out_f)?;
             }
-            return launch_qmatvec_bf16w_off(e, w, row_off, x, y, in_f, out_f, t);
+            return Ok(());
         }
+        e.linear_device_into(x, w, y, t, in_f, out_f)
     }
-    if w_f32.len() < in_f * out_f {
-        return Err(
-            "qwen4exp_gpu: trunk f32 original dropped (trunk_f32_diet) — the bf16 \
+
+    /// Trunk dense linear off a STACKED bf16 twin (proj-stack residency): the bf16 arm is a
+    /// row-offset view launch when the twin exists and the trunk seam is on, else the f32
+    /// cuBLASLt path.
+    #[allow(clippy::too_many_arguments)]
+    fn linear_trunk_stacked_into(
+        &self,
+        e: &Engine,
+        w_f32: &CudaSlice<f32>,
+        stack_b16: &Option<CudaSlice<u8>>,
+        row_off: usize,
+        x: &CudaSlice<f32>,
+        y: &mut CudaSlice<f32>,
+        t: usize,
+        in_f: usize,
+        out_f: usize,
+    ) -> Res<()> {
+        if trunk_bf16_on() {
+            if let Some(w) = stack_b16 {
+                if (2..=12).contains(&t) && verify_mt_on() {
+                    return launch_qmatvec_bf16w_mt(e, w, row_off, x, y, in_f, out_f, t);
+                }
+                return launch_qmatvec_bf16w_off(e, w, row_off, x, y, in_f, out_f, t);
+            }
+        }
+        if w_f32.len() < in_f * out_f {
+            return Err(
+                "qwen4exp_gpu: trunk f32 original dropped (trunk_f32_diet) — the bf16 \
                     twin path is required (keep trunk seams ON)"
-                .into(),
-        );
+                    .into(),
+            );
+        }
+        self.trunk_f32_rows(e, x, w_f32, y, t, in_f, out_f)
     }
-    e.linear_device_into(x, w_f32, y, t, in_f, out_f)
 }
 
 /// `trunkw8` (goal lane 2026-12-12, opt-in, default OFF): dense trunk matvecs of decode and
@@ -8824,36 +8875,39 @@ fn launch_qmatvec_bf16w_multi4(
     Ok(())
 }
 
-/// Trunk dense linear into a caller-provided buffer: the bf16 twin (one
-/// `qmatvec_bf16w_f32` launch) when resident and the seam is on, else the f32
-/// cuBLASLt path — the A/B twin (the step-workspace form, item 2a).
-#[allow(clippy::too_many_arguments)]
-fn linear_trunk_into(
-    e: &Engine,
-    w_f32: &CudaSlice<f32>,
-    w_b16: &Option<CudaSlice<u8>>,
-    x: &CudaSlice<f32>,
-    y: &mut CudaSlice<f32>,
-    t: usize,
-    in_f: usize,
-    out_f: usize,
-) -> Res<()> {
-    if trunk_bf16_on() {
-        if let Some(w) = w_b16 {
-            if (2..=12).contains(&t) && verify_mt_on() {
-                return launch_qmatvec_bf16w_mt(e, w, 0, x, y, in_f, out_f, t);
+impl Qwen4ExpGpu {
+    /// Trunk dense linear into a caller-provided buffer: the bf16 twin (one
+    /// `qmatvec_bf16w_f32` launch) when resident and the seam is on, else the f32
+    /// cuBLASLt path — the A/B twin (the step-workspace form, item 2a).
+    #[allow(clippy::too_many_arguments)]
+    fn linear_trunk_into(
+        &self,
+        e: &Engine,
+        w_f32: &CudaSlice<f32>,
+        w_b16: &Option<CudaSlice<u8>>,
+        x: &CudaSlice<f32>,
+        y: &mut CudaSlice<f32>,
+        t: usize,
+        in_f: usize,
+        out_f: usize,
+    ) -> Res<()> {
+        if trunk_bf16_on() {
+            if let Some(w) = w_b16 {
+                if (2..=12).contains(&t) && verify_mt_on() {
+                    return launch_qmatvec_bf16w_mt(e, w, 0, x, y, in_f, out_f, t);
+                }
+                return launch_qmatvec_bf16w(e, w, x, y, in_f, out_f, t, 1, 0, 0, in_f, 0);
             }
-            return launch_qmatvec_bf16w(e, w, x, y, in_f, out_f, t, 1, 0, 0, in_f, 0);
         }
-    }
-    if w_f32.len() < in_f * out_f {
-        return Err(
-            "qwen4exp_gpu: trunk f32 original dropped (trunk_f32_diet) — the bf16 \
+        if w_f32.len() < in_f * out_f {
+            return Err(
+                "qwen4exp_gpu: trunk f32 original dropped (trunk_f32_diet) — the bf16 \
                     twin path is required (keep trunk seams ON)"
-                .into(),
-        );
+                    .into(),
+            );
+        }
+        self.trunk_f32_rows(e, x, w_f32, y, t, in_f, out_f)
     }
-    e.linear_device_into(x, w_f32, y, t, in_f, out_f)
 }
 
 /// One launch of the grouped selected-experts matvec: y[slot, :out_f] =
@@ -12419,9 +12473,10 @@ pub fn gate_qmatvec_bf16(e: &Engine) -> Res<String> {
     }
     // MT weight-shared mode (mtp-spec verify): the multi-token kernel must be
     // BIT-IDENTICAL per (row, token) to the per-token grid on the same operands —
-    // artifact-class geometry (in_f % 8, wide rows) + odd t.
-    {
-        let (out_f, in_f, t) = (33usize, 64usize, 5usize);
+    // Include the short register paths, multiple FMA iterations and a
+    // non-power-of-two input width alongside the generic odd-t case.
+    for (in_f, t) in [(64usize, 5usize), (512, 2), (2048, 3), (4104, 4)] {
+        let out_f = 33;
         let w_elems = out_f * in_f;
         let mut w_bytes = Vec::with_capacity(w_elems * 2);
         for _ in 0..w_elems {
@@ -12454,7 +12509,7 @@ pub fn gate_qmatvec_bf16(e: &Engine) -> Res<String> {
         for (i, (&x1, &x2)) in a.iter().zip(&b).enumerate() {
             if x1.to_bits() != x2.to_bits() {
                 return Err(format!(
-                    "bf16-matvec mt oracle: idx {i}: grid {x1} vs mt {x2} NOT bit-identical"
+                    "bf16-matvec mt oracle: in_f {in_f} t {t} idx {i}: grid {x1} vs mt {x2} NOT bit-identical"
                 )
                 .into());
             }
@@ -12767,6 +12822,7 @@ fn diet_layer(e: &Engine, layer: &mut LayerW, freed: &mut usize) -> Res<()> {
 /// keyed by trunk layer index.
 #[derive(Default)]
 pub struct ExternalParts {
+    exl3_head: Option<exl3::Head>,
     expert_banks: std::collections::BTreeMap<u32, ExpertBank>,
     ngram_tables: std::collections::BTreeMap<u32, NgramTable>,
     /// `LoadOptions::diet_at_load`: diet each trunk layer as soon as it is built.
@@ -13144,6 +13200,51 @@ fn build_mtp_w(
 }
 
 impl Qwen4ExpGpu {
+    /// Configure a fresh, single-device model before allocating generation states.
+    /// Preserve physical row stride; mask only ids beyond the tokenizer, including
+    /// in graph replay, batched requests, and the shared MTP head.
+    pub fn for_generation(mut self, e: &Engine, tokens: usize) -> Res<Self> {
+        if tokens == 0 || tokens > self.vocab || self.mtp_dev1.is_some() {
+            return Err("invalid generation vocabulary or device placement".into());
+        }
+        self.sampling_tail = if tokens == self.vocab {
+            None
+        } else {
+            Some(e.htod(&vec![f32::NEG_INFINITY; self.vocab - tokens])?)
+        };
+        Ok(self)
+    }
+
+    fn project_head(
+        &self,
+        e: &Engine,
+        ws: &mut StepPool,
+        x: &CudaSlice<f32>,
+        y: &mut CudaSlice<f32>,
+        rows: usize,
+    ) -> Res<()> {
+        if let Some(head) = &self.exl3_head {
+            head.apply(e, ws, x, y, rows)?;
+        } else {
+            self.linear_trunk_into(
+                e,
+                &self.output,
+                &self.output_b16,
+                x,
+                y,
+                rows,
+                self.hidden,
+                self.vocab,
+            )?;
+        }
+        if let Some(tail) = &self.sampling_tail {
+            for row in 1..=rows {
+                e.copy_range_into(y, row * self.vocab - tail.len(), tail, 0, tail.len())?;
+            }
+        }
+        Ok(())
+    }
+
     /// Build the eager model from TensorId-keyed reference weights (the deterministic tiny
     /// fixture, or a checkpoint materialized through `read_checkpoint`'s binding walk).
     /// Effective (already-folded) norm weights; reference layout throughout.
@@ -13182,9 +13283,16 @@ impl Qwen4ExpGpu {
         if embed.data.len() != vocab * hidden {
             return Err("qwen4exp_gpu: embedding shape mismatch".into());
         }
-        let (output, output_b16) = match weights.get(&TensorId::OutputProjection) {
-            Some(tensor) => (e.htod(&tensor.data)?, bf16_twin(e, &tensor.data, hidden)?),
-            None => (e.htod(&embed.data)?, bf16_twin(e, &embed.data, hidden)?),
+        let (output, output_b16) = if parts.exl3_head.is_some() {
+            if draft_e.is_some() {
+                return Err("EXL3 requires the shared head on a single GPU".into());
+            }
+            (e.uninit(1)?, None)
+        } else {
+            match weights.get(&TensorId::OutputProjection) {
+                Some(tensor) => (e.htod(&tensor.data)?, bf16_twin(e, &tensor.data, hidden)?),
+                None => (e.htod(&embed.data)?, bf16_twin(e, &embed.data, hidden)?),
+            }
         };
 
         let diet_now = parts.diet_at_load && trunk_bf16_on() && hc_fused_gate_on();
@@ -13279,7 +13387,9 @@ impl Qwen4ExpGpu {
             hidden,
             streams,
             vocab,
+            sampling_tail: None,
             embed_host: embed.data,
+            exl3_head: parts.exl3_head,
             output,
             output_b16,
             layers,
@@ -13312,12 +13422,23 @@ impl Qwen4ExpGpu {
         let mut seen = vec![false; self.vocab];
         for &id in ids {
             let id = id as usize;
-            if id >= self.vocab {
+            if id >= self.vocab - self.sampling_tail.as_ref().map_or(0, |tail| tail.len()) {
                 return Err(format!("qwen4exp_gpu: draft trim id {id} out of vocab").into());
             }
             if std::mem::replace(&mut seen[id], true) {
                 return Err(format!("qwen4exp_gpu: draft trim id {id} repeats").into());
             }
+        }
+        if let Some(full) = &self.exl3_head {
+            self.draft_trim = Some(DraftTrim {
+                exl3: Some(full.select_blocks(e, ids)?),
+                n,
+                d2t: ids.to_vec(),
+                head: None,
+                head_b16: None,
+            });
+            self.draft_trim_parked = None;
+            return Ok(());
         }
         let hidden = self.hidden;
         let (src_f32, src_b16) = match self.mtp_dev1.as_ref() {
@@ -13342,6 +13463,7 @@ impl Qwen4ExpGpu {
             w8_make_resident(e, &mut slot, hidden, &[])?;
             e.gpu.stream().synchronize()?;
             self.draft_trim = Some(DraftTrim {
+                exl3: None,
                 n,
                 d2t: ids.to_vec(),
                 head: None,
@@ -13379,6 +13501,7 @@ impl Qwen4ExpGpu {
             }
         };
         self.draft_trim = Some(DraftTrim {
+            exl3: None,
             n,
             d2t: ids.to_vec(),
             head,
@@ -13629,6 +13752,9 @@ impl Qwen4ExpGpu {
     /// chunks rebuild bf16 rows per matrix for the tensor-core GEMMs. Hyper-connection and MTP
     /// twins stay bf16. Returns bytes freed.
     pub fn trunk_w8_diet(&mut self, e: &Engine) -> Res<usize> {
+        if self.exl3_head.is_some() {
+            return Err("trunkw8 cannot replace EXL3 projections".into());
+        }
         if self.draft_trim.is_some() {
             return Err("trunk_w8_diet: the FR-Spec draft trim gathers bf16 head rows".into());
         }
@@ -14062,22 +14188,8 @@ impl Qwen4ExpGpu {
         if t == 0 {
             return Err("qwen4exp_gpu: empty input".into());
         }
-        if head != HeadMode::All {
-            // Head-skipping forwards are a chunked-prefill shape: goldens capture wants
-            // every row, and a verify-EXACT chunk (t <= k_cap) or a t == 1 step feeds
-            // the argmax sink from the full logits block. Big verify-armed chunks are
-            // fine — the wide capture happens before the head, and the spec co-prefill
-            // is exactly this shape.
-            if capture.is_some() {
-                return Err("qwen4exp_gpu: prefill capture wants every logits row".into());
-            }
-            if let Some(v) = state.verify.as_ref()
-                && (t == 1 || t <= v.k_cap)
-            {
-                return Err(
-                    "qwen4exp_gpu: head-skipping forward on a verify-exact chunk shape".into(),
-                );
-            }
+        if head != HeadMode::All && capture.is_some() {
+            return Err("qwen4exp_gpu: prefill capture wants every logits row".into());
         }
         if state.pos + t > state.capacity {
             return Err("qwen4exp_gpu: state capacity exceeded".into());
@@ -14143,13 +14255,15 @@ impl Qwen4ExpGpu {
                     // The `vfuse` cost instrument moves the SAME chunk shape onto the
                     // fused program; it does not widen the shape, so this gen-157 rule
                     // holds unchanged on both arms.
-                    let vchunk = base_pos > 0 && t > 1 && t <= v.k_cap;
+                    // Skip and LastRow are prefill, even for a short final piece
+                    // after a full chunk. Its shape must not depend on draft depth.
+                    let vchunk = head == HeadMode::All && base_pos > 0 && t > 1 && t <= v.k_cap;
                     let vfused = vchunk && verify_fused_on();
                     let exact = vchunk && !vfused;
                     // mtp11 deferred round: the t == 1 steps (zero-draft verify, dynk
                     // plain tail) take the argmax fast path too — same sink, same
                     // bit-identical device argmax, a 4-byte dtoh instead of ~1 MB.
-                    let amx_t1 = t == 1 && v.want_argmax_t1;
+                    let amx_t1 = head == HeadMode::All && t == 1 && v.want_argmax_t1;
                     if exact {
                         v.chunk = Some((base_pos, t));
                         v.argmax.clear();
@@ -14344,7 +14458,20 @@ impl Qwen4ExpGpu {
         // layout) — the draft's hidden seeds (SEMANTICS.md §MTP).
         if let Some((wide_buf, ring_rows)) = stash_wide {
             let wide = self.streams * hidden;
+            let slot = base_pos % ring_rows;
             for (s, plane) in planes.iter().enumerate() {
+                if t > 1 && slot + t <= ring_rows {
+                    e.copy_2d_dtod_async(
+                        wide_buf,
+                        slot * wide + s * hidden,
+                        wide,
+                        plane,
+                        hidden,
+                        hidden,
+                        t,
+                    )?;
+                    continue;
+                }
                 for tok in 0..t {
                     e.copy_range_into(
                         wide_buf,
@@ -14401,16 +14528,7 @@ impl Qwen4ExpGpu {
             } else {
                 x
             };
-            linear_trunk_into(
-                e,
-                &self.output,
-                &self.output_b16,
-                &x_head,
-                &mut logits,
-                head_rows,
-                hidden,
-                self.vocab,
-            )?;
+            self.project_head(e, ws, &x_head, &mut logits, head_rows)?;
             ws.put_f32(
                 if head == HeadMode::LastRow {
                     "exit.last"
@@ -14436,21 +14554,7 @@ impl Qwen4ExpGpu {
         let topk_k = ws.topk_k;
         let out = if topk_k > 0 {
             prof_section(e, "logits.topk", || {
-                // Warp-sharded top-k at the next k bucket (8/16/32): the first topk_k of a
-                // value-descending, lower-index-first list are the exact top-topk_k set.
-                let bucket = [8usize, 16, 32].into_iter().find(|&b| b >= topk_k);
-                let warp = match bucket {
-                    Some(b) => e.topk_rows_warp(&logits, t, self.vocab, b)?.map(|r| (r, b)),
-                    None => None,
-                };
-                let ((vals, ids), kk) = match warp {
-                    Some(x) => x,
-                    None => (e.topk_rows(&logits, t, self.vocab, topk_k)?, topk_k),
-                };
-                let hv = e.gpu.stream().clone_dtoh(&vals.slice(0..t * kk))?;
-                let hi = e.gpu.stream().clone_dtoh(&ids.slice(0..t * kk))?;
-                ws.topk_out = hi.into_iter().zip(hv).collect();
-                ws.topk_stride = kk;
+                (ws.topk_out, ws.topk_stride) = self.read_topk(e, &logits, t, topk_k)?;
                 Ok(Vec::new())
             })?
         // Verify fast path: per-row device argmax + a 4t-byte dtoh instead of the
@@ -14480,6 +14584,28 @@ impl Qwen4ExpGpu {
             ws.put_f32(PLANE_SLOTS[s], plane);
         }
         Ok(out)
+    }
+
+    /// Both eager and graph replay must populate the same sampling sink.
+    fn read_topk(
+        &self,
+        e: &Engine,
+        logits: &CudaSlice<f32>,
+        t: usize,
+        k: usize,
+    ) -> Res<(Vec<(u32, f32)>, usize)> {
+        let bucket = [8usize, 16, 32].into_iter().find(|&b| b >= k);
+        let warp = match bucket {
+            Some(b) => e.topk_rows_warp(logits, t, self.vocab, b)?.map(|r| (r, b)),
+            None => None,
+        };
+        let ((vals, ids), stride) = match warp {
+            Some(x) => x,
+            None => (e.topk_rows(logits, t, self.vocab, k)?, k),
+        };
+        let hv = e.gpu.stream().clone_dtoh(&vals.slice(0..t * stride))?;
+        let hi = e.gpu.stream().clone_dtoh(&ids.slice(0..t * stride))?;
+        Ok((hi.into_iter().zip(hv).collect(), stride))
     }
 
     /// Gated-residual read gate (`gated_residual_read` twin): grouped (effective-weight)
@@ -14772,10 +14898,17 @@ impl Qwen4ExpGpu {
                 );
             }
             for s in 0..streams {
-                let x = normed.slice(s * t * hidden..(s + 1) * t * hidden);
                 let w = gate.down[s].slice(0..rank * hidden);
-                let mut out = parts.slice_mut(s * t * rank..(s + 1) * t * rank);
-                e.linear_device_into(&x, &w, &mut out, t, hidden, rank)?;
+                let rows = if exact && self.exl3_head.is_some() {
+                    1
+                } else {
+                    t
+                };
+                for i in (s * t..(s + 1) * t).step_by(rows) {
+                    let x = normed.slice(i * hidden..(i + rows) * hidden);
+                    let mut out = parts.slice_mut(i * rank..(i + rows) * rank);
+                    e.linear_device_into(&x, &w, &mut out, rows, hidden, rank)?;
+                }
             }
         }
         let mut low_act = ws.take_f32(e, "hc.low_act", t * rank, 0)?;
@@ -14809,10 +14942,18 @@ impl Qwen4ExpGpu {
                 );
             }
             for s in 0..streams {
-                let x = low_act.slice(0..t * rank);
                 let w = gate.up[s].slice(0..hidden * rank);
-                let mut out = gates.slice_mut(s * t * hidden..(s + 1) * t * hidden);
-                e.linear_device_into(&x, &w, &mut out, t, rank, hidden)?;
+                let rows = if exact && self.exl3_head.is_some() {
+                    1
+                } else {
+                    t
+                };
+                for i in (0..t).step_by(rows) {
+                    let x = low_act.slice(i * rank..(i + rows) * rank);
+                    let mut out =
+                        gates.slice_mut((s * t + i) * hidden..(s * t + i + rows) * hidden);
+                    e.linear_device_into(&x, &w, &mut out, rows, rank, hidden)?;
+                }
             }
         }
         let mut mixed = ws.take_f32(e, "hc.mixed", t * hidden, 0)?;
@@ -15090,7 +15231,7 @@ impl Qwen4ExpGpu {
         } else {
             &none
         };
-        linear_trunk_into(
+        self.linear_trunk_into(
             e,
             &moe.router,
             rb,
@@ -15157,6 +15298,21 @@ impl Qwen4ExpGpu {
         let hidden = self.hidden;
         let ff = moe.plan.expert_intermediate_size as usize;
         let n_sel = moe.plan.experts_per_token as usize;
+        if let BankHalf::Exl3(bank) = &moe.bank.gate {
+            let mixed = ws.take_f32(e, "hc.mixed", hidden, 0)?;
+            let sel = ws.i32s.remove("moe.sel").ok_or("missing EXL3 route")?;
+            let weights = ws.take_f32(e, "moe.w", n_sel, 0)?;
+            let out = bank.forward(e, ws, &mixed, &sel, &weights, 1, n_sel, hidden, ff)?;
+            ws.put_i32("moe.sel", sel);
+            ws.put_f32("moe.w", weights);
+            let out = self.moe_shared_tail(e, ws, moe, &mixed, out, 1)?;
+            ws.put_f32("hc.mixed", mixed);
+            let inject = take_inject(e, ws, self.streams, 1)?;
+            self.gate_write(e, planes, ptrs, &out, &inject, 1)?;
+            ws.put_f32("moe.out", out);
+            put_inject(ws, inject);
+            return Ok(());
+        }
         let (
             BankHalf::Nvfp4 {
                 codes: gc,
@@ -15282,19 +15438,20 @@ impl Qwen4ExpGpu {
             } else {
                 self.layer_interior(e, ws, &ptrs, layer, lstate, &mut planes, tokens, base_pos)?;
             }
-            let b_ok = moe_sel_path_on()
-                && matches!(
-                    (
-                        &layer.moe.bank.gate,
-                        &layer.moe.bank.up,
-                        &layer.moe.bank.down
-                    ),
-                    (
-                        BankHalf::Nvfp4 { .. },
-                        BankHalf::Nvfp4 { .. },
-                        BankHalf::Nvfp4 { .. }
-                    )
-                );
+            let b_ok = matches!(&layer.moe.bank.gate, BankHalf::Exl3(_))
+                || moe_sel_path_on()
+                    && matches!(
+                        (
+                            &layer.moe.bank.gate,
+                            &layer.moe.bank.up,
+                            &layer.moe.bank.down
+                        ),
+                        (
+                            BankHalf::Nvfp4 { .. },
+                            BankHalf::Nvfp4 { .. },
+                            BankHalf::Nvfp4 { .. }
+                        )
+                    );
             if b_ok {
                 self.moe_route_slots(e, ws, &layer.moe, layer.index)?;
                 if graphs.b[li].is_none() {
@@ -15330,23 +15487,18 @@ impl Qwen4ExpGpu {
                     )?
                     .0;
                 let mut logits = ws.take_f32(eng, "logits", self.vocab, 0)?;
-                linear_trunk_into(
-                    eng,
-                    &self.output,
-                    &self.output_b16,
-                    &x,
-                    &mut logits,
-                    1,
-                    self.hidden,
-                    self.vocab,
-                )?;
+                self.project_head(eng, ws, &x, &mut logits, 1)?;
                 ws.put_f32("hc.mixed", x);
                 ws.put_f32("logits", logits);
                 Ok(())
             })?);
         }
         graphs.exit.as_ref().unwrap().0.launch()?;
-        let out = {
+        let out = if ws.topk_k > 0 {
+            (ws.topk_out, ws.topk_stride) =
+                self.read_topk(e, ws.peek_f32("logits")?, 1, ws.topk_k)?;
+            Vec::new()
+        } else {
             let logits = ws.peek_f32("logits")?;
             e.dtoh_view(&logits.slice(0..self.vocab))?
         };
@@ -15441,14 +15593,14 @@ impl Qwen4ExpGpu {
                 .as_ref()
                 .is_some_and(|m| m.len() >= dec_complete * idx_dim)
             && *pooled_dev_rows + 1 >= dec_complete;
-        // Verify rows (t <= 8): the decode device selection row by row (each row exactly
-        // the decode program at its position), when every row is past the budget.
+        // Each row advances the pooled mirror by at most one block. A verify chunk
+        // can cross several boundaries; reserve through the final one, and expose
+        // only the causal prefix to each invocation of the decode program.
         let last_complete = (base_pos + t) / block_size;
         let dev_dec_rows = ws.dev_sel_ok
             && idx_dec_on()
             && t > 1
-            && t <= 8
-            && t < block_size
+            && (exact || (t <= 8 && t < block_size))
             && dev_cache
             && dec_complete > overlay.budget_blocks as usize
             && step_ws_on()
@@ -15682,6 +15834,7 @@ impl Qwen4ExpGpu {
                     base_pos,
                     t,
                     t_kv,
+                    false,
                     pos_off,
                 )?;
                 let last_complete = t_kv / block_size;
@@ -15838,6 +15991,7 @@ impl Qwen4ExpGpu {
                     base_pos,
                     t,
                     t_kv,
+                    exact,
                     pos_off,
                 )
             })?;
@@ -15866,6 +16020,7 @@ impl Qwen4ExpGpu {
                         base_pos,
                         t,
                         t_kv,
+                        exact,
                         pos_off,
                     )?;
                     use std::sync::atomic::Ordering::Relaxed;
@@ -15971,7 +16126,7 @@ impl Qwen4ExpGpu {
                     hidden,
                 )?;
             } else {
-                linear_trunk_stacked_into(
+                self.linear_trunk_stacked_into(
                     e,
                     &qsa.wq,
                     &qsa.proj_b16,
@@ -15982,7 +16137,7 @@ impl Qwen4ExpGpu {
                     hidden,
                     2 * nh * hd,
                 )?;
-                linear_trunk_stacked_into(
+                self.linear_trunk_stacked_into(
                     e,
                     &qsa.wk,
                     &qsa.proj_b16,
@@ -15993,7 +16148,7 @@ impl Qwen4ExpGpu {
                     hidden,
                     nkv * hd,
                 )?;
-                linear_trunk_stacked_into(
+                self.linear_trunk_stacked_into(
                     e,
                     &qsa.wv,
                     &qsa.proj_b16,
@@ -16477,7 +16632,7 @@ impl Qwen4ExpGpu {
             let mut gated = ws.take_f32(e, "qsa.gated", t * nh * hd, 0)?;
             e.mul(&attended, &sg, &mut gated, t * nh * hd)?;
             let mut out = ws.take_f32(e, "mixer.out", t * hidden, 0)?;
-            linear_trunk_into(
+            self.linear_trunk_into(
                 e,
                 &qsa.wo,
                 &qsa.wo_b16,
@@ -16569,7 +16724,7 @@ impl Qwen4ExpGpu {
                     hidden,
                 )?;
             } else {
-                linear_trunk_stacked_into(
+                self.linear_trunk_stacked_into(
                     e,
                     &gdn.qkv,
                     &gdn.proj_b16,
@@ -16580,7 +16735,7 @@ impl Qwen4ExpGpu {
                     hidden,
                     conv_dim,
                 )?;
-                linear_trunk_stacked_into(
+                self.linear_trunk_stacked_into(
                     e,
                     &gdn.z,
                     &gdn.proj_b16,
@@ -16591,7 +16746,7 @@ impl Qwen4ExpGpu {
                     hidden,
                     nv * hv,
                 )?;
-                linear_trunk_stacked_into(
+                self.linear_trunk_stacked_into(
                     e,
                     &gdn.beta,
                     &gdn.proj_b16,
@@ -16602,7 +16757,7 @@ impl Qwen4ExpGpu {
                     hidden,
                     nv,
                 )?;
-                linear_trunk_stacked_into(
+                self.linear_trunk_stacked_into(
                     e,
                     &gdn.alpha,
                     &gdn.proj_b16,
@@ -16786,7 +16941,7 @@ impl Qwen4ExpGpu {
                 }
             }
             let mut out = ws.take_f32(e, "mixer.out", t * hidden, 0)?;
-            linear_trunk_into(
+            self.linear_trunk_into(
                 e,
                 &gdn.out,
                 &gdn.out_b16,
@@ -16841,7 +16996,7 @@ impl Qwen4ExpGpu {
         let mut q_fused = ws.take_f32(e, "qsa.qf", t * 2 * nh * hd, 0)?;
         let mut k_new = ws.take_f32(e, "qsa.k", t * nkv * hd, 0)?;
         let mut v_new = ws.take_f32(e, "qsa.v", t * nkv * hd, 0)?;
-        linear_trunk_stacked_into(
+        self.linear_trunk_stacked_into(
             e,
             &qsa.wq,
             &qsa.proj_b16,
@@ -16852,7 +17007,7 @@ impl Qwen4ExpGpu {
             hidden,
             2 * nh * hd,
         )?;
-        linear_trunk_stacked_into(
+        self.linear_trunk_stacked_into(
             e,
             &qsa.wk,
             &qsa.proj_b16,
@@ -16863,7 +17018,7 @@ impl Qwen4ExpGpu {
             hidden,
             nkv * hd,
         )?;
-        linear_trunk_stacked_into(
+        self.linear_trunk_stacked_into(
             e,
             &qsa.wv,
             &qsa.proj_b16,
@@ -17132,7 +17287,7 @@ impl Qwen4ExpGpu {
         let mut gated = ws.take_f32(e, "qsa.gated", t * nh * hd, 0)?;
         e.mul(&attended, &sg, &mut gated, t * nh * hd)?;
         let mut out = ws.take_f32(e, "mixer.out", t * hidden, 0)?;
-        linear_trunk_into(
+        self.linear_trunk_into(
             e,
             &qsa.wo,
             &qsa.wo_b16,
@@ -17284,7 +17439,7 @@ impl Qwen4ExpGpu {
         let mut z = ws.take_f32(e, "gdn.z", t * nv * hv, 0)?;
         let mut beta_raw = ws.take_f32(e, "gdn.beta", t * nv, 0)?;
         let mut alpha = ws.take_f32(e, "gdn.alpha", t * nv, 0)?;
-        linear_trunk_stacked_into(
+        self.linear_trunk_stacked_into(
             e,
             &gdn.qkv,
             &gdn.proj_b16,
@@ -17295,7 +17450,7 @@ impl Qwen4ExpGpu {
             hidden,
             conv_dim,
         )?;
-        linear_trunk_stacked_into(
+        self.linear_trunk_stacked_into(
             e,
             &gdn.z,
             &gdn.proj_b16,
@@ -17306,7 +17461,7 @@ impl Qwen4ExpGpu {
             hidden,
             nv * hv,
         )?;
-        linear_trunk_stacked_into(
+        self.linear_trunk_stacked_into(
             e,
             &gdn.beta,
             &gdn.proj_b16,
@@ -17317,7 +17472,7 @@ impl Qwen4ExpGpu {
             hidden,
             nv,
         )?;
-        linear_trunk_stacked_into(
+        self.linear_trunk_stacked_into(
             e,
             &gdn.alpha,
             &gdn.proj_b16,
@@ -17406,7 +17561,7 @@ impl Qwen4ExpGpu {
             }
         }
         let mut out = ws.take_f32(e, "mixer.out", t * hidden, 0)?;
-        linear_trunk_into(
+        self.linear_trunk_into(
             e,
             &gdn.out,
             &gdn.out_b16,
@@ -17494,14 +17649,15 @@ impl Qwen4ExpGpu {
             && router_dev_on()
             && moe_sel_path_on()
             && route_dev_geometry(experts, selected)
-            && ((nvfp4_bank
-                && hidden % 32 == 0
-                && ff % 4 == 0
-                && (t == 1
-                    || (rows_grouped
-                        && verify_mt_on()
-                        && sel_gufuse_on()
-                        && t * selected <= 8192)))
+            && (matches!(&moe.bank.gate, BankHalf::Exl3(_))
+                || (nvfp4_bank
+                    && hidden % 32 == 0
+                    && ff % 4 == 0
+                    && (t == 1
+                        || (rows_grouped
+                            && verify_mt_on()
+                            && sel_gufuse_on()
+                            && t * selected <= 8192)))
                 || (devbf16_bank && hidden % 8 == 0 && ff % 8 == 0 && (t == 1 || rows_grouped)));
         // (routes, device route). Exactly one is populated: host routes for the host
         // twin arms, or the device sel/w(/tok) triplet for the grouped device arms.
@@ -17515,7 +17671,7 @@ impl Qwen4ExpGpu {
                 } else {
                     &none
                 };
-                linear_trunk_into(
+                self.linear_trunk_into(
                     e,
                     &moe.router,
                     rb,
@@ -17600,6 +17756,27 @@ impl Qwen4ExpGpu {
                 trace_moe_routes(layer, t, &routes);
                 Ok((routes, None))
             })?;
+        if let BankHalf::Exl3(bank) = &moe.bank.gate {
+            let (sel, w, tok) = match dev_route.take() {
+                Some(route) => route,
+                None => {
+                    let ids: Vec<i32> = routes.iter().flatten().map(|r| r.0 as i32).collect();
+                    let weights: Vec<f32> = routes.iter().flatten().map(|r| r.1).collect();
+                    (
+                        ws.take_i32(e, "moe.sel", &ids, 0)?,
+                        ws.take_f32_h2d(e, "moe.w", &weights, 0)?,
+                        None,
+                    )
+                }
+            };
+            let out = bank.forward(e, ws, mixed, &sel, &w, t, selected, hidden, ff)?;
+            ws.put_i32("moe.sel", sel);
+            ws.put_f32("moe.w", w);
+            if let Some(tok) = tok {
+                ws.put_i32("moe.tok", tok);
+            }
+            return self.moe_shared_tail(e, ws, moe, mixed, out, t);
+        }
         // Grouped decode path (perf-lane attack (a)): one kernel launch per PROJECTION
         // covers every selected expert — the per-expert dispatch below (dequant chain +
         // three tiny GEMVs + scatter per routed expert, ~52% of the decode token in
@@ -18338,6 +18515,7 @@ impl Qwen4ExpGpu {
                            in_f: usize|
              -> Res<(Option<CudaSlice<f32>>, usize)> {
                 match half {
+                    BankHalf::Exl3(_) => Err("EXL3 must run through routed trellises".into()),
                     BankHalf::F32(_) => Ok((None, expert * out_f * in_f)),
                     BankHalf::Nvfp4 {
                         codes,
@@ -18414,6 +18592,7 @@ impl Qwen4ExpGpu {
             let gate_view = match (&moe.bank.gate, &gate_owned) {
                 (_, Some(owned)) => owned.slice(0..ff * hidden),
                 (BankHalf::F32(bank), None) => bank.slice(gate_base..gate_base + ff * hidden),
+                (BankHalf::Exl3(_), None) => unreachable!(),
                 (
                     BankHalf::Nvfp4 { .. }
                     | BankHalf::HostNvfp4 { .. }
@@ -18427,6 +18606,7 @@ impl Qwen4ExpGpu {
             let up_view = match (&moe.bank.up, &up_owned) {
                 (_, Some(owned)) => owned.slice(0..ff * hidden),
                 (BankHalf::F32(bank), None) => bank.slice(up_base..up_base + ff * hidden),
+                (BankHalf::Exl3(_), None) => unreachable!(),
                 (
                     BankHalf::Nvfp4 { .. }
                     | BankHalf::HostNvfp4 { .. }
@@ -18440,6 +18620,7 @@ impl Qwen4ExpGpu {
             let down_view = match (&moe.bank.down, &down_owned) {
                 (_, Some(owned)) => owned.slice(0..hidden * ff),
                 (BankHalf::F32(bank), None) => bank.slice(down_base..down_base + hidden * ff),
+                (BankHalf::Exl3(_), None) => unreachable!(),
                 (
                     BankHalf::Nvfp4 { .. }
                     | BankHalf::HostNvfp4 { .. }
@@ -18974,7 +19155,7 @@ impl Qwen4ExpGpu {
                         hidden,
                     )?;
                 } else {
-                    linear_trunk_stacked_into(
+                    self.linear_trunk_stacked_into(
                         e,
                         &moe.shared_gate,
                         gu,
@@ -18985,7 +19166,7 @@ impl Qwen4ExpGpu {
                         hidden,
                         sff,
                     )?;
-                    linear_trunk_stacked_into(
+                    self.linear_trunk_stacked_into(
                         e,
                         &moe.shared_up,
                         gu,
@@ -19000,7 +19181,7 @@ impl Qwen4ExpGpu {
                 let mut act = ws.take_f32(e, "moe.sh_act", t * sff, 0)?;
                 e.silu_mul(&gate, &up, &mut act, t * sff)?;
                 let mut shared = ws.take_f32(e, "moe.sh_down", t * hidden, 0)?;
-                linear_trunk_into(e, &moe.shared_down, db, &act, &mut shared, t, sff, hidden)?;
+                self.linear_trunk_into(e, &moe.shared_down, db, &act, &mut shared, t, sff, hidden)?;
                 if let Some(input_gate) = moe.shared_input_gate.as_ref() {
                     // Into-variant (same kernel, same launch shape as `sigmoid_dot_rows`;
                     // the owned form allocates per call — graph capture forbids that).
@@ -19131,6 +19312,7 @@ impl Qwen4ExpGpu {
                 NgramTable::F32(v) => crate::ple_rows_tier::HostTable::F32(v),
                 NgramTable::Bf16(v) => crate::ple_rows_tier::HostTable::Bf16(v),
                 NgramTable::Fp8E4m3 { .. }
+                | NgramTable::Exl3(_)
                 | NgramTable::Fp8E4m3Mapped { .. }
                 | NgramTable::Nvfp4 { .. } => {
                     return Err(
@@ -19585,16 +19767,7 @@ impl Qwen4ExpGpu {
             .0;
         ws.put_u64("hc.ptrs", ptrs);
         let mut logits = ws.take_f32(e, "logits", t * self.vocab, t * self.vocab)?;
-        linear_trunk_into(
-            e,
-            &self.output,
-            &self.output_b16,
-            &x,
-            &mut logits,
-            t,
-            hidden,
-            self.vocab,
-        )?;
+        self.project_head(e, ws, &x, &mut logits, t)?;
         ws.put_f32("hc.mixed", x);
         if top_k == 0 {
             // Full-logits mode (the batch KL instrument): [t, vocab] host rows as (index, value)
@@ -19846,6 +20019,9 @@ impl Qwen4ExpGpu {
     /// [rows, head_dim/16], `weight_scale_2` F32 [1]), read into host RAM. Returns the bytes held.
     /// The shard count and rows must match the table it replaces.
     pub fn load_ngram_nvfp4(&mut self, dir: &std::path::Path) -> Res<usize> {
+        if self.exl3_head.is_some() {
+            return Err("cannot substitute NVFP4 for EXL3 n-grams".into());
+        }
         let model = memra_gguf::safetensors::StModel::open(dir)
             .map_err(|err| format!("qwen4exp_gpu: n-gram dir {}: {err}", dir.display()))?;
         let mut held = 0usize;
@@ -20227,7 +20403,7 @@ impl Qwen4ExpGpu {
                 mtp.eps_embed,
             )?;
             let mut evec = ws.take_f32(e, "mtp.evec", t * hidden, 0)?;
-            linear_trunk_into(
+            self.linear_trunk_into(
                 e,
                 &mtp.fc_embed,
                 &mtp.fc_embed_b16,
@@ -20253,7 +20429,7 @@ impl Qwen4ExpGpu {
             // fc_hidden per stream = the same [H, H] mat over every (token, stream) row
             // of the normed wide buffer viewed [t*streams, H].
             let mut fused = ws.take_f32(e, "mtp.fused", t * wide, 0)?;
-            linear_trunk_into(
+            self.linear_trunk_into(
                 e,
                 &mtp.fc_hidden,
                 &mtp.fc_hidden_b16,
@@ -20402,23 +20578,31 @@ impl Qwen4ExpGpu {
             Some(d) => (&d.output, &d.output_b16),
             None => (&self.output, &self.output_b16),
         };
-        let head_into =
-            |e: &Engine, x: &CudaSlice<f32>, y: &mut CudaSlice<f32>, rows: usize| -> Res<()> {
-                match trim {
-                    Some(trim) => linear_trim_into(e, trim, x, y, rows, hidden),
-                    None => linear_trunk_into(e, head_w, head_b16, x, y, rows, hidden, self.vocab),
-                }
-            };
+        let head_into = |e: &Engine,
+                         ws: &mut StepPool,
+                         x: &CudaSlice<f32>,
+                         y: &mut CudaSlice<f32>,
+                         rows: usize|
+         -> Res<()> {
+            match trim {
+                Some(DraftTrim {
+                    exl3: Some(packed), ..
+                }) => packed.apply(e, ws, x, y, rows),
+                Some(trim) => linear_trim_into(e, trim, x, y, rows, hidden),
+                None if self.mtp_dev1.is_none() => self.project_head(e, ws, x, y, rows),
+                None => self.linear_trunk_into(e, head_w, head_b16, x, y, rows, hidden, self.vocab),
+            }
+        };
         let logits = prof_section(e, "mtp.lm_head", || {
             if logits_all {
                 let mut logits = ws.take_f32(e, "mtp.logits", t * out_f, 0)?;
-                head_into(e, &x, &mut logits, t)?;
+                head_into(e, ws, &x, &mut logits, t)?;
                 return Ok(logits);
             }
             let mut logits = ws.take_f32(e, "mtp.logits", out_f, 0)?;
             let mut x_last = ws.take_f32(e, "mtp.xlast", hidden, 0)?;
             e.copy_range_into(&mut x_last, 0, &x, (t - 1) * hidden, hidden)?;
-            head_into(e, &x_last, &mut logits, 1)?;
+            head_into(e, ws, &x_last, &mut logits, 1)?;
             ws.put_f32("mtp.xlast", x_last);
             Ok(logits)
         })?;
@@ -20846,6 +21030,8 @@ pub struct SpecReport {
     pub draft_ms: f64,
     pub verify_ms: f64,
     pub prefill_ms: f64,
+    /// Wall time until the first target token is available, including draft prefill.
+    pub first_token_ms: f64,
     pub total_ms: f64,
     /// draft_ms split (the round-cost identity table): the K-step chain, the accepted-
     /// token catch-up replay, and the one-time draft prefill. draft_ms is their sum.
@@ -20894,6 +21080,8 @@ pub struct DynKCfg {
 /// rows' argmax at every setting, so byte identity is untouched by construction.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct SpecOpts {
+    /// Optional generation stops. The first committed stop is included in the report.
+    pub stop_ids: Option<[u32; 2]>,
     /// Rolling-window K decay (the last-resort shape bound). See `DynKCfg`.
     pub dynk: Option<DynKCfg>,
     /// Adaptive per-round window (the dflash MEMRA_DFLASH_ADAPT "accepted+1" recipe):
@@ -21334,6 +21522,9 @@ impl Qwen4ExpGpu {
         if k == 0 {
             return Err("qwen4exp_gpu: spec needs k >= 1".into());
         }
+        if max_new == 0 || opts.prefill_chunk == Some(0) {
+            return Err("qwen4exp_gpu: zero generation budget or prefill chunk".into());
+        }
         let n = prompt.len();
         if n < 2 {
             return Err("qwen4exp_gpu: spec needs a >= 2 token prompt".into());
@@ -21450,10 +21641,9 @@ impl Qwen4ExpGpu {
             // ---- Long-context CO-PREFILL (chunked): trunk chunk forward with the head
             // skipped (LastRow on the final chunk — a [n, vocab] logits block at 500k
             // would be hundreds of GB), then the dev1 crossing + the draft consuming
-            // THAT chunk's wide rows before the ring overwrites them. Piece boundaries
-            // keep the final piece past k_cap so no prefill chunk takes the verify-exact
-            // path.
-            Some(chunk) if n > chunk => {
+            // THAT chunk's wide rows before the ring overwrites them. Use the same
+            // boundaries and last-row head as plain prefill, including short prompts.
+            Some(chunk) => {
                 let mut b = 0usize;
                 let mut last = Vec::new();
                 // The spec arm banks ONE receipt row per rung, at the end. A long
@@ -21464,11 +21654,7 @@ impl Qwen4ExpGpu {
                 // chunks, plus the last) so a rung in flight is always observable.
                 let mut chunks = 0usize;
                 while b < n {
-                    let mut t = chunk.min(n - b);
-                    // Never leave a <= k_cap remainder as its own final piece.
-                    if n - (b + t) > 0 && n - (b + t) <= k + 1 {
-                        t = n - b;
-                    }
+                    let t = chunk.min(n - b);
                     let is_last = b + t == n;
                     let head = if is_last {
                         HeadMode::LastRow
@@ -21509,8 +21695,8 @@ impl Qwen4ExpGpu {
                     draft_prefill_ms += t_draft.elapsed().as_secs_f64() * 1e3;
                     b += t;
                     chunks += 1;
-                    if chunks % 8 == 0 || is_last {
-                        println!(
+                    if n > chunk && (chunks % 8 == 0 || is_last) {
+                        eprintln!(
                             "# spec-prefill-progress\tfill={b}/{n}\tchunks={chunks}\t\
                              elapsed_s={:.1}\tdraft_s={:.1}",
                             t_prefill.elapsed().as_secs_f64(),
@@ -21528,12 +21714,14 @@ impl Qwen4ExpGpu {
                 // addresses, so they are invalidated here for the same reason a growing
                 // multi-token chunk invalidates them — at this point they are already
                 // default, because every t > 1 chunk reset them.
-                let shed_bytes = state.ws.shed();
-                state.graphs = StepGraphs::default();
-                println!(
-                    "# spec-prefill-shed\tworkspace_mib={:.1}\tchunks={chunks}",
-                    shed_bytes as f64 / (1024.0 * 1024.0),
-                );
+                if n > chunk {
+                    let shed_bytes = state.ws.shed();
+                    state.graphs = StepGraphs::default();
+                    eprintln!(
+                        "# spec-prefill-shed\tworkspace_mib={:.1}\tchunks={chunks}",
+                        shed_bytes as f64 / (1024.0 * 1024.0),
+                    );
+                }
                 debug_assert_eq!(last.len(), vocab);
                 match sampler.as_ref() {
                     None => host_argmax(&last) as u32,
@@ -21541,12 +21729,11 @@ impl Qwen4ExpGpu {
                 }
             }
             // ---- Historical one-shot prefill (byte-stable receipts).
-            _ => {
+            None => {
                 let prefill = self.forward(e, prompt, state, None)?;
                 // Shape-agnostic last-row read: the deferred seam's prefill dtoh is ONE
                 // row (last_row_only), the control arm's is the full block; both end at
-                // the row x0 reads. (A prompt shorter than k+2 runs the prefill as an
-                // exact chunk and returns full rows on both arms.)
+                // the row x0 reads.
                 let last = &prefill[prefill.len() - vocab..];
                 let x0 = match sampler.as_ref() {
                     None => host_argmax(last) as u32,
@@ -21591,6 +21778,14 @@ impl Qwen4ExpGpu {
         self.set_verify_want_argmax(state, greedy && !tracing)?;
         // x0 is the first generated token (parity with the plain chain's first argmax).
         report.tokens.push(x0);
+        report.first_token_ms = t_total.elapsed().as_secs_f64() * 1e3;
+        let is_stop = |id: u32| opts.stop_ids.is_some_and(|ids| ids.contains(&id));
+        if is_stop(x0) || max_new == 1 {
+            report.draft_prefill_ms = draft_prefill_ms;
+            report.draft_ms = draft_prefill_ms;
+            report.total_ms = t_total.elapsed().as_secs_f64() * 1e3;
+            return Ok(report);
+        }
 
         // Bootstrap tip row: (x0 at position n, hidden wide[n-1]).
         let t_boot = Instant::now();
@@ -21634,6 +21829,9 @@ impl Qwen4ExpGpu {
                     .push((report.tokens.len(), t_total.elapsed().as_secs_f64() * 1e3));
                 m += 1;
                 tip = next;
+                if is_stop(next) {
+                    break;
+                }
                 continue;
             }
             let k_round = k_next.min(k_cur).max(1);
@@ -21839,14 +22037,31 @@ impl Qwen4ExpGpu {
             while a < drafts.len() && drafts[a] == targets[a] {
                 a += 1;
             }
+            // In stop-aware generation the verify window can extend beyond EOS
+            // or the request budget. Count only drafts that actually get emitted.
+            let mut emit = a + 1;
+            if opts.stop_ids.is_some() {
+                emit = emit.min(max_new - report.tokens.len());
+                if let Some(i) = targets[..emit].iter().position(|&id| is_stop(id)) {
+                    emit = i + 1;
+                }
+            }
             report.rounds += 1;
             report.drafted += drafts.len() as u64;
-            report.accepted += a as u64;
-            report.accept_hist[a] += 1;
+            report.accepted += a.min(emit) as u64;
+            report.accept_hist[a.min(emit)] += 1;
             if drafts.is_empty() {
                 report.zero_draft_rounds += 1;
             }
-            report.tokens.extend_from_slice(&targets[0..=a]);
+            report.tokens.extend_from_slice(&targets[..emit]);
+            if is_stop(targets[emit - 1])
+                || (opts.stop_ids.is_some() && report.tokens.len() == max_new)
+            {
+                report
+                    .round_wall
+                    .push((report.tokens.len(), t_total.elapsed().as_secs_f64() * 1e3));
+                break;
+            }
 
             // ---- trace record (fork margins from the stashed rows; carrier drift vs
             // the verify chunk's TRUE wide rows).
@@ -21877,7 +22092,15 @@ impl Qwen4ExpGpu {
                     let dtok = drafts[a] as usize;
                     let (mut d1v, mut d2v) = (f32::NEG_INFINITY, f32::NEG_INFINITY);
                     let mut rank = 0usize;
-                    let dt = drow[tgt];
+                    // A trimmed draft is indexed by rank, not by target token.
+                    let dt = match &self.draft_trim {
+                        None => drow[tgt],
+                        Some(trim) => trim
+                            .d2t
+                            .iter()
+                            .position(|&id| id as usize == tgt)
+                            .map_or(f32::NEG_INFINITY, |i| drow[i]),
+                    };
                     for &v in drow.iter() {
                         if v > d1v {
                             d2v = d1v;
@@ -21903,6 +22126,9 @@ impl Qwen4ExpGpu {
                     let mut z = 0.0f64;
                     let mut sxl = 0.0f64;
                     for &v in trow.iter() {
+                        if v == f32::NEG_INFINITY {
+                            continue;
+                        }
                         let ev = ((v as f64) - mx).exp();
                         z += ev;
                         sxl += ev * ((v as f64) - mx);
@@ -22230,6 +22456,9 @@ fn indexer_layernorm(name: &str) -> bool {
 /// Real-checkpoint loader knobs (defaults = the tiny-gate behavior).
 #[derive(Default, Clone, Copy)]
 pub struct LoadOptions {
+    /// Round EXL3 dense matrices once to BF16 for the existing packed trunk
+    /// kernels. Leave disabled for F32 reconstruction parity measurements.
+    pub exl3_trunk_bf16: bool,
     /// Keep BF16 expert banks HOST-resident (raw bf16) and upload+upcast per ROUTED
     /// expert at forward time. Gate-mode residency for artifacts whose f32 banks
     /// exceed device memory; value chain identical to the f32 device arm (bf16→f32
@@ -22282,7 +22511,7 @@ fn dequant_float(
 ) -> Res<Vec<f32>> {
     let elements: usize = info.shape.iter().map(|&d| d as usize).product();
     match info.dtype.as_str() {
-        "BF16" | "F32" => Ok(memra_gguf::dequant::dequantize(
+        "F16" | "BF16" | "F32" => Ok(memra_gguf::dequant::dequantize(
             info.ggml_type()
                 .map_err(|error| format!("qwen4exp_gpu: {name}: {error}"))?,
             bytes,
@@ -22517,6 +22746,11 @@ fn read_per_expert(
     quant: memra_gguf::tensor_contract::QuantConstraint,
 ) -> Res<PerExpertSrc> {
     use memra_gguf::tensor_contract::QuantConstraint;
+    // Only the CPU reference twin expands the EXL3 bank. The GPU loader
+    // takes the resident trellis path before calling BankPlan::read.
+    if quant == QuantConstraint::I16 {
+        return Ok(PerExpertSrc::F32(exl3::dense(model, name, in_f, out_f)?));
+    }
     let (info, bytes) = model
         .raw(name)
         .ok_or_else(|| format!("qwen4exp_gpu: checkpoint is missing {name}"))?;
@@ -22683,6 +22917,26 @@ pub fn read_checkpoint_with(dir: &std::path::Path, opts: LoadOptions) -> Res<Loa
     }
     let plan = pack.compile_plan(&cfg)?;
     let model = memra_gguf::safetensors::StModel::open(dir)?;
+    let packed = pack.family == "qwen4_moe" && model.info("lm_head.trellis").is_some();
+    if packed {
+        let meta: serde_json::Value = serde_json::from_str(&config)?;
+        if meta["quantization_config"]["quant_method"] != "exl3"
+            || meta["quantization_config"]["codebook"] != "mul1"
+        {
+            return Err("expected EXL3 MUL1 metadata".into());
+        }
+        let census = memra_gguf::source::census_from_safetensors_model(&model)?;
+        memra_gguf::checkpoint_binding::bind_census(Some(pack), &cfg, &plan, &census)?;
+        let marker = memra_gguf::safetensors::exl3::Codebook::Mul1
+            .marker()
+            .1
+            .to_le_bytes();
+        for key in model.names().filter(|n| n.ends_with(".mul1")) {
+            if model.raw(key).map(|p| p.1) != Some(&marker[..]) {
+                return Err(format!("invalid EXL3 codebook marker: {key}").into());
+            }
+        }
+    }
     let contract = if pack.family == "qwen4_moe" {
         tensor_contract_for_layout(
             &cfg,
@@ -22748,6 +23002,18 @@ pub fn read_checkpoint_with(dir: &std::path::Path, opts: LoadOptions) -> Res<Loa
             };
             let layer =
                 family_layer_index(key).ok_or("qwen4exp_gpu: n-gram bank outside a trunk layer")?;
+            if packed {
+                tables.insert(
+                    layer,
+                    NgramTable::Exl3(exl3::Ngrams::open(
+                        &model,
+                        &requirement.names,
+                        requirement.shape[0] as usize,
+                        requirement.shape[1] as usize,
+                    )?),
+                );
+                continue;
+            }
             let fp8 = requirement.quant
                 == memra_gguf::tensor_contract::QuantConstraint::ExactFloat(
                     memra_gguf::tensor_contract::FloatType::Fp8E4m3,
@@ -22816,6 +23082,9 @@ pub fn read_checkpoint_with(dir: &std::path::Path, opts: LoadOptions) -> Res<Loa
             }
             // The FP8 table's tensor-wide scale: F32 [1], one positive finite value.
             if key.ends_with(".ple_embedding.ngram_embedding.weight_scale") {
+                if packed {
+                    continue;
+                }
                 let layer = family_layer_index(key)
                     .ok_or("qwen4exp_gpu: n-gram scale outside a trunk layer")?;
                 let (info, bytes) = model
@@ -22842,7 +23111,9 @@ pub fn read_checkpoint_with(dir: &std::path::Path, opts: LoadOptions) -> Res<Loa
         } = requirement.id
         {
             let (out_f, in_f) = (requirement.shape[0] as usize, requirement.shape[1] as usize);
-            check_bank_header(&model, name)?;
+            if !packed {
+                check_bank_header(&model, name)?;
+            }
             let proj = match tensor {
                 memra_gguf::tensor_contract::ExpertTensor::Gate => 0u8,
                 memra_gguf::tensor_contract::ExpertTensor::Up => 1,
@@ -22851,7 +23122,19 @@ pub fn read_checkpoint_with(dir: &std::path::Path, opts: LoadOptions) -> Res<Loa
             if per_expert
                 .entry((layer, proj))
                 .or_default()
-                .insert(expert, (name.clone(), out_f, in_f, requirement.quant))
+                .insert(
+                    expert,
+                    (
+                        name.clone(),
+                        out_f,
+                        in_f,
+                        if packed {
+                            memra_gguf::tensor_contract::QuantConstraint::I16
+                        } else {
+                            requirement.quant
+                        },
+                    ),
+                )
                 .is_some()
             {
                 return Err(format!(
@@ -22885,38 +23168,70 @@ pub fn read_checkpoint_with(dir: &std::path::Path, opts: LoadOptions) -> Res<Loa
                 continue;
             }
         }
-        let (info, bytes) = model
-            .raw(name)
-            .ok_or_else(|| format!("qwen4exp_gpu: checkpoint is missing {name}"))?;
-        if info.shape != requirement.shape {
-            return Err(format!(
-                "qwen4exp_gpu: {name} shape {:?} != contract {:?}",
-                info.shape, requirement.shape
-            )
-            .into());
-        }
-        if info.dtype == "I64" {
-            let ints = read_i64(name, info, bytes)?;
-            let shape: Vec<usize> = info.shape.iter().map(|&d| d as usize).collect();
-            weights.insert(
-                requirement.id.clone(),
-                ReferenceTensor::new_i64(shape, ints)?,
-            );
+        if packed && requirement.id == TensorId::OutputProjection {
+            // The caller uploads the separate packed head directly from the mmap.
             continue;
         }
-        let mut data = dequant_float(name, info, bytes)?;
+        let stem = name.trim_end_matches(".weight");
+        let mut shape: Vec<usize> = requirement.shape.iter().map(|&d| d as usize).collect();
+        let mut data = if packed && requirement.id == TensorId::TokenEmbedding {
+            exl3::embedding(&model, stem, shape[0], shape[1])?
+        } else if packed && model.info(&format!("{stem}.trellis")).is_some() {
+            exl3::dense(&model, name, shape[1], shape[0])?
+        } else {
+            let physical = if packed {
+                memra_gguf::model_packs::qwen4_moe::exl3::buffer_name(name)
+            } else {
+                name.clone()
+            };
+            let (info, bytes) = model
+                .raw(&physical)
+                .ok_or_else(|| format!("qwen4exp_gpu: checkpoint is missing {physical}"))?;
+            if info.shape != requirement.shape {
+                return Err(format!(
+                    "qwen4exp_gpu: {name} shape {:?} != contract {:?}",
+                    info.shape, requirement.shape
+                )
+                .into());
+            }
+            if info.dtype == "I64" {
+                weights.insert(
+                    requirement.id.clone(),
+                    ReferenceTensor::new_i64(shape, read_i64(name, info, bytes)?)?,
+                );
+                continue;
+            }
+            dequant_float(name, info, bytes)?
+        };
         if norm_fold_add_one(name) && !(opts.indexer_norm_raw && indexer_layernorm(name)) {
             for value in &mut data {
                 *value += 1.0;
             }
         }
-        let kind = bridge_transform(requirement.transform)?;
-        let (ne_out, out_bytes) = kind.apply(&mut data, info.ne(), &cfg);
-        let data: Vec<f32> = out_bytes
-            .chunks_exact(4)
-            .map(|chunk| f32::from_le_bytes(chunk.try_into().unwrap()))
-            .collect();
-        let mut shape: Vec<usize> = ne_out.iter().rev().map(|&d| d as usize).collect();
+        if packed
+            && opts.exl3_trunk_bf16
+            && shape.len() == 2
+            && requirement.id != TensorId::TokenEmbedding
+            && !name.contains(".ple.")
+            && !name.contains(".indexer.")
+            && !name.ends_with(".mlp.gate.weight")
+            && !name.ends_with(".shared_expert_gate.weight")
+        {
+            memra_gguf::dsv41_forward::bf16_in_place(&mut data);
+        }
+        if requirement.transform != memra_gguf::tensor_contract::TensorTransform::Identity {
+            let kind = bridge_transform(requirement.transform)?;
+            let (ne_out, out_bytes) = kind.apply(
+                &mut data,
+                requirement.shape.iter().rev().copied().collect(),
+                &cfg,
+            );
+            data = out_bytes
+                .chunks_exact(4)
+                .map(|chunk| f32::from_le_bytes(chunk.try_into().unwrap()))
+                .collect();
+            shape = ne_out.iter().rev().map(|&d| d as usize).collect();
+        }
         // The PLE conv ships [wide, 1, K]; the reference executor (and the depthwise
         // kernel) consume the squeezed [wide, K] form — same bytes, GDN-conv precedent.
         if name.ends_with("ple.conv1d.weight") && shape.len() == 3 && shape[1] == 1 {
@@ -23149,10 +23464,25 @@ impl LoadedCheckpoint {
         Ok(out)
     }
 
+    /// The GPU constructor owns a packed EXL3 head. The CPU reference twin
+    /// needs its own dense projection, including for an MTP-only comparison.
+    fn reference_head(&self) -> Res<Option<ReferenceTensor>> {
+        if self.model.info("lm_head.trellis").is_none() {
+            return Ok(None);
+        }
+        let k = self.plan.hidden_size as usize;
+        let n = self.plan.vocab_size as usize;
+        let head = exl3::dense(&self.model, "lm_head.weight", k, n)?;
+        Ok(Some(ReferenceTensor::new(vec![n, k], head)?))
+    }
+
     /// Expand banks and n-gram tables into plain `ReferenceWeights` entries so
     /// memra-reference can execute the checkpoint. TINY/SIBLING SCALE ONLY — the real
     /// artifact's banks/table do not fit host f32; the GPU path never takes this.
     pub fn into_reference_weights(mut self) -> Res<ReferenceWeights> {
+        if let Some(head) = self.reference_head()? {
+            self.weights.insert(TensorId::OutputProjection, head);
+        }
         let bank_plans = std::mem::take(&mut self.bank_plans);
         for (index, plan) in bank_plans {
             let bank = plan.read(&self.model)?;
@@ -23206,6 +23536,9 @@ impl LoadedCheckpoint {
     /// checkpoint read serves both the engine model and the host twin.
     pub fn mtp_reference_weights(&self) -> Res<ReferenceWeights> {
         let mut weights = self.weights.clone();
+        if let Some(head) = self.reference_head()? {
+            weights.insert(TensorId::OutputProjection, head);
+        }
         let n_trunk = self.plan.layers.len() as u32;
         for (index, plan) in &self.bank_plans {
             if *index < n_trunk {
@@ -23319,6 +23652,18 @@ impl Qwen4ExpGpu {
             ..Default::default()
         };
         let n_trunk = plan.layers.len() as u32;
+        let packed = model.info("lm_head.trellis").is_some();
+        if packed {
+            if draft_e.is_some() {
+                return Err("EXL3 requires a single GPU".into());
+            }
+            parts.exl3_head = Some(exl3::Head::upload(
+                e,
+                &model,
+                plan.hidden_size as usize,
+                plan.vocab_size as usize,
+            )?);
+        }
         let upload_half = |e: &Engine, src: BankTensorSrc, device_bf16: bool| -> Res<BankHalf> {
             Ok(match src {
                 BankTensorSrc::F32(data) => BankHalf::F32(e.htod(&data)?),
@@ -23360,6 +23705,12 @@ impl Qwen4ExpGpu {
         // `upload_half` moves each projection into the device slice, so the host copy is
         // freed at the end of every iteration.
         for (index, bank_plan) in bank_plans {
+            if packed {
+                parts
+                    .expert_banks
+                    .insert(index, exl3::Bank::upload(e, &model, &bank_plan)?);
+                continue;
+            }
             let bank = bank_plan.read(&model)?;
             let device_bf16 = index >= n_trunk;
             // The MTP bank follows the draft's placement (card 1 when dev1 is armed).
@@ -25244,7 +25595,7 @@ impl Qwen4ExpGpu {
                 } else {
                     &none
                 };
-                linear_trunk_into(
+                self.linear_trunk_into(
                     e0,
                     &moe.router,
                     rb,
@@ -26071,7 +26422,7 @@ impl Qwen4ExpGpu {
                 } else {
                     &none
                 };
-                linear_trunk_into(
+                self.linear_trunk_into(
                     e0,
                     &moe.router,
                     rb,
@@ -27428,6 +27779,7 @@ impl Qwen4ExpGpu {
         let table = match &ple.table {
             NgramTable::F32(v) => v.clone(),
             NgramTable::Bf16(_)
+            | NgramTable::Exl3(_)
             | NgramTable::Fp8E4m3 { .. }
             | NgramTable::Fp8E4m3Mapped { .. }
             | NgramTable::Nvfp4 { .. } => {
