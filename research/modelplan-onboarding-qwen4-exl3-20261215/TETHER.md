@@ -15,6 +15,36 @@ three proposals and four target rows. Tether supports 1–8 proposals. Its
 first slot predicts the successor of the known bonus token, whereas
 [DFlash2](DRAFT.md) uses row zero for the bonus itself.
 
+## Experimental HTTP route
+
+Use the same target and draft directories as the probe. The server accepts
+one active session and defaults to two proposals per round.
+
+```sh
+MEMRA_MODELS="qwen4=$TARGET" MEMRA_ADDR=127.0.0.1:19453 MEMRA_COMPAT=openai \
+MEMRA_Q4E_SESSIONS=1 MEMRA_Q4E_PREFILL_CHUNK=128 \
+MEMRA_Q4E_EXL3_TRUNK=bf16 MEMRA_Q4E_SEAMS=kvq,idxq=q8,trunkw8=0,graph=0 \
+MEMRA_Q4E_TETHER="$DRAFT" MEMRA_Q4E_TETHER_DEPTH=2 memra-server
+```
+
+Set `temperature` to zero for greedy verification. A sampled request or
+a single remaining token uses plain decoding. The server emits verified
+tokens individually so a stop can end the response inside a block.
+`usage.spec` appears only when verification ran. It records rounds,
+drafted tokens, accepted tokens and the acceptance rate. For streaming,
+request `stream_options.include_usage`. Cached prompts must leave at
+least one suffix token to refresh the residual ring.
+
+The [HTTP regression](tools/ada_tether_http.py) starts its own loopback
+servers for plain decoding and depths 2 and 8. It checks streaming and
+buffered completions, stop IDs and strings, sampled fallback, cache
+isolation, disconnect recovery and one-token cache extensions.
+
+```sh
+python research/modelplan-onboarding-qwen4-exl3-20261215/tools/ada_tether_http.py \
+  "$SERVER" "$TARGET" "$DRAFT" warmed/speed.jsonl edges-v2/test.jsonl "$NEW_OUT"
+```
+
 ## State and memory
 
 The last committed input at position `p` supplies the four-stream residual.
