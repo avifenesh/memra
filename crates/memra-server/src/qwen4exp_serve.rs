@@ -27,11 +27,11 @@
 use crate::dsv4_serve::{fail_request, settle, snap};
 use crate::health::RouteHealth;
 use crate::route_telemetry::{RouteLoad, RouteRun, ServeStats};
-use crate::worker::{EngineError, Event, EventSender, ModelCaps, Request};
+use crate::worker::{EngineError, Event, EventSender, ModelCaps, Request, SpecUsage};
 use memra_engine::Engine;
 use memra_engine::decode::StopReason;
 use memra_engine::qwen4exp_gpu::{
-    LoadOptions, Q4eSampler, Qwen4ExpGpu, Qwen4ExpSnap, Qwen4ExpState,
+    LoadOptions, Q4eSampler, Qwen4ExpGpu, Qwen4ExpSnap, Qwen4ExpState, Tether,
 };
 use memra_tokenizer::Tokenizer;
 use std::collections::VecDeque;
@@ -95,6 +95,7 @@ struct Ready {
 
 struct EngineCfg {
     exl3: bool,
+    tether: Option<(PathBuf, usize)>,
     name: String,
     dir: PathBuf,
     tok: Arc<Tokenizer>,
@@ -221,8 +222,22 @@ pub fn load(name: &str, dir: &Path, tok: Arc<Tokenizer>) -> Result<Qwen4ExpModel
         let ids = tok.encode("<|im_start|>", false);
         (ids.len() == 1).then(|| ids[0])
     };
+    let tether = match std::env::var_os("MEMRA_Q4E_TETHER") {
+        Some(path) if !path.is_empty() => {
+            let depth = env_usize("MEMRA_Q4E_TETHER_DEPTH", 2)?;
+            if !exl3 || sessions != 1 || depth > 8 {
+                return Err("Tether requires Qwen4 EXL3, one session and depth 1..8".into());
+            }
+            Some((PathBuf::from(path), depth))
+        }
+        _ if std::env::var_os("MEMRA_Q4E_TETHER_DEPTH").is_some() => {
+            return Err("MEMRA_Q4E_TETHER_DEPTH requires MEMRA_Q4E_TETHER".into());
+        }
+        _ => None,
+    };
     let cfg = EngineCfg {
         exl3,
+        tether,
         turn_start,
         name: name.to_string(),
         dir: dir.to_path_buf(),
@@ -272,6 +287,7 @@ impl Drop for ExitLatch {
 struct Up {
     e: Engine,
     model: Qwen4ExpGpu,
+    tether: Option<(Tether, usize)>,
 }
 
 fn bring_up(cfg: &EngineCfg) -> Result<Up, String> {
@@ -334,8 +350,17 @@ fn bring_up(cfg: &EngineCfg) -> Result<Up, String> {
     let tw = Instant::now();
     let n = cfg.chunk.min(4096);
     let mut st = model
-        .alloc_state_reserve(&e, n + 8, cfg.chunk, None)
+        .alloc_state_reserve(&e, n + 10, cfg.chunk, None)
         .map_err(err)?;
+    let tether = if let Some((path, depth)) = &cfg.tether {
+        let t = Tether::load(&e, path).map_err(err)?;
+        model
+            .arm_tether(&e, &mut st, &t, *depth, cfg.chunk)
+            .map_err(err)?;
+        Some((t, *depth))
+    } else {
+        None
+    };
     let ids: Vec<u32> = (0..n).map(|i| 1000 + (i as u32 * 7919) % 60000).collect();
     let last = model
         .prefill_extend(&e, &ids, &mut st, cfg.chunk)
@@ -350,13 +375,23 @@ fn bring_up(cfg: &EngineCfg) -> Result<Up, String> {
     {
         return Err("the warm-up answered non-finite logits".into());
     }
+    if let Some((draft, depth)) = &tether {
+        let bonus = Q4eSampler::new(0.0, 1.0, 0, 0).sample_row(&next);
+        let (tokens, accepted) = model
+            .tether_step(&e, &mut st, draft, bonus, *depth, &[])
+            .map_err(err)?;
+        eprintln!(
+            "[q4e-serve] Tether depth={depth} warm-up accepted={accepted} returned={}",
+            tokens.len()
+        );
+    }
     drop(st);
     eprintln!(
         "[q4e-serve] {}: warm-up {n} + 1 tokens in {:.1}s",
         cfg.name,
         tw.elapsed().as_secs_f64()
     );
-    Ok(Up { e, model })
+    Ok(Up { e, model, tether })
 }
 
 fn engine_thread(cfg: EngineCfg, ready: Sender<Result<Ready, String>>, start: Receiver<Start>) {
@@ -392,6 +427,7 @@ fn engine_thread(cfg: EngineCfg, ready: Sender<Result<Ready, String>>, start: Re
 
 /// The detokenized stream of one request and its stop rules.
 struct Stream {
+    spec: Option<SpecUsage>,
     tok: Arc<Tokenizer>,
     tx: EventSender,
     eos: Vec<u32>,
@@ -464,7 +500,7 @@ impl Stream {
             n_prompt,
             n_cached,
             elapsed_s,
-            spec: None,
+            spec: self.spec,
         });
     }
 }
@@ -787,7 +823,8 @@ fn serve_loop(
                     // room for later turns of the conversation (the reply and a new question land
                     // after the restorable point): ~10 KB a position, so 4K positions is ~40 MB
                     let cap = (need.div_ceil(1024) * 1024 + TURN_HEADROOM).min(cfg.max_seq + 64);
-                    let st = match up.model.alloc_state_reserve(&up.e, cap, SLOT_RESERVE, None) {
+                    let mut st = match up.model.alloc_state_reserve(&up.e, cap, SLOT_RESERVE, None)
+                    {
                         Ok(st) => st,
                         Err(_) => {
                             // free every idle session's state and retry once
@@ -806,6 +843,11 @@ fn serve_loop(
                                 })?
                         }
                     };
+                    if let Some((draft, depth)) = &up.tether {
+                        up.model
+                            .arm_tether(&up.e, &mut st, draft, *depth, cfg.chunk)
+                            .map_err(|e| e.to_string())?;
+                    }
                     slots[si].state = Some(st);
                     Ok(0)
                 },
@@ -847,6 +889,7 @@ fn serve_loop(
                 ids
             };
             let stream = Stream {
+                spec: None,
                 tok: cfg.tok.clone(),
                 tx: pr.req.tx.clone(),
                 eos,
@@ -1021,7 +1064,50 @@ fn serve_loop(
         let gens: Vec<usize> = (0..act.len())
             .filter(|&i| act[i].next.is_some() && !done.contains(&i))
             .collect();
-        if !gens.is_empty() {
+        // A Tether session always prefills at least one fresh row after a
+        // restore. This also refreshes the residual ring after a cancelled turn.
+        if let [i] = gens.as_slice()
+            && let Some((draft, depth)) = &up.tether
+            && act[*i].sampler.greedy()
+            && act[*i].stream.budget - act[*i].stream.ids.len() >= 2
+        {
+            let a = &mut act[*i];
+            let n = (*depth).min(a.stream.budget - a.stream.ids.len() - 1);
+            let called = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                let st = slots[a.slot].state.as_mut().expect("state");
+                let mut stops = a.stream.eos.clone();
+                stops.extend_from_slice(&a.stream.stop_ids);
+                up.model
+                    .tether_step(&up.e, st, draft, a.next.expect("generating"), n, &stops)
+                    .map_err(|e| e.to_string())
+            }));
+            match called {
+                Ok(Ok((tokens, accepted))) => {
+                    a.steps += 1;
+                    let usage = a.stream.spec.get_or_insert_with(SpecUsage::default);
+                    usage.rounds += 1;
+                    usage.drafted += n as u64;
+                    // Stop strings and cancellation may end inside the verified
+                    // burst. Never forward its suffix or count it as consumed.
+                    for (j, t) in tokens.into_iter().enumerate() {
+                        if j < accepted {
+                            a.stream.spec.as_mut().unwrap().accepted += 1;
+                        }
+                        if !a.stream.push(t) {
+                            done.push(*i);
+                            break;
+                        }
+                        a.next = Some(t);
+                    }
+                }
+                Ok(Err(why)) => {
+                    fail_request(&mut a.req, EngineError::engine(why));
+                    a.fault = true;
+                    done.push(*i);
+                }
+                Err(_) => return Some("qwen4_moe Tether decode panicked".into()),
+            }
+        } else if !gens.is_empty() {
             let batched = gens.len() > 1
                 && gens.iter().all(|&i| {
                     act[i].sampler.greedy() || (act[i].top_k > 0 && act[i].top_k <= BATCH_TOP_K)

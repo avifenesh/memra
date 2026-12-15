@@ -103,6 +103,105 @@ impl D2State<'_> {
 }
 
 impl Qwen4ExpGpu {
+    /// Arm a single-device session before its first prompt. Restoring a prompt
+    /// point requires prefilling a nonempty suffix to refresh the last wide row.
+    pub fn arm_tether(
+        &self,
+        e: &Engine,
+        state: &mut Qwen4ExpState,
+        draft: &Tether,
+        depth: usize,
+        chunk: usize,
+    ) -> Res<()> {
+        draft.validate(self)?;
+        if !(1..=8).contains(&depth)
+            || chunk == 0
+            || verify_fused_on()
+            || state.pos != 0
+            || state.verify.is_some()
+            || state.tp2.is_some()
+            || state.capacity > i32::MAX as usize - 9
+        {
+            return Err("invalid Tether session or verification mode".into());
+        }
+        self.spec_arm_ring(
+            e,
+            state,
+            depth + 1,
+            (depth + 3).max(chunk.saturating_mul(2)),
+        )?;
+        self.set_verify_want_argmax(state, true)
+    }
+
+    /// Verify one block after the caller has emitted the known bonus. The last
+    /// returned token is the bonus for the next round. Never emit draft logits.
+    pub fn tether_step(
+        &self,
+        e: &Engine,
+        state: &mut Qwen4ExpState,
+        draft: &Tether,
+        bonus: u32,
+        proposals: usize,
+        stops: &[u32],
+    ) -> Res<(Vec<u32>, usize)> {
+        let vocab = self.vocab - self.sampling_tail.as_ref().map_or(0, |tail| tail.len());
+        if state.pos == 0
+            || !(1..=8).contains(&proposals)
+            || bonus as usize >= vocab
+            || state.capacity.saturating_sub(state.pos) < proposals + 1
+            || state
+                .verify
+                .as_ref()
+                .is_none_or(|v| !v.want_argmax || v.k_cap <= proposals)
+            || verify_fused_on()
+        {
+            return Err("invalid Tether step".into());
+        }
+        let ids = draft.propose(e, self, state, bonus, proposals)?;
+        if ids.len() != proposals {
+            return Err("missing Tether proposal".into());
+        }
+        self.verify_block(e, state, bonus, &ids, stops, None)
+    }
+
+    fn verify_block(
+        &self,
+        e: &Engine,
+        state: &mut Qwen4ExpState,
+        anchor: u32,
+        proposals: &[u32],
+        stops: &[u32],
+        taps: Option<&mut AttentionReads>,
+    ) -> Res<(Vec<u32>, usize)> {
+        let vocab = self.vocab - self.sampling_tail.as_ref().map_or(0, |tail| tail.len());
+        if proposals.iter().any(|&id| id as usize >= vocab) {
+            return Err("invalid draft proposal".into());
+        }
+        let mut feed = Vec::with_capacity(proposals.len() + 1);
+        feed.push(anchor);
+        feed.extend_from_slice(proposals);
+        self.forward_tapped(e, &feed, state, None, HeadMode::All, taps)?;
+        let targets = self.verify_argmax_rows(state)?;
+        if targets.len() != feed.len() || targets.iter().any(|&id| id as usize >= vocab) {
+            return Err("missing or invalid verification rows".into());
+        }
+        let mut accepted = 0;
+        let mut keep = 0;
+        for (i, &id) in targets.iter().enumerate() {
+            keep += 1;
+            if proposals.get(i) != Some(&id) {
+                break;
+            }
+            accepted += 1;
+            if stops.contains(&id) {
+                break;
+            }
+        }
+        let committed = targets[..keep].to_vec();
+        self.verify_rewind(e, state, keep)?;
+        Ok((committed, accepted))
+    }
+
     /// Fresh-state, single-device probe for the five-tap EXL3 target.
     #[allow(clippy::too_many_arguments)]
     pub fn block_generate(
@@ -226,40 +325,21 @@ impl Qwen4ExpGpu {
                 (BlockDraft::DFlash2(_), Some(d)) => d.propose(e, self, state, anchor, n)?,
                 _ => return Err("inconsistent block draft state".into()),
             };
-            if proposals.len() != n || proposals.iter().any(|&id| id as usize >= vocab) {
+            if proposals.len() != n {
                 return Err("invalid draft proposal".into());
             }
             report.chain_ms += at.elapsed().as_secs_f64() * 1000.;
             let at = Instant::now();
-            let mut feed = vec![anchor];
-            feed.extend_from_slice(&proposals);
-            self.forward_tapped(
+            let (committed, accepted) = self.verify_block(
                 e,
-                &feed,
                 state,
-                None,
-                HeadMode::All,
+                anchor,
+                &proposals,
+                stops,
                 d2.as_mut().map(|s| &mut s.taps),
             )?;
-            let targets = self.verify_argmax_rows(state)?;
-            if targets.len() != n + 1 || targets.iter().any(|&id| id as usize >= vocab) {
-                return Err("missing or invalid verification rows".into());
-            }
-            let mut accepted = 0;
-            let mut keep = 0;
-            for (i, &id) in targets.iter().enumerate() {
-                report.tokens.push(id);
-                keep += 1;
-                anchor = id;
-                if proposals.get(i) != Some(&id) {
-                    break;
-                }
-                accepted += 1;
-                if stops.contains(&id) {
-                    break;
-                }
-            }
-            self.verify_rewind(e, state, keep)?;
+            anchor = *committed.last().ok_or("empty verification result")?;
+            report.tokens.extend_from_slice(&committed);
             report.verify_ms += at.elapsed().as_secs_f64() * 1000.;
             report.drafted += n as u64;
             report.accepted += accepted as u64;
