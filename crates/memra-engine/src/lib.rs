@@ -36764,7 +36764,8 @@ impl Engine {
                         // A 2-CTA cluster kernel: sm_89 has no thread-block clusters, so the Ada build
                         // compiles it out (cu/hybrid.cu, MEMRA_ADA_MMA) and refuses here, not at lookup.
                         if cfg!(memra_ada_mma) {
-                            return Err("gdn out-norm K45 needs thread-block clusters (sm_90+);                                         unset MEMRA_GDN_K45 on this sm_89 build"
+                            return Err("gdn out-norm K45 needs thread-block clusters (sm_90+); \
+                                        unset MEMRA_GDN_K45 on this sm_89 build"
                                 .into());
                         }
                         let f = self.func("gdn_chunk_state_output_norm_mma");
