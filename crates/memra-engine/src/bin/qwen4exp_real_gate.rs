@@ -2019,6 +2019,21 @@ fn main() -> Res<()> {
             ));
             Ok(())
         };
+        for (name, row) in &capture.first_block {
+            if let Some(record) = goldens.records.get(*name) {
+                if record.rows != 1
+                    || record.cols != row.len()
+                    || !row.iter().chain(&record.data).all(|v| v.is_finite())
+                {
+                    return Err(format!("invalid first block probe: {name}").into());
+                }
+                compare_record(name, row, &mut receipt)?;
+                write_f32_bin(
+                    &args.out.join(format!("probe-{name}-{}.bin", args.label)),
+                    row,
+                )?;
+            }
+        }
         for (index, wide) in capture.layer_wide.iter().enumerate() {
             compare_record(&format!("layer{index}"), wide, &mut receipt)?;
         }
