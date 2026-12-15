@@ -474,11 +474,15 @@ impl Tether {
     }
 
     fn select(&self, e: &Engine, u: &F, logits: &F, n: usize, bonus: u32) -> Res<Vec<u32>> {
-        let (vals, ids) = e.topk_rows(logits, n, V, 16)?;
+        // The selector always takes 16 candidates over the full physical head.
+        // Use the exact warp merge (descending score, then ascending token ID).
+        let (vals, ids) = e
+            .topk_rows_warp(logits, n, V, 16)?
+            .ok_or("Tether requires the top-16 warp selector")?;
         let proj = self.selector.apply(e, u, n)?;
         let ids = e.dtoh_u32(&ids)?;
         dflash2_guard_candidates(&ids, 248077, "Tether")?;
-        let (vals, proj) = (e.dtoh(&vals)?, e.dtoh(&proj)?);
+        let (vals, proj) = e.dtoh_pair(&vals, &proj)?;
         if !vals.iter().chain(&proj).all(|x| x.is_finite()) {
             return Err("nonfinite Tether selection".into());
         }
