@@ -745,8 +745,7 @@ def glob_escape(path):
 
 def tree_at(repo, commit, path):
     """A stable per-device worktree checked out clean at `commit`. Its in-tree target/ stays,
-    so builds are incremental and the battery and serve-smoke (which runs its own no-op
-    `cargo build`) use the very binaries that were hashed, at a fixed source path.
+    so builds are incremental and the battery and serve-smoke use the very binaries that were hashed, at a fixed source path.
 
     The checkout is sparse: research/ receipts no build and no gate reads are left out
     (`research_kept`). They were 7.1 of the 7.96 GB a full checkout took on 2026-11-08, and
@@ -871,11 +870,10 @@ def shown_bytes(line, src):
     return line.replace(str(src).encode(), b"<tree>").replace(str(Path.home()).encode(), b"~")
 
 
-def run_serving(src, row, out, env, package=None):
+def run_serving(src, row, out, env, binaries, package=None):
     args = [a for a in (row.get("serve_model"), row.get("serve_draft")) if a]
-    run_env = dict(env)
-    if package:
-        run_env["SERVE_SMOKE_PACKAGE"] = package
+    server = package or "memra-server"
+    run_env = {**env, "SERVE_SMOKE_PACKAGE": server, "SERVE_SMOKE_SHA256": binaries[server]["sha256"]}
     with open(out / "serving.log", "wb") as log:
         if package:
             chk = subprocess.run([str(src / "target/release" / package), "check"],
@@ -1060,8 +1058,8 @@ def gpu_phase(plan_path):
     meta["src"] = str(tree)
     require(git(tree, "rev-parse", "HEAD").decode().strip() == meta["commit"], "build tree moved")
     release = tree / "target/release"
-    # Build settings stay in the environment, so serve-smoke's own `cargo build` is a no-op
-    # on the hashed binary (and nice/two-job if it ever is not).
+    # A server-only Cargo build can resolve different features from the battery build.
+    # Pass the recorded digest so the smoke test verifies the existing server instead.
     env = {**build_env(meta["target"], tree), **row.get("env", {})}
     drift = []
 
@@ -1075,7 +1073,7 @@ def gpu_phase(plan_path):
         meta["battery_exit"] = run_battery(tree, roster, out, env)
         unchanged("battery")
     if "serving" in meta["kinds"]:
-        meta["serving_exit"] = run_serving(tree, row, out, env, package=meta.get("package"))
+        meta["serving_exit"] = run_serving(tree, row, out, env, meta["binaries"], package=meta.get("package"))
         unchanged("serve-smoke")
     if "perf" in meta["kinds"]:
         sources = {"B": release / "run-gen",
