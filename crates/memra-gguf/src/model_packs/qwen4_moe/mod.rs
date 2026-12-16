@@ -118,13 +118,10 @@ mod tests {
         "/../../research/qwen4moe-5090-20261212/raw"
     );
 
-    fn artifact_config() -> Option<ModelConfig> {
-        let path = format!("{RAW}/config.json");
-        let Ok(text) = std::fs::read_to_string(&path) else {
-            eprintln!("SKIP[{path}]: qwen4_moe banked config absent");
-            return None;
-        };
-        Some(ModelConfig::from_hf(&HfConfig::parse(&text)))
+    fn artifact_config() -> ModelConfig {
+        let text = std::fs::read_to_string(format!("{RAW}/config.json"))
+            .expect("the tracked qwen4_moe config fixture is required");
+        ModelConfig::from_hf(&HfConfig::parse(&text))
     }
 
     #[test]
@@ -136,9 +133,7 @@ mod tests {
 
     #[test]
     fn artifact_config_parses_to_its_own_arch_and_geometry() {
-        let Some(config) = artifact_config() else {
-            return;
-        };
+        let config = artifact_config();
         assert_eq!(config.arch, Arch::Qwen4Moe);
         assert_eq!(config.n_embd, 2048);
         assert_eq!(config.n_layer - config.nextn_predict_layers, 40);
@@ -161,9 +156,7 @@ mod tests {
         for alias in PACK.aliases {
             assert_eq!(by_alias(alias).unwrap().family, "qwen4_moe");
         }
-        let Some(config) = artifact_config() else {
-            return;
-        };
+        let config = artifact_config();
         assert_eq!(for_config(&config).unwrap().family, "qwen4_moe");
         PACK.compile_plan(&config).unwrap();
     }
@@ -172,14 +165,9 @@ mod tests {
     /// EXACTLY (names, dtypes, shapes) and the contract BINDS it.
     #[test]
     fn census_matches_the_banked_artifact_and_the_contract_binds_it() {
-        let Some(config) = artifact_config() else {
-            return;
-        };
-        let path = format!("{RAW}/census-names.tsv");
-        let Ok(text) = std::fs::read_to_string(&path) else {
-            eprintln!("SKIP[{path}]: qwen4_moe census gate not run");
-            return;
-        };
+        let config = artifact_config();
+        let text = std::fs::read_to_string(format!("{RAW}/census-names.tsv"))
+            .expect("the tracked qwen4_moe tensor census is required");
         let mut artifact: BTreeMap<String, (String, Vec<u64>)> = BTreeMap::new();
         for line in text.lines().skip(1) {
             let mut cols = line.split('\t');
