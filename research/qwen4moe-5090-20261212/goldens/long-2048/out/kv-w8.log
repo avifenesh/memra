@@ -1,0 +1,14 @@
+# qwen4exp_real_gate	label=kv-w8	binary_sha256=3a1f33ff386f4d81d3292372e2cda64efc929a5580a402f4e006f3b825293356	ckpt=/home/avifenesh/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=true	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
+# cache	kv_quant=q8_0/q8_0	idxq=f32	golden_pin=true	seams_env=kvq,trunkw8
+# vram	post-engine	0, 333 MiB, 24463 MiB
+# load	47.1s
+# vram	post-load	0, 4973 MiB, 24463 MiB
+# trunk-w8-diet	freed=1733.2MiB
+# vram	post-w8-diet	0, 5517 MiB, 24463 MiB	pool_used=2805MiB pool_reserved=5216MiB
+# pool	pre-promote	pool_used=2805MiB pool_reserved=5216MiB
+# promote-experts	reserve=3400MiB	budget=16860.3MiB	layers=39	bytes=16848.1MiB
+# vram	post-promote	0, 20269 MiB, 24463 MiB
+# hostcache	slots=64	layers=1	bytes=108.0MiB
+Error: DriverError(CUDA_ERROR_OUT_OF_MEMORY, "out of memory")
+EXIT 1

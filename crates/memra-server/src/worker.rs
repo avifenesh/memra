@@ -21350,6 +21350,7 @@ pub fn run(
     // hy_v4_flash checkpoints serve on their own thread as well (`hy4f_serve`), through the
     // same dispatch map
     let mut hy4f_sessions: HashMap<String, usize> = HashMap::new();
+    let mut qwen4exp_sessions: HashMap<String, usize> = HashMap::new();
     // REMOVED-DOORS REFUSAL (2026-08-29). Env-only, so it runs BEFORE any model load: the
     // old step37-scoped refusal needed the loaded model's class and therefore paid a full
     // multi-minute checkpoint load before refusing; this one needs nothing but the
@@ -21380,6 +21381,11 @@ pub fn run(
                 ));
             } else if p.is_dir() && crate::hy4f_serve::is_hy4f_dir(p) {
                 planned.register(crate::hy4f_serve::contract(
+                    name,
+                    crate::route_contract::hybrid_interactive_cap().max(1),
+                ));
+            } else if p.is_dir() && crate::qwen4exp_serve::is_qwen4exp_dir(p) {
+                planned.register(crate::qwen4exp_serve::contract(
                     name,
                     crate::route_contract::hybrid_interactive_cap().max(1),
                 ));
@@ -21437,6 +21443,43 @@ pub fn run(
             dsv4_routes.insert(
                 name.clone(),
                 crate::dsv41_serve::spawn(dm, route_health, load),
+            );
+            order.push(name.clone());
+            continue;
+        }
+        if from_dir && crate::qwen4exp_serve::is_qwen4exp_dir(std::path::Path::new(path)) {
+            if draft.is_some() {
+                let _ = ready_tx.send(Err(format!(
+                    "model {name:?}: '+draft' is a GGUF-family attach; the qwen4_moe route \
+                     serves the trunk"
+                )));
+                return;
+            }
+            let dir = std::path::Path::new(path);
+            let tok = match tokenizer_snapshots.load(name, path, || Tokenizer::from_hf_dir(dir)) {
+                Ok(t) => t,
+                Err(err) => {
+                    let _ = ready_tx.send(Err(format!("tokenizer {name}: {err}")));
+                    return;
+                }
+            };
+            let qm = match crate::qwen4exp_serve::load(name, dir, tok) {
+                Ok(m) => m,
+                Err(err) => {
+                    let _ = ready_tx.send(Err(format!("load {name}: {err}")));
+                    return;
+                }
+            };
+            dsv4_caps.insert(name.clone(), crate::qwen4exp_serve::caps(&qm));
+            qwen4exp_sessions.insert(name.clone(), qm.sessions);
+            let cap = crate::qwen4exp_serve::contract(name, qm.sessions)
+                .capacity
+                .concurrency();
+            let load = crate::route_telemetry::register(name, cap);
+            let route_health = health.register_route(name, load.clone());
+            dsv4_routes.insert(
+                name.clone(),
+                crate::qwen4exp_serve::spawn(qm, route_health, load),
             );
             order.push(name.clone());
             continue;
@@ -21924,6 +21967,8 @@ pub fn run(
             route_registry.register(crate::dsv41_serve::contract(name, sessions));
         } else if let Some(&sessions) = hy4f_sessions.get(name) {
             route_registry.register(crate::hy4f_serve::contract(name, sessions));
+        } else if let Some(&sessions) = qwen4exp_sessions.get(name) {
+            route_registry.register(crate::qwen4exp_serve::contract(name, sessions));
         } else if dsv4_routes.contains_key(name) {
             route_registry.register(crate::dsv4_serve::contract(
                 name,

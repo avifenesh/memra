@@ -1,0 +1,38 @@
+{
+  "args": {
+    "engine": "memra",
+    "ckpt": "../../checkpoints/Qwen4-35B-A3B-EXL3-24GB",
+    "out": "dense-tail-published",
+    "bin": "dense-bin-120/qwen4exp_ids",
+    "tokenizer": null,
+    "draft_ids": null,
+    "inputs": "edges-v2",
+    "trunk": "bf16",
+    "seams": "kvq,idxq=q8,trunkw8=0",
+    "depths": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "graph": true,
+    "chunk": 128,
+    "context": 16384,
+    "kv": 16,
+    "suite": "test"
+  },
+  "command": [
+    "./dense-bin-120/qwen4exp_ids",
+    "../../checkpoints/Qwen4-35B-A3B-EXL3-24GB",
+    "1",
+    "128"
+  ],
+  "binary": "d8d803c2c8e0da12ec08a8ad0940b5aad7602331cfdf0f082372576a024106b9",
+  "draft_ids": null,
+  "manifest": "4e8f6e748ae644b773321b11501eb954c24095cdac506a6bba83fc08dbaf4571",
+  "inputs": "25fa066100e900d80d14e6316471ec9a4f78f20e3f219130bb9139cc307fe905",
+  "settings": {
+    "MEMRA_Q4E_EXL3_TRUNK": "bf16",
+    "MEMRA_Q4E_SEAMS": "kvq,idxq=q8,trunkw8=0,graph=0"
+  }
+}

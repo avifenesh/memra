@@ -1,0 +1,10 @@
+# qwen4exp_real_gate	label=choice	binary_sha256=57755d7bb8bcf397da7421112d9eebc90547054606232716bcece7a04d548753	ckpt=models/drinkme-q4-24gb	host_bf16_banks=false	host_nvfp4_banks=false	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { stop_ids: None, dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
+# cache	kv_quant=q8_0/q8_0	idxq=q8	golden_pin=false	seams_env=kvq,idxq=q8,trunkw8=0,graph=0
+# vram	post-engine	0, 429 MiB, 24564 MiB
+# panel	24/120	9s
+# panel	48/120	15s
+# panel	72/120	23s
+# panel	96/120	32s
+# panel	120/120	41s
+# panel-done	n=120	chunk=128	reused=0	out=runs/pub-fidelity/choice.f32	41s

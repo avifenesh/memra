@@ -1,0 +1,30 @@
+WARNING: The version of the system or its configuration does not allow enabling CPU profiling:
+- CPU IP/backtrace sampling will be disabled.
+- CPU context switch tracing will be disabled.
+Try the 'nsys status --environment' command to learn more.
+
+# qwen4exp_real_gate	label=decprof4-nsys	binary_sha256=3a1f33ff386f4d81d3292372e2cda64efc929a5580a402f4e006f3b825293356	ckpt=/home/avifenesh/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=true	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
+# cache	kv_quant=q8_0/q8_0	idxq=q8	golden_pin=false	seams_env=trunkw8
+# vram	post-engine	0, 345 MiB, 24463 MiB
+# load	49.3s
+# vram	post-load	0, 4985 MiB, 24463 MiB
+# trunk-w8-diet	freed=1733.2MiB
+# vram	post-w8-diet	0, 5529 MiB, 24463 MiB	pool_used=2805MiB pool_reserved=5216MiB
+# pool	pre-promote	pool_used=2805MiB pool_reserved=5216MiB
+# promote-experts	reserve=2900MiB	budget=17348.3MiB	layers=40	bytes=17280.1MiB
+# vram	post-promote	0, 20697 MiB, 24463 MiB
+# ladder	state-allocated	0, 20697 MiB, 24463 MiB
+# ladder-progress	fill=8192	elapsed_s=10.2	0, 21975 MiB, 24463 MiB
+Capture range started in the application.
+Capture range ended in the application.
+Generating '/tmp/nsys-avifenesh/nsys-report-221a.qdstrm'
+[1/1] [0%                          ] dec8k.nsys-repProcessing events...
+[1/1] [0%                          ] dec8k.nsys-rep[1/1] [1%                          ] dec8k.nsys-rep[1/1] [2%                          ] dec8k.nsys-rep[1/1] [5%                          ] dec8k.nsys-rep[1/1] [6%                          ] dec8k.nsys-rep[1/1] [9%                          ] dec8k.nsys-rep[1/1] [12%                         ] dec8k.nsys-rep[1/1] [=16%                        ] dec8k.nsys-rep[1/1] [==19%                       ] dec8k.nsys-rep[1/1] [==20%                       ] dec8k.nsys-rep[1/1] [======================90%   ] dec8k.nsys-rep[1/1] [======================91%   ] dec8k.nsys-rep[1/1] [=======================96%  ] dec8k.nsys-rep[1/1] [========================98% ] dec8k.nsys-rep[1/1] [========================100%] dec8k.nsys-rep[1/1] [========================100%] dec8k.nsys-rep
+# ladder-rung	8192	10.4	10.4	4	15.2	14.8	15.2	65.99	rounds=3x21 medians=[14.8, 14.8, 14.9] spread=0.14%	false	5496	0, 22015 MiB, 24463 MiB	11312,513,264,5904,7087,440,791,45759,1809,19213,198,262,1013,318,66793,1510,980,79,13359,15089,4749,63,478,1510,980,79,5982,516,536,4749,57208,198,262,9812,53,19,10578,88,53,19,44,4493,19860,681,198,262,1013,39726,2631,220,17,5861,36,25,791,45759,6009,7087,11,62695,15016,11,1844,12283
+
+# ladder-jitter	rung=8192	arm=rung-default	n=61 mean=15.15 med=14.85 sd=1.632 cv=10.77% p99=22.76 max=22.76 outliers_1.5x=2
+# ladder receipt: out/ladder-decprof4-nsys.tsv
+Generated:
+	/home/avifenesh/projects/inference/memra-qwen4/research/qwen4moe-5090-20261212/layout/decprof4/dec8k.nsys-rep
+EXIT 0

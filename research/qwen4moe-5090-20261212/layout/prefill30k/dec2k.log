@@ -1,0 +1,27 @@
+WARNING: The version of the system or its configuration does not allow enabling CPU profiling:
+- CPU IP/backtrace sampling will be disabled.
+- CPU context switch tracing will be disabled.
+Try the 'nsys status --environment' command to learn more.
+
+# qwen4exp_real_gate	label=dec2k	binary_sha256=5345ffa96014a7a956d84f2e72c7791deeae3bd86bdf12235c0302c2f6d317c5	ckpt=/home/avifenesh/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=true	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
+# cache	kv_quant=q8_0/q8_0	idxq=q8	golden_pin=false	seams_env=kvq,idxq=q8,trunkw8,hostcache=192
+# vram	post-engine	0, 341 MiB, 24463 MiB
+# load	36.3s
+# vram	post-load	0, 4981 MiB, 24463 MiB
+# trunk-w8-diet	freed=1733.2MiB
+# vram	post-w8-diet	0, 6037 MiB, 24463 MiB	pool_used=2805MiB pool_reserved=5728MiB
+# pool	pre-promote	pool_used=2805MiB pool_reserved=5728MiB
+# promote-experts	reserve=3200MiB	budget=16540.8MiB	layers=38	bytes=16416.1MiB
+# vram	post-promote	0, 19861 MiB, 24463 MiB
+# hostcache	slots=192	layers=2	bytes=648.0MiB
+# ladder	state-allocated	0, 20471 MiB, 24463 MiB
+# ladder-progress	fill=2048	elapsed_s=0.9	0, 22071 MiB, 24463 MiB
+Capture range started in the application.
+Capture range ended in the application.
+Generating '/tmp/nsys-avifenesh/nsys-report-b48c.qdstrm'
+[1/1] [0%                          ] dec2k.nsys-repProcessing events...
+[1/1] [0%                          ] dec2k.nsys-rep[1/1] [1%                          ] dec2k.nsys-rep[1/1] [2%                          ] dec2k.nsys-rep[1/1] [5%                          ] dec2k.nsys-rep[1/1] [6%                          ] dec2k.nsys-rep[1/1] [11%                         ] dec2k.nsys-rep[1/1] [=16%                        ] dec2k.nsys-rep[1/1] [==19%                       ] dec2k.nsys-rep[1/1] [==20%                       ] dec2k.nsys-rep[1/1] [=====================87%    ] dec2k.nsys-rep[1/1] [=====================88%    ] dec2k.nsys-rep[1/1] [=======================96%  ] dec2k.nsys-rep[1/1] [========================98% ] dec2k.nsys-rep[1/1] [========================100%] dec2k.nsys-rep[1/1] [========================100%] dec2k.nsys-rep
+Generated:
+	/home/avifenesh/projects/inference/memra-qwen4/research/qwen4moe-5090-20261212/layout/prefill30k/dec2k.nsys-rep
+EXIT 143

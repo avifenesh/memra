@@ -1,0 +1,22 @@
+# qwen4exp_real_gate	label=lsg	binary_sha256=d258a7550797aafb4a56bf84d44ec4edd71b7ccbed87ac9112c7b708cdbf5797	ckpt=/home/avifenesh/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=true	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
+# cache	kv_quant=q8_0/q8_0	idxq=q8	golden_pin=false	seams_env=kvq,idxq=q8,trunkw8,hostcache=64
+# vram	post-engine	0, 329 MiB, 24463 MiB
+# load	39.2s
+# vram	post-load	0, 5577 MiB, 24463 MiB
+# trunk-w8-diet	freed=1733.2MiB
+# vram	post-w8-diet	0, 6665 MiB, 24463 MiB	pool_used=3539MiB pool_reserved=6368MiB
+# pool	pre-promote	pool_used=3539MiB pool_reserved=6368MiB
+# promote-experts	reserve=3200MiB	budget=15912.8MiB	layers=36	bytes=15552.1MiB
+# vram	post-promote	0, 19689 MiB, 24463 MiB
+# hostcache	slots=64	layers=4	bytes=432.0MiB
+# spec-state-allocated	rung=30720	cap=30793	0, 20427 MiB, 24463 MiB
+# spec-prefill-progress	fill=8192/30720	chunks=8	elapsed_s=4.5	draft_s=0.2
+# spec-prefill-progress	fill=16384/30720	chunks=16	elapsed_s=9.3	draft_s=0.5
+# spec-prefill-progress	fill=24576/30720	chunks=24	elapsed_s=14.6	draft_s=0.8
+# spec-prefill-progress	fill=30720/30720	chunks=30	elapsed_s=18.8	draft_s=1.0
+# spec-prefill-shed	workspace_mib=390.2	chunks=30
+# ladder-spec-rung	30720	17.8	1.0	24.2	41.27	0.909	33	0	sub_ms=[24.6, 24.0, 24.2]	2.44	false	0.0	0, 23213 MiB, 24463 MiB	37727,594,723,1174,198,262,333,198,92,271,8556,2836,78407,363,1411,5536,19754,5409,24453,11,894,29,313,198,262,1042,18583,283,18583,90118,26,198,262,1042,318,11309,11,13563,8,283,1407,476,12624,476,1261,2311,476,12624,14152,26742,34,5409,1835,2163,16,1174,198,262,1042,1350,283,1407,476,3059
+
+# ladder receipt: /home/avifenesh/projects/inference/memra-qwen4/research/qwen4moe-5090-20261212/layout/prefill30k/ladder-lsg.tsv
+EXIT 0

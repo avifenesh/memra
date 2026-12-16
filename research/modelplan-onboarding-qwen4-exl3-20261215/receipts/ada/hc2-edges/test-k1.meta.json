@@ -1,0 +1,37 @@
+{
+  "args": {
+    "engine": "memra",
+    "ckpt": "models/drinkme-q4-24gb",
+    "out": "runs/hc2-edges",
+    "bin": "builds/hc2-89/qwen4exp_ids",
+    "tokenizer": null,
+    "inputs": "edges-v2",
+    "trunk": "bf16",
+    "seams": "kvq,idxq=q8,trunkw8=0",
+    "depths": [
+      0,
+      1,
+      2,
+      3,
+      8
+    ],
+    "graph": false,
+    "chunk": 128,
+    "context": 16384,
+    "kv": 16,
+    "suite": "test"
+  },
+  "command": [
+    "builds/hc2-89/qwen4exp_ids",
+    "models/drinkme-q4-24gb",
+    "1",
+    "128"
+  ],
+  "binary": "90415aa9e5e2295502a966e8b072cb0c4f9a61ea64534206ed28855b25a2c96f",
+  "manifest": "4e8f6e748ae644b773321b11501eb954c24095cdac506a6bba83fc08dbaf4571",
+  "inputs": "25fa066100e900d80d14e6316471ec9a4f78f20e3f219130bb9139cc307fe905",
+  "settings": {
+    "MEMRA_Q4E_EXL3_TRUNK": "bf16",
+    "MEMRA_Q4E_SEAMS": "kvq,idxq=q8,trunkw8=0,graph=0"
+  }
+}

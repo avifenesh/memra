@@ -2885,7 +2885,10 @@ fn compile_mlp(cfg: &ModelConfig, index: u32, mtp: bool) -> Result<MlpPlan, Plan
             // Arch::Qwen35 reaches this MoE branch only through the `qwen3next` /
             // `qwen3_next` alias of an expert-bearing hybrid, whose shared expert is the
             // same sigmoid-gated block.
-            gated: matches!(cfg.arch, Arch::Qwen35 | Arch::Qwen35Moe | Arch::Qwen4Exp),
+            gated: matches!(
+                cfg.arch,
+                Arch::Qwen35 | Arch::Qwen35Moe | Arch::Qwen4Exp | Arch::Qwen4Moe
+            ),
             intermediate_size: shared_intermediate_size,
         }),
         activation: activation(cfg, index, true),
@@ -3055,8 +3058,10 @@ fn residual_topology(cfg: &ModelConfig) -> ResidualTopology {
 fn norm_weight_transform(cfg: &ModelConfig) -> WeightTransform {
     // qwen4_exp keeps the family (1+w)-centered RMSNorm convention (zero-initialized norm
     // weights, SEMANTICS.md §Gated residual — _init_weights zero-inits RMSNorm).
-    if matches!(cfg.arch, Arch::Qwen35 | Arch::Qwen35Moe | Arch::Qwen4Exp)
-        || cfg.m3.as_ref().is_some_and(|m3| m3.use_gemma_norm)
+    if matches!(
+        cfg.arch,
+        Arch::Qwen35 | Arch::Qwen35Moe | Arch::Qwen4Exp | Arch::Qwen4Moe
+    ) || cfg.m3.as_ref().is_some_and(|m3| m3.use_gemma_norm)
         || cfg.step35.is_some()
     {
         WeightTransform::AddOne

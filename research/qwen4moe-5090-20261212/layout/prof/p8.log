@@ -1,0 +1,37 @@
+# qwen4exp_real_gate	label=p8	binary_sha256=eeb2fcd7cccd74e6ab07bc281ccab4d46d2c63d5413a529cc8d831a33e31bba2	ckpt=/home/avifenesh/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=true	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
+# cache	kv_quant=q8_0/q5_1	idxq=q8	golden_pin=false	seams_env=(unset)
+==PROF== Connected to process 1397356 (/home/avifenesh/projects/inference/memra-qwen4/target/release/qwen4exp_real_gate)
+# vram	post-engine	0, 385 MiB, 24463 MiB
+# load	34.6s
+# vram	post-load	0, 5025 MiB, 24463 MiB
+# pool	pre-promote	pool_used=4538MiB pool_reserved=4672MiB
+# promote-experts	reserve=3000MiB	budget=16019.1MiB	layers=37	bytes=15984.1MiB
+# vram	post-promote	0, 20929 MiB, 24463 MiB
+# ladder	state-allocated	0, 20961 MiB, 24463 MiB
+==PROF== Profiling "qmatvec_bf16w_f32": 0%
+==WARNING== Backing up device memory in system memory. Kernel replay might be slow. Consider using "--replay-mode application" to avoid memory save-and-restore.
+....50%....100% - 42 passes
+==PROF== Profiling "qmatvec_bf16w_f32": 0%
+==WARNING== Launching the workload is taking more time than expected. If this continues to hang, terminate the profile and re-try by profiling the range of all related launches using '--replay-mode range'. See https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html#replay for more details.
+....50%....100% - 42 passes
+==PROF== Profiling "qmatvec_bf16w_f32": 0%
+==WARNING== Launching the workload is taking more time than expected. If this continues to hang, terminate the profile and re-try by profiling the range of all related launches using '--replay-mode range'. See https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html#replay for more details.
+....50%....100% - 42 passes
+==PROF== Profiling "qmatvec_bf16w_f32": 0%....50%....100% - 44 passes
+==PROF== Profiling "qmatvec_bf16w_f32": 0%....50%....100% - 40 passes
+==PROF== Profiling "qmatvec_bf16w_f32": 0%....50%....100% - 40 passes
+==PROF== Profiling "gdn_scan_naive_f32": 0%....50%....100% - 40 passes
+==PROF== Profiling "qmatvec_bf16w_f32": 0%....50%....100% - 43 passes
+==PROF== Profiling "qmatvec_bf16w_f32": 0%....50%....100% - 40 passes
+==PROF== Profiling "qmatvec_bf16w_f32": 0%....50%....100% - 43 passes
+==PROF== Profiling "qmatvec_bf16w_f32": 0%....50%....100% - 42 passes
+==PROF== Profiling "qmatvec_nvfp4_modelopt_sel_gu_silu_g_f32": 0%....50%....100% - 40 passes
+# ladder-progress	fill=2048	elapsed_s=233.7	0, 22195 MiB, 24463 MiB
+# ladder-rung	2048	233.7	233.7	1	58.3	57.2	66.0	17.15	rounds=5x21 medians=[55.7, 57.5, 58.7, 56.6, 56.6] spread=5.16% (escalated x5)	false	6990	0, 22201 MiB, 24463 MiB	21119,82,681,469,2662,52,91613,11,198,262,1013,19110,2195,1687,1901,478,3074,2468,20952,318,40819,20,10930,2902,553,198,262,426,2506,48,41973,12054,1753,19314,19860,681,198,262,1013,40186,43,3191,17,16683,20618,25,220,17,19,87,17,19,19868,11,9218,65269,37794,11,469,2662,52,12,2581,47,11,198,262,1013,220,17,87,17,19110,2195,1687,1901,478,3074,2468,20952,318,40506,24797,19025,17,13,20,2902,553,198,262,40186,43,558,17,12054,1753,19314,19860,681,198,262,1013,1167,16451,18
+
+# ladder-jitter	rung=2048	arm=rung-default	n=103 mean=58.31 med=57.15 sd=4.451 cv=7.63% p99=72.57 max=73.50 outliers_1.5x=0
+# ladder receipt: out/ladder-p8.tsv
+==PROF== Disconnected from process 1397356
+==PROF== Report: /home/avifenesh/projects/inference/memra-qwen4/research/qwen4moe-5090-20261212/layout/prof/p8.ncu-repz
+EXIT 0

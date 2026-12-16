@@ -1,0 +1,35 @@
+Time (%),Total Time (ns),Instances,Avg (ns),Med (ns),Min (ns),Max (ns),StdDev (ns),Name
+34.8,93376229,7371,12668.1,3776.0,1984,971514,52124.4,qmatvec_q8_0_mmvq
+11.2,30074605,840,35803.1,35680.0,32960,39072,1133.3,qmatvec_nvfp4_modelopt_sel_gu_silu_g_f32
+10.5,28079946,1701,16507.9,16480.0,15360,18368,388.4,hc_diet_stage1_f32
+7.2,19211827,1701,11294.4,11264.0,10432,13024,480.2,hc_diet_stage3_f32
+6.5,17308830,840,20605.8,20576.0,18784,22368,502.7,qmatvec_nvfp4_modelopt_sel_g_f32
+4.4,11764742,210,56022.6,56031.0,55392,56927,272.8,q4e_sdpa_fd_partial_q8q8
+4.2,11347220,7371,1539.4,1536.0,1279,1984,109.5,quantize_q8_1
+3.3,8832583,210,42059.9,42048.0,41407,43040,314.8,qsa_index_score_f32
+3.2,8706877,630,13820.4,13792.0,13472,14336,131.7,gdn_scan_step_f32
+2.8,7586517,840,9031.6,9024.0,8864,9344,65.3,qwen4exp_route_topk_f32
+2.2,5982841,315,18993.1,12607.0,11904,32831,9373.3,"std::enable_if<!T7, void>::type internal::gemvx::kernel<int, int, float, float, float, float, (bool)0, (bool)1, (bool)1, (bool)0, (int)9, (bool)0, cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<const float>, cublasGemvTensorStridedBatched<const float>, cublasGemvTensorStridedBatched<float>, float>>(T13)"
+2.0,5269850,210,25094.5,24864.0,15648,36544,3829.0,qsa_index_topk_u32
+0.9,2475697,714,3467.4,3392.0,3295,4096,165.9,dwconv_causal_f32
+0.8,2088853,1680,1243.4,1280.0,1119,1344,68.7,hc_write_planes_f32
+0.8,2036057,672,3029.8,2464.0,2080,4768,952.8,rms_norm_f32_v2
+0.7,1896180,1701,1114.7,1088.0,960,1600,120.6,hc_diet_stage2_f32
+0.6,1623223,840,1932.4,1920.0,1824,2176,40.9,axpy_rows_seq_f32
+0.5,1377400,840,1639.8,1632.0,1568,2048,37.0,sigmoid_dot_rows_f32
+0.5,1309589,630,2078.7,2080.0,1919,2464,67.7,rms_sigmul_f32
+0.5,1232314,924,1333.7,1344.0,1183,1632,77.6,add_scaled_rows_f32
+0.4,1091582,210,5198.0,5312.0,4672,5664,247.7,q4e_sdpa_fd_combine
+0.4,1022971,840,1217.8,1216.0,1183,1376,17.7,silu_mul_f32
+0.3,835608,630,1326.4,1312.0,1216,1728,74.0,gdn_glog_f32
+0.2,655293,420,1560.2,1504.0,1216,2208,322.8,rope_neox_f32
+0.2,579806,210,2761.0,2624.0,2464,3584,290.6,q4e_idx_dec_prep_q8
+0.2,404540,210,1926.4,1920.0,1856,2208,45.6,q_gate_split_f32
+0.1,391486,294,1331.6,1376.0,1088,1472,108.6,mul_f32
+0.1,377823,210,1799.2,1792.0,1728,2048,31.5,q4e_kv_append_q8q8_rows
+0.1,287166,210,1367.5,1376.0,1248,1600,43.0,sigmoid_f32
+0.1,267582,210,1274.2,1280.0,1184,1408,26.8,q4e_idx_dec_positions
+0.1,266686,210,1269.9,1280.0,1216,1536,27.8,q4e_idx_append_q8
+0.1,135904,84,1617.9,1552.0,1472,2048,149.0,"void dot_kernel<float, (int)128, (int)0, cublasDotParams<cublasGemvTensorStridedBatched<const float>, cublasGemvTensorStridedBatched<float>>>(T4)"
+0.0,126880,84,1510.5,1536.0,1312,1696,108.3,"void reduce_1Block_kernel<float, (int)128, (int)7, cublasGemvTensorStridedBatched<float>, cublasGemvTensorStridedBatched<const float>, cublasGemvTensorStridedBatched<float>>(const T1 *, T1, T4, int, const T1 *, T1, T5, T6, cublasPointerMode_t, cublasLtEpilogue_t, cublasGemvTensorStridedBatched<const biasType<T6::value_type, T1>::type>)"
+0.0,97535,84,1161.1,1120.0,1056,1408,108.6,axpy_f32

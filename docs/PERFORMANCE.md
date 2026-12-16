@@ -150,6 +150,11 @@ models, where a Q8_0-exact int8 GEMM is mechanism-refuted on Hopper.
 
 ## Current per-device evidence
 
+The [Qwen4 EXL3 bring-up](../research/modelplan-onboarding-qwen4-exl3-20261215/README.md)
+records checkpoint fidelity on RTX PRO 6000 Blackwell Max-Q, isolated
+kernel checks on RTX 5090 Laptop, and [matched ID runs on RTX 4090](../research/modelplan-onboarding-qwen4-exl3-20261215/README.md#rtx-4090).
+These are research results outside the release board.
+
 The release roster's numbers on today's code live with the evidence that gates it:
 
 - **Push-gate perf records**: the `perf/` directory of

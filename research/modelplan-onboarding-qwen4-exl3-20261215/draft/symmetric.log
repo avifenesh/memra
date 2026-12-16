@@ -1,0 +1,17 @@
+[dspark] precision=bf16 (MEMRA_DFLASH_PREC set)
+[dspark] harvest=dflash (checkpoint census dflash2=true strategy_dspark=false, MEMRA_DSPARK_HARVEST unset)
+[dspark] verify-window=Confidence { tau: 0.25 } (signal dflash2 selector-q, profile memra-5090, MEMRA_DSPARK_VT unset)
+loaded dflash2 draft: 5 layers, hidden 2048, block 8, taps [19, 23, 27, 31, 35], window 2048 (is_causal Some(false))
+geometry OK (20 fields vs d2-symmetric/dflash2-geometry.txt): ctx=8 hidden=2048 n_taps=5 block=8 window=2048 rank=256 top_k=16 conv k=2/g16 win-cell ctx=24 window=16 harvest=dflash (nd=7, first_row=1)
+ctx_features: maxdiff 1.431e-6 (idx 1791: got -2.1303942 want -2.1303957), rel-to-max 3.081e-7 -> PASS
+final: maxdiff 6.104e-5 (idx 11681: got 3.5492578 want 3.5493188), rel-to-max 2.434e-6 -> PASS
+[bf16-tc] flag=off (MEMRA_PP_BF16; engagement is the per-shape ENGAGED line + the dispatch counter)
+cached window: maxdiff 9.441e-5 (idx 12800: got -8.0297365 want -8.029642), rel-to-max 3.507e-6 -> PASS
+final_win (window mask): maxdiff 1.130e-4 (idx 12938: got -1.6833888 want -1.6832758), rel-to-max 4.198e-6 -> PASS
+conv prepare: maxdiff 1.669e-5 (idx 6009: got 6.2630677 want 6.2630844), rel-to-max 3.200e-7 -> PASS
+conv finish: maxdiff 1.526e-5 (idx 9350: got 41.691322 want 41.691338), rel-to-max 2.577e-7 -> PASS
+[topk-shards] engaged: rows=7 cols=248320 k=16 shards=16 (MEMRA_TOPK_SHARDS=1)
+selector topk indices: PASS (EXACT)
+selector topk values: maxdiff 0.000e0 (idx 0: got 4.4563255 want 4.4563255), rel-to-max 0.000e0 -> PASS
+selector path: got [111268, 240182, 211990, 63375, 194408, 56403, 94659] want [111268, 240182, 211990, 63375, 194408, 56403, 94659] -> PASS (EXACT)
+== dflash2_parity: ALL PASS ==

@@ -1,0 +1,46 @@
+{
+  "tokens": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "vocab": 248320,
+  "manifest": "ad610adc0a86c6988079cc009ac8564fbcac23b08a0a49d5d7ae9ef0d0c3e6e1",
+  "entries": 66,
+  "runner": "2af75affbc2c88dd847cd690915d076adc0f3d519bdf0045ba61f4650a25f06c",
+  "oracle": "ecc3ecde163f30c6b90add03918aa265cdd01478d957871d64f72e324863cf2b",
+  "capture": "c1266aeb2bd3a6fd54f44217e0ac9de7a95d61b03f1ff20dcadde6c12a95a695",
+  "generator": "d11f6f3e9fb0ea583bf16e3a9adafa5e798fcc82d8de1868f3f59df01c6dc16f",
+  "reference_argmax": 5,
+  "oracle_meta": {
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition",
+    "version": "1.7.4",
+    "torch": "2.14.1+cu130",
+    "loaded_gib": 19.90230894088745,
+    "fused": 40
+  },
+  "native": {
+    "f32": {
+      "seams": "kvq=0,idxq=f32,trunkw8=0,graph=0",
+      "sha256": "e4cadfb18975d90ac6569fe56d69b61a9f7aa72e35a2b9d05f9d960ba5e6ef0b",
+      "argmax": 5,
+      "kl_nats": 6.545845549406319e-05,
+      "max_abs": 0.05363011360168457,
+      "worst": 2316,
+      "rms": 0.00999521788630917,
+      "outside_f32_band": 247830
+    },
+    "bf16": {
+      "seams": "kvq,idxq=q8,trunkw8=0,graph=0",
+      "sha256": "f0c2c2442a81f211e7fff79dfea775af4d6ba1fbd82321b8b42f418224620f55",
+      "argmax": 5,
+      "kl_nats": 0.01807465412787534,
+      "max_abs": 1.019543170928955,
+      "worst": 58617,
+      "rms": 0.1757715789003507,
+      "outside_f32_band": 248295
+    }
+  },
+  "qualification": "diagnostic only: different numeric programs"
+}

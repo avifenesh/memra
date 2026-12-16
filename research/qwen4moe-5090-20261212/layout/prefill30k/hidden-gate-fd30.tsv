@@ -1,0 +1,64 @@
+# qwen4exp_real_gate	label=fd30	binary_sha256=c7a60bdaec86cb594a391a7fce174e2bd4d9652b9637d04ba8929a2c3586c3d3	ckpt=/home/avifenesh/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=true	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
+# cache	kv_quant=q8_0/q8_0	idxq=q8	golden_pin=true	seams_env=kvq,idxq=q8,trunkw8,hostcache=192,pffa=0
+# load_seconds=41.9
+# vram	post-load	0, 5577 MiB, 24463 MiB
+# probe_tokens=10	ids=[760, 3841, 13477, 37550, 33075, 888, 279, 15217, 5388, 13]
+# prefill_seconds=0.35
+# vram	post-prefill	0, 21031 MiB, 24463 MiB
+record	rows	cols	max_abs	max_rel	mean_abs	ref_absmax
+layer0	10	8192	1.545e-2	1.260e-2	1.793e-4	1.266e0
+layer1	10	8192	2.186e-2	1.669e-2	5.141e-4	1.336e0
+layer2	10	8192	3.206e-2	3.206e-2	1.346e-3	1.406e0
+layer3	10	8192	3.658e-2	3.658e-2	1.736e-3	1.367e0
+layer4	10	8192	1.399e-1	1.066e-1	2.708e-3	1.719e0
+layer5	10	8192	1.434e-1	1.434e-1	3.480e-3	2.484e0
+layer6	10	8192	1.440e-1	1.440e-1	3.888e-3	5.188e0
+layer7	10	8192	1.438e-1	1.438e-1	3.997e-3	5.156e0
+layer8	10	8192	1.444e-1	1.425e-1	4.404e-3	5.125e0
+layer9	10	8192	1.499e-1	1.452e-1	5.048e-3	6.094e0
+layer10	10	8192	1.547e-1	1.454e-1	5.742e-3	1.025e1
+layer11	10	8192	1.513e-1	1.463e-1	6.565e-3	1.638e1
+layer12	10	8192	1.474e-1	1.474e-1	7.400e-3	1.888e1
+layer13	10	8192	2.289e-1	2.289e-1	8.504e-3	1.888e1
+layer14	10	8192	2.682e-1	2.682e-1	9.504e-3	1.888e1
+layer15	10	8192	3.029e-1	3.029e-1	1.013e-2	1.838e1
+layer16	10	8192	3.242e-1	3.242e-1	1.092e-2	1.825e1
+layer17	10	8192	3.230e-1	3.230e-1	1.336e-2	1.812e1
+layer18	10	8192	5.189e-1	5.189e-1	1.483e-2	1.750e1
+layer19	10	8192	5.189e-1	5.189e-1	1.580e-2	1.750e1
+layer20	10	8192	5.198e-1	5.198e-1	1.699e-2	1.750e1
+layer21	10	8192	5.622e-1	5.622e-1	1.895e-2	1.750e1
+layer22	10	8192	6.118e-1	6.118e-1	2.324e-2	2.175e1
+layer23	10	8192	6.826e-1	6.826e-1	2.786e-2	2.325e1
+layer24	10	8192	6.847e-1	6.847e-1	3.088e-2	2.325e1
+layer25	10	8192	8.954e-1	8.819e-1	3.494e-2	3.025e1
+layer26	10	8192	9.467e-1	9.467e-1	4.259e-2	3.062e1
+layer27	10	8192	9.313e-1	9.313e-1	4.556e-2	3.062e1
+layer28	10	8192	9.337e-1	9.203e-1	4.865e-2	3.062e1
+layer29	10	8192	1.110e0	9.766e-1	5.532e-2	3.625e1
+layer30	10	8192	1.078e0	9.659e-1	5.824e-2	3.625e1
+layer31	10	8192	1.223e0	1.223e0	6.292e-2	3.625e1
+layer32	10	8192	1.206e0	1.206e0	6.807e-2	3.700e1
+layer33	10	8192	1.267e0	1.135e0	7.717e-2	5.325e1
+layer34	10	8192	1.224e0	1.175e0	8.057e-2	5.350e1
+layer35	10	8192	1.238e0	1.154e0	8.447e-2	5.325e1
+layer36	10	8192	2.139e0	1.548e0	1.120e-1	5.375e1
+layer37	10	8192	2.052e0	1.638e0	1.212e-1	5.350e1
+layer38	10	8192	2.085e0	1.636e0	1.288e-1	5.425e1
+layer39	10	8192	2.150e0	1.689e0	1.451e-1	5.325e1
+exit_mixer	10	2048	3.576e0	1.729e0	1.916e-1	8.550e1
+logits	10	248320	1.421e0	1.399e0	1.448e-1	2.025e1
+logits_row	max_abs	max_rel	ref_absmax	golden_top1	our_top1	match
+0	2.333e-1	2.333e-1	1.238e1	220	220	true
+1	9.907e-1	8.906e-1	1.456e1	6646	6646	true
+2	1.015e0	7.805e-1	1.788e1	37550	37550	true
+3	1.041e0	9.007e-1	1.838e1	33075	33075	true
+4	9.582e-1	8.552e-1	2.025e1	888	888	true
+5	1.250e0	1.041e0	1.962e1	279	279	true
+6	1.234e0	1.234e0	1.862e1	15217	15217	true
+7	8.908e-1	8.908e-1	1.850e1	5388	5388	true
+8	1.421e0	1.399e0	1.738e1	13	13	true
+9	1.327e0	1.200e0	1.512e1	198	198	true
+# logits_argmax_agreement	10/10
+# probe_logits	/home/avifenesh/projects/inference/memra-qwen4/research/qwen4moe-5090-20261212/layout/prefill30k/probe-logits-fd30.bin	rows=10	vocab=248320

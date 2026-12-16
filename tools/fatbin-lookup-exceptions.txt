@@ -42,21 +42,6 @@
 #   * gdn_chunk_attn_f32 (src/lib.rs:23969) sits under `c <= 64 && !portable_mma_gated()` (:23967)
 #     — the guard the other two mirror, and the one docs/FLAGS.md describes when it says sm_89
 #     runs "tiled GDN on its generic fallback".
-89 gated_rmsnorm_f16out_vl   # vl8 chain, unreachable: use_vl -> gdn_mma_enabled -> !portable
-89 gdn_chunk_attn_vl         # vl8 chain, unreachable: use_vl -> gdn_mma_enabled -> !portable
-89 gdn_chunk_cumgate_vl      # vl8 chain, unreachable: use_vl -> gdn_mma_enabled -> !portable
-89 gdn_chunk_output_mma_vl   # vl8 chain, unreachable: use_vl -> gdn_mma_enabled -> !portable
-89 gdn_chunk_solve32_vl      # vl8 chain, unreachable: use_vl -> gdn_mma_enabled -> !portable
-89 gdn_chunk_state_mma_vl    # vl8 chain, unreachable: use_vl -> gdn_mma_enabled -> !portable
-89 gdn_gate_prep_vl          # vl8 chain, unreachable: use_vl -> gdn_mma_enabled -> !portable
-89 gdn_l2_v2_vl              # vl8 chain, unreachable: use_vl -> gdn_mma_enabled -> !portable
-89 gdn_l2_vl                 # vl8 chain, unreachable: use_vl -> gdn_mma_enabled -> !portable
-89 gdn_mirror_vl             # vl8 chain, unreachable: use_vl -> gdn_mma_enabled -> !portable
-89 ssm_conv1d_gdn_state_vl   # vl8 chain, unreachable: use_vl -> gdn_mma_enabled -> !portable
-89 ssm_conv_ring_update_vl   # vl8 chain, unreachable: use_vl -> gdn_mma_enabled -> !portable
-89 gdn_chunk_state_mma       # src/lib.rs:24861 under gdn_mma (:24797) = !portable_mma_gated()
-89 gdn_chunk_output_mma      # src/lib.rs:24889 under gdn_mma (:24797) = !portable_mma_gated()
-89 gdn_chunk_attn_f32        # src/lib.rs:23969 under `c <= 64 && !portable_mma_gated()` (:23967)
 
 # The two ENV-DOOR entries. These were the only genuinely reachable ones on sm_89, and only by
 # explicit operator action: `MEMRA_FA3=1` and `MEMRA_FP4=1` had force arms (`Ok("1") => true`)
@@ -68,9 +53,9 @@
 # arch, and the portable check was dead there because portable builds return to naive SDPA
 # first. Engine::new runs the same check (fa3_force_verdict), so a server refuses at boot. They
 # stay listed because the lookups still exist in the source; the refusal makes them unreachable.
-89 f32_to_bf16_bulk         # cu/hybrid.cu:1623. Reached only via MEMRA_FA3=1, which now refuses
 89 qmatvec_gemm_nvfp4_fp4   # cu/qmatvec_gemm.cu:1234. Only via MEMRA_FP4, which now refuses
 89 qmatvec_gemm_q8_0_wgmma  # all call sites behind cfg!(memra_hopper_mma) — compiled out on 89
+89 gdn_chunk_state_output_norm_mma  # cu/hybrid.cu: 2-CTA cluster kernel, compiled out under MEMRA_ADA_MMA (sm_89 has no clusters); the GdnScanOut::Norm arm refuses on cfg!(memra_ada_mma) before the lookup
 
 # =============================================================================================
 # sm_90a (Hopper). Portable, but MEMRA_HOPPER_MMA re-enables the sm_80-class tensor-core paths,

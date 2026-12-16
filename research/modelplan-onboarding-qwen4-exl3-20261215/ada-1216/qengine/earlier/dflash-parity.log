@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import sys,pathlib,ada_campaign;ada_campaign.compare(*map(pathlib.Path,sys.argv[1:]))
+                                    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "scripts/ada_campaign.py", line 117, in compare
+    raise ValueError(f"{other}: {x['name']} differs at token {pos}")
+ValueError: runs/qengine-1/results-boot3/dflash/speed-k2.jsonl: warm differs at token 18

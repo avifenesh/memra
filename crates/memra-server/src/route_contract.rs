@@ -381,6 +381,39 @@ impl RouteContract {
 }
 
 impl RouteContract {
+    /// The qwen4_moe serving thread (`qwen4exp_serve.rs`): `sessions` trunk sessions at once,
+    /// each with a restorable point for later turns.
+    pub fn qwen4exp_thread(model: impl Into<String>, sessions: usize) -> Self {
+        Self::new(
+            model,
+            "qwen4exp-thread",
+            "qwen4exp_serve.rs",
+            RouteCapacity::Sessions(sessions),
+        )
+        .implemented(
+            PolicySurface::Capacity,
+            "std::sync::mpsc::channel::<Box<Request>>()",
+        )
+        .implemented(PolicySurface::Occupancy, "load.begin()")
+        .implemented(
+            PolicySurface::Progress,
+            "memra_engine::progress::ProgressSinkScope::install(",
+        )
+        .implemented(PolicySurface::FaultOwnership, "std::panic::catch_unwind(")
+        .implemented(PolicySurface::ShutdownOwnership, "closing = true;")
+        // a session's state is sized to its prompt plus budget; an allocation that fails frees
+        // the idle sessions and retries once, then fails the request
+        .implemented(PolicySurface::MemoryCost, "alloc_state_reserve(")
+        .refused(
+            PolicySurface::RewriteQualification,
+            "the qwen4_moe route runs the qwen4_exp engine's own program",
+        )
+        // a prompt's prefill yields between chunks: each step runs one chunk, then every
+        // generating request's decode
+        .implemented(PolicySurface::PrimeFairness, "prefill_extend_ahead(")
+        .implemented(PolicySurface::ServiceMetrics, "run.finish(stats)")
+    }
+
     /// The hy_v4_flash serving thread (`hy4f_serve.rs`): `sessions` requests at once, each with
     /// its own carried cache; a step runs the oldest prefilling request's next prefill chunk and
     /// one decode call per generating request, each a call of its own. Declared here for the same
@@ -737,6 +770,7 @@ mod tests {
             ("dsv4_serve.rs", include_str!("dsv4_serve.rs")),
             ("dsv41_serve.rs", include_str!("dsv41_serve.rs")),
             ("hy4f_serve.rs", include_str!("hy4f_serve.rs")),
+            ("qwen4exp_serve.rs", include_str!("qwen4exp_serve.rs")),
         ];
         // The declarations live in THIS file, never in a route's source, so a grep of the route's
         // file cannot be satisfied by the declaration text (revuto round 1 on the dsv4 contract).
@@ -745,6 +779,7 @@ mod tests {
             RouteContract::dsv4_thread("ds"),
             RouteContract::dsv41_thread("ds41", 4),
             RouteContract::hy4f_thread("hy4f", 4),
+            RouteContract::qwen4exp_thread("q4e", 4),
         ] {
             assert!(
                 !sources.iter().any(|(name, _)| *name == "route_contract.rs"),
@@ -757,6 +792,7 @@ mod tests {
         reg.register(RouteContract::dsv4_thread("ds"));
         reg.register(RouteContract::dsv41_thread("ds41", 4));
         reg.register(RouteContract::hy4f_thread("hy4f", 4));
+        reg.register(RouteContract::qwen4exp_thread("q4e", 4));
         for route in reg.routes() {
             let (_, src) = sources
                 .iter()

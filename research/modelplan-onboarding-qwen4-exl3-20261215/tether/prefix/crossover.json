@@ -1,0 +1,27 @@
+[
+  {
+    "setting": "F32-TF32-off",
+    "control_sha256": "c1e7d8a26d9a8fceb6b201cd38a9a18204687a8f5b7b1640b474a4be2881d271",
+    "prefix_sha256": "5a5326a34b66649048d277791531b23ae5cc333b31ba6db77321f65bdbc6e43d",
+    "different_lines_after_header": 0,
+    "failures": []
+  },
+  {
+    "setting": "Q8-default",
+    "control_sha256": "6beb1d8b6d28b18a8a8316ee1e354787dc58e1c9a2692f6813ba2d39f1f007b8",
+    "prefix_sha256": "c9b816b3a2561e8e3cf25a9b8699bb40858504ba7a7a38dff6290e414247aeb3",
+    "different_lines_after_header": 0,
+    "failures": [
+      "dir-bf16\tdecode-step\trow=23\tmax_abs=1.185e-2\tmax_rel=1.185e-2\tref_absmax=6.586e-1\targmax_match=true\tpass=false"
+    ]
+  },
+  {
+    "setting": "Q8-TF32-off",
+    "control_sha256": "df8d79549b49bde4af8167704e9cc04dfab4318d62f31a7f329efe401f24b1e3",
+    "prefix_sha256": "16f1ed67470c988e623bcf2fc60400498cfae861b6c6bc4b50790430ad2a0de5",
+    "different_lines_after_header": 0,
+    "failures": [
+      "dir-bf16\tdecode-step\trow=23\tmax_abs=1.183e-2\tmax_rel=1.183e-2\tref_absmax=6.586e-1\targmax_match=true\tpass=false"
+    ]
+  }
+]

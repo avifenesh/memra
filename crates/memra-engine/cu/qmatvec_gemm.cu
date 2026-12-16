@@ -215,7 +215,7 @@ __device__ __forceinline__ void ld_A_s8_sw(int (&t)[4], const int8_t* base, int 
 __device__ __forceinline__ void ld_A_s8(int (&t)[4], const int8_t* base, int stride_bytes) {
     const uint32_t* xs = (const uint32_t*)base + (threadIdx.x % 16) * (stride_bytes / 4) + (threadIdx.x / 16) * 4;
     uint32_t addr = (uint32_t)__cvta_generic_to_shared(xs);
-    asm volatile("ldmatrix.sync.aligned.m8n8.x4.b16 {%0,%1,%2,%3},[%4];"
+    asm volatile("ldmatrix.sync.aligned.m8n8.x4.shared.b16 {%0,%1,%2,%3},[%4];"
         : "=r"(t[0]), "=r"(t[1]), "=r"(t[2]), "=r"(t[3]) : "r"(addr));
 }
 // ldmatrix x2.b16 for the m16n8k32.s8 B operand (.col): 8 tokens x 32 k, source sA[token][k]
@@ -224,7 +224,7 @@ __device__ __forceinline__ void ld_A_s8(int (&t)[4], const int8_t* base, int str
 __device__ __forceinline__ void ld_B_s8(int (&t)[2], const int8_t* base, int stride_bytes) {
     const uint32_t* xs = (const uint32_t*)base + (threadIdx.x % 8) * (stride_bytes / 4) + ((threadIdx.x / 8) % 2) * 4;
     uint32_t addr = (uint32_t)__cvta_generic_to_shared(xs);
-    asm volatile("ldmatrix.sync.aligned.m8n8.x2.b16 {%0,%1},[%2];"
+    asm volatile("ldmatrix.sync.aligned.m8n8.x2.shared.b16 {%0,%1},[%2];"
         : "=r"(t[0]), "=r"(t[1]) : "r"(addr));
 }
 
@@ -1268,7 +1268,7 @@ __device__ __forceinline__ void ld_A_mxf4(unsigned (&a)[4], const unsigned* sWq_
     const unsigned* xs = sWq_row0 + row * 8 + (chunk ^ SWZ_CHUNK(row)) * 4;
     uint32_t addr = (uint32_t)__cvta_generic_to_shared(xs);
     unsigned t[4];
-    asm volatile("ldmatrix.sync.aligned.m8n8.x4.b16 {%0,%1,%2,%3},[%4];"
+    asm volatile("ldmatrix.sync.aligned.m8n8.x4.shared.b16 {%0,%1,%2,%3},[%4];"
         : "=r"(t[0]),"=r"(t[1]),"=r"(t[2]),"=r"(t[3]) : "r"(addr));
     a[0] = t[0]; a[1] = t[1]; a[2] = t[2]; a[3] = t[3];
 }
@@ -1283,7 +1283,7 @@ __device__ __forceinline__ void ld_B_mxf4(unsigned (&b)[2], const unsigned* sAq_
     unsigned row = threadIdx.x % 8, chunk = (threadIdx.x / 8) % 2;
     const unsigned* xs = sAq_ntile0 + row * 8 + (chunk ^ SWZ_CHUNK(row)) * 4;
     uint32_t addr = (uint32_t)__cvta_generic_to_shared(xs);
-    asm volatile("ldmatrix.sync.aligned.m8n8.x2.b16 {%0,%1},[%2];"
+    asm volatile("ldmatrix.sync.aligned.m8n8.x2.shared.b16 {%0,%1},[%2];"
         : "=r"(b[0]),"=r"(b[1]) : "r"(addr));
 }
 

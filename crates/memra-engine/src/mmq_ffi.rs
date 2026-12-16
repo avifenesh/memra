@@ -1586,7 +1586,7 @@ impl Engine {
     /// `mmq_w4a8_enabled`): NVFP4 needs in_f % 64 == 0, Q4_K/Q5_K need in_f % 256 == 0.
     pub fn mmq_supports(&self, w: &crate::model::GpuTensor) -> bool {
         use crate::model::GpuTensor;
-        if crate::portable_mma_gated() {
+        if crate::portable_mmq_gated() {
             return false;
         }
         let mmq_opt_in = std::env::var("MEMRA_MMQ").is_ok();
@@ -2561,7 +2561,7 @@ impl Engine {
     /// ordinary path.
     pub fn f8f4_prefill_direct(&self, w: &crate::model::GpuTensor, m: usize) -> bool {
         use crate::model::GpuTensor;
-        if crate::portable_mma_gated() || self.verify_exact_on() || m < 16 || !self.mmq_f8f4_route()
+        if crate::portable_mmq_gated() || self.verify_exact_on() || m < 16 || !self.mmq_f8f4_route()
         {
             return false;
         }

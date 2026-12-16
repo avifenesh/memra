@@ -1076,6 +1076,7 @@ fn main() -> Res<()> {
     }
 
     let engine = Engine::new(0)?;
+    summaries.push(memra_engine::qwen4exp_gpu::gate_exl3_routed(&engine)?);
 
     // Arm 0: the grouped-decode kernel's own oracle (kernel vs host decoder chain). The
     // tiny arms below cannot reach `qmatvec_nvfp4_modelopt_sel_f32` — the tiny down
@@ -1848,6 +1849,7 @@ fn main() -> Res<()> {
     // Arm 0f: the block-list attention kernel oracle at real QSA geometry (long-context
     // lane) — bit identity vs the masked kernel + the past-the-bound host-twin case.
     summaries.push(memra_engine::qwen4exp_gpu::gate_sdpa_blocklist(&engine)?);
+    summaries.push(memra_engine::qwen4exp_gpu::gate_sdpa_fd(&engine)?);
 
     // Arm 0g: the device QSA index scorer vs the host twin — BIT identity per score plus
     // top-k set equality (what the selection actually consumes).
@@ -1866,18 +1868,15 @@ fn main() -> Res<()> {
     summaries.push(memra_engine::qwen4exp_gpu::gate_ple_ngram_cache()?);
     summaries.push(memra_engine::qwen4exp_gpu::gate_seam_table()?);
 
-    // Arm R (mtp-spec-ring): the long-context spec shape — chunked co-prefill (chunk 8
-    // over the 18-token prompt) + a RING-bounded wide stash (16 rows, so replay reads
-    // cross the ring seam) — must stay BYTE-IDENTICAL to the plain greedy chain (commits
-    // are always target rows; the ring only re-slots the draft's seed source).
-    {
-        let vocab = plan.vocab_size as usize;
+    // Arm R: the 18-token fixture leaves a 2-row or 1-row tail, or fits in
+    // one chunk. Compare to plain with exactly the same prefill boundaries.
+    for chunk in [8usize, 17, 32] {
         let max_new = 24usize;
         let spec_k = 3usize;
         let cap = prompt.len() + max_new + spec_k + 4;
         let mut plain_state = model.alloc_state(&engine, cap)?;
-        let logits = model.prefill(&engine, &prompt, &mut plain_state)?;
-        let mut next = argmax(&logits[(prompt.len() - 1) * vocab..]) as u32;
+        let logits = model.prefill_extend(&engine, &prompt, &mut plain_state, chunk)?;
+        let mut next = argmax(&logits) as u32;
         let mut plain = vec![next];
         for _ in 1..max_new {
             let row = model.decode_step(&engine, next, &mut plain_state)?;
@@ -1887,8 +1886,8 @@ fn main() -> Res<()> {
         let mut spec_state = model.alloc_state(&engine, cap)?;
         let mut draft_state = model.mtp_state(&engine, cap)?;
         let opts = memra_engine::qwen4exp_gpu::SpecOpts {
-            prefill_chunk: Some(8),
-            wide_ring: Some(16),
+            prefill_chunk: Some(chunk),
+            wide_ring: Some(2 * chunk),
             ..Default::default()
         };
         let report = model.spec_generate_ext(
@@ -1908,12 +1907,13 @@ fn main() -> Res<()> {
             failures += 1;
         }
         lines.push(format!(
-            "mtp-spec-ring\tbyte-identity\tchunk=8\tring=16\ttokens={max_new}\trounds={}\tspec={:?}\tplain={:?}\tpass={matched}",
-            report.rounds, report.tokens, plain
+            "mtp-spec-ring\tbyte-identity\tchunk={chunk}\tring={}\ttokens={max_new}\trounds={}\tspec={:?}\tplain={:?}\tpass={matched}",
+            2 * chunk, report.rounds, report.tokens, plain
         ));
         summaries.push(format!(
-            "mtp-spec-ring: chunked co-prefill (8) + wide ring (16) spec-vs-plain \
+            "mtp-spec-ring: chunked co-prefill ({chunk}) + wide ring ({}) spec-vs-plain \
              byte-identity {} ({} rounds)",
+            2 * chunk,
             if matched { "PASS" } else { "FAIL" },
             report.rounds
         ));

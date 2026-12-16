@@ -1,0 +1,9 @@
+pub-native-v1.jsonl -> quality-443-native-v1.jsonl
+wiki kept KL, tail KL, top1 [0.03496546 0.03493572 0.91666667] [0.02318279 0.02316139 0.91666667]
+code kept KL, tail KL, top1 [0.02951294 0.02957019 0.97916667] [0.01431537 0.01437015 0.98958333]
+all [0.03314795 0.03314721 0.9375    ] [0.02022698 0.02023098 0.94097222]
+difference [-0.01292097 -0.01291624  0.00347222] paired percentile 95% intervals [[-0.02362732 -0.02360553 -0.01736111]
+ [-0.00423898 -0.00423905  0.02430556]]
+published-func.jsonl merge_intervals: True
+quality-443-func.jsonl merge_intervals: True
+http-pub.jsonl merge_intervals: True

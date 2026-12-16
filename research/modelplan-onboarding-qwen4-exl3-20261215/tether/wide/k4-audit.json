@@ -1,0 +1,44 @@
+{
+  "depth": 4,
+  "drafter": "tether-v4",
+  "target": "4e8f6e748ae644b773321b11501eb954c24095cdac506a6bba83fc08dbaf4571",
+  "inputs": "9c44767ad04d6d5b7112fea51b4ac179d80488221b4335efebe4b74a7065ac0d",
+  "binaries": [
+    "c18a66d406c5b3332240dab63672e5f79fd290c73dc723c28daeaf0d23387ad2",
+    "7de8fb2091d50f710d87da79655cdd3ebc681a7415933b2325b8b3443ac8d3e9"
+  ],
+  "requests": 26,
+  "timed": 16,
+  "pairs": 3,
+  "tf32_observed": [],
+  "counters": {
+    "accepted": 1754,
+    "drafted": 5140,
+    "rounds": 1294
+  },
+  "decode": {
+    "median_a": 167.27708461664858,
+    "median_b": 133.5082568594698,
+    "median_paired_ratio": 1.2520627254744587
+  },
+  "wall": {
+    "median_a": 156.90696101240547,
+    "median_b": 126.90998171087226,
+    "median_paired_ratio": 1.2354285290578226
+  },
+  "ttft_ms": {
+    "median_a": 78.75982398426996,
+    "median_b": 79.15365615178045,
+    "median_paired_ratio": 0.9966155388760957
+  },
+  "draft_ms": {
+    "median_a": 2.648135495363215,
+    "median_b": 2.660437383307573,
+    "median_paired_ratio": 0.9957415584856045
+  },
+  "verify_ms": {
+    "median_a": 11.917085207109738,
+    "median_b": 15.595020251159198,
+    "median_paired_ratio": 0.7647286726710941
+  }
+}

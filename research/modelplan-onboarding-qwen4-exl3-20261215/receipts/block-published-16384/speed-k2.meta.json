@@ -1,0 +1,36 @@
+{
+  "args": {
+    "engine": "memra",
+    "ckpt": "../../checkpoints/Qwen4-35B-A3B-EXL3-24GB",
+    "out": "block-published-16384",
+    "bin": "trim-120/qwen4exp_ids",
+    "tokenizer": null,
+    "draft_ids": "blocks/draft-16384.ids",
+    "inputs": "warmed",
+    "trunk": "bf16",
+    "seams": "kvq,idxq=q8,trunkw8=0",
+    "depths": [
+      2
+    ],
+    "graph": false,
+    "chunk": 128,
+    "context": 16384,
+    "kv": 16,
+    "suite": "speed"
+  },
+  "command": [
+    "./trim-120/qwen4exp_ids",
+    "../../checkpoints/Qwen4-35B-A3B-EXL3-24GB",
+    "2",
+    "128",
+    "blocks/draft-16384.ids"
+  ],
+  "binary": "da1753136d2d760b75869432b5b954833c8b13d2386011cb2cbe3e6bd7903880",
+  "draft_ids": "281b724d282209c55cb5dfb9733e56c6063d08ae30d4664a23f13abb6635735f",
+  "manifest": "4e8f6e748ae644b773321b11501eb954c24095cdac506a6bba83fc08dbaf4571",
+  "inputs": "9c44767ad04d6d5b7112fea51b4ac179d80488221b4335efebe4b74a7065ac0d",
+  "settings": {
+    "MEMRA_Q4E_EXL3_TRUNK": "bf16",
+    "MEMRA_Q4E_SEAMS": "kvq,idxq=q8,trunkw8=0,graph=0"
+  }
+}

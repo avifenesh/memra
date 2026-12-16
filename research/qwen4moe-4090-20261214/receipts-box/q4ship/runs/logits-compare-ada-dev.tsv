@@ -1,0 +1,15 @@
+# qwen4exp_real_gate	label=ada-dev	binary_sha256=dd88bcc3f9f66848d12a9ee549076e8681f966f309cd2a5fa9826ab5afd7ae18	ckpt=/data/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=false	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
+# cache	kv_quant=f32	idxq=f32	golden_pin=true	seams_env=(unset)
+# reference=/data/home/q4ship/goldens/gate-out/probe-logits-defaults-24g.bin	candidate=runs/probe-logits-ada-dev.bin	rows=10	vocab=248320
+row	top1_ref	top1_ours	top1_match	top20_overlap	kl_ref_ours	max_abs
+0	220	220	true	20/20	0.00000	1.629e-3
+1	6646	6646	true	20/20	0.00000	2.032e-3
+2	37550	37550	true	20/20	0.00000	2.688e-3
+3	33075	33075	true	20/20	0.00000	2.468e-3
+4	888	888	true	19/20	0.00131	1.083e0
+5	279	279	true	20/20	0.00058	6.164e-1
+6	15217	15217	true	20/20	0.00025	6.523e-1
+7	5388	5388	true	18/20	0.00001	1.165e-1
+8	13	13	true	20/20	0.00280	5.877e-1
+9	198	198	true	19/20	0.00240	5.411e-1

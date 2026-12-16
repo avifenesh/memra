@@ -1,0 +1,14 @@
+BF16 dense + BF16 head          5.20 GB/token  roofline    184 tok/s  at 85% of roofline    157
+BF16 dense + int8 head          4.69 GB/token  roofline    204 tok/s  at 85% of roofline    174
+Q8_0 dense (8.5 b) + Q8 head    3.03 GB/token  roofline    317 tok/s  at 85% of roofline    269
+Q6 dense + Q6 head              2.47 GB/token  roofline    389 tok/s  at 85% of roofline    331
+
+spec decode estimate (verify k+1 rows; dense/head read once; experts read per row, worst case no overlap):
+  BF16 k=1 accepted/cycle 1.8:    297 tok/s roofline-bound
+  BF16 k=2 accepted/cycle 2.4:    358 tok/s roofline-bound
+  BF16 k=3 accepted/cycle 2.8:    381 tok/s roofline-bound
+  Q8   k=1 accepted/cycle 1.8:    474 tok/s roofline-bound
+  Q8   k=2 accepted/cycle 2.4:    540 tok/s roofline-bound
+  Q8   k=3 accepted/cycle 2.8:    551 tok/s roofline-bound
+
+published NInfer-4090 bar (greedy, KV fp8): plain 273 (dense Q8) / 300 (dense Q5/Q6); MTP3 chat 298-302; MTP3+ngram chain 632 (8K code edit)

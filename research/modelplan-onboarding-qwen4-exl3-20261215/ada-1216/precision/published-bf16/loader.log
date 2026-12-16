@@ -1,0 +1,22 @@
+# qwen4exp_real_gate	label=bf16	binary_sha256=57755d7bb8bcf397da7421112d9eebc90547054606232716bcece7a04d548753	ckpt=target	host_bf16_banks=false	host_nvfp4_banks=false	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { stop_ids: None, dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
+# cache	kv_quant=f32	idxq=f32	golden_pin=false	seams_env=kvq=0,idxq=f32,trunkw8=0,graph=0
+# vram	post-engine	0, 429 MiB, 24564 MiB
+# panel	24/421	10s
+# panel	48/421	16s
+# panel	72/421	25s
+# panel	96/421	34s
+# panel	120/421	44s
+# panel	144/421	61s
+# panel	168/421	75s
+# panel	192/421	88s
+# panel	216/421	102s
+# panel	240/421	117s
+# panel	264/421	130s
+# panel	288/421	141s
+# panel	312/421	155s
+# panel	336/421	165s
+# panel	360/421	174s
+# panel	384/421	183s
+# panel	408/421	191s
+# panel-done	n=421	chunk=128	reused=741888	out=runs/float-check-boot3/published-bf16/scores.f32	214s

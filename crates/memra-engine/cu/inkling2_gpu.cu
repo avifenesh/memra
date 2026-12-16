@@ -1677,6 +1677,9 @@ __global__ void __launch_bounds__(128) ink2g_fa_q8_prefill(
     const float* __restrict__ sink, const Ink2gQ8Group* __restrict__ keys, const Ink2gQ8Group* __restrict__ values,
     int64_t cap, int64_t pos0, int window, int extent, int mask_beyond, float* __restrict__ out,
     int rows, int heads, int kv_heads, int rank) {
+#if defined(MEMRA_ADA_MMA)  // static shared memory past sm_89's 48 KB: fail closed (Inkling 2 is not an Ada route)
+  __trap();
+#else
   __shared__ __align__(16) __half Qs[FA_BR][FA_LD];
   __shared__ __align__(16) __half Ks[FA_BC][FA_LD];
   __shared__ __align__(16) __half Vs[FA_BC][FA_LD];
@@ -1819,6 +1822,7 @@ __global__ void __launch_bounds__(128) ink2g_fa_q8_prefill(
     for (int n = 0; n < FA_D / 8; ++n)
       *reinterpret_cast<float2*>(dst + n * 8 + 2 * t) = make_float2(o[n][2 * i] * inv, o[n][2 * i + 1] * inv);
   }
+#endif
 }
 
 
@@ -1833,6 +1837,9 @@ __global__ void __launch_bounds__(256) ink2g_fd_q8_partial(
     const Ink2gQ8Group* __restrict__ keys, const Ink2gQ8Group* __restrict__ values, int64_t cap,
     const int64_t* __restrict__ posd, int64_t pos0,
     int extent, int mask_beyond, int heads, int kv_heads, int rank, int64_t per_split, float* __restrict__ part) {
+#if defined(MEMRA_ADA_MMA)  // static shared memory past sm_89's 48 KB: fail closed (Inkling 2 is not an Ada route)
+  __trap();
+#else
   const int G = heads / kv_heads;
   const int kvh = blockIdx.y, split = blockIdx.x, tid = threadIdx.x;
   const int64_t pos = posd ? *posd : pos0;
@@ -1946,6 +1953,7 @@ __global__ void __launch_bounds__(256) ink2g_fd_q8_partial(
     if (h < G) base[h * 130 + 2 + (tid & 127)] = acc[a];
   }
   if (tid < G) { base[tid * 130] = mrow[tid]; base[tid * 130 + 1] = lrow[tid]; }
+#endif
 }
 
 __global__ void ink2g_fd_q8_combine(const float* __restrict__ part, const float* __restrict__ sink, int splits,

@@ -1,0 +1,133 @@
+# qwen4exp_real_gate	label=vp8k7	binary_sha256=19348400c3e8f0f5290bed46a7a0918fed3791ebe5641eddbfacba87c6e82d68	ckpt=/home/avifenesh/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=true	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
+# cache	kv_quant=q8_0/q8_0	idxq=q8	golden_pin=false	seams_env=kvq,idxq=q8,trunkw8,hostcache=128
+# vram	post-engine	0, 333 MiB, 24463 MiB
+# load	70.9s
+# vram	post-load	0, 4973 MiB, 24463 MiB
+# trunk-w8-diet	freed=1733.2MiB
+# vram	post-w8-diet	0, 6029 MiB, 24463 MiB	pool_used=2805MiB pool_reserved=5728MiB
+# pool	pre-promote	pool_used=2805MiB pool_reserved=5728MiB
+# promote-experts	reserve=2400MiB	budget=17348.8MiB	layers=40	bytes=17280.1MiB
+# vram	post-promote	0, 20717 MiB, 24463 MiB
+# ladder	state-allocated	0, 20717 MiB, 24463 MiB
+# ladder-progress	fill=8192	elapsed_s=3.0	0, 22125 MiB, 24463 MiB
+# ladder-rung	8192	3.1	3.1	4	8.9	9.0	9.2	111.93	rounds=5x8 medians=[8.3, 8.8, 9.1, 9.0, 8.9] spread=8.83% (escalated x5)	false	4454	0, 22127 MiB, 24463 MiB	198,285,680,198,262,333,271,262,1013,14347,279,999,1304,13,357,7167,466,76531,4108,2002,11,264,3743,1898,466,264,1898,6483,198,262,1013,2713,1698,369,524,279,1328,579,3136,369,449
+
+# ladder-jitter	rung=8192	arm=rung-default	n=38 mean=8.93 med=8.95 sd=0.642 cv=7.19% p99=12.33 max=12.33 outliers_1.5x=0
+# vcost	rung=8192	arm=exact	t=4	median_ms=16.519	min_ms=15.424	max_ms=16.819	n=12
+# vcost-prof	rung=8192	arm=exact	t=4	moe.sel_grouped	4.09ms	20.3%	calls=40
+# vcost-prof	rung=8192	arm=exact	t=4	hyper.read	2.97ms	14.7%	calls=80
+# vcost-prof	rung=8192	arm=exact	t=4	qsa.idx_host	1.73ms	8.6%	calls=10
+# vcost-prof	rung=8192	arm=exact	t=4	gdn.conv_scan	1.47ms	7.3%	calls=30
+# vcost-prof	rung=8192	arm=exact	t=4	gdn.proj	1.45ms	7.2%	calls=30
+# vcost-prof	rung=8192	arm=exact	t=4	moe.shared	1.26ms	6.3%	calls=40
+# vcost-prof	rung=8192	arm=exact	t=4	gdn.norm_gate_out	0.93ms	4.6%	calls=30
+# vcost-prof	rung=8192	arm=exact	t=4	ple.host_ngram_gather	0.93ms	4.6%	calls=1
+# vcost-prof	rung=8192	arm=exact	t=4	moe.router	0.92ms	4.6%	calls=40
+# vcost-prof	rung=8192	arm=exact	t=4	qsa.sdpa_fd	0.80ms	4.0%	calls=10
+# vcost-prof	rung=8192	arm=exact	t=4	hyper.write	0.69ms	3.4%	calls=80
+# vcost-prof	rung=8192	arm=exact	t=4	lm_head	0.66ms	3.3%	calls=1
+# vcost-prof	rung=8192	arm=exact	t=4	qsa.proj	0.51ms	2.5%	calls=10
+# vcost-prof	rung=8192	arm=exact	t=4	ple.key_gate	0.35ms	1.7%	calls=1
+# vcost-prof	rung=8192	arm=exact	t=4	qsa.gate_wo	0.35ms	1.7%	calls=10
+# vcost-prof	rung=8192	arm=exact	t=4	qsa.idx_proj	0.34ms	1.7%	calls=10
+# vcost-prof	rung=8192	arm=exact	t=4	logits.dtoh	0.22ms	1.1%	calls=1
+# vcost-prof	rung=8192	arm=exact	t=4	ple.conv_write	0.21ms	1.1%	calls=1
+# vcost-prof	rung=8192	arm=exact	t=4	qsa.mask_h2d	0.13ms	0.7%	calls=10
+# vcost-prof	rung=8192	arm=exact	t=4	entry.embed	0.05ms	0.2%	calls=1
+# vcost-prof	rung=8192	arm=exact	t=4	exit.mixer	0.04ms	0.2%	calls=1
+# vcost-prof	rung=8192	arm=exact	t=4	ple.h2d	0.02ms	0.1%	calls=1
+# vcost	rung=8192	arm=exact	t=12	median_ms=37.714	min_ms=35.334	max_ms=39.816	n=12
+# vcost-prof	rung=8192	arm=exact	t=12	moe.sel_grouped	12.93ms	32.7%	calls=40
+# vcost-prof	rung=8192	arm=exact	t=12	hyper.read	6.77ms	17.1%	calls=80
+# vcost-prof	rung=8192	arm=exact	t=12	gdn.conv_scan	3.69ms	9.3%	calls=30
+# vcost-prof	rung=8192	arm=exact	t=12	gdn.proj	3.06ms	7.7%	calls=30
+# vcost-prof	rung=8192	arm=exact	t=12	ple.host_ngram_gather	1.83ms	4.6%	calls=1
+# vcost-prof	rung=8192	arm=exact	t=12	qsa.idx_host	1.75ms	4.4%	calls=10
+# vcost-prof	rung=8192	arm=exact	t=12	qsa.sdpa_fd	1.66ms	4.2%	calls=10
+# vcost-prof	rung=8192	arm=exact	t=12	moe.shared	1.60ms	4.0%	calls=40
+# vcost-prof	rung=8192	arm=exact	t=12	gdn.norm_gate_out	1.42ms	3.6%	calls=30
+# vcost-prof	rung=8192	arm=exact	t=12	moe.router	0.89ms	2.2%	calls=40
+# vcost-prof	rung=8192	arm=exact	t=12	qsa.proj	0.88ms	2.2%	calls=10
+# vcost-prof	rung=8192	arm=exact	t=12	hyper.write	0.64ms	1.6%	calls=80
+# vcost-prof	rung=8192	arm=exact	t=12	lm_head	0.64ms	1.6%	calls=1
+# vcost-prof	rung=8192	arm=exact	t=12	qsa.gate_wo	0.52ms	1.3%	calls=10
+# vcost-prof	rung=8192	arm=exact	t=12	ple.key_gate	0.32ms	0.8%	calls=1
+# vcost-prof	rung=8192	arm=exact	t=12	qsa.idx_proj	0.28ms	0.7%	calls=10
+# vcost-prof	rung=8192	arm=exact	t=12	qsa.mask_h2d	0.18ms	0.5%	calls=10
+# vcost-prof	rung=8192	arm=exact	t=12	logits.dtoh	0.17ms	0.4%	calls=1
+# vcost-prof	rung=8192	arm=exact	t=12	ple.conv_write	0.13ms	0.3%	calls=1
+# vcost-prof	rung=8192	arm=exact	t=12	exit.mixer	0.09ms	0.2%	calls=1
+# vcost-prof	rung=8192	arm=exact	t=12	entry.embed	0.05ms	0.1%	calls=1
+# vcost-prof	rung=8192	arm=exact	t=12	ple.h2d	0.03ms	0.1%	calls=1
+# vcost	rung=8192	arm=exact	t=24	median_ms=63.640	min_ms=62.496	max_ms=65.841	n=12
+# vcost-prof	rung=8192	arm=exact	t=24	moe.sel_grouped	23.77ms	35.5%	calls=40
+# vcost-prof	rung=8192	arm=exact	t=24	hyper.read	13.92ms	20.8%	calls=80
+# vcost-prof	rung=8192	arm=exact	t=24	gdn.conv_scan	6.72ms	10.0%	calls=30
+# vcost-prof	rung=8192	arm=exact	t=24	gdn.proj	4.57ms	6.8%	calls=30
+# vcost-prof	rung=8192	arm=exact	t=24	qsa.sdpa_fd	2.93ms	4.4%	calls=10
+# vcost-prof	rung=8192	arm=exact	t=24	ple.host_ngram_gather	2.63ms	3.9%	calls=1
+# vcost-prof	rung=8192	arm=exact	t=24	qsa.idx_host	2.43ms	3.6%	calls=10
+# vcost-prof	rung=8192	arm=exact	t=24	gdn.norm_gate_out	2.18ms	3.3%	calls=30
+# vcost-prof	rung=8192	arm=exact	t=24	moe.shared	2.04ms	3.0%	calls=40
+# vcost-prof	rung=8192	arm=exact	t=24	qsa.proj	1.26ms	1.9%	calls=10
+# vcost-prof	rung=8192	arm=exact	t=24	moe.router	1.00ms	1.5%	calls=40
+# vcost-prof	rung=8192	arm=exact	t=24	qsa.gate_wo	0.78ms	1.2%	calls=10
+# vcost-prof	rung=8192	arm=exact	t=24	hyper.write	0.77ms	1.1%	calls=80
+# vcost-prof	rung=8192	arm=exact	t=24	lm_head	0.64ms	1.0%	calls=1
+# vcost-prof	rung=8192	arm=exact	t=24	ple.key_gate	0.29ms	0.4%	calls=1
+# vcost-prof	rung=8192	arm=exact	t=24	qsa.mask_h2d	0.25ms	0.4%	calls=10
+# vcost-prof	rung=8192	arm=exact	t=24	qsa.idx_proj	0.25ms	0.4%	calls=10
+# vcost-prof	rung=8192	arm=exact	t=24	logits.dtoh	0.24ms	0.4%	calls=1
+# vcost-prof	rung=8192	arm=exact	t=24	exit.mixer	0.17ms	0.3%	calls=1
+# vcost-prof	rung=8192	arm=exact	t=24	ple.conv_write	0.11ms	0.2%	calls=1
+# vcost-prof	rung=8192	arm=exact	t=24	entry.embed	0.06ms	0.1%	calls=1
+# vcost-prof	rung=8192	arm=exact	t=24	ple.h2d	0.03ms	0.0%	calls=1
+# vcost	rung=8192	arm=exact	t=38	median_ms=95.838	min_ms=93.932	max_ms=96.993	n=12
+# vcost-prof	rung=8192	arm=exact	t=38	moe.sel_grouped	34.80ms	35.5%	calls=40
+# vcost-prof	rung=8192	arm=exact	t=38	hyper.read	22.63ms	23.1%	calls=80
+# vcost-prof	rung=8192	arm=exact	t=38	gdn.conv_scan	10.60ms	10.8%	calls=30
+# vcost-prof	rung=8192	arm=exact	t=38	gdn.proj	7.02ms	7.2%	calls=30
+# vcost-prof	rung=8192	arm=exact	t=38	qsa.sdpa_fd	4.47ms	4.6%	calls=10
+# vcost-prof	rung=8192	arm=exact	t=38	ple.host_ngram_gather	3.47ms	3.5%	calls=1
+# vcost-prof	rung=8192	arm=exact	t=38	gdn.norm_gate_out	3.19ms	3.3%	calls=30
+# vcost-prof	rung=8192	arm=exact	t=38	moe.shared	2.72ms	2.8%	calls=40
+# vcost-prof	rung=8192	arm=exact	t=38	qsa.idx_host	2.18ms	2.2%	calls=10
+# vcost-prof	rung=8192	arm=exact	t=38	qsa.proj	1.86ms	1.9%	calls=10
+# vcost-prof	rung=8192	arm=exact	t=38	moe.router	1.13ms	1.2%	calls=40
+# vcost-prof	rung=8192	arm=exact	t=38	qsa.gate_wo	1.11ms	1.1%	calls=10
+# vcost-prof	rung=8192	arm=exact	t=38	hyper.write	0.74ms	0.8%	calls=80
+# vcost-prof	rung=8192	arm=exact	t=38	lm_head	0.64ms	0.7%	calls=1
+# vcost-prof	rung=8192	arm=exact	t=38	qsa.mask_h2d	0.29ms	0.3%	calls=10
+# vcost-prof	rung=8192	arm=exact	t=38	ple.key_gate	0.28ms	0.3%	calls=1
+# vcost-prof	rung=8192	arm=exact	t=38	exit.mixer	0.27ms	0.3%	calls=1
+# vcost-prof	rung=8192	arm=exact	t=38	qsa.idx_proj	0.24ms	0.2%	calls=10
+# vcost-prof	rung=8192	arm=exact	t=38	logits.dtoh	0.20ms	0.2%	calls=1
+# vcost-prof	rung=8192	arm=exact	t=38	entry.embed	0.09ms	0.1%	calls=1
+# vcost-prof	rung=8192	arm=exact	t=38	ple.conv_write	0.09ms	0.1%	calls=1
+# vcost-prof	rung=8192	arm=exact	t=38	ple.h2d	0.04ms	0.0%	calls=1
+# vcost	rung=8192	arm=exact	t=48	median_ms=127.788	min_ms=119.284	max_ms=132.382	n=12
+# vcost-prof	rung=8192	arm=exact	t=48	moe.sel_grouped	42.40ms	32.9%	calls=40
+# vcost-prof	rung=8192	arm=exact	t=48	hyper.read	26.76ms	20.7%	calls=80
+# vcost-prof	rung=8192	arm=exact	t=48	ple.host_ngram_gather	13.44ms	10.4%	calls=1
+# vcost-prof	rung=8192	arm=exact	t=48	gdn.conv_scan	13.20ms	10.2%	calls=30
+# vcost-prof	rung=8192	arm=exact	t=48	gdn.proj	8.54ms	6.6%	calls=30
+# vcost-prof	rung=8192	arm=exact	t=48	qsa.sdpa_fd	5.57ms	4.3%	calls=10
+# vcost-prof	rung=8192	arm=exact	t=48	gdn.norm_gate_out	3.92ms	3.0%	calls=30
+# vcost-prof	rung=8192	arm=exact	t=48	qsa.idx_host	3.69ms	2.9%	calls=10
+# vcost-prof	rung=8192	arm=exact	t=48	moe.shared	3.28ms	2.5%	calls=40
+# vcost-prof	rung=8192	arm=exact	t=48	qsa.proj	2.23ms	1.7%	calls=10
+# vcost-prof	rung=8192	arm=exact	t=48	qsa.gate_wo	1.36ms	1.1%	calls=10
+# vcost-prof	rung=8192	arm=exact	t=48	moe.router	1.34ms	1.0%	calls=40
+# vcost-prof	rung=8192	arm=exact	t=48	hyper.write	0.82ms	0.6%	calls=80
+# vcost-prof	rung=8192	arm=exact	t=48	lm_head	0.64ms	0.5%	calls=1
+# vcost-prof	rung=8192	arm=exact	t=48	qsa.mask_h2d	0.36ms	0.3%	calls=10
+# vcost-prof	rung=8192	arm=exact	t=48	qsa.idx_proj	0.34ms	0.3%	calls=10
+# vcost-prof	rung=8192	arm=exact	t=48	ple.key_gate	0.33ms	0.3%	calls=1
+# vcost-prof	rung=8192	arm=exact	t=48	exit.mixer	0.32ms	0.3%	calls=1
+# vcost-prof	rung=8192	arm=exact	t=48	logits.dtoh	0.19ms	0.1%	calls=1
+# vcost-prof	rung=8192	arm=exact	t=48	entry.embed	0.11ms	0.1%	calls=1
+# vcost-prof	rung=8192	arm=exact	t=48	ple.conv_write	0.10ms	0.1%	calls=1
+# vcost-prof	rung=8192	arm=exact	t=48	ple.h2d	0.07ms	0.1%	calls=1
+# ladder receipt: /home/avifenesh/projects/inference/memra-qwen4/research/qwen4moe-5090-20261212/layout/prefill30k/ladder-vp8k7.tsv
+EXIT 0

@@ -1201,7 +1201,7 @@ __device__ __forceinline__ void mla_tc_cp_wait() {
 
 __device__ __forceinline__ void mla_tc_ldmatrix_x4(unsigned* r, const void* smem) {
     unsigned a = (unsigned)__cvta_generic_to_shared(smem);
-    asm volatile("ldmatrix.sync.aligned.m8n8.x4.b16 {%0, %1, %2, %3}, [%4];\n"
+    asm volatile("ldmatrix.sync.aligned.m8n8.x4.shared.b16 {%0, %1, %2, %3}, [%4];\n"
                  : "=r"(r[0]), "=r"(r[1]), "=r"(r[2]), "=r"(r[3])
                  : "r"(a));
 }

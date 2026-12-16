@@ -1,0 +1,22 @@
+# qwen4exp_real_gate	label=esa	binary_sha256=67ec85b8f359a27cd8dbeae7267ea5fa63ebac94afe56173508cfc602b5746da	ckpt=/home/avifenesh/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=true	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
+# cache	kv_quant=q8_0/q8_0	idxq=q8	golden_pin=false	seams_env=kvq,idxq=q8,trunkw8,hostcache=128
+# vram	post-engine	0, 329 MiB, 24463 MiB
+# load	41.4s
+# vram	post-load	0, 5577 MiB, 24463 MiB
+# trunk-w8-diet	freed=1733.2MiB
+# vram	post-w8-diet	0, 6665 MiB, 24463 MiB	pool_used=3539MiB pool_reserved=6368MiB
+# pool	pre-promote	pool_used=3539MiB pool_reserved=6368MiB
+# promote-experts	reserve=3200MiB	budget=15912.8MiB	layers=36	bytes=15552.1MiB
+# vram	post-promote	0, 19689 MiB, 24463 MiB
+# hostcache	slots=128	layers=4	bytes=864.0MiB
+# spec-state-allocated	rung=30720	cap=30985	0, 20811 MiB, 24463 MiB
+# spec-prefill-progress	fill=8192/30720	chunks=8	elapsed_s=4.6	draft_s=0.2
+# spec-prefill-progress	fill=16384/30720	chunks=16	elapsed_s=9.5	draft_s=0.5
+# spec-prefill-progress	fill=24576/30720	chunks=24	elapsed_s=14.8	draft_s=0.8
+# spec-prefill-progress	fill=30720/30720	chunks=30	elapsed_s=18.8	draft_s=1.0
+# spec-prefill-shed	workspace_mib=390.2	chunks=30
+# ladder-spec-rung	30720	17.8	1.0	9.3	107.13	0.624	157	0	sub_ms=[10.1, 9.5, 8.2]	19.28	false	0.0	0, 23661 MiB, 24463 MiB	37727,594,723,1174,198,262,333,198,92,271,8556,16809,2516,2291,363,1411,21609,313,198,262,1407,476,10223,476,2073,3456,26742,53709,476,15992,2516,516,13163,198,92,271,2490,28234,279,1428,4368,310,279,18664,314,279,9787,4368,12,16,48753,321,264,12133,17646,272,3938,343,17,198,2490,318,1719,343,17,6576,1510,58426,4181,16,2195,23,67785,13101,20668,63,16384,553,5019,867,948,13468,279,4368,198,2490,6696,6130,264,32680,272,3938,8623,82,279,4368,318,20852,430,29440,1174,948,264,272,3938,1752,369,2945,694,198,2490,1141,12133,17646,369,58256,470,11,279,6696,369,8977,7249,318,18112,25,2496,9435,704,279,4368,6696,553,198,9299,53061,8,5003,10403,10497,2270,648,3938,87554,294,363,1411,1744,313,198,262,434,15451,272,3938,279,4368,369,303,11,364,264,16809,6469,4528,2843,318,44,16,553,198,262,5966,11499,7694,17623,21729,20877,91,313,198,285,9167,949,7,198,309,1407,476,3720,476,851,2270,3773,4143,15318,65932,2805,3938,1764,547,973,429,66054,21729,82,91,313,198,388,274,42602,973,3772,5208,21729,1021,91,313,198,493,1042,5041,280,283,1500,5121,77,7,18,11,13199,4515,198,493,2353,318,79,4381,1453,280,4381,1453,280,4381,2072,313,198,646,38158,4188,437,15,476,3842,4188
+
+# ladder receipt: /home/avifenesh/projects/inference/memra-qwen4/research/qwen4moe-5090-20261212/layout/prefill30k/ladder-esa.tsv
+EXIT 0

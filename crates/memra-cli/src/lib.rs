@@ -5,7 +5,7 @@ use memra_gguf::model_packs::{
 };
 use memra_gguf::placement::{LayerPlacementCost, PlacementRequest, plan_contiguous_stages};
 use memra_gguf::safetensors::{
-    StInfo, StModel, parse_header_json_checked, parse_index_weight_map_json_checked,
+    StInfo, StModel, index_shards, parse_header_json_checked, parse_index_weight_map_json_checked,
 };
 #[cfg(test)]
 use memra_gguf::source::canonical_hf_name;
@@ -1867,10 +1867,7 @@ fn load_remote(
     let tokenizer = inspect_remote_hf_tokenizer(&base);
     let index = http_text(&format!("{base}/model.safetensors.index.json"))?;
     let mut shards: Vec<String> = if let Some(index) = index {
-        let mut files: Vec<_> = parse_index_json(&index)?.into_values().collect();
-        files.sort();
-        files.dedup();
-        files
+        index_shards(&parse_index_json(&index)?)
     } else {
         vec!["model.safetensors".to_string()]
     };
@@ -2366,12 +2363,9 @@ fn curl_output(mut command: Command) -> std::io::Result<Output> {
 fn local_shards(path: &Path) -> Result<Vec<String>, Box<dyn std::error::Error>> {
     let index = path.join("model.safetensors.index.json");
     if index.exists() {
-        let mut shards: Vec<_> = parse_index_json(&std::fs::read_to_string(index)?)?
-            .into_values()
-            .collect();
-        shards.sort();
-        shards.dedup();
-        Ok(shards)
+        Ok(index_shards(&parse_index_json(&std::fs::read_to_string(
+            index,
+        )?)?))
     } else {
         Ok(vec!["model.safetensors".to_string()])
     }
@@ -2917,6 +2911,7 @@ fn pinned_tiny_oracle(family: &str) -> Option<&'static str> {
         "qwen3_moe" => Some(include_str!("../tests/fixtures/tiny-oracle/qwen3_moe.tsv")),
         "qwen35" => Some(include_str!("../tests/fixtures/tiny-oracle/qwen35.tsv")),
         "qwen35_moe" => Some(include_str!("../tests/fixtures/tiny-oracle/qwen35_moe.tsv")),
+        "qwen4_moe" => Some(include_str!("../tests/fixtures/tiny-oracle/qwen4_moe.tsv")),
         "glm5_next" => Some(include_str!("../tests/fixtures/tiny-oracle/glm5_next.tsv")),
         "glm_dsa" => Some(include_str!("../tests/fixtures/tiny-oracle/glm_dsa.tsv")),
         "gemma4_dense" => Some(include_str!(

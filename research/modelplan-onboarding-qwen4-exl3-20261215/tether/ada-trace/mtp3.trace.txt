@@ -1,0 +1,5 @@
+mtp full K3 24 of 24 rounds
+verify 24 mean_us {"attention": 175.103, "between_kernels": 1550.322, "dense": 3998.459, "experts": 2225.183, "gdn": 636.791, "hc": 1588.024, "kernel_span": 12734.07, "kernel_sum": 11183.748, "kernel_union": 11183.748, "other": 1883.046, "packed_head": 677.141}
+mtp_between 23 mean_us {"attention": 53.832, "between_kernels": 261.375, "dense": 323.621, "experts": 79.73, "hc": 162.745, "kernel_span": 2412.04, "kernel_sum": 2150.665, "kernel_union": 2150.665, "other": 191.263, "packed_head": 1339.474}
+inter_verify reject 15 mean_gap_us 2732.284 gdn_copies_per_gap 30 mean_copy_sum_us 138.927
+inter_verify full 8 mean_gap_us 2576.704 gdn_copies_per_gap 0 mean_copy_sum_us 0.0

@@ -1,0 +1,22 @@
+# qwen4exp_real_gate	label=plg	binary_sha256=e46d4cba8aa23e19f8de601998bf0e28826822cc0fce8f72ba3e7436bd8648cd	ckpt=/home/avifenesh/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=true	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
+# cache	kv_quant=q8_0/q8_0	idxq=q8	golden_pin=false	seams_env=kvq,idxq=q8,trunkw8,hostcache=64
+# vram	post-engine	0, 329 MiB, 24463 MiB
+# load	38.0s
+# vram	post-load	0, 4969 MiB, 24463 MiB
+# trunk-w8-diet	freed=1733.2MiB
+# vram	post-w8-diet	0, 6025 MiB, 24463 MiB	pool_used=2805MiB pool_reserved=5728MiB
+# pool	pre-promote	pool_used=2805MiB pool_reserved=5728MiB
+# promote-experts	reserve=3200MiB	budget=16552.8MiB	layers=38	bytes=16416.1MiB
+# vram	post-promote	0, 19849 MiB, 24463 MiB
+# hostcache	slots=64	layers=2	bytes=216.0MiB
+# ladder	state-allocated	0, 20363 MiB, 24463 MiB
+# ladder-progress	fill=8192	elapsed_s=4.0	0, 21131 MiB, 24463 MiB
+# ladder-progress	fill=16384	elapsed_s=8.3	0, 21163 MiB, 24463 MiB
+# ladder-progress	fill=24576	elapsed_s=13.3	0, 21163 MiB, 24463 MiB
+# ladder-progress	fill=30720	elapsed_s=17.4	0, 21163 MiB, 24463 MiB
+# ladder-rung	30720	17.4	17.4	30	11.2	11.1	11.7	89.44	rounds=5x21 medians=[11.6, 11.2, 11.0, 10.9, 11.1] spread=6.40% (escalated x5)	false	8148	0, 21205 MiB, 24463 MiB	37727,594,723,1174,198,262,333,198,92,271,8556,2836,78407,363,1411,5536,19754,5409,24453,11,894,29,313,198,262,1042,18583,283,18583,90118,26,198,262,1042,318,11309,11,13563,8,283,1407,476,12624,476,1261,2311,476,12624,14152,26742,34,5409,1835,2163,16,1174,198,262,1042,1350,283,1407,476,3059,476,917,437,30918,5434,28770,4805,13391,44441,1966,1764,547,2061,198,262,1042,5038,283,2353,1350,5189,788,42514,363,313,198,285,4188,36944,8,574,4188,26862,87554,1367,36944,11504,681,198,285,2168,574
+
+# ladder-jitter	rung=30720	arm=rung-default	n=103 mean=11.18 med=11.12 sd=0.447 cv=4.00% p99=12.31 max=13.49 outliers_1.5x=0
+# ladder receipt: /home/avifenesh/projects/inference/memra-qwen4/research/qwen4moe-5090-20261212/layout/prefill30k/ladder-plg.tsv
+EXIT 0

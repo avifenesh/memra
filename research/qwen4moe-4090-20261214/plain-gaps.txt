@@ -1,0 +1,10 @@
+100 steps; idle 1577 us/step; gaps > 20 us: 572 us/step
+      458 us/step  x 1.0  after qmatvec_bf16w_f32  ->  before hc_diet_stage1_f32
+       54 us/step  x 1.0  after reduce_1Block_kernel  ->  before add_scaled_rows_f32
+       32 us/step  x 0.9  after hc_write_planes_f32  ->  before kernel
+       23 us/step  x 1.0  after reduce_1Block_kernel  ->  before kernel
+        5 us/step  x 0.2  after dwconv_causal_f32  ->  before axpy_f32
+        0 us/step  x 0.0  after axpy_f32  ->  before add_scaled_rows_f32
+memcpy DtoD: 115.2/step, 5507.7 KB/step, 111 us/step
+memcpy HtoD: 35.0/step, 28.2 KB/step, 27 us/step
+memcpy DtoH: 2.0/step, 993.3 KB/step, 54 us/step

@@ -1,0 +1,47 @@
+# qwen4exp_real_gate	label=ab-off-2	binary_sha256=65be648b409f6691455ca90b0d759709de0fa960dad850b1d533cbc60b0e8f68	ckpt=/home/avifenesh/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=true	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
+# cache	kv_quant=q8_0/q5_1	idxq=q8	golden_pin=false	seams_env=ngprefetch=0
+# vram	post-engine	0, 335 MiB, 24463 MiB
+# load	45.6s
+# vram	post-load	0, 4975 MiB, 24463 MiB
+# pool	pre-promote	pool_used=4538MiB pool_reserved=4672MiB
+# promote-experts	reserve=3000MiB	budget=16069.1MiB	layers=37	bytes=15984.1MiB
+# vram	post-promote	0, 20879 MiB, 24463 MiB
+# ladder	state-allocated	0, 20975 MiB, 24463 MiB
+# ladder-progress	fill=512	elapsed_s=1.4	0, 21421 MiB, 24463 MiB
+# ladder-rung	512	1.4	1.4	1	22.8	22.6	23.8	43.79	rounds=5x21 medians=[23.8, 23.2, 22.5, 22.5, 22.6] spread=5.79% (escalated x5)	false	7800	0, 21427 MiB, 24463 MiB	198,262,6466,1414,25,6743,36776,19860,7813,198,92,271,12966,26227,63091,11,53190,7025,198,9299,1968,2824,19860,313,198,262,6466,5157,25,9214,11,198,262,6466,13224,25,10985,27,8915,19860,7813,198,262,6466,5904,12316,25,6743,27,16499,8915,19860,7813,198,262,6466,5904,12756,3079,25,21609,11,198,262,6466,5904,12756,10474,25,21609,11,198,262,6466,5904,14872,14215,2291,25,21609,11,198,262,6466,5904,13808,517,3079,25,21609,11,198,262,6466,5904,13808,517,26900,3079,25,21609,11,198,262,6466,5904
+
+# ladder-jitter	rung=512	arm=rung-default	n=103 mean=22.84 med=22.58 sd=0.564 cv=2.47% p99=23.93 max=24.00 outliers_1.5x=0
+# ladder-progress	fill=2048	elapsed_s=1.8	0, 22003 MiB, 24463 MiB
+# ladder-rung	2048	1.8	3.2	1	34.2	34.0	34.3	29.25	rounds=3x21 medians=[34.1, 34.0, 34.1] spread=0.22%	false	7870	0, 22003 MiB, 24463 MiB	26,279,3019,4874,864,799,264,28336,22651,13,198,12966,26227,41203,11,27007,11,53190,7025,198,9299,7376,29449,19860,313,198,262,1013,18184,1667,19,25,10582,12,16,21,40186,43,3191,11,220,17,87,17,71878,11,220,16,16,20,17,23697,20952,13,198,262,30125,1667,19,45670,32016,313,198,285
+
+# ladder-jitter	rung=2048	arm=rung-default	n=61 mean=34.19 med=34.05 sd=1.456 cv=4.26% p99=45.32 max=45.32 outliers_1.5x=0
+# ladder-progress	fill=8192	elapsed_s=7.4	0, 22453 MiB, 24463 MiB
+# ladder-rung	8192	7.5	10.7	3	35.6	34.8	38.2	28.12	rounds=5x21 medians=[36.3, 34.2, 34.0, 35.3, 35.1] spread=6.87% (escalated x5)	false	8055	0, 22453 MiB, 24463 MiB	348,1572,2200,73709,348,1901,10474,63,11407,13,198,12966,26227,41203,11,27007,11,14122,11,53190,11,32023,7025,198,9299,1968,13120,72,19661,6738,19860,313,198,262,6466,1572,73709,25,560,18,17,11,198,262,6466,1901,10474,25,560,18,17,11,198,262,6466,5508,26014,25,560,18,17,11,198,262,6466,4570,18857,25,281,18,17,11,198,262,6466,7230,72444,25,281,18,17,11,198,262,6466,17587,72444,25,281,18,17,11,198,92,271,12966,26227,41203,11,27007,11,53190,7025,198,9299,7376
+
+# ladder-jitter	rung=8192	arm=rung-default	n=103 mean=35.57 med=34.76 sd=2.608 cv=7.33% p99=46.10 max=47.20 outliers_1.5x=0
+# ladder receipt: out/ladder-ab-off-2.tsv
+	Command being timed: "/home/avifenesh/projects/inference/memra-qwen4/target/release/qwen4exp_real_gate /home/avifenesh/models/qwen4-35b-a3b-nvfp4 out --label ab-off-2 --ngram-mapped --host-nvfp4-banks --diet-at-load --promote-experts 3000 --ladder 512,2048,8192 --ladder-chunk 2048 --ladder-ids ladder-ids.txt --ladder-decode 64"
+	User time (seconds): 34.46
+	System time (seconds): 32.91
+	Percent of CPU this job got: 99%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:07.71
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 52632048
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 837
+	Minor (reclaiming a frame) page faults: 16563909
+	Voluntary context switches: 2476
+	Involuntary context switches: 1142
+	Swaps: 0
+	File system inputs: 70432
+	File system outputs: 80
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+EXIT 0

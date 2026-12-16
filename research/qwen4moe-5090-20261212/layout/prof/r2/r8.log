@@ -1,0 +1,27 @@
+# qwen4exp_real_gate	label=r8	binary_sha256=9b42d842a620752f7998d38121ea5aecf94319e720bbe980f0a315fc13cab81a	ckpt=/home/avifenesh/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=true	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
+# cache	kv_quant=q8_0/q5_1	idxq=q8	golden_pin=false	seams_env=(unset)
+==PROF== Connected to process 1436876 (/home/avifenesh/projects/inference/memra-qwen4/target/release/qwen4exp_real_gate)
+# vram	post-engine	0, 511 MiB, 24463 MiB
+# load	33.6s
+# vram	post-load	0, 5151 MiB, 24463 MiB
+# pool	pre-promote	pool_used=4538MiB pool_reserved=4672MiB
+# promote-experts	reserve=3000MiB	budget=15893.1MiB	layers=36	bytes=15552.1MiB
+# vram	post-promote	0, 20607 MiB, 24463 MiB
+# ladder	state-allocated	0, 20671 MiB, 24463 MiB
+==PROF== Profiling "q4e_sdpa_blocklist_q8q5": 0%
+==WARNING== Backing up device memory in system memory. Kernel replay might be slow. Consider using "--replay-mode application" to avoid memory save-and-restore.
+
+==WARNING== Launching the workload is taking more time than expected. If this continues to hang, terminate the profile and re-try by profiling the range of all related launches using '--replay-mode range'. See https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html#replay for more details.
+....50%....100% - 46 passes
+==PROF== Profiling "q4e_sdpa_blocklist_q8q5": 0%....50%....100% - 46 passes
+==PROF== Profiling "q4e_sdpa_blocklist_q8q5": 0%....50%....100% - 46 passes
+==PROF== Profiling "q4e_sdpa_blocklist_q8q5": 0%....50%....100% - 46 passes
+# ladder-progress	fill=2048	elapsed_s=228.0	0, 21745 MiB, 24463 MiB
+# ladder-rung	2048	228.1	228.1	1	61.0	60.6	63.6	16.41	rounds=5x21 medians=[59.7, 60.3, 59.7, 61.1, 62.5] spread=4.69% (escalated x5)	false	9023	0, 21751 MiB, 24463 MiB	21119,82,681,469,2662,52,91613,11,198,262,1013,19110,2195,1687,1901,478,3074,2468,20952,318,40819,20,10930,2902,553,198,262,426,2506,48,41973,12054,1753,19314,19860,681,198,262,1013,40186,43,3191,17,16683,20618,25,220,17,19,87,17,19,19868,11,9218,65269,37794,11,469,2662,52,12,2581,47,11,198,262,1013,220,17,87,17,19110,2195,1687,1901,478,3074,2468,20952,318,40506,24797,19025,17,13,20,2902,553,198,262,40186,43,558,17,12054,1753,19314,19860,681,198,262,1013,1167,16451,18
+
+# ladder-jitter	rung=2048	arm=rung-default	n=103 mean=60.96 med=60.64 sd=2.624 cv=4.30% p99=71.95 max=73.41 outliers_1.5x=0
+# ladder receipt: out/ladder-r8.tsv
+==PROF== Disconnected from process 1436876
+==PROF== Report: /home/avifenesh/projects/inference/memra-qwen4/research/qwen4moe-5090-20261212/layout/prof/r2/r8.ncu-repz
+EXIT 0
