@@ -1,0 +1,40 @@
+# qwen4exp_real_gate	label=bf16	binary_sha256=e731fbcc5749161d20ab824c93a454feda366e474717d0bef54493b6eb03ae7c	ckpt=<published-checkpoint>	host_bf16_banks=false	host_nvfp4_banks=false	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { stop_ids: None, dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
+# cache	kv_quant=q8_0/q8_0	idxq=q8	golden_pin=false	seams_env=(unset)
+# vram	post-engine	0, 327 MiB, 24463 MiB
+# load	31.6s
+# vram	post-load	0, 19815 MiB, 24463 MiB
+# verify-bit-deep	plain-seed-s=0.2	0, 19815 MiB, 24463 MiB
+# verify-bit-deep	spec-seed-s=0.1	0, 19913 MiB, 24463 MiB
+# qwen4exp_real_gate	label=bf16	binary_sha256=e731fbcc5749161d20ab824c93a454feda366e474717d0bef54493b6eb03ae7c	ckpt=<published-checkpoint>	host_bf16_banks=false	host_nvfp4_banks=false	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { stop_ids: None, dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
+# cache	kv_quant=q8_0/q8_0	idxq=q8	golden_pin=false	seams_env=(unset)
+# verify-bit-deep: plain t==1 rows vs t==3 chunk rows, same fed tokens, SEEDED FROM A 41-TOKEN CORPUS PREFIX (chunk 128), n=24, wide_ring_rows=256
+row	abs_pos	chunk	bit_identical
+0	41	0	true
+1	42	0	true
+2	43	0	true
+3	44	1	true
+4	45	1	true
+5	46	1	true
+6	47	2	true
+7	48	2	true
+8	49	2	true
+9	50	3	true
+10	51	3	true
+11	52	3	true
+12	53	4	true
+13	54	4	true
+14	55	4	true
+15	56	5	true
+16	57	5	true
+17	58	5	true
+18	59	6	true
+19	60	6	true
+20	61	6	true
+21	62	7	true
+22	63	7	true
+23	64	7	true
+# verdict	fill=41	rows=24	mismatched=0	policy=bit-identity	pass=true	0, 19913 MiB, 24463 MiB
+
+# verify-bit-deep receipt: ./verify-bit-deep-bf16.tsv

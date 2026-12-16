@@ -1,0 +1,20 @@
+{
+  "commit": "36ce9318b60b4f7862260628e81b07922b3f1751",
+  "inputs": {
+    "published/MANIFEST.sha256": "4e8f6e748ae644b773321b11501eb954c24095cdac506a6bba83fc08dbaf4571",
+    "qwen4-tether-v4/model.safetensors": "608e93b278412cdcc1c1660a747bbf073453b16c20d1f4119c6360f7115fdc3e",
+    "qwen4-tether-v4/config.json": "b7b418a7e3312b82abdd7658ea2e3990def4bbe8fe97de51f4347ac2530919f3",
+    "native-gate-36ce931/bank-bytes-goldens.tsv": "4bca9c6a544c0fa09b29d8919ae16936543ff9bed001ec39f96826b8fed43a3e",
+    "qwen4-ada-1215/queue.ids": "558ea676adf095ba13c245464b89234472b1395513b310fef640f0214ff8354a",
+    "q4-ada-integration-1216/warmed-speed.jsonl": "9c44767ad04d6d5b7112fea51b4ac179d80488221b4335efebe4b74a7065ac0d",
+    "q4-ada-integration-1216/boot3-boundary-input.jsonl": "25fa066100e900d80d14e6316471ec9a4f78f20e3f219130bb9139cc307fe905"
+  },
+  "binaries": {
+    "qwen4exp_gpu_gate": "86913414943d2ca0969e7484285e7fadf95d07adfa98067f99ebfa43c0b724ad",
+    "qwen4exp_real_gate": "e731fbcc5749161d20ab824c93a454feda366e474717d0bef54493b6eb03ae7c",
+    "qwen4exp_ids": "91e1f0d40f7c2b8c3c4d4ebb21691ce1cafe25acf4e8d8c9f1d9280c88d71cef",
+    "memra-server": "ebc713954bcae5cd360258f9ed55e819d29cb5b35c9864e5524958767880fb37"
+  },
+  "device": "NVIDIA GeForce RTX 5090 Laptop GPU, 12.0, 24014, 620.73.04",
+  "launcher": "1059b3e57d691ffc756e686301a579e20d7d33be5d960bb19d981b947c27308a"
+}
