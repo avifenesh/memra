@@ -1,0 +1,26 @@
+memra: checkpoint parity failed at token 943: abs=0.000012889504 exceeds atol+rtol*abs(reference)=0.000011158245; observed max_abs=0.000027179718 at token 34577, max_rel=0.23328893
+Command exited with non-zero status 2
+	Command being timed: "<run>/target/release/memra model verify checkpoint <source> --against qwen4_moe --out <run>/bundle-real --oracle <run>/hf-oracle.tsv --native-runner <run>/target/release/qwen4_moe_checkpoint_runner"
+	User time (seconds): 19.79
+	System time (seconds): 82.28
+	Percent of CPU this job got: 69%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:26.05
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 121026964
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 1423
+	Minor (reclaiming a frame) page faults: 96570675
+	Voluntary context switches: 424477
+	Involuntary context switches: 914
+	Swaps: 0
+	File system inputs: 216349432
+	File system outputs: 11120
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 2
+exit 2
