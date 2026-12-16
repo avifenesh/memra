@@ -1,0 +1,35 @@
+W1217 01:30:16.351000 419194 torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W1217 01:30:16.384000 419194 torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+<venv>/lib/python3.12/site-packages/fla/utils/hardware.py:62: UserWarning: Triton is not supported on current platform, roll back to CPU.
+  _cpu_device_warning()
+<venv>/lib/python3.12/site-packages/fla/utils/hardware.py:163: UserWarning: Triton is not supported on current platform, roll back to CPU.
+  _cpu_device_warning()
+Loading weights:   0%|          | 0/975 [00:00<?, ?it/s]Loading weights:   6%|▌         | 60/975 [00:08<02:15,  6.74it/s]Loading weights: 100%|██████████| 975/975 [00:08<00:00, 109.09it/s]
+text decoder layers: model.layers
+[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is either not installed or doesn't support the device or the arguments of the inputs. This is correct but much slower.
+[transformers] `chunk_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is either not installed or doesn't support the device or the arguments of the inputs. This is correct but much slower.
+oracle done 5 14.309660911560059 {'torch.float32': 1021321216, 'torch.bfloat16': 54496744576}
+	Command being timed: "<venv>/bin/python -u <run>/capture_oracle_bf16table.py --threads 7 --model <source> --out <run>/hf-oracle-t7.tsv --receipt <run>/hf-oracle-t7.json"
+	User time (seconds): 32.34
+	System time (seconds): 154.97
+	Percent of CPU this job got: 290%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:04.58
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 120246120
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 109216
+	Minor (reclaiming a frame) page faults: 15167742
+	Voluntary context switches: 375803
+	Involuntary context switches: 1112
+	Swaps: 0
+	File system inputs: 218779744
+	File system outputs: 10512
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+exit 0
