@@ -256,6 +256,21 @@ pub fn bind_census(
                     dialect,
                     error: Box::new(error),
                 })?;
+        } else if family == "qwen4_moe"
+            && census.tensors.iter().any(|r| {
+                canonical_hf_name(&r.entry.name)
+                    == crate::model_packs::qwen4_moe::SOURCE_PROBE_TENSOR
+            })
+        {
+            // The official BF16 source keeps fused expert banks; the pack default is the
+            // per-expert NVFP4 artifact.
+            contract = crate::model_packs::qwen4_moe::source_contract(cfg, plan, dialect).map_err(
+                |error| CheckpointBindError::Contract {
+                    family,
+                    dialect,
+                    error: Box::new(error),
+                },
+            )?;
         }
         // The census names tensors through `canonical_hf_name` (wrapper prefixes dropped); a
         // contract that keeps the raw checkpoint path (the qwen4_exp program's packs, whose

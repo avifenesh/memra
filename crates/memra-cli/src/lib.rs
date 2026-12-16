@@ -1984,10 +1984,20 @@ fn inspect_gguf_tokenizer(gguf: &GgufFile) -> Result<TokenizerEvidence, String> 
 }
 
 fn inspect_hf_tokenizer_dir(path: &Path) -> Result<TokenizerEvidence, String> {
-    let tokenizer_path = path.join("tokenizer.json");
+    // Same rule as `memra_tokenizer::Tokenizer::from_hf_dir`: a checkpoint whose native
+    // tokenizer is not HF's (Qwen4) may carry the HF tokenizer and its template only in
+    // `tokenizer-compat/`. The gate judges the files execution will load.
+    let compat = path.join("tokenizer-compat");
+    let tok_dir = if !path.join("tokenizer.json").exists() && compat.join("tokenizer.json").exists()
+    {
+        compat.as_path()
+    } else {
+        path
+    };
+    let tokenizer_path = tok_dir.join("tokenizer.json");
     let tokenizer = std::fs::read(&tokenizer_path)
         .map_err(|error| format!("read {}: {error}", tokenizer_path.display()))?;
-    let template = local_hf_template(path)?;
+    let template = local_hf_template(tok_dir)?;
     Ok(TokenizerEvidence {
         source: TokenizerSource::TokenizerJson,
         tokenizer_sha256: hex_sha256(&tokenizer),
@@ -3583,6 +3593,25 @@ mod tests {
             canonical_hf_name("model.language_model.layers.1.self_attn.q_proj.weight"),
             "model.layers.1.self_attn.q_proj.weight"
         );
+    }
+
+    #[test]
+    fn hf_tokenizer_gate_reads_tokenizer_compat_like_the_runtime() {
+        let root =
+            std::env::temp_dir().join(format!("memra-cli-tok-compat-{}", std::process::id()));
+        let compat = root.join("tokenizer-compat");
+        std::fs::create_dir_all(&compat).unwrap();
+        std::fs::write(compat.join("tokenizer.json"), "{\"compat\":1}").unwrap();
+        std::fs::write(compat.join("chat_template.jinja"), "{{ messages }}").unwrap();
+        let evidence = inspect_hf_tokenizer_dir(&root).unwrap();
+        assert_eq!(evidence.tokenizer_sha256, hex_sha256(b"{\"compat\":1}"));
+        assert!(evidence.template.is_some());
+        // A top-level tokenizer wins, and then the template comes from the top level too.
+        std::fs::write(root.join("tokenizer.json"), "{}").unwrap();
+        let evidence = inspect_hf_tokenizer_dir(&root).unwrap();
+        assert_eq!(evidence.tokenizer_sha256, hex_sha256(b"{}"));
+        assert!(evidence.template.is_none());
+        std::fs::remove_dir_all(&root).unwrap();
     }
 
     #[test]
