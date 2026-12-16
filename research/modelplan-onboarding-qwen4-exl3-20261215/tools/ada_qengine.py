@@ -42,7 +42,6 @@ def start(engine, ids, depth, limit, capture):
     begin = perf_counter()
     slot = engine.start_begin(ids, k=depth)
     engine.set_sampling(0)
-    engine.set_limit(slot, limit)
     if depth == 0 or os.environ.get("FLASH_LOOKUP") == "0":
         engine.set_no_lookup(slot)
     if capture:
@@ -55,6 +54,9 @@ def start(engine, ids, depth, limit, capture):
     ttft = perf_counter() - begin
     if active != slot or reused or engine.last_copied() or engine.last_from_archive() or first < 0:
         raise RuntimeError(f"invalid start: {slot=} {active=} {reused=} {first=}")
+    # qe_start_finish_slot clears remain. The server sets the budget *after*
+    # this call, subtracting the token that the prefill has already supplied.
+    engine.set_limit(slot, limit - 1)
     return slot, first, begin, ttft
 
 
@@ -62,14 +64,14 @@ def generate(engine, case, depth):
     limit = case["limit"]
     slot, first, begin, ttft = start(engine, case["ids"], depth, limit, False)
     tokens = [first]
-    rounds = 0
+    widths = []
     try:
         before = draft_counters(engine, slot)
         while len(tokens) < limit and tokens[-1] not in (248046, 248044):
             batch = engine.step()
-            if not batch:
-                raise RuntimeError("empty step")
-            rounds += 1
+            if not batch or len(batch) > limit - len(tokens):
+                raise RuntimeError(f"empty step or exceeded budget: {len(tokens)}+{len(batch)}/{limit}")
+            widths.append(len(batch))
             for token in batch:
                 tokens.append(token)
                 if token in (248046, 248044) or len(tokens) == limit:
@@ -77,7 +79,9 @@ def generate(engine, case, depth):
         wall = perf_counter() - begin
         after = draft_counters(engine, slot)
         steps, drafted, accepted, looked, hits = (x-y for x,y in zip(after,before))
-        if (steps != rounds or not 0 <= accepted <= drafted or not 0 <= hits <= looked
+        rounds = len(widths)
+        if (steps != rounds or sum(widths) != rounds + accepted + hits
+                or not 0 <= accepted <= drafted or not 0 <= hits <= looked
                 or (not depth and (drafted or looked)) or (os.environ.get("FLASH_LOOKUP") == "0" and looked)):
             raise RuntimeError(f"inconsistent step counters: {before=} {after=} {rounds=}")
         n = len(tokens)
@@ -85,15 +89,30 @@ def generate(engine, case, depth):
         if tokens[-1] in (248046, 248044):
             tokens.pop()
             stop = len(tokens)
+        over = 1 + sum(widths) - n
+        if over and (stop is None or over >= widths[-1]):
+            raise RuntimeError("unexplained unconsumed tokens")
         if any(not 0 <= t < 248077 for t in tokens):
             raise RuntimeError("invalid generated ID")
         return dict(kind=case["kind"], name=case["name"], prompt=len(case["ids"]),
                     tokens=tokens, processed=n, stop=stop, cached=0, wall_s=wall,
                     ttft_s=ttft, decode_s=wall-ttft, token_times_s=[], spec=None,
-                     rounds=rounds, neural_drafted=drafted, neural_accepted=accepted,
-                     lookup_drafted=looked, lookup_accepted=hits)
+                    rounds=rounds, neural_drafted=drafted, neural_accepted=accepted,
+                    lookup_drafted=looked, lookup_accepted=hits, step_tokens=widths, after_stop=over)
     finally:
         engine.release(slot)
+
+
+def debug_logits(engine):
+    """The unconstrained head after exact top-R scatter (or the full INT8 head)."""
+    read = engine.lib.qe_debug_logits
+    read.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_float)]
+    read.restype = ctypes.c_int
+    scores = np.empty(engine.vocab(), dtype=np.float32)
+    n = read(engine.h, scores.ctypes.data_as(ctypes.POINTER(ctypes.c_float)))
+    if n != scores.size or n != 248320 or not np.isfinite(scores).all():
+        raise ValueError(f"bad vocabulary: {n} values, {np.isfinite(scores).sum()} finite")
+    return scores
 
 
 def main():
@@ -115,22 +134,25 @@ def main():
                inputs=hashlib.sha256(a.inputs.read_bytes()).hexdigest(),
                settings={k:v for k,v in os.environ.items() if k in {
                     "FLASH_DFLASH", "FLASH_DFLASH_MODEL", "FLASH_MAX_SEQS", "FLASH_KV_BITS",
-                    "FLASH_DFLASH_MODE", "FLASH_DFLASH_ADAPT", "FLASH_DFLASH_B", "FLASH_LOOKUP"}})
+                    "FLASH_DFLASH_MODE", "FLASH_DFLASH_ADAPT", "FLASH_DFLASH_B", "FLASH_LOOKUP",
+                    "FLASH_HEAD4R", "FLASH_HEAD_INT8", "FLASH_MTP_CONF", "FLASH_DFLASH_LOG"}},
+               limit_after_prefill=True, head_api="qe_debug_logits" if capture else None)
     t = perf_counter()
     engine = Engine(str(a.model), devices="0", max_t=16384, lib_path=str(lib))
     try:
         engine.lib.qe_draft_stats.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.POINTER(ctypes.c_longlong)]
         engine.lib.qe_draft_stats.restype = None
-        if engine.vocab() != 248320 or not engine.caps["chunked"] or "qe_reset" not in engine.fns:
+        if (engine.vocab() != 248320 or not engine.caps["chunked"]
+                or not {"qe_reset", "qe_set_limit", "qe_set_no_lookup"} <= engine.fns):
             raise RuntimeError("unexpected model or API")
         cfg.update(load_s=perf_counter()-t, context=engine.max_t, kv_in_ram=engine.kv_in_ram)
         if capture:
             with a.output.open("xb") as out:
                 for i, ids in enumerate(rows(a.inputs)):
-                    slot, token, _, _ = start(engine, ids, 0, 1, True)
+                    slot, token, _, _ = start(engine, ids, 0, 1, False)
                     try:
-                        x = engine.logits_row(slot, 0)
-                        if x is None or not np.isfinite(x).all() or x[token] != x.max():
+                        x = debug_logits(engine)
+                        if x[token] != x.max():
                             raise ValueError(f"missing, masked or inconsistent raw logits: {i}")
                         out.write(x.astype("<f4", copy=False).tobytes())
                     finally:

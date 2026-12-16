@@ -236,6 +236,10 @@ and manifests for regenerating the raw arrays.
 
 ## RTX 4090 results
 
+The [December 16 follow-up](ADA.md) compares confidence admission, page
+prefetch, draft and target graphs, and two verifier fusions with paired
+controls. It includes a CPU replay of the raw measurements.
+
 ### What limits Tether on the historical prompts?
 
 On the published target, MTP emitted more tokens per round in all six

@@ -1,0 +1,34 @@
+{
+  "args": {
+    "engine": "memra",
+    "ckpt": "target",
+    "out": "runs/float-check-boot3/generation",
+    "bin": "dense-bin-89/qwen4exp_ids",
+    "tokenizer": null,
+    "inputs": "edges-v2",
+    "trunk": "f32",
+    "seams": "kvq=0,idxq=f32,trunkw8=0",
+    "depths": [
+      0,
+      2
+    ],
+    "graph": false,
+    "chunk": 128,
+    "context": 16384,
+    "kv": 16,
+    "suite": "test"
+  },
+  "command": [
+    "dense-bin-89/qwen4exp_ids",
+    "target",
+    "0",
+    "128"
+  ],
+  "binary": "e0719adc677839653d96ee1400e41c64c6f84124b8adb10e439d6c37e00eef71",
+  "manifest": "4e8f6e748ae644b773321b11501eb954c24095cdac506a6bba83fc08dbaf4571",
+  "inputs": "25fa066100e900d80d14e6316471ec9a4f78f20e3f219130bb9139cc307fe905",
+  "settings": {
+    "MEMRA_Q4E_EXL3_TRUNK": "f32",
+    "MEMRA_Q4E_SEAMS": "kvq=0,idxq=f32,trunkw8=0,graph=0"
+  }
+}

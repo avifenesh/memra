@@ -1,0 +1,14 @@
+test-k0
+Traceback (most recent call last):
+  File "scripts/ada_campaign.py", line 156, in <module>
+    main()
+    ~~~~^^
+  File "scripts/ada_campaign.py", line 145, in main
+    path = run(a, f"{a.suite}-k{d}", a.suite, d)
+  File "scripts/ada_campaign.py", line 86, in run
+    subprocess.run(cmd, env=env, stdin=stdin, stdout=out, stderr=log, check=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/subprocess.py", line 577, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['dense-bin-89/qwen4exp_ids', 'candidate', '0', '128']' returned non-zero exit status 1.

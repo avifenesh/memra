@@ -1,0 +1,33 @@
+{
+  "args": {
+    "engine": "memra",
+    "ckpt": "target",
+    "out": "runs/precision-boot3/24gb/bf16-float-cache",
+    "bin": "dense-bin-89/qwen4exp_ids",
+    "tokenizer": null,
+    "inputs": "runs/precision-boot3/24gb/bf16-float-cache/suffix-inputs",
+    "trunk": "bf16",
+    "seams": "kvq=0,idxq=f32,trunkw8=0",
+    "depths": [
+      2
+    ],
+    "graph": false,
+    "chunk": 128,
+    "context": 16384,
+    "kv": 16,
+    "suite": "speed"
+  },
+  "command": [
+    "dense-bin-89/qwen4exp_ids",
+    "target",
+    "2",
+    "128"
+  ],
+  "binary": "e0719adc677839653d96ee1400e41c64c6f84124b8adb10e439d6c37e00eef71",
+  "manifest": "4e8f6e748ae644b773321b11501eb954c24095cdac506a6bba83fc08dbaf4571",
+  "inputs": "3a8eb58fd7b8d62ffcafc9e496ecea08e60544cd82dcd2d4839979dbfc651307",
+  "settings": {
+    "MEMRA_Q4E_EXL3_TRUNK": "bf16",
+    "MEMRA_Q4E_SEAMS": "kvq=0,idxq=f32,trunkw8=0,graph=0"
+  }
+}

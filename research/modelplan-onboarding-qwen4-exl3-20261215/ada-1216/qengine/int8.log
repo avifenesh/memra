@@ -1,0 +1,30 @@
+[qflash] CUDA: build archs 89, module loading EAGER, GPU0 sm_89 native; watchdog budget 20000 ms
+[qflash 3s] tensors mapped, embed pinned
+[qflash] host RAM plan: warning: the KV archive is only 0.0 GB: conversations that leave VRAM mostly cannot be restored and get recomputed (slow re-prefills). QE_MEM_MARGIN_GB and QE_HOST_RESERVE_GB change what it gets
+[qflash] expert tiers (plan before the load): ~4477 routed experts host-backed (estimate, 40 trunk layers + the MTP block's VRAM); RAM tier 7.3 GB of 7.3 GB host-backed (fits; probe: room 10.6 GB = MemTotal 25.2 - reserve 5.9 - server base 4.2 - engine buffers 1.0 - n-gram rows 1.5 (row cache 0.29 inside) - margin 2.0; free now 19.4 GB above the margin) -> 4477 in RAM, 0 on disk
+[comm] topology: numa -1 (1 node), PCIe x16
+[comm] prefill transfers: P2P SM loads / stores (FLASH_COMM=auto, one GPU)
+[flash] host -> card link: 18.7 GB/s (slowest card)
+[qflash] cards: GPU0 NVIDIA GeForce RTX 4090 80.0 TFLOPS fp16-FMA, 944 GB/s, 24.8 / 25.3 GB free; relative prefill/decode speed 1.00/1.00 (even)
+[qflash] parallel mode: tp (auto: one card); probe: 1 cards, peer access no, TP prefill exchanges host-staged, decode collectives pinned host memory (model: +0.000 ms/token, +0.0 ms/step), host link 18.7 GB/s
+[flash] GEMM + DeltaNet workspaces reserved at load: 94.0 MB per card
+[flash] expert budget: 256 MB per card for the cached CUDA graphs (FLASH_GRAPH_MB), 128 MB of it on top of FLASH_EC_MARGIN_MB
+[flash] GPU0 group load: gather 2.2 s, buffer wait 0.2 s, copy + repack launches 0.5 s
+[flash] GPU0 expert budget: 18.19 GiB free -> 40960 of 40960 routed groups on the device, 0 host-backed (0.00 GB)
+[flash] VRAM pressure: resident expert groups in 533 chunks per card (movable); when other processes take VRAM and a card falls below 128 MB free, the coldest go to host memory (up to what the others took) and come back when they give it up (FLASH_VRAM_LOW_MB / _TARGET_MB)
+[qflash 37s] GPU0: weights 9.1 s, wait for the n-gram table 0.0 s, state + expert groups 24.7 s
+[qflash 37s] model files: page cache of each layer dropped once loaded (20.2 GB of file ranges; QE_LOAD_DROP=0 keeps it)
+[qflash 37s] weights loaded
+[qflash 37s] n-gram table INT8 mapped, not pinned (page cache) (20.8 GB, 0.0 s, overlapped with the weight load)
+[qflash] GPU0: 21.69 GB weights+state, 0.00 GB cold experts in host memory, 2.50 GiB free
+[qflash] host RAM plan: MemTotal 25.2 GB, MemAvailable 22.9 GB, reserve 8.0 GB (OS + desktop), server base 6.0 GB, engine buffers 1.0 GB; experts in host memory 0.0 GB (estimate 6.8 GB), n-gram table 20.8 GB from the page cache (1.6 GB kept for it); pinned at start 0.0 GB, free above the margin at start 14.9 GB; KV archive 0.0 GB + pinned prefixes 0.0 GB; reduced: n-gram table not pinned: 20.8 GB + a 8 GB archive floor > 3.4 GB of room after the experts; read from the page cache instead (staged rows, as FLASH_NGRAM_PIN=0); archive 48.0 -> 0.0 GB; pinned prefixes 8.0 -> 0.0 GB (0.0 GB left after the server, the experts and the n-gram page cache)
+[qflash] experts: 10496 routed: 10496 in VRAM, 0 in host RAM (pinned, 0.0 GB), 0 on disk; RAM tier 0.0 GB of 0.0 GB host-backed (fits; probe: room 10.6 GB = MemTotal 25.2 - reserve 5.9 - server base 4.2 - engine buffers 1.0 - n-gram rows 1.5 (row cache 0.29 inside) - margin 2.0; free now 19.4 GB above the margin)
+[qflash] checkpoints at the last 2 message starts: on (token 248045, not within 16 rows of the prompt end)
+[qflash] 1 sequence slots over a pool of 32 periods; archive: 0.0 GB host budget (pinning in the background), checkpoints every 8192 tokens, pinned system prefixes 0.0 GB
+[qflash 37s] model files: 2.9 GB of page cache paged out in 0.2 s (FLASH_WEIGHTS_COLD=0 keeps it)
+[qflash] parallel mode tp, decode collectives: single sequence pinned host memory, batched pinned host memory
+[qe] host memory pressure monitor: PSI on, swap-in on, MemAvailable 22.6 GB, margin 8.0 GB (QE_MEMP=0: off)
+[qflash 37s] ready, context 16384, max seats 1, kv vram
+[flash] GPU0 VRAM pressure is judged by other processes' usage (NVML)
+[flash] rank 0 attention layout: KV1 for prefill rows and decode / verify launches of > 16 rows (KV1 occupancy 2 blocks per SM)
+[flash] prefill: one-rank trunk (fused residual updates, whole-batch HC reads)

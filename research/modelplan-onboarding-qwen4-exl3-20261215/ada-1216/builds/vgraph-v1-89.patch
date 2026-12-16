@@ -1,0 +1,707 @@
+diff --git a/crates/memra-engine/src/bin/qwen4exp_ids.rs b/crates/memra-engine/src/bin/qwen4exp_ids.rs
+index 934b568c4b..192a80134e 100644
+--- a/crates/memra-engine/src/bin/qwen4exp_ids.rs
++++ b/crates/memra-engine/src/bin/qwen4exp_ids.rs
+@@ -138,8 +138,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
+         let fixed: Option<f32> = serde_json::from_value(case["fixed_cost"].clone())?;
+         let inspect: bool =
+             serde_json::from_value(case.get("inspect").cloned().unwrap_or(json!(false)))?;
++        let verify_graph: bool =
++            serde_json::from_value(case.get("verify_graph").cloned().unwrap_or(json!(false)))?;
+         if !(0.0..=1.0).contains(&cutoff)
+             || (depth == 0 && (adaptive || cutoff > 0.0))
++            || (verify_graph && (depth == 0 || inspect || defer || (block && !tether)))
+             || fixed.is_some_and(|c| !tether || !c.is_finite() || c <= 0.0 || cutoff > 0.0)
+             || (inspect && (!tether || adaptive || cutoff > 0.0 || fixed.is_some()))
+         {
+@@ -160,6 +163,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
+         // Reset after the preceding request's state has gone out of scope.
+         e.pool_high_water_reset_checked();
+         let mut state = model.alloc_state_reserve(&e, capacity, chunk, None)?;
++        if verify_graph {
++            model.arm_verify_graph(&mut state)?;
++        }
+         let mut draft = if depth > 0 && !block {
+             Some(model.mtp_state(&e, capacity)?)
+         } else {
+@@ -226,6 +232,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
+         if let Some(report) = report {
+             tokens = report.tokens;
+             stats = json!({"accepted":report.accepted,"drafted":report.drafted,"rounds":report.rounds,
++                "verify_graph":state.verify_graph_stats(),
+                 "adaptive":adaptive,"cutoff":cutoff,"fixed_cost":fixed,"block_widths":widths,
+                 "guard_stops":report.guard_stops,"zero_draft_rounds":report.zero_draft_rounds,
+                 "rewind_ms":report.rewind_ms,"chain_ms":report.chain_ms,"replay_ms":report.replay_ms,
+diff --git a/crates/memra-engine/src/bin/qwen4exp_real_gate.rs b/crates/memra-engine/src/bin/qwen4exp_real_gate.rs
+index cdbf462a55..ba0a1d5d3b 100644
+--- a/crates/memra-engine/src/bin/qwen4exp_real_gate.rs
++++ b/crates/memra-engine/src/bin/qwen4exp_real_gate.rs
+@@ -678,6 +678,7 @@ struct Args {
+     rewind_bit: usize,
+     /// Replay an exact (t,keep) round pattern across rewinds (mtp11 diagnosis).
+     rewind_replay: Option<PathBuf>,
++    verify_graph: bool,
+     /// Spec byte-identity gate over n tokens per prompt (requires --prompts; implies
+     /// --mtp): plain greedy chain vs spec_generate chain, token for token.
+     spec_gate: usize,
+@@ -878,6 +879,7 @@ fn parse_args() -> Res<Args> {
+         verify_bit_deep: 0,
+         rewind_bit: 0,
+         rewind_replay: None,
++        verify_graph: false,
+         spec_gate: 0,
+         spec_ab: None,
+         spec_k: 4,
+@@ -994,8 +996,9 @@ fn parse_args() -> Res<Args> {
+                 args.opts.load_mtp = true;
+                 args.draft_gate = true;
+             }
+-            "--rewind-bit-replay" => {
++            "--rewind-bit-replay" | "--rewind-bit-replay-graph" => {
+                 args.opts.load_mtp = true;
++                args.verify_graph = flag == "--rewind-bit-replay-graph";
+                 args.rewind_replay = Some(PathBuf::from(value("--rewind-bit-replay")?));
+             }
+             "--rewind-bit-gate" => {
+@@ -3024,6 +3027,9 @@ fn main() -> Res<()> {
+                 plain_rows.push(row);
+             }
+             let mut sc = model.alloc_state(&engine, pt + n + tmax + 2)?;
++            if args.verify_graph {
++                model.arm_verify_graph(&mut sc)?;
++            }
+             model.spec_arm(&engine, &mut sc, tmax.max(args.spec_k + 1))?;
+             let _ = model.prefill(&engine, &ids, &mut sc)?;
+             let mut rows_done = 0usize;
+@@ -3065,6 +3071,9 @@ fn main() -> Res<()> {
+                 }
+                 rows_done += keep_r;
+             }
++            if let Some(stats) = sc.verify_graph_stats() {
++                receipt.push_str(&format!("# verify_graph={stats}\n"));
++            }
+             let pass = mismatched == 0;
+             receipt.push_str(&format!(
+                 "# verdict\trows={rows_done}\tmismatched={mismatched}\tfirst_bad_row={first_bad}\tfirst_bad_round={first_bad_round}\tpass={pass}\n"
+diff --git a/crates/memra-engine/src/qwen4exp_gpu.rs b/crates/memra-engine/src/qwen4exp_gpu.rs
+index 1b0f8e8b27..429eec73fa 100644
+--- a/crates/memra-engine/src/qwen4exp_gpu.rs
++++ b/crates/memra-engine/src/qwen4exp_gpu.rs
+@@ -69,6 +69,7 @@ use crate::Engine;
+ mod block_draft;
+ mod exl3;
+ mod tether;
++mod verify_graph;
+ pub use block_draft::BlockDraft;
+ pub use exl3::gate_exl3_routed;
+ pub use tether::Tether;
+@@ -1062,6 +1063,8 @@ pub struct VerifyStash {
+ }
+ 
+ pub struct Qwen4ExpState {
++    // Drop captured programs before their layer, plane and rollback buffers.
++    verify_graph: Option<Box<verify_graph::Cache>>,
+     pos: usize,
+     capacity: usize,
+     /// Workspace-slot reserve unit (tokens). Equals `capacity` from `alloc_state` (the
+@@ -13986,6 +13989,7 @@ impl Qwen4ExpGpu {
+             layers.push(LayerState { mixer, ple });
+         }
+         Ok(Qwen4ExpState {
++            verify_graph: None,
+             pos: 0,
+             capacity,
+             reserve,
+@@ -14415,164 +14419,188 @@ impl Qwen4ExpGpu {
+             state.graphs.warm = true;
+         }
+ 
+-        for (li, (layer, lstate)) in self.layers.iter().zip(state.layers.iter_mut()).enumerate() {
+-            if li == 0
+-                && let Some(c) = capture.as_deref_mut()
+-            {
+-                c.first_block.push((
+-                    "entry",
+-                    e.dtoh_view(&planes[0].slice((t - 1) * hidden..t * hidden))?,
+-                ));
++        // A captured segment and an eager segment execute this same loop. In
++        // particular, the exact GDN snapshot writes are part of the capture.
++        let mut graph = state.verify_graph.as_deref_mut().filter(|_| exact);
++        if let Some(cache) = graph.as_deref_mut() {
++            if capture.is_some() || taps.is_some() || ws.topk_k != 0 {
++                return Err(
++                    "verify graph does not support capture, attention taps or sampling".into(),
++                );
+             }
+-            if let (Some(ple), Some(ple_state)) = (layer.ple.as_ref(), lstate.ple.as_mut()) {
+-                let ps = if exact {
+-                    stash_ple
+-                        .as_mut()
+-                        .and_then(|v| v.get_mut(li))
+-                        .and_then(|s| s.as_mut())
+-                } else {
+-                    None
+-                };
+-                self.ple_block(
+-                    e,
+-                    layer,
+-                    ple,
+-                    &ple.table,
+-                    ple_state,
+-                    &mut planes,
+-                    tokens,
+-                    t,
+-                    exact,
+-                    ps,
+-                )?;
+-            }
+-            let (mixed, inject) = prof_section(e, "hyper.read", || {
+-                self.gate_read(
+-                    e,
+-                    ws,
+-                    &ptrs,
+-                    &layer.attn_gate,
+-                    &planes,
+-                    t,
+-                    layer.eps_attn,
+-                    exact,
+-                )
+-            })?;
+-            if let Some(reads) = taps.as_deref_mut() {
+-                reads.capture(e, li, &mixed, hidden, t)?;
+-            }
+-            if li == 0
+-                && let Some(c) = capture.as_deref_mut()
+-            {
+-                c.first_block.push((
+-                    "attn_mix",
+-                    e.dtoh_view(&mixed.slice((t - 1) * hidden..t * hidden))?,
+-                ));
+-            }
+-            let block_out = match &layer.mixer {
+-                MixerW::Qsa(qsa) => self.qsa_forward(
+-                    e,
+-                    ws,
+-                    layer,
+-                    qsa,
+-                    &mixed,
+-                    &mut lstate.mixer,
+-                    base_pos,
+-                    t,
+-                    0,
+-                    exact,
+-                )?,
+-                MixerW::Gdn(gdn) => {
+-                    let gs = if exact {
+-                        stash_gdn
++            cache.check(self, e, t, &ptrs, &ptr_vals)?;
++        }
++        let mut segment = |e: &Engine,
++                           ws: &mut StepPool,
++                           layers: std::ops::Range<usize>|
++         -> Res<()> {
++            for li in layers {
++                let layer = &self.layers[li];
++                let lstate = &mut state.layers[li];
++                if li == 0
++                    && let Some(c) = capture.as_deref_mut()
++                {
++                    c.first_block.push((
++                        "entry",
++                        e.dtoh_view(&planes[0].slice((t - 1) * hidden..t * hidden))?,
++                    ));
++                }
++                if let (Some(ple), Some(ple_state)) = (layer.ple.as_ref(), lstate.ple.as_mut()) {
++                    let ps = if exact {
++                        stash_ple
+                             .as_mut()
+                             .and_then(|v| v.get_mut(li))
+                             .and_then(|s| s.as_mut())
+                     } else {
+                         None
+                     };
+-                    self.gdn_forward(e, ws, layer, gdn, &mixed, &mut lstate.mixer, t, gs)?
++                    self.ple_block(
++                        e,
++                        layer,
++                        ple,
++                        &ple.table,
++                        ple_state,
++                        &mut planes,
++                        tokens,
++                        t,
++                        exact,
++                        ps,
++                    )?;
+                 }
+-            };
+-            ws.put_f32("hc.mixed", mixed);
+-            if li == 0
+-                && let Some(c) = capture.as_deref_mut()
+-            {
+-                c.first_block.push((
+-                    "attn_out",
+-                    e.dtoh_view(&block_out.slice((t - 1) * hidden..t * hidden))?,
+-                ));
+-            }
+-            prof_section(e, "hyper.write", || {
+-                self.gate_write(e, &mut planes, &ptrs, &block_out, &inject, t)
+-            })?;
+-            if li == 0
+-                && let Some(c) = capture.as_deref_mut()
+-            {
+-                let mut row = Vec::with_capacity(self.streams * hidden);
+-                for plane in &planes {
+-                    row.extend(e.dtoh_view(&plane.slice((t - 1) * hidden..t * hidden))?);
++                let (mixed, inject) = prof_section(e, "hyper.read", || {
++                    self.gate_read(
++                        e,
++                        ws,
++                        &ptrs,
++                        &layer.attn_gate,
++                        &planes,
++                        t,
++                        layer.eps_attn,
++                        exact,
++                    )
++                })?;
++                if let Some(reads) = taps.as_deref_mut() {
++                    reads.capture(e, li, &mixed, hidden, t)?;
++                }
++                if li == 0
++                    && let Some(c) = capture.as_deref_mut()
++                {
++                    c.first_block.push((
++                        "attn_mix",
++                        e.dtoh_view(&mixed.slice((t - 1) * hidden..t * hidden))?,
++                    ));
++                }
++                let block_out = match &layer.mixer {
++                    MixerW::Qsa(qsa) => self.qsa_forward(
++                        e,
++                        ws,
++                        layer,
++                        qsa,
++                        &mixed,
++                        &mut lstate.mixer,
++                        base_pos,
++                        t,
++                        0,
++                        exact,
++                    )?,
++                    MixerW::Gdn(gdn) => {
++                        let gs = if exact {
++                            stash_gdn
++                                .as_mut()
++                                .and_then(|v| v.get_mut(li))
++                                .and_then(|s| s.as_mut())
++                        } else {
++                            None
++                        };
++                        self.gdn_forward(e, ws, layer, gdn, &mixed, &mut lstate.mixer, t, gs)?
++                    }
++                };
++                ws.put_f32("hc.mixed", mixed);
++                if li == 0
++                    && let Some(c) = capture.as_deref_mut()
++                {
++                    c.first_block.push((
++                        "attn_out",
++                        e.dtoh_view(&block_out.slice((t - 1) * hidden..t * hidden))?,
++                    ));
++                }
++                prof_section(e, "hyper.write", || {
++                    self.gate_write(e, &mut planes, &ptrs, &block_out, &inject, t)
++                })?;
++                if li == 0
++                    && let Some(c) = capture.as_deref_mut()
++                {
++                    let mut row = Vec::with_capacity(self.streams * hidden);
++                    for plane in &planes {
++                        row.extend(e.dtoh_view(&plane.slice((t - 1) * hidden..t * hidden))?);
++                    }
++                    c.first_block.push(("attn_wide", row));
++                }
++                ws.put_f32("mixer.out", block_out);
++                put_inject(ws, inject);
++                let (mixed, inject) = prof_section(e, "hyper.read", || {
++                    self.gate_read(
++                        e,
++                        ws,
++                        &ptrs,
++                        &layer.mlp_gate,
++                        &planes,
++                        t,
++                        layer.eps_mlp,
++                        exact,
++                    )
++                })?;
++                // Chunked long-context prefill (head-skipping forwards) rides the GROUPED
++                // MoE program like verify chunks do: the per-expert prefill executor pays
++                // 3 dequants + several small syncing H2Ds + GEMMs PER ROUTED EXPERT per
++                // chunk (~512 x 48 per chunk = minutes/chunk measured on the smoke ladder);
++                // the grouped path is 2 launches + t combines per layer on NVFP4 banks.
++                // Decode-class rows (per-slot programs bit-identical to t == 1) — the
++                // chunked-prefill gates are tolerance-class by design.
++                // `prefill_grouped_all_on()` is the TP2 class gate's PRIME instrument (default
++                // OFF = today's behavior exactly): it lets an all-rows single-card forward run
++                // the GROUPED executor so a TP2 comparison isolates the expert-half split
++                // instead of straddling it and the executor difference. See the flag's doc.
++                // `vfused` forces grouped too: the MoE routed union is ALREADY one grouped
++                // gufuse launch over every verify column on the exact arm, so letting a fused
++                // verify chunk fall into the per-expert prefill executor would measure that
++                // executor (minutes/chunk, above) instead of the fusion. Identical MoE program
++                // on both arms is also the honest cost model — this section cannot be a vfuse
++                // win, and the A/B must not pretend otherwise in either direction.
++                let grouped = exact || vfused || head != HeadMode::All || prefill_grouped_all_on();
++                if li == 0
++                    && let Some(c) = capture.as_deref_mut()
++                {
++                    c.first_block.push((
++                        "mlp_mix",
++                        e.dtoh_view(&mixed.slice((t - 1) * hidden..t * hidden))?,
++                    ));
++                }
++                let mlp = self.moe_forward(e, ws, &layer.moe, &mixed, t, grouped, layer.index)?;
++                if li == 0
++                    && let Some(c) = capture.as_deref_mut()
++                {
++                    c.first_block.push((
++                        "mlp_out",
++                        e.dtoh_view(&mlp.slice((t - 1) * hidden..t * hidden))?,
++                    ));
++                }
++                ws.put_f32("hc.mixed", mixed);
++                prof_section(e, "hyper.write", || {
++                    self.gate_write(e, &mut planes, &ptrs, &mlp, &inject, t)
++                })?;
++                ws.put_f32("moe.out", mlp);
++                put_inject(ws, inject);
++                if let Some(capture) = capture.as_deref_mut() {
++                    capture.layer_wide.push(self.planes_to_wide(e, &planes, t)?);
+                 }
+-                c.first_block.push(("attn_wide", row));
+-            }
+-            ws.put_f32("mixer.out", block_out);
+-            put_inject(ws, inject);
+-            let (mixed, inject) = prof_section(e, "hyper.read", || {
+-                self.gate_read(
+-                    e,
+-                    ws,
+-                    &ptrs,
+-                    &layer.mlp_gate,
+-                    &planes,
+-                    t,
+-                    layer.eps_mlp,
+-                    exact,
+-                )
+-            })?;
+-            // Chunked long-context prefill (head-skipping forwards) rides the GROUPED
+-            // MoE program like verify chunks do: the per-expert prefill executor pays
+-            // 3 dequants + several small syncing H2Ds + GEMMs PER ROUTED EXPERT per
+-            // chunk (~512 x 48 per chunk = minutes/chunk measured on the smoke ladder);
+-            // the grouped path is 2 launches + t combines per layer on NVFP4 banks.
+-            // Decode-class rows (per-slot programs bit-identical to t == 1) — the
+-            // chunked-prefill gates are tolerance-class by design.
+-            // `prefill_grouped_all_on()` is the TP2 class gate's PRIME instrument (default
+-            // OFF = today's behavior exactly): it lets an all-rows single-card forward run
+-            // the GROUPED executor so a TP2 comparison isolates the expert-half split
+-            // instead of straddling it and the executor difference. See the flag's doc.
+-            // `vfused` forces grouped too: the MoE routed union is ALREADY one grouped
+-            // gufuse launch over every verify column on the exact arm, so letting a fused
+-            // verify chunk fall into the per-expert prefill executor would measure that
+-            // executor (minutes/chunk, above) instead of the fusion. Identical MoE program
+-            // on both arms is also the honest cost model — this section cannot be a vfuse
+-            // win, and the A/B must not pretend otherwise in either direction.
+-            let grouped = exact || vfused || head != HeadMode::All || prefill_grouped_all_on();
+-            if li == 0
+-                && let Some(c) = capture.as_deref_mut()
+-            {
+-                c.first_block.push((
+-                    "mlp_mix",
+-                    e.dtoh_view(&mixed.slice((t - 1) * hidden..t * hidden))?,
+-                ));
+-            }
+-            let mlp = self.moe_forward(e, ws, &layer.moe, &mixed, t, grouped, layer.index)?;
+-            if li == 0
+-                && let Some(c) = capture.as_deref_mut()
+-            {
+-                c.first_block.push((
+-                    "mlp_out",
+-                    e.dtoh_view(&mlp.slice((t - 1) * hidden..t * hidden))?,
+-                ));
+-            }
+-            ws.put_f32("hc.mixed", mixed);
+-            prof_section(e, "hyper.write", || {
+-                self.gate_write(e, &mut planes, &ptrs, &mlp, &inject, t)
+-            })?;
+-            ws.put_f32("moe.out", mlp);
+-            put_inject(ws, inject);
+-            if let Some(capture) = capture.as_deref_mut() {
+-                capture.layer_wide.push(self.planes_to_wide(e, &planes, t)?);
+             }
++            Ok(())
++        };
++        if let Some(cache) = graph {
++            cache.execute(e, ws, t, segment)?;
++        } else {
++            segment(e, ws, 0..self.layers.len())?;
+         }
+ 
+         // Verify wide capture: the trunk's FINAL wide rows at their absolute positions,
+@@ -21049,6 +21077,9 @@ impl Qwen4ExpGpu {
+     /// finished prefill no longer needs; decode regrows its small slots). Captured graphs bake
+     /// slot addresses, so they go too. Returns the bytes released.
+     pub fn shed_workspace(&self, state: &mut Qwen4ExpState) -> usize {
++        if let Some(cache) = state.verify_graph.as_deref_mut() {
++            cache.clear();
++        }
+         state.graphs = StepGraphs::default();
+         state.ws.shed()
+     }
+@@ -21343,6 +21374,9 @@ impl Qwen4ExpGpu {
+             if v.k_cap == k_cap && v.ring_rows == ring_rows {
+                 return Ok(());
+             }
++            if state.verify_graph.is_some() {
++                return Err("cannot change rollback storage under an armed verify graph".into());
++            }
+         }
+         let wide = self.streams * self.hidden;
+         let mut gdn = Vec::with_capacity(self.layers.len());
+diff --git a/crates/memra-engine/src/qwen4exp_gpu/verify_graph.rs b/crates/memra-engine/src/qwen4exp_gpu/verify_graph.rs
+new file mode 100644
+index 0000000000..f841b5938c
+--- /dev/null
++++ b/crates/memra-engine/src/qwen4exp_gpu/verify_graph.rs
+@@ -0,0 +1,230 @@
++//! Exact target verification on Ada. Each width owns scratch that never
++//! participates in prefill or a different width's eager allocations.
++use super::*;
++use cudarc::driver::{CudaGraph, sys as cu};
++use std::{collections::BTreeMap, ops::Range};
++
++#[derive(Default)]
++struct Width {
++    graphs: Vec<GraphEntry>,
++    scratch: StepPool,
++    chunks: usize,
++    launches: usize,
++    kernels: usize,
++    copies: usize,
++    build_us: u128,
++}
++
++pub(super) struct Cache {
++    weights: usize,
++    multi: bool,
++    segments: Vec<(Range<usize>, bool)>,
++    bindings: Option<(u64, Vec<u64>)>,
++    widths: BTreeMap<usize, Width>,
++}
++
++// Capturing a temporary host address can replay stale data even when
++// repeated runs of the graph agree with each other. Permit only kernels
++// and device copies (including the convolution and prefix snapshots).
++fn census(graph: &CudaGraph) -> Res<(usize, usize)> {
++    fn check(code: cu::CUresult) -> Res<()> {
++        if code != cu::CUresult::CUDA_SUCCESS {
++            return Err(format!("verify graph census: {code:?}").into());
++        }
++        Ok(())
++    }
++    let g = graph.cu_graph();
++    let mut n = 0;
++    // SAFETY: the graph owns these handles and is immutable during enumeration.
++    unsafe {
++        check(cu::cuGraphGetNodes(g, std::ptr::null_mut(), &mut n))?;
++        let mut nodes = vec![std::ptr::null_mut(); n];
++        check(cu::cuGraphGetNodes(g, nodes.as_mut_ptr(), &mut n))?;
++        let (mut kernels, mut copies) = (0, 0);
++        for node in nodes.into_iter().take(n) {
++            let mut kind = std::mem::MaybeUninit::uninit();
++            check(cu::cuGraphNodeGetType(node, kind.as_mut_ptr()))?;
++            match kind.assume_init() {
++                cu::CUgraphNodeType::CU_GRAPH_NODE_TYPE_KERNEL => kernels += 1,
++                cu::CUgraphNodeType::CU_GRAPH_NODE_TYPE_MEMCPY => {
++                    let mut params = std::mem::MaybeUninit::zeroed();
++                    check(cu::cuGraphMemcpyNodeGetParams(node, params.as_mut_ptr()))?;
++                    let p = params.assume_init();
++                    if p.srcMemoryType != cu::CUmemorytype::CU_MEMORYTYPE_DEVICE
++                        || p.dstMemoryType != cu::CUmemorytype::CU_MEMORYTYPE_DEVICE
++                    {
++                        return Err("non-device transfer in verify graph".into());
++                    }
++                    copies += 1;
++                }
++                kind => return Err(format!("unexpected verify graph node: {kind:?}").into()),
++            }
++        }
++        if kernels == 0 || copies == 0 {
++            return Err("verify graph lacks kernels or rewind copies".into());
++        }
++        Ok((kernels, copies))
++    }
++}
++
++fn supported() -> bool {
++    cfg!(memra_ada_mma)
++        && step_ws_on()
++        && hc_fused_gate_on()
++        && hc_diet_on()
++        && micro_inj_on()
++        && trunk_bf16_on()
++        && !trunk_w8_on()
++        && verify_mt_on()
++        && !verify_fused_on()
++        && !prof::on()
++        && router_dev_on()
++        && moe_sel_path_on()
++        && !router_audit_on()
++        && !route_sync_diag()
++}
++
++impl Qwen4ExpGpu {
++    /// Experimental single-stream probe. Never share its captures with another
++    /// request, even when the prompt and proposal depth are identical.
++    pub fn arm_verify_graph(&self, state: &mut Qwen4ExpState) -> Res<()> {
++        if !supported()
++            || state.pos != 0
++            || state.verify_graph.is_some()
++            || state.tp2.is_some()
++            || self.exl3_head.is_none()
++            || (self.hidden, self.streams, self.layers.len()) != (2048, 4, 40)
++            || self.layers.len() != state.layers.len()
++            || self.layers.iter().any(|l| {
++                !matches!(&l.moe.bank.gate, BankHalf::Exl3(_))
++                    || !route_dev_geometry(
++                        l.moe.plan.expert_count as usize,
++                        l.moe.plan.experts_per_token as usize,
++                    )
++            })
++        {
++            return Err(
++                "verify graph requires a fresh single-card Ada EXL3 request and device routing"
++                    .into(),
++            );
++        }
++        let mut segments: Vec<(Range<usize>, bool)> = Vec::new();
++        for (i, layer) in self.layers.iter().enumerate() {
++            // QSA updates its index and position-dependent KV. PLE gathers
++            // host rows. Both remain in the eager walk at the original point.
++            let capture = matches!(&layer.mixer, MixerW::Gdn(_)) && layer.ple.is_none();
++            if let Some((range, prev)) = segments.last_mut()
++                && *prev == capture
++            {
++                range.end += 1;
++            } else {
++                segments.push((i..i + 1, capture));
++            }
++        }
++        if !segments.iter().any(|(_, capture)| *capture) {
++            return Err("no eligible verify layers".into());
++        }
++        state.verify_graph = Some(Box::new(Cache {
++            weights: self.layers.as_ptr() as usize,
++            multi: gdn_mt_on(),
++            segments,
++            bindings: None,
++            widths: BTreeMap::new(),
++        }));
++        Ok(())
++    }
++}
++
++impl Qwen4ExpState {
++    pub fn verify_graph_stats(&self) -> Option<serde_json::Value> {
++        let cache = self.verify_graph.as_deref()?;
++        let spans: Vec<_> = cache
++            .segments
++            .iter()
++            .filter(|(_, on)| *on)
++            .map(|(r, _)| [r.start, r.end])
++            .collect();
++        let widths: Vec<_> = cache
++            .widths
++            .iter()
++            .map(|(t, w)| {
++                serde_json::json!({
++                    "width":t, "chunks":w.chunks, "captures":w.graphs.len(), "launches":w.launches,
++                    "kernels":w.kernels, "device_copies":w.copies, "build_us":w.build_us,
++                })
++            })
++            .collect();
++        Some(serde_json::json!({"segments":spans, "widths":widths, "gdnmt":cache.multi}))
++    }
++}
++
++impl Cache {
++    pub(super) fn clear(&mut self) {
++        self.widths.clear();
++        self.bindings = None;
++    }
++
++    pub(super) fn check(
++        &mut self,
++        model: &Qwen4ExpGpu,
++        e: &Engine,
++        t: usize,
++        ptrs: &CudaSlice<u64>,
++        planes: &[u64],
++    ) -> Res<()> {
++        if !supported()
++            || self.multi != gdn_mt_on()
++            || !(2..=9).contains(&t)
++            || self.weights != model.layers.as_ptr() as usize
++        {
++            return Err("verify graph owner, width or execution policy changed".into());
++        }
++        let table = ptrs.device_ptr(&e.gpu.stream()).0;
++        if let Some((bound, slots)) = self.bindings.as_ref() {
++            if *bound != table || slots.as_slice() != planes {
++                return Err("verify graph plane addresses changed".into());
++            }
++        } else {
++            self.bindings = Some((table, planes.to_vec()));
++        }
++        Ok(())
++    }
++
++    pub(super) fn execute(
++        &mut self,
++        e: &Engine,
++        eager: &mut StepPool,
++        t: usize,
++        mut run: impl FnMut(&Engine, &mut StepPool, Range<usize>) -> Res<()>,
++    ) -> Res<()> {
++        let w = self.widths.entry(t).or_default();
++        let mut index = 0;
++        for (range, capture) in &self.segments {
++            if !capture {
++                run(e, eager, range.clone())?;
++            } else if w.chunks == 0 {
++                // First use parks every workspace slot at this exact width.
++                run(e, &mut w.scratch, range.clone())?;
++            } else {
++                if w.chunks == 1 {
++                    let start = std::time::Instant::now();
++                    // Capture records and does not execute. A warm-up inside
++                    // this call would advance the recurrent state twice.
++                    let entry = e.capture_graph_retained_nowarm(|eng| {
++                        run(eng, &mut w.scratch, range.clone())
++                    })?;
++                    let (kernels, copies) = census(&entry.0)?;
++                    w.kernels += kernels;
++                    w.copies += copies;
++                    w.build_us += start.elapsed().as_micros();
++                    w.graphs.push(entry);
++                }
++                w.graphs[index].0.launch()?;
++                w.launches += 1;
++                index += 1;
++            }
++        }
++        w.chunks += 1;
++        Ok(())
++    }
++}
