@@ -1,0 +1,17 @@
+# qwen4exp_real_gate	label=exl3-bf16	binary_sha256=fd795d06e1161ed3b7d5f3a59740d27cc4bcbe8905dd8ef3e302ecd853436c2c	ckpt=../../checkpoints/Qwen4-35B-A3B-EXL3-24GB	host_bf16_banks=false	host_nvfp4_banks=false	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { stop_ids: None, dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
+# cache	kv_quant=q8_0/q8_0	idxq=q8	golden_pin=false	seams_env=(unset)
+# vram	post-engine	0, 2 MiB, 97887 MiB | 1, 2 MiB, 97887 MiB | 2, 596 MiB, 97887 MiB | 3, 2 MiB, 97887 MiB
+# panel	24/288	58s
+# panel	48/288	116s
+# panel	72/288	174s
+# panel	96/288	232s
+# panel	120/288	291s
+# panel	144/288	349s
+# panel	168/288	407s
+# panel	192/288	466s
+# panel	216/288	524s
+# panel	240/288	583s
+# panel	264/288	643s
+# panel	288/288	701s
+# panel-done	n=288	out=published-native-bf16-panel.f32	701s

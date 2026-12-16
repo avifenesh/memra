@@ -1,0 +1,6 @@
+# qwen4exp_real_gate	label=both-bucket	binary_sha256=e88cdc385bb0f13756e5aac3b92eb9b923f8740366e9054fe6a35bdfb9ed45dc	ckpt=/home/avifenesh/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=true	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
+# cache	kv_quant=f32	idxq=f32	golden_pin=true	seams_env=pfmoe
+prompt	prompt_tokens	golden_tokens	first_divergence_step	matched_prefix	prefill_s	mean_decode_ms	median_decode_ms	our_ids	golden_ids
+0	2048	32	5	5	5.27	34.0	29.2	57475,681,469,2662,52,91613,11,198,262,1013,19110,2195,1687,1901,478,3074,2468,20952,318,40819,20,10930,2902,553,198,262,426,2506,48,41973,12054,1753	57475,681,469,2662,52,12,2581,47,11,198,262,1013,19110,2195,1687,1901,478,3074,2468,20952,318,40819,20,10930,2902,553,198,262,426,2506,48,41973
+# vram	post-greedy	0, 23687 MiB, 24463 MiB

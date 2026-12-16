@@ -1,0 +1,84 @@
+# qwen4exp_real_gate	label=decprof-sect	binary_sha256=e5d83292584fae833d604dcbfdddf0f18f2432e46d73dfe4b1e8f5e4ab343b50	ckpt=/home/avifenesh/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=true	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
+# cache	kv_quant=q8_0/q8_0	idxq=q8	golden_pin=false	seams_env=(unset)
+# ladder	rungs=[512, 2048, 8192]	chunk=2048	decode=64	kv_dev1=false	spec=None	ids=12000	cap=8625
+# vram	pre-ladder	0, 20879 MiB, 24463 MiB
+rung	prefill_seg_s	prefill_cum_s	chunks	decode_warm_mean_ms	decode_median_ms	decode_p90_ms	tok_per_s	timing_rounds	looped	host_rss_mib	vram	continuation_ids
+# prefill-profile	rung=512	first_chunk_t=512
+# prefill-profile	moe.pfmoe	743.6ms	44.0%	calls=37
+# prefill-profile	hyper.read	296.3ms	17.5%	calls=80
+# prefill-profile	moe.router	147.4ms	8.7%	calls=40
+# prefill-profile	moe.dequant	114.2ms	6.8%	calls=502
+# prefill-profile	ple.host_ngram_gather	109.8ms	6.5%	calls=1
+# prefill-profile	ple.key_gate	91.8ms	5.4%	calls=1
+# prefill-profile	gdn.proj	64.0ms	3.8%	calls=30
+# prefill-profile	moe.expert_gemms	36.4ms	2.2%	calls=502
+# prefill-profile	gdn.conv_scan	29.4ms	1.7%	calls=30
+# prefill-profile	moe.shared	13.3ms	0.8%	calls=40
+512	1.7	1.7	1	20.7	20.5	21.3	48.37	rounds=5x21 medians=[20.5, 20.4, 21.0, 20.5, 20.3] spread=3.63% (escalated x5)	false	7703	0, 21459 MiB, 24463 MiB	198,262,6466,186762,28718,25,6743,32171,72,24797,14327,42177,19860,7813,198,262,6466,1414,25,6743,36776,19860,7813,198,92,271,12966,26227,63091,11,53190,7025,198,9299,1968,2824,19860,313,198,262,6466,5157,25,9214,11,198,262,6466,23075,2291,25,21609,11,198,262,6466,7920,2291,25,21609,11,198,262,6466,1572,25257,25,21609,11,198,262,6466,1572,93720,73709,25,21609,11,198,262,6466,1901,10474,25,21609,11,198,262,6466,32313,38061,25,281,18,17,11,198,262,6466,6000,4546,8409,25,10985,27,8915
+# ladder-jitter	rung=512	arm=rung-default	n=103 mean=20.67 med=20.51 sd=1.217 cv=5.89% p99=27.91 max=29.14 outliers_1.5x=0
+# profile	rung=512	steps=16
+# profile	moe.dequant	7.2ms	26.2%	calls=384
+# profile	hyper.read	2.7ms	10.0%	calls=1280
+# profile	gdn.proj	2.6ms	9.6%	calls=480
+# profile	moe.sel_grouped	2.6ms	9.5%	calls=592
+# profile	lm_head	1.5ms	5.3%	calls=16
+# profile	moe.expert_gemms	1.4ms	5.2%	calls=384
+# profile	gdn.norm_gate_out	1.2ms	4.3%	calls=480
+# profile	moe.shared	1.1ms	4.1%	calls=640
+# profile	gdn.conv_scan	0.9ms	3.5%	calls=480
+# profile	moe.router	0.9ms	3.4%	calls=640
+# profile	qsa.proj	0.8ms	3.0%	calls=160
+# profile	hyper.write	0.8ms	3.0%	calls=1280
+# prefill-profile	rung=2048	first_chunk_t=1415
+# prefill-profile	moe.pfmoe	1005.3ms	48.6%	calls=37
+# prefill-profile	moe.router	321.6ms	15.5%	calls=40
+# prefill-profile	ple.host_ngram_gather	175.1ms	8.5%	calls=1
+# prefill-profile	moe.dequant	149.7ms	7.2%	calls=683
+# prefill-profile	hyper.read	110.2ms	5.3%	calls=80
+# prefill-profile	gdn.proj	80.9ms	3.9%	calls=30
+# prefill-profile	gdn.conv_scan	56.5ms	2.7%	calls=30
+# prefill-profile	moe.expert_gemms	34.6ms	1.7%	calls=683
+# prefill-profile	moe.shared	28.7ms	1.4%	calls=40
+# prefill-profile	gdn.norm_gate_out	27.2ms	1.3%	calls=30
+2048	2.1	3.8	1	22.4	21.9	22.8	44.60	rounds=5x21 medians=[21.0, 22.0, 22.1, 22.1, 21.6] spread=4.92% (escalated x5)	false	7763	0, 21971 MiB, 24463 MiB	11,7246,539,279,7289,424,3749,4598,1056,539,264,1558,803,13,198,12966,26227,41203,11,27007,11,53190,7025,198,9299,1968,29449,19860,313,198,262,6466,10582,2291,25,560,18,17,11,198,262,6466,27073,20250,2291,25,560,18,17,11,198,262,6466,7920,2291,25,560,18,17,11,198,262,6466,1572,25885,25257,25,560,18,17,11,198,262,6466,1572,73709,25,560,18,17,11,198,262,6466,1901,10474,25,560,18,17,11,198,262,6466,27510,2291,25,560,18,17,11,198,262,6466,10582,23258
+# ladder-jitter	rung=2048	arm=rung-default	n=103 mean=22.42 med=21.92 sd=2.577 cv=11.50% p99=30.89 max=36.12 outliers_1.5x=1
+# profile	rung=2048	steps=16
+# profile	moe.dequant	6.6ms	24.6%	calls=384
+# profile	hyper.read	2.6ms	9.7%	calls=1280
+# profile	gdn.proj	2.6ms	9.5%	calls=480
+# profile	moe.sel_grouped	2.5ms	9.4%	calls=592
+# profile	lm_head	1.4ms	5.4%	calls=16
+# profile	qsa.idx_host	1.2ms	4.5%	calls=160
+# profile	ple.host_ngram_gather	1.1ms	4.0%	calls=16
+# profile	gdn.norm_gate_out	1.1ms	4.0%	calls=480
+# profile	moe.shared	1.1ms	3.9%	calls=640
+# profile	moe.expert_gemms	0.9ms	3.5%	calls=384
+# profile	gdn.conv_scan	0.9ms	3.3%	calls=480
+# profile	moe.router	0.8ms	3.1%	calls=640
+# prefill-profile	rung=8192	first_chunk_t=2048
+# prefill-profile	moe.pfmoe	1004.0ms	39.3%	calls=37
+# prefill-profile	moe.router	431.3ms	16.9%	calls=40
+# prefill-profile	ple.host_ngram_gather	188.6ms	7.4%	calls=1
+# prefill-profile	qsa.idx_host	160.6ms	6.3%	calls=10
+# prefill-profile	hyper.read	152.0ms	5.9%	calls=80
+# prefill-profile	moe.dequant	150.3ms	5.9%	calls=675
+# prefill-profile	gdn.proj	104.9ms	4.1%	calls=30
+# prefill-profile	qsa.fa_mask	89.5ms	3.5%	calls=10
+# prefill-profile	gdn.conv_scan	81.4ms	3.2%	calls=30
+# prefill-profile	gdn.norm_gate_out	40.9ms	1.6%	calls=30
+8192	7.6	11.4	3	21.7	21.6	23.0	46.10	rounds=5x21 medians=[22.8, 22.7, 21.6, 20.6, 20.1] spread=12.15% (escalated x5)	false	7959	0, 22453 MiB, 24463 MiB	19111,2007,61,17,8,478,17450,44646,681,279,2468,369,264,81787,74537,24201,888,198,2490,1510,1916,2200,10474,63,440,264,5267,84,12792,8,17587,11,321,279,61911,1528,369,74988,767,10474,11,869,10474,60,63,198,2490,791,1901,318,13662,74988,767,11,869,11,1328,60,57208,198,12966,26227,41203,11,27007,11,14122,11,53190,11,32023,7025,198,9299,1968,13120,72,19661,6738,19860,313,198,262,6466,1572,73709,25,560,18,17,11,198,262,6466,1328,12756,10474,25,560,18,17,11,198,262,6466,869
+# ladder-jitter	rung=8192	arm=rung-default	n=103 mean=21.69 med=21.61 sd=1.353 cv=6.24% p99=23.80 max=29.24 outliers_1.5x=0
+# profile	rung=8192	steps=16
+# profile	moe.dequant	6.3ms	25.4%	calls=384
+# profile	hyper.read	2.5ms	10.2%	calls=1280
+# profile	gdn.proj	2.5ms	10.1%	calls=480
+# profile	moe.sel_grouped	2.5ms	10.1%	calls=592
+# profile	lm_head	1.5ms	5.8%	calls=16
+# profile	qsa.idx_host	1.2ms	4.7%	calls=160
+# profile	gdn.norm_gate_out	1.1ms	4.2%	calls=480
+# profile	moe.shared	1.0ms	4.1%	calls=640
+# profile	gdn.conv_scan	0.9ms	3.5%	calls=480
+# profile	moe.expert_gemms	0.8ms	3.3%	calls=384
+# profile	qsa.proj	0.8ms	3.2%	calls=160
+# profile	moe.router	0.8ms	3.2%	calls=640

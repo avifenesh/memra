@@ -686,6 +686,13 @@ def research_kept(repo, commit):
         _, owners = vp.workspace(tree)
         census = [k for k in vp.included_inputs(tree, owners) if k.startswith("research/")]
     except (ImportError, subprocess.SubprocessError, OSError, ValueError, KeyError) as error:
+        # A full checkout cannot make evidence reusable across docs-only changes
+        # when the build script has drifted. Catch this before the device run.
+        if str(error).startswith("build-script input contract changed or missing: "):
+            raise EvidenceError(
+                f"{error} at {commit[:12]}: review the script's inputs and re-pin its sha256 "
+                "in tools/validation_inputs.json before producing evidence"
+            ) from error
         return _whole(f"the include census cannot answer ({type(error).__name__}: {error})")
     grep = subprocess.run(["git", "-C", str(repo), "grep", "-n", "-I", "-F", "-e", "research/", commit,
                            "--", "crates"], capture_output=True)
@@ -881,11 +888,11 @@ def run_serving(src, row, out, env, binaries, package=None):
             log.write(shown_bytes(chk.stdout, src))
             if chk.returncode != 0:
                 return chk.returncode
-        proc = subprocess.Popen(["bash", "tools/serve-smoke.sh", *args], cwd=src, env=run_env,
-                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-        for line in proc.stdout:
-            log.write(shown_bytes(line, src))
-        return proc.wait()
+        with subprocess.Popen(["bash", "tools/serve-smoke.sh", *args], cwd=src, env=run_env,
+                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT) as proc:
+            for line in proc.stdout:
+                log.write(shown_bytes(line, src))
+            return proc.wait()
 
 
 def run_perf(sources, roster_rows, out, env, cwd):

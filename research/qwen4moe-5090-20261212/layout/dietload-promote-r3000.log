@@ -1,0 +1,45 @@
+gpulock: 5090 leased as shell-20261212T082608-1256162 for 60m
+# qwen4exp_real_gate	label=dietload-promote-r3000	binary_sha256=5b3431c52053af9d75af9fefdc781876dd80bdf4d5747be670b37f1f2239f052	ckpt=/home/avifenesh/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=true	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
+# cache	kv_quant=q8_0/q5_1	idxq=q8	golden_pin=false	seams_env=(unset)
+# vram	post-engine	0, 327 MiB, 24463 MiB
+# load	36.6s
+# vram	post-load	0, 4967 MiB, 24463 MiB
+# pool	pre-promote	pool_used=4538MiB pool_reserved=4672MiB
+# promote-experts	reserve=3000MiB	budget=16077.1MiB	layers=37	bytes=15984.1MiB
+# vram	post-promote	0, 20871 MiB, 24463 MiB
+# ladder	state-allocated	0, 20967 MiB, 24463 MiB
+# ladder-progress	fill=512	elapsed_s=2.8	0, 21635 MiB, 24463 MiB
+# ladder-rung	512	2.8	2.8	1	19.0	18.2	21.1	52.54	rounds=5x21 medians=[18.2, 17.2, 19.8, 17.4, 19.8] spread=13.14% (escalated x5)	false	7705	0, 21641 MiB, 24463 MiB	198,262,6466,186762,28718,25,6743,32171,72,24797,14327,42177,19860,7813,198,262,6466,1414,25,6743,36776,19860,7813,198,92,271,12966,26227,63091,11,53190,7025,198,9299,1968,2824,19860,313,198,262,6466,5157,25,9214,11,198,262,6466,23075,2291,25,21609,11,198,262,6466,7920,2291,25,21609,11,198,262,6466,1572,25257,25,21609,11,198,262,6466,1572,93720,73709,25,21609,11,198,262,6466,1572,73234,73709,25,21609,11,198,262,6466,1901,10474,25,21609,11,198,262,6466,32313,38061,25,281,18,17,11,198
+
+# ladder-jitter	rung=512	arm=rung-default	n=103 mean=19.03 med=18.22 sd=2.566 cv=13.48% p99=28.45 max=28.46 outliers_1.5x=5
+# ladder-progress	fill=2048	elapsed_s=8.2	0, 22089 MiB, 24463 MiB
+# ladder-rung	2048	8.2	11.0	1	28.3	27.9	30.2	35.31	rounds=5x21 medians=[27.9, 29.2, 29.1, 27.9, 26.3] spread=9.94% (escalated x5)	false	7767	0, 22089 MiB, 24463 MiB	26,279,3019,4874,864,799,264,28336,48113,13,198,12966,26227,41203,11,27007,11,14122,11,53190,7025,198,9299,7376,29449,19860,313,198,262,1013,18184,1667,19,25,220,16,21,45759,40186,43,3191,10806,20618,11,220,16,16,20,17,7920,11,220,16,21,14208,11,10582,220,16,21,11,220,17,87,17,10562,13,198,262,30125,1667,19,45670,32016,313,198,285,7920,2291,25,560,18,17,11,198,285,1572,25257,25,560,18,17,11,198,285,1572,73709,25,560,18,17,11,198,285,10582,2291
+
+# ladder-jitter	rung=2048	arm=rung-default	n=103 mean=28.32 med=27.91 sd=2.693 cv=9.51% p99=37.25 max=39.11 outliers_1.5x=0
+Error: DriverError(CUDA_ERROR_OUT_OF_MEMORY, "out of memory")
+Command exited with non-zero status 1
+	Command being timed: "/home/avifenesh/projects/inference/memra-qwen4/target/release/qwen4exp_real_gate /home/avifenesh/models/qwen4-35b-a3b-nvfp4 out --label dietload-promote-r3000 --ngram-mapped --host-nvfp4-banks --diet-at-load --promote-experts 3000 --ladder 512,2048,8192 --ladder-ids ladder-ids.txt --ladder-decode 64"
+	User time (seconds): 51.54
+	System time (seconds): 28.09
+	Percent of CPU this job got: 88%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:29.79
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 51128864
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 87385
+	Minor (reclaiming a frame) page faults: 16527218
+	Voluntary context switches: 92282
+	Involuntary context switches: 1132
+	Swaps: 0
+	File system inputs: 13454000
+	File system outputs: 64
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 1
+EXIT 1

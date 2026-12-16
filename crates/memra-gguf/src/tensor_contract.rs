@@ -358,6 +358,7 @@ pub enum QuantConstraint {
     Mxfp8Row32,
     I64,
     I32,
+    I16,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -390,6 +391,7 @@ pub enum FloatType {
 pub enum IntegerType {
     I64,
     I32,
+    I16,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -815,9 +817,11 @@ impl QuantConstraint {
     fn accepts(self, storage: &StorageLayout, shape: &[u64]) -> bool {
         match self {
             Self::FloatOnly => matches!(storage, StorageLayout::Float(_)),
-            // A standalone I32 tensor (the hy_v4_flash Engram token map) binds only through an
-            // explicit `I32` requirement, never as a weight of the canonical contract.
-            Self::Weight => !matches!(storage, StorageLayout::Integer(IntegerType::I32)),
+            // A token map or packed trellis is not a standalone canonical weight.
+            Self::Weight => !matches!(
+                storage,
+                StorageLayout::Integer(IntegerType::I32 | IntegerType::I16)
+            ),
             Self::ExactFloat(expected) => {
                 matches!(storage, StorageLayout::Float(actual) if *actual == expected)
             }
@@ -865,6 +869,7 @@ impl QuantConstraint {
             ),
             Self::I64 => matches!(storage, StorageLayout::Integer(IntegerType::I64)),
             Self::I32 => matches!(storage, StorageLayout::Integer(IntegerType::I32)),
+            Self::I16 => matches!(storage, StorageLayout::Integer(IntegerType::I16)),
         }
     }
 }

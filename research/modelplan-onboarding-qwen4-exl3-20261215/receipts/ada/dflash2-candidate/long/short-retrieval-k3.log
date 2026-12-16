@@ -1,0 +1,10 @@
+[dspark] precision=q4 (MEMRA_DFLASH_PREC unset)
+[dspark] harvest=dflash (checkpoint census dflash2=true strategy_dspark=false, MEMRA_DSPARK_HARVEST unset)
+[dspark] verify-window=Ladder (signal dflash2 selector-q, profile memra-server, MEMRA_DSPARK_VT unset)
+[topk-shards] engaged: rows=3 cols=248320 k=16 shards=16 (MEMRA_TOPK_SHARDS=1)
+[dflash-kv-ring] compact keep_from=2040 kept=2056 phys_rows=4120
+[dflash-kv-ring] compact keep_from=4088 kept=2056 phys_rows=4120
+[dflash-kv-ring] compact keep_from=6136 kept=2056 phys_rows=4120
+[dflash-kv-ring] compact keep_from=8184 kept=2056 phys_rows=4120
+[dflash-kv-ring] compact keep_from=10232 kept=2056 phys_rows=4120
+[dflash-kv-ring] compact keep_from=12280 kept=2056 phys_rows=4120

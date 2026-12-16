@@ -1,6 +1,6 @@
 //! DFlash2 drafter parity gate (lane/dflash2-port-20260820): the memra loader +
 //! conv-wrapped forward + windowed attention + candidate-selector walk on the z-lab
-//! q38 DFlash2 export must reproduce the z-lab reference (`dflash/model.py`,
+//! symmetric or causal DFlash2 export must reproduce the z-lab reference (`dflash/model.py`,
 //! sha-pinned; tools/dflash2_oracle.py flat dumps) on fixed-seed synthetic inputs.
 //!
 //! Stages and bars (calibration inherited from dflash_parity/dspark_q38_parity: the
@@ -17,9 +17,10 @@
 //! HARVEST: DFlash2 is mask-fill by construction (manifest harvest=dflash asserted;
 //! anything else REFUSES — DSPARK-POSTMORTEM-20260820.md discipline).
 //!
-//! Run with MEMRA_DFLASH_PREC=bf16 (parity precision class).
+//! Run with MEMRA_DFLASH_PREC=bf16 and NVIDIA_TF32_OVERRIDE=0. Append
+//! `--causal` for an explicitly causal export.
 use memra_engine::Engine;
-use memra_engine::dflash::DflashDraft;
+use memra_engine::dflash::{DflashDraft, DflashKv};
 
 #[path = "../parity_geometry.rs"]
 mod parity_geometry;
@@ -27,12 +28,14 @@ use parity_geometry::{Geometry, expect_len, join_bool, join_usize, manifest_path
 
 fn read_f32(p: &str) -> Vec<f32> {
     let b = std::fs::read(p).unwrap_or_else(|e| panic!("{p}: {e}"));
+    assert!(b.len().is_multiple_of(4), "{p}: partial f32");
     b.chunks_exact(4)
         .map(|c| f32::from_le_bytes([c[0], c[1], c[2], c[3]]))
         .collect()
 }
 fn read_u32(p: &str) -> Vec<u32> {
     let b = std::fs::read(p).unwrap_or_else(|e| panic!("{p}: {e}"));
+    assert!(b.len().is_multiple_of(4), "{p}: partial u32");
     b.chunks_exact(4)
         .map(|c| u32::from_le_bytes([c[0], c[1], c[2], c[3]]))
         .collect()
@@ -42,6 +45,10 @@ fn rel_gate(name: &str, got: &[f32], want: &[f32], bar: f32) -> bool {
     assert_eq!(got.len(), want.len(), "{name}: length mismatch");
     let (mut md, mut mi) = (0f32, 0usize);
     for (i, (a, b)) in got.iter().zip(want).enumerate() {
+        if !a.is_finite() || !b.is_finite() {
+            eprintln!("{name}: nonfinite at {i}: got {a}, want {b}");
+            return false;
+        }
         let d = (a - b).abs();
         if d > md {
             md = d;
@@ -63,7 +70,7 @@ fn rel_gate(name: &str, got: &[f32], want: &[f32], bar: f32) -> bool {
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let ckpt = std::env::args()
         .nth(1)
-        .expect("usage: dflash2_parity <export_dir> <dump_dir>");
+        .expect("usage: dflash2_parity <export_dir> <dump_dir> [--causal]");
     let cache = std::env::args().nth(2).expect("dump dir");
     if std::env::var("MEMRA_DFLASH_PREC").as_deref() != Ok("bf16") {
         panic!("parity gate requires MEMRA_DFLASH_PREC=bf16");
@@ -83,7 +90,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         );
     }
     let e = Engine::new(0)?;
-    let mut m = DflashDraft::load(&e, std::path::Path::new(&ckpt))?;
+    let path = std::path::Path::new(&ckpt);
+    let mut m = match std::env::args().nth(3).as_deref() {
+        None => DflashDraft::load(&e, path)?,
+        Some("--causal") => DflashDraft::load_causal_dflash2(&e, path)?,
+        Some(_) => return Err("expected --causal or no mask override".into()),
+    };
     let c = &m.cfg;
     println!(
         "loaded dflash2 draft: {} layers, hidden {}, block {}, taps {:?}, window {} \
@@ -213,7 +225,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     );
 
     // ---- stage 3w: REDUCED-window forward (ctx crosses the window; per-query
-    // old-side masking must match the reference's symmetric mask) ----
+    // old-side masking must match the reference's configured mask) ----
     let taps_win = read_f32(&format!("{cache}/dflash2-taps_win.f32"));
     if let Err(msg) = expect_len(
         "dflash2-taps_win.f32",
@@ -230,11 +242,38 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let saved_window = m.cfg.sliding_window;
     m.cfg.sliding_window = win_window; // gate-scoped override, mirrors the oracle's
     let fin_win = m.forward(&e, &taps_win_d, &noise_d, &pos_win, win_ctx)?;
+    let mut kv = DflashKv::new(&e, &m.cfg, win_ctx)?;
+    // Leave a transient block in the cache, commit only three real
+    // context rows over it, then compare to a full fresh reference.
+    let split = win_ctx.checked_sub(3).ok_or("short window fixture")?;
+    let ctxf = m.ctx_features(&e, &taps_win_d, split)?;
+    m.ingest_ctx(&e, &mut kv, &ctxf, &pos_win[..split], split)?;
+    m.forward_round(&e, &mut kv, &noise_d, &pos_win[split..split + b])?;
+    assert_eq!(kv.len, split);
+    let tail = e.htod(&taps_win[split * n_taps * h..])?;
+    let ctxf = m.ctx_features(&e, &tail, 3)?;
+    m.ingest_ctx(&e, &mut kv, &ctxf, &pos_win[split..win_ctx], 3)?;
+    let expected = read_f32(&format!("{cache}/dflash2-final_win.f32"));
+    let cached = m.forward_round(&e, &mut kv, &noise_d, &pos_win[win_ctx..])?;
+    ok &= rel_gate("cached window", &e.dtoh(&cached)?, &expected, 2e-3);
+    if m.cfg.is_causal == Some(true) {
+        for rows in 2..b {
+            let inputs = e.htod(&noise[..rows * h])?;
+            let short = m.forward_round(&e, &mut kv, &inputs, &pos_win[win_ctx..win_ctx + rows])?;
+            ok &= rel_gate(
+                &format!("causal prefix {rows}"),
+                &e.dtoh(&short)?,
+                &expected[..rows * h],
+                2e-3,
+            );
+            assert_eq!(kv.len, win_ctx);
+        }
+    }
     m.cfg.sliding_window = saved_window;
     ok &= rel_gate(
         "final_win (window mask)",
         &e.dtoh(&fin_win)?,
-        &read_f32(&format!("{cache}/dflash2-final_win.f32")),
+        &expected,
         2e-3,
     );
 

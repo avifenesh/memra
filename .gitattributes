@@ -121,4 +121,10 @@ crates/memra-engine/third_party/cutlass/** -text -whitespace linguist-vendored
 research/admit-idle-class-20261113/cpu/*.log -text whitespace=-blank-at-eol,-blank-at-eof
 research/admit-idle-class-20261113/gb10/** -text whitespace=-blank-at-eol,-blank-at-eof
 research/admit-idle-class-20261113/cpu-fold/** -text whitespace=-blank-at-eol,-blank-at-eof
+
+# Preserve the Qwen4 profiler output, responses and sanitizer transcript as captured.
+research/qwen4moe-5090-20261212/layout/*/pcie-dmon.txt -text whitespace=-blank-at-eol
+research/qwen4moe-5090-20261212/layout/prof/**/*.txt -text whitespace=-blank-at-eol,-blank-at-eof
+research/qwen4moe-5090-20261212/layout/serve/smoke*-chat.txt -text whitespace=-blank-at-eof
+research/qwen4moe-4090-20261214/receipts-box/q4ship/runs/ada-pf3.log -text whitespace=-blank-at-eol
 research/admit-idle-class-20261113/rtx5090/** -text whitespace=-blank-at-eol,-blank-at-eof

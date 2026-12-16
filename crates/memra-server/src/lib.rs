@@ -139,6 +139,7 @@ pub mod metering;
 mod multi_choice;
 mod prefill_receipt;
 pub mod prime_fairness;
+mod qwen4exp_serve;
 mod request_log;
 mod request_metrics;
 mod responses_api;
@@ -7317,6 +7318,12 @@ pub async fn serve_with(wiring: ServerWiring) -> Result<(), Box<dyn std::error::
     );
     if live > 0 {
         eprintln!("[server] {live} hy_v4_flash serving thread(s) still in a step; exiting anyway");
+    }
+    let live = crate::qwen4exp_serve::join_threads(
+        deadline.saturating_duration_since(std::time::Instant::now()),
+    );
+    if live > 0 {
+        eprintln!("[server] {live} qwen4_moe serving thread(s) still in a step; exiting anyway");
     }
     Ok(())
 }

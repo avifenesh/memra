@@ -1,0 +1,86 @@
+[server] build: memra-0.141.1-fad3231feb39 (id: source-tree, git: ef9f6158e7aa)
+[server] starting; models config = [("qwen4", "/home/avifenesh/models/qwen4-35b-a3b-nvfp4", None)]
+[worker-affinity] off (MEMRA_WORKER_CPUSET / MEMRA_WORKER_AFFINITY unset or =0)
+[gpu-watch] Xid source: journalctl -k -f (/dev/kmsg unreadable — kernel.dmesg_restrict)
+[gpu-watch] on: every 60s, probe deadline 10s, fatal after 3 consecutive misses (MEMRA_GPU_PROBE_MISSES), fatal Xid [48, 64, 79, 94, 95, 119, 120]
+[worker] Engine ready (device=0, MEMRA_FAST=true)
+[worker] loading model "qwen4" <- /home/avifenesh/models/qwen4-35b-a3b-nvfp4
+[q4e-serve] qwen4: loaded in 82.9s; 35 expert layers promoted (14.8 GiB), hostcache on 5 host layers (1080 MiB)
+[q4e-serve] qwen4: warm-up 4096 + 1 tokens in 2.0s
+[spec-gate] policy placement=single-or-non-pp2 LOW=2 HIGH=4 source=placement-default spec-admission=on
+[spec-k] automatic table: prompt<1024 -> K=3; cold-long -> K=2; prompt>= 1024 and cached>= 1024 -> K=2 (K=5 when the loaded MTP head is rank-trimmed), greedy only: a sampled request takes its cold rung
+[route-contract] model="qwen4" route=qwen4exp-thread capacity=4 sessions implemented=[capacity,occupancy,progress,fault-ownership,shutdown-ownership,memory-cost,prime-fairness,service-metrics] refused=[rewrite-qualification: the qwen4_moe route runs the qwen4_exp engine's own program]
+[prefix-cache] WARNING: derived budget is 0 B after the boot free-VRAM reserve clamp; prefix caching disabled
+[admission] idle capacity (post-load, cache empty): dev0 free 4930MB (pool used 19962MB)
+[admit-mem] door=OFF open_output_tokens=32768 defer_budget_ms=8000 (not the receipted card; the single-card default of the RTX PRO 6000 Blackwell Workstation Edition: armed, admission charges prompt+output, the reclaim flush demotes to the host tier before dropping, and a memory defer past the budget refuses 429 instead of queueing past the client's deadline)
+[admit-oom] batch OOM recovery: ON (RTX 5090 Laptop GPU: an untouched batched chunk takes one reclaim rung and retries once)
+[admission] prefill workspace: held (RTX 5090 Laptop: a single-device slab prime is charged what it allocates beside the resident slab; concat batches fit free memory)
+[kv-vmm] door=OFF (pooled K/V planes: the on-demand planes are the default on the RTX PRO 6000 Blackwell Workstation Edition only)
+[server] worker ready; serving models: ["qwen4"]
+[server] listening on http://127.0.0.1:30000
+[meter] admit id=chatcmpl-37fd94f376966bdbf749a738fa3b3981 tenant=default lane=interactive model="qwen4"
+[q4e-ttft] request_id="chatcmpl-37fd94f376966bdbf749a738fa3b3981" prompt=17 cached=0 since_render=101ms since_admit=100ms restore=0.0ms prefill=99.8ms snapshot=0.5ms prefill_calls=2
+[meter] admit id=chatcmpl-5ff72b84b79b966e797307300f94ae1f tenant=default lane=interactive model="qwen4"
+[q4e-reuse] slot 0 busy=false point=12 prompt=17186 common=3 cap_ok=false
+[q4e-ttft] request_id="chatcmpl-5ff72b84b79b966e797307300f94ae1f" prompt=17186 cached=0 since_render=6609ms since_admit=6608ms restore=0.0ms prefill=6607.1ms snapshot=0.6ms prefill_calls=6
+[meter] admit id=chatcmpl-cb19be3da0a3924973bf848dbc0976b8 tenant=default lane=interactive model="qwen4"
+[q4e-reuse] slot 0 busy=false point=12 prompt=659 common=3 cap_ok=true
+[q4e-reuse] slot 1 busy=false point=17181 prompt=659 common=3 cap_ok=true
+[q4e-ttft] request_id="chatcmpl-cb19be3da0a3924973bf848dbc0976b8" prompt=659 cached=0 since_render=334ms since_admit=334ms restore=0.0ms prefill=333.7ms snapshot=0.3ms prefill_calls=2
+[meter] admit id=chatcmpl-30a4e9901cfb08d23874c4148dc3ae00 tenant=default lane=interactive model="qwen4"
+[meter] admit id=chatcmpl-44097958cbba6bc7439e0f38317271c1 tenant=default lane=interactive model="qwen4"
+[meter] admit id=chatcmpl-ff63c3e8725209baa77b47845eeabd17 tenant=default lane=interactive model="qwen4"
+[meter] admit id=chatcmpl-096d98c2ef76fdf071a18cd569868d34 tenant=default lane=interactive model="qwen4"
+[q4e-reuse] slot 0 busy=false point=12 prompt=660 common=3 cap_ok=true
+[q4e-reuse] slot 1 busy=false point=17181 prompt=660 common=3 cap_ok=true
+[q4e-reuse] slot 2 busy=false point=654 prompt=660 common=4 cap_ok=true
+[q4e-ttft] request_id="chatcmpl-30a4e9901cfb08d23874c4148dc3ae00" prompt=660 cached=0 since_render=331ms since_admit=331ms restore=0.0ms prefill=330.5ms snapshot=0.2ms prefill_calls=2
+[q4e-reuse] slot 0 busy=false point=12 prompt=682 common=3 cap_ok=true
+[q4e-reuse] slot 1 busy=false point=17181 prompt=682 common=3 cap_ok=true
+[q4e-reuse] slot 2 busy=false point=654 prompt=682 common=4 cap_ok=true
+[q4e-reuse] slot 3 busy=true point=655 prompt=682 common=4 cap_ok=true
+[q4e-reuse] slot 1 busy=false point=17181 prompt=645 common=3 cap_ok=true
+[q4e-reuse] slot 2 busy=false point=654 prompt=645 common=4 cap_ok=true
+[q4e-reuse] slot 3 busy=true point=655 prompt=645 common=5 cap_ok=true
+[q4e-reuse] slot 2 busy=false point=654 prompt=687 common=4 cap_ok=true
+[q4e-reuse] slot 3 busy=true point=655 prompt=687 common=4 cap_ok=true
+[q4e-ttft] request_id="chatcmpl-44097958cbba6bc7439e0f38317271c1" prompt=682 cached=0 since_render=657ms since_admit=317ms restore=0.0ms prefill=315.8ms snapshot=0.3ms prefill_calls=2
+[q4e-ttft] request_id="chatcmpl-ff63c3e8725209baa77b47845eeabd17" prompt=645 cached=0 since_render=974ms since_admit=634ms restore=0.0ms prefill=316.7ms snapshot=0.2ms prefill_calls=2
+[q4e-ttft] request_id="chatcmpl-096d98c2ef76fdf071a18cd569868d34" prompt=687 cached=0 since_render=1299ms since_admit=960ms restore=0.0ms prefill=325.2ms snapshot=0.2ms prefill_calls=2
+[meter] admit id=chatcmpl-84ad7f55e5f0da2226e2ed7a79148956 tenant=default lane=interactive model="qwen4"
+[meter] admit id=chatcmpl-4a26c6b4f9f0a972bbffde24f71a7ee3 tenant=default lane=interactive model="qwen4"
+[meter] admit id=chatcmpl-16848c81eff7396a6555bbdd8f73fee5 tenant=default lane=interactive model="qwen4"
+[meter] admit id=chatcmpl-d0b0bdbd0f4cd8edcfbd02d5da8bbaed tenant=default lane=interactive model="qwen4"
+[q4e-reuse] slot 0 busy=false point=677 prompt=8674 common=4 cap_ok=false
+[q4e-reuse] slot 1 busy=false point=640 prompt=8674 common=5 cap_ok=false
+[q4e-reuse] slot 2 busy=false point=682 prompt=8674 common=4 cap_ok=false
+[q4e-reuse] slot 3 busy=false point=655 prompt=8674 common=5 cap_ok=false
+[q4e-reuse] slot 0 busy=false point=677 prompt=8076 common=4 cap_ok=false
+[q4e-reuse] slot 1 busy=false point=640 prompt=8076 common=4 cap_ok=false
+[q4e-reuse] slot 2 busy=false point=682 prompt=8076 common=5 cap_ok=false
+[q4e-reuse] slot 0 busy=false point=677 prompt=8020 common=4 cap_ok=false
+[q4e-reuse] slot 1 busy=false point=640 prompt=8020 common=4 cap_ok=false
+[q4e-reuse] slot 0 busy=false point=677 prompt=7788 common=4 cap_ok=false
+[q4e-ttft] request_id="chatcmpl-84ad7f55e5f0da2226e2ed7a79148956" prompt=8674 cached=0 since_render=3450ms since_admit=3449ms restore=0.0ms prefill=3446.0ms snapshot=0.6ms prefill_calls=4
+[q4e-ttft] request_id="chatcmpl-4a26c6b4f9f0a972bbffde24f71a7ee3" prompt=8076 cached=0 since_render=6413ms since_admit=4967ms restore=0.0ms prefill=2998.7ms snapshot=0.6ms prefill_calls=4
+[q4e-ttft] request_id="chatcmpl-16848c81eff7396a6555bbdd8f73fee5" prompt=8020 cached=0 since_render=9497ms since_admit=8086ms restore=0.0ms prefill=3078.9ms snapshot=0.4ms prefill_calls=4
+[q4e-ttft] request_id="chatcmpl-d0b0bdbd0f4cd8edcfbd02d5da8bbaed" prompt=7788 cached=0 since_render=12258ms since_admit=10881ms restore=0.0ms prefill=2767.7ms snapshot=0.5ms prefill_calls=3
+[meter] admit id=chatcmpl-2b592764ad2cd734196a15d2608e29b7 tenant=default lane=interactive model="qwen4"
+[meter] admit id=chatcmpl-ae74c170d04039033af2048419b748cd tenant=default lane=interactive model="qwen4"
+[meter] admit id=chatcmpl-61a8f612f734f67dddba03d5c54bd66f tenant=default lane=interactive model="qwen4"
+[meter] admit id=chatcmpl-7ef61d8616d0eea96c98421a42877e1b tenant=default lane=interactive model="qwen4"
+[q4e-ttft] request_id="chatcmpl-2b592764ad2cd734196a15d2608e29b7" prompt=7824 cached=7783 since_render=290ms since_admit=289ms restore=0.8ms prefill=288.2ms snapshot=0.5ms prefill_calls=2
+[q4e-ttft] request_id="chatcmpl-ae74c170d04039033af2048419b748cd" prompt=8710 cached=8669 since_render=542ms since_admit=245ms restore=0.5ms prefill=243.0ms snapshot=0.5ms prefill_calls=2
+[q4e-ttft] request_id="chatcmpl-61a8f612f734f67dddba03d5c54bd66f" prompt=8056 cached=8015 since_render=779ms since_admit=487ms restore=0.4ms prefill=241.2ms snapshot=0.4ms prefill_calls=2
+[q4e-ttft] request_id="chatcmpl-7ef61d8616d0eea96c98421a42877e1b" prompt=8112 cached=8071 since_render=1018ms since_admit=728ms restore=0.4ms prefill=240.9ms snapshot=0.4ms prefill_calls=2
+[meter] admit id=chatcmpl-c0d75a95282bc6adcbc52bc32dec99ba tenant=default lane=interactive model="qwen4"
+[meter] admit id=chatcmpl-21ef7dadc1ee79645a9d6d5e3a9aff9b tenant=default lane=interactive model="qwen4"
+[meter] admit id=chatcmpl-a08df0240db17bee568c9b134d67fbd6 tenant=default lane=interactive model="qwen4"
+[meter] admit id=chatcmpl-adf6b79c20b555ff8641be4e1f050775 tenant=default lane=interactive model="qwen4"
+[q4e-ttft] request_id="chatcmpl-c0d75a95282bc6adcbc52bc32dec99ba" prompt=8739 cached=8705 since_render=225ms since_admit=225ms restore=0.6ms prefill=223.8ms snapshot=0.5ms prefill_calls=2
+[q4e-ttft] request_id="chatcmpl-21ef7dadc1ee79645a9d6d5e3a9aff9b" prompt=7853 cached=7819 since_render=449ms since_admit=219ms restore=0.4ms prefill=217.2ms snapshot=0.5ms prefill_calls=2
+[q4e-ttft] request_id="chatcmpl-a08df0240db17bee568c9b134d67fbd6" prompt=8141 cached=8107 since_render=666ms since_admit=439ms restore=0.4ms prefill=220.0ms snapshot=0.4ms prefill_calls=2
+[q4e-ttft] request_id="chatcmpl-adf6b79c20b555ff8641be4e1f050775" prompt=8085 cached=8051 since_render=879ms since_admit=657ms restore=0.4ms prefill=217.2ms snapshot=0.3ms prefill_calls=2
+[server] SIGTERM: draining (0 in flight, deadline 30s)
+[server] drain complete in 0.0s; exiting
+[server] GPU worker shutdown complete

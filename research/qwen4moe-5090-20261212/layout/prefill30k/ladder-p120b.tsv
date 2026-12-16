@@ -1,0 +1,10 @@
+# qwen4exp_real_gate	label=p120b	binary_sha256=5dc193f8a0c8376293b98a763a2136a0c1f599dca779ab2583119453872fbcf9	ckpt=/home/avifenesh/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=true	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
+# cache	kv_quant=q8_0/q8_0	idxq=q8	golden_pin=false	seams_env=kvq,idxq=q8,trunkw8,hostcache=128
+# ladder	rungs=[122880]	chunk=1024	decode=128	kv_dev1=false	spec=None	ids=140000	cap=123156
+# vram	pre-ladder	0, 20359 MiB, 24463 MiB
+rung	prefill_seg_s	prefill_cum_s	chunks	decode_warm_mean_ms	decode_median_ms	decode_p90_ms	tok_per_s	timing_rounds	looped	host_rss_mib	vram	continuation_ids
+# hostcache	rung=122880	slots=128	hits=3080	misses=280	hit_rate=0.9167
+# idxdec	rung=122880	device_rows=2100	audited_rows=0
+122880	86.3	86.3	120	9.7	9.7	10.0	103.19	rounds=5x42 medians=[9.6, 9.6, 9.8, 9.8, 9.7] spread=2.32% (escalated x5)	false	9252	0, 23273 MiB, 24463 MiB	440,264,74988,33,11,307,54962,67,60,63,18169,8059,1881,1070,13,198,262,1013,198,262,1013,78877,9743,33684,25,1510,17655,11607,14116,63,995,874,11484,6560,506,660,1892,424,14428,1510,379,28,15,486,77,25257,63,198,262,1013,383,279,5839,4560,579,4129,11,748,440,279,5817,1724,321,264,542,20318,5144,63393,198,262,1013,20791,1396,20952,364,279,8434,17102,6,13224,557,1301,888,87567,11,791,2923,13,198,262,1013,2088,38012,383,264,5140,220,21,15,15,15,6505,888,9040,20,830,16,21,387,17,47,25,220,22,13,19,5972,220,17,15,23,13,24,9341,2600,506,417,28,16,318,17,23,87,681,220,19,22,13,19,198,262,1013,5972,220,21,20,22,13,15,506,417,28,23,318,16,18,13,24,87,553,11721,4490,321,660,2250,1510,17655,1402,730,2294,344,63,33389,49125,198,262,1013,383,421,2124,11,1521,13984,15339,460,18922,5639,1892,279,7652,557,10213,198,262,1013,4906,11,321,264,5983,4581,2022,11269,29787,424,13,198,262,1013,198,262
+# ladder-jitter	rung=122880	arm=rung-default	n=208 mean=9.69 med=9.68 sd=0.272 cv=2.81% p99=10.43 max=10.47 outliers_1.5x=0

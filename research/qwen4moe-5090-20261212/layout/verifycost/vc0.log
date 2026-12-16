@@ -1,0 +1,100 @@
+# qwen4exp_real_gate	label=vc0	binary_sha256=e2a42553731d91db0582a855544d1e62b3928a30acf54b5ff3d08cf68bba50a4	ckpt=/home/avifenesh/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=true	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
+# cache	kv_quant=q8_0/q8_0	idxq=q8	golden_pin=true	seams_env=kvq,idxq=q8,trunkw8,hostcache=0
+# vram	post-engine	0, 329 MiB, 24463 MiB
+# load	37.6s
+# vram	post-load	0, 4969 MiB, 24463 MiB
+# trunk-w8-diet	freed=1733.2MiB
+# vram	post-w8-diet	0, 6025 MiB, 24463 MiB	pool_used=2805MiB pool_reserved=5728MiB
+# pool	pre-promote	pool_used=2805MiB pool_reserved=5728MiB
+# promote-experts	reserve=4800MiB	budget=14952.8MiB	layers=34	bytes=14688.1MiB
+# vram	post-promote	0, 18121 MiB, 24463 MiB
+# qwen4exp_real_gate	label=vc0	binary_sha256=e2a42553731d91db0582a855544d1e62b3928a30acf54b5ff3d08cf68bba50a4	ckpt=/home/avifenesh/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=true	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
+# cache	kv_quant=q8_0/q8_0	idxq=q8	golden_pin=true	seams_env=kvq,idxq=q8,trunkw8,hostcache=0
+# verify-cost-probe t=1 (spec_k=0) reps=2 chunks_per_rep=6 depth=30720 prompt_len=600
+# COST PROBE ONLY — the vfuse arm leaves no rewind stash; its state is throwaway and no chain identity is claimed on it
+rep	arm	t	ms_per_chunk_median	ms_per_chunk_min	ms_per_chunk_max
+0	exact	1	17.014	16.549	17.719
+0	vfuse	1	16.788	16.592	17.347
+1	exact	1	16.977	16.835	17.011
+1	vfuse	1	16.673	16.625	16.968
+2	exact	1	16.739	16.560	16.912
+2	vfuse	1	16.964	16.735	17.291
+3	exact	1	17.058	16.699	17.132
+3	vfuse	1	16.648	16.571	16.982
+4	exact	1	16.905	16.684	17.033
+4	vfuse	1	17.338	17.130	17.506
+# arm exact	reps=5	median_ms=16.977	spread_abs_ms=0.318	spread_rel=1.8742%
+# arm vfuse	reps=5	median_ms=16.788	spread_abs_ms=0.690	spread_rel=4.1078%
+# escalation	pair=exact-vs-vfuse	rule=a	reps 2->5	spread_rel_exact=0.2173%	spread_rel_vfuse=0.6898%	verdict_ms=0.225	pooled_spread_ms=0.076
+# plain_t1_step_ms	16.998	(same hold, same residency)
+# verdict	exact_ms=16.977	vfuse_ms=16.788	speedup_vfuse_over_exact=1.0112	saved_ms_per_round=0.188
+
+# verify-cost receipt: /home/avifenesh/projects/inference/memra-qwen4/research/qwen4moe-5090-20261212/layout/prefill30k/verify-cost-k1-vc0.tsv
+# qwen4exp_real_gate	label=vc0	binary_sha256=e2a42553731d91db0582a855544d1e62b3928a30acf54b5ff3d08cf68bba50a4	ckpt=/home/avifenesh/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=true	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
+# cache	kv_quant=q8_0/q8_0	idxq=q8	golden_pin=true	seams_env=kvq,idxq=q8,trunkw8,hostcache=0
+# verify-cost section split t=1 chunks=6 depth=30720 (prof: sync-bounded, shares are the signal)
+arm	section	calls_per_chunk	total_ms	ms_per_chunk	pct_of_attributed
+exact	moe.pfmoe	106.7	5641.5	940.251	38.4
+exact	qsa.fa_mask	25.0	3294.9	549.155	22.5
+exact	hyper.read	306.7	1123.8	187.307	7.7
+exact	gdn.conv_scan	115.0	1106.7	184.453	7.5
+exact	qsa.idx_host	25.0	867.3	144.556	5.9
+exact	gdn.proj	115.0	811.0	135.170	5.5
+exact	gdn.norm_gate_out	115.0	375.9	62.646	2.6
+exact	qsa.proj	38.3	268.3	44.722	1.8
+exact	moe.shared	153.3	236.3	39.390	1.6
+exact	hyper.write	306.7	227.6	37.936	1.6
+exact	ple.host_ngram_gather	3.8	153.0	25.505	1.0
+exact	moe.router	153.3	138.5	23.079	0.9
+exact	qsa.gate_wo	38.3	132.2	22.041	0.9
+exact	moe.dequant	56.0	66.8	11.129	0.5
+exact	entry.embed	3.8	46.7	7.784	0.3
+exact	ple.key_gate	3.8	40.5	6.746	0.3
+exact	logits.dtoh	1.5	38.3	6.383	0.3
+exact	qsa.idx_proj	38.3	29.2	4.865	0.2
+exact	ple.h2d	3.8	18.4	3.060	0.1
+exact	lm_head	1.5	16.2	2.696	0.1
+exact	ple.conv_write	3.8	13.5	2.248	0.1
+exact	moe.expert_gemms	56.0	8.8	1.460	0.1
+exact	moe.sel_grouped	39.7	8.3	1.387	0.1
+exact	moe.idx_gather	56.0	4.1	0.685	0.0
+exact	qsa.sdpa_fd	11.7	2.8	0.464	0.0
+exact	qsa.fa	1.7	2.3	0.380	0.0
+exact	exit.mixer	1.5	0.9	0.157	0.0
+exact	moe.reduce	7.0	0.4	0.063	0.0
+vfuse	moe.pfmoe	106.7	5618.2	936.363	38.6
+vfuse	qsa.fa_mask	25.0	3252.8	542.141	22.4
+vfuse	hyper.read	306.7	1114.4	185.728	7.7
+vfuse	gdn.conv_scan	115.0	1093.9	182.318	7.5
+vfuse	qsa.idx_host	25.0	868.1	144.681	6.0
+vfuse	gdn.proj	115.0	798.6	133.100	5.5
+vfuse	gdn.norm_gate_out	115.0	369.6	61.598	2.5
+vfuse	qsa.proj	38.3	264.0	44.008	1.8
+vfuse	moe.shared	153.3	233.1	38.856	1.6
+vfuse	hyper.write	306.7	225.1	37.514	1.5
+vfuse	ple.host_ngram_gather	3.8	142.9	23.824	1.0
+vfuse	moe.router	153.3	138.3	23.045	1.0
+vfuse	qsa.gate_wo	38.3	129.2	21.531	0.9
+vfuse	moe.dequant	56.0	67.0	11.166	0.5
+vfuse	entry.embed	3.8	44.7	7.455	0.3
+vfuse	ple.key_gate	3.8	40.5	6.742	0.3
+vfuse	logits.dtoh	1.5	37.4	6.239	0.3
+vfuse	qsa.idx_proj	38.3	28.8	4.803	0.2
+vfuse	ple.h2d	3.8	17.8	2.967	0.1
+vfuse	lm_head	1.5	16.2	2.695	0.1
+vfuse	ple.conv_write	3.8	13.4	2.241	0.1
+vfuse	moe.expert_gemms	56.0	9.1	1.517	0.1
+vfuse	moe.sel_grouped	39.7	8.4	1.394	0.1
+vfuse	moe.idx_gather	56.0	4.4	0.738	0.0
+vfuse	qsa.sdpa_fd	11.7	2.8	0.465	0.0
+vfuse	qsa.fa	1.7	2.3	0.382	0.0
+vfuse	exit.mixer	1.5	0.9	0.158	0.0
+vfuse	moe.reduce	7.0	0.4	0.064	0.0
+
+# verify-cost sections receipt: /home/avifenesh/projects/inference/memra-qwen4/research/qwen4moe-5090-20261212/layout/prefill30k/verify-cost-sections-k1-vc0.tsv
+# greedy prompt 0: first_divergence=0 matched=0/1 prefill=0.40s mean_decode=-0.0ms
+# greedy receipt: /home/avifenesh/projects/inference/memra-qwen4/research/qwen4moe-5090-20261212/layout/prefill30k/greedy-gate-vc0.tsv
+EXIT 0

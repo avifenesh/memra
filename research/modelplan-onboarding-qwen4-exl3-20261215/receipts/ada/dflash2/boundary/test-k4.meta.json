@@ -1,0 +1,10 @@
+{
+  "manifest": "4e8f6e748ae644b773321b11501eb954c24095cdac506a6bba83fc08dbaf4571",
+  "binary": "2f0bb53493aff311762a94317ceab3a049ed8f0851e8f64509ec3f23c193bfb7",
+  "inputs": "25fa066100e900d80d14e6316471ec9a4f78f20e3f219130bb9139cc307fe905",
+  "settings": {
+    "MEMRA_DFLASH_PREC": "q4",
+    "MEMRA_Q4E_EXL3_TRUNK": "bf16",
+    "MEMRA_Q4E_SEAMS": "kvq,idxq=q8,trunkw8=0,graph=0"
+  }
+}

@@ -1,0 +1,26 @@
+# qwen4exp_real_gate	label=ada-prof	binary_sha256=aedb60fdbed97cf5c98769e7f58eba8d50e0cc1751e6c88b89a73ef7d957465a	ckpt=/data/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=false	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
+# cache	kv_quant=q8_0/q8_0	idxq=q8	golden_pin=true	seams_env=kvq,idxq=q8,trunkw8
+# profile	steps=64	t_kv_start=14	profiled_wall_ms_per_token=11.45	attributed_ms_per_token=10.74	unprofiled_mean_ms_per_token=0.00
+section	calls_per_token	total_ms	ms_per_token	pct_of_attributed
+hyper.read	80.0	122.0	1.906	17.7
+gdn.proj	30.0	82.6	1.290	12.0
+moe.sel_grouped	40.0	81.6	1.276	11.9
+moe.shared	40.0	62.0	0.968	9.0
+moe.router	40.0	44.6	0.697	6.5
+gdn.conv_scan	30.0	42.4	0.662	6.2
+gdn.norm_gate_out	30.0	41.1	0.642	6.0
+lm_head	1.0	37.5	0.586	5.5
+hyper.write	80.0	31.6	0.494	4.6
+qsa.proj	10.0	30.1	0.471	4.4
+qsa.sdpa_fd	10.0	24.1	0.376	3.5
+qsa.idx_proj	10.0	18.6	0.290	2.7
+ple.key_gate	1.0	16.6	0.259	2.4
+qsa.gate_wo	10.0	16.1	0.252	2.3
+logits.dtoh	1.0	13.8	0.216	2.0
+ple.conv_write	1.0	8.3	0.130	1.2
+ple.host_ngram_gather	1.0	5.0	0.078	0.7
+qsa.mask_h2d	10.0	4.6	0.072	0.7
+entry.embed	1.0	2.6	0.041	0.4
+exit.mixer	1.0	1.6	0.025	0.2
+ple.h2d	1.0	0.9	0.014	0.1

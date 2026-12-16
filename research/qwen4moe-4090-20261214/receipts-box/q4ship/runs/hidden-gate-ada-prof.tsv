@@ -1,0 +1,64 @@
+# qwen4exp_real_gate	label=ada-prof	binary_sha256=aedb60fdbed97cf5c98769e7f58eba8d50e0cc1751e6c88b89a73ef7d957465a	ckpt=/data/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=false	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
+# cache	kv_quant=q8_0/q8_0	idxq=q8	golden_pin=true	seams_env=kvq,idxq=q8,trunkw8
+# load_seconds=63.0
+# vram	post-load	0, 22349 MiB, 24564 MiB
+# probe_tokens=10	ids=[760, 3841, 13477, 37550, 33075, 888, 279, 15217, 5388, 13]
+# prefill_seconds=0.35
+# vram	post-prefill	0, 23437 MiB, 24564 MiB
+record	rows	cols	max_abs	max_rel	mean_abs	ref_absmax
+layer0	10	8192	1.545e-2	1.260e-2	1.793e-4	1.266e0
+layer1	10	8192	2.186e-2	1.669e-2	5.138e-4	1.336e0
+layer2	10	8192	3.206e-2	3.206e-2	1.346e-3	1.406e0
+layer3	10	8192	3.585e-2	3.585e-2	1.735e-3	1.367e0
+layer4	10	8192	1.365e-1	1.074e-1	2.709e-3	1.719e0
+layer5	10	8192	1.427e-1	1.427e-1	3.483e-3	2.484e0
+layer6	10	8192	1.433e-1	1.433e-1	3.885e-3	5.188e0
+layer7	10	8192	1.430e-1	1.430e-1	3.975e-3	5.156e0
+layer8	10	8192	1.415e-1	1.415e-1	4.356e-3	5.125e0
+layer9	10	8192	1.464e-1	1.444e-1	4.956e-3	6.094e0
+layer10	10	8192	1.513e-1	1.445e-1	5.682e-3	1.025e1
+layer11	10	8192	1.477e-1	1.453e-1	6.496e-3	1.638e1
+layer12	10	8192	1.450e-1	1.450e-1	7.314e-3	1.888e1
+layer13	10	8192	2.132e-1	2.132e-1	8.472e-3	1.888e1
+layer14	10	8192	2.233e-1	2.233e-1	9.568e-3	1.888e1
+layer15	10	8192	2.360e-1	2.360e-1	1.013e-2	1.838e1
+layer16	10	8192	2.426e-1	2.426e-1	1.087e-2	1.825e1
+layer17	10	8192	2.626e-1	2.626e-1	1.327e-2	1.812e1
+layer18	10	8192	4.709e-1	4.709e-1	1.457e-2	1.750e1
+layer19	10	8192	4.703e-1	4.703e-1	1.552e-2	1.750e1
+layer20	10	8192	4.774e-1	4.774e-1	1.664e-2	1.750e1
+layer21	10	8192	5.426e-1	5.426e-1	1.843e-2	1.750e1
+layer22	10	8192	5.496e-1	5.496e-1	2.245e-2	2.175e1
+layer23	10	8192	7.435e-1	7.435e-1	2.733e-2	2.325e1
+layer24	10	8192	7.461e-1	7.461e-1	3.038e-2	2.325e1
+layer25	10	8192	1.042e0	1.042e0	3.453e-2	3.025e1
+layer26	10	8192	1.021e0	1.021e0	4.061e-2	3.062e1
+layer27	10	8192	1.014e0	1.014e0	4.362e-2	3.062e1
+layer28	10	8192	1.017e0	1.017e0	4.687e-2	3.062e1
+layer29	10	8192	1.020e0	1.020e0	5.357e-2	3.625e1
+layer30	10	8192	1.005e0	1.005e0	5.646e-2	3.625e1
+layer31	10	8192	1.005e0	1.005e0	6.125e-2	3.625e1
+layer32	10	8192	1.013e0	1.013e0	6.640e-2	3.700e1
+layer33	10	8192	1.349e0	1.010e0	7.532e-2	5.325e1
+layer34	10	8192	1.337e0	9.928e-1	7.886e-2	5.350e1
+layer35	10	8192	1.401e0	9.829e-1	8.235e-2	5.325e1
+layer36	10	8192	1.680e0	1.287e0	1.100e-1	5.375e1
+layer37	10	8192	1.515e0	1.321e0	1.186e-1	5.350e1
+layer38	10	8192	1.671e0	1.360e0	1.260e-1	5.425e1
+layer39	10	8192	2.860e0	1.601e0	1.444e-1	5.325e1
+exit_mixer	10	2048	4.359e0	1.391e0	1.935e-1	8.550e1
+logits	10	248320	1.528e0	1.345e0	1.489e-1	2.025e1
+logits_row	max_abs	max_rel	ref_absmax	golden_top1	our_top1	match
+0	2.248e-1	1.922e-1	1.238e1	220	220	true
+1	9.945e-1	9.359e-1	1.456e1	6646	6646	true
+2	8.702e-1	8.435e-1	1.788e1	37550	37550	true
+3	1.084e0	9.882e-1	1.838e1	33075	33075	true
+4	1.385e0	8.475e-1	2.025e1	888	888	true
+5	1.479e0	1.345e0	1.962e1	279	279	true
+6	9.911e-1	9.843e-1	1.862e1	15217	15217	true
+7	1.090e0	1.090e0	1.850e1	5388	5388	true
+8	1.528e0	1.176e0	1.738e1	13	13	true
+9	1.343e0	1.256e0	1.512e1	198	198	true
+# logits_argmax_agreement	10/10
+# probe_logits	runs/probe-logits-ada-prof.bin	rows=10	vocab=248320

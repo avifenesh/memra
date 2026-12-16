@@ -479,7 +479,7 @@ extern "C" __global__ void gdn_chunk_cumgate_f32(
 // the block's 32 q/k j-rows live in smem (+1 row pad -> even-row reads land on distinct
 // banks). P is written FULL-width: zeros above the diagonal — K5's rectangular inner loop
 // relies on P[j][i>j] == 0. grid (NC, H, ceil(C/32)), block 256.
-#if !defined(MEMRA_PORTABLE_CUDA) || defined(MEMRA_HOPPER_MMA)
+#if !defined(MEMRA_PORTABLE_CUDA) || defined(MEMRA_HOPPER_MMA) || defined(MEMRA_ADA_MMA)
 struct __align__(16) GdnK2Shared {
     float kt[64][GDN_D + 1];
     float qt[32][GDN_D + 1];
@@ -1755,7 +1755,7 @@ typedef struct {
 } gdnseq_t;
 typedef struct { gdnseq_t s[8]; } gdnvl_t;
 
-#if !defined(MEMRA_PORTABLE_CUDA) || defined(MEMRA_HOPPER_MMA)
+#if !defined(MEMRA_PORTABLE_CUDA) || defined(MEMRA_HOPPER_MMA) || defined(MEMRA_ADA_MMA)
 #include <cuda_bf16.h>
 namespace k4mma {
 struct CTile { float x[4]; };
@@ -1765,14 +1765,14 @@ static __device__ __forceinline__ void ld_A(ATile& t, const __nv_bfloat16* xs0, 
     int* xi = (int*)t.x;
     const unsigned* xs = (const unsigned*)xs0 + (lane % 16)*stride_pairs + (lane / 16)*4;
     unsigned addr = (unsigned)__cvta_generic_to_shared(xs);
-    asm volatile("ldmatrix.sync.aligned.m8n8.x4.b16 {%0,%1,%2,%3}, [%4];"
+    asm volatile("ldmatrix.sync.aligned.m8n8.x4.shared.b16 {%0,%1,%2,%3}, [%4];"
         : "=r"(xi[0]),"=r"(xi[1]),"=r"(xi[2]),"=r"(xi[3]) : "r"(addr));
 }
 static __device__ __forceinline__ void ld_A_trans(ATile& t, const __nv_bfloat16* xs0, int stride_pairs, int lane){
     int* xi = (int*)t.x;
     const unsigned* xs = (const unsigned*)xs0 + (lane % 16)*stride_pairs + (lane / 16)*4;
     unsigned addr = (unsigned)__cvta_generic_to_shared(xs);
-    asm volatile("ldmatrix.sync.aligned.m8n8.x4.trans.b16 {%0,%1,%2,%3}, [%4];"
+    asm volatile("ldmatrix.sync.aligned.m8n8.x4.trans.shared.b16 {%0,%1,%2,%3}, [%4];"
         : "=r"(xi[0]),"=r"(xi[2]),"=r"(xi[1]),"=r"(xi[3]) : "r"(addr));
 }
 // rate-audited 2026-08-06, see research/sm120-empirical-capabilities.md
@@ -2343,6 +2343,7 @@ gdn_chunk_state_output_mma(const __nv_bfloat16* __restrict__ kb16, const float* 
 }
 
 
+#if !defined(MEMRA_ADA_MMA)  // the NORM form exchanges through a 2-CTA cluster; sm_89 has none
 // The out-norm epilogue's shared memory (the NORM form), after GdnK45Smem: the two mbarriers the
 // partner CTA arrives on (one per chunk parity), the partner's group sums, this CTA's own, and
 // the output warps' amax partials.
@@ -2853,6 +2854,7 @@ gdn_chunk_state_output_norm_mma(const __nv_bfloat16* __restrict__ kb16, const fl
         }
     gdn_k45_cluster_sync();      // no CTA leaves while its partner may still address it
 }
+#endif  // !MEMRA_ADA_MMA (thread-block clusters: sm_90+)
 
 
 

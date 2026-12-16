@@ -1,0 +1,5 @@
+# qwen4exp_real_gate	label=ada-defaults	binary_sha256=dd88bcc3f9f66848d12a9ee549076e8681f966f309cd2a5fa9826ab5afd7ae18	ckpt=/data/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=true	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
+# cache	kv_quant=f32	idxq=f32	golden_pin=true	seams_env=(unset)
+# vram	post-engine	0, 429 MiB, 24564 MiB
+EXIT 137

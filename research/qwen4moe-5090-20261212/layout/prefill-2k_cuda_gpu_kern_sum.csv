@@ -1,0 +1,79 @@
+Time (%),Total Time (ns),Instances,Avg (ns),Med (ns),Min (ns),Max (ns),StdDev (ns),Name
+41.5,3947150814,3280,1203399.6,2656.0,2304,30838151,4156013.3,qmatvec_bf16w_f32
+22.6,2145887999,510,4207623.5,1079655.0,1063095,167445870,22160453.6,q4e_sdpa_blocklist_q8q5
+13.7,1306277238,111,11768263.4,17051052.0,22111,22515622,8381589.1,qmatvec_nvfp4_modelopt_sel_gu_silu_g_f32
+10.4,987527821,30,32917594.0,33438632.5,29569238,35166223,1617443.1,gdn_scan_naive_f32
+6.8,647711276,111,5835236.7,8461254.0,14400,11394322,4152492.3,qmatvec_nvfp4_modelopt_sel_g_f32
+1.2,117359678,75813,1548.0,1536.0,1344,2368,113.9,axpy_rows_seq_f32
+0.4,41382257,80,517278.2,519691.5,462557,645339,32531.9,hc_inject_partials_bf16w_f32
+0.4,38174181,5697,6700.8,6560.0,6368,12928,405.4,dsv4_nvfp4_deq_bf16_kernel
+0.3,31580846,5697,5543.4,5440.0,5184,7776,333.5,scale_f32
+0.3,30583707,5697,5368.4,5280.0,5087,7296,319.5,bf16_to_f32
+0.3,29550083,766,38577.1,46847.0,6016,63679,18848.7,qmatvec_bf16w_multi4_f32
+0.2,17713073,3208,5521.5,3296.0,2944,28192,5295.2,"std::enable_if<!T7, void>::type internal::gemvx::kernel<int, int, float, float, float, float, (bool)0, (bool)1, (bool)1, (bool)0, (int)9, (bool)0, cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<const float>, cublasGemvTensorStridedBatched<const float>, cublasGemvTensorStridedBatched<float>, float>>(T13)"
+0.2,16256044,81,200691.9,200511.0,196095,212895,2628.6,hc_mix_epilogue_f32
+0.2,14631572,313,46746.2,2624.0,2464,493596,132807.7,dwconv_causal_f32
+0.2,14506320,846,17147.0,1024.0,800,184030,49957.7,hc_write_planes_f32
+0.1,13772715,470,29303.6,29344.0,25536,30592,635.3,qsa_index_score_f32
+0.1,13163658,1159,11357.8,11360.0,10528,12607,300.5,hc_diet_stage1_f32
+0.1,12593224,81,155471.9,154431.0,152383,171903,3714.2,hc_norm_planes_f32
+0.1,11659862,1850,6302.6,6303.0,5920,6688,158.2,qwen4exp_route_topk_f32
+0.1,8821791,1159,7611.6,7616.0,7008,8480,222.8,hc_diet_stage3_f32
+0.1,6759564,109,62014.3,1664.0,1536,234910,98576.6,rms_sigmul_f32
+0.1,6631083,470,14108.7,14143.5,7648,20128,2072.2,qsa_index_topk_u32
+0.1,5086938,1632,3117.0,1632.0,1408,139487,10157.4,rms_norm_f32_v2
+0.0,3770620,1227,3073.0,3104.0,2784,3840,186.6,"std::enable_if<!T7, void>::type internal::gemvx::kernel<int, int, float, float, float, float, (bool)0, (bool)1, (bool)1, (bool)0, (int)5, (bool)0, cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<const float>, cublasGemvTensorStridedBatched<const float>, cublasGemvTensorStridedBatched<float>, float>>(T13)"
+0.0,3369575,684,4926.3,4928.0,4159,6208,381.6,nvjet_sm120_sss_tf32_mma_64x16x64_4_32x8x64_tmaAB_alignCD4_splitK_TNNN
+0.0,2716525,431,6302.8,1120.0,832,62784,15800.8,add_scaled_rows_f32
+0.0,2653866,1899,1397.5,960.0,864,18432,1266.2,gather_rows_f32
+0.0,2605956,1899,1372.3,1088.0,832,14112,1124.3,scatter_add_slot_f32
+0.0,2430447,510,4765.6,1376.0,1312,178207,23417.7,q_gate_split_f32
+0.0,2362565,2126,1111.3,928.0,768,6592,639.2,silu_mul_f32
+0.0,2033744,11,184885.8,26015.0,24928,392253,183262.0,nvjet_sm120_sss_tf32_mma_208x64x32_2_208x8x32_tmaAB_alignCD4_bz_TNNN
+0.0,2000622,714,2802.0,928.0,768,124575,14603.9,mul_f32
+0.0,1869619,1317,1419.6,1248.0,896,3200,444.0,"void cublasLt::splitKreduce_kernel<(int)32, (int)16, int, float, float, float, float, (bool)0, float, float, float, (bool)1, (bool)0, (bool)0, (bool)0>(cublasLt::cublasSplitKParams<T6>, const T4 *, const T10 *, T9 *, T5 *, const T6 *, const T6 *, const T11 *, const T4 *, T11 *, void *, long, T6 *, int *, T6 *, T6 *, const T6 *, const T6 *, const T6 *, const T6 *, const T6 *)"
+0.0,1491347,10,149134.7,149279.0,134879,161247,9836.3,nvjet_sm120_sss_tf32_mma_64x272x32_2_16x136x32_tmaAB_alignCD4_bz_TNNN
+0.0,1473524,510,2889.3,928.0,864,102911,13886.9,sigmoid_f32
+0.0,1381013,1020,1353.9,1216.0,832,25280,2178.7,rope_neox_f32
+0.0,1367507,142,9630.3,8880.0,7072,14688,1856.8,nvjet_sm120_sss_tf32_mma_128x32x32_4_32x16x32_tmaAB_alignCD4_splitK_TNNN
+0.0,1200473,230,5219.4,5184.0,4288,6208,439.4,nvjet_sm120_sss_tf32_mma_64x8x64_5_16x8x64_tmaAB_alignCD4_bz_TNNN
+0.0,1063732,1159,917.8,928.0,768,1152,56.7,hc_diet_stage2_f32
+0.0,947893,510,1858.6,1312.0,1248,30624,3763.7,q4e_kv_append_q8q5_rows
+0.0,946131,164,5769.1,5744.0,4864,7008,493.9,nvjet_sm120_sss_tf32_mma_64x24x64_4_16x24x64_tmaAB_alignCD4_splitK_TNNN
+0.0,891163,36,24754.5,24192.0,21600,29184,2063.6,nvjet_sm120_sss_tf32_mma_64x40x64_3_16x40x64_tmaAB_alignCD4_bz_TNNN
+0.0,822427,129,6375.4,6368.0,5536,9408,542.8,nvjet_sm120_sss_tf32_mma_64x16x64_4_16x16x64_tmaAB_alignCD4_bz_TNNN
+0.0,813692,79,10299.9,10304.0,9888,10720,175.9,gdn_scan_step_f32
+0.0,741176,44,16844.9,11087.5,8928,31999,9815.8,nvjet_sm120_sss_tf32_mma_64x64x32_6_16x32x32_tmaAB_alignCD4_bz_TNNN
+0.0,711640,153,4651.2,1536.0,1408,163967,22208.8,reduce_slots_f32
+0.0,617211,42,14695.5,14447.0,13056,17792,1093.9,nvjet_sm120_sss_tf32_mma_112x64x32_4_112x8x32_tmaAB_alignCD4_splitK_TNNN
+0.0,551195,81,6804.9,6688.0,6272,8607,392.4,hc_lowrank_reduce_f32
+0.0,517691,60,8628.2,8624.0,7104,11232,811.4,nvjet_sm120_sss_tf32_mma_32x128x32_4_16x32x32_tmaAB_alignCD4_splitK_TNNN
+0.0,517499,227,2279.7,1312.0,1184,8672,2070.1,sigmoid_dot_rows_f32
+0.0,490972,74,6634.8,6464.0,5568,7808,577.7,nvjet_sm120_sss_tf32_mma_64x80x32_5_16x40x32_tmaAB_alignCD4_splitK_TNNN
+0.0,490078,510,960.9,832.0,768,6848,747.7,q4e_idx_append_q8
+0.0,484189,34,14240.9,10752.0,9664,40000,9368.8,nvjet_sm120_sss_tf32_mma_64x80x32_5_16x40x32_tmaAB_alignCD4_bz_TNNN
+0.0,474715,32,14834.8,14336.0,13184,21856,1682.2,nvjet_sm120_sss_tf32_mma_64x112x32_4_16x56x32_tmaAB_alignCD4_splitK_TNNN
+0.0,436669,16,27291.8,26799.5,25504,32255,1840.2,nvjet_sm120_sss_tf32_mma_48x64x32_7_48x8x32_tmaAB_alignCD4_bz_TNNN
+0.0,415580,50,8311.6,8112.0,7200,9760,545.1,nvjet_sm120_sss_tf32_mma_64x48x32_7_16x24x32_tmaAB_alignCD4_splitK_TNNN
+0.0,379293,80,4741.2,4768.0,4192,6208,339.7,hc_inject_reduce_f32
+0.0,349628,57,6133.8,6048.0,5344,7648,519.6,nvjet_sm120_sss_tf32_mma_192x24x32_3_48x24x32_tmaAB_alignCD4_splitK_TNNN
+0.0,338462,204,1659.1,704.0,672,47615,6394.2,axpy_f32
+0.0,324251,27,12009.3,9856.0,8960,36735,6930.3,nvjet_sm120_sss_tf32_mma_128x32x32_4_32x16x32_tmaAB_alignCD4_bz_TNNN
+0.0,310747,13,23903.6,24000.0,21184,26879,1928.0,nvjet_sm120_sss_tf32_mma_176x64x32_3_176x8x32_tmaAB_alignCD4_bz_TNNN
+0.0,298427,37,8065.6,7776.0,7040,9536,654.2,nvjet_sm120_sss_tf32_mma_64x40x32_7_16x40x32_tmaAB_alignCD4_bz_TNNN
+0.0,293919,12,24493.3,24256.0,22880,27488,1371.1,nvjet_sm120_sss_tf32_mma_256x48x32_2_64x24x32_tmaAB_alignCD4_bz_TNNN
+0.0,288955,41,7047.7,6848.0,6368,8384,552.6,nvjet_sm120_sss_tf32_mma_64x32x32_8_16x32x32_tmaAB_alignCD4_bz_TNNN
+0.0,262784,12,21898.7,21712.0,18848,25568,2383.6,nvjet_sm120_sss_tf32_mma_80x64x32_5_80x8x32_tmaAB_alignCD4_splitK_TNNN
+0.0,250493,12,20874.4,21232.0,16864,23584,2041.5,nvjet_sm120_sss_tf32_mma_192x48x32_3_48x24x32_tmaAB_alignCD4_bz_TNNN
+0.0,244799,10,24479.9,24879.5,20000,27264,2496.9,nvjet_sm120_sss_tf32_mma_32x64x64_4_16x32x64_tmaAB_alignCD4_bz_TNNN
+0.0,234494,200,1172.5,1088.0,1024,1664,143.0,"void dot_kernel<float, (int)128, (int)0, cublasDotParams<cublasGemvTensorStridedBatched<const float>, cublasGemvTensorStridedBatched<float>>>(T4)"
+0.0,230047,16,14377.9,14368.0,12960,16352,748.6,nvjet_sm120_sss_tf32_mma_64x112x32_4_16x56x32_tmaAB_alignCD4_bz_TNNN
+0.0,217661,200,1088.3,1088.0,896,1312,96.2,"void reduce_1Block_kernel<float, (int)128, (int)7, cublasGemvTensorStridedBatched<float>, cublasGemvTensorStridedBatched<const float>, cublasGemvTensorStridedBatched<float>>(const T1 *, T1, T4, int, const T1 *, T1, T5, T6, cublasPointerMode_t, cublasLtEpilogue_t, cublasGemvTensorStridedBatched<const biasType<T6::value_type, T1>::type>)"
+0.0,190206,15,12680.4,12640.0,11264,14271,802.5,nvjet_sm120_sss_tf32_mma_64x96x32_4_16x48x32_tmaAB_alignCD4_bz_TNNN
+0.0,174144,109,1597.7,1568.0,1312,2016,180.4,gdn_glog_f32
+0.0,117567,3,39189.0,39903.0,36608,41056,2308.4,void cutlass::Kernel2<cutlass_80_tensorop_s1688gemm_64x64_16x6_tn_align4>(T1::Params)
+0.0,93664,2,46832.0,46832.0,45984,47680,1199.3,nvjet_sm120_sss_tf32_mma_32x192x32_3_16x48x32_tmaAB_alignCD4_bz_TNNN
+0.0,90623,6,15103.8,15056.0,13248,17024,1309.8,nvjet_sm120_sss_tf32_mma_112x64x32_4_112x8x32_tmaAB_alignCD4_bz_TNNN
+0.0,51008,8,6376.0,6368.0,5472,7616,591.2,nvjet_sm120_sss_tf32_mma_64x24x32_8_16x24x32_tmaAB_alignCD4_bz_TNNN
+0.0,43007,1,43007.0,43007.0,43007,43007,0.0,nvjet_sm120_sss_tf32_mma_64x176x32_3_16x88x32_tmaAB_alignCD4_bz_TNNN
+0.0,36416,1,36416.0,36416.0,36416,36416,0.0,nvjet_sm120_sss_tf32_mma_64x144x32_3_16x72x32_tmaAB_alignCD4_bz_TNNN

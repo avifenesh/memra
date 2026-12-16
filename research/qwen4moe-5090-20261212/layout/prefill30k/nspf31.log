@@ -1,0 +1,30 @@
+WARNING: The version of the system or its configuration does not allow enabling CPU profiling:
+- CPU IP/backtrace sampling will be disabled.
+- CPU context switch tracing will be disabled.
+Try the 'nsys status --environment' command to learn more.
+
+# qwen4exp_real_gate	label=nspf31	binary_sha256=778c3892ddcdd7b3d9af0b709b9e329ee7beae7b70e3da20a87577d226b3ec54	ckpt=/home/avifenesh/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=true	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
+# cache	kv_quant=q8_0/q8_0	idxq=q8	golden_pin=false	seams_env=kvq,idxq=q8,trunkw8,hostcache=192
+# vram	post-engine	0, 343 MiB, 24463 MiB
+# load	52.7s
+# vram	post-load	0, 4983 MiB, 24463 MiB
+# trunk-w8-diet	freed=1733.2MiB
+# vram	post-w8-diet	0, 6039 MiB, 24463 MiB	pool_used=2805MiB pool_reserved=5728MiB
+# pool	pre-promote	pool_used=2805MiB pool_reserved=5728MiB
+# promote-experts	reserve=3200MiB	budget=16538.3MiB	layers=38	bytes=16416.1MiB
+# vram	post-promote	0, 19863 MiB, 24463 MiB
+# hostcache	slots=192	layers=2	bytes=648.0MiB	bank_pinned=864.0MiB	bank_pageable=0.0MiB
+# ladder	state-allocated	0, 20793 MiB, 24463 MiB
+# ladder-progress	fill=30720	elapsed_s=11.2	0, 23449 MiB, 24463 MiB
+# ladder-rung	30720	11.4	11.4	8	10.1	10.2	11.7	98.87	rounds=5x8 medians=[10.7, 11.0, 11.1, 8.9, 9.3] spread=19.35% (escalated x5)	false	9242	0, 23451 MiB, 24463 MiB	37727,594,723,1174,198,262,333,198,92,271,8556,2836,78407,363,1411,5536,19754,5409,24453,11,894,29,313,198,262,1042,18583,283,18583,90118,26,198,262,1042,318,11309,11,13563,8,283,1407
+
+# ladder-jitter	rung=30720	arm=rung-default	n=38 mean=10.11 med=10.24 sd=1.127 cv=11.15% p99=12.82 max=12.82 outliers_1.5x=0
+# ladder receipt: /home/avifenesh/projects/inference/memra-qwen4/research/qwen4moe-5090-20261212/layout/prefill30k/ladder-nspf31.tsv
+Collecting data...
+Generating '/tmp/nsys-avifenesh/nsys-report-ee21.qdstrm'
+[1/1] [0%                          ] nspf31.nsys-rep[1/1] [0%                          ] nspf31.nsys-rep[1/1] [1%                          ] nspf31.nsys-rep[1/1] [2%                          ] nspf31.nsys-rep[1/1] [5%                          ] nspf31.nsys-rep[1/1] [6%                          ] nspf31.nsys-rep[1/1] [7%                          ] nspf31.nsys-rep[1/1] [8%                          ] nspf31.nsys-rep[1/1] [9%                          ] nspf31.nsys-rep[1/1] [10%                         ] nspf31.nsys-rep[1/1] [11%                         ] nspf31.nsys-rep[1/1] [12%                         ] nspf31.nsys-rep[1/1] [13%                         ] nspf31.nsys-rep[1/1] [14%                         ] nspf31.nsys-rep[1/1] [=15%                        ] nspf31.nsys-rep[1/1] [=16%                        ] nspf31.nsys-rep[1/1] [=17%                        ] nspf31.nsys-rep[1/1] [==18%                       ] nspf31.nsys-rep[1/1] [==19%                       ] nspf31.nsys-rep[1/1] [==20%                       ] nspf31.nsys-rep[1/1] [======================92%   ] nspf31.nsys-rep[1/1] [=======================96%  ] nspf31.nsys-rep[1/1] [========================98% ] nspf31.nsys-rep[1/1] [========================100%] nspf31.nsys-rep[1/1] [========================100%] nspf31.nsys-rep
+Connection to Agent lost. This is most likely a bug. Internal reason: 'End of file'.
+Please refer to the troubleshooting section of the docs:
+https://docs.nvidia.com/nsight-systems/UserGuide/index.html#troubleshooting
+EXIT 0

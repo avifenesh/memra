@@ -1,0 +1,110 @@
+# To display the perf.data header info, please use --header/--header-only options.
+#
+#
+# Total Lost Samples: 0
+#
+# Samples: 25K of event 'cpu_core/cycles/'
+# Event count (approx.): 63901181920
+#
+# Overhead  Shared Object                          Symbol                                                                                                                                                                                                                                                                                                                                                                                                                                                       
+# ........  .....................................  .............................................................................................................................................................................................................................................................................................................................................................................................................................................................
+#
+    11.16%  libcuda.so.620.73.04                   [.] 0x00000000002e0072
+     9.97%  [vdso]                                 [.] 0x0000000000000a09
+     4.30%  libcuda.so.620.73.04                   [.] 0x00000000002a7c6b
+     4.00%  libcuda.so.620.73.04                   [.] 0x00000000002a7c41
+     3.30%  libcuda.so.620.73.04                   [.] 0x00000000002c9c64
+     2.97%  libcuda.so.620.73.04                   [.] 0x000000000187a310
+     2.48%  libcuda.so.620.73.04                   [.] 0x00000000002a7c38
+     2.16%  libcuda.so.620.73.04                   [.] 0x00000000003b5e29
+     1.83%  libcuda.so.620.73.04                   [.] 0x00000000003b5e31
+     1.47%  qwen4exp_real_gate                     [.] core::slice::sort::stable::quicksort::quicksort::<usize, <[usize]>::sort_by<memra_engine::qwen4exp_gpu::host_route_softmax_topk::{closure#0}>::{closure#0}>
+     1.42%  [kernel.kallsyms]                      [k] entry_SYSCALL_64
+     1.31%  libcuda.so.620.73.04                   [.] 0x00000000002a7c44
+     1.13%  libcuda.so.620.73.04                   [.] 0x00000000002a7be5
+     1.03%  [kernel.kallsyms]                      [k] _raw_spin_lock
+     0.95%  libc.so.6                              [.] __sched_yield
+     0.92%  libcuda.so.620.73.04                   [.] 0x00000000002a7c2b
+     0.91%  libcuda.so.620.73.04                   [.] 0x00000000004a0a9c
+     0.88%  [kernel.kallsyms]                      [k] __schedule
+     0.87%  libcuda.so.620.73.04                   [.] 0x00000000004a2bc4
+     0.87%  libc.so.6                              [.] pthread_mutex_unlock@@GLIBC_2.2.5
+     0.85%  libcuda.so.620.73.04                   [.] 0x00000000002e00c5
+     0.84%  libcuda.so.620.73.04                   [.] 0x00000000003b5e35
+     0.83%  [kernel.kallsyms]                      [k] native_sched_clock
+     0.83%  libcuda.so.620.73.04                   [.] 0x00000000002a7bf0
+     0.81%  libcuda.so.620.73.04                   [.] 0x00000000002a7c74
+     0.71%  libcuda.so.620.73.04                   [.] 0x00000000002a7c0f
+     0.68%  [kernel.kallsyms]                      [k] arch_exit_to_user_mode_prepare.isra.0
+     0.61%  [vdso]                                 [.] 0x0000000000000a45
+     0.61%  libcuda.so.620.73.04                   [.] 0x00000000002a7c58
+     0.60%  libcuda.so.620.73.04                   [.] 0x00000000002a7b70
+     0.60%  libcuda.so.620.73.04                   [.] 0x00000000002a7c34
+     0.59%  libcuda.so.620.73.04                   [.] 0x00000000002a7bda
+     0.57%  [vdso]                                 [.] 0x0000000000000a3f
+     0.56%  libcuda.so.620.73.04                   [.] 0x00000000004a2720
+     0.56%  libcuda.so.620.73.04                   [.] 0x00000000004a0a9a
+     0.52%  qwen4exp_real_gate                     [.] core::slice::sort::shared::smallsort::bidirectional_merge::<usize, <[usize]>::sort_by<memra_engine::qwen4exp_gpu::host_route_softmax_topk::{closure#0}>::{closure#0}>
+     0.51%  [kernel.kallsyms]                      [k] update_curr
+     0.51%  libcuda.so.620.73.04                   [.] 0x00000000002a7d6a
+     0.51%  libcuda.so.620.73.04                   [.] 0x000000000187a240
+     0.48%  [kernel.kallsyms]                      [k] update_se
+     0.48%  libcuda.so.620.73.04                   [.] 0x00000000002a7c63
+     0.48%  libcuda.so.620.73.04                   [.] 0x00000000002a7c4a
+     0.47%  libcuda.so.620.73.04                   [.] 0x00000000002a7bd3
+     0.45%  libcuda.so.620.73.04                   [.] 0x00000000002c9c54
+     0.45%  libcuda.so.620.73.04                   [.] 0x00000000002a7d57
+     0.44%  libcuda.so.620.73.04                   [.] 0x00000000004732c4
+     0.43%  libcuda.so.620.73.04                   [.] 0x000000000187a33c
+     0.41%  [kernel.kallsyms]                      [k] __calc_delta.constprop.0
+     0.41%  [kernel.kallsyms]                      [k] zap_present_ptes.constprop.0
+
+
+# Samples: 1K of event 'cpu_atom/cycles/'
+# Event count (approx.): 782688191
+#
+# Overhead  Shared Object             Symbol                                                               
+# ........  ........................  .....................................................................
+#
+    10.33%  qwen4exp_real_gate        [.] <memra_engine::qwen4exp_gpu::Qwen4ExpGpu>::ple_block::{closure#0}
+     8.26%  libc.so.6                 [.] __memmove_sse2_unaligned_erms
+     6.94%  qwen4exp_real_gate        [.] __powisf2
+     5.71%  libc.so.6                 [.] __memset_avx2_unaligned_erms
+     4.73%  [kernel.kallsyms]         [k] kernel_init_pages
+     3.07%  [kernel.kallsyms]         [k] asm_exc_page_fault
+     2.91%  libcuda.so.620.73.04      [.] 0x00000000002a7c41
+     2.75%  [nvidia]                  [k] osDevReadReg032
+     2.04%  [vdso]                    [.] 0x0000000000000a09
+     1.87%  [kernel.kallsyms]         [k] xas_load
+     1.45%  libcuda.so.620.73.04      [.] 0x00000000002e0072
+     1.15%  libcuda.so.620.73.04      [.] 0x000000000187a33c
+     1.12%  libcublasLt.so.13.10.1.6  [.] 0x0000000001ad274b
+     1.11%  [kernel.kallsyms]         [k] _raw_spin_lock
+     1.01%  [kernel.kallsyms]         [k] clflush_cache_range
+     0.98%  [kernel.kallsyms]         [k] _raw_spin_lock_irq
+     0.88%  libcublasLt.so.13.10.1.6  [.] 0x0000000001ad2b04
+     0.87%  libcuda.so.620.73.04      [.] 0x000000000187a327
+     0.86%  libcublasLt.so.13.10.1.6  [.] 0x0000000001ad2779
+     0.86%  [kernel.kallsyms]         [k] ext4_es_lookup_extent
+     0.85%  libcublasLt.so.13.10.1.6  [.] 0x0000000001ad2822
+     0.78%  [kernel.kallsyms]         [k] __rmqueue_pcplist
+     0.73%  [kernel.kallsyms]         [k] rmqueue_bulk
+     0.72%  [kernel.kallsyms]         [k] get_mem_cgroup_from_mm
+     0.68%  [kernel.kallsyms]         [k] __map_range_leaf
+     0.65%  [kernel.kallsyms]         [k] __handle_mm_fault
+     0.64%  [kernel.kallsyms]         [k] __memcg_slab_post_alloc_hook
+     0.59%  libcublasLt.so.13.10.1.6  [.] 0x0000000001ad2775
+     0.58%  libcuda.so.620.73.04      [.] 0x00000000002a7c70
+     0.58%  libcuda.so.620.73.04      [.] 0x00000000003b5e29
+     0.58%  libcuda.so.620.73.04      [.] 0x000000000187a310
+     0.58%  [kernel.kallsyms]         [k] ext4_sb_block_valid
+     0.53%  [kernel.kallsyms]         [k] lruvec_stat_mod_folio
+     0.52%  [kernel.kallsyms]         [k] bio_alloc_bioset
+     0.50%  [kernel.kallsyms]         [k] handle_pte_fault
+     0.46%  [kernel.kallsyms]         [k] next_uptodate_folio
+     0.42%  [kernel.kallsyms]         [k] __rcu_read_lock
+
+
+#
+# (Cannot load tips.txt file, please install perf!)
+#

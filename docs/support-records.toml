@@ -82,6 +82,27 @@ Config = ["ci:verify-tiny"]
 TinyParity = ["ci:verify-tiny"]
 
 [[record]]
+id = "qwen4_moe-reference"
+pack = "qwen4_moe"
+state = "NativeReference"
+artifact = "tiny fixture"
+numeric_program = "f32 text reference, four trunk blocks and one MTP block"
+topology = "cpu"
+route = "memra model verify tiny"
+notes = "Transformers 5.27 Qwen4MoeTextModel and separate MTP assembly. The fixture uses the embedding as its head and no vision tower. No real-checkpoint support claim."
+[record.gates]
+Config = "passed"
+TinyParity = "passed"
+TokenizerTemplate = "pending"
+TensorCensus = "pending"
+CheckpointParity = "pending"
+RewriteParity = "pending"
+Serve = "pending"
+[record.evidence]
+Config = ["ci:verify-tiny"]
+TinyParity = ["ci:verify-tiny"]
+
+[[record]]
 id = "qwen35-9b-nvfp4-gguf"
 pack = "qwen35"
 state = "NativeReference"

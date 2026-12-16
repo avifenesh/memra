@@ -1,0 +1,60 @@
+# To display the perf.data header info, please use --header/--header-only options.
+#
+#
+# Total Lost Samples: 0
+#
+# Samples: 1K of event 'cpu_atom/cycles/P'
+# Event count (approx.): 3151820598
+#
+# Overhead  Command          Shared Object            
+# ........  ...............  .........................
+#
+    43.18%  qwen4exp_real_g  [kernel.kallsyms]        
+            |          
+            |--14.63%--kernel_init_pages
+            |          |          
+            |           --14.55%--post_alloc_hook
+            |                     get_page_from_freelist
+            |                     __alloc_frozen_pages_noprof
+            |                     alloc_pages_mpol
+            |                     |          
+            |                     |--7.75%--folio_alloc_noprof
+            |                     |          filemap_alloc_folio_noprof
+            |                     |          |          
+            |                     |          |--4.02%--page_cache_ra_unbounded
+            |                     |          |          do_page_cache_ra
+            |                     |          |          page_cache_ra_order
+            |                     |          |          |          
+            |                     |          |          |--2.34%--do_sync_mmap_readahead
+            |                     |          |          |          filemap_fault
+            |                     |          |          |          __do_fault
+            |                     |          |          |          do_read_fault
+            |                     |          |          |          do_fault
+            |                     |          |          |          handle_pte_fault
+            |                     |          |          |          __handle_mm_fault
+            |                     |          |          |          handle_mm_fault
+            |                     |          |          |          do_user_addr_fault
+            |                     |          |          |          exc_page_fault
+            |                     |          |          |          asm_exc_page_fault
+            |                     |          |          |          |          
+            |                     |          |          |          |--1.22%--__memmove_avx_unaligned_erms
+            |                     |          |          |          |          0x6ffec5237220fa83
+            |                     |          |          |          |          
+            |                     |          |          |           --1.02%--memra_engine::qwen4exp_gpu::read_per_expert_bank
+            |                     |          |          |                     0x6ffec5237220fa83
+            |                     |          |          |          
+            |                     |          |           --1.67%--page_cache_async_ra
+            |                     |          |                     filemap_fault
+            |                     |          |                     __do_fault
+            |                     |          |                     do_read_fault
+            |                     |          |                     do_fault
+            |                     |          |                     handle_pte_fault
+            |                     |          |                     __handle_mm_fault
+            |                     |          |                     handle_mm_fault
+            |                     |          |                     do_user_addr_fault
+            |                     |          |                     exc_page_fault
+            |                     |          |                     asm_exc_page_fault
+            |                     |          |                     __memmove_avx_unaligned_erms
+            |                     |          |                     0x6ffec5237220fa83
+            |                     |          |          
+            |                     |          |--3.21%--page_cache_ra_order

@@ -1,0 +1,25 @@
+# started on Sat Dec 12 09:08:25 2026
+
+
+ Performance counter stats for '/home/avifenesh/projects/inference/memra-qwen4/target/release/qwen4exp_real_gate /home/avifenesh/models/qwen4-35b-a3b-nvfp4 out --label p1b --ngram-mapped --host-nvfp4-banks --diet-at-load --promote-experts 3000 --ladder 2048 --ladder-chunk 2048 --ladder-ids ladder-ids.txt --ladder-decode 64 --perf-ctl /home/avifenesh/projects/inference/memra-qwen4/research/qwen4moe-5090-20261212/layout/prof/ctl:/home/avifenesh/projects/inference/memra-qwen4/research/qwen4moe-5090-20261212/layout/prof/ack':
+
+   753,775,132,152      cpu_atom/TOPDOWN_BE_BOUND.ALL_P/ #     64.6 %  tma_backend_bound        (3.03%)
+ 1,981,290,042,277      cpu_core/slots/                                                         (97.92%)
+   461,336,987,477      cpu_core/topdown-retiring/       #     66.7 %  tma_backend_bound      
+                                                         #      2.4 %  tma_bad_speculation    
+                                                         #      7.8 %  tma_frontend_bound       (97.92%)
+    48,591,031,032      cpu_core/topdown-bad-spec/                                              (97.92%)
+    62,154,460,926      cpu_core/topdown-heavy-ops/      #     23.1 %  tma_retiring             (97.92%)
+   155,262,203,943      cpu_core/topdown-fe-bound/                                              (97.92%)
+ 1,331,659,366,978      cpu_core/topdown-be-bound/                                              (97.92%)
+                 0      cpu_atom/TOPDOWN_RETIRING.ALL/   #      0.0 %  tma_retiring             (3.03%)
+   145,809,813,426      cpu_atom/CPU_CLK_UNHALTED.CORE/                                         (3.03%)
+    52,330,828,546      cpu_atom/TOPDOWN_BAD_SPECULATION.ALL_P/ #      4.5 %  tma_bad_speculation      (3.03%)
+                 0      cpu_atom/TOPDOWN_FE_BOUND.ALL/   #      0.0 %  tma_frontend_bound       (3.03%)
+
+      54.096749126 seconds time elapsed
+
+       0.000000000 seconds user
+       0.000000000 seconds sys
+
+

@@ -1,0 +1,31 @@
+CALIBRATION smoke17: 3.491 chars/token
+{"label": "smoke17", "part": "cold", "cell": "short", "conc": 1, "rep": 0, "session": 0, "prompt_tokens": 659, "completion_tokens": 384, "cached_tokens": 0, "ttft_s": 0.274, "prefill_tps": 2404.2, "decode_tps": 118.39, "total_s": 3.509, "finish": "length", "t0": 1797213090.8, "t1": 1797213094.3}
+MEDIAN smoke17 cold short c1: reps=1/1 ttft=0.27s decode/req=118.4 tok/s aggregate=109.4 tok/s
+{"label": "smoke17", "part": "cold", "cell": "short", "conc": 4, "rep": 0, "session": 0, "prompt_tokens": 659, "completion_tokens": 384, "cached_tokens": 0, "ttft_s": 0.826, "prefill_tps": 797.9, "decode_tps": 63.35, "total_s": 6.871, "finish": "length", "t0": 1797213094.3, "t1": 1797213101.2}
+{"label": "smoke17", "part": "cold", "cell": "short", "conc": 4, "rep": 0, "session": 1, "prompt_tokens": 685, "completion_tokens": 384, "cached_tokens": 0, "ttft_s": 1.105, "prefill_tps": 620.0, "decode_tps": 66.42, "total_s": 6.871, "finish": "length", "t0": 1797213094.3, "t1": 1797213101.2}
+{"label": "smoke17", "part": "cold", "cell": "short", "conc": 4, "rep": 0, "session": 2, "prompt_tokens": 684, "completion_tokens": 384, "cached_tokens": 0, "ttft_s": 0.558, "prefill_tps": 1224.9, "decode_tps": 60.68, "total_s": 6.87, "finish": "length", "t0": 1797213094.3, "t1": 1797213101.2}
+{"label": "smoke17", "part": "cold", "cell": "short", "conc": 4, "rep": 0, "session": 3, "prompt_tokens": 644, "completion_tokens": 384, "cached_tokens": 0, "ttft_s": 0.273, "prefill_tps": 2359.3, "decode_tps": 58.17, "total_s": 6.857, "finish": "length", "t0": 1797213094.3, "t1": 1797213101.2}
+MEDIAN smoke17 cold short c4: reps=1/1 ttft=0.69s decode/req=62.0 tok/s aggregate=223.5 tok/s
+{"label": "smoke17", "part": "turns", "sessions": 4, "rep": 0, "turn": 0, "session": 0, "prompt_tokens": 8678, "completion_tokens": 384, "cached_tokens": 0, "ttft_s": 6.157, "prefill_tps": 1409.4, "decode_tps": 31.46, "total_s": 18.332, "finish": "length", "t0": 1797213101.2, "t1": 1797213119.5}
+{"label": "smoke17", "part": "turns", "sessions": 4, "rep": 0, "turn": 0, "session": 1, "prompt_tokens": 8021, "completion_tokens": 384, "cached_tokens": 0, "ttft_s": 9.107, "prefill_tps": 880.8, "decode_tps": 41.37, "total_s": 18.366, "finish": "length", "t0": 1797213101.2, "t1": 1797213119.6}
+{"label": "smoke17", "part": "turns", "sessions": 4, "rep": 0, "turn": 0, "session": 2, "prompt_tokens": 8076, "completion_tokens": 384, "cached_tokens": 0, "ttft_s": 12.131, "prefill_tps": 665.7, "decode_tps": 61.1, "total_s": 18.399, "finish": "length", "t0": 1797213101.2, "t1": 1797213119.6}
+{"label": "smoke17", "part": "turns", "sessions": 4, "rep": 0, "turn": 0, "session": 3, "prompt_tokens": 7787, "completion_tokens": 384, "cached_tokens": 0, "ttft_s": 2.85, "prefill_tps": 2732.4, "decode_tps": 24.85, "total_s": 18.262, "finish": "length", "t0": 1797213101.2, "t1": 1797213119.5}
+{"label": "smoke17", "part": "turns", "sessions": 4, "rep": 0, "turn": 1, "session": 0, "prompt_tokens": 8714, "completion_tokens": 384, "cached_tokens": 8673, "ttft_s": 0.346, "prefill_tps": 25183.0, "decode_tps": 59.32, "total_s": 6.803, "finish": "length", "t0": 1797213119.6, "t1": 1797213126.4}
+{"label": "smoke17", "part": "turns", "sessions": 4, "rep": 0, "turn": 1, "session": 1, "prompt_tokens": 8057, "completion_tokens": 384, "cached_tokens": 8016, "ttft_s": 0.117, "prefill_tps": 68993.5, "decode_tps": 57.42, "total_s": 6.787, "finish": "length", "t0": 1797213119.6, "t1": 1797213126.4}
+{"label": "smoke17", "part": "turns", "sessions": 4, "rep": 0, "turn": 1, "session": 2, "prompt_tokens": 8112, "completion_tokens": 384, "cached_tokens": 8071, "ttft_s": 0.455, "prefill_tps": 17820.3, "decode_tps": 60.35, "total_s": 6.801, "finish": "length", "t0": 1797213119.6, "t1": 1797213126.4}
+{"label": "smoke17", "part": "turns", "sessions": 4, "rep": 0, "turn": 1, "session": 3, "prompt_tokens": 7823, "completion_tokens": 384, "cached_tokens": 7782, "ttft_s": 0.235, "prefill_tps": 33298.2, "decode_tps": 58.32, "total_s": 6.802, "finish": "length", "t0": 1797213119.6, "t1": 1797213126.4}
+{"label": "smoke17", "part": "turns", "sessions": 4, "rep": 0, "turn": 2, "session": 0, "prompt_tokens": 8743, "completion_tokens": 384, "cached_tokens": 8709, "ttft_s": 0.367, "prefill_tps": 23802.6, "decode_tps": 59.37, "total_s": 6.819, "finish": "length", "t0": 1797213126.4, "t1": 1797213133.2}
+{"label": "smoke17", "part": "turns", "sessions": 4, "rep": 0, "turn": 2, "session": 1, "prompt_tokens": 8107, "completion_tokens": 384, "cached_tokens": 8052, "ttft_s": 0.273, "prefill_tps": 29648.7, "decode_tps": 58.52, "total_s": 6.818, "finish": "length", "t0": 1797213126.4, "t1": 1797213133.2}
+{"label": "smoke17", "part": "turns", "sessions": 4, "rep": 0, "turn": 2, "session": 2, "prompt_tokens": 8141, "completion_tokens": 384, "cached_tokens": 8107, "ttft_s": 0.11, "prefill_tps": 73777.8, "decode_tps": 57.21, "total_s": 6.805, "finish": "length", "t0": 1797213126.4, "t1": 1797213133.2}
+{"label": "smoke17", "part": "turns", "sessions": 4, "rep": 0, "turn": 2, "session": 3, "prompt_tokens": 7852, "completion_tokens": 384, "cached_tokens": 7818, "ttft_s": 0.459, "prefill_tps": 17090.5, "decode_tps": 60.24, "total_s": 6.818, "finish": "length", "t0": 1797213126.4, "t1": 1797213133.2}
+MEDIAN smoke17 turns s4 turn0: n=4 prompt=8048 ttft=7.63s decode/req=36.4 tok/s
+MEDIAN smoke17 turns s4 turn1: n=4 prompt=8084 ttft=0.29s decode/req=58.8 tok/s
+MEDIAN smoke17 turns s4 turn2: n=4 prompt=8124 ttft=0.32s decode/req=58.9 tok/s
+SUMMARY
+MEDIAN smoke17 cold short c1: reps=1/1 ttft=0.27s decode/req=118.4 tok/s aggregate=109.4 tok/s
+MEDIAN smoke17 cold short c4: reps=1/1 ttft=0.69s decode/req=62.0 tok/s aggregate=223.5 tok/s
+MEDIAN smoke17 turns s4 turn0: n=4 prompt=8048 ttft=7.63s decode/req=36.4 tok/s
+MEDIAN smoke17 turns s4 turn1: n=4 prompt=8084 ttft=0.29s decode/req=58.8 tok/s
+MEDIAN smoke17 turns s4 turn2: n=4 prompt=8124 ttft=0.32s decode/req=58.9 tok/s
+PROBE-EXIT 0
+SMOKE-END

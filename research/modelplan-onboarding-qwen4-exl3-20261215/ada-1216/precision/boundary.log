@@ -1,0 +1,17 @@
+test-k0
+runs/float-check-boot3/generation/test-k0.jsonl {'kind': 'config', 'depth': 0, 'chunk': 128, 'load_s': 44.718094533, 'tokens_in_vocab': 248077, 'draft_width': 248320, 'exl3_trunk_bf16': False, 'free_bytes': 1736114176, 'total_bytes': 25304104960, 'seams': 'kvq=0,idxq=f32,trunkw8=0,graph=0'}
+quality {} full-speed rows 0 wall None decode None
+test-k2
+Traceback (most recent call last):
+  File "scripts/ada_campaign.py", line 156, in <module>
+    main()
+    ~~~~^^
+  File "scripts/ada_campaign.py", line 145, in main
+    path = run(a, f"{a.suite}-k{d}", a.suite, d)
+  File "scripts/ada_campaign.py", line 86, in run
+    subprocess.run(cmd, env=env, stdin=stdin, stdout=out, stderr=log, check=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/subprocess.py", line 577, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['dense-bin-89/qwen4exp_ids', 'target', '2', '128']' returned non-zero exit status 1.

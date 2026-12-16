@@ -1,0 +1,47 @@
+# spec-prefill-progress	fill=129/129	chunks=2	elapsed_s=0.1	draft_s=0.0
+# spec-prefill-shed	workspace_mib=80.6	chunks=2
+# spec-prefill-progress	fill=130/130	chunks=2	elapsed_s=0.1	draft_s=0.0
+# spec-prefill-shed	workspace_mib=80.6	chunks=2
+# spec-prefill-progress	fill=131/131	chunks=2	elapsed_s=0.1	draft_s=0.0
+# spec-prefill-shed	workspace_mib=80.6	chunks=2
+# spec-prefill-progress	fill=132/132	chunks=2	elapsed_s=0.1	draft_s=0.0
+# spec-prefill-shed	workspace_mib=80.6	chunks=2
+# spec-prefill-progress	fill=133/133	chunks=2	elapsed_s=0.1	draft_s=0.0
+# spec-prefill-shed	workspace_mib=80.6	chunks=2
+# spec-prefill-progress	fill=134/134	chunks=2	elapsed_s=0.1	draft_s=0.0
+# spec-prefill-shed	workspace_mib=80.6	chunks=2
+# spec-prefill-progress	fill=135/135	chunks=2	elapsed_s=0.1	draft_s=0.0
+# spec-prefill-shed	workspace_mib=80.6	chunks=2
+# spec-prefill-progress	fill=136/136	chunks=2	elapsed_s=0.1	draft_s=0.0
+# spec-prefill-shed	workspace_mib=80.6	chunks=2
+# spec-prefill-progress	fill=137/137	chunks=2	elapsed_s=0.1	draft_s=0.0
+# spec-prefill-shed	workspace_mib=80.6	chunks=2
+# spec-prefill-progress	fill=255/255	chunks=2	elapsed_s=0.3	draft_s=0.0
+# spec-prefill-shed	workspace_mib=80.6	chunks=2
+# spec-prefill-progress	fill=256/256	chunks=2	elapsed_s=0.2	draft_s=0.0
+# spec-prefill-shed	workspace_mib=80.6	chunks=2
+# spec-prefill-progress	fill=257/257	chunks=3	elapsed_s=0.2	draft_s=0.0
+# spec-prefill-shed	workspace_mib=80.6	chunks=3
+# spec-prefill-progress	fill=513/513	chunks=5	elapsed_s=0.6	draft_s=0.1
+# spec-prefill-shed	workspace_mib=80.6	chunks=5
+Error: DriverError(CUDA_ERROR_OUT_OF_MEMORY, "out of memory")
+Wed Dec 16 00:57:57 2026
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 620.70.06              KMD Version: 620.70.06     CUDA UMD Version: 13.5     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA GeForce RTX 4090        On  |   00000000:00:06.0 Off |                  Off |
+| 35%   48C    P2            263W /  450W |       0MiB /  24564MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+

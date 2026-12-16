@@ -20,7 +20,10 @@
 //!   perf claim (stated in the receipt header too).
 //!
 //! Loader knobs: `--host-bf16-banks` (BF16 expert banks host-resident, per-routed-expert
-//! upload — the 360 GB export's f32 banks ≈ 483 GB and cannot be device-resident) and
+//! upload — the 360 GB export's f32 banks ≈ 483 GB and cannot be device-resident),
+//! `--host-nvfp4-banks` (NVFP4 trunk banks host-resident, the 24 GB-card residency for
+//! qwen4_moe on the RTX 5090 Laptop), `--ngram-mapped` (an FP8 n-gram table read in place from
+//! the checkpoint files, so it sits on the SSD and in the page cache) and
 //! `--indexer-norm-raw` (the (1+w)-fold two-arm probe for the SEMANTICS.md VERIFY on the
 //! indexer layernorms).
 //!
@@ -38,6 +41,32 @@ use std::path::{Path, PathBuf};
 use std::time::Instant;
 
 type Res<T> = Result<T, Box<dyn std::error::Error>>;
+
+/// Default-mempool (used, reserved) MiB: the driver's free count cannot see freed blocks the
+/// pool keeps, so layout receipts read the pool itself.
+fn pool_mib(engine: &Engine) -> String {
+    use cudarc::driver::sys;
+    unsafe {
+        let mut pool: sys::CUmemoryPool = std::ptr::null_mut();
+        if sys::cuDeviceGetDefaultMemPool(&mut pool, engine.ctx().cu_device())
+            != sys::CUresult::CUDA_SUCCESS
+        {
+            return "pool=?".into();
+        }
+        let read = |attr: sys::CUmemPool_attribute| -> u64 {
+            let mut v: u64 = 0;
+            sys::cuMemPoolGetAttribute(pool, attr, &mut v as *mut u64 as *mut _);
+            v
+        };
+        let used = read(sys::CUmemPool_attribute::CU_MEMPOOL_ATTR_USED_MEM_CURRENT);
+        let reserved = read(sys::CUmemPool_attribute::CU_MEMPOOL_ATTR_RESERVED_MEM_CURRENT);
+        format!(
+            "pool_used={:.0}MiB pool_reserved={:.0}MiB",
+            used as f64 / 1048576.0,
+            reserved as f64 / 1048576.0
+        )
+    }
+}
 
 fn argmax(row: &[f32]) -> usize {
     let mut best = 0;
@@ -586,6 +615,13 @@ impl Drop for MeasureLock {
 }
 
 struct Args {
+    /// Replace the PLE n-gram table with this Flare-layout dir's NVFP4 table, in host RAM.
+    ngram_nvfp4: Option<PathBuf>,
+    /// Fidelity panel: prefixes file (u32 n, then per prefix u32 len + u32 ids) and the f32
+    /// last-row logits output ([n, vocab]), one fresh state per prefix.
+    panel: Option<(PathBuf, PathBuf)>,
+    /// Extend only strictly nested prefixes ending on a prefill chunk boundary.
+    panel_extend: bool,
     ckpt: PathBuf,
     out: PathBuf,
     label: String,
@@ -606,6 +642,12 @@ struct Args {
     tp2: bool,
     /// Free the trunk f32 originals whose bf16 twins serve (yarn follow-up 3).
     trunk_diet: bool,
+    /// After the diet, promote host NVFP4 banks to the card keeping this many MiB free.
+    promote_experts: Option<usize>,
+    /// Create the primary context with CU_CTX_SCHED_BLOCKING_SYNC (host sleeps on syncs).
+    blocking_sync: bool,
+    /// perf control fifos (`<ctl>:<ack>`): enable an external perf right before the ladder.
+    perf_ctl: Option<(String, String)>,
     /// TP2-vs-single-card per-step logits gate over n decode steps (requires --tp2 +
     /// --goldens): tolerance class (split-GEMV/expert-half/join reduction reorders).
     tp2_gate: usize,
@@ -650,6 +692,14 @@ struct Args {
     /// seed) with the spec-engagement receipt (rounds with accepts > 0). Requires
     /// --goldens.
     spec_sampled: bool,
+    /// Tokens for the sampled spec run when no --spec-ab is given.
+    spec_sampled_tokens: Option<usize>,
+    /// Multi-session batched sampled decode bench: number of sessions (0 = off).
+    batch_sessions: usize,
+    batch_tokens: usize,
+    batch_kl: bool,
+    /// "N:CHUNK:IDS_PATH": one chunked prefill of N real tokens with the section profiler on.
+    prefill_prof: Option<(usize, usize, PathBuf)>,
     /// Section-profile ONE spec run at this K (prof_section timers over the whole spec
     /// loop — draft + verify sections mixed; sync-bounded, shares are the signal).
     spec_profile: usize,
@@ -741,6 +791,7 @@ struct Args {
     /// depth rows remain comparable with the raw arm.
     ladder_spec_shape: Option<PathBuf>,
     ladder_spec: Option<usize>,
+    ladder_vcost: Vec<usize>,
     /// Run the spec ladder SAMPLED (vendor defaults, this seed) instead of greedy.
     ladder_spec_sampled: Option<u64>,
     /// WITHIN-PREFILL interleaved decode A/B over one seam name (262k host-lever lane).
@@ -796,6 +847,9 @@ fn parse_args() -> Res<Args> {
     let ckpt = PathBuf::from(it.next().ok_or(usage)?);
     let out = PathBuf::from(it.next().ok_or(usage)?);
     let mut args = Args {
+        ngram_nvfp4: None,
+        panel: None,
+        panel_extend: false,
         ckpt,
         out,
         label: String::new(),
@@ -811,6 +865,9 @@ fn parse_args() -> Res<Args> {
         opts: LoadOptions::default(),
         tp2: false,
         trunk_diet: false,
+        promote_experts: None,
+        blocking_sync: false,
+        perf_ctl: None,
         tp2_gate: 0,
         tp2_prefill_gate: 0,
         tp2_class_calibrate: false,
@@ -826,6 +883,11 @@ fn parse_args() -> Res<Args> {
         spec_k: 4,
         spec_ladder: Vec::new(),
         spec_sampled: false,
+        spec_sampled_tokens: None,
+        batch_sessions: 0,
+        batch_tokens: 128,
+        batch_kl: false,
+        prefill_prof: None,
         spec_profile: 0,
         owngen: None,
         owngen_greedy: 256,
@@ -854,6 +916,7 @@ fn parse_args() -> Res<Args> {
         ladder_kv_dev1: false,
         ladder_tp2: false,
         ladder_spec: None,
+        ladder_vcost: Vec::new(),
         ladder_spec_sampled: None,
         ladder_ab_seam: None,
         ladder_ab_rounds: 3,
@@ -894,6 +957,17 @@ fn parse_args() -> Res<Args> {
             "--max-new" => args.max_new = value("--max-new")?.parse()?,
             "--tp2" => args.tp2 = true,
             "--trunk-diet" => args.trunk_diet = true,
+            "--blocking-sync" => args.blocking_sync = true,
+            "--perf-ctl" => {
+                let spec = value("--perf-ctl")?;
+                let (ctl, ack) = spec
+                    .split_once(':')
+                    .ok_or("--perf-ctl takes <ctl-fifo>:<ack-fifo>")?;
+                args.perf_ctl = Some((ctl.to_string(), ack.to_string()));
+            }
+            "--promote-experts" => {
+                args.promote_experts = Some(value("--promote-experts")?.parse()?);
+            }
             "--tp2-prefill-gate" => {
                 args.tp2_prefill_gate = value("--tp2-prefill-gate")?.parse()?;
             }
@@ -903,6 +977,17 @@ fn parse_args() -> Res<Args> {
             }
             "--seam-gate" => args.seam_gate = value("--seam-gate")?.parse()?,
             "--host-bf16-banks" => args.opts.host_bf16_banks = true,
+            "--host-nvfp4-banks" => args.opts.host_nvfp4_banks = true,
+            "--ngram-mapped" => args.opts.ngram_mapped = true,
+            "--panel" | "--panel-extend" => {
+                args.panel_extend = flag == "--panel-extend";
+                let ids = PathBuf::from(value(&flag)?);
+                let out = PathBuf::from(value(&flag)?);
+                args.panel = Some((ids, out));
+            }
+            "--ngram-nvfp4" => args.ngram_nvfp4 = Some(PathBuf::from(value("--ngram-nvfp4")?)),
+            "--diet-at-load" => args.opts.diet_at_load = true,
+            "--exl3-trunk-bf16" => args.opts.exl3_trunk_bf16 = true,
             "--indexer-norm-raw" => args.opts.indexer_norm_raw = true,
             "--mtp" => args.opts.load_mtp = true,
             "--draft-gate" => {
@@ -944,9 +1029,37 @@ fn parse_args() -> Res<Args> {
                     .map(|s| s.parse::<usize>())
                     .collect::<Result<_, _>>()?;
             }
+            "--batch-sessions" => {
+                args.opts.load_mtp = true;
+                args.batch_sessions = value("--batch-sessions")?.parse()?;
+            }
+            "--prefill-prof" => {
+                let spec = value("--prefill-prof")?;
+                let mut it = spec.splitn(3, ':');
+                let n: usize = it.next().ok_or("--prefill-prof N:CHUNK:PATH")?.parse()?;
+                let c: usize = it.next().ok_or("--prefill-prof N:CHUNK:PATH")?.parse()?;
+                let p = PathBuf::from(it.next().ok_or("--prefill-prof N:CHUNK:PATH")?);
+                args.prefill_prof = Some((n, c, p));
+            }
+            "--batch-kl" => {
+                args.opts.load_mtp = true;
+                args.batch_kl = true;
+            }
+            "--batch-tokens" => {
+                args.batch_tokens = value("--batch-tokens")?.parse()?;
+            }
+            "--spec-sampled-tokens" => {
+                args.opts.load_mtp = true;
+                args.spec_sampled = true;
+                args.spec_sampled_tokens = Some(value("--spec-sampled-tokens")?.parse()?);
+            }
             "--spec-sampled" => {
                 args.opts.load_mtp = true;
                 args.spec_sampled = true;
+            }
+            "--spec-prefill-chunk" => {
+                args.spec_opts.prefill_chunk = Some(value("--spec-prefill-chunk")?.parse()?);
+                args.spec_opts.wide_ring = Some(4 * args.spec_opts.prefill_chunk.unwrap_or(1024));
             }
             "--spec-profile" => {
                 args.opts.load_mtp = true;
@@ -1073,6 +1186,12 @@ fn parse_args() -> Res<Args> {
                 args.opts.load_mtp = true;
                 args.ladder_spec = Some(value("--ladder-spec")?.parse()?);
             }
+            "--ladder-vcost" => {
+                args.ladder_vcost = value("--ladder-vcost")?
+                    .split(',')
+                    .map(|x| x.trim().parse::<usize>())
+                    .collect::<Result<_, _>>()?
+            }
             "--ladder-spec-shape" => {
                 args.ladder_spec_shape = Some(PathBuf::from(value("--ladder-spec-shape")?))
             }
@@ -1174,6 +1293,9 @@ fn parse_args() -> Res<Args> {
     Ok(args)
 }
 
+const VCOST_TIMED: usize = 12;
+const VCOST_PROF: usize = 4;
+
 fn main() -> Res<()> {
     let args = parse_args()?;
     std::fs::create_dir_all(&args.out)?;
@@ -1183,11 +1305,13 @@ fn main() -> Res<()> {
         .map(|byte| format!("{byte:02x}"))
         .collect::<String>();
     let mut header = format!(
-        "# qwen4exp_real_gate\tlabel={}\tbinary_sha256={sha256}\tckpt={}\thost_bf16_banks={}\tindexer_norm_raw={}\tmtp_dev1={}\tspec_opts={:?}\n\
+        "# qwen4exp_real_gate\tlabel={}\tbinary_sha256={sha256}\tckpt={}\thost_bf16_banks={}\thost_nvfp4_banks={}\tngram_mapped={}\tindexer_norm_raw={}\tmtp_dev1={}\tspec_opts={:?}\n\
          # timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims\n",
         args.label,
         args.ckpt.display(),
         args.opts.host_bf16_banks,
+        args.opts.host_nvfp4_banks,
+        args.opts.ngram_mapped,
         args.opts.indexer_norm_raw,
         args.mtp_dev1,
         args.spec_opts,
@@ -1234,10 +1358,12 @@ fn main() -> Res<()> {
     // than as a bug.
     header.push_str(&format!(
         "# cache\tkv_quant={}\tidxq={}\tgolden_pin={}\tseams_env={}\n",
-        if memra_engine::qwen4exp_gpu::kv_quant_is_on() {
-            "q8_0/q5_1"
-        } else {
+        if !memra_engine::qwen4exp_gpu::kv_quant_is_on() {
             "f32"
+        } else if memra_engine::qwen4exp_gpu::kv_v8_is_on() {
+            "q8_0/q8_0"
+        } else {
+            "q8_0/q5_1"
         },
         memra_engine::qwen4exp_gpu::idxq_mode_name(),
         golden_comparison,
@@ -1248,6 +1374,26 @@ fn main() -> Res<()> {
         },
     ));
     print!("{header}");
+    // Laptop power-sharing probe: the default context spin-waits on syncs (one P-core pinned
+    // in libcuda for the whole ladder, research/qwen4moe-5090-20261212/layout/prof/r2). With
+    // --blocking-sync the primary context is created with CU_CTX_SCHED_BLOCKING_SYNC so the
+    // host thread sleeps on syncs instead; set before the context exists.
+    if args.blocking_sync {
+        use cudarc::driver::sys;
+        unsafe {
+            let mut dev: sys::CUdevice = 0;
+            if sys::cuInit(0) != sys::CUresult::CUDA_SUCCESS
+                || sys::cuDeviceGet(&mut dev, 0) != sys::CUresult::CUDA_SUCCESS
+                || sys::cuDevicePrimaryCtxSetFlags_v2(
+                    dev,
+                    sys::CUctx_flags::CU_CTX_SCHED_BLOCKING_SYNC as u32,
+                ) != sys::CUresult::CUDA_SUCCESS
+            {
+                return Err("--blocking-sync: cuDevicePrimaryCtxSetFlags failed".into());
+            }
+        }
+        println!("# sched\tblocking-sync");
+    }
     let engine = Engine::new(0)?;
     // Card-1 draft placement (mtp10): a second engine + P2P for the wide-row crossings.
     let draft_engine: Option<Engine> = if args.mtp_dev1 {
@@ -1279,6 +1425,89 @@ fn main() -> Res<()> {
     };
     // The DRAFT engine: card 1 under --mtp-dev1, else the trunk's own card. Every draft
     // state / spec call below presents this one.
+    if let Some(dir) = args.ngram_nvfp4.as_ref() {
+        let t = Instant::now();
+        let held = model.load_ngram_nvfp4(dir)?;
+        println!(
+            "# ngram-nvfp4\tdir={}\theld_gib={:.2}\tload_s={:.1}",
+            dir.display(),
+            held as f64 / (1u64 << 30) as f64,
+            t.elapsed().as_secs_f64()
+        );
+    }
+    if let Some((ids_path, out_path)) = args.panel.as_ref() {
+        let raw = std::fs::read(ids_path)?;
+        if raw.len() % 4 != 0 {
+            return Err("partial token in panel".into());
+        }
+        let mut words = raw
+            .chunks_exact(4)
+            .map(|b| u32::from_le_bytes(b.try_into().unwrap()));
+        let n = words.next().ok_or("missing panel count")? as usize;
+        let chunk =
+            std::env::var("MEMRA_Q4E_PREFILL_CHUNK").map_or(Ok(1024usize), |s| s.parse())?;
+        if n == 0 || !(1..=4096).contains(&chunk) {
+            return Err("invalid panel size or chunk".into());
+        }
+        let mut prefixes = Vec::new();
+        for k in 0..n {
+            let len = words.next().ok_or("missing panel row")? as usize;
+            if len == 0 || len > words.len() || len + 8 > model.plan.context_length as usize {
+                return Err(format!("invalid panel row {k} length {len}").into());
+            }
+            let ids: Vec<u32> = words.by_ref().take(len).collect();
+            if ids.iter().any(|&id| id >= model.plan.vocab_size) {
+                return Err("invalid panel token".into());
+            }
+            prefixes.push(ids);
+        }
+        if words.next().is_some() {
+            return Err("trailing panel tokens".into());
+        }
+        // Partition at every change of document, repetition or partial chunk.
+        // Capacity follows each run's longest prefix. No generation cache is used.
+        let mut out = std::io::BufWriter::new(std::fs::File::create_new(out_path)?);
+        let t = Instant::now();
+        let mut k = 0;
+        let mut reused = 0;
+        while k < n {
+            let mut end = k + 1;
+            while args.panel_extend && end < n {
+                let prev = &prefixes[end - 1];
+                let next = &prefixes[end];
+                if prev.len() % chunk != 0 || next.len() <= prev.len() || !next.starts_with(prev) {
+                    break;
+                }
+                end += 1;
+            }
+            let len = prefixes[end - 1].len();
+            let mut st = model.alloc_state_reserve(&engine, len + 8, chunk.min(len), None)?;
+            while k < end {
+                let skip = model.state_tokens(&st).len();
+                reused += skip;
+                let last = model.prefill_extend(&engine, &prefixes[k][skip..], &mut st, chunk)?;
+                if last.len() != model.plan.vocab_size as usize
+                    || last.iter().any(|x| !x.is_finite())
+                {
+                    return Err(format!("invalid logits at panel row {k}").into());
+                }
+                for v in &last {
+                    out.write_all(&v.to_le_bytes())?;
+                }
+                out.flush()?;
+                k += 1;
+                if k % 24 == 0 {
+                    println!("# panel\t{k}/{n}\t{:.0}s", t.elapsed().as_secs_f64());
+                }
+            }
+        }
+        println!(
+            "# panel-done\tn={n}\tchunk={chunk}\treused={reused}\tout={}\t{:.0}s",
+            out_path.display(),
+            t.elapsed().as_secs_f64()
+        );
+        return Ok(());
+    }
     let de: &Engine = draft_engine.as_ref().unwrap_or(&engine);
     if args.profile > 0 && args.tp2 {
         return Err("--profile is a single-card instrument; drop --tp2".into());
@@ -1288,13 +1517,57 @@ fn main() -> Res<()> {
     println!("# load\t{load_s:.1}s\n# vram\tpost-load\t{vram_load}");
     // Trunk f32 diet (yarn follow-up 3): free the f32 originals whose bf16 twins serve
     // under the ship seams; the receipt is the before/after VRAM pair above/below.
+    let mut diet_freed = 0usize;
     if args.trunk_diet {
         let freed = model.trunk_f32_diet(&engine)?;
+        diet_freed = freed;
         println!(
-            "# trunk-diet\tfreed={:.1}MiB\n# vram\tpost-diet\t{}",
+            "# trunk-diet\tfreed={:.1}MiB\n# vram\tpost-diet\t{}\t{}",
             freed as f64 / (1024.0 * 1024.0),
+            nvidia_smi(),
+            pool_mib(&engine)
+        );
+    }
+    // trunkw8 resident form: the dense trunk's bf16 twins become q8_0 slabs (opt-in seam).
+    if memra_engine::qwen4exp_gpu::seam_state("trunkw8") == Some(true) {
+        let freed = model.trunk_w8_diet(&engine)?;
+        diet_freed += freed;
+        println!(
+            "# trunk-w8-diet\tfreed={:.1}MiB\n# vram\tpost-w8-diet\t{}\t{}",
+            freed as f64 / (1024.0 * 1024.0),
+            nvidia_smi(),
+            pool_mib(&engine)
+        );
+    }
+    // 24 GB-card layout: after the diet, move host-resident NVFP4 banks (--host-nvfp4-banks)
+    // onto the card, whole layers in layer order, keeping `reserve` MiB free. The diet's
+    // freed bytes stay in the stream-ordered pool (driver free does not show them), so they
+    // count toward the budget explicitly.
+    if let Some(reserve_mib) = args.promote_experts {
+        println!("# pool\tpre-promote\t{}", pool_mib(&engine));
+        let (free, _total) = engine.ctx().mem_get_info()?;
+        let budget = (free + diet_freed).saturating_sub(reserve_mib * 1024 * 1024);
+        let (layers, bytes) = model.promote_host_banks(&engine, budget)?;
+        println!(
+            "# promote-experts\treserve={reserve_mib}MiB\tbudget={:.1}MiB\tlayers={layers}\tbytes={:.1}MiB\n# vram\tpost-promote\t{}",
+            budget as f64 / (1024.0 * 1024.0),
+            bytes as f64 / (1024.0 * 1024.0),
             nvidia_smi()
         );
+    }
+    // hostcache slot tables for the layers still in host RAM, allocated before any prefill.
+    {
+        let (layers, bytes) = model.alloc_host_caches(&engine)?;
+        if layers > 0 {
+            let (pinned, pageable) = memra_engine::qwen4exp_gpu::host_bank_pin_bytes();
+            println!(
+                "# hostcache\tslots={}\tlayers={layers}\tbytes={:.1}MiB\tbank_pinned={:.1}MiB\tbank_pageable={:.1}MiB",
+                memra_engine::qwen4exp_gpu::host_cache_slots(),
+                bytes as f64 / (1024.0 * 1024.0),
+                pinned as f64 / (1024.0 * 1024.0),
+                pageable as f64 / (1024.0 * 1024.0)
+            );
+        }
     }
     let vocab = model.plan.vocab_size as usize;
 
@@ -1721,7 +1994,16 @@ fn main() -> Res<()> {
                 .records
                 .get(name)
                 .ok_or_else(|| format!("goldens dump is missing record {name}"))?;
-            if golden.data.len() != ours.len() {
+            // Long-context goldens keep only the last rows of each record (the 2,048-token
+            // golden's tail); compare against the same tail of ours.
+            let ours = if golden.data.len() == ours.len() {
+                ours
+            } else if golden.cols > 0
+                && ours.len() % golden.cols == 0
+                && ours.len() > golden.data.len()
+            {
+                &ours[ours.len() - golden.data.len()..]
+            } else {
                 return Err(format!(
                     "{name}: golden {}x{} vs ours {} values",
                     golden.rows,
@@ -1729,7 +2011,7 @@ fn main() -> Res<()> {
                     ours.len()
                 )
                 .into());
-            }
+            };
             let s = compare(&golden.data, ours);
             receipt.push_str(&format!(
                 "{name}\t{}\t{}\t{:.3e}\t{:.3e}\t{:.3e}\t{:.3e}\n",
@@ -1737,6 +2019,21 @@ fn main() -> Res<()> {
             ));
             Ok(())
         };
+        for (name, row) in &capture.first_block {
+            if let Some(record) = goldens.records.get(*name) {
+                if record.rows != 1
+                    || record.cols != row.len()
+                    || !row.iter().chain(&record.data).all(|v| v.is_finite())
+                {
+                    return Err(format!("invalid first block probe: {name}").into());
+                }
+                compare_record(name, row, &mut receipt)?;
+                write_f32_bin(
+                    &args.out.join(format!("probe-{name}-{}.bin", args.label)),
+                    row,
+                )?;
+            }
+        }
         for (index, wide) in capture.layer_wide.iter().enumerate() {
             compare_record(&format!("layer{index}"), wide, &mut receipt)?;
         }
@@ -1750,8 +2047,13 @@ fn main() -> Res<()> {
         let mut argmax_matches = 0usize;
         receipt
             .push_str("logits_row\tmax_abs\tmax_rel\tref_absmax\tgolden_top1\tour_top1\tmatch\n");
-        for row in 0..t {
-            let g = &golden_logits.data[row * vocab..(row + 1) * vocab];
+        // A tail golden carries the last `golden_rows` positions; rows print at their absolute
+        // position in the probe.
+        let golden_rows = golden_logits.data.len() / vocab;
+        let first = t - golden_rows;
+        for grow in 0..golden_rows {
+            let row = first + grow;
+            let g = &golden_logits.data[grow * vocab..(grow + 1) * vocab];
             let o = &logits[row * vocab..(row + 1) * vocab];
             let s = compare(g, o);
             let (gt, ot) = (argmax(g), argmax(o));
@@ -1765,7 +2067,7 @@ fn main() -> Res<()> {
             ));
         }
         receipt.push_str(&format!(
-            "# logits_argmax_agreement\t{argmax_matches}/{t}\n"
+            "# logits_argmax_agreement\t{argmax_matches}/{golden_rows}\n"
         ));
         let logits_path = args.out.join(format!("probe-logits-{}.bin", args.label));
         write_f32_bin(&logits_path, &logits)?;
@@ -2185,7 +2487,11 @@ fn main() -> Res<()> {
                     "idxq" => {
                         memra_engine::qwen4exp_gpu::set_idxq(if on { "q8" } else { "f32" });
                     }
-                    other => return Err(format!("--seam-gate: seam {other} unsupported").into()),
+                    other => {
+                        if !memra_engine::qwen4exp_gpu::set_seam(other, on, None) {
+                            return Err(format!("--seam-gate: seam {other} unsupported").into());
+                        }
+                    }
                 }
                 Ok(())
             };
@@ -2204,6 +2510,7 @@ fn main() -> Res<()> {
             let mut next = argmax(&la[(t - 1) * vocab..]) as u32;
             let mut worst = (0.0f32, 0.0f32);
             let mut worst_kl = 0.0f64;
+            let mut sum_kl = 0.0f64;
             let mut matches = 0usize;
             for step in 0..args.seam_gate {
                 set_seam(false)?;
@@ -2217,6 +2524,7 @@ fn main() -> Res<()> {
                 worst.0 = worst.0.max(s.max_abs);
                 worst.1 = worst.1.max(s.max_rel);
                 worst_kl = worst_kl.max(kl);
+                sum_kl += kl;
                 receipt.push_str(&format!(
                     "{step}\t{next}\t{:.3e}\t{:.3e}\t{:.3e}\t{kl:.5}\t{ta}\t{tb}\t{}\n",
                     s.max_abs,
@@ -2228,8 +2536,8 @@ fn main() -> Res<()> {
             }
             set_seam(false)?;
             receipt.push_str(&format!(
-                "# verdict\tsteps={}\targmax_matches={matches}\tworst_abs={:.3e}\tworst_rel={:.3e}\tworst_kl={worst_kl:.5}\n",
-                args.seam_gate, worst.0, worst.1
+                "# verdict\tsteps={}\targmax_matches={matches}\tworst_abs={:.3e}\tworst_rel={:.3e}\tworst_kl={worst_kl:.5}\tmean_kl={:.5}\n",
+                args.seam_gate, worst.0, worst.1, sum_kl / args.seam_gate.max(1) as f64
             ));
             let path = args
                 .out
@@ -2687,6 +2995,9 @@ fn main() -> Res<()> {
                     Ok((a.parse::<usize>()?, b.parse::<usize>()?))
                 })
                 .collect::<Res<_>>()?;
+            if pattern.is_empty() || pattern.iter().any(|&(t, keep)| keep == 0 || keep > t) {
+                return Err("rewind replay needs at least one round with 1 <= keep <= t".into());
+            }
             let ids: Vec<u32> = match args.prompts.as_ref() {
                 Some(path) => read_prompts(path)?
                     .first()
@@ -2748,7 +3059,8 @@ fn main() -> Res<()> {
                         rows_done + r
                     ));
                 }
-                if tlen > 1 && keep_r < tlen {
+                // Block drafting also calls rewind when every proposal matches.
+                if tlen > 1 {
                     model.verify_rewind(&engine, &mut sc, keep_r)?;
                 }
                 rows_done += keep_r;
@@ -2766,7 +3078,9 @@ fn main() -> Res<()> {
                 path.display()
             );
             if !pass {
-                eprintln!("rewind-bit-replay FAILED (receipt {})", path.display());
+                return Err(
+                    format!("rewind-bit-replay FAILED (receipt {})", path.display()).into(),
+                );
             }
         }
         // ---- REWIND-row BIT gate (mtp11): the verify-bit statement EXTENDED across
@@ -3060,7 +3374,14 @@ fn main() -> Res<()> {
         if args.spec_profile > 0 {
             let k = args.spec_profile;
             let toks = 64usize;
-            let mut ss = model.alloc_state(&engine, spec_prompt.len() + toks + k + 4)?;
+            let mut ss = model.alloc_state_reserve(
+                &engine,
+                spec_prompt.len() + toks + k + 4,
+                args.spec_opts
+                    .prefill_chunk
+                    .unwrap_or(spec_prompt.len() + toks + k + 4),
+                None,
+            )?;
             let mut ds = model.mtp_state(de, spec_prompt.len() + toks + k + 4)?;
             // ROUNDS ONLY: the prompt + draft prefill are split into their own table below.
             // Before 2026-09-02 this profile attributed the all-rows prompt prefill — which
@@ -3130,8 +3451,116 @@ fn main() -> Res<()> {
 
         // ---- vendor-default SAMPLED spec run (the serving law's probe shape) with the
         // spec-engagement receipt.
+        if let Some((n, chunk, path)) = args.prefill_prof.clone() {
+            let ids: Vec<u32> = std::fs::read_to_string(&path)?
+                .split(|c: char| c.is_whitespace() || c == ',')
+                .filter(|s| !s.is_empty())
+                .take(n)
+                .map(|s| s.parse::<u32>())
+                .collect::<Result<_, _>>()?;
+            let turn: usize = std::env::var("MEMRA_GATE_TURN_TOKENS")
+                .ok()
+                .and_then(|v| v.parse().ok())
+                .unwrap_or(0);
+            let all: Vec<u32> = std::fs::read_to_string(&path)?
+                .split(|c: char| c.is_whitespace() || c == ',')
+                .filter(|s| !s.is_empty())
+                .take(n + turn)
+                .map(|s| s.parse::<u32>())
+                .collect::<Result<_, _>>()?;
+            let mut st = model.alloc_state_reserve(&engine, ids.len() + turn + 64, chunk, None)?;
+            memra_engine::qwen4exp_gpu::prof::enable();
+            let t0 = Instant::now();
+            model.prefill_extend(&engine, &ids, &mut st, chunk)?;
+            let wall = ms(t0);
+            if turn > 0 && all.len() == n + turn {
+                // Later turn: the next user turn appended to the live state (prefix reused),
+                // timed to its last row's logits.
+                let t1 = Instant::now();
+                let row = model.prefill_extend(&engine, &all[n..], &mut st, chunk)?;
+                let tm = ms(t1);
+                println!(
+                    "# later-turn\tcontext={n}\tturn_tokens={turn}\tttft_ms={tm:.1}\tlogits={}",
+                    row.len()
+                );
+            }
+            let mut rows = memra_engine::qwen4exp_gpu::prof::take();
+            rows.sort_by(|a, b| b.1.total_cmp(&a.1));
+            let mut out = format!(
+                "# prefill-prof\ttokens={}\tchunk={chunk}\twall_ms={wall:.0}\n",
+                ids.len()
+            );
+            for (name, seconds, calls) in &rows {
+                out.push_str(&format!("{name}\t{calls}\t{:.1}\n", seconds * 1e3));
+            }
+            let p = args.out.join(format!("prefill-prof-{}.tsv", args.label));
+            std::fs::write(&p, format!("{header}{out}"))?;
+            println!("{out}");
+        }
+
+        if args.batch_sessions > 0 {
+            let toks = args.batch_tokens;
+            let cfg = memra_engine::qwen4exp_gpu::SpecSamplerCfg {
+                temperature: 1.0,
+                top_p: 0.95,
+                top_k: 20,
+                seed: 0x5eed_cafe,
+            };
+            // Distinct contexts per session: session i drops its first 37*i prompt tokens.
+            let prompts: Vec<Vec<u32>> = (0..args.batch_sessions)
+                .map(|i| spec_prompt[(37 * i).min(spec_prompt.len() / 2)..].to_vec())
+                .collect();
+            if args.batch_kl {
+                let (mean, worst, am, rows) = model.batch_kl(&engine, &prompts, toks)?;
+                let line = format!(
+                    "# batch-kl\tsessions={}\ttokens={toks}\tmean_kl={mean:.5}\tworst_kl={worst:.5}\targmax={am}/{rows}\n",
+                    args.batch_sessions
+                );
+                let path = args.out.join(format!(
+                    "batch-kl-b{}-{}.tsv",
+                    args.batch_sessions, args.label
+                ));
+                std::fs::write(&path, format!("{header}{line}"))?;
+                println!("{line}# batch-kl receipt: {}", path.display());
+            }
+            let rep = model.batch_sampled_bench(&engine, &prompts, toks, cfg)?;
+            let total: usize = rep.tokens.iter().map(|v| v.len() - 1).sum();
+            let mut receipt = header.clone();
+            receipt.push_str(&format!(
+                "# batch-sampled\tsessions={}\ttokens_per_session={toks}\tsteps={}\tprefill_ms={:.1}\tdecode_ms={:.1}\tstep_ms={:.2}\taggregate_tok_per_s={:.2}\tper_session_tok_per_s={:.2}\n",
+                args.batch_sessions,
+                rep.steps,
+                rep.prefill_ms,
+                rep.decode_ms,
+                rep.decode_ms / rep.steps.max(1) as f64,
+                total as f64 * 1e3 / rep.decode_ms,
+                rep.steps as f64 * 1e3 / rep.decode_ms,
+            ));
+            let wall = rep.prefill_ms + rep.decode_ms;
+            let mut tt = rep.ttft_ms.clone();
+            tt.sort_by(|a, b| a.total_cmp(b));
+            receipt.push_str(&format!(
+                "# batch-ttft\tttft_ms={}\tmedian_ttft_ms={:.0}\twall_ms={wall:.0}\tprobe_aggregate_tok_per_s={:.2}\n",
+                rep.ttft_ms.iter().map(|v| format!("{v:.0}")).collect::<Vec<_>>().join(","),
+                tt.get(tt.len() / 2).copied().unwrap_or(0.0),
+                (total + rep.tokens.len()) as f64 * 1e3 / wall,
+            ));
+            for (i, v) in rep.tokens.iter().enumerate() {
+                receipt.push_str(&format!("# ids\tsession={i}\t{}\n", csv(v)));
+            }
+            let path = args.out.join(format!(
+                "batch-sampled-b{}-{}.tsv",
+                args.batch_sessions, args.label
+            ));
+            std::fs::write(&path, &receipt)?;
+            println!("{receipt}\n# batch receipt: {}", path.display());
+        }
+
         if args.spec_sampled {
-            let toks = args.spec_ab.map(|(_, t)| t).unwrap_or(128);
+            let toks = args
+                .spec_sampled_tokens
+                .or(args.spec_ab.map(|(_, t)| t))
+                .unwrap_or(128);
             let k = args.spec_k;
             let cfg = memra_engine::qwen4exp_gpu::SpecSamplerCfg {
                 temperature: 1.0,
@@ -4458,8 +4887,15 @@ fn main() -> Res<()> {
             }
             None => 0,
         };
-        let cap =
-            max_rung + args.ladder.len() * (round_steps_max * 5 + args.profile + 2 + ab_steps) + 64;
+        let cap = max_rung
+            + args.ladder.len() * (round_steps_max * 5 + args.profile + 2 + ab_steps)
+            + 64
+            + 2 * args.ladder.len()
+                * args
+                    .ladder_vcost
+                    .iter()
+                    .map(|t| t * (1 + VCOST_TIMED + VCOST_PROF))
+                    .sum::<usize>();
         if ids.len() < cap {
             return Err(format!(
                 "--ladder-ids has {} tokens; the ladder needs >= {cap} (deepest rung + \
@@ -4620,6 +5056,28 @@ fn main() -> Res<()> {
                         }
                     }
                 }
+                // Finer curve (12 token-equal slices) on its own line: where a slow third sits.
+                if let (Some(first), Some(last)) =
+                    (report.round_wall.first(), report.round_wall.last())
+                {
+                    let span = last.0.saturating_sub(first.0).max(1);
+                    let mut prev = *first;
+                    let mut curve: Vec<String> = Vec::new();
+                    for i in 1..=12usize {
+                        let target = first.0 + span * i / 12;
+                        if let Some(&s) = report.round_wall.iter().find(|(tk, _)| *tk >= target) {
+                            let toks = s.0.saturating_sub(prev.0).max(1);
+                            curve.push(format!("{}:{:.2}", s.0, (s.1 - prev.1) / toks as f64));
+                            prev = s;
+                        }
+                    }
+                    let line = format!(
+                        "# spec-curve\trung={rung}\tms_per_tok={}\n",
+                        curve.join(",")
+                    );
+                    print!("{line}");
+                    receipt.push_str(&line);
+                }
                 let spread_pct = if sub_rates.len() >= 2 {
                     let (mn, mx) = sub_rates
                         .iter()
@@ -4681,6 +5139,18 @@ fn main() -> Res<()> {
                 )?,
             };
             println!("# ladder\tstate-allocated\t{}", nvidia_smi());
+            // Scope an external `perf {stat,record,c2c} --control fifo:<ctl>,<ack> --delay=-1`
+            // to the ladder (prefill + decode): the counters enable here, after load,
+            // promotion and state allocation, and stay on until the process exits.
+            if let Some((ctl, ack)) = args.perf_ctl.as_ref() {
+                use std::io::{BufRead as _, Write as _};
+                let mut c = std::fs::OpenOptions::new().write(true).open(ctl)?;
+                c.write_all(b"enable\n")?;
+                c.flush()?;
+                let mut line = String::new();
+                std::io::BufReader::new(std::fs::File::open(ack)?).read_line(&mut line)?;
+                println!("# perf-ctl\tenabled\tack={}", line.trim());
+            }
             let mut pos = 0usize;
             let mut consumed = 0usize;
             let mut cum_prefill = 0f64;
@@ -4782,12 +5252,22 @@ fn main() -> Res<()> {
                     receipt.push_str(&l.receipt(&format!("rung-timing-{rung}")));
                     std::fs::write(&receipt_path, &receipt)?;
                 }
+                // Host-layer expert cache counters cover this rung's timed rounds only.
+                let _ = memra_engine::qwen4exp_gpu::host_cache_take_stats();
+                let _ = memra_engine::qwen4exp_gpu::idx_dec_take_stats();
                 let mut round_medians: Vec<f64> = Vec::new();
                 let mut all_warm: Vec<f64> = Vec::new();
                 let mut total_rounds = 3usize;
                 let mut escalated = false;
                 let mut r = 0usize;
                 while r < total_rounds {
+                    // nsys window: round 1 (warm, no graph capture) of the DEEPEST rung only,
+                    // so `nsys profile --capture-range=cudaProfilerApi` sees one clean round.
+                    let window =
+                        args.profiler_window && r == 1 && args.ladder.last() == Some(&rung);
+                    if window {
+                        unsafe { cudarc::driver::sys::cuProfilerStart() };
+                    }
                     let mut step_ms = Vec::with_capacity(round_steps);
                     for step in 0..round_steps {
                         let t_step = Instant::now();
@@ -4804,6 +5284,13 @@ fn main() -> Res<()> {
                         pos += 1;
                         next = argmax(&row) as u32;
                         continuation.push(next);
+                    }
+                    if window {
+                        unsafe { cudarc::driver::sys::cuProfilerStop() };
+                        receipt.push_str(&format!(
+                            "# profiler_window\trung={rung}\tround=1\tsteps={}\n",
+                            step_ms.len()
+                        ));
                     }
                     all_warm.extend_from_slice(&step_ms);
                     let mut s = step_ms.clone();
@@ -4822,6 +5309,18 @@ fn main() -> Res<()> {
                     }
                 }
                 drop(rung_lock);
+                {
+                    let (h, m) = memra_engine::qwen4exp_gpu::host_cache_take_stats();
+                    receipt.push_str(&format!(
+                        "# hostcache\trung={rung}\tslots={}\thits={h}\tmisses={m}\thit_rate={:.4}\n",
+                        memra_engine::qwen4exp_gpu::host_cache_slots(),
+                        h as f64 / (h + m).max(1) as f64
+                    ));
+                    let (rows, audited) = memra_engine::qwen4exp_gpu::idx_dec_take_stats();
+                    receipt.push_str(&format!(
+                        "# idxdec\trung={rung}\tdevice_rows={rows}\taudited_rows={audited}\n"
+                    ));
+                }
                 let mut sorted = all_warm.clone();
                 sorted.sort_by(f64::total_cmp);
                 let mean = all_warm.iter().sum::<f64>() / all_warm.len().max(1) as f64;
@@ -5088,6 +5587,94 @@ fn main() -> Res<()> {
                         print!("{line}");
                     }
                     let _ = (&cs0, &cs1);
+                }
+                // VERIFY COST AT LADDER RESIDENCY (--ladder-vcost t1,t2,..): the multi-row
+                // verify priced on the SAME state, promotion and hostcache as the decode rows
+                // above (the standalone --verify-cost-probe runs its own residency). Real
+                // corpus ids continue the stream. Per t: one warm chunk (allocation), N timed
+                // chunks, then a sync-bounded section profile of chunks ONLY.
+                if !args.ladder_vcost.is_empty() {
+                    let tmax = *args.ladder_vcost.iter().max().unwrap();
+                    // MEMRA_VCOST_PLAIN=1: plain prefill chunks (no verify arming) — the serving
+                    // route's small prefills (later turns) instead of spec verify rows.
+                    let plain_v = std::env::var("MEMRA_VCOST_PLAIN").ok();
+                    let plain = matches!(plain_v.as_deref(), Some("1") | Some("2"));
+                    // `2`: through prefill_extend (last-row head), the serving route's call
+                    let plain_ext = plain_v.as_deref() == Some("2");
+                    if !plain {
+                        model.spec_arm(&engine, &mut state, tmax)?;
+                        model.set_verify_want_argmax(&mut state, true)?;
+                    }
+                    let arms_env =
+                        std::env::var("MEMRA_VCOST_ARMS").unwrap_or_else(|_| "exact,vfuse".into());
+                    for (fused, arm) in [(false, "exact"), (true, "vfuse")] {
+                        if !arms_env.split(',').any(|a| a == arm) {
+                            continue;
+                        }
+                        memra_engine::qwen4exp_gpu::set_verify_fused(fused);
+                        for &t in &args.ladder_vcost {
+                            let mut take = |n: usize| -> Vec<u32> {
+                                let v = ids[consumed..consumed + n].to_vec();
+                                consumed += n;
+                                v
+                            };
+                            let w = take(t);
+                            let _ = if plain_ext {
+                                model.prefill_extend(&engine, &w, &mut state, 4096)?
+                            } else {
+                                model.prefill(&engine, &w, &mut state)?
+                            };
+                            pos += t;
+                            let mut v = Vec::new();
+                            for _ in 0..VCOST_TIMED {
+                                let c = take(t);
+                                let at = Instant::now();
+                                let _ = if plain_ext {
+                                    model.prefill_extend(&engine, &c, &mut state, 4096)?
+                                } else {
+                                    model.prefill(&engine, &c, &mut state)?
+                                };
+                                v.push(ms(at));
+                                pos += t;
+                            }
+                            let mut s = v.clone();
+                            s.sort_by(f64::total_cmp);
+                            let line = format!(
+                                "# vcost\trung={rung}\tarm={arm}\tt={t}\tmedian_ms={:.3}\tmin_ms={:.3}\tmax_ms={:.3}\tn={}\n",
+                                s[s.len() / 2],
+                                s[0],
+                                s[s.len() - 1],
+                                s.len()
+                            );
+                            print!("{line}");
+                            receipt.push_str(&line);
+                            memra_engine::qwen4exp_gpu::prof::enable();
+                            for _ in 0..VCOST_PROF {
+                                let c = take(t);
+                                let _ = if plain_ext {
+                                    model.prefill_extend(&engine, &c, &mut state, 4096)?
+                                } else {
+                                    model.prefill(&engine, &c, &mut state)?
+                                };
+                                pos += t;
+                            }
+                            let mut rows = memra_engine::qwen4exp_gpu::prof::take();
+                            rows.sort_by(|a, b| b.1.total_cmp(&a.1));
+                            let total: f64 = rows.iter().map(|r| r.1).sum();
+                            for (name, secs, calls) in rows.iter().take(24) {
+                                let l = format!(
+                                    "# vcost-prof\trung={rung}\tarm={arm}\tt={t}\t{name}\t{:.2}ms\t{:.1}%\tcalls={}\n",
+                                    secs * 1e3 / VCOST_PROF as f64,
+                                    100.0 * secs / total.max(1e-12),
+                                    *calls / VCOST_PROF as u64
+                                );
+                                print!("{l}");
+                                receipt.push_str(&l);
+                            }
+                            std::fs::write(&receipt_path, &receipt)?;
+                        }
+                    }
+                    memra_engine::qwen4exp_gpu::set_verify_fused(false);
                 }
                 // A profiled decode step per rung (sync-bounded shares; the timing rows
                 // above are the absolutes): where the host indexer starts to bite.

@@ -1,0 +1,31 @@
+WARNING: The version of the system or its configuration does not allow enabling CPU profiling:
+- CPU IP/backtrace sampling will be disabled.
+- CPU context switch tracing will be disabled.
+Try the 'nsys status --environment' command to learn more.
+
+# qwen4exp_real_gate	label=prof3	binary_sha256=509b518e823028c19b80bba6156a3904db2862a8945131302a543222d9fe71df	ckpt=/home/avifenesh/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=true	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
+# cache	kv_quant=q8_0/q5_1	idxq=q8	golden_pin=false	seams_env=(unset)
+# vram	post-engine	0, 463 MiB, 24463 MiB
+# load	37.2s
+# vram	post-load	0, 5103 MiB, 24463 MiB
+# pool	pre-promote	pool_used=4538MiB pool_reserved=4672MiB
+# promote-experts	reserve=3000MiB	budget=15941.1MiB	layers=36	bytes=15552.1MiB
+# vram	post-promote	0, 20559 MiB, 24463 MiB
+# ladder	state-allocated	0, 20687 MiB, 24463 MiB
+# ladder-progress	fill=2048	elapsed_s=5.4	0, 21837 MiB, 24463 MiB
+# ladder-rung	2048	5.6	5.6	1	37.9	37.3	39.7	26.42	rounds=5x21 medians=[35.9, 35.8, 37.7, 37.4, 37.5] spread=4.97% (escalated x5)	false	9343	0, 21843 MiB, 24463 MiB	21119,82,681,469,2662,52,12,2581,47,11,198,262,1013,19110,2195,1687,1901,478,3074,2468,20952,318,40819,20,10930,2902,553,198,262,426,2506,48,41973,12054,1753,19314,19860,681,198,262,1013,40186,43,3191,17,10970,20618,25,72115,49869,41973,6326,440,791,25546,2715,13704,74537,38433,11,220,17,35,32313,11,198,262,1013,469,2662,52,12,2581,47,11,321,264,220,17,45759,91613,1901,318,2083,19110,2195,1687,553,198,262,40186,32016,17,12054,1753,19314,19860,681,198,262,1013,1167,16451,18,19025,43
+
+# ladder-jitter	rung=2048	arm=rung-default	n=103 mean=37.86 med=37.31 sd=3.126 cv=8.26% p99=47.48 max=48.27 outliers_1.5x=0
+# ladder-progress	fill=8192	elapsed_s=26.2	0, 21843 MiB, 24463 MiB
+# ladder-rung	8192	26.4	31.9	3	38.0	37.5	39.9	26.35	rounds=5x21 medians=[39.0, 37.1, 37.4, 35.7, 37.5] spread=8.61% (escalated x5)	false	9560	0, 21845 MiB, 24463 MiB	14344,18857,63,383,279,29712,40523,318,1617,1510,22054,3625,1463,17534,18857,57208,198,262,6466,29712,29435,18857,25,281,18,17,11,198,262,1013,1510,22054,3625,1463,30912,72444,63,1892,279,324,17,5111,483,30183,383,2715,13704,318,5934,32,1510,87,593,17410,19111,478,17450,44646,553,198,262,6466,7230,72444,25,281,18,17,11,198,262,1013,1510,22054,3625,1463,30912,10116,74,63,1892,279,1844,12283,5323,6381,4613,279,2468,74537,24201,198,262,1013,318,40819,20,10930,25,220,16,17,23,314,220,21
+
+# ladder-jitter	rung=8192	arm=rung-default	n=103 mean=37.95 med=37.46 sd=2.934 cv=7.73% p99=46.79 max=46.93 outliers_1.5x=0
+# ladder receipt: out/ladder-prof3.tsv
+Collecting data...
+Generating '/tmp/nsys-avifenesh/nsys-report-4036.qdstrm'
+[1/1] [0%                          ] p.nsys-rep[1/1] [0%                          ] p.nsys-rep[1/1] [1%                          ] p.nsys-rep[1/1] [2%                          ] p.nsys-rep[1/1] [5%                          ] p.nsys-rep[1/1] [6%                          ] p.nsys-rep[1/1] [7%                          ] p.nsys-rep[1/1] [8%                          ] p.nsys-rep[1/1] [9%                          ] p.nsys-rep[1/1] [10%                         ] p.nsys-rep[1/1] [11%                         ] p.nsys-rep[1/1] [12%                         ] p.nsys-rep[1/1] [13%                         ] p.nsys-rep[1/1] [14%                         ] p.nsys-rep[1/1] [=15%                        ] p.nsys-rep[1/1] [=16%                        ] p.nsys-rep[1/1] [=17%                        ] p.nsys-rep[1/1] [==18%                       ] p.nsys-rep[1/1] [==19%                       ] p.nsys-rep[1/1] [==20%                       ] p.nsys-rep[1/1] [=======================93%  ] p.nsys-rep[1/1] [=======================96%  ] p.nsys-rep[1/1] [========================98% ] p.nsys-rep[1/1] [========================100%] p.nsys-rep[1/1] [========================100%] p.nsys-rep
+Generated:
+	/home/avifenesh/projects/inference/memra-qwen4/research/qwen4moe-5090-20261212/layout/prof3/p.nsys-rep
+EXIT 0
+SUITE-END

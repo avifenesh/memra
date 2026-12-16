@@ -1,0 +1,63 @@
+CALIBRATION memra-base2: 3.491 chars/token
+{"label": "memra-base2", "part": "cold", "cell": "short", "conc": 1, "rep": 0, "session": 0, "prompt_tokens": 659, "completion_tokens": 384, "cached_tokens": 0, "ttft_s": 0.301, "prefill_tps": 2190.0, "decode_tps": 109.14, "total_s": 3.81, "finish": "length", "t0": 1797238329.0, "t1": 1797238332.8}
+{"label": "memra-base2", "part": "cold", "cell": "short", "conc": 1, "rep": 1, "session": 0, "prompt_tokens": 656, "completion_tokens": 384, "cached_tokens": 0, "ttft_s": 0.211, "prefill_tps": 3115.6, "decode_tps": 111.24, "total_s": 3.654, "finish": "length", "t0": 1797238332.8, "t1": 1797238336.5}
+{"label": "memra-base2", "part": "cold", "cell": "short", "conc": 1, "rep": 2, "session": 0, "prompt_tokens": 658, "completion_tokens": 384, "cached_tokens": 0, "ttft_s": 0.214, "prefill_tps": 3068.1, "decode_tps": 117.52, "total_s": 3.474, "finish": "length", "t0": 1797238336.5, "t1": 1797238339.9}
+MEDIAN memra-base2 cold short c1: reps=3/3 ttft=0.21s decode/req=111.2 tok/s aggregate=105.1 tok/s
+{"label": "memra-base2", "part": "cold", "cell": "short", "conc": 2, "rep": 0, "session": 0, "prompt_tokens": 662, "completion_tokens": 384, "cached_tokens": 0, "ttft_s": 0.446, "prefill_tps": 1483.9, "decode_tps": 86.18, "total_s": 4.89, "finish": "length", "t0": 1797238339.9, "t1": 1797238344.8}
+{"label": "memra-base2", "part": "cold", "cell": "short", "conc": 2, "rep": 0, "session": 1, "prompt_tokens": 688, "completion_tokens": 384, "cached_tokens": 0, "ttft_s": 0.225, "prefill_tps": 3059.6, "decode_tps": 82.25, "total_s": 4.881, "finish": "length", "t0": 1797238339.9, "t1": 1797238344.8}
+{"label": "memra-base2", "part": "cold", "cell": "short", "conc": 2, "rep": 1, "session": 0, "prompt_tokens": 659, "completion_tokens": 384, "cached_tokens": 0, "ttft_s": 0.205, "prefill_tps": 3219.7, "decode_tps": 85.29, "total_s": 4.695, "finish": "length", "t0": 1797238344.8, "t1": 1797238349.5}
+{"label": "memra-base2", "part": "cold", "cell": "short", "conc": 2, "rep": 1, "session": 1, "prompt_tokens": 686, "completion_tokens": 384, "cached_tokens": 0, "ttft_s": 0.418, "prefill_tps": 1641.1, "decode_tps": 89.38, "total_s": 4.703, "finish": "length", "t0": 1797238344.8, "t1": 1797238349.5}
+{"label": "memra-base2", "part": "cold", "cell": "short", "conc": 2, "rep": 2, "session": 0, "prompt_tokens": 656, "completion_tokens": 384, "cached_tokens": 0, "ttft_s": 0.431, "prefill_tps": 1523.2, "decode_tps": 86.54, "total_s": 4.856, "finish": "length", "t0": 1797238349.5, "t1": 1797238354.4}
+{"label": "memra-base2", "part": "cold", "cell": "short", "conc": 2, "rep": 2, "session": 1, "prompt_tokens": 686, "completion_tokens": 384, "cached_tokens": 0, "ttft_s": 0.218, "prefill_tps": 3152.0, "decode_tps": 82.75, "total_s": 4.846, "finish": "length", "t0": 1797238349.5, "t1": 1797238354.4}
+MEDIAN memra-base2 cold short c2: reps=3/3 ttft=0.32s decode/req=85.7 tok/s aggregate=158.1 tok/s
+{"label": "memra-base2", "part": "cold", "cell": "32k", "conc": 1, "rep": 0, "session": 0, "error": "no visible token (usage={}, finish=None)"}
+{"label": "memra-base2", "part": "cold", "cell": "32k", "conc": 1, "rep": 1, "session": 0, "error": "no visible token (usage={}, finish=None)"}
+{"label": "memra-base2", "part": "cold", "cell": "32k", "conc": 1, "rep": 2, "session": 0, "error": "no visible token (usage={}, finish=None)"}
+MEDIAN memra-base2 cold 32k c1: all 3 repetitions failed
+{"label": "memra-base2", "part": "turns", "sessions": 4, "rep": 0, "turn": 0, "session": 0, "error": "no visible token (usage={}, finish=None)"}
+{"label": "memra-base2", "part": "turns", "sessions": 4, "rep": 0, "turn": 0, "session": 1, "prompt_tokens": 8021, "completion_tokens": 384, "cached_tokens": 0, "ttft_s": 16.426, "prefill_tps": 488.3, "decode_tps": 103.6, "total_s": 20.123, "finish": "length", "t0": 1797238355.4, "t1": 1797238375.5}
+{"label": "memra-base2", "part": "turns", "sessions": 4, "rep": 0, "turn": 0, "session": 2, "error": "no visible token (usage={}, finish=None)"}
+{"label": "memra-base2", "part": "turns", "sessions": 4, "rep": 0, "turn": 0, "session": 3, "error": "no visible token (usage={}, finish=None)"}
+{"label": "memra-base2", "part": "turns", "sessions": 4, "rep": 0, "turn": 1, "session": 0, "error": "no visible token (usage={}, finish=None)"}
+{"label": "memra-base2", "part": "turns", "sessions": 4, "rep": 0, "turn": 1, "session": 1, "error": "no visible token (usage={}, finish=None)"}
+{"label": "memra-base2", "part": "turns", "sessions": 4, "rep": 0, "turn": 1, "session": 2, "error": "no visible token (usage={}, finish=None)"}
+{"label": "memra-base2", "part": "turns", "sessions": 4, "rep": 0, "turn": 1, "session": 3, "prompt_tokens": 7793, "completion_tokens": 384, "cached_tokens": 0, "ttft_s": 1.595, "prefill_tps": 4887.0, "decode_tps": 58.03, "total_s": 8.195, "finish": "length", "t0": 1797238375.5, "t1": 1797238383.7}
+{"label": "memra-base2", "part": "turns", "sessions": 4, "rep": 0, "turn": 2, "session": 0, "prompt_tokens": 8675, "completion_tokens": 384, "cached_tokens": 0, "ttft_s": 2.468, "prefill_tps": 3515.2, "decode_tps": 38.43, "total_s": 12.433, "finish": "length", "t0": 1797238383.7, "t1": 1797238396.1}
+{"label": "memra-base2", "part": "turns", "sessions": 4, "rep": 0, "turn": 2, "session": 1, "error": "no visible token (usage={}, finish=None)"}
+{"label": "memra-base2", "part": "turns", "sessions": 4, "rep": 0, "turn": 2, "session": 2, "error": "no visible token (usage={}, finish=None)"}
+{"label": "memra-base2", "part": "turns", "sessions": 4, "rep": 0, "turn": 2, "session": 3, "prompt_tokens": 8197, "completion_tokens": 384, "cached_tokens": 0, "ttft_s": 6.946, "prefill_tps": 1180.1, "decode_tps": 69.2, "total_s": 12.481, "finish": "length", "t0": 1797238383.7, "t1": 1797238396.2}
+{"label": "memra-base2", "part": "turns", "sessions": 4, "rep": 1, "turn": 0, "session": 0, "error": "no visible token (usage={}, finish=None)"}
+{"label": "memra-base2", "part": "turns", "sessions": 4, "rep": 1, "turn": 0, "session": 1, "error": "no visible token (usage={}, finish=None)"}
+{"label": "memra-base2", "part": "turns", "sessions": 4, "rep": 1, "turn": 0, "session": 2, "error": "no visible token (usage={}, finish=None)"}
+{"label": "memra-base2", "part": "turns", "sessions": 4, "rep": 1, "turn": 0, "session": 3, "prompt_tokens": 7788, "completion_tokens": 384, "cached_tokens": 0, "ttft_s": 3.9, "prefill_tps": 1996.7, "decode_tps": 98.18, "total_s": 7.801, "finish": "length", "t0": 1797238396.2, "t1": 1797238404.0}
+{"label": "memra-base2", "part": "turns", "sessions": 4, "rep": 1, "turn": 1, "session": 0, "error": "no visible token (usage={}, finish=None)"}
+{"label": "memra-base2", "part": "turns", "sessions": 4, "rep": 1, "turn": 1, "session": 1, "error": "no visible token (usage={}, finish=None)"}
+{"label": "memra-base2", "part": "turns", "sessions": 4, "rep": 1, "turn": 1, "session": 2, "error": "no visible token (usage={}, finish=None)"}
+{"label": "memra-base2", "part": "turns", "sessions": 4, "rep": 1, "turn": 1, "session": 3, "prompt_tokens": 7824, "completion_tokens": 384, "cached_tokens": 7783, "ttft_s": 0.088, "prefill_tps": 88631.9, "decode_tps": 62.38, "total_s": 6.228, "finish": "length", "t0": 1797238404.0, "t1": 1797238410.2}
+{"label": "memra-base2", "part": "turns", "sessions": 4, "rep": 1, "turn": 2, "session": 0, "prompt_tokens": 8674, "completion_tokens": 384, "cached_tokens": 0, "ttft_s": 1.838, "prefill_tps": 4718.1, "decode_tps": 50.52, "total_s": 9.419, "finish": "length", "t0": 1797238410.2, "t1": 1797238419.6}
+{"label": "memra-base2", "part": "turns", "sessions": 4, "rep": 1, "turn": 2, "session": 1, "prompt_tokens": 8023, "completion_tokens": 384, "cached_tokens": 0, "ttft_s": 4.405, "prefill_tps": 1821.3, "decode_tps": 57.81, "total_s": 11.03, "finish": "length", "t0": 1797238410.2, "t1": 1797238421.2}
+{"label": "memra-base2", "part": "turns", "sessions": 4, "rep": 1, "turn": 2, "session": 2, "error": "no visible token (usage={}, finish=None)"}
+{"label": "memra-base2", "part": "turns", "sessions": 4, "rep": 1, "turn": 2, "session": 3, "prompt_tokens": 7853, "completion_tokens": 384, "cached_tokens": 0, "ttft_s": 11.018, "prefill_tps": 712.8, "decode_tps": 98.99, "total_s": 14.887, "finish": "length", "t0": 1797238410.2, "t1": 1797238425.1}
+{"label": "memra-base2", "part": "turns", "sessions": 4, "rep": 2, "turn": 0, "session": 0, "error": "no visible token (usage={}, finish=None)"}
+{"label": "memra-base2", "part": "turns", "sessions": 4, "rep": 2, "turn": 0, "session": 1, "prompt_tokens": 8020, "completion_tokens": 384, "cached_tokens": 0, "ttft_s": 3.344, "prefill_tps": 2398.2, "decode_tps": 59.39, "total_s": 9.794, "finish": "length", "t0": 1797238425.1, "t1": 1797238434.9}
+{"label": "memra-base2", "part": "turns", "sessions": 4, "rep": 2, "turn": 0, "session": 2, "prompt_tokens": 8076, "completion_tokens": 384, "cached_tokens": 0, "ttft_s": 1.651, "prefill_tps": 4890.2, "decode_tps": 58.61, "total_s": 8.186, "finish": "length", "t0": 1797238425.1, "t1": 1797238433.3}
+{"label": "memra-base2", "part": "turns", "sessions": 4, "rep": 2, "turn": 0, "session": 3, "prompt_tokens": 7787, "completion_tokens": 384, "cached_tokens": 0, "ttft_s": 9.781, "prefill_tps": 796.1, "decode_tps": 66.71, "total_s": 15.522, "finish": "length", "t0": 1797238425.1, "t1": 1797238440.6}
+{"label": "memra-base2", "part": "turns", "sessions": 4, "rep": 2, "turn": 1, "session": 0, "error": "no visible token (usage={}, finish=None)"}
+{"label": "memra-base2", "part": "turns", "sessions": 4, "rep": 2, "turn": 1, "session": 1, "prompt_tokens": 8056, "completion_tokens": 384, "cached_tokens": 0, "ttft_s": 4.448, "prefill_tps": 1811.0, "decode_tps": 61.38, "total_s": 10.689, "finish": "length", "t0": 1797238440.6, "t1": 1797238451.3}
+{"label": "memra-base2", "part": "turns", "sessions": 4, "rep": 2, "turn": 1, "session": 2, "prompt_tokens": 8112, "completion_tokens": 384, "cached_tokens": 0, "ttft_s": 2.119, "prefill_tps": 3828.0, "decode_tps": 48.93, "total_s": 9.947, "finish": "length", "t0": 1797238440.6, "t1": 1797238450.6}
+{"label": "memra-base2", "part": "turns", "sessions": 4, "rep": 2, "turn": 1, "session": 3, "error": "no visible token (usage={}, finish=None)"}
+{"label": "memra-base2", "part": "turns", "sessions": 4, "rep": 2, "turn": 2, "session": 0, "error": "no visible token (usage={}, finish=None)"}
+{"label": "memra-base2", "part": "turns", "sessions": 4, "rep": 2, "turn": 2, "session": 1, "error": "no visible token (usage={}, finish=None)"}
+{"label": "memra-base2", "part": "turns", "sessions": 4, "rep": 2, "turn": 2, "session": 2, "error": "no visible token (usage={}, finish=None)"}
+{"label": "memra-base2", "part": "turns", "sessions": 4, "rep": 2, "turn": 2, "session": 3, "error": "no visible token (usage={}, finish=None)"}
+MEDIAN memra-base2 turns s4 turn0: n=5 prompt=8020 ttft=3.90s decode/req=66.7 tok/s
+MEDIAN memra-base2 turns s4 turn1: n=4 prompt=7940 ttft=1.86s decode/req=59.7 tok/s
+MEDIAN memra-base2 turns s4 turn2: n=5 prompt=8197 ttft=4.41s decode/req=57.8 tok/s
+SUMMARY
+MEDIAN memra-base2 cold short c1: reps=3/3 ttft=0.21s decode/req=111.2 tok/s aggregate=105.1 tok/s
+MEDIAN memra-base2 cold short c2: reps=3/3 ttft=0.32s decode/req=85.7 tok/s aggregate=158.1 tok/s
+MEDIAN memra-base2 cold 32k c1: all 3 repetitions failed
+MEDIAN memra-base2 turns s4 turn0: n=5 prompt=8020 ttft=3.90s decode/req=66.7 tok/s
+MEDIAN memra-base2 turns s4 turn1: n=4 prompt=7940 ttft=1.86s decode/req=59.7 tok/s
+MEDIAN memra-base2 turns s4 turn2: n=5 prompt=8197 ttft=4.41s decode/req=57.8 tok/s
+PROBE_EXIT 0

@@ -51,6 +51,11 @@ pub enum Arch {
     // the 4 full layers), short convolutions with per-slot state, block attention residuals,
     // 128-expert sigmoid MoE with softcapped SwiGLU, NVFP4 and MXFP8 experts whose inputs the
     // checkpoint requires quantized, a DSpark drafter and a ViT tower. Its own pack (`inkling2`).
+    /// Qwen4-35B-A3B (HF `qwen4_moe`): transformers 5.27 defines every module as a subclass of
+    /// `qwen4_exp` (modular_qwen4_moe.py overrides config defaults only), so it runs the
+    /// `qwen4_exp` program and carries the same `Qwen4ExpConfig`. Its own pack (`qwen4_moe`)
+    /// owns the artifact contract (research/qwen4moe-5090-20261212).
+    Qwen4Moe,
     Qwen4Exp, // Qwen3.8-Flash-Next (HF `qwen4_exp`): hybrid GDN 3:1 QSA (micro-block sparse
     // attention, MQA indexer 4Q/1K over 4-token blocks, budget 512 blocks), 512-expert
     // softmax top-k renormalized router (Qwen3NextTopKRouter — NOT sigmoid; the sigmoid
@@ -103,6 +108,8 @@ impl Arch {
             // Qwen3.8-Flash-Next. Upstream llama.cpp has GGUFs for it, but memra's lane is
             // safetensors-first; the GGUF arch string is adopted when that entry lands.
             "qwen4exp" => Arch::Qwen4Exp,
+            // Qwen4-35B-A3B; memra's own name (safetensors-first), like qwen4exp.
+            "qwen4moe" => Arch::Qwen4Moe,
             // No public GGUF writes this arch yet; the name is memra's own (safetensors-first).
             "glm5-next" => Arch::Glm5Next,
             // No public GGUF writes this arch; the name is memra's own (safetensors-first).
@@ -142,6 +149,9 @@ impl Arch {
             // Qwen3.8-Flash-Next (HF `Qwen4ExpForConditionalGeneration`, model_type
             // `qwen4_exp`; the text_config carries `qwen4_exp_text`)
             "qwen4_exp" | "qwen4_exp_text" => "qwen4exp",
+            // Qwen4-35B-A3B (HF `Qwen4MoeForConditionalGeneration`, model_type `qwen4_moe`;
+            // the text_config carries `qwen4_moe_text`)
+            "qwen4_moe" | "qwen4_moe_text" => "qwen4moe",
             // GLM-5.3-Flash (HF `Glm5NextForConditionalGeneration`): the VL wrapper model_type
             // is `glm5_next`, text_config's is `glm5_next_text` — same text architecture.
             "glm5_next" | "glm5_next_text" => "glm5-next",
@@ -199,6 +209,8 @@ impl Arch {
             // qwen4_exp keeps the fused layout: q_proj is [2*24*256, 2560] against 24 heads
             // of 256 (census 2026-08-29), sigmoid output gate per config.
             Arch::Qwen4Exp => Some(AttentionGateKind::FusedQ),
+            // qwen4_moe: q_proj [2*16*256, 2048] against 16 heads of 256 (census 2026-12-12).
+            Arch::Qwen4Moe => Some(AttentionGateKind::FusedQ),
             // step35 projects one sigmoid scalar per head through a separate `attn_gate.weight`.
             Arch::Step35 => Some(AttentionGateKind::SeparateHead),
             // No attention output gate: wq out is exactly n_head*head_dim on all of these.
@@ -254,6 +266,12 @@ impl Arch {
     /// `Qwen4ExpGpu` engine (memra-engine), which memra-server does not serve.
     pub fn is_qwen4exp(&self) -> bool {
         matches!(self, Arch::Qwen4Exp)
+    }
+
+    /// Arches that run the `qwen4_exp` program and parse a `Qwen4ExpConfig`: Qwen3.8-Flash-Next
+    /// and its transformers subclass Qwen4-35B-A3B (`qwen4_moe`).
+    pub fn is_qwen4_family(&self) -> bool {
+        matches!(self, Arch::Qwen4Exp | Arch::Qwen4Moe)
     }
 
     /// GLM-5.3-Flash (HF `glm5_next`/`glm5_next_text`) — safetensors-first bring-up.
@@ -2275,17 +2293,19 @@ impl ModelConfig {
         let full_attention_interval = u("full_attention_interval").unwrap_or(0);
         let geometry = match &arch {
             // qwen4_exp reuses the interval-hybrid rule verbatim (see the table fn note).
-            Arch::Qwen35 | Arch::Qwen35Moe | Arch::Qwen4Exp => Some(ArchGeometryTable::qwen35(
-                n_layer,
-                nextn,
-                full_attention_interval,
-                n_head,
-                n_head_kv,
-                head_dim_k,
-                head_dim_v,
-                rope_dim_count,
-                rope_freq_base,
-            )),
+            Arch::Qwen35 | Arch::Qwen35Moe | Arch::Qwen4Exp | Arch::Qwen4Moe => {
+                Some(ArchGeometryTable::qwen35(
+                    n_layer,
+                    nextn,
+                    full_attention_interval,
+                    n_head,
+                    n_head_kv,
+                    head_dim_k,
+                    head_dim_v,
+                    rope_dim_count,
+                    rope_freq_base,
+                ))
+            }
             Arch::Step35 => Some(ArchGeometryTable::step35(
                 n_layer,
                 head_dim_k,
@@ -2827,7 +2847,7 @@ impl ModelConfig {
 
         // qwen4_exp: every field below feeds the forward pass; a missing one means a DIFFERENT
         // semantic program, so refuse by name instead of defaulting (the dsv4 expect style).
-        let qwen4exp = if arch.is_qwen4exp() {
+        let qwen4exp = if arch.is_qwen4_family() {
             let req_u = |v: Option<u32>, k: &str| {
                 v.unwrap_or_else(|| panic!("qwen4_exp config.json missing required field {k}"))
             };
@@ -3147,17 +3167,19 @@ impl ModelConfig {
         );
         let geometry = match &arch {
             // qwen4_exp reuses the interval-hybrid rule verbatim (see the table fn note).
-            Arch::Qwen35 | Arch::Qwen35Moe | Arch::Qwen4Exp => Some(ArchGeometryTable::qwen35(
-                n_layer,
-                nextn,
-                full_attention_interval,
-                n_head,
-                n_head_kv,
-                head_dim_k,
-                head_dim_v,
-                rope_dim_count,
-                c.rope_theta,
-            )),
+            Arch::Qwen35 | Arch::Qwen35Moe | Arch::Qwen4Exp | Arch::Qwen4Moe => {
+                Some(ArchGeometryTable::qwen35(
+                    n_layer,
+                    nextn,
+                    full_attention_interval,
+                    n_head,
+                    n_head_kv,
+                    head_dim_k,
+                    head_dim_v,
+                    rope_dim_count,
+                    c.rope_theta,
+                ))
+            }
             Arch::Step35 => Some(ArchGeometryTable::step35(
                 n_layer,
                 head_dim_k,
@@ -4320,7 +4342,7 @@ impl HfConfig {
                 });
             } else if matches!(
                 vision_type.as_deref(),
-                Some("qwen4_exp" | "qwen3_5_vision" | "qwen3_5")
+                Some("qwen4_exp" | "qwen4_moe_vision" | "qwen3_5_vision" | "qwen3_5")
             ) {
                 let family = vision_type.as_deref().unwrap_or_default();
                 let req = |key: &str| -> Result<u32, String> {
@@ -4342,7 +4364,9 @@ impl HfConfig {
                         in_channels: req("in_channels")?,
                     })
                 })();
-                if family == "qwen4_exp" {
+                // qwen4_moe's tower is the qwen4_exp class (transformers 5.27
+                // Qwen4MoeVisionConfig subclasses Qwen4ExpVisionConfig; out_hidden_size 2048).
+                if matches!(family, "qwen4_exp" | "qwen4_moe_vision") {
                     cfg.qwen4exp_vision = Some(geometry?);
                 } else {
                     // The qwen3_5 tower geometry only lets the tensor contract census a tower

@@ -1,0 +1,93 @@
+# qwen4exp_real_gate	label=bw-bd2	binary_sha256=82fe0acfe6065c85a73d20d9c7f72800645951f55d33086aab5a98861124ed50	ckpt=/home/avifenesh/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=true	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
+# cache	kv_quant=f32	idxq=f32	golden_pin=true	seams_env=(unset)
+# vram	post-engine	0, 327 MiB, 24463 MiB
+# load	66.4s
+# vram	post-load	0, 4967 MiB, 24463 MiB
+# pool	pre-promote	pool_used=4538MiB pool_reserved=4672MiB
+# promote-experts	reserve=3000MiB	budget=16077.9MiB	layers=37	bytes=15984.1MiB
+# vram	post-promote	0, 20871 MiB, 24463 MiB
+# hostcache	slots=64	layers=3	bytes=324.0MiB	bank_pinned=1296.0MiB	bank_pageable=0.0MiB
+# qwen4exp_real_gate	label=bw-bd2	binary_sha256=82fe0acfe6065c85a73d20d9c7f72800645951f55d33086aab5a98861124ed50	ckpt=/home/avifenesh/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=true	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
+# cache	kv_quant=f32	idxq=f32	golden_pin=true	seams_env=(unset)
+# load_seconds=66.4
+# vram	post-load	0, 4967 MiB, 24463 MiB
+# probe_tokens=10	ids=[760, 3841, 13477, 37550, 33075, 888, 279, 15217, 5388, 13]
+# prefill_seconds=0.36
+# vram	post-prefill	0, 21317 MiB, 24463 MiB
+record	rows	cols	max_abs	max_rel	mean_abs	ref_absmax
+layer0	10	8192	1.456e-2	1.187e-2	1.191e-4	1.266e0
+layer1	10	8192	2.144e-2	1.683e-2	4.482e-4	1.336e0
+layer2	10	8192	3.176e-2	3.176e-2	1.251e-3	1.406e0
+layer3	10	8192	3.590e-2	3.590e-2	1.683e-3	1.367e0
+layer4	10	8192	1.171e-1	9.986e-2	2.584e-3	1.719e0
+layer5	10	8192	1.349e-1	1.349e-1	3.303e-3	2.484e0
+layer6	10	8192	1.354e-1	1.354e-1	3.679e-3	5.188e0
+layer7	10	8192	1.352e-1	1.352e-1	3.768e-3	5.156e0
+layer8	10	8192	1.338e-1	1.338e-1	4.164e-3	5.125e0
+layer9	10	8192	1.368e-1	1.368e-1	4.804e-3	6.094e0
+layer10	10	8192	1.369e-1	1.369e-1	5.452e-3	1.025e1
+layer11	10	8192	1.376e-1	1.376e-1	6.273e-3	1.638e1
+layer12	10	8192	1.374e-1	1.374e-1	7.284e-3	1.888e1
+layer13	10	8192	2.015e-1	2.015e-1	8.454e-3	1.888e1
+layer14	10	8192	2.101e-1	2.101e-1	1.000e-2	1.888e1
+layer15	10	8192	2.202e-1	2.202e-1	1.053e-2	1.838e1
+layer16	10	8192	2.284e-1	2.284e-1	1.119e-2	1.825e1
+layer17	10	8192	2.498e-1	2.498e-1	1.345e-2	1.812e1
+layer18	10	8192	4.464e-1	4.464e-1	1.462e-2	1.750e1
+layer19	10	8192	4.468e-1	4.468e-1	1.553e-2	1.750e1
+layer20	10	8192	4.458e-1	4.458e-1	1.679e-2	1.750e1
+layer21	10	8192	5.292e-1	5.292e-1	1.866e-2	1.750e1
+layer22	10	8192	5.511e-1	5.511e-1	2.306e-2	2.175e1
+layer23	10	8192	5.128e-1	5.128e-1	2.802e-2	2.325e1
+layer24	10	8192	5.078e-1	5.078e-1	3.063e-2	2.325e1
+layer25	10	8192	9.698e-1	9.698e-1	3.397e-2	3.025e1
+layer26	10	8192	9.697e-1	9.697e-1	4.103e-2	3.062e1
+layer27	10	8192	9.665e-1	9.665e-1	4.383e-2	3.062e1
+layer28	10	8192	9.627e-1	9.627e-1	4.721e-2	3.062e1
+layer29	10	8192	9.815e-1	9.589e-1	5.330e-2	3.625e1
+layer30	10	8192	9.665e-1	9.469e-1	5.614e-2	3.625e1
+layer31	10	8192	9.652e-1	9.474e-1	6.098e-2	3.625e1
+layer32	10	8192	9.609e-1	9.555e-1	6.613e-2	3.700e1
+layer33	10	8192	1.160e0	9.527e-1	7.592e-2	5.325e1
+layer34	10	8192	1.109e0	9.537e-1	7.879e-2	5.350e1
+layer35	10	8192	1.221e0	9.292e-1	8.160e-2	5.325e1
+layer36	10	8192	1.614e0	1.592e0	1.087e-1	5.375e1
+layer37	10	8192	1.929e0	1.651e0	1.165e-1	5.350e1
+layer38	10	8192	1.830e0	1.677e0	1.241e-1	5.425e1
+layer39	10	8192	2.136e0	1.735e0	1.400e-1	5.325e1
+exit_mixer	10	2048	4.676e0	1.171e0	1.870e-1	8.550e1
+logits	10	248320	1.280e0	1.182e0	1.391e-1	2.025e1
+logits_row	max_abs	max_rel	ref_absmax	golden_top1	our_top1	match
+0	9.581e-2	8.655e-2	1.238e1	220	220	true
+1	1.061e0	1.014e0	1.456e1	6646	6646	true
+2	8.396e-1	8.025e-1	1.788e1	37550	37550	true
+3	1.018e0	1.001e0	1.838e1	33075	33075	true
+4	8.724e-1	8.724e-1	2.025e1	888	888	true
+5	8.502e-1	7.557e-1	1.962e1	279	279	true
+6	1.274e0	1.182e0	1.862e1	15217	15217	true
+7	1.009e0	1.009e0	1.850e1	5388	5388	true
+8	1.218e0	1.180e0	1.738e1	13	13	true
+9	1.280e0	9.815e-1	1.512e1	198	198	true
+# logits_argmax_agreement	10/10
+# probe_logits	/tmp/q4h/bwrun/probe-logits-bw-bd2.bin	rows=10	vocab=248320
+
+# hidden receipt: /tmp/q4h/bwrun/hidden-gate-bw-bd2.tsv
+# qwen4exp_real_gate	label=bw-bd2	binary_sha256=82fe0acfe6065c85a73d20d9c7f72800645951f55d33086aab5a98861124ed50	ckpt=/home/avifenesh/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=true	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
+# cache	kv_quant=f32	idxq=f32	golden_pin=true	seams_env=(unset)
+# reference=/tmp/q4h/base/probe-logits-base-head.bin	candidate=/tmp/q4h/bwrun/probe-logits-bw-bd2.bin	rows=10	vocab=248320
+row	top1_ref	top1_ours	top1_match	top20_overlap	kl_ref_ours	max_abs
+0	220	220	true	20/20	0.00000	0.000e0
+1	6646	6646	true	20/20	0.00000	0.000e0
+2	37550	37550	true	20/20	0.00000	0.000e0
+3	33075	33075	true	20/20	0.00000	0.000e0
+4	888	888	true	20/20	0.00000	0.000e0
+5	279	279	true	20/20	0.00000	0.000e0
+6	15217	15217	true	20/20	0.00000	0.000e0
+7	5388	5388	true	20/20	0.00000	0.000e0
+8	13	13	true	20/20	0.00000	0.000e0
+9	198	198	true	20/20	0.00000	0.000e0
+
+# logits-compare receipt: /tmp/q4h/bwrun/logits-compare-bw-bd2.tsv
