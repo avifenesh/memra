@@ -19,6 +19,8 @@ Guarded MTP gave up 20 accepted tokens and added 20 rounds on the short set. Med
 
 Guarded MTP led the draft-graph Tether arm in all five process comparisons. The prompt-clustered difference for Tether relative to guarded MTP was −3.02% [−7.68, +2.33] on short prompts and −2.64% [−5.92, +0.49] on history. Both intervals include zero. I kept the [fixed MTP outlier](ada-1216/graph-admit/3-mtp.jsonl): `multilingual_ru_glacier` took 5.39 seconds after the first token versus about 3.09 in the other four processes, all with 188 rounds. The [device samples](ada-1216/graph-admit/gpu.csv) do not establish a cause.
 
+I also [replayed the choice of prefix](PREFIX.md) on the eight unique short prompts. Of 116 common starts where MTP advanced farther, admitting more of the same Tether draft could match it at only 12. Recalibration improved first-slot probability estimates. The simulated rate differences for the calibrated policies all included zero in their prompt intervals.
+
 ## Making the same verification cheaper
 
 I changed one part of the verifier per build. Each pair toggled the change inside the same binary, with the confidence policies above and eager drafting. Read across a row to compare a change with its own control. Adding the three gains would count overlapping work.
