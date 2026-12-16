@@ -2,8 +2,12 @@
 
 The higher-rate candidate reduced BF16-reference KL in both engines. It did
 not establish a task accuracy win. The published build ran on a physical
-RTX 4090 in Memra and ExLlamaV3. The fastest measured engine on the warmed
-short prompts was NInfer-4090 with its own low-RAM weights.
+RTX 4090 in Memra and ExLlamaV3. NInfer-4090 with its own low-RAM weights
+led this initial short-prompt sweep.
+
+The [December 16 follow-up](ADA.md) compares Tether and MTP on the same
+prompts, tests three changes to the verifier and covers QEngine's separate
+checkpoint. It includes a CPU replay of the measurements.
 
 ## Artifacts
 
