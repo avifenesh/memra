@@ -36,7 +36,7 @@ The [selector study](../../research/modelplan-onboarding-qwen4-exl3-20261215/SEL
 
 ## Limits
 
-Real-checkpoint parity, optimized rewrites and serving qualification are pending.
+On the official BF16 source, the F32 reference runner [agrees with Transformers F32](../../research/modelplan-onboarding-qwen4-exl3-20261215/checkpoint-bf16/README.md) to 2.72e-5 at most across 248,320 logits, with the same argmax and top 10. That is still outside the pack band of 1e-5 for 403 logits. The band stays until a second source backend measures the spread. Checkpoint parity, optimized rewrites and serving qualification are pending.
 The tiny gate covers neither packed weights nor long-context index selection.
 The text worker interleaves sessions but decodes each separately. The
 [four-row experiment](../../research/qwen4moe-5090-20261212/README.md#multi-session-batched-decode-2026-12-13)
