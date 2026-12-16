@@ -28,6 +28,25 @@ pub const ARTIFACT_LAYOUT: ArtifactLayout = ArtifactLayout {
     ngram: NgramLayout::ShardedFp8E4m3TensorScale,
 };
 
+/// The official BF16 source (`Qwen/Qwen4-35B-A3B`): fused 3D routed-expert banks in the trunk
+/// and the MTP block, and the n-gram table as sharded BF16. This is the checkpoint the
+/// Transformers oracle loads, so checkpoint parity binds it.
+pub const SOURCE_LAYOUT: ArtifactLayout =
+    ArtifactLayout::for_expert_dialect(ExpertDialect::FusedBanks);
+
+/// Name of the first trunk layer's fused gate/up bank, present only in the BF16 source layout.
+pub const SOURCE_PROBE_TENSOR: &str = "model.layers.0.mlp.experts.gate_up_proj";
+
+/// The tensor contract for the BF16 source layout.
+#[allow(clippy::result_large_err)]
+pub fn source_contract(
+    config: &ModelConfig,
+    plan: &ModelPlan,
+    dialect: CheckpointDialect,
+) -> Result<TensorContract, TensorContractError> {
+    qwen4_exp::tensor_contract_for_layout(config, plan, dialect, SOURCE_LAYOUT)
+}
+
 pub static PACK: ModelPack = ModelPack {
     family: "qwen4_moe",
     output_head: OutputHeadContract::SeparateHead,
@@ -332,5 +351,44 @@ mod tests {
             == ["model.language_model.layers.1.ple.ple_embedding.ngram_embedding.weight_scale"]
             && r.quant == QuantConstraint::ExactFloat(FloatType::F32)
             && r.shape == vec![1]));
+    }
+
+    /// The official BF16 source (fused expert banks, sharded BF16 n-gram table) binds under
+    /// [`source_contract`], and the probe tensor the binder keys on exists only in that layout.
+    #[test]
+    fn bf16_source_layout_binds_under_the_source_contract() {
+        let config = artifact_config();
+        let plan = PACK.compile_plan(&config).unwrap();
+        let canonical = |name: &str| crate::source::canonical_hf_name(name);
+        let source = qwen4_exp::expected_census_layout(&config, SOURCE_LAYOUT);
+        assert!(source.keys().any(|k| canonical(k) == SOURCE_PROBE_TENSOR));
+        let artifact = qwen4_exp::expected_census_layout(&config, ARTIFACT_LAYOUT);
+        assert!(!artifact.keys().any(|k| canonical(k) == SOURCE_PROBE_TENSOR));
+
+        let census: Vec<TensorCensusEntry> = source
+            .iter()
+            .map(|(name, spec)| {
+                let (storage, bytes) = match spec.dtype {
+                    "BF16" => (StorageLayout::Float(FloatType::Bf16), 2),
+                    "I64" => (StorageLayout::Integer(IntegerType::I64), 8),
+                    other => panic!("{name}: unexpected source dtype {other}"),
+                };
+                TensorCensusEntry {
+                    name: canonical(name),
+                    shape: spec.shape.clone(),
+                    storage,
+                    physical_bytes: spec.shape.iter().product::<u64>() * bytes,
+                }
+            })
+            .collect();
+        let mut contract =
+            source_contract(&config, &plan, CheckpointDialect::HfSafetensors).unwrap();
+        for requirement in &mut contract.requirements {
+            for name in &mut requirement.names {
+                *name = canonical(name);
+            }
+        }
+        let bound = contract.bind(&census).unwrap();
+        assert_eq!(bound.tensors.len(), contract.requirements.len());
     }
 }
