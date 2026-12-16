@@ -1,0 +1,40 @@
+# qwen4exp_real_gate	label=bf16-wide	binary_sha256=e731fbcc5749161d20ab824c93a454feda366e474717d0bef54493b6eb03ae7c	ckpt=<published-checkpoint>	host_bf16_banks=false	host_nvfp4_banks=false	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { stop_ids: None, dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
+# cache	kv_quant=q8_0/q8_0	idxq=q8	golden_pin=false	seams_env=(unset)
+# vram	post-engine	0, 327 MiB, 24463 MiB
+# load	32.3s
+# vram	post-load	0, 19815 MiB, 24463 MiB
+# verify-bit-deep	plain-seed-s=4.5	0, 19945 MiB, 24463 MiB
+# verify-bit-deep	spec-seed-s=4.4	0, 20457 MiB, 24463 MiB
+# qwen4exp_real_gate	label=bf16-wide	binary_sha256=e731fbcc5749161d20ab824c93a454feda366e474717d0bef54493b6eb03ae7c	ckpt=<published-checkpoint>	host_bf16_banks=false	host_nvfp4_banks=false	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { stop_ids: None, dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
+# cache	kv_quant=q8_0/q8_0	idxq=q8	golden_pin=false	seams_env=(unset)
+# verify-bit-deep: plain t==1 rows vs t==9 chunk rows, same fed tokens, SEEDED FROM A 3049-TOKEN CORPUS PREFIX (chunk 128), n=24, wide_ring_rows=256
+row	abs_pos	chunk	bit_identical
+0	3049	0	true
+1	3050	0	true
+2	3051	0	true
+3	3052	0	true
+4	3053	0	true
+5	3054	0	true
+6	3055	0	true
+7	3056	0	true
+8	3057	0	true
+9	3058	1	true
+10	3059	1	true
+11	3060	1	true
+12	3061	1	true
+13	3062	1	true
+14	3063	1	true
+15	3064	1	true
+16	3065	1	true
+17	3066	1	true
+18	3067	2	true
+19	3068	2	true
+20	3069	2	true
+21	3070	2	true
+22	3071	2	true
+23	3072	2	true
+# verdict	fill=3049	rows=24	mismatched=0	policy=bit-identity	pass=true	0, 20457 MiB, 24463 MiB
+
+# verify-bit-deep receipt: ./verify-bit-deep-bf16-wide.tsv
