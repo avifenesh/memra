@@ -23,6 +23,7 @@ pub mod mimo_text_chunk;
 pub mod mimo_vision;
 pub mod mimo_vision_patchify;
 pub mod mimo_vision_rope;
+pub mod qwen4exp_weights;
 pub mod speech;
 
 use memra_gguf::config::AttentionGateKind;
