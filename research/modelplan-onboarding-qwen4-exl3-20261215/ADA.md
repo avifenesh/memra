@@ -21,6 +21,8 @@ Guarded MTP led the draft-graph Tether arm in all five process comparisons. The 
 
 ## Making the same verification cheaper
 
+The [four-way probe](STACK.md) tests whether the gains survive when combined. Its GPU comparison is pending.
+
 I changed one part of the verifier per build. Each pair toggled the change inside the same binary, with the confidence policies above and eager drafting. Read across a row to compare a change with its own control. Adding the three gains would count overlapping work.
 
 | Change | Drafter | Processes | Short decode, off → on | Paired gain, 95% interval | History decode, off → on | Paired gain, 95% interval |

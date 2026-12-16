@@ -3926,6 +3926,41 @@ extern "C" __global__ void gdn_conv_step_batch_f32(
     if (K >= 2) hist[(size_t)(K - 2) * C + c] = xcur;
 }
 
+// One thread owns a channel through the whole verify chunk. Save both rewind
+// inputs before rolling the live 3-row history. This also covers T=2, when
+// the oldest retained row comes from history, not the current chunk.
+#if __CUDA_ARCH__ == 890
+extern "C" __global__ void gdn_verify_conv4_f32(
+        const float* __restrict__ x, float* __restrict__ hist,
+        const float* __restrict__ w, float* __restrict__ y,
+        float* __restrict__ before, float* __restrict__ raw, int T, int C) {
+    const int c = blockIdx.x * blockDim.x + threadIdx.x;
+    if (c >= C) return;
+    float a = hist[c], b = hist[C+c], d = hist[2*C+c];
+    before[c] = a;
+    before[C+c] = b;
+    before[2*C+c] = d;
+    const float4 taps = reinterpret_cast<const float4*>(w)[c];
+    for (int t = 0; t < T; ++t) {
+        const int i = t*C+c;
+        float v = x[i];
+        raw[i] = v;
+        float acc = 0.0f;
+        acc += a * taps.x;
+        acc += b * taps.y;
+        acc += d * taps.z;
+        acc += v * taps.w;
+        y[i] = acc / (1.0f + expf(-acc));
+        a = b;
+        b = d;
+        d = v;
+    }
+    hist[c] = a;
+    hist[C+c] = b;
+    hist[2*C+c] = d;
+}
+#endif
+
 // Depthwise causal conv, TOKEN-major, arbitrary dilation, explicit history rows — the
 // qwen4_exp eager conv (GDN conv dilation=1; PLE conv dilation=max_ngram with left-reach
 // (K-1)*dilation, SEMANTICS.md §PLE). x [T, C] current rows; hist [Th, C] cached left

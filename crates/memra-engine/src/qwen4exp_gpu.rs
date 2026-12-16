@@ -69,8 +69,10 @@ use crate::Engine;
 mod block_draft;
 mod exl3;
 mod tether;
+pub mod verify_conv;
+mod verify_graph;
 pub use block_draft::BlockDraft;
-pub use exl3::gate_exl3_routed;
+pub use exl3::{gate_exl3_routed, verify_glu};
 pub use tether::Tether;
 
 type Res<T> = Result<T, Box<dyn std::error::Error>>;
@@ -1062,6 +1064,8 @@ pub struct VerifyStash {
 }
 
 pub struct Qwen4ExpState {
+    // Drop captured programs before their layer, plane and rollback buffers.
+    verify_graph: Option<Box<verify_graph::Cache>>,
     pos: usize,
     capacity: usize,
     /// Workspace-slot reserve unit (tokens). Equals `capacity` from `alloc_state` (the
@@ -13986,6 +13990,7 @@ impl Qwen4ExpGpu {
             layers.push(LayerState { mixer, ple });
         }
         Ok(Qwen4ExpState {
+            verify_graph: None,
             pos: 0,
             capacity,
             reserve,
@@ -14415,164 +14420,189 @@ impl Qwen4ExpGpu {
             state.graphs.warm = true;
         }
 
-        for (li, (layer, lstate)) in self.layers.iter().zip(state.layers.iter_mut()).enumerate() {
-            if li == 0
-                && let Some(c) = capture.as_deref_mut()
-            {
-                c.first_block.push((
-                    "entry",
-                    e.dtoh_view(&planes[0].slice((t - 1) * hidden..t * hidden))?,
-                ));
+        // A captured segment and an eager segment execute this same loop. In
+        // particular, the exact GDN snapshot writes are part of the capture.
+        let mut graph = state.verify_graph.as_deref_mut().filter(|_| exact);
+        if let Some(cache) = graph.as_deref_mut() {
+            if capture.is_some() || taps.is_some() || ws.topk_k != 0 {
+                return Err(
+                    "verify graph does not support capture, attention taps or sampling".into(),
+                );
             }
-            if let (Some(ple), Some(ple_state)) = (layer.ple.as_ref(), lstate.ple.as_mut()) {
-                let ps = if exact {
-                    stash_ple
-                        .as_mut()
-                        .and_then(|v| v.get_mut(li))
-                        .and_then(|s| s.as_mut())
-                } else {
-                    None
-                };
-                self.ple_block(
-                    e,
-                    layer,
-                    ple,
-                    &ple.table,
-                    ple_state,
-                    &mut planes,
-                    tokens,
-                    t,
-                    exact,
-                    ps,
-                )?;
-            }
-            let (mixed, inject) = prof_section(e, "hyper.read", || {
-                self.gate_read(
-                    e,
-                    ws,
-                    &ptrs,
-                    &layer.attn_gate,
-                    &planes,
-                    t,
-                    layer.eps_attn,
-                    exact,
-                )
-            })?;
-            if let Some(reads) = taps.as_deref_mut() {
-                reads.capture(e, li, &mixed, hidden, t)?;
-            }
-            if li == 0
-                && let Some(c) = capture.as_deref_mut()
-            {
-                c.first_block.push((
-                    "attn_mix",
-                    e.dtoh_view(&mixed.slice((t - 1) * hidden..t * hidden))?,
-                ));
-            }
-            let block_out = match &layer.mixer {
-                MixerW::Qsa(qsa) => self.qsa_forward(
-                    e,
-                    ws,
-                    layer,
-                    qsa,
-                    &mixed,
-                    &mut lstate.mixer,
-                    base_pos,
-                    t,
-                    0,
-                    exact,
-                )?,
-                MixerW::Gdn(gdn) => {
-                    let gs = if exact {
-                        stash_gdn
+            cache.check(self, e, t, &ptrs, &ptr_vals)?;
+        }
+        let mut segment = |e: &Engine,
+                           ws: &mut StepPool,
+                           layers: std::ops::Range<usize>|
+         -> Res<()> {
+            for li in layers {
+                let layer = &self.layers[li];
+                let lstate = &mut state.layers[li];
+                if li == 0
+                    && let Some(c) = capture.as_deref_mut()
+                {
+                    c.first_block.push((
+                        "entry",
+                        e.dtoh_view(&planes[0].slice((t - 1) * hidden..t * hidden))?,
+                    ));
+                }
+                if let (Some(ple), Some(ple_state)) = (layer.ple.as_ref(), lstate.ple.as_mut()) {
+                    let ps = if exact {
+                        stash_ple
                             .as_mut()
                             .and_then(|v| v.get_mut(li))
                             .and_then(|s| s.as_mut())
                     } else {
                         None
                     };
-                    self.gdn_forward(e, ws, layer, gdn, &mixed, &mut lstate.mixer, t, gs)?
+                    self.ple_block(
+                        e,
+                        layer,
+                        ple,
+                        &ple.table,
+                        ple_state,
+                        &mut planes,
+                        tokens,
+                        t,
+                        exact,
+                        ps,
+                    )?;
                 }
-            };
-            ws.put_f32("hc.mixed", mixed);
-            if li == 0
-                && let Some(c) = capture.as_deref_mut()
-            {
-                c.first_block.push((
-                    "attn_out",
-                    e.dtoh_view(&block_out.slice((t - 1) * hidden..t * hidden))?,
-                ));
-            }
-            prof_section(e, "hyper.write", || {
-                self.gate_write(e, &mut planes, &ptrs, &block_out, &inject, t)
-            })?;
-            if li == 0
-                && let Some(c) = capture.as_deref_mut()
-            {
-                let mut row = Vec::with_capacity(self.streams * hidden);
-                for plane in &planes {
-                    row.extend(e.dtoh_view(&plane.slice((t - 1) * hidden..t * hidden))?);
+                let (mixed, inject) = prof_section(e, "hyper.read", || {
+                    self.gate_read(
+                        e,
+                        ws,
+                        &ptrs,
+                        &layer.attn_gate,
+                        &planes,
+                        t,
+                        layer.eps_attn,
+                        exact,
+                    )
+                })?;
+                if let Some(reads) = taps.as_deref_mut() {
+                    reads.capture(e, li, &mixed, hidden, t)?;
                 }
-                c.first_block.push(("attn_wide", row));
+                if li == 0
+                    && let Some(c) = capture.as_deref_mut()
+                {
+                    c.first_block.push((
+                        "attn_mix",
+                        e.dtoh_view(&mixed.slice((t - 1) * hidden..t * hidden))?,
+                    ));
+                }
+                let block_out = match &layer.mixer {
+                    MixerW::Qsa(qsa) => self.qsa_forward(
+                        e,
+                        ws,
+                        layer,
+                        qsa,
+                        &mixed,
+                        &mut lstate.mixer,
+                        base_pos,
+                        t,
+                        0,
+                        exact,
+                    )?,
+                    MixerW::Gdn(gdn) => {
+                        let gs = if exact {
+                            stash_gdn
+                                .as_mut()
+                                .and_then(|v| v.get_mut(li))
+                                .and_then(|s| s.as_mut())
+                        } else {
+                            None
+                        };
+                        self.gdn_forward(e, ws, layer, gdn, &mixed, &mut lstate.mixer, t, gs)?
+                    }
+                };
+                ws.put_f32("hc.mixed", mixed);
+                if li == 0
+                    && let Some(c) = capture.as_deref_mut()
+                {
+                    c.first_block.push((
+                        "attn_out",
+                        e.dtoh_view(&block_out.slice((t - 1) * hidden..t * hidden))?,
+                    ));
+                }
+                prof_section(e, "hyper.write", || {
+                    self.gate_write(e, &mut planes, &ptrs, &block_out, &inject, t)
+                })?;
+                if li == 0
+                    && let Some(c) = capture.as_deref_mut()
+                {
+                    let mut row = Vec::with_capacity(self.streams * hidden);
+                    for plane in &planes {
+                        row.extend(e.dtoh_view(&plane.slice((t - 1) * hidden..t * hidden))?);
+                    }
+                    c.first_block.push(("attn_wide", row));
+                }
+                ws.put_f32("mixer.out", block_out);
+                put_inject(ws, inject);
+                let (mixed, inject) = prof_section(e, "hyper.read", || {
+                    self.gate_read(
+                        e,
+                        ws,
+                        &ptrs,
+                        &layer.mlp_gate,
+                        &planes,
+                        t,
+                        layer.eps_mlp,
+                        exact,
+                    )
+                })?;
+                // Chunked long-context prefill (head-skipping forwards) rides the GROUPED
+                // MoE program like verify chunks do: the per-expert prefill executor pays
+                // 3 dequants + several small syncing H2Ds + GEMMs PER ROUTED EXPERT per
+                // chunk (~512 x 48 per chunk = minutes/chunk measured on the smoke ladder);
+                // the grouped path is 2 launches + t combines per layer on NVFP4 banks.
+                // Decode-class rows (per-slot programs bit-identical to t == 1) — the
+                // chunked-prefill gates are tolerance-class by design.
+                // `prefill_grouped_all_on()` is the TP2 class gate's PRIME instrument (default
+                // OFF = today's behavior exactly): it lets an all-rows single-card forward run
+                // the GROUPED executor so a TP2 comparison isolates the expert-half split
+                // instead of straddling it and the executor difference. See the flag's doc.
+                // `vfused` forces grouped too: the MoE routed union is ALREADY one grouped
+                // gufuse launch over every verify column on the exact arm, so letting a fused
+                // verify chunk fall into the per-expert prefill executor would measure that
+                // executor (minutes/chunk, above) instead of the fusion. Identical MoE program
+                // on both arms is also the honest cost model — this section cannot be a vfuse
+                // win, and the A/B must not pretend otherwise in either direction.
+                let grouped = exact || vfused || head != HeadMode::All || prefill_grouped_all_on();
+                if li == 0
+                    && let Some(c) = capture.as_deref_mut()
+                {
+                    c.first_block.push((
+                        "mlp_mix",
+                        e.dtoh_view(&mixed.slice((t - 1) * hidden..t * hidden))?,
+                    ));
+                }
+                let mlp =
+                    self.moe_forward(e, ws, &layer.moe, &mixed, t, grouped, exact, layer.index)?;
+                if li == 0
+                    && let Some(c) = capture.as_deref_mut()
+                {
+                    c.first_block.push((
+                        "mlp_out",
+                        e.dtoh_view(&mlp.slice((t - 1) * hidden..t * hidden))?,
+                    ));
+                }
+                ws.put_f32("hc.mixed", mixed);
+                prof_section(e, "hyper.write", || {
+                    self.gate_write(e, &mut planes, &ptrs, &mlp, &inject, t)
+                })?;
+                ws.put_f32("moe.out", mlp);
+                put_inject(ws, inject);
+                if let Some(capture) = capture.as_deref_mut() {
+                    capture.layer_wide.push(self.planes_to_wide(e, &planes, t)?);
+                }
             }
-            ws.put_f32("mixer.out", block_out);
-            put_inject(ws, inject);
-            let (mixed, inject) = prof_section(e, "hyper.read", || {
-                self.gate_read(
-                    e,
-                    ws,
-                    &ptrs,
-                    &layer.mlp_gate,
-                    &planes,
-                    t,
-                    layer.eps_mlp,
-                    exact,
-                )
-            })?;
-            // Chunked long-context prefill (head-skipping forwards) rides the GROUPED
-            // MoE program like verify chunks do: the per-expert prefill executor pays
-            // 3 dequants + several small syncing H2Ds + GEMMs PER ROUTED EXPERT per
-            // chunk (~512 x 48 per chunk = minutes/chunk measured on the smoke ladder);
-            // the grouped path is 2 launches + t combines per layer on NVFP4 banks.
-            // Decode-class rows (per-slot programs bit-identical to t == 1) — the
-            // chunked-prefill gates are tolerance-class by design.
-            // `prefill_grouped_all_on()` is the TP2 class gate's PRIME instrument (default
-            // OFF = today's behavior exactly): it lets an all-rows single-card forward run
-            // the GROUPED executor so a TP2 comparison isolates the expert-half split
-            // instead of straddling it and the executor difference. See the flag's doc.
-            // `vfused` forces grouped too: the MoE routed union is ALREADY one grouped
-            // gufuse launch over every verify column on the exact arm, so letting a fused
-            // verify chunk fall into the per-expert prefill executor would measure that
-            // executor (minutes/chunk, above) instead of the fusion. Identical MoE program
-            // on both arms is also the honest cost model — this section cannot be a vfuse
-            // win, and the A/B must not pretend otherwise in either direction.
-            let grouped = exact || vfused || head != HeadMode::All || prefill_grouped_all_on();
-            if li == 0
-                && let Some(c) = capture.as_deref_mut()
-            {
-                c.first_block.push((
-                    "mlp_mix",
-                    e.dtoh_view(&mixed.slice((t - 1) * hidden..t * hidden))?,
-                ));
-            }
-            let mlp = self.moe_forward(e, ws, &layer.moe, &mixed, t, grouped, layer.index)?;
-            if li == 0
-                && let Some(c) = capture.as_deref_mut()
-            {
-                c.first_block.push((
-                    "mlp_out",
-                    e.dtoh_view(&mlp.slice((t - 1) * hidden..t * hidden))?,
-                ));
-            }
-            ws.put_f32("hc.mixed", mixed);
-            prof_section(e, "hyper.write", || {
-                self.gate_write(e, &mut planes, &ptrs, &mlp, &inject, t)
-            })?;
-            ws.put_f32("moe.out", mlp);
-            put_inject(ws, inject);
-            if let Some(capture) = capture.as_deref_mut() {
-                capture.layer_wide.push(self.planes_to_wide(e, &planes, t)?);
-            }
+            Ok(())
+        };
+        if let Some(cache) = graph {
+            cache.execute(e, ws, t, segment)?;
+        } else {
+            segment(e, ws, 0..self.layers.len())?;
         }
 
         // Verify wide capture: the trunk's FINAL wide rows at their absolute positions,
@@ -15424,7 +15454,7 @@ impl Qwen4ExpGpu {
             let mixed = ws.take_f32(e, "hc.mixed", hidden, 0)?;
             let sel = ws.i32s.remove("moe.sel").ok_or("missing EXL3 route")?;
             let weights = ws.take_f32(e, "moe.w", n_sel, 0)?;
-            let out = bank.forward(e, ws, &mixed, &sel, &weights, 1, n_sel, hidden, ff)?;
+            let out = bank.forward(e, ws, &mixed, &sel, &weights, 1, n_sel, hidden, ff, false)?;
             ws.put_i32("moe.sel", sel);
             ws.put_f32("moe.w", weights);
             let out = self.moe_shared_tail(e, ws, moe, &mixed, out, 1)?;
@@ -15585,7 +15615,8 @@ impl Qwen4ExpGpu {
             } else {
                 // Eager MoE (per-expert path routes internally) + mlp write.
                 let mixed = ws.take_f32(e, "hc.mixed", self.hidden, 0)?;
-                let mlp = self.moe_forward(e, ws, &layer.moe, &mixed, 1, false, layer.index)?;
+                let mlp =
+                    self.moe_forward(e, ws, &layer.moe, &mixed, 1, false, false, layer.index)?;
                 ws.put_f32("hc.mixed", mixed);
                 let inject = take_inject(e, ws, self.streams, 1)?;
                 self.gate_write(e, &mut planes, &ptrs, &mlp, &inject, 1)?;
@@ -16898,10 +16929,10 @@ impl Qwen4ExpGpu {
         })?;
 
         let o = prof_section(e, "gdn.conv_scan", || {
-            // Verify stash: the pre-chunk conv history + the chunk's raw rows are the
-            // rewind rebuild inputs (pure retains — no kernel sees them). Kept OUTSIDE the
-            // segment graph: they are the only part whose destination is the stash itself.
-            if let Some(st) = stash.as_deref_mut() {
+            // Only exact, armed verification owns both rewind inputs. A single
+            // channel owner can save them, convolve, and roll before the scan.
+            let fused_conv = stash.is_some() && verify_conv::enabled(t, kernel, conv_dim);
+            if let Some(st) = stash.as_deref_mut().filter(|_| !fused_conv) {
                 e.copy_range_into(&mut st.conv_pre, 0, conv, 0, pad * conv_dim)?;
                 e.copy_range_into(&mut st.qkv_rows, 0, &qkv, 0, t * conv_dim)?;
             }
@@ -16909,16 +16940,27 @@ impl Qwen4ExpGpu {
             // capture region opens; addresses are stable from here on.
             let mut conv_out = ws.take_f32(e, "gdn.conv_out", t * conv_dim, 0)?;
             let mut o = ws.take_f32(e, "gdn.o", t * nv * hv, 0)?;
-            let mut tmp = if t >= pad {
+            let mut tmp = if t >= pad || fused_conv {
                 None
             } else {
                 Some(ws.take_f32(e, "gdn.tmp", (pad - t) * conv_dim, 0)?)
             };
             let scale = 1.0 / (hk as f32).sqrt();
             let step_ok = gdn_step_on() && hk % 32 == 0 && hk <= 1024;
-            // The dwconv -> per-column scan -> conv-history roll chain, as ONE callable
-            // unit so the eager arm and the captured arm run the IDENTICAL launch
-            // sequence (the graph A/B's bit-identity is by construction, not by review).
+            if fused_conv {
+                let st = stash.as_deref_mut().ok_or("missing verify conv stash")?;
+                verify_conv::launch(
+                    e,
+                    &qkv,
+                    conv,
+                    &gdn.conv_w,
+                    &mut conv_out,
+                    &mut st.conv_pre,
+                    &mut st.qkv_rows,
+                    t,
+                    conv_dim,
+                )?;
+            }
             //
             // Decode-step twin (perf round 3): one state element per thread instead of
             // one state row — geometry guard keeps the tiny plan (hk 4) on the naive
@@ -16934,19 +16976,21 @@ impl Qwen4ExpGpu {
                          o: &mut CudaSlice<f32>,
                          tmp: Option<&mut CudaSlice<f32>>|
              -> Res<()> {
-                launch_dwconv(
-                    eng,
-                    &qkv,
-                    conv,
-                    &gdn.conv_w,
-                    conv_out,
-                    t,
-                    pad,
-                    conv_dim,
-                    kernel,
-                    1,
-                    1,
-                )?;
+                if !fused_conv {
+                    launch_dwconv(
+                        eng,
+                        &qkv,
+                        conv,
+                        &gdn.conv_w,
+                        conv_out,
+                        t,
+                        pad,
+                        conv_dim,
+                        kernel,
+                        1,
+                        1,
+                    )?;
+                }
                 match states_snap {
                     Some(states) if step_ok && gdn_mt_on() => {
                         launch_gdn_scan_step_multi(
@@ -17005,16 +17049,8 @@ impl Qwen4ExpGpu {
                         )?;
                     }
                 }
-                // conv history <- last `pad` raw qkv rows (zeros keep their place when
-                // t < pad).
-                if t >= pad {
-                    eng.copy_range_into(conv, 0, &qkv, (t - pad) * conv_dim, pad * conv_dim)?;
-                } else {
-                    let keep = pad - t;
-                    let tmp = tmp.ok_or("qwen4exp_gpu: gdn conv roll needs the tmp slot")?;
-                    eng.copy_range_into(tmp, 0, conv, t * conv_dim, keep * conv_dim)?;
-                    eng.copy_range_into(conv, 0, tmp, 0, keep * conv_dim)?;
-                    eng.copy_range_into(conv, keep * conv_dim, &qkv, 0, t * conv_dim)?;
+                if !fused_conv {
+                    verify_conv::roll(eng, conv, &qkv, tmp, t, pad, conv_dim)?;
                 }
                 Ok(())
             };
@@ -17715,6 +17751,9 @@ impl Qwen4ExpGpu {
         // program per TOKEN — each token's launch sequence is the t == 1 program
         // verbatim (bit-identical rows), instead of the prefill per-expert executor.
         rows_grouped: bool,
+        // A short prefill tail and a draft replay can also be grouped.
+        // Only a real target verification chunk may use the Ada probe.
+        verify_exact: bool,
         // Layer index, for the shared-format MoE route trace only (`MEMRA_MOE_TRACE`); it does
         // not select any behaviour. Threaded rather than kept in a thread-local because a hidden
         // ambient layer id is the kind of state that mislabels a whole trace file silently.
@@ -17893,7 +17932,18 @@ impl Qwen4ExpGpu {
                     )
                 }
             };
-            let out = bank.forward(e, ws, mixed, &sel, &w, t, selected, hidden, ff)?;
+            let out = bank.forward(
+                e,
+                ws,
+                mixed,
+                &sel,
+                &w,
+                t,
+                selected,
+                hidden,
+                ff,
+                verify_exact,
+            )?;
             ws.put_i32("moe.sel", sel);
             ws.put_f32("moe.w", w);
             if let Some(tok) = tok {
@@ -19868,7 +19918,7 @@ impl Qwen4ExpGpu {
                 layer.eps_mlp,
                 true,
             )?;
-            let mlp = self.moe_forward(e, ws, &layer.moe, &mixed, t, true, layer.index)?;
+            let mlp = self.moe_forward(e, ws, &layer.moe, &mixed, t, true, false, layer.index)?;
             ws.put_f32("hc.mixed", mixed);
             self.gate_write(e, &mut planes, &ptrs, &mlp, &inject, t)?;
             ws.put_f32("moe.out", mlp);
@@ -20646,7 +20696,7 @@ impl Qwen4ExpGpu {
         let mlp = prof_section(e, "mtp.moe", || {
             // Rows mode for chain/replay shapes; the big draft PREFILL takes the
             // per-expert executor (each expert's rows widen once for all its tokens).
-            self.moe_forward(e, ws, &layer.moe, &mixed, t, t <= 32, layer.index)
+            self.moe_forward(e, ws, &layer.moe, &mixed, t, t <= 32, false, layer.index)
         })?;
         ws.put_f32("hc.mixed", mixed);
         prof_section(e, "mtp.hyper.write", || {
@@ -21049,6 +21099,9 @@ impl Qwen4ExpGpu {
     /// finished prefill no longer needs; decode regrows its small slots). Captured graphs bake
     /// slot addresses, so they go too. Returns the bytes released.
     pub fn shed_workspace(&self, state: &mut Qwen4ExpState) -> usize {
+        if let Some(cache) = state.verify_graph.as_deref_mut() {
+            cache.clear();
+        }
         state.graphs = StepGraphs::default();
         state.ws.shed()
     }
@@ -21342,6 +21395,9 @@ impl Qwen4ExpGpu {
         if let Some(v) = state.verify.as_ref() {
             if v.k_cap == k_cap && v.ring_rows == ring_rows {
                 return Ok(());
+            }
+            if state.verify_graph.is_some() {
+                return Err("cannot change rollback storage under an armed verify graph".into());
             }
         }
         let wide = self.streams * self.hidden;

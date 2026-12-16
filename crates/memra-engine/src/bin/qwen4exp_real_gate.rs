@@ -34,7 +34,9 @@
 #![allow(clippy::manual_is_multiple_of, clippy::collapsible_if)]
 
 use memra_engine::Engine;
-use memra_engine::qwen4exp_gpu::{LoadOptions, Qwen4ExpGpu, read_checkpoint_with};
+use memra_engine::qwen4exp_gpu::{
+    LoadOptions, Qwen4ExpGpu, read_checkpoint_with, verify_conv, verify_glu,
+};
 use sha2::{Digest, Sha256};
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -678,6 +680,8 @@ struct Args {
     rewind_bit: usize,
     /// Replay an exact (t,keep) round pattern across rewinds (mtp11 diagnosis).
     rewind_replay: Option<PathBuf>,
+    verify_graph: bool,
+    verify_fusions: bool,
     /// Spec byte-identity gate over n tokens per prompt (requires --prompts; implies
     /// --mtp): plain greedy chain vs spec_generate chain, token for token.
     spec_gate: usize,
@@ -878,6 +882,8 @@ fn parse_args() -> Res<Args> {
         verify_bit_deep: 0,
         rewind_bit: 0,
         rewind_replay: None,
+        verify_graph: false,
+        verify_fusions: false,
         spec_gate: 0,
         spec_ab: None,
         spec_k: 4,
@@ -994,8 +1000,16 @@ fn parse_args() -> Res<Args> {
                 args.opts.load_mtp = true;
                 args.draft_gate = true;
             }
-            "--rewind-bit-replay" => {
+            "--rewind-bit-replay"
+            | "--rewind-bit-replay-graph"
+            | "--rewind-bit-replay-fusions"
+            | "--rewind-bit-replay-stack" => {
+                if args.rewind_replay.is_some() {
+                    return Err("choose a single rewind replay mode".into());
+                }
                 args.opts.load_mtp = true;
+                args.verify_graph = flag.ends_with("-graph") || flag.ends_with("-stack");
+                args.verify_fusions = flag.ends_with("-fusions") || flag.ends_with("-stack");
                 args.rewind_replay = Some(PathBuf::from(value("--rewind-bit-replay")?));
             }
             "--rewind-bit-gate" => {
@@ -3024,6 +3038,11 @@ fn main() -> Res<()> {
                 plain_rows.push(row);
             }
             let mut sc = model.alloc_state(&engine, pt + n + tmax + 2)?;
+            verify_conv::arm(args.verify_fusions)?;
+            verify_glu::arm(args.verify_fusions)?;
+            if args.verify_graph {
+                model.arm_verify_graph(&mut sc)?;
+            }
             model.spec_arm(&engine, &mut sc, tmax.max(args.spec_k + 1))?;
             let _ = model.prefill(&engine, &ids, &mut sc)?;
             let mut rows_done = 0usize;
@@ -3065,7 +3084,18 @@ fn main() -> Res<()> {
                 }
                 rows_done += keep_r;
             }
-            let pass = mismatched == 0;
+            if let Some(stats) = sc.verify_graph_stats() {
+                receipt.push_str(&format!("# verify_graph={stats}\n"));
+            }
+            let mut engaged = !args.verify_fusions;
+            if let Some(stats) = sc.verify_fusion_stats() {
+                receipt.push_str(&format!("# verify_fusions={stats}\n"));
+                engaged = stats["conv_total"].as_u64().is_some_and(|n| n > 0)
+                    && stats["glu_total"].as_u64().is_some_and(|n| n > 0);
+            }
+            verify_conv::arm(false)?;
+            verify_glu::arm(false)?;
+            let pass = mismatched == 0 && engaged;
             receipt.push_str(&format!(
                 "# verdict\trows={rows_done}\tmismatched={mismatched}\tfirst_bad_row={first_bad}\tfirst_bad_round={first_bad_round}\tpass={pass}\n"
             ));

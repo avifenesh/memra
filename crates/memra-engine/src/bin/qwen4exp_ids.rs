@@ -53,6 +53,14 @@ fn pool_sample(e: &Engine) -> Option<Value> {
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<_> = std::env::args().collect();
+    if args.len() == 2 && args[1] == "--verify-conv-gate" {
+        return q::verify_conv::gate(&Engine::new(0)?);
+    }
+    if args.len() == 2 && args[1] == "--verify-glu-gate" {
+        let e = Engine::new(0)?;
+        println!("{}", q::gate_exl3_routed(&e)?);
+        return q::verify_glu::gate(&e);
+    }
     let path = Path::new(args.get(1).ok_or(
         "usage: qwen4exp_ids CHECKPOINT [DEPTH] [CHUNK] [DRAFT_IDS | --dflash2 DIR | --tether DIR | --mtp-defer]",
     )?);
@@ -138,8 +146,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let fixed: Option<f32> = serde_json::from_value(case["fixed_cost"].clone())?;
         let inspect: bool =
             serde_json::from_value(case.get("inspect").cloned().unwrap_or(json!(false)))?;
+        let verify_graph: bool =
+            serde_json::from_value(case.get("verify_graph").cloned().unwrap_or(json!(false)))?;
+        let verify_fusions: bool =
+            serde_json::from_value(case.get("verify_fusions").cloned().unwrap_or(json!(false)))?;
         if !(0.0..=1.0).contains(&cutoff)
             || (depth == 0 && (adaptive || cutoff > 0.0))
+            || ((verify_graph || verify_fusions)
+                && (depth == 0 || inspect || defer || (block && !tether) || !exl3_trunk_bf16))
             || fixed.is_some_and(|c| !tether || !c.is_finite() || c <= 0.0 || cutoff > 0.0)
             || (inspect && (!tether || adaptive || cutoff > 0.0 || fixed.is_some()))
         {
@@ -159,7 +173,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         // Reset after the preceding request's state has gone out of scope.
         e.pool_high_water_reset_checked();
+        q::verify_conv::arm(verify_fusions)?;
+        q::verify_glu::arm(verify_fusions)?;
         let mut state = model.alloc_state_reserve(&e, capacity, chunk, None)?;
+        if verify_graph {
+            model.arm_verify_graph(&mut state)?;
+        }
         let mut draft = if depth > 0 && !block {
             Some(model.mtp_state(&e, capacity)?)
         } else {
@@ -226,6 +245,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         if let Some(report) = report {
             tokens = report.tokens;
             stats = json!({"accepted":report.accepted,"drafted":report.drafted,"rounds":report.rounds,
+                "verify_graph":state.verify_graph_stats(),
+                "verify_fusions":state.verify_fusion_stats(),
                 "adaptive":adaptive,"cutoff":cutoff,"fixed_cost":fixed,"block_widths":widths,
                 "guard_stops":report.guard_stops,"zero_draft_rounds":report.zero_draft_rounds,
                 "rewind_ms":report.rewind_ms,"chain_ms":report.chain_ms,"replay_ms":report.replay_ms,
