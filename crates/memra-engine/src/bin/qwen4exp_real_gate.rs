@@ -637,6 +637,7 @@ struct Args {
     ab_seam: String,
     max_new: usize,
     opts: LoadOptions,
+    dense_w8: bool,
     /// Load the TP2 shard on device 1; decode-timing and `--ab-seam tp2` route decode
     /// through `decode_step_tp2`.
     tp2: bool,
@@ -863,6 +864,7 @@ fn parse_args() -> Res<Args> {
         ab_seam: "moe".to_string(),
         max_new: 64,
         opts: LoadOptions::default(),
+        dense_w8: false,
         tp2: false,
         trunk_diet: false,
         promote_experts: None,
@@ -988,6 +990,7 @@ fn parse_args() -> Res<Args> {
             "--ngram-nvfp4" => args.ngram_nvfp4 = Some(PathBuf::from(value("--ngram-nvfp4")?)),
             "--diet-at-load" => args.opts.diet_at_load = true,
             "--exl3-trunk-bf16" => args.opts.exl3_trunk_bf16 = true,
+            "--exl3-dense-w8" => args.dense_w8 = true,
             "--indexer-norm-raw" => args.opts.indexer_norm_raw = true,
             "--mtp" => args.opts.load_mtp = true,
             "--draft-gate" => {
@@ -1209,6 +1212,17 @@ fn parse_args() -> Res<Args> {
     if args.label.is_empty() {
         return Err(usage.into());
     }
+    if args.dense_w8
+        && (!args.opts.exl3_trunk_bf16
+            || !args.opts.diet_at_load
+            || args.tp2
+            || args.mtp_dev1
+            || args.draft_gate
+            || args.trunk_diet
+            || args.rewind_replay.is_some() == args.panel.is_some())
+    {
+        return Err("--exl3-dense-w8 needs one BF16 EXL3 panel or rewind replay".into());
+    }
     if args.owngen.is_some() != args.owngen_out.is_some() {
         return Err("--owngen and --owngen-out go together".into());
     }
@@ -1423,6 +1437,15 @@ fn main() -> Res<()> {
     } else {
         Qwen4ExpGpu::load_from_dir_with(&engine, &args.ckpt, args.opts)?
     };
+    if args.dense_w8 {
+        let before = engine.pool_reserved_used().1;
+        model = model.with_exl3_dense_w8(&engine)?;
+        let after = engine.pool_reserved_used().1;
+        let packed = model.dense_w8_sample().ok_or("missing dense W8 sample")?;
+        let line = format!("# dense_w8={packed}\n# dense_pool_bytes={before},{after}\n");
+        header.push_str(&line);
+        print!("{line}");
+    }
     // The DRAFT engine: card 1 under --mtp-dev1, else the trunk's own card. Every draft
     // state / spec call below presents this one.
     if let Some(dir) = args.ngram_nvfp4.as_ref() {
@@ -1500,6 +1523,9 @@ fn main() -> Res<()> {
                     println!("# panel\t{k}/{n}\t{:.0}s", t.elapsed().as_secs_f64());
                 }
             }
+        }
+        if let Some(counts) = model.dense_w8_sample() {
+            println!("# dense_dispatch={counts}");
         }
         println!(
             "# panel-done\tn={n}\tchunk={chunk}\treused={reused}\tout={}\t{:.0}s",
@@ -3024,6 +3050,9 @@ fn main() -> Res<()> {
                 plain_rows.push(row);
             }
             let mut sc = model.alloc_state(&engine, pt + n + tmax + 2)?;
+            if let Some(counts) = model.dense_w8_sample() {
+                receipt.push_str(&format!("# dense_plain={counts}\n"));
+            }
             model.spec_arm(&engine, &mut sc, tmax.max(args.spec_k + 1))?;
             let _ = model.prefill(&engine, &ids, &mut sc)?;
             let mut rows_done = 0usize;
@@ -3064,6 +3093,9 @@ fn main() -> Res<()> {
                     model.verify_rewind(&engine, &mut sc, keep_r)?;
                 }
                 rows_done += keep_r;
+            }
+            if let Some(counts) = model.dense_w8_sample() {
+                receipt.push_str(&format!("# dense_dispatch={counts}\n"));
             }
             let pass = mismatched == 0;
             receipt.push_str(&format!(

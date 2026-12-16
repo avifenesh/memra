@@ -67,6 +67,7 @@ use memra_reference::{ReferenceTensor, ReferenceWeights};
 use crate::Engine;
 
 mod block_draft;
+mod dense_w8;
 mod exl3;
 mod tether;
 pub use block_draft::BlockDraft;
@@ -582,6 +583,8 @@ pub struct Qwen4ExpGpu {
     exl3_head: Option<exl3::Head>,
     /// bf16 trunk-residency twin of the lm head (`TRUNK_BF16` guards + receipts).
     output_b16: Option<CudaSlice<u8>>,
+    // Release the projection registry entries before dropping their placeholder keys.
+    dense_w8: Option<dense_w8::Owner>,
     layers: Vec<LayerW>,
     exit_mixer: GateW,
     exit_eps: f32,
@@ -8412,6 +8415,7 @@ fn w8_rows_bf16(
         unsafe {
             b.launch(cfg)?;
         }
+        dense_w8::unpacked();
     }
     Ok(out)
 }
@@ -8538,6 +8542,7 @@ fn w8_matvec_multi(
     unsafe {
         b.launch(cfg)?;
     }
+    dense_w8::launched(1, parts.len());
     Ok(true)
 }
 
@@ -8608,6 +8613,7 @@ fn w8_matvec_multi_t(
     unsafe {
         b.launch(cfg)?;
     }
+    dense_w8::launched(t, parts.len());
     Ok(true)
 }
 
@@ -8700,6 +8706,7 @@ fn w8_matvec(
             unsafe {
                 b.launch(cfg)?;
             }
+            dense_w8::launched(t, 1);
             return Ok(true);
         }
         if t == 1 {
@@ -8730,6 +8737,7 @@ fn w8_matvec(
             }
         } else {
             if w8t_on() && e.q8_rp_rows_t(mirror, aq, ad, y_ptr, in_f, out_f, t)? {
+                dense_w8::launched(t, 1);
                 return Ok(true);
             }
             if t > 32 {
@@ -8761,6 +8769,7 @@ fn w8_matvec(
                 b.launch(cfg)?;
             }
         }
+        dense_w8::launched(t, 1);
         return Ok(true);
     }
     if !trunk_w8_on() || t > 12 {
@@ -13446,6 +13455,7 @@ impl Qwen4ExpGpu {
             sampling_tail: None,
             embed_host: embed.data,
             exl3_head: parts.exl3_head,
+            dense_w8: None,
             output,
             output_b16,
             layers,
@@ -13814,6 +13824,24 @@ impl Qwen4ExpGpu {
         if self.draft_trim.is_some() {
             return Err("trunk_w8_diet: the FR-Spec draft trim gathers bf16 head rows".into());
         }
+        self.convert_dense_windows(e, None)
+    }
+
+    // The EXL3 experiment shares the exact same row windows as the NVFP4
+    // loader but never converts the router or the packed vocabulary head.
+    fn convert_dense_windows(
+        &mut self,
+        e: &Engine,
+        mut owner: Option<&mut dense_w8::Owner>,
+    ) -> Res<usize> {
+        let projections_only = owner.is_some();
+        let mut convert = |slot: &mut Option<CudaSlice<u8>>, width: usize, windows: &[usize]| {
+            if let Some(track) = owner.as_deref_mut() {
+                track.replace(e, slot, width, windows)
+            } else {
+                w8_make_resident(e, slot, width, windows)
+            }
+        };
         let h = self.hidden;
         let in_of = |w: &Option<CudaSlice<u8>>| w.as_ref().map_or(0, |w| w.len() / 2 / h);
         let mut freed = 0usize;
@@ -13824,34 +13852,38 @@ impl Qwen4ExpGpu {
                     let (nh, nkv) = (a.query_heads as usize, a.kv_heads as usize);
                     let (hk, hv) = (a.key_head_dim as usize, a.value_head_dim as usize);
                     let win = [2 * nh * hk, nkv * hk, nkv * hv];
-                    freed += w8_make_resident(e, &mut q.proj_b16, h, &win)?;
+                    freed += convert(&mut q.proj_b16, h, &win)?;
                     let inf = in_of(&q.wo_b16);
-                    freed += w8_make_resident(e, &mut q.wo_b16, inf, &[])?;
+                    freed += convert(&mut q.wo_b16, inf, &[])?;
                 }
                 MixerW::Gdn(g) => {
                     let p = &g.plan;
                     let (nk, nv) = (p.key_heads as usize, p.value_heads as usize);
                     let (hk, hv) = (p.key_head_dim as usize, p.value_head_dim as usize);
                     let win = [2 * nk * hk + nv * hv, nv * hv, nv, nv];
-                    freed += w8_make_resident(e, &mut g.proj_b16, h, &win)?;
+                    freed += convert(&mut g.proj_b16, h, &win)?;
                     let inf = in_of(&g.out_b16);
-                    freed += w8_make_resident(e, &mut g.out_b16, inf, &[])?;
+                    freed += convert(&mut g.out_b16, inf, &[])?;
                 }
             }
             let moe = &mut layer.moe;
-            freed += w8_make_resident(e, &mut moe.router_b16, h, &[])?;
+            if !projections_only {
+                freed += w8_make_resident(e, &mut moe.router_b16, h, &[])?;
+            }
             let sff2 = in_of(&moe.shared_gu_b16);
             if sff2 % 2 == 0 && sff2 > 0 {
                 let half = moe
                     .shared_gu_b16
                     .as_ref()
                     .map_or(0, |w| w.len() / 2 / h / 2);
-                freed += w8_make_resident(e, &mut moe.shared_gu_b16, h, &[half, half])?;
+                freed += convert(&mut moe.shared_gu_b16, h, &[half, half])?;
             }
             let inf = in_of(&moe.shared_down_b16);
-            freed += w8_make_resident(e, &mut moe.shared_down_b16, inf, &[])?;
+            freed += convert(&mut moe.shared_down_b16, inf, &[])?;
         }
-        freed += w8_make_resident(e, &mut self.output_b16, h, &[])?;
+        if !projections_only {
+            freed += w8_make_resident(e, &mut self.output_b16, h, &[])?;
+        }
         e.gpu.stream().synchronize()?;
         Ok(freed)
     }

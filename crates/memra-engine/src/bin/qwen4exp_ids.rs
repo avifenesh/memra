@@ -52,9 +52,13 @@ fn pool_sample(e: &Engine) -> Option<Value> {
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let args: Vec<_> = std::env::args().collect();
+    let mut args: Vec<_> = std::env::args().collect();
+    let dense_w8 = args.last().is_some_and(|a| a == "--exl3-dense-w8");
+    if dense_w8 {
+        args.pop();
+    }
     let path = Path::new(args.get(1).ok_or(
-        "usage: qwen4exp_ids CHECKPOINT [DEPTH] [CHUNK] [DRAFT_IDS | --dflash2 DIR | --tether DIR | --mtp-defer]",
+        "usage: qwen4exp_ids CHECKPOINT [DEPTH] [CHUNK] [DRAFT_IDS | --dflash2 DIR | --tether DIR | --mtp-defer] [--exl3-dense-w8]",
     )?);
     let depth: usize = args.get(2).map_or(Ok(0), |s| s.parse())?;
     let chunk: usize = args.get(3).map_or(Ok(256), |s| s.parse())?;
@@ -75,6 +79,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let start = Instant::now();
     let exl3_trunk_bf16 = std::env::var("MEMRA_Q4E_EXL3_TRUNK").as_deref() == Ok("bf16");
     let load_mtp = depth > 0 && !block;
+    if dense_w8 && (!exl3_trunk_bf16 || (args.len() > 4 && !tether)) {
+        return Err("dense W8 probe requires BF16 EXL3 and plain, MTP or Tether".into());
+    }
     let mut model = Qwen4ExpGpu::load_from_dir_with(
         &e,
         path,
@@ -89,6 +96,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     .for_generation(&e, tokens_in_vocab)?;
     if model.has_mtp() != load_mtp {
         return Err("loaded MTP block does not match selected drafter".into());
+    }
+    let before_w8 = pool_sample(&e);
+    if dense_w8 {
+        model = model.with_exl3_dense_w8(&e)?;
     }
     let target_pool = pool_sample(&e);
     let t4 = if tether {
@@ -122,6 +133,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "{}",
         json!({"kind":"config","depth":depth,"chunk":chunk,"load_s":start.elapsed().as_secs_f64(),
         "target_pool_bytes":target_pool,"loaded_pool_bytes":loaded_pool,
+        "before_w8_pool_bytes":before_w8,"dense_w8":model.dense_w8_sample(),
         "tf32_override":std::env::var("NVIDIA_TF32_OVERRIDE").ok(),
         "mtp_defer":defer,"mtp_loaded":model.has_mtp(),
         "drafter":if tether {"tether-v4"} else if block {"dflash2"} else if depth>0 {"mtp"} else {"none"},
@@ -283,7 +295,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             "{}",
             json!({"name":case["name"],"kind":case["kind"],"prompt":ids.len(),"tokens":tokens,
             "processed":processed,"stop":stop,"wall_s":wall,"token_times_s":times,"spec":stats,"inspection":trace,
-            "capacity":capacity,"request_pool_bytes":pool_sample(&e),
+            "capacity":capacity,"request_pool_bytes":pool_sample(&e),"dense_w8":model.dense_w8_sample(),
             "free_bytes":e.ctx().mem_get_info()?.0})
         );
     }
