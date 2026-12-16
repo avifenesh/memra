@@ -1,0 +1,7665 @@
+{
+  "advance": [],
+  "inputs": {
+    "ada-1216/admission-control/program.sha256": "af492ef6fa924e2fd898d205e887e789b815ed90e07bbf7a918604e727ea0e38",
+    "ada-1216/ple-ab/program.sha256": "2ad4afe49dd9f818d8578b808c7b70d999950cc438f480b6926ca93cec90a26e",
+    "ada-1216/verify-graph/0-mtp.input.jsonl": "053b6ac44cdfee2e6aa094e8af35a96109be446a31a3726a74a80d2bfb412901",
+    "ada-1216/verify-graph/0-mtp.jsonl": "1c6b8bf9865f881e37410a43baf784c62ec4eb4921c461f6310e897cc0f3fd17",
+    "ada-1216/verify-graph/0-tether.input.jsonl": "053b6ac44cdfee2e6aa094e8af35a96109be446a31a3726a74a80d2bfb412901",
+    "ada-1216/verify-graph/0-tether.jsonl": "2f35c16ff40873dd3993215a8e40503d4b1805a200093971dc5258bd68bbc2d7",
+    "ada-1216/verify-graph/1-mtp.input.jsonl": "2c416df2c2e7f81f8bb9c53a7c1b5019e877460afb9433ed15865510345f32bc",
+    "ada-1216/verify-graph/1-mtp.jsonl": "60ab84f657a9db73678d6dee7601e97df4350f64ad59a13f9cf7d0bba26e5683",
+    "ada-1216/verify-graph/1-tether.input.jsonl": "2c416df2c2e7f81f8bb9c53a7c1b5019e877460afb9433ed15865510345f32bc",
+    "ada-1216/verify-graph/1-tether.jsonl": "b071704746c21cb316afd311852e349d5c7c70ca649c7e8b720136abc617eec1",
+    "ada-1216/verify-graph/2-mtp.input.jsonl": "053b6ac44cdfee2e6aa094e8af35a96109be446a31a3726a74a80d2bfb412901",
+    "ada-1216/verify-graph/2-mtp.jsonl": "e03ea76576a6626904c41e84b6b9b9cee819aa8a4b9b7e3956b6c24780c7d381",
+    "ada-1216/verify-graph/2-tether.input.jsonl": "053b6ac44cdfee2e6aa094e8af35a96109be446a31a3726a74a80d2bfb412901",
+    "ada-1216/verify-graph/2-tether.jsonl": "032d5ad42b371e51b4526d75dbee35bcb8dc9cd79d289d08cb2afe1ebd8b26dc",
+    "ada-1216/verify-graph/program.sha256": "0f05e90bc0150d3a8e5b064f50d982937da2ef0642a63ec9e6659d598ec1be1a",
+    "ada-1216/verify-graph/summary.json": "379c889f2661563336690d44bf4426582cffa2a8ca22c13705e4c009c9012aa3",
+    "tether/ada-cross/inputs.jsonl": "19c302214e93237703436a4e3293234a323dd000d7191aa6ee0e9a284ed7d0d2",
+    "tether/ada-cross/plain.jsonl": "03b2525701c6c5b15e1670b966ca232da88a5621a0d2591a4f7ce0e9c6d0cd75",
+    "tether/ada-inspect/inspect.input.jsonl": "a5beb2d45e31ea0647d0909273c80d67fc4365b51ca51a350259ad6db97094fb",
+    "tether/ada-inspect/inspect.jsonl": "9a846b924e851ef9aa4600dfdb695d7b6bbb0a4be2f54a0bb72969003c146cfa",
+    "tether/ada-inspect/program.sha256": "9d7932eaf4c91b65eb9ff2dc171f43c498be3a2df953aae01dc3af7ccd54feb7",
+    "tether/ada-integrated/published/speed/speed-k0.jsonl": "5b3f7ab0f6039e05f45b558d318f233f824001d524c4328c7ed1da6dc9455f26",
+    "tether/speed.jsonl": "9c44767ad04d6d5b7112fea51b4ac179d80488221b4335efebe4b74a7065ac0d"
+  },
+  "median_abs_control_error_pct": {
+    "eager": 0.19044052142125345,
+    "graph": 0.3802542908837414
+  },
+  "panels": {
+    "all_blocks": {
+      "all": {
+        "accepted": 841,
+        "admitted": 1345,
+        "changed": 138,
+        "computed": 2712,
+        "loss": 32,
+        "neither": 55,
+        "new_starts": 66,
+        "prompts": {
+          "archive": {
+            "accepted": 66,
+            "admitted": 168,
+            "changed": 24,
+            "changes": [
+              [
+                6,
+                3,
+                "loss"
+              ],
+              [
+                9,
+                2,
+                null
+              ],
+              [
+                11,
+                1,
+                "loss"
+              ],
+              [
+                25,
+                1,
+                "both_wrong"
+              ],
+              [
+                30,
+                1,
+                "rescue"
+              ],
+              [
+                39,
+                1,
+                "loss"
+              ],
+              [
+                60,
+                1,
+                "both_wrong"
+              ],
+              [
+                61,
+                1,
+                "both_wrong"
+              ],
+              [
+                64,
+                1,
+                "both_wrong"
+              ],
+              [
+                68,
+                1,
+                "both_wrong"
+              ],
+              [
+                69,
+                1,
+                "both_wrong"
+              ],
+              [
+                77,
+                1,
+                "both_wrong"
+              ],
+              [
+                78,
+                1,
+                "both_wrong"
+              ],
+              [
+                79,
+                1,
+                "both_wrong"
+              ],
+              [
+                80,
+                1,
+                "rescue"
+              ],
+              [
+                90,
+                1,
+                "both_wrong"
+              ],
+              [
+                100,
+                1,
+                "both_wrong"
+              ],
+              [
+                119,
+                1,
+                "both_wrong"
+              ],
+              [
+                142,
+                1,
+                "rescue"
+              ],
+              [
+                145,
+                1,
+                "rescue"
+              ],
+              [
+                168,
+                1,
+                "both_wrong"
+              ],
+              [
+                182,
+                1,
+                "both_wrong"
+              ],
+              [
+                183,
+                1,
+                "loss"
+              ],
+              [
+                189,
+                1,
+                "rescue"
+              ]
+            ],
+            "computed": 494,
+            "loss": 4,
+            "ms": {
+              "eager": 1615.777762499989,
+              "graph": 1541.4931954999918
+            },
+            "neither": 14,
+            "new_starts": 7,
+            "rescue": 5,
+            "rounds": 124,
+            "same_start_loss": 4,
+            "same_start_rescue": 5,
+            "tails": 1,
+            "widths": "11113221121211111111114211131313211111111111111111112212211111131222111111311121111111211111111112221222412112111213111111110"
+          },
+          "he": {
+            "accepted": 99,
+            "admitted": 153,
+            "changed": 18,
+            "changes": [
+              [
+                12,
+                3,
+                "both_wrong"
+              ],
+              [
+                48,
+                1,
+                "both_wrong"
+              ],
+              [
+                50,
+                2,
+                "loss"
+              ],
+              [
+                65,
+                1,
+                "both_wrong"
+              ],
+              [
+                76,
+                1,
+                "rescue"
+              ],
+              [
+                87,
+                2,
+                "both_wrong"
+              ],
+              [
+                89,
+                1,
+                "rescue"
+              ],
+              [
+                93,
+                4,
+                "loss"
+              ],
+              [
+                100,
+                4,
+                "loss"
+              ],
+              [
+                129,
+                1,
+                "both_wrong"
+              ],
+              [
+                131,
+                1,
+                "loss"
+              ],
+              [
+                138,
+                1,
+                "both_wrong"
+              ],
+              [
+                151,
+                4,
+                "rescue"
+              ],
+              [
+                156,
+                2,
+                "loss"
+              ],
+              [
+                161,
+                4,
+                "loss"
+              ],
+              [
+                172,
+                2,
+                "rescue"
+              ],
+              [
+                187,
+                2,
+                null
+              ],
+              [
+                188,
+                1,
+                "rescue"
+              ]
+            ],
+            "computed": 364,
+            "loss": 6,
+            "ms": {
+              "eager": 1221.9769924999916,
+              "graph": 1170.6446279999961
+            },
+            "neither": 6,
+            "new_starts": 13,
+            "rescue": 5,
+            "rounds": 92,
+            "same_start_loss": 5,
+            "same_start_rescue": 5,
+            "tails": 0,
+            "widths": "33113314124411131112121111111112111112311212424321321322111111111111111111421242222111213211"
+          },
+          "json": {
+            "accepted": 131,
+            "admitted": 169,
+            "changed": 10,
+            "changes": [
+              [
+                38,
+                1,
+                "loss"
+              ],
+              [
+                47,
+                1,
+                "both_wrong"
+              ],
+              [
+                70,
+                1,
+                "both_wrong"
+              ],
+              [
+                80,
+                1,
+                "both_wrong"
+              ],
+              [
+                103,
+                1,
+                "rescue"
+              ],
+              [
+                112,
+                1,
+                "rescue"
+              ],
+              [
+                136,
+                1,
+                "rescue"
+              ],
+              [
+                177,
+                3,
+                "rescue"
+              ],
+              [
+                182,
+                1,
+                "both_wrong"
+              ],
+              [
+                183,
+                1,
+                "rescue"
+              ]
+            ],
+            "computed": 237,
+            "loss": 1,
+            "ms": {
+              "eager": 882.4338674999926,
+              "graph": 853.4147695000067
+            },
+            "neither": 4,
+            "new_starts": 9,
+            "rescue": 5,
+            "rounds": 60,
+            "same_start_loss": 1,
+            "same_start_rescue": 5,
+            "tails": 0,
+            "widths": "443114334341111421434421431434431411444421434344441144341141"
+          },
+          "ops": {
+            "accepted": 96,
+            "admitted": 176,
+            "changed": 18,
+            "changes": [
+              [
+                1,
+                1,
+                "both_wrong"
+              ],
+              [
+                2,
+                3,
+                null
+              ],
+              [
+                12,
+                4,
+                null
+              ],
+              [
+                14,
+                4,
+                null
+              ],
+              [
+                38,
+                1,
+                "rescue"
+              ],
+              [
+                42,
+                3,
+                null
+              ],
+              [
+                43,
+                1,
+                "both_wrong"
+              ],
+              [
+                56,
+                1,
+                "both_wrong"
+              ],
+              [
+                86,
+                1,
+                "both_wrong"
+              ],
+              [
+                98,
+                3,
+                null
+              ],
+              [
+                102,
+                1,
+                "loss"
+              ],
+              [
+                124,
+                1,
+                "loss"
+              ],
+              [
+                126,
+                2,
+                "rescue"
+              ],
+              [
+                133,
+                4,
+                null
+              ],
+              [
+                134,
+                4,
+                "both_wrong"
+              ],
+              [
+                163,
+                2,
+                "both_wrong"
+              ],
+              [
+                182,
+                2,
+                null
+              ],
+              [
+                188,
+                1,
+                "both_wrong"
+              ]
+            ],
+            "computed": 377,
+            "loss": 2,
+            "ms": {
+              "eager": 1283.1091034999922,
+              "graph": 1229.490562999999
+            },
+            "neither": 7,
+            "new_starts": 3,
+            "rescue": 2,
+            "rounds": 95,
+            "same_start_loss": 2,
+            "same_start_rescue": 2,
+            "tails": 0,
+            "widths": "13114444111434111312111122123121212211441122413211121421112122214413212111431212122112211121212"
+          },
+          "queue": {
+            "accepted": 121,
+            "admitted": 169,
+            "changed": 12,
+            "changes": [
+              [
+                4,
+                3,
+                null
+              ],
+              [
+                12,
+                4,
+                null
+              ],
+              [
+                50,
+                2,
+                null
+              ],
+              [
+                86,
+                3,
+                "loss"
+              ],
+              [
+                99,
+                2,
+                "loss"
+              ],
+              [
+                109,
+                3,
+                null
+              ],
+              [
+                132,
+                2,
+                "loss"
+              ],
+              [
+                136,
+                1,
+                "rescue"
+              ],
+              [
+                141,
+                1,
+                "both_wrong"
+              ],
+              [
+                144,
+                2,
+                "loss"
+              ],
+              [
+                167,
+                4,
+                "loss"
+              ],
+              [
+                176,
+                2,
+                "both_wrong"
+              ]
+            ],
+            "computed": 274,
+            "loss": 5,
+            "ms": {
+              "eager": 993.7980504999929,
+              "graph": 957.8335080000056
+            },
+            "neither": 2,
+            "new_starts": 8,
+            "rescue": 1,
+            "rounds": 70,
+            "same_start_loss": 5,
+            "same_start_rescue": 1,
+            "tails": 0,
+            "widths": "4313422111114244412221212321114423442443441444211211244434442113111211"
+          },
+          "ru": {
+            "accepted": 81,
+            "admitted": 171,
+            "changed": 38,
+            "changes": [
+              [
+                9,
+                1,
+                "both_wrong"
+              ],
+              [
+                11,
+                1,
+                "both_wrong"
+              ],
+              [
+                14,
+                3,
+                null
+              ],
+              [
+                16,
+                2,
+                null
+              ],
+              [
+                18,
+                2,
+                "both_wrong"
+              ],
+              [
+                20,
+                1,
+                "both_wrong"
+              ],
+              [
+                21,
+                1,
+                "loss"
+              ],
+              [
+                35,
+                1,
+                "both_wrong"
+              ],
+              [
+                36,
+                1,
+                "rescue"
+              ],
+              [
+                40,
+                1,
+                "rescue"
+              ],
+              [
+                44,
+                1,
+                "rescue"
+              ],
+              [
+                48,
+                1,
+                "both_wrong"
+              ],
+              [
+                49,
+                1,
+                "both_wrong"
+              ],
+              [
+                51,
+                1,
+                "rescue"
+              ],
+              [
+                63,
+                2,
+                "loss"
+              ],
+              [
+                70,
+                3,
+                "both_wrong"
+              ],
+              [
+                77,
+                1,
+                "both_wrong"
+              ],
+              [
+                87,
+                2,
+                null
+              ],
+              [
+                91,
+                3,
+                null
+              ],
+              [
+                94,
+                1,
+                "loss"
+              ],
+              [
+                97,
+                1,
+                "both_wrong"
+              ],
+              [
+                100,
+                2,
+                null
+              ],
+              [
+                114,
+                3,
+                "loss"
+              ],
+              [
+                120,
+                1,
+                "both_wrong"
+              ],
+              [
+                121,
+                1,
+                "both_wrong"
+              ],
+              [
+                125,
+                1,
+                "rescue"
+              ],
+              [
+                127,
+                2,
+                "both_wrong"
+              ],
+              [
+                140,
+                1,
+                "loss"
+              ],
+              [
+                141,
+                1,
+                "both_wrong"
+              ],
+              [
+                145,
+                2,
+                "loss"
+              ],
+              [
+                151,
+                1,
+                "both_wrong"
+              ],
+              [
+                152,
+                1,
+                "both_wrong"
+              ],
+              [
+                156,
+                4,
+                null
+              ],
+              [
+                158,
+                1,
+                "rescue"
+              ],
+              [
+                162,
+                1,
+                "both_wrong"
+              ],
+              [
+                167,
+                4,
+                null
+              ],
+              [
+                174,
+                1,
+                "both_wrong"
+              ],
+              [
+                189,
+                2,
+                "loss"
+              ]
+            ],
+            "computed": 433,
+            "loss": 7,
+            "ms": {
+              "eager": 1446.4635964999902,
+              "graph": 1383.049115499997
+            },
+            "neither": 18,
+            "new_starts": 12,
+            "rescue": 6,
+            "rounds": 109,
+            "same_start_loss": 7,
+            "same_start_rescue": 5,
+            "tails": 1,
+            "widths": "42111332221122122111112111111112121124321111422124311112221313321111121111111111122111124111114211111111331120"
+          },
+          "rust": {
+            "accepted": 111,
+            "admitted": 173,
+            "changed": 11,
+            "changes": [
+              [
+                1,
+                4,
+                "both_wrong"
+              ],
+              [
+                6,
+                3,
+                "loss"
+              ],
+              [
+                9,
+                4,
+                "loss"
+              ],
+              [
+                16,
+                4,
+                null
+              ],
+              [
+                22,
+                1,
+                "both_wrong"
+              ],
+              [
+                63,
+                1,
+                "both_wrong"
+              ],
+              [
+                66,
+                1,
+                "both_wrong"
+              ],
+              [
+                71,
+                3,
+                null
+              ],
+              [
+                113,
+                4,
+                "rescue"
+              ],
+              [
+                151,
+                1,
+                "rescue"
+              ],
+              [
+                180,
+                3,
+                "loss"
+              ]
+            ],
+            "computed": 315,
+            "loss": 3,
+            "ms": {
+              "eager": 1109.9519404999921,
+              "graph": 1067.6450880000014
+            },
+            "neither": 4,
+            "new_starts": 7,
+            "rescue": 2,
+            "rounds": 79,
+            "same_start_loss": 2,
+            "same_start_rescue": 2,
+            "tails": 1,
+            "widths": "41342441121112444423332111143441222312444344411411111111133311111211311311113420"
+          },
+          "sql": {
+            "accepted": 136,
+            "admitted": 166,
+            "changed": 7,
+            "changes": [
+              [
+                25,
+                4,
+                "loss"
+              ],
+              [
+                33,
+                1,
+                "loss"
+              ],
+              [
+                55,
+                4,
+                null
+              ],
+              [
+                85,
+                3,
+                "loss"
+              ],
+              [
+                88,
+                4,
+                null
+              ],
+              [
+                130,
+                4,
+                "loss"
+              ],
+              [
+                178,
+                3,
+                null
+              ]
+            ],
+            "computed": 218,
+            "loss": 4,
+            "ms": {
+              "eager": 822.8062844999947,
+              "graph": 797.4506760000069
+            },
+            "neither": 0,
+            "new_starts": 7,
+            "rescue": 0,
+            "rounds": 55,
+            "same_start_loss": 4,
+            "same_start_rescue": 0,
+            "tails": 0,
+            "widths": "2424244314444244414114434344444444421111311134441443442"
+          }
+        },
+        "relative": {
+          "eager": {
+            "ci95_pct": [
+              -0.13851089256169127,
+              1.9595528613070579
+            ],
+            "gain_pct": 0.8171966768569653,
+            "positive": 4
+          },
+          "graph": {
+            "ci95_pct": [
+              -0.13985783074254873,
+              1.9208951217865557
+            ],
+            "gain_pct": 0.7897223447212501,
+            "positive": 4
+          }
+        },
+        "rescue": 26,
+        "rounds": 684,
+        "same_start_loss": 30,
+        "same_start_rescue": 25,
+        "tails": 3
+      },
+      "later": {
+        "accepted": 833,
+        "admitted": 1360,
+        "changed": 62,
+        "computed": 2735,
+        "loss": 21,
+        "neither": 8,
+        "new_starts": 28,
+        "prompts": {
+          "archive": {
+            "accepted": 63,
+            "admitted": 170,
+            "changed": 3,
+            "changes": [
+              [
+                6,
+                3,
+                "loss"
+              ],
+              [
+                9,
+                2,
+                null
+              ],
+              [
+                143,
+                2,
+                null
+              ]
+            ],
+            "computed": 503,
+            "loss": 1,
+            "ms": {
+              "eager": 1652.0543409999896,
+              "graph": 1572.8638124999914
+            },
+            "neither": 0,
+            "new_starts": 1,
+            "rescue": 0,
+            "rounds": 127,
+            "same_start_loss": 1,
+            "same_start_rescue": 0,
+            "tails": 1,
+            "widths": "11113221212111111111112211131313211111111111111111111121221111113122211111131112111111121111111211222212224121121112131111111110"
+          },
+          "he": {
+            "accepted": 98,
+            "admitted": 155,
+            "changed": 11,
+            "changes": [
+              [
+                12,
+                3,
+                "both_wrong"
+              ],
+              [
+                50,
+                2,
+                "loss"
+              ],
+              [
+                87,
+                2,
+                "both_wrong"
+              ],
+              [
+                90,
+                2,
+                null
+              ],
+              [
+                93,
+                4,
+                "loss"
+              ],
+              [
+                100,
+                4,
+                "loss"
+              ],
+              [
+                151,
+                4,
+                "rescue"
+              ],
+              [
+                156,
+                2,
+                "loss"
+              ],
+              [
+                161,
+                4,
+                "loss"
+              ],
+              [
+                172,
+                2,
+                "rescue"
+              ],
+              [
+                187,
+                2,
+                null
+              ]
+            ],
+            "computed": 365,
+            "loss": 5,
+            "ms": {
+              "eager": 1233.1632304999914,
+              "graph": 1181.8373769999957
+            },
+            "neither": 2,
+            "new_starts": 7,
+            "rescue": 2,
+            "rounds": 92,
+            "same_start_loss": 4,
+            "same_start_rescue": 2,
+            "tails": 1,
+            "widths": "331133141244111311121211111111121111123112122424321321322111112111111111114212422221112132110"
+          },
+          "json": {
+            "accepted": 128,
+            "admitted": 175,
+            "changed": 1,
+            "changes": [
+              [
+                177,
+                3,
+                "rescue"
+              ]
+            ],
+            "computed": 246,
+            "loss": 0,
+            "ms": {
+              "eager": 922.0081749999927,
+              "graph": 891.5501020000063
+            },
+            "neither": 0,
+            "new_starts": 1,
+            "rescue": 1,
+            "rounds": 62,
+            "same_start_loss": 0,
+            "same_start_rescue": 1,
+            "tails": 1,
+            "widths": "443114334341111411434421431434431421444442114343444411443411420"
+          },
+          "ops": {
+            "accepted": 98,
+            "admitted": 174,
+            "changed": 10,
+            "changes": [
+              [
+                2,
+                3,
+                null
+              ],
+              [
+                12,
+                4,
+                null
+              ],
+              [
+                14,
+                4,
+                null
+              ],
+              [
+                42,
+                3,
+                null
+              ],
+              [
+                98,
+                3,
+                null
+              ],
+              [
+                126,
+                2,
+                "rescue"
+              ],
+              [
+                133,
+                4,
+                null
+              ],
+              [
+                134,
+                4,
+                "both_wrong"
+              ],
+              [
+                163,
+                2,
+                "both_wrong"
+              ],
+              [
+                182,
+                2,
+                null
+              ]
+            ],
+            "computed": 369,
+            "loss": 0,
+            "ms": {
+              "eager": 1257.6386339999926,
+              "graph": 1205.4862044999986
+            },
+            "neither": 2,
+            "new_starts": 0,
+            "rescue": 1,
+            "rounds": 93,
+            "same_start_loss": 0,
+            "same_start_rescue": 1,
+            "tails": 0,
+            "widths": "131144441114341123121111221231212122114411224132112142111212214413212111431212122112211121212"
+          },
+          "queue": {
+            "accepted": 121,
+            "admitted": 170,
+            "changed": 10,
+            "changes": [
+              [
+                4,
+                3,
+                null
+              ],
+              [
+                12,
+                4,
+                null
+              ],
+              [
+                50,
+                2,
+                null
+              ],
+              [
+                86,
+                3,
+                "loss"
+              ],
+              [
+                99,
+                2,
+                "loss"
+              ],
+              [
+                109,
+                3,
+                null
+              ],
+              [
+                132,
+                2,
+                "loss"
+              ],
+              [
+                144,
+                2,
+                "loss"
+              ],
+              [
+                167,
+                4,
+                "loss"
+              ],
+              [
+                176,
+                2,
+                "both_wrong"
+              ]
+            ],
+            "computed": 274,
+            "loss": 5,
+            "ms": {
+              "eager": 995.2213954999927,
+              "graph": 959.2708335000057
+            },
+            "neither": 1,
+            "new_starts": 7,
+            "rescue": 0,
+            "rounds": 70,
+            "same_start_loss": 5,
+            "same_start_rescue": 0,
+            "tails": 0,
+            "widths": "4313422111114244412221212321114423442443441444211311244434442113111211"
+          },
+          "ru": {
+            "accepted": 78,
+            "admitted": 177,
+            "changed": 14,
+            "changes": [
+              [
+                14,
+                3,
+                null
+              ],
+              [
+                16,
+                2,
+                null
+              ],
+              [
+                18,
+                2,
+                "both_wrong"
+              ],
+              [
+                41,
+                2,
+                null
+              ],
+              [
+                63,
+                2,
+                "loss"
+              ],
+              [
+                70,
+                3,
+                "both_wrong"
+              ],
+              [
+                87,
+                2,
+                null
+              ],
+              [
+                91,
+                3,
+                null
+              ],
+              [
+                100,
+                2,
+                null
+              ],
+              [
+                114,
+                3,
+                "loss"
+              ],
+              [
+                145,
+                2,
+                "loss"
+              ],
+              [
+                156,
+                4,
+                null
+              ],
+              [
+                167,
+                4,
+                null
+              ],
+              [
+                189,
+                2,
+                "loss"
+              ]
+            ],
+            "computed": 445,
+            "loss": 4,
+            "ms": {
+              "eager": 1488.6326979999908,
+              "graph": 1423.0701594999962
+            },
+            "neither": 2,
+            "new_starts": 4,
+            "rescue": 0,
+            "rounds": 112,
+            "same_start_loss": 4,
+            "same_start_rescue": 0,
+            "tails": 1,
+            "widths": "42111332221112122111112211111111112121124321111422124311112221313321111121111111111221111241411114211111111331120"
+          },
+          "rust": {
+            "accepted": 111,
+            "admitted": 173,
+            "changed": 7,
+            "changes": [
+              [
+                1,
+                4,
+                "both_wrong"
+              ],
+              [
+                6,
+                3,
+                "loss"
+              ],
+              [
+                9,
+                4,
+                "loss"
+              ],
+              [
+                16,
+                4,
+                null
+              ],
+              [
+                71,
+                3,
+                null
+              ],
+              [
+                113,
+                4,
+                "rescue"
+              ],
+              [
+                180,
+                3,
+                "loss"
+              ]
+            ],
+            "computed": 315,
+            "loss": 3,
+            "ms": {
+              "eager": 1109.9519404999921,
+              "graph": 1067.6450880000014
+            },
+            "neither": 1,
+            "new_starts": 5,
+            "rescue": 1,
+            "rounds": 79,
+            "same_start_loss": 2,
+            "same_start_rescue": 1,
+            "tails": 1,
+            "widths": "41342441121112444423332111143441222312444344411411111111133311111211311311113420"
+          },
+          "sql": {
+            "accepted": 136,
+            "admitted": 166,
+            "changed": 6,
+            "changes": [
+              [
+                25,
+                4,
+                "loss"
+              ],
+              [
+                55,
+                4,
+                null
+              ],
+              [
+                85,
+                3,
+                "loss"
+              ],
+              [
+                88,
+                4,
+                null
+              ],
+              [
+                130,
+                4,
+                "loss"
+              ],
+              [
+                178,
+                3,
+                null
+              ]
+            ],
+            "computed": 218,
+            "loss": 3,
+            "ms": {
+              "eager": 822.6139464999948,
+              "graph": 797.295013000007
+            },
+            "neither": 0,
+            "new_starts": 3,
+            "rescue": 0,
+            "rounds": 55,
+            "same_start_loss": 3,
+            "same_start_rescue": 0,
+            "tails": 0,
+            "widths": "2424244314444244414114434344444444421111311134441443442"
+          }
+        },
+        "relative": {
+          "eager": {
+            "ci95_pct": [
+              -0.6180280574198347,
+              0.19822656811213335
+            ],
+            "gain_pct": -0.24918179651309091,
+            "positive": 2
+          },
+          "graph": {
+            "ci95_pct": [
+              -0.6233629200262552,
+              0.18866340897337627
+            ],
+            "gain_pct": -0.25669450556141654,
+            "positive": 2
+          }
+        },
+        "rescue": 5,
+        "rounds": 690,
+        "same_start_loss": 19,
+        "same_start_rescue": 5,
+        "tails": 5
+      },
+      "low": {
+        "accepted": 842,
+        "admitted": 1346,
+        "changed": 48,
+        "computed": 2712,
+        "loss": 6,
+        "neither": 28,
+        "new_starts": 21,
+        "prompts": {
+          "archive": {
+            "accepted": 67,
+            "admitted": 165,
+            "changed": 14,
+            "changes": [
+              [
+                11,
+                1,
+                "loss"
+              ],
+              [
+                25,
+                1,
+                "both_wrong"
+              ],
+              [
+                41,
+                1,
+                "rescue"
+              ],
+              [
+                60,
+                1,
+                "both_wrong"
+              ],
+              [
+                69,
+                1,
+                "both_wrong"
+              ],
+              [
+                77,
+                1,
+                "both_wrong"
+              ],
+              [
+                80,
+                1,
+                "rescue"
+              ],
+              [
+                90,
+                1,
+                "both_wrong"
+              ],
+              [
+                100,
+                1,
+                "both_wrong"
+              ],
+              [
+                142,
+                1,
+                "rescue"
+              ],
+              [
+                168,
+                1,
+                "both_wrong"
+              ],
+              [
+                182,
+                1,
+                "both_wrong"
+              ],
+              [
+                183,
+                1,
+                "loss"
+              ],
+              [
+                189,
+                1,
+                "rescue"
+              ]
+            ],
+            "computed": 490,
+            "loss": 2,
+            "ms": {
+              "eager": 1599.9403339999894,
+              "graph": 1523.5064424999912
+            },
+            "neither": 8,
+            "new_starts": 3,
+            "rescue": 4,
+            "rounds": 123,
+            "same_start_loss": 2,
+            "same_start_rescue": 4,
+            "tails": 1,
+            "widths": "1111321121211111111111221131313211111111111111111112212211111131222111111311121111111211111111122221222412112111213111111110"
+          },
+          "he": {
+            "accepted": 100,
+            "admitted": 154,
+            "changed": 3,
+            "changes": [
+              [
+                76,
+                1,
+                "rescue"
+              ],
+              [
+                129,
+                1,
+                "both_wrong"
+              ],
+              [
+                188,
+                1,
+                "rescue"
+              ]
+            ],
+            "computed": 360,
+            "loss": 0,
+            "ms": {
+              "eager": 1212.0168854999908,
+              "graph": 1161.3620004999982
+            },
+            "neither": 1,
+            "new_starts": 3,
+            "rescue": 2,
+            "rounds": 91,
+            "same_start_loss": 0,
+            "same_start_rescue": 2,
+            "tails": 0,
+            "widths": "3311331412441113111221111111112111112311212244413321322111112111111111114212412221111213211"
+          },
+          "json": {
+            "accepted": 131,
+            "admitted": 167,
+            "changed": 7,
+            "changes": [
+              [
+                38,
+                1,
+                "loss"
+              ],
+              [
+                47,
+                1,
+                "both_wrong"
+              ],
+              [
+                70,
+                1,
+                "both_wrong"
+              ],
+              [
+                112,
+                1,
+                "rescue"
+              ],
+              [
+                136,
+                1,
+                "rescue"
+              ],
+              [
+                182,
+                1,
+                "both_wrong"
+              ],
+              [
+                183,
+                1,
+                "rescue"
+              ]
+            ],
+            "computed": 237,
+            "loss": 1,
+            "ms": {
+              "eager": 879.8267644999929,
+              "graph": 850.8278370000062
+            },
+            "neither": 3,
+            "new_starts": 6,
+            "rescue": 3,
+            "rounds": 60,
+            "same_start_loss": 1,
+            "same_start_rescue": 3,
+            "tails": 0,
+            "widths": "443114334341111421434421431434431421444421434344441144311141"
+          },
+          "ops": {
+            "accepted": 95,
+            "admitted": 177,
+            "changed": 6,
+            "changes": [
+              [
+                38,
+                1,
+                "rescue"
+              ],
+              [
+                43,
+                1,
+                "both_wrong"
+              ],
+              [
+                86,
+                1,
+                "both_wrong"
+              ],
+              [
+                102,
+                1,
+                "loss"
+              ],
+              [
+                124,
+                1,
+                "loss"
+              ],
+              [
+                188,
+                1,
+                "both_wrong"
+              ]
+            ],
+            "computed": 381,
+            "loss": 2,
+            "ms": {
+              "eager": 1295.9441674999916,
+              "graph": 1241.613052499999
+            },
+            "neither": 3,
+            "new_starts": 3,
+            "rescue": 1,
+            "rounds": 96,
+            "same_start_loss": 2,
+            "same_start_rescue": 1,
+            "tails": 0,
+            "widths": "131144441114341113121111221231212122114411224132111214211121221214413212111431212122112211121212"
+          },
+          "queue": {
+            "accepted": 121,
+            "admitted": 169,
+            "changed": 1,
+            "changes": [
+              [
+                141,
+                1,
+                "both_wrong"
+              ]
+            ],
+            "computed": 274,
+            "loss": 0,
+            "ms": {
+              "eager": 993.2686544999931,
+              "graph": 957.3453910000037
+            },
+            "neither": 1,
+            "new_starts": 0,
+            "rescue": 0,
+            "rounds": 70,
+            "same_start_loss": 0,
+            "same_start_rescue": 0,
+            "tails": 0,
+            "widths": "4313422111114244412221212321114423442443441444211311244434432113111211"
+          },
+          "ru": {
+            "accepted": 81,
+            "admitted": 175,
+            "changed": 14,
+            "changes": [
+              [
+                9,
+                1,
+                "both_wrong"
+              ],
+              [
+                11,
+                1,
+                "both_wrong"
+              ],
+              [
+                20,
+                1,
+                "both_wrong"
+              ],
+              [
+                36,
+                1,
+                "rescue"
+              ],
+              [
+                44,
+                1,
+                "rescue"
+              ],
+              [
+                48,
+                1,
+                "both_wrong"
+              ],
+              [
+                49,
+                1,
+                "both_wrong"
+              ],
+              [
+                51,
+                1,
+                "rescue"
+              ],
+              [
+                94,
+                1,
+                "loss"
+              ],
+              [
+                120,
+                1,
+                "both_wrong"
+              ],
+              [
+                121,
+                1,
+                "both_wrong"
+              ],
+              [
+                150,
+                1,
+                "both_wrong"
+              ],
+              [
+                152,
+                1,
+                "both_wrong"
+              ],
+              [
+                174,
+                1,
+                "both_wrong"
+              ]
+            ],
+            "computed": 437,
+            "loss": 1,
+            "ms": {
+              "eager": 1453.900996999991,
+              "graph": 1389.7165914999955
+            },
+            "neither": 10,
+            "new_starts": 4,
+            "rescue": 3,
+            "rounds": 110,
+            "same_start_loss": 1,
+            "same_start_rescue": 3,
+            "tails": 0,
+            "widths": "42111332221112122111112211111111212112432111142212431111222131332111112111111111122111124141111421111111133112"
+          },
+          "rust": {
+            "accepted": 111,
+            "admitted": 172,
+            "changed": 3,
+            "changes": [
+              [
+                15,
+                1,
+                "both_wrong"
+              ],
+              [
+                66,
+                1,
+                "both_wrong"
+              ],
+              [
+                151,
+                1,
+                "rescue"
+              ]
+            ],
+            "computed": 315,
+            "loss": 0,
+            "ms": {
+              "eager": 1108.104572999992,
+              "graph": 1065.7620345000003
+            },
+            "neither": 2,
+            "new_starts": 2,
+            "rescue": 1,
+            "rounds": 79,
+            "same_start_loss": 0,
+            "same_start_rescue": 1,
+            "tails": 1,
+            "widths": "41341441121112444423332111143441222312444344421411111111133311111211311311113320"
+          },
+          "sql": {
+            "accepted": 136,
+            "admitted": 167,
+            "changed": 0,
+            "changes": [],
+            "computed": 218,
+            "loss": 0,
+            "ms": {
+              "eager": 824.0597509999948,
+              "graph": 798.7058765000073
+            },
+            "neither": 0,
+            "new_starts": 0,
+            "rescue": 0,
+            "rounds": 55,
+            "same_start_loss": 0,
+            "same_start_rescue": 0,
+            "tails": 0,
+            "widths": "2424244414444244414114434344444444421111311134441443442"
+          }
+        },
+        "relative": {
+          "eager": {
+            "ci95_pct": [
+              -0.2770581488878598,
+              2.187921365943651
+            ],
+            "gain_pct": 0.9002471222908263,
+            "positive": 4
+          },
+          "graph": {
+            "ci95_pct": [
+              -0.271454847284725,
+              2.1696967833532863
+            ],
+            "gain_pct": 0.9008475478175817,
+            "positive": 4
+          }
+        },
+        "rescue": 14,
+        "rounds": 684,
+        "same_start_loss": 6,
+        "same_start_rescue": 14,
+        "tails": 2
+      },
+      "one": {
+        "accepted": 843,
+        "admitted": 1339,
+        "changed": 80,
+        "computed": 2708,
+        "loss": 11,
+        "neither": 48,
+        "new_starts": 38,
+        "prompts": {
+          "archive": {
+            "accepted": 67,
+            "admitted": 166,
+            "changed": 22,
+            "changes": [
+              [
+                11,
+                1,
+                "loss"
+              ],
+              [
+                25,
+                1,
+                "both_wrong"
+              ],
+              [
+                30,
+                1,
+                "rescue"
+              ],
+              [
+                39,
+                1,
+                "loss"
+              ],
+              [
+                60,
+                1,
+                "both_wrong"
+              ],
+              [
+                61,
+                1,
+                "both_wrong"
+              ],
+              [
+                64,
+                1,
+                "both_wrong"
+              ],
+              [
+                68,
+                1,
+                "both_wrong"
+              ],
+              [
+                69,
+                1,
+                "both_wrong"
+              ],
+              [
+                77,
+                1,
+                "both_wrong"
+              ],
+              [
+                78,
+                1,
+                "both_wrong"
+              ],
+              [
+                79,
+                1,
+                "both_wrong"
+              ],
+              [
+                80,
+                1,
+                "rescue"
+              ],
+              [
+                90,
+                1,
+                "both_wrong"
+              ],
+              [
+                100,
+                1,
+                "both_wrong"
+              ],
+              [
+                119,
+                1,
+                "both_wrong"
+              ],
+              [
+                142,
+                1,
+                "rescue"
+              ],
+              [
+                145,
+                1,
+                "rescue"
+              ],
+              [
+                168,
+                1,
+                "both_wrong"
+              ],
+              [
+                182,
+                1,
+                "both_wrong"
+              ],
+              [
+                183,
+                1,
+                "loss"
+              ],
+              [
+                189,
+                1,
+                "rescue"
+              ]
+            ],
+            "computed": 490,
+            "loss": 3,
+            "ms": {
+              "eager": 1601.9911279999887,
+              "graph": 1528.3254334999917
+            },
+            "neither": 14,
+            "new_starts": 6,
+            "rescue": 5,
+            "rounds": 123,
+            "same_start_loss": 3,
+            "same_start_rescue": 5,
+            "tails": 1,
+            "widths": "1111321121211111111114211131313211111111111111111112212211111131222111111311121111111211111111112221222412112111213111111110"
+          },
+          "he": {
+            "accepted": 100,
+            "admitted": 152,
+            "changed": 8,
+            "changes": [
+              [
+                48,
+                1,
+                "both_wrong"
+              ],
+              [
+                65,
+                1,
+                "both_wrong"
+              ],
+              [
+                76,
+                1,
+                "rescue"
+              ],
+              [
+                89,
+                1,
+                "rescue"
+              ],
+              [
+                129,
+                1,
+                "both_wrong"
+              ],
+              [
+                131,
+                1,
+                "loss"
+              ],
+              [
+                138,
+                1,
+                "both_wrong"
+              ],
+              [
+                188,
+                1,
+                "rescue"
+              ]
+            ],
+            "computed": 360,
+            "loss": 1,
+            "ms": {
+              "eager": 1210.0244569999907,
+              "graph": 1159.3571979999977
+            },
+            "neither": 4,
+            "new_starts": 6,
+            "rescue": 3,
+            "rounds": 91,
+            "same_start_loss": 1,
+            "same_start_rescue": 3,
+            "tails": 0,
+            "widths": "3311331412441113111221111111112111112311212444133213221111111111111111114212412221111213211"
+          },
+          "json": {
+            "accepted": 131,
+            "admitted": 166,
+            "changed": 9,
+            "changes": [
+              [
+                38,
+                1,
+                "loss"
+              ],
+              [
+                47,
+                1,
+                "both_wrong"
+              ],
+              [
+                70,
+                1,
+                "both_wrong"
+              ],
+              [
+                80,
+                1,
+                "both_wrong"
+              ],
+              [
+                103,
+                1,
+                "rescue"
+              ],
+              [
+                112,
+                1,
+                "rescue"
+              ],
+              [
+                136,
+                1,
+                "rescue"
+              ],
+              [
+                182,
+                1,
+                "both_wrong"
+              ],
+              [
+                183,
+                1,
+                "rescue"
+              ]
+            ],
+            "computed": 237,
+            "loss": 1,
+            "ms": {
+              "eager": 878.7386844999926,
+              "graph": 849.7314165000066
+            },
+            "neither": 4,
+            "new_starts": 8,
+            "rescue": 4,
+            "rounds": 60,
+            "same_start_loss": 1,
+            "same_start_rescue": 4,
+            "tails": 0,
+            "widths": "443114334341111421434421431434431411444421434344441144311141"
+          },
+          "ops": {
+            "accepted": 95,
+            "admitted": 177,
+            "changed": 8,
+            "changes": [
+              [
+                1,
+                1,
+                "both_wrong"
+              ],
+              [
+                38,
+                1,
+                "rescue"
+              ],
+              [
+                43,
+                1,
+                "both_wrong"
+              ],
+              [
+                56,
+                1,
+                "both_wrong"
+              ],
+              [
+                86,
+                1,
+                "both_wrong"
+              ],
+              [
+                102,
+                1,
+                "loss"
+              ],
+              [
+                124,
+                1,
+                "loss"
+              ],
+              [
+                188,
+                1,
+                "both_wrong"
+              ]
+            ],
+            "computed": 381,
+            "loss": 2,
+            "ms": {
+              "eager": 1295.9441674999916,
+              "graph": 1241.613052499999
+            },
+            "neither": 5,
+            "new_starts": 3,
+            "rescue": 1,
+            "rounds": 96,
+            "same_start_loss": 2,
+            "same_start_rescue": 1,
+            "tails": 0,
+            "widths": "131144441114341113121111221231212122114411224132111214211121221214413212111431212122112211121212"
+          },
+          "queue": {
+            "accepted": 121,
+            "admitted": 168,
+            "changed": 2,
+            "changes": [
+              [
+                136,
+                1,
+                "rescue"
+              ],
+              [
+                141,
+                1,
+                "both_wrong"
+              ]
+            ],
+            "computed": 274,
+            "loss": 0,
+            "ms": {
+              "eager": 991.8453094999933,
+              "graph": 955.9080655000037
+            },
+            "neither": 1,
+            "new_starts": 1,
+            "rescue": 1,
+            "rounds": 70,
+            "same_start_loss": 0,
+            "same_start_rescue": 1,
+            "tails": 0,
+            "widths": "4313422111114244412221212321114423442443441444211211244434432113111211"
+          },
+          "ru": {
+            "accepted": 82,
+            "admitted": 171,
+            "changed": 25,
+            "changes": [
+              [
+                9,
+                1,
+                "both_wrong"
+              ],
+              [
+                11,
+                1,
+                "both_wrong"
+              ],
+              [
+                20,
+                1,
+                "both_wrong"
+              ],
+              [
+                21,
+                1,
+                "loss"
+              ],
+              [
+                35,
+                1,
+                "both_wrong"
+              ],
+              [
+                36,
+                1,
+                "rescue"
+              ],
+              [
+                40,
+                1,
+                "rescue"
+              ],
+              [
+                44,
+                1,
+                "rescue"
+              ],
+              [
+                48,
+                1,
+                "both_wrong"
+              ],
+              [
+                49,
+                1,
+                "both_wrong"
+              ],
+              [
+                51,
+                1,
+                "rescue"
+              ],
+              [
+                77,
+                1,
+                "both_wrong"
+              ],
+              [
+                94,
+                1,
+                "loss"
+              ],
+              [
+                97,
+                1,
+                "both_wrong"
+              ],
+              [
+                120,
+                1,
+                "both_wrong"
+              ],
+              [
+                121,
+                1,
+                "both_wrong"
+              ],
+              [
+                125,
+                1,
+                "rescue"
+              ],
+              [
+                140,
+                1,
+                "loss"
+              ],
+              [
+                141,
+                1,
+                "both_wrong"
+              ],
+              [
+                150,
+                1,
+                "both_wrong"
+              ],
+              [
+                151,
+                1,
+                "both_wrong"
+              ],
+              [
+                152,
+                1,
+                "both_wrong"
+              ],
+              [
+                158,
+                1,
+                "rescue"
+              ],
+              [
+                162,
+                1,
+                "both_wrong"
+              ],
+              [
+                174,
+                1,
+                "both_wrong"
+              ]
+            ],
+            "computed": 433,
+            "loss": 3,
+            "ms": {
+              "eager": 1437.404979499991,
+              "graph": 1373.9456154999962
+            },
+            "neither": 16,
+            "new_starts": 8,
+            "rescue": 6,
+            "rounds": 109,
+            "same_start_loss": 3,
+            "same_start_rescue": 5,
+            "tails": 0,
+            "widths": "4211133222112212211111211111111212112432111142212431111222131332111112111111111112211112411111421111111133112"
+          },
+          "rust": {
+            "accepted": 111,
+            "admitted": 172,
+            "changed": 5,
+            "changes": [
+              [
+                15,
+                1,
+                "both_wrong"
+              ],
+              [
+                22,
+                1,
+                "both_wrong"
+              ],
+              [
+                63,
+                1,
+                "both_wrong"
+              ],
+              [
+                66,
+                1,
+                "both_wrong"
+              ],
+              [
+                151,
+                1,
+                "rescue"
+              ]
+            ],
+            "computed": 315,
+            "loss": 0,
+            "ms": {
+              "eager": 1108.104572999992,
+              "graph": 1065.7620345000003
+            },
+            "neither": 4,
+            "new_starts": 2,
+            "rescue": 1,
+            "rounds": 79,
+            "same_start_loss": 0,
+            "same_start_rescue": 1,
+            "tails": 1,
+            "widths": "41341441121112444423332111143441222312444344421411111111133311111211311311113320"
+          },
+          "sql": {
+            "accepted": 136,
+            "admitted": 167,
+            "changed": 1,
+            "changes": [
+              [
+                33,
+                1,
+                "loss"
+              ]
+            ],
+            "computed": 218,
+            "loss": 1,
+            "ms": {
+              "eager": 824.2520889999947,
+              "graph": 798.8615395000073
+            },
+            "neither": 0,
+            "new_starts": 4,
+            "rescue": 0,
+            "rounds": 55,
+            "same_start_loss": 1,
+            "same_start_rescue": 0,
+            "tails": 0,
+            "widths": "2424244414444244414114434344444444421111311134441443442"
+          }
+        },
+        "relative": {
+          "eager": {
+            "ci95_pct": [
+              -0.20113059018904306,
+              2.440336311644041
+            ],
+            "gain_pct": 1.0796718599800663,
+            "positive": 5
+          },
+          "graph": {
+            "ci95_pct": [
+              -0.20119130029064208,
+              2.4020331039628307
+            ],
+            "gain_pct": 1.0596385391068375,
+            "positive": 5
+          }
+        },
+        "rescue": 21,
+        "rounds": 683,
+        "same_start_loss": 11,
+        "same_start_rescue": 20,
+        "tails": 2
+      },
+      "oracle": {
+        "accepted": 852,
+        "admitted": 1329,
+        "changed": 33,
+        "computed": 2672,
+        "loss": 0,
+        "neither": 0,
+        "new_starts": 26,
+        "prompts": {
+          "archive": {
+            "accepted": 69,
+            "admitted": 164,
+            "changed": 6,
+            "changes": [
+              [
+                30,
+                1,
+                "rescue"
+              ],
+              [
+                41,
+                1,
+                "rescue"
+              ],
+              [
+                80,
+                1,
+                "rescue"
+              ],
+              [
+                142,
+                1,
+                "rescue"
+              ],
+              [
+                145,
+                1,
+                "rescue"
+              ],
+              [
+                189,
+                1,
+                "rescue"
+              ]
+            ],
+            "computed": 482,
+            "loss": 0,
+            "ms": {
+              "eager": 1576.3180439999887,
+              "graph": 1504.0753654999928
+            },
+            "neither": 0,
+            "new_starts": 3,
+            "rescue": 6,
+            "rounds": 121,
+            "same_start_loss": 0,
+            "same_start_rescue": 6,
+            "tails": 1,
+            "widths": "11113212121111111111421131313211111111111111111112212211111131222111111311121111111211111111112221222412112111213111111110"
+          },
+          "he": {
+            "accepted": 103,
+            "admitted": 149,
+            "changed": 5,
+            "changes": [
+              [
+                76,
+                1,
+                "rescue"
+              ],
+              [
+                89,
+                1,
+                "rescue"
+              ],
+              [
+                151,
+                4,
+                "rescue"
+              ],
+              [
+                172,
+                2,
+                "rescue"
+              ],
+              [
+                188,
+                1,
+                "rescue"
+              ]
+            ],
+            "computed": 348,
+            "loss": 0,
+            "ms": {
+              "eager": 1171.7594274999908,
+              "graph": 1123.2333809999975
+            },
+            "neither": 0,
+            "new_starts": 5,
+            "rescue": 5,
+            "rounds": 88,
+            "same_start_loss": 0,
+            "same_start_rescue": 5,
+            "tails": 0,
+            "widths": "3311331412441113111221111111112111112311212444133213221111121111111111142141222111213211"
+          },
+          "json": {
+            "accepted": 131,
+            "admitted": 168,
+            "changed": 5,
+            "changes": [
+              [
+                103,
+                1,
+                "rescue"
+              ],
+              [
+                112,
+                1,
+                "rescue"
+              ],
+              [
+                136,
+                1,
+                "rescue"
+              ],
+              [
+                177,
+                3,
+                "rescue"
+              ],
+              [
+                183,
+                1,
+                "rescue"
+              ]
+            ],
+            "computed": 237,
+            "loss": 0,
+            "ms": {
+              "eager": 881.3804389999924,
+              "graph": 852.3748620000068
+            },
+            "neither": 0,
+            "new_starts": 7,
+            "rescue": 5,
+            "rounds": 60,
+            "same_start_loss": 0,
+            "same_start_rescue": 5,
+            "tails": 0,
+            "widths": "443114334341111411434421431434431411444421434344441144341141"
+          },
+          "ops": {
+            "accepted": 98,
+            "admitted": 173,
+            "changed": 6,
+            "changes": [
+              [
+                2,
+                3,
+                null
+              ],
+              [
+                38,
+                1,
+                "rescue"
+              ],
+              [
+                98,
+                3,
+                null
+              ],
+              [
+                126,
+                2,
+                "rescue"
+              ],
+              [
+                133,
+                4,
+                null
+              ],
+              [
+                182,
+                2,
+                null
+              ]
+            ],
+            "computed": 369,
+            "loss": 0,
+            "ms": {
+              "eager": 1256.5301929999923,
+              "graph": 1204.329568499999
+            },
+            "neither": 0,
+            "new_starts": 1,
+            "rescue": 2,
+            "rounds": 93,
+            "same_start_loss": 0,
+            "same_start_rescue": 2,
+            "tails": 0,
+            "widths": "131144441114341113121111221231212122114411224132112142111212214413212111431212122112211121212"
+          },
+          "queue": {
+            "accepted": 121,
+            "admitted": 168,
+            "changed": 1,
+            "changes": [
+              [
+                136,
+                1,
+                "rescue"
+              ]
+            ],
+            "computed": 274,
+            "loss": 0,
+            "ms": {
+              "eager": 991.8453094999933,
+              "graph": 955.9080655000037
+            },
+            "neither": 0,
+            "new_starts": 1,
+            "rescue": 1,
+            "rounds": 70,
+            "same_start_loss": 0,
+            "same_start_rescue": 1,
+            "tails": 0,
+            "widths": "4313422111114244412221212321114423442443441444211211244434432113111211"
+          },
+          "ru": {
+            "accepted": 83,
+            "admitted": 169,
+            "changed": 6,
+            "changes": [
+              [
+                36,
+                1,
+                "rescue"
+              ],
+              [
+                40,
+                1,
+                "rescue"
+              ],
+              [
+                44,
+                1,
+                "rescue"
+              ],
+              [
+                51,
+                1,
+                "rescue"
+              ],
+              [
+                125,
+                1,
+                "rescue"
+              ],
+              [
+                158,
+                1,
+                "rescue"
+              ]
+            ],
+            "computed": 429,
+            "loss": 0,
+            "ms": {
+              "eager": 1423.4818354999907,
+              "graph": 1360.7267054999966
+            },
+            "neither": 0,
+            "new_starts": 5,
+            "rescue": 6,
+            "rounds": 108,
+            "same_start_loss": 0,
+            "same_start_rescue": 5,
+            "tails": 0,
+            "widths": "421113322211121221111121111111121211243211114221243111122213133211111211111111112211112411111421111111133112"
+          },
+          "rust": {
+            "accepted": 111,
+            "admitted": 171,
+            "changed": 3,
+            "changes": [
+              [
+                71,
+                3,
+                null
+              ],
+              [
+                113,
+                4,
+                "rescue"
+              ],
+              [
+                151,
+                1,
+                "rescue"
+              ]
+            ],
+            "computed": 315,
+            "loss": 0,
+            "ms": {
+              "eager": 1107.0788359999915,
+              "graph": 1064.7314050000007
+            },
+            "neither": 0,
+            "new_starts": 4,
+            "rescue": 2,
+            "rounds": 79,
+            "same_start_loss": 0,
+            "same_start_rescue": 2,
+            "tails": 1,
+            "widths": "41341441121112444423332111143441222312444344411411111111133311111211311311113320"
+          },
+          "sql": {
+            "accepted": 136,
+            "admitted": 167,
+            "changed": 1,
+            "changes": [
+              [
+                55,
+                4,
+                null
+              ]
+            ],
+            "computed": 218,
+            "loss": 0,
+            "ms": {
+              "eager": 824.0597509999948,
+              "graph": 798.7058765000073
+            },
+            "neither": 0,
+            "new_starts": 0,
+            "rescue": 0,
+            "rounds": 55,
+            "same_start_loss": 0,
+            "same_start_rescue": 0,
+            "tails": 0,
+            "widths": "2424244414444244414114434344444444421111311134441443442"
+          }
+        },
+        "relative": {
+          "eager": {
+            "ci95_pct": [
+              0.8335367852471495,
+              3.5486749410857423
+            ],
+            "gain_pct": 2.1857591981540065,
+            "positive": 7
+          },
+          "graph": {
+            "ci95_pct": [
+              0.8309183059819111,
+              3.480093692426864
+            ],
+            "gain_pct": 2.150113818684196,
+            "positive": 7
+          }
+        },
+        "rescue": 27,
+        "rounds": 674,
+        "same_start_loss": 0,
+        "same_start_rescue": 26,
+        "tails": 2
+      },
+      "overlap": {
+        "accepted": 835,
+        "admitted": 1355,
+        "changed": 4,
+        "computed": 2731,
+        "loss": 1,
+        "neither": 3,
+        "new_starts": 1,
+        "prompts": {
+          "archive": {
+            "accepted": 64,
+            "admitted": 168,
+            "changed": 0,
+            "changes": [],
+            "computed": 499,
+            "loss": 0,
+            "ms": {
+              "eager": 1638.2677064999893,
+              "graph": 1559.6960504999913
+            },
+            "neither": 0,
+            "new_starts": 0,
+            "rescue": 0,
+            "rounds": 126,
+            "same_start_loss": 0,
+            "same_start_rescue": 0,
+            "tails": 1,
+            "widths": "1111321212111111111112211131313211111111111111111111121221111113122211111131112111111121111111211222212224121121112131111111110"
+          },
+          "he": {
+            "accepted": 99,
+            "admitted": 154,
+            "changed": 0,
+            "changes": [],
+            "computed": 361,
+            "loss": 0,
+            "ms": {
+              "eager": 1221.2106949999904,
+              "graph": 1170.5499469999972
+            },
+            "neither": 0,
+            "new_starts": 0,
+            "rescue": 0,
+            "rounds": 91,
+            "same_start_loss": 0,
+            "same_start_rescue": 0,
+            "tails": 1,
+            "widths": "33113314124411131112211111111121111123112122444133213221111121111111111142124122211112132110"
+          },
+          "json": {
+            "accepted": 128,
+            "admitted": 172,
+            "changed": 1,
+            "changes": [
+              [
+                36,
+                1,
+                "both_wrong"
+              ]
+            ],
+            "computed": 246,
+            "loss": 0,
+            "ms": {
+              "eager": 918.3129919999926,
+              "graph": 887.8667490000062
+            },
+            "neither": 1,
+            "new_starts": 0,
+            "rescue": 0,
+            "rounds": 62,
+            "same_start_loss": 0,
+            "same_start_rescue": 0,
+            "tails": 1,
+            "widths": "443114334341111411434421431434431421444442114343444411443111420"
+          },
+          "ops": {
+            "accepted": 97,
+            "admitted": 175,
+            "changed": 1,
+            "changes": [
+              [
+                132,
+                1,
+                "both_wrong"
+              ]
+            ],
+            "computed": 373,
+            "loss": 0,
+            "ms": {
+              "eager": 1270.4736979999925,
+              "graph": 1217.608693999999
+            },
+            "neither": 1,
+            "new_starts": 0,
+            "rescue": 0,
+            "rounds": 94,
+            "same_start_loss": 0,
+            "same_start_rescue": 0,
+            "tails": 0,
+            "widths": "1311444411143411231211112212312121221144112241321121421112121214413212111431212122112211121212"
+          },
+          "queue": {
+            "accepted": 121,
+            "admitted": 169,
+            "changed": 0,
+            "changes": [],
+            "computed": 274,
+            "loss": 0,
+            "ms": {
+              "eager": 993.2686544999931,
+              "graph": 957.3453910000037
+            },
+            "neither": 0,
+            "new_starts": 0,
+            "rescue": 0,
+            "rounds": 70,
+            "same_start_loss": 0,
+            "same_start_rescue": 0,
+            "tails": 0,
+            "widths": "4313422111114244412221212321114423442443441444211311244434432113111211"
+          },
+          "ru": {
+            "accepted": 79,
+            "admitted": 177,
+            "changed": 0,
+            "changes": [],
+            "computed": 445,
+            "loss": 0,
+            "ms": {
+              "eager": 1479.574080999991,
+              "graph": 1413.9666594999953
+            },
+            "neither": 0,
+            "new_starts": 0,
+            "rescue": 0,
+            "rounds": 112,
+            "same_start_loss": 0,
+            "same_start_rescue": 0,
+            "tails": 0,
+            "widths": "4211133222111212211111221111111111212112432111142212431111222131332111112111111111122111124141111421111111133112"
+          },
+          "rust": {
+            "accepted": 111,
+            "admitted": 173,
+            "changed": 2,
+            "changes": [
+              [
+                22,
+                1,
+                "both_wrong"
+              ],
+              [
+                161,
+                1,
+                "loss"
+              ]
+            ],
+            "computed": 315,
+            "loss": 1,
+            "ms": {
+              "eager": 1109.1926529999923,
+              "graph": 1066.8584549999998
+            },
+            "neither": 1,
+            "new_starts": 1,
+            "rescue": 0,
+            "rounds": 79,
+            "same_start_loss": 1,
+            "same_start_rescue": 0,
+            "tails": 1,
+            "widths": "41341441121112444423332111143441222312444344421411111111133311111212311311113320"
+          },
+          "sql": {
+            "accepted": 136,
+            "admitted": 167,
+            "changed": 0,
+            "changes": [],
+            "computed": 218,
+            "loss": 0,
+            "ms": {
+              "eager": 824.0597509999948,
+              "graph": 798.7058765000073
+            },
+            "neither": 0,
+            "new_starts": 0,
+            "rescue": 0,
+            "rounds": 55,
+            "same_start_loss": 0,
+            "same_start_rescue": 0,
+            "tails": 0,
+            "widths": "2424244414444244414114434344444444421111311134441443442"
+          }
+        },
+        "relative": {
+          "eager": {
+            "ci95_pct": [
+              -0.03679749840856888,
+              0.0
+            ],
+            "gain_pct": -0.012267337617042335,
+            "positive": 0
+          },
+          "graph": {
+            "ci95_pct": [
+              -0.03855148789444999,
+              0.0
+            ],
+            "gain_pct": -0.01285214767105131,
+            "positive": 0
+          }
+        },
+        "rescue": 0,
+        "rounds": 689,
+        "same_start_loss": 1,
+        "same_start_rescue": 0,
+        "tails": 4
+      },
+      "q35": {
+        "accepted": 835,
+        "admitted": 1354,
+        "changed": 0,
+        "computed": 2731,
+        "loss": 0,
+        "neither": 0,
+        "new_starts": 0,
+        "prompts": {
+          "archive": {
+            "accepted": 64,
+            "admitted": 168,
+            "changed": 0,
+            "changes": [],
+            "computed": 499,
+            "loss": 0,
+            "ms": {
+              "eager": 1638.2677064999893,
+              "graph": 1559.6960504999913
+            },
+            "neither": 0,
+            "new_starts": 0,
+            "rescue": 0,
+            "rounds": 126,
+            "same_start_loss": 0,
+            "same_start_rescue": 0,
+            "tails": 1,
+            "widths": "1111321212111111111112211131313211111111111111111111121221111113122211111131112111111121111111211222212224121121112131111111110"
+          },
+          "he": {
+            "accepted": 99,
+            "admitted": 154,
+            "changed": 0,
+            "changes": [],
+            "computed": 361,
+            "loss": 0,
+            "ms": {
+              "eager": 1221.2106949999904,
+              "graph": 1170.5499469999972
+            },
+            "neither": 0,
+            "new_starts": 0,
+            "rescue": 0,
+            "rounds": 91,
+            "same_start_loss": 0,
+            "same_start_rescue": 0,
+            "tails": 1,
+            "widths": "33113314124411131112211111111121111123112122444133213221111121111111111142124122211112132110"
+          },
+          "json": {
+            "accepted": 128,
+            "admitted": 172,
+            "changed": 0,
+            "changes": [],
+            "computed": 246,
+            "loss": 0,
+            "ms": {
+              "eager": 918.3129919999926,
+              "graph": 887.8667490000062
+            },
+            "neither": 0,
+            "new_starts": 0,
+            "rescue": 0,
+            "rounds": 62,
+            "same_start_loss": 0,
+            "same_start_rescue": 0,
+            "tails": 1,
+            "widths": "443114334341111411434421431434431421444442114343444411443111420"
+          },
+          "ops": {
+            "accepted": 97,
+            "admitted": 175,
+            "changed": 0,
+            "changes": [],
+            "computed": 373,
+            "loss": 0,
+            "ms": {
+              "eager": 1270.4736979999925,
+              "graph": 1217.608693999999
+            },
+            "neither": 0,
+            "new_starts": 0,
+            "rescue": 0,
+            "rounds": 94,
+            "same_start_loss": 0,
+            "same_start_rescue": 0,
+            "tails": 0,
+            "widths": "1311444411143411231211112212312121221144112241321121421112121214413212111431212122112211121212"
+          },
+          "queue": {
+            "accepted": 121,
+            "admitted": 169,
+            "changed": 0,
+            "changes": [],
+            "computed": 274,
+            "loss": 0,
+            "ms": {
+              "eager": 993.2686544999931,
+              "graph": 957.3453910000037
+            },
+            "neither": 0,
+            "new_starts": 0,
+            "rescue": 0,
+            "rounds": 70,
+            "same_start_loss": 0,
+            "same_start_rescue": 0,
+            "tails": 0,
+            "widths": "4313422111114244412221212321114423442443441444211311244434432113111211"
+          },
+          "ru": {
+            "accepted": 79,
+            "admitted": 177,
+            "changed": 0,
+            "changes": [],
+            "computed": 445,
+            "loss": 0,
+            "ms": {
+              "eager": 1479.574080999991,
+              "graph": 1413.9666594999953
+            },
+            "neither": 0,
+            "new_starts": 0,
+            "rescue": 0,
+            "rounds": 112,
+            "same_start_loss": 0,
+            "same_start_rescue": 0,
+            "tails": 0,
+            "widths": "4211133222111212211111221111111111212112432111142212431111222131332111112111111111122111124141111421111111133112"
+          },
+          "rust": {
+            "accepted": 111,
+            "admitted": 172,
+            "changed": 0,
+            "changes": [],
+            "computed": 315,
+            "loss": 0,
+            "ms": {
+              "eager": 1108.104572999992,
+              "graph": 1065.7620345000003
+            },
+            "neither": 0,
+            "new_starts": 0,
+            "rescue": 0,
+            "rounds": 79,
+            "same_start_loss": 0,
+            "same_start_rescue": 0,
+            "tails": 1,
+            "widths": "41341441121112444423332111143441222312444344421411111111133311111211311311113320"
+          },
+          "sql": {
+            "accepted": 136,
+            "admitted": 167,
+            "changed": 0,
+            "changes": [],
+            "computed": 218,
+            "loss": 0,
+            "ms": {
+              "eager": 824.0597509999948,
+              "graph": 798.7058765000073
+            },
+            "neither": 0,
+            "new_starts": 0,
+            "rescue": 0,
+            "rounds": 55,
+            "same_start_loss": 0,
+            "same_start_rescue": 0,
+            "tails": 0,
+            "widths": "2424244414444244414114434344444444421111311134441443442"
+          }
+        },
+        "relative": {
+          "eager": {
+            "ci95_pct": [
+              0.0,
+              0.0
+            ],
+            "gain_pct": 0.0,
+            "positive": 0
+          },
+          "graph": {
+            "ci95_pct": [
+              0.0,
+              0.0
+            ],
+            "gain_pct": 0.0,
+            "positive": 0
+          }
+        },
+        "rescue": 0,
+        "rounds": 689,
+        "same_start_loss": 0,
+        "same_start_rescue": 0,
+        "tails": 4
+      },
+      "vote": {
+        "accepted": 843,
+        "admitted": 1339,
+        "changed": 80,
+        "computed": 2708,
+        "loss": 11,
+        "neither": 48,
+        "new_starts": 38,
+        "prompts": {
+          "archive": {
+            "accepted": 67,
+            "admitted": 166,
+            "changed": 22,
+            "changes": [
+              [
+                11,
+                1,
+                "loss"
+              ],
+              [
+                25,
+                1,
+                "both_wrong"
+              ],
+              [
+                30,
+                1,
+                "rescue"
+              ],
+              [
+                39,
+                1,
+                "loss"
+              ],
+              [
+                60,
+                1,
+                "both_wrong"
+              ],
+              [
+                61,
+                1,
+                "both_wrong"
+              ],
+              [
+                64,
+                1,
+                "both_wrong"
+              ],
+              [
+                68,
+                1,
+                "both_wrong"
+              ],
+              [
+                69,
+                1,
+                "both_wrong"
+              ],
+              [
+                77,
+                1,
+                "both_wrong"
+              ],
+              [
+                78,
+                1,
+                "both_wrong"
+              ],
+              [
+                79,
+                1,
+                "both_wrong"
+              ],
+              [
+                80,
+                1,
+                "rescue"
+              ],
+              [
+                90,
+                1,
+                "both_wrong"
+              ],
+              [
+                100,
+                1,
+                "both_wrong"
+              ],
+              [
+                119,
+                1,
+                "both_wrong"
+              ],
+              [
+                142,
+                1,
+                "rescue"
+              ],
+              [
+                145,
+                1,
+                "rescue"
+              ],
+              [
+                168,
+                1,
+                "both_wrong"
+              ],
+              [
+                182,
+                1,
+                "both_wrong"
+              ],
+              [
+                183,
+                1,
+                "loss"
+              ],
+              [
+                189,
+                1,
+                "rescue"
+              ]
+            ],
+            "computed": 490,
+            "loss": 3,
+            "ms": {
+              "eager": 1601.9911279999887,
+              "graph": 1528.3254334999917
+            },
+            "neither": 14,
+            "new_starts": 6,
+            "rescue": 5,
+            "rounds": 123,
+            "same_start_loss": 3,
+            "same_start_rescue": 5,
+            "tails": 1,
+            "widths": "1111321121211111111114211131313211111111111111111112212211111131222111111311121111111211111111112221222412112111213111111110"
+          },
+          "he": {
+            "accepted": 100,
+            "admitted": 152,
+            "changed": 8,
+            "changes": [
+              [
+                48,
+                1,
+                "both_wrong"
+              ],
+              [
+                65,
+                1,
+                "both_wrong"
+              ],
+              [
+                76,
+                1,
+                "rescue"
+              ],
+              [
+                89,
+                1,
+                "rescue"
+              ],
+              [
+                129,
+                1,
+                "both_wrong"
+              ],
+              [
+                131,
+                1,
+                "loss"
+              ],
+              [
+                138,
+                1,
+                "both_wrong"
+              ],
+              [
+                188,
+                1,
+                "rescue"
+              ]
+            ],
+            "computed": 360,
+            "loss": 1,
+            "ms": {
+              "eager": 1210.0244569999907,
+              "graph": 1159.3571979999977
+            },
+            "neither": 4,
+            "new_starts": 6,
+            "rescue": 3,
+            "rounds": 91,
+            "same_start_loss": 1,
+            "same_start_rescue": 3,
+            "tails": 0,
+            "widths": "3311331412441113111221111111112111112311212444133213221111111111111111114212412221111213211"
+          },
+          "json": {
+            "accepted": 131,
+            "admitted": 166,
+            "changed": 9,
+            "changes": [
+              [
+                38,
+                1,
+                "loss"
+              ],
+              [
+                47,
+                1,
+                "both_wrong"
+              ],
+              [
+                70,
+                1,
+                "both_wrong"
+              ],
+              [
+                80,
+                1,
+                "both_wrong"
+              ],
+              [
+                103,
+                1,
+                "rescue"
+              ],
+              [
+                112,
+                1,
+                "rescue"
+              ],
+              [
+                136,
+                1,
+                "rescue"
+              ],
+              [
+                182,
+                1,
+                "both_wrong"
+              ],
+              [
+                183,
+                1,
+                "rescue"
+              ]
+            ],
+            "computed": 237,
+            "loss": 1,
+            "ms": {
+              "eager": 878.7386844999926,
+              "graph": 849.7314165000066
+            },
+            "neither": 4,
+            "new_starts": 8,
+            "rescue": 4,
+            "rounds": 60,
+            "same_start_loss": 1,
+            "same_start_rescue": 4,
+            "tails": 0,
+            "widths": "443114334341111421434421431434431411444421434344441144311141"
+          },
+          "ops": {
+            "accepted": 95,
+            "admitted": 177,
+            "changed": 8,
+            "changes": [
+              [
+                1,
+                1,
+                "both_wrong"
+              ],
+              [
+                38,
+                1,
+                "rescue"
+              ],
+              [
+                43,
+                1,
+                "both_wrong"
+              ],
+              [
+                56,
+                1,
+                "both_wrong"
+              ],
+              [
+                86,
+                1,
+                "both_wrong"
+              ],
+              [
+                102,
+                1,
+                "loss"
+              ],
+              [
+                124,
+                1,
+                "loss"
+              ],
+              [
+                188,
+                1,
+                "both_wrong"
+              ]
+            ],
+            "computed": 381,
+            "loss": 2,
+            "ms": {
+              "eager": 1295.9441674999916,
+              "graph": 1241.613052499999
+            },
+            "neither": 5,
+            "new_starts": 3,
+            "rescue": 1,
+            "rounds": 96,
+            "same_start_loss": 2,
+            "same_start_rescue": 1,
+            "tails": 0,
+            "widths": "131144441114341113121111221231212122114411224132111214211121221214413212111431212122112211121212"
+          },
+          "queue": {
+            "accepted": 121,
+            "admitted": 168,
+            "changed": 2,
+            "changes": [
+              [
+                136,
+                1,
+                "rescue"
+              ],
+              [
+                141,
+                1,
+                "both_wrong"
+              ]
+            ],
+            "computed": 274,
+            "loss": 0,
+            "ms": {
+              "eager": 991.8453094999933,
+              "graph": 955.9080655000037
+            },
+            "neither": 1,
+            "new_starts": 1,
+            "rescue": 1,
+            "rounds": 70,
+            "same_start_loss": 0,
+            "same_start_rescue": 1,
+            "tails": 0,
+            "widths": "4313422111114244412221212321114423442443441444211211244434432113111211"
+          },
+          "ru": {
+            "accepted": 82,
+            "admitted": 171,
+            "changed": 25,
+            "changes": [
+              [
+                9,
+                1,
+                "both_wrong"
+              ],
+              [
+                11,
+                1,
+                "both_wrong"
+              ],
+              [
+                20,
+                1,
+                "both_wrong"
+              ],
+              [
+                21,
+                1,
+                "loss"
+              ],
+              [
+                35,
+                1,
+                "both_wrong"
+              ],
+              [
+                36,
+                1,
+                "rescue"
+              ],
+              [
+                40,
+                1,
+                "rescue"
+              ],
+              [
+                44,
+                1,
+                "rescue"
+              ],
+              [
+                48,
+                1,
+                "both_wrong"
+              ],
+              [
+                49,
+                1,
+                "both_wrong"
+              ],
+              [
+                51,
+                1,
+                "rescue"
+              ],
+              [
+                77,
+                1,
+                "both_wrong"
+              ],
+              [
+                94,
+                1,
+                "loss"
+              ],
+              [
+                97,
+                1,
+                "both_wrong"
+              ],
+              [
+                120,
+                1,
+                "both_wrong"
+              ],
+              [
+                121,
+                1,
+                "both_wrong"
+              ],
+              [
+                125,
+                1,
+                "rescue"
+              ],
+              [
+                140,
+                1,
+                "loss"
+              ],
+              [
+                141,
+                1,
+                "both_wrong"
+              ],
+              [
+                150,
+                1,
+                "both_wrong"
+              ],
+              [
+                151,
+                1,
+                "both_wrong"
+              ],
+              [
+                152,
+                1,
+                "both_wrong"
+              ],
+              [
+                158,
+                1,
+                "rescue"
+              ],
+              [
+                162,
+                1,
+                "both_wrong"
+              ],
+              [
+                174,
+                1,
+                "both_wrong"
+              ]
+            ],
+            "computed": 433,
+            "loss": 3,
+            "ms": {
+              "eager": 1437.404979499991,
+              "graph": 1373.9456154999962
+            },
+            "neither": 16,
+            "new_starts": 8,
+            "rescue": 6,
+            "rounds": 109,
+            "same_start_loss": 3,
+            "same_start_rescue": 5,
+            "tails": 0,
+            "widths": "4211133222112212211111211111111212112432111142212431111222131332111112111111111112211112411111421111111133112"
+          },
+          "rust": {
+            "accepted": 111,
+            "admitted": 172,
+            "changed": 5,
+            "changes": [
+              [
+                15,
+                1,
+                "both_wrong"
+              ],
+              [
+                22,
+                1,
+                "both_wrong"
+              ],
+              [
+                63,
+                1,
+                "both_wrong"
+              ],
+              [
+                66,
+                1,
+                "both_wrong"
+              ],
+              [
+                151,
+                1,
+                "rescue"
+              ]
+            ],
+            "computed": 315,
+            "loss": 0,
+            "ms": {
+              "eager": 1108.104572999992,
+              "graph": 1065.7620345000003
+            },
+            "neither": 4,
+            "new_starts": 2,
+            "rescue": 1,
+            "rounds": 79,
+            "same_start_loss": 0,
+            "same_start_rescue": 1,
+            "tails": 1,
+            "widths": "41341441121112444423332111143441222312444344421411111111133311111211311311113320"
+          },
+          "sql": {
+            "accepted": 136,
+            "admitted": 167,
+            "changed": 1,
+            "changes": [
+              [
+                33,
+                1,
+                "loss"
+              ]
+            ],
+            "computed": 218,
+            "loss": 1,
+            "ms": {
+              "eager": 824.2520889999947,
+              "graph": 798.8615395000073
+            },
+            "neither": 0,
+            "new_starts": 4,
+            "rescue": 0,
+            "rounds": 55,
+            "same_start_loss": 1,
+            "same_start_rescue": 0,
+            "tails": 0,
+            "widths": "2424244414444244414114434344444444421111311134441443442"
+          }
+        },
+        "relative": {
+          "eager": {
+            "ci95_pct": [
+              -0.20113059018904306,
+              2.440336311644041
+            ],
+            "gain_pct": 1.0796718599800663,
+            "positive": 5
+          },
+          "graph": {
+            "ci95_pct": [
+              -0.20119130029064208,
+              2.4020331039628307
+            ],
+            "gain_pct": 1.0596385391068375,
+            "positive": 5
+          }
+        },
+        "rescue": 21,
+        "rounds": 683,
+        "same_start_loss": 11,
+        "same_start_rescue": 20,
+        "tails": 2
+      }
+    },
+    "full_blocks_only": {
+      "all": {
+        "accepted": 840,
+        "admitted": 1346,
+        "changed": 134,
+        "computed": 2714,
+        "loss": 31,
+        "neither": 54,
+        "new_starts": 65,
+        "prompts": {
+          "archive": {
+            "accepted": 65,
+            "admitted": 169,
+            "changed": 23,
+            "changes": [
+              [
+                6,
+                3,
+                "loss"
+              ],
+              [
+                9,
+                2,
+                null
+              ],
+              [
+                11,
+                1,
+                "loss"
+              ],
+              [
+                25,
+                1,
+                "both_wrong"
+              ],
+              [
+                30,
+                1,
+                "rescue"
+              ],
+              [
+                39,
+                1,
+                "loss"
+              ],
+              [
+                60,
+                1,
+                "both_wrong"
+              ],
+              [
+                61,
+                1,
+                "both_wrong"
+              ],
+              [
+                64,
+                1,
+                "both_wrong"
+              ],
+              [
+                68,
+                1,
+                "both_wrong"
+              ],
+              [
+                69,
+                1,
+                "both_wrong"
+              ],
+              [
+                77,
+                1,
+                "both_wrong"
+              ],
+              [
+                78,
+                1,
+                "both_wrong"
+              ],
+              [
+                79,
+                1,
+                "both_wrong"
+              ],
+              [
+                80,
+                1,
+                "rescue"
+              ],
+              [
+                90,
+                1,
+                "both_wrong"
+              ],
+              [
+                100,
+                1,
+                "both_wrong"
+              ],
+              [
+                119,
+                1,
+                "both_wrong"
+              ],
+              [
+                142,
+                1,
+                "rescue"
+              ],
+              [
+                145,
+                1,
+                "rescue"
+              ],
+              [
+                168,
+                1,
+                "both_wrong"
+              ],
+              [
+                182,
+                1,
+                "both_wrong"
+              ],
+              [
+                183,
+                1,
+                "loss"
+              ]
+            ],
+            "computed": 495,
+            "loss": 4,
+            "ms": {
+              "eager": 1628.614304499989,
+              "graph": 1553.6182294999915
+            },
+            "neither": 14,
+            "new_starts": 7,
+            "rescue": 4,
+            "rounds": 125,
+            "same_start_loss": 4,
+            "same_start_rescue": 4,
+            "tails": 1,
+            "widths": "111132211212111111111142111313132111111111111111111122122111111312221111113111211111112111111111122212224121121112131111111110"
+          },
+          "he": {
+            "accepted": 98,
+            "admitted": 153,
+            "changed": 17,
+            "changes": [
+              [
+                12,
+                3,
+                "both_wrong"
+              ],
+              [
+                48,
+                1,
+                "both_wrong"
+              ],
+              [
+                50,
+                2,
+                "loss"
+              ],
+              [
+                65,
+                1,
+                "both_wrong"
+              ],
+              [
+                76,
+                1,
+                "rescue"
+              ],
+              [
+                87,
+                2,
+                "both_wrong"
+              ],
+              [
+                89,
+                1,
+                "rescue"
+              ],
+              [
+                93,
+                4,
+                "loss"
+              ],
+              [
+                100,
+                4,
+                "loss"
+              ],
+              [
+                129,
+                1,
+                "both_wrong"
+              ],
+              [
+                131,
+                1,
+                "loss"
+              ],
+              [
+                138,
+                1,
+                "both_wrong"
+              ],
+              [
+                151,
+                4,
+                "rescue"
+              ],
+              [
+                156,
+                2,
+                "loss"
+              ],
+              [
+                161,
+                4,
+                "loss"
+              ],
+              [
+                172,
+                2,
+                "rescue"
+              ],
+              [
+                187,
+                2,
+                null
+              ]
+            ],
+            "computed": 365,
+            "loss": 6,
+            "ms": {
+              "eager": 1231.1336164999914,
+              "graph": 1179.7926189999957
+            },
+            "neither": 6,
+            "new_starts": 12,
+            "rescue": 4,
+            "rounds": 92,
+            "same_start_loss": 5,
+            "same_start_rescue": 4,
+            "tails": 1,
+            "widths": "331133141244111311121211111111121111123112124243213213221111111111111111114212422221112132110"
+          },
+          "json": {
+            "accepted": 131,
+            "admitted": 169,
+            "changed": 10,
+            "changes": [
+              [
+                38,
+                1,
+                "loss"
+              ],
+              [
+                47,
+                1,
+                "both_wrong"
+              ],
+              [
+                70,
+                1,
+                "both_wrong"
+              ],
+              [
+                80,
+                1,
+                "both_wrong"
+              ],
+              [
+                103,
+                1,
+                "rescue"
+              ],
+              [
+                112,
+                1,
+                "rescue"
+              ],
+              [
+                136,
+                1,
+                "rescue"
+              ],
+              [
+                177,
+                3,
+                "rescue"
+              ],
+              [
+                182,
+                1,
+                "both_wrong"
+              ],
+              [
+                183,
+                1,
+                "rescue"
+              ]
+            ],
+            "computed": 237,
+            "loss": 1,
+            "ms": {
+              "eager": 882.4338674999926,
+              "graph": 853.4147695000067
+            },
+            "neither": 4,
+            "new_starts": 9,
+            "rescue": 5,
+            "rounds": 60,
+            "same_start_loss": 1,
+            "same_start_rescue": 5,
+            "tails": 0,
+            "widths": "443114334341111421434421431434431411444421434344441144341141"
+          },
+          "ops": {
+            "accepted": 96,
+            "admitted": 176,
+            "changed": 17,
+            "changes": [
+              [
+                1,
+                1,
+                "both_wrong"
+              ],
+              [
+                2,
+                3,
+                null
+              ],
+              [
+                12,
+                4,
+                null
+              ],
+              [
+                14,
+                4,
+                null
+              ],
+              [
+                38,
+                1,
+                "rescue"
+              ],
+              [
+                42,
+                3,
+                null
+              ],
+              [
+                43,
+                1,
+                "both_wrong"
+              ],
+              [
+                56,
+                1,
+                "both_wrong"
+              ],
+              [
+                86,
+                1,
+                "both_wrong"
+              ],
+              [
+                98,
+                3,
+                null
+              ],
+              [
+                102,
+                1,
+                "loss"
+              ],
+              [
+                124,
+                1,
+                "loss"
+              ],
+              [
+                126,
+                2,
+                "rescue"
+              ],
+              [
+                133,
+                4,
+                null
+              ],
+              [
+                134,
+                4,
+                "both_wrong"
+              ],
+              [
+                163,
+                2,
+                "both_wrong"
+              ],
+              [
+                182,
+                2,
+                null
+              ]
+            ],
+            "computed": 377,
+            "loss": 2,
+            "ms": {
+              "eager": 1283.1091034999922,
+              "graph": 1229.490562999999
+            },
+            "neither": 6,
+            "new_starts": 3,
+            "rescue": 2,
+            "rounds": 95,
+            "same_start_loss": 2,
+            "same_start_rescue": 2,
+            "tails": 0,
+            "widths": "13114444111434111312111122123121212211441122413211121421112122214413212111431212122112211121212"
+          },
+          "queue": {
+            "accepted": 121,
+            "admitted": 169,
+            "changed": 12,
+            "changes": [
+              [
+                4,
+                3,
+                null
+              ],
+              [
+                12,
+                4,
+                null
+              ],
+              [
+                50,
+                2,
+                null
+              ],
+              [
+                86,
+                3,
+                "loss"
+              ],
+              [
+                99,
+                2,
+                "loss"
+              ],
+              [
+                109,
+                3,
+                null
+              ],
+              [
+                132,
+                2,
+                "loss"
+              ],
+              [
+                136,
+                1,
+                "rescue"
+              ],
+              [
+                141,
+                1,
+                "both_wrong"
+              ],
+              [
+                144,
+                2,
+                "loss"
+              ],
+              [
+                167,
+                4,
+                "loss"
+              ],
+              [
+                176,
+                2,
+                "both_wrong"
+              ]
+            ],
+            "computed": 274,
+            "loss": 5,
+            "ms": {
+              "eager": 993.7980504999929,
+              "graph": 957.8335080000056
+            },
+            "neither": 2,
+            "new_starts": 8,
+            "rescue": 1,
+            "rounds": 70,
+            "same_start_loss": 5,
+            "same_start_rescue": 1,
+            "tails": 0,
+            "widths": "4313422111114244412221212321114423442443441444211211244434442113111211"
+          },
+          "ru": {
+            "accepted": 82,
+            "admitted": 171,
+            "changed": 37,
+            "changes": [
+              [
+                9,
+                1,
+                "both_wrong"
+              ],
+              [
+                11,
+                1,
+                "both_wrong"
+              ],
+              [
+                14,
+                3,
+                null
+              ],
+              [
+                16,
+                2,
+                null
+              ],
+              [
+                18,
+                2,
+                "both_wrong"
+              ],
+              [
+                20,
+                1,
+                "both_wrong"
+              ],
+              [
+                21,
+                1,
+                "loss"
+              ],
+              [
+                35,
+                1,
+                "both_wrong"
+              ],
+              [
+                36,
+                1,
+                "rescue"
+              ],
+              [
+                40,
+                1,
+                "rescue"
+              ],
+              [
+                44,
+                1,
+                "rescue"
+              ],
+              [
+                48,
+                1,
+                "both_wrong"
+              ],
+              [
+                49,
+                1,
+                "both_wrong"
+              ],
+              [
+                51,
+                1,
+                "rescue"
+              ],
+              [
+                63,
+                2,
+                "loss"
+              ],
+              [
+                70,
+                3,
+                "both_wrong"
+              ],
+              [
+                77,
+                1,
+                "both_wrong"
+              ],
+              [
+                87,
+                2,
+                null
+              ],
+              [
+                91,
+                3,
+                null
+              ],
+              [
+                94,
+                1,
+                "loss"
+              ],
+              [
+                97,
+                1,
+                "both_wrong"
+              ],
+              [
+                100,
+                2,
+                null
+              ],
+              [
+                114,
+                3,
+                "loss"
+              ],
+              [
+                120,
+                1,
+                "both_wrong"
+              ],
+              [
+                121,
+                1,
+                "both_wrong"
+              ],
+              [
+                125,
+                1,
+                "rescue"
+              ],
+              [
+                127,
+                2,
+                "both_wrong"
+              ],
+              [
+                140,
+                1,
+                "loss"
+              ],
+              [
+                141,
+                1,
+                "both_wrong"
+              ],
+              [
+                145,
+                2,
+                "loss"
+              ],
+              [
+                151,
+                1,
+                "both_wrong"
+              ],
+              [
+                152,
+                1,
+                "both_wrong"
+              ],
+              [
+                156,
+                4,
+                null
+              ],
+              [
+                158,
+                1,
+                "rescue"
+              ],
+              [
+                162,
+                1,
+                "both_wrong"
+              ],
+              [
+                167,
+                4,
+                null
+              ],
+              [
+                174,
+                1,
+                "both_wrong"
+              ]
+            ],
+            "computed": 433,
+            "loss": 6,
+            "ms": {
+              "eager": 1437.3084504999906,
+              "graph": 1373.9036689999966
+            },
+            "neither": 18,
+            "new_starts": 12,
+            "rescue": 6,
+            "rounds": 109,
+            "same_start_loss": 6,
+            "same_start_rescue": 5,
+            "tails": 0,
+            "widths": "4211133222112212211111211111111212112432111142212431111222131332111112111111111112211112411111421111111133112"
+          },
+          "rust": {
+            "accepted": 111,
+            "admitted": 173,
+            "changed": 11,
+            "changes": [
+              [
+                1,
+                4,
+                "both_wrong"
+              ],
+              [
+                6,
+                3,
+                "loss"
+              ],
+              [
+                9,
+                4,
+                "loss"
+              ],
+              [
+                16,
+                4,
+                null
+              ],
+              [
+                22,
+                1,
+                "both_wrong"
+              ],
+              [
+                63,
+                1,
+                "both_wrong"
+              ],
+              [
+                66,
+                1,
+                "both_wrong"
+              ],
+              [
+                71,
+                3,
+                null
+              ],
+              [
+                113,
+                4,
+                "rescue"
+              ],
+              [
+                151,
+                1,
+                "rescue"
+              ],
+              [
+                180,
+                3,
+                "loss"
+              ]
+            ],
+            "computed": 315,
+            "loss": 3,
+            "ms": {
+              "eager": 1109.9519404999921,
+              "graph": 1067.6450880000014
+            },
+            "neither": 4,
+            "new_starts": 7,
+            "rescue": 2,
+            "rounds": 79,
+            "same_start_loss": 2,
+            "same_start_rescue": 2,
+            "tails": 1,
+            "widths": "41342441121112444423332111143441222312444344411411111111133311111211311311113420"
+          },
+          "sql": {
+            "accepted": 136,
+            "admitted": 166,
+            "changed": 7,
+            "changes": [
+              [
+                25,
+                4,
+                "loss"
+              ],
+              [
+                33,
+                1,
+                "loss"
+              ],
+              [
+                55,
+                4,
+                null
+              ],
+              [
+                85,
+                3,
+                "loss"
+              ],
+              [
+                88,
+                4,
+                null
+              ],
+              [
+                130,
+                4,
+                "loss"
+              ],
+              [
+                178,
+                3,
+                null
+              ]
+            ],
+            "computed": 218,
+            "loss": 4,
+            "ms": {
+              "eager": 822.8062844999947,
+              "graph": 797.4506760000069
+            },
+            "neither": 0,
+            "new_starts": 7,
+            "rescue": 0,
+            "rounds": 55,
+            "same_start_loss": 4,
+            "same_start_rescue": 0,
+            "tails": 0,
+            "widths": "2424244314444244414114434344444444421111311134441443442"
+          }
+        },
+        "relative": {
+          "eager": {
+            "ci95_pct": [
+              -0.3430308765869023,
+              1.9509863881384883
+            ],
+            "gain_pct": 0.7034759045184299,
+            "positive": 4
+          },
+          "graph": {
+            "ci95_pct": [
+              -0.3590089006562022,
+              1.9220482340544156
+            ],
+            "gain_pct": 0.6765911019356595,
+            "positive": 4
+          }
+        },
+        "rescue": 24,
+        "rounds": 685,
+        "same_start_loss": 29,
+        "same_start_rescue": 23,
+        "tails": 3
+      },
+      "later": {
+        "accepted": 834,
+        "admitted": 1360,
+        "changed": 61,
+        "computed": 2735,
+        "loss": 20,
+        "neither": 8,
+        "new_starts": 28,
+        "prompts": {
+          "archive": {
+            "accepted": 63,
+            "admitted": 170,
+            "changed": 3,
+            "changes": [
+              [
+                6,
+                3,
+                "loss"
+              ],
+              [
+                9,
+                2,
+                null
+              ],
+              [
+                143,
+                2,
+                null
+              ]
+            ],
+            "computed": 503,
+            "loss": 1,
+            "ms": {
+              "eager": 1652.0543409999896,
+              "graph": 1572.8638124999914
+            },
+            "neither": 0,
+            "new_starts": 1,
+            "rescue": 0,
+            "rounds": 127,
+            "same_start_loss": 1,
+            "same_start_rescue": 0,
+            "tails": 1,
+            "widths": "11113221212111111111112211131313211111111111111111111121221111113122211111131112111111121111111211222212224121121112131111111110"
+          },
+          "he": {
+            "accepted": 98,
+            "admitted": 155,
+            "changed": 11,
+            "changes": [
+              [
+                12,
+                3,
+                "both_wrong"
+              ],
+              [
+                50,
+                2,
+                "loss"
+              ],
+              [
+                87,
+                2,
+                "both_wrong"
+              ],
+              [
+                90,
+                2,
+                null
+              ],
+              [
+                93,
+                4,
+                "loss"
+              ],
+              [
+                100,
+                4,
+                "loss"
+              ],
+              [
+                151,
+                4,
+                "rescue"
+              ],
+              [
+                156,
+                2,
+                "loss"
+              ],
+              [
+                161,
+                4,
+                "loss"
+              ],
+              [
+                172,
+                2,
+                "rescue"
+              ],
+              [
+                187,
+                2,
+                null
+              ]
+            ],
+            "computed": 365,
+            "loss": 5,
+            "ms": {
+              "eager": 1233.1632304999914,
+              "graph": 1181.8373769999957
+            },
+            "neither": 2,
+            "new_starts": 7,
+            "rescue": 2,
+            "rounds": 92,
+            "same_start_loss": 4,
+            "same_start_rescue": 2,
+            "tails": 1,
+            "widths": "331133141244111311121211111111121111123112122424321321322111112111111111114212422221112132110"
+          },
+          "json": {
+            "accepted": 128,
+            "admitted": 175,
+            "changed": 1,
+            "changes": [
+              [
+                177,
+                3,
+                "rescue"
+              ]
+            ],
+            "computed": 246,
+            "loss": 0,
+            "ms": {
+              "eager": 922.0081749999927,
+              "graph": 891.5501020000063
+            },
+            "neither": 0,
+            "new_starts": 1,
+            "rescue": 1,
+            "rounds": 62,
+            "same_start_loss": 0,
+            "same_start_rescue": 1,
+            "tails": 1,
+            "widths": "443114334341111411434421431434431421444442114343444411443411420"
+          },
+          "ops": {
+            "accepted": 98,
+            "admitted": 174,
+            "changed": 10,
+            "changes": [
+              [
+                2,
+                3,
+                null
+              ],
+              [
+                12,
+                4,
+                null
+              ],
+              [
+                14,
+                4,
+                null
+              ],
+              [
+                42,
+                3,
+                null
+              ],
+              [
+                98,
+                3,
+                null
+              ],
+              [
+                126,
+                2,
+                "rescue"
+              ],
+              [
+                133,
+                4,
+                null
+              ],
+              [
+                134,
+                4,
+                "both_wrong"
+              ],
+              [
+                163,
+                2,
+                "both_wrong"
+              ],
+              [
+                182,
+                2,
+                null
+              ]
+            ],
+            "computed": 369,
+            "loss": 0,
+            "ms": {
+              "eager": 1257.6386339999926,
+              "graph": 1205.4862044999986
+            },
+            "neither": 2,
+            "new_starts": 0,
+            "rescue": 1,
+            "rounds": 93,
+            "same_start_loss": 0,
+            "same_start_rescue": 1,
+            "tails": 0,
+            "widths": "131144441114341123121111221231212122114411224132112142111212214413212111431212122112211121212"
+          },
+          "queue": {
+            "accepted": 121,
+            "admitted": 170,
+            "changed": 10,
+            "changes": [
+              [
+                4,
+                3,
+                null
+              ],
+              [
+                12,
+                4,
+                null
+              ],
+              [
+                50,
+                2,
+                null
+              ],
+              [
+                86,
+                3,
+                "loss"
+              ],
+              [
+                99,
+                2,
+                "loss"
+              ],
+              [
+                109,
+                3,
+                null
+              ],
+              [
+                132,
+                2,
+                "loss"
+              ],
+              [
+                144,
+                2,
+                "loss"
+              ],
+              [
+                167,
+                4,
+                "loss"
+              ],
+              [
+                176,
+                2,
+                "both_wrong"
+              ]
+            ],
+            "computed": 274,
+            "loss": 5,
+            "ms": {
+              "eager": 995.2213954999927,
+              "graph": 959.2708335000057
+            },
+            "neither": 1,
+            "new_starts": 7,
+            "rescue": 0,
+            "rounds": 70,
+            "same_start_loss": 5,
+            "same_start_rescue": 0,
+            "tails": 0,
+            "widths": "4313422111114244412221212321114423442443441444211311244434442113111211"
+          },
+          "ru": {
+            "accepted": 79,
+            "admitted": 177,
+            "changed": 13,
+            "changes": [
+              [
+                14,
+                3,
+                null
+              ],
+              [
+                16,
+                2,
+                null
+              ],
+              [
+                18,
+                2,
+                "both_wrong"
+              ],
+              [
+                41,
+                2,
+                null
+              ],
+              [
+                63,
+                2,
+                "loss"
+              ],
+              [
+                70,
+                3,
+                "both_wrong"
+              ],
+              [
+                87,
+                2,
+                null
+              ],
+              [
+                91,
+                3,
+                null
+              ],
+              [
+                100,
+                2,
+                null
+              ],
+              [
+                114,
+                3,
+                "loss"
+              ],
+              [
+                145,
+                2,
+                "loss"
+              ],
+              [
+                156,
+                4,
+                null
+              ],
+              [
+                167,
+                4,
+                null
+              ]
+            ],
+            "computed": 445,
+            "loss": 3,
+            "ms": {
+              "eager": 1479.4775519999912,
+              "graph": 1413.9247129999958
+            },
+            "neither": 2,
+            "new_starts": 4,
+            "rescue": 0,
+            "rounds": 112,
+            "same_start_loss": 3,
+            "same_start_rescue": 0,
+            "tails": 0,
+            "widths": "4211133222111212211111221111111111212112432111142212431111222131332111112111111111122111124141111421111111133112"
+          },
+          "rust": {
+            "accepted": 111,
+            "admitted": 173,
+            "changed": 7,
+            "changes": [
+              [
+                1,
+                4,
+                "both_wrong"
+              ],
+              [
+                6,
+                3,
+                "loss"
+              ],
+              [
+                9,
+                4,
+                "loss"
+              ],
+              [
+                16,
+                4,
+                null
+              ],
+              [
+                71,
+                3,
+                null
+              ],
+              [
+                113,
+                4,
+                "rescue"
+              ],
+              [
+                180,
+                3,
+                "loss"
+              ]
+            ],
+            "computed": 315,
+            "loss": 3,
+            "ms": {
+              "eager": 1109.9519404999921,
+              "graph": 1067.6450880000014
+            },
+            "neither": 1,
+            "new_starts": 5,
+            "rescue": 1,
+            "rounds": 79,
+            "same_start_loss": 2,
+            "same_start_rescue": 1,
+            "tails": 1,
+            "widths": "41342441121112444423332111143441222312444344411411111111133311111211311311113420"
+          },
+          "sql": {
+            "accepted": 136,
+            "admitted": 166,
+            "changed": 6,
+            "changes": [
+              [
+                25,
+                4,
+                "loss"
+              ],
+              [
+                55,
+                4,
+                null
+              ],
+              [
+                85,
+                3,
+                "loss"
+              ],
+              [
+                88,
+                4,
+                null
+              ],
+              [
+                130,
+                4,
+                "loss"
+              ],
+              [
+                178,
+                3,
+                null
+              ]
+            ],
+            "computed": 218,
+            "loss": 3,
+            "ms": {
+              "eager": 822.6139464999948,
+              "graph": 797.295013000007
+            },
+            "neither": 0,
+            "new_starts": 3,
+            "rescue": 0,
+            "rounds": 55,
+            "same_start_loss": 3,
+            "same_start_rescue": 0,
+            "tails": 0,
+            "widths": "2424244314444244414114434344444444421111311134441443442"
+          }
+        },
+        "relative": {
+          "eager": {
+            "ci95_pct": [
+              -0.5502452423640423,
+              0.2541472602723583
+            ],
+            "gain_pct": -0.17223145393725114,
+            "positive": 3
+          },
+          "graph": {
+            "ci95_pct": [
+              -0.5501830609263796,
+              0.2482145992246822
+            ],
+            "gain_pct": -0.17627773178305478,
+            "positive": 3
+          }
+        },
+        "rescue": 5,
+        "rounds": 690,
+        "same_start_loss": 18,
+        "same_start_rescue": 5,
+        "tails": 4
+      },
+      "low": {
+        "accepted": 840,
+        "admitted": 1347,
+        "changed": 45,
+        "computed": 2714,
+        "loss": 6,
+        "neither": 27,
+        "new_starts": 20,
+        "prompts": {
+          "archive": {
+            "accepted": 66,
+            "admitted": 166,
+            "changed": 13,
+            "changes": [
+              [
+                11,
+                1,
+                "loss"
+              ],
+              [
+                25,
+                1,
+                "both_wrong"
+              ],
+              [
+                41,
+                1,
+                "rescue"
+              ],
+              [
+                60,
+                1,
+                "both_wrong"
+              ],
+              [
+                69,
+                1,
+                "both_wrong"
+              ],
+              [
+                77,
+                1,
+                "both_wrong"
+              ],
+              [
+                80,
+                1,
+                "rescue"
+              ],
+              [
+                90,
+                1,
+                "both_wrong"
+              ],
+              [
+                100,
+                1,
+                "both_wrong"
+              ],
+              [
+                142,
+                1,
+                "rescue"
+              ],
+              [
+                168,
+                1,
+                "both_wrong"
+              ],
+              [
+                182,
+                1,
+                "both_wrong"
+              ],
+              [
+                183,
+                1,
+                "loss"
+              ]
+            ],
+            "computed": 491,
+            "loss": 2,
+            "ms": {
+              "eager": 1612.7768759999894,
+              "graph": 1535.6314764999909
+            },
+            "neither": 8,
+            "new_starts": 3,
+            "rescue": 3,
+            "rounds": 124,
+            "same_start_loss": 2,
+            "same_start_rescue": 3,
+            "tails": 1,
+            "widths": "11113211212111111111112211313132111111111111111111122122111111312221111113111211111112111111111222212224121121112131111111110"
+          },
+          "he": {
+            "accepted": 99,
+            "admitted": 154,
+            "changed": 2,
+            "changes": [
+              [
+                76,
+                1,
+                "rescue"
+              ],
+              [
+                129,
+                1,
+                "both_wrong"
+              ]
+            ],
+            "computed": 361,
+            "loss": 0,
+            "ms": {
+              "eager": 1221.1735094999906,
+              "graph": 1170.5099914999978
+            },
+            "neither": 1,
+            "new_starts": 2,
+            "rescue": 1,
+            "rounds": 91,
+            "same_start_loss": 0,
+            "same_start_rescue": 1,
+            "tails": 1,
+            "widths": "33113314124411131112211111111121111123112122444133213221111121111111111142124122211112132110"
+          },
+          "json": {
+            "accepted": 131,
+            "admitted": 167,
+            "changed": 7,
+            "changes": [
+              [
+                38,
+                1,
+                "loss"
+              ],
+              [
+                47,
+                1,
+                "both_wrong"
+              ],
+              [
+                70,
+                1,
+                "both_wrong"
+              ],
+              [
+                112,
+                1,
+                "rescue"
+              ],
+              [
+                136,
+                1,
+                "rescue"
+              ],
+              [
+                182,
+                1,
+                "both_wrong"
+              ],
+              [
+                183,
+                1,
+                "rescue"
+              ]
+            ],
+            "computed": 237,
+            "loss": 1,
+            "ms": {
+              "eager": 879.8267644999929,
+              "graph": 850.8278370000062
+            },
+            "neither": 3,
+            "new_starts": 6,
+            "rescue": 3,
+            "rounds": 60,
+            "same_start_loss": 1,
+            "same_start_rescue": 3,
+            "tails": 0,
+            "widths": "443114334341111421434421431434431421444421434344441144311141"
+          },
+          "ops": {
+            "accepted": 95,
+            "admitted": 177,
+            "changed": 5,
+            "changes": [
+              [
+                38,
+                1,
+                "rescue"
+              ],
+              [
+                43,
+                1,
+                "both_wrong"
+              ],
+              [
+                86,
+                1,
+                "both_wrong"
+              ],
+              [
+                102,
+                1,
+                "loss"
+              ],
+              [
+                124,
+                1,
+                "loss"
+              ]
+            ],
+            "computed": 381,
+            "loss": 2,
+            "ms": {
+              "eager": 1295.9441674999916,
+              "graph": 1241.613052499999
+            },
+            "neither": 2,
+            "new_starts": 3,
+            "rescue": 1,
+            "rounds": 96,
+            "same_start_loss": 2,
+            "same_start_rescue": 1,
+            "tails": 0,
+            "widths": "131144441114341113121111221231212122114411224132111214211121221214413212111431212122112211121212"
+          },
+          "queue": {
+            "accepted": 121,
+            "admitted": 169,
+            "changed": 1,
+            "changes": [
+              [
+                141,
+                1,
+                "both_wrong"
+              ]
+            ],
+            "computed": 274,
+            "loss": 0,
+            "ms": {
+              "eager": 993.2686544999931,
+              "graph": 957.3453910000037
+            },
+            "neither": 1,
+            "new_starts": 0,
+            "rescue": 0,
+            "rounds": 70,
+            "same_start_loss": 0,
+            "same_start_rescue": 0,
+            "tails": 0,
+            "widths": "4313422111114244412221212321114423442443441444211311244434432113111211"
+          },
+          "ru": {
+            "accepted": 81,
+            "admitted": 175,
+            "changed": 14,
+            "changes": [
+              [
+                9,
+                1,
+                "both_wrong"
+              ],
+              [
+                11,
+                1,
+                "both_wrong"
+              ],
+              [
+                20,
+                1,
+                "both_wrong"
+              ],
+              [
+                36,
+                1,
+                "rescue"
+              ],
+              [
+                44,
+                1,
+                "rescue"
+              ],
+              [
+                48,
+                1,
+                "both_wrong"
+              ],
+              [
+                49,
+                1,
+                "both_wrong"
+              ],
+              [
+                51,
+                1,
+                "rescue"
+              ],
+              [
+                94,
+                1,
+                "loss"
+              ],
+              [
+                120,
+                1,
+                "both_wrong"
+              ],
+              [
+                121,
+                1,
+                "both_wrong"
+              ],
+              [
+                150,
+                1,
+                "both_wrong"
+              ],
+              [
+                152,
+                1,
+                "both_wrong"
+              ],
+              [
+                174,
+                1,
+                "both_wrong"
+              ]
+            ],
+            "computed": 437,
+            "loss": 1,
+            "ms": {
+              "eager": 1453.900996999991,
+              "graph": 1389.7165914999955
+            },
+            "neither": 10,
+            "new_starts": 4,
+            "rescue": 3,
+            "rounds": 110,
+            "same_start_loss": 1,
+            "same_start_rescue": 3,
+            "tails": 0,
+            "widths": "42111332221112122111112211111111212112432111142212431111222131332111112111111111122111124141111421111111133112"
+          },
+          "rust": {
+            "accepted": 111,
+            "admitted": 172,
+            "changed": 3,
+            "changes": [
+              [
+                15,
+                1,
+                "both_wrong"
+              ],
+              [
+                66,
+                1,
+                "both_wrong"
+              ],
+              [
+                151,
+                1,
+                "rescue"
+              ]
+            ],
+            "computed": 315,
+            "loss": 0,
+            "ms": {
+              "eager": 1108.104572999992,
+              "graph": 1065.7620345000003
+            },
+            "neither": 2,
+            "new_starts": 2,
+            "rescue": 1,
+            "rounds": 79,
+            "same_start_loss": 0,
+            "same_start_rescue": 1,
+            "tails": 1,
+            "widths": "41341441121112444423332111143441222312444344421411111111133311111211311311113320"
+          },
+          "sql": {
+            "accepted": 136,
+            "admitted": 167,
+            "changed": 0,
+            "changes": [],
+            "computed": 218,
+            "loss": 0,
+            "ms": {
+              "eager": 824.0597509999948,
+              "graph": 798.7058765000073
+            },
+            "neither": 0,
+            "new_starts": 0,
+            "rescue": 0,
+            "rounds": 55,
+            "same_start_loss": 0,
+            "same_start_rescue": 0,
+            "tails": 0,
+            "widths": "2424244414444244414114434344444444421111311134441443442"
+          }
+        },
+        "relative": {
+          "eager": {
+            "ci95_pct": [
+              -0.48545838664127106,
+              1.9877213915012772
+            ],
+            "gain_pct": 0.7047206853443575,
+            "positive": 4
+          },
+          "graph": {
+            "ci95_pct": [
+              -0.4701618552599605,
+              1.9781970354897827
+            ],
+            "gain_pct": 0.7021020959473634,
+            "positive": 4
+          }
+        },
+        "rescue": 12,
+        "rounds": 685,
+        "same_start_loss": 6,
+        "same_start_rescue": 12,
+        "tails": 3
+      },
+      "one": {
+        "accepted": 841,
+        "admitted": 1340,
+        "changed": 77,
+        "computed": 2710,
+        "loss": 11,
+        "neither": 47,
+        "new_starts": 37,
+        "prompts": {
+          "archive": {
+            "accepted": 66,
+            "admitted": 167,
+            "changed": 21,
+            "changes": [
+              [
+                11,
+                1,
+                "loss"
+              ],
+              [
+                25,
+                1,
+                "both_wrong"
+              ],
+              [
+                30,
+                1,
+                "rescue"
+              ],
+              [
+                39,
+                1,
+                "loss"
+              ],
+              [
+                60,
+                1,
+                "both_wrong"
+              ],
+              [
+                61,
+                1,
+                "both_wrong"
+              ],
+              [
+                64,
+                1,
+                "both_wrong"
+              ],
+              [
+                68,
+                1,
+                "both_wrong"
+              ],
+              [
+                69,
+                1,
+                "both_wrong"
+              ],
+              [
+                77,
+                1,
+                "both_wrong"
+              ],
+              [
+                78,
+                1,
+                "both_wrong"
+              ],
+              [
+                79,
+                1,
+                "both_wrong"
+              ],
+              [
+                80,
+                1,
+                "rescue"
+              ],
+              [
+                90,
+                1,
+                "both_wrong"
+              ],
+              [
+                100,
+                1,
+                "both_wrong"
+              ],
+              [
+                119,
+                1,
+                "both_wrong"
+              ],
+              [
+                142,
+                1,
+                "rescue"
+              ],
+              [
+                145,
+                1,
+                "rescue"
+              ],
+              [
+                168,
+                1,
+                "both_wrong"
+              ],
+              [
+                182,
+                1,
+                "both_wrong"
+              ],
+              [
+                183,
+                1,
+                "loss"
+              ]
+            ],
+            "computed": 491,
+            "loss": 3,
+            "ms": {
+              "eager": 1614.8276699999888,
+              "graph": 1540.4504674999914
+            },
+            "neither": 14,
+            "new_starts": 6,
+            "rescue": 4,
+            "rounds": 124,
+            "same_start_loss": 3,
+            "same_start_rescue": 4,
+            "tails": 1,
+            "widths": "11113211212111111111142111313132111111111111111111122122111111312221111113111211111112111111111122212224121121112131111111110"
+          },
+          "he": {
+            "accepted": 99,
+            "admitted": 152,
+            "changed": 7,
+            "changes": [
+              [
+                48,
+                1,
+                "both_wrong"
+              ],
+              [
+                65,
+                1,
+                "both_wrong"
+              ],
+              [
+                76,
+                1,
+                "rescue"
+              ],
+              [
+                89,
+                1,
+                "rescue"
+              ],
+              [
+                129,
+                1,
+                "both_wrong"
+              ],
+              [
+                131,
+                1,
+                "loss"
+              ],
+              [
+                138,
+                1,
+                "both_wrong"
+              ]
+            ],
+            "computed": 361,
+            "loss": 1,
+            "ms": {
+              "eager": 1219.1810809999904,
+              "graph": 1168.5051889999972
+            },
+            "neither": 4,
+            "new_starts": 5,
+            "rescue": 2,
+            "rounds": 91,
+            "same_start_loss": 1,
+            "same_start_rescue": 2,
+            "tails": 1,
+            "widths": "33113314124411131112211111111121111123112124441332132211111111111111111142124122211112132110"
+          },
+          "json": {
+            "accepted": 131,
+            "admitted": 166,
+            "changed": 9,
+            "changes": [
+              [
+                38,
+                1,
+                "loss"
+              ],
+              [
+                47,
+                1,
+                "both_wrong"
+              ],
+              [
+                70,
+                1,
+                "both_wrong"
+              ],
+              [
+                80,
+                1,
+                "both_wrong"
+              ],
+              [
+                103,
+                1,
+                "rescue"
+              ],
+              [
+                112,
+                1,
+                "rescue"
+              ],
+              [
+                136,
+                1,
+                "rescue"
+              ],
+              [
+                182,
+                1,
+                "both_wrong"
+              ],
+              [
+                183,
+                1,
+                "rescue"
+              ]
+            ],
+            "computed": 237,
+            "loss": 1,
+            "ms": {
+              "eager": 878.7386844999926,
+              "graph": 849.7314165000066
+            },
+            "neither": 4,
+            "new_starts": 8,
+            "rescue": 4,
+            "rounds": 60,
+            "same_start_loss": 1,
+            "same_start_rescue": 4,
+            "tails": 0,
+            "widths": "443114334341111421434421431434431411444421434344441144311141"
+          },
+          "ops": {
+            "accepted": 95,
+            "admitted": 177,
+            "changed": 7,
+            "changes": [
+              [
+                1,
+                1,
+                "both_wrong"
+              ],
+              [
+                38,
+                1,
+                "rescue"
+              ],
+              [
+                43,
+                1,
+                "both_wrong"
+              ],
+              [
+                56,
+                1,
+                "both_wrong"
+              ],
+              [
+                86,
+                1,
+                "both_wrong"
+              ],
+              [
+                102,
+                1,
+                "loss"
+              ],
+              [
+                124,
+                1,
+                "loss"
+              ]
+            ],
+            "computed": 381,
+            "loss": 2,
+            "ms": {
+              "eager": 1295.9441674999916,
+              "graph": 1241.613052499999
+            },
+            "neither": 4,
+            "new_starts": 3,
+            "rescue": 1,
+            "rounds": 96,
+            "same_start_loss": 2,
+            "same_start_rescue": 1,
+            "tails": 0,
+            "widths": "131144441114341113121111221231212122114411224132111214211121221214413212111431212122112211121212"
+          },
+          "queue": {
+            "accepted": 121,
+            "admitted": 168,
+            "changed": 2,
+            "changes": [
+              [
+                136,
+                1,
+                "rescue"
+              ],
+              [
+                141,
+                1,
+                "both_wrong"
+              ]
+            ],
+            "computed": 274,
+            "loss": 0,
+            "ms": {
+              "eager": 991.8453094999933,
+              "graph": 955.9080655000037
+            },
+            "neither": 1,
+            "new_starts": 1,
+            "rescue": 1,
+            "rounds": 70,
+            "same_start_loss": 0,
+            "same_start_rescue": 1,
+            "tails": 0,
+            "widths": "4313422111114244412221212321114423442443441444211211244434432113111211"
+          },
+          "ru": {
+            "accepted": 82,
+            "admitted": 171,
+            "changed": 25,
+            "changes": [
+              [
+                9,
+                1,
+                "both_wrong"
+              ],
+              [
+                11,
+                1,
+                "both_wrong"
+              ],
+              [
+                20,
+                1,
+                "both_wrong"
+              ],
+              [
+                21,
+                1,
+                "loss"
+              ],
+              [
+                35,
+                1,
+                "both_wrong"
+              ],
+              [
+                36,
+                1,
+                "rescue"
+              ],
+              [
+                40,
+                1,
+                "rescue"
+              ],
+              [
+                44,
+                1,
+                "rescue"
+              ],
+              [
+                48,
+                1,
+                "both_wrong"
+              ],
+              [
+                49,
+                1,
+                "both_wrong"
+              ],
+              [
+                51,
+                1,
+                "rescue"
+              ],
+              [
+                77,
+                1,
+                "both_wrong"
+              ],
+              [
+                94,
+                1,
+                "loss"
+              ],
+              [
+                97,
+                1,
+                "both_wrong"
+              ],
+              [
+                120,
+                1,
+                "both_wrong"
+              ],
+              [
+                121,
+                1,
+                "both_wrong"
+              ],
+              [
+                125,
+                1,
+                "rescue"
+              ],
+              [
+                140,
+                1,
+                "loss"
+              ],
+              [
+                141,
+                1,
+                "both_wrong"
+              ],
+              [
+                150,
+                1,
+                "both_wrong"
+              ],
+              [
+                151,
+                1,
+                "both_wrong"
+              ],
+              [
+                152,
+                1,
+                "both_wrong"
+              ],
+              [
+                158,
+                1,
+                "rescue"
+              ],
+              [
+                162,
+                1,
+                "both_wrong"
+              ],
+              [
+                174,
+                1,
+                "both_wrong"
+              ]
+            ],
+            "computed": 433,
+            "loss": 3,
+            "ms": {
+              "eager": 1437.404979499991,
+              "graph": 1373.9456154999962
+            },
+            "neither": 16,
+            "new_starts": 8,
+            "rescue": 6,
+            "rounds": 109,
+            "same_start_loss": 3,
+            "same_start_rescue": 5,
+            "tails": 0,
+            "widths": "4211133222112212211111211111111212112432111142212431111222131332111112111111111112211112411111421111111133112"
+          },
+          "rust": {
+            "accepted": 111,
+            "admitted": 172,
+            "changed": 5,
+            "changes": [
+              [
+                15,
+                1,
+                "both_wrong"
+              ],
+              [
+                22,
+                1,
+                "both_wrong"
+              ],
+              [
+                63,
+                1,
+                "both_wrong"
+              ],
+              [
+                66,
+                1,
+                "both_wrong"
+              ],
+              [
+                151,
+                1,
+                "rescue"
+              ]
+            ],
+            "computed": 315,
+            "loss": 0,
+            "ms": {
+              "eager": 1108.104572999992,
+              "graph": 1065.7620345000003
+            },
+            "neither": 4,
+            "new_starts": 2,
+            "rescue": 1,
+            "rounds": 79,
+            "same_start_loss": 0,
+            "same_start_rescue": 1,
+            "tails": 1,
+            "widths": "41341441121112444423332111143441222312444344421411111111133311111211311311113320"
+          },
+          "sql": {
+            "accepted": 136,
+            "admitted": 167,
+            "changed": 1,
+            "changes": [
+              [
+                33,
+                1,
+                "loss"
+              ]
+            ],
+            "computed": 218,
+            "loss": 1,
+            "ms": {
+              "eager": 824.2520889999947,
+              "graph": 798.8615395000073
+            },
+            "neither": 0,
+            "new_starts": 4,
+            "rescue": 0,
+            "rounds": 55,
+            "same_start_loss": 1,
+            "same_start_rescue": 0,
+            "tails": 0,
+            "widths": "2424244414444244414114434344444444421111311134441443442"
+          }
+        },
+        "relative": {
+          "eager": {
+            "ci95_pct": [
+              -0.3464755630017822,
+              2.238966073260374
+            ],
+            "gain_pct": 0.8837705250887207,
+            "positive": 5
+          },
+          "graph": {
+            "ci95_pct": [
+              -0.3368578678008121,
+              2.2006158192344456
+            ],
+            "gain_pct": 0.8607238160818477,
+            "positive": 5
+          }
+        },
+        "rescue": 19,
+        "rounds": 684,
+        "same_start_loss": 11,
+        "same_start_rescue": 18,
+        "tails": 3
+      },
+      "oracle": {
+        "accepted": 850,
+        "admitted": 1330,
+        "changed": 31,
+        "computed": 2674,
+        "loss": 0,
+        "neither": 0,
+        "new_starts": 25,
+        "prompts": {
+          "archive": {
+            "accepted": 68,
+            "admitted": 165,
+            "changed": 5,
+            "changes": [
+              [
+                30,
+                1,
+                "rescue"
+              ],
+              [
+                41,
+                1,
+                "rescue"
+              ],
+              [
+                80,
+                1,
+                "rescue"
+              ],
+              [
+                142,
+                1,
+                "rescue"
+              ],
+              [
+                145,
+                1,
+                "rescue"
+              ]
+            ],
+            "computed": 483,
+            "loss": 0,
+            "ms": {
+              "eager": 1589.1545859999887,
+              "graph": 1516.2003994999925
+            },
+            "neither": 0,
+            "new_starts": 3,
+            "rescue": 5,
+            "rounds": 122,
+            "same_start_loss": 0,
+            "same_start_rescue": 5,
+            "tails": 1,
+            "widths": "111132121211111111114211313132111111111111111111122122111111312221111113111211111112111111111122212224121121112131111111110"
+          },
+          "he": {
+            "accepted": 102,
+            "admitted": 149,
+            "changed": 4,
+            "changes": [
+              [
+                76,
+                1,
+                "rescue"
+              ],
+              [
+                89,
+                1,
+                "rescue"
+              ],
+              [
+                151,
+                4,
+                "rescue"
+              ],
+              [
+                172,
+                2,
+                "rescue"
+              ]
+            ],
+            "computed": 349,
+            "loss": 0,
+            "ms": {
+              "eager": 1180.9160514999905,
+              "graph": 1132.381371999997
+            },
+            "neither": 0,
+            "new_starts": 4,
+            "rescue": 4,
+            "rounds": 88,
+            "same_start_loss": 0,
+            "same_start_rescue": 4,
+            "tails": 1,
+            "widths": "33113314124411131112211111111121111123112124441332132211111211111111111421412221112132110"
+          },
+          "json": {
+            "accepted": 131,
+            "admitted": 168,
+            "changed": 5,
+            "changes": [
+              [
+                103,
+                1,
+                "rescue"
+              ],
+              [
+                112,
+                1,
+                "rescue"
+              ],
+              [
+                136,
+                1,
+                "rescue"
+              ],
+              [
+                177,
+                3,
+                "rescue"
+              ],
+              [
+                183,
+                1,
+                "rescue"
+              ]
+            ],
+            "computed": 237,
+            "loss": 0,
+            "ms": {
+              "eager": 881.3804389999924,
+              "graph": 852.3748620000068
+            },
+            "neither": 0,
+            "new_starts": 7,
+            "rescue": 5,
+            "rounds": 60,
+            "same_start_loss": 0,
+            "same_start_rescue": 5,
+            "tails": 0,
+            "widths": "443114334341111411434421431434431411444421434344441144341141"
+          },
+          "ops": {
+            "accepted": 98,
+            "admitted": 173,
+            "changed": 6,
+            "changes": [
+              [
+                2,
+                3,
+                null
+              ],
+              [
+                38,
+                1,
+                "rescue"
+              ],
+              [
+                98,
+                3,
+                null
+              ],
+              [
+                126,
+                2,
+                "rescue"
+              ],
+              [
+                133,
+                4,
+                null
+              ],
+              [
+                182,
+                2,
+                null
+              ]
+            ],
+            "computed": 369,
+            "loss": 0,
+            "ms": {
+              "eager": 1256.5301929999923,
+              "graph": 1204.329568499999
+            },
+            "neither": 0,
+            "new_starts": 1,
+            "rescue": 2,
+            "rounds": 93,
+            "same_start_loss": 0,
+            "same_start_rescue": 2,
+            "tails": 0,
+            "widths": "131144441114341113121111221231212122114411224132112142111212214413212111431212122112211121212"
+          },
+          "queue": {
+            "accepted": 121,
+            "admitted": 168,
+            "changed": 1,
+            "changes": [
+              [
+                136,
+                1,
+                "rescue"
+              ]
+            ],
+            "computed": 274,
+            "loss": 0,
+            "ms": {
+              "eager": 991.8453094999933,
+              "graph": 955.9080655000037
+            },
+            "neither": 0,
+            "new_starts": 1,
+            "rescue": 1,
+            "rounds": 70,
+            "same_start_loss": 0,
+            "same_start_rescue": 1,
+            "tails": 0,
+            "widths": "4313422111114244412221212321114423442443441444211211244434432113111211"
+          },
+          "ru": {
+            "accepted": 83,
+            "admitted": 169,
+            "changed": 6,
+            "changes": [
+              [
+                36,
+                1,
+                "rescue"
+              ],
+              [
+                40,
+                1,
+                "rescue"
+              ],
+              [
+                44,
+                1,
+                "rescue"
+              ],
+              [
+                51,
+                1,
+                "rescue"
+              ],
+              [
+                125,
+                1,
+                "rescue"
+              ],
+              [
+                158,
+                1,
+                "rescue"
+              ]
+            ],
+            "computed": 429,
+            "loss": 0,
+            "ms": {
+              "eager": 1423.4818354999907,
+              "graph": 1360.7267054999966
+            },
+            "neither": 0,
+            "new_starts": 5,
+            "rescue": 6,
+            "rounds": 108,
+            "same_start_loss": 0,
+            "same_start_rescue": 5,
+            "tails": 0,
+            "widths": "421113322211121221111121111111121211243211114221243111122213133211111211111111112211112411111421111111133112"
+          },
+          "rust": {
+            "accepted": 111,
+            "admitted": 171,
+            "changed": 3,
+            "changes": [
+              [
+                71,
+                3,
+                null
+              ],
+              [
+                113,
+                4,
+                "rescue"
+              ],
+              [
+                151,
+                1,
+                "rescue"
+              ]
+            ],
+            "computed": 315,
+            "loss": 0,
+            "ms": {
+              "eager": 1107.0788359999915,
+              "graph": 1064.7314050000007
+            },
+            "neither": 0,
+            "new_starts": 4,
+            "rescue": 2,
+            "rounds": 79,
+            "same_start_loss": 0,
+            "same_start_rescue": 2,
+            "tails": 1,
+            "widths": "41341441121112444423332111143441222312444344411411111111133311111211311311113320"
+          },
+          "sql": {
+            "accepted": 136,
+            "admitted": 167,
+            "changed": 1,
+            "changes": [
+              [
+                55,
+                4,
+                null
+              ]
+            ],
+            "computed": 218,
+            "loss": 0,
+            "ms": {
+              "eager": 824.0597509999948,
+              "graph": 798.7058765000073
+            },
+            "neither": 0,
+            "new_starts": 0,
+            "rescue": 0,
+            "rounds": 55,
+            "same_start_loss": 0,
+            "same_start_rescue": 0,
+            "tails": 0,
+            "widths": "2424244414444244414114434344444444421111311134441443442"
+          }
+        },
+        "relative": {
+          "eager": {
+            "ci95_pct": [
+              0.8149544918026594,
+              3.1698449324928775
+            ],
+            "gain_pct": 1.9829375589908689,
+            "positive": 7
+          },
+          "graph": {
+            "ci95_pct": [
+              0.792069578965414,
+              3.11363408748469
+            ],
+            "gain_pct": 1.9442275412000478,
+            "positive": 7
+          }
+        },
+        "rescue": 25,
+        "rounds": 675,
+        "same_start_loss": 0,
+        "same_start_rescue": 24,
+        "tails": 3
+      },
+      "overlap": {
+        "accepted": 835,
+        "admitted": 1355,
+        "changed": 4,
+        "computed": 2731,
+        "loss": 1,
+        "neither": 3,
+        "new_starts": 1,
+        "prompts": {
+          "archive": {
+            "accepted": 64,
+            "admitted": 168,
+            "changed": 0,
+            "changes": [],
+            "computed": 499,
+            "loss": 0,
+            "ms": {
+              "eager": 1638.2677064999893,
+              "graph": 1559.6960504999913
+            },
+            "neither": 0,
+            "new_starts": 0,
+            "rescue": 0,
+            "rounds": 126,
+            "same_start_loss": 0,
+            "same_start_rescue": 0,
+            "tails": 1,
+            "widths": "1111321212111111111112211131313211111111111111111111121221111113122211111131112111111121111111211222212224121121112131111111110"
+          },
+          "he": {
+            "accepted": 99,
+            "admitted": 154,
+            "changed": 0,
+            "changes": [],
+            "computed": 361,
+            "loss": 0,
+            "ms": {
+              "eager": 1221.2106949999904,
+              "graph": 1170.5499469999972
+            },
+            "neither": 0,
+            "new_starts": 0,
+            "rescue": 0,
+            "rounds": 91,
+            "same_start_loss": 0,
+            "same_start_rescue": 0,
+            "tails": 1,
+            "widths": "33113314124411131112211111111121111123112122444133213221111121111111111142124122211112132110"
+          },
+          "json": {
+            "accepted": 128,
+            "admitted": 172,
+            "changed": 1,
+            "changes": [
+              [
+                36,
+                1,
+                "both_wrong"
+              ]
+            ],
+            "computed": 246,
+            "loss": 0,
+            "ms": {
+              "eager": 918.3129919999926,
+              "graph": 887.8667490000062
+            },
+            "neither": 1,
+            "new_starts": 0,
+            "rescue": 0,
+            "rounds": 62,
+            "same_start_loss": 0,
+            "same_start_rescue": 0,
+            "tails": 1,
+            "widths": "443114334341111411434421431434431421444442114343444411443111420"
+          },
+          "ops": {
+            "accepted": 97,
+            "admitted": 175,
+            "changed": 1,
+            "changes": [
+              [
+                132,
+                1,
+                "both_wrong"
+              ]
+            ],
+            "computed": 373,
+            "loss": 0,
+            "ms": {
+              "eager": 1270.4736979999925,
+              "graph": 1217.608693999999
+            },
+            "neither": 1,
+            "new_starts": 0,
+            "rescue": 0,
+            "rounds": 94,
+            "same_start_loss": 0,
+            "same_start_rescue": 0,
+            "tails": 0,
+            "widths": "1311444411143411231211112212312121221144112241321121421112121214413212111431212122112211121212"
+          },
+          "queue": {
+            "accepted": 121,
+            "admitted": 169,
+            "changed": 0,
+            "changes": [],
+            "computed": 274,
+            "loss": 0,
+            "ms": {
+              "eager": 993.2686544999931,
+              "graph": 957.3453910000037
+            },
+            "neither": 0,
+            "new_starts": 0,
+            "rescue": 0,
+            "rounds": 70,
+            "same_start_loss": 0,
+            "same_start_rescue": 0,
+            "tails": 0,
+            "widths": "4313422111114244412221212321114423442443441444211311244434432113111211"
+          },
+          "ru": {
+            "accepted": 79,
+            "admitted": 177,
+            "changed": 0,
+            "changes": [],
+            "computed": 445,
+            "loss": 0,
+            "ms": {
+              "eager": 1479.574080999991,
+              "graph": 1413.9666594999953
+            },
+            "neither": 0,
+            "new_starts": 0,
+            "rescue": 0,
+            "rounds": 112,
+            "same_start_loss": 0,
+            "same_start_rescue": 0,
+            "tails": 0,
+            "widths": "4211133222111212211111221111111111212112432111142212431111222131332111112111111111122111124141111421111111133112"
+          },
+          "rust": {
+            "accepted": 111,
+            "admitted": 173,
+            "changed": 2,
+            "changes": [
+              [
+                22,
+                1,
+                "both_wrong"
+              ],
+              [
+                161,
+                1,
+                "loss"
+              ]
+            ],
+            "computed": 315,
+            "loss": 1,
+            "ms": {
+              "eager": 1109.1926529999923,
+              "graph": 1066.8584549999998
+            },
+            "neither": 1,
+            "new_starts": 1,
+            "rescue": 0,
+            "rounds": 79,
+            "same_start_loss": 1,
+            "same_start_rescue": 0,
+            "tails": 1,
+            "widths": "41341441121112444423332111143441222312444344421411111111133311111212311311113320"
+          },
+          "sql": {
+            "accepted": 136,
+            "admitted": 167,
+            "changed": 0,
+            "changes": [],
+            "computed": 218,
+            "loss": 0,
+            "ms": {
+              "eager": 824.0597509999948,
+              "graph": 798.7058765000073
+            },
+            "neither": 0,
+            "new_starts": 0,
+            "rescue": 0,
+            "rounds": 55,
+            "same_start_loss": 0,
+            "same_start_rescue": 0,
+            "tails": 0,
+            "widths": "2424244414444244414114434344444444421111311134441443442"
+          }
+        },
+        "relative": {
+          "eager": {
+            "ci95_pct": [
+              -0.03679749840856888,
+              0.0
+            ],
+            "gain_pct": -0.012267337617042335,
+            "positive": 0
+          },
+          "graph": {
+            "ci95_pct": [
+              -0.03855148789444999,
+              0.0
+            ],
+            "gain_pct": -0.01285214767105131,
+            "positive": 0
+          }
+        },
+        "rescue": 0,
+        "rounds": 689,
+        "same_start_loss": 1,
+        "same_start_rescue": 0,
+        "tails": 4
+      },
+      "q35": {
+        "accepted": 835,
+        "admitted": 1354,
+        "changed": 0,
+        "computed": 2731,
+        "loss": 0,
+        "neither": 0,
+        "new_starts": 0,
+        "prompts": {
+          "archive": {
+            "accepted": 64,
+            "admitted": 168,
+            "changed": 0,
+            "changes": [],
+            "computed": 499,
+            "loss": 0,
+            "ms": {
+              "eager": 1638.2677064999893,
+              "graph": 1559.6960504999913
+            },
+            "neither": 0,
+            "new_starts": 0,
+            "rescue": 0,
+            "rounds": 126,
+            "same_start_loss": 0,
+            "same_start_rescue": 0,
+            "tails": 1,
+            "widths": "1111321212111111111112211131313211111111111111111111121221111113122211111131112111111121111111211222212224121121112131111111110"
+          },
+          "he": {
+            "accepted": 99,
+            "admitted": 154,
+            "changed": 0,
+            "changes": [],
+            "computed": 361,
+            "loss": 0,
+            "ms": {
+              "eager": 1221.2106949999904,
+              "graph": 1170.5499469999972
+            },
+            "neither": 0,
+            "new_starts": 0,
+            "rescue": 0,
+            "rounds": 91,
+            "same_start_loss": 0,
+            "same_start_rescue": 0,
+            "tails": 1,
+            "widths": "33113314124411131112211111111121111123112122444133213221111121111111111142124122211112132110"
+          },
+          "json": {
+            "accepted": 128,
+            "admitted": 172,
+            "changed": 0,
+            "changes": [],
+            "computed": 246,
+            "loss": 0,
+            "ms": {
+              "eager": 918.3129919999926,
+              "graph": 887.8667490000062
+            },
+            "neither": 0,
+            "new_starts": 0,
+            "rescue": 0,
+            "rounds": 62,
+            "same_start_loss": 0,
+            "same_start_rescue": 0,
+            "tails": 1,
+            "widths": "443114334341111411434421431434431421444442114343444411443111420"
+          },
+          "ops": {
+            "accepted": 97,
+            "admitted": 175,
+            "changed": 0,
+            "changes": [],
+            "computed": 373,
+            "loss": 0,
+            "ms": {
+              "eager": 1270.4736979999925,
+              "graph": 1217.608693999999
+            },
+            "neither": 0,
+            "new_starts": 0,
+            "rescue": 0,
+            "rounds": 94,
+            "same_start_loss": 0,
+            "same_start_rescue": 0,
+            "tails": 0,
+            "widths": "1311444411143411231211112212312121221144112241321121421112121214413212111431212122112211121212"
+          },
+          "queue": {
+            "accepted": 121,
+            "admitted": 169,
+            "changed": 0,
+            "changes": [],
+            "computed": 274,
+            "loss": 0,
+            "ms": {
+              "eager": 993.2686544999931,
+              "graph": 957.3453910000037
+            },
+            "neither": 0,
+            "new_starts": 0,
+            "rescue": 0,
+            "rounds": 70,
+            "same_start_loss": 0,
+            "same_start_rescue": 0,
+            "tails": 0,
+            "widths": "4313422111114244412221212321114423442443441444211311244434432113111211"
+          },
+          "ru": {
+            "accepted": 79,
+            "admitted": 177,
+            "changed": 0,
+            "changes": [],
+            "computed": 445,
+            "loss": 0,
+            "ms": {
+              "eager": 1479.574080999991,
+              "graph": 1413.9666594999953
+            },
+            "neither": 0,
+            "new_starts": 0,
+            "rescue": 0,
+            "rounds": 112,
+            "same_start_loss": 0,
+            "same_start_rescue": 0,
+            "tails": 0,
+            "widths": "4211133222111212211111221111111111212112432111142212431111222131332111112111111111122111124141111421111111133112"
+          },
+          "rust": {
+            "accepted": 111,
+            "admitted": 172,
+            "changed": 0,
+            "changes": [],
+            "computed": 315,
+            "loss": 0,
+            "ms": {
+              "eager": 1108.104572999992,
+              "graph": 1065.7620345000003
+            },
+            "neither": 0,
+            "new_starts": 0,
+            "rescue": 0,
+            "rounds": 79,
+            "same_start_loss": 0,
+            "same_start_rescue": 0,
+            "tails": 1,
+            "widths": "41341441121112444423332111143441222312444344421411111111133311111211311311113320"
+          },
+          "sql": {
+            "accepted": 136,
+            "admitted": 167,
+            "changed": 0,
+            "changes": [],
+            "computed": 218,
+            "loss": 0,
+            "ms": {
+              "eager": 824.0597509999948,
+              "graph": 798.7058765000073
+            },
+            "neither": 0,
+            "new_starts": 0,
+            "rescue": 0,
+            "rounds": 55,
+            "same_start_loss": 0,
+            "same_start_rescue": 0,
+            "tails": 0,
+            "widths": "2424244414444244414114434344444444421111311134441443442"
+          }
+        },
+        "relative": {
+          "eager": {
+            "ci95_pct": [
+              0.0,
+              0.0
+            ],
+            "gain_pct": 0.0,
+            "positive": 0
+          },
+          "graph": {
+            "ci95_pct": [
+              0.0,
+              0.0
+            ],
+            "gain_pct": 0.0,
+            "positive": 0
+          }
+        },
+        "rescue": 0,
+        "rounds": 689,
+        "same_start_loss": 0,
+        "same_start_rescue": 0,
+        "tails": 4
+      },
+      "vote": {
+        "accepted": 841,
+        "admitted": 1340,
+        "changed": 77,
+        "computed": 2710,
+        "loss": 11,
+        "neither": 47,
+        "new_starts": 37,
+        "prompts": {
+          "archive": {
+            "accepted": 66,
+            "admitted": 167,
+            "changed": 21,
+            "changes": [
+              [
+                11,
+                1,
+                "loss"
+              ],
+              [
+                25,
+                1,
+                "both_wrong"
+              ],
+              [
+                30,
+                1,
+                "rescue"
+              ],
+              [
+                39,
+                1,
+                "loss"
+              ],
+              [
+                60,
+                1,
+                "both_wrong"
+              ],
+              [
+                61,
+                1,
+                "both_wrong"
+              ],
+              [
+                64,
+                1,
+                "both_wrong"
+              ],
+              [
+                68,
+                1,
+                "both_wrong"
+              ],
+              [
+                69,
+                1,
+                "both_wrong"
+              ],
+              [
+                77,
+                1,
+                "both_wrong"
+              ],
+              [
+                78,
+                1,
+                "both_wrong"
+              ],
+              [
+                79,
+                1,
+                "both_wrong"
+              ],
+              [
+                80,
+                1,
+                "rescue"
+              ],
+              [
+                90,
+                1,
+                "both_wrong"
+              ],
+              [
+                100,
+                1,
+                "both_wrong"
+              ],
+              [
+                119,
+                1,
+                "both_wrong"
+              ],
+              [
+                142,
+                1,
+                "rescue"
+              ],
+              [
+                145,
+                1,
+                "rescue"
+              ],
+              [
+                168,
+                1,
+                "both_wrong"
+              ],
+              [
+                182,
+                1,
+                "both_wrong"
+              ],
+              [
+                183,
+                1,
+                "loss"
+              ]
+            ],
+            "computed": 491,
+            "loss": 3,
+            "ms": {
+              "eager": 1614.8276699999888,
+              "graph": 1540.4504674999914
+            },
+            "neither": 14,
+            "new_starts": 6,
+            "rescue": 4,
+            "rounds": 124,
+            "same_start_loss": 3,
+            "same_start_rescue": 4,
+            "tails": 1,
+            "widths": "11113211212111111111142111313132111111111111111111122122111111312221111113111211111112111111111122212224121121112131111111110"
+          },
+          "he": {
+            "accepted": 99,
+            "admitted": 152,
+            "changed": 7,
+            "changes": [
+              [
+                48,
+                1,
+                "both_wrong"
+              ],
+              [
+                65,
+                1,
+                "both_wrong"
+              ],
+              [
+                76,
+                1,
+                "rescue"
+              ],
+              [
+                89,
+                1,
+                "rescue"
+              ],
+              [
+                129,
+                1,
+                "both_wrong"
+              ],
+              [
+                131,
+                1,
+                "loss"
+              ],
+              [
+                138,
+                1,
+                "both_wrong"
+              ]
+            ],
+            "computed": 361,
+            "loss": 1,
+            "ms": {
+              "eager": 1219.1810809999904,
+              "graph": 1168.5051889999972
+            },
+            "neither": 4,
+            "new_starts": 5,
+            "rescue": 2,
+            "rounds": 91,
+            "same_start_loss": 1,
+            "same_start_rescue": 2,
+            "tails": 1,
+            "widths": "33113314124411131112211111111121111123112124441332132211111111111111111142124122211112132110"
+          },
+          "json": {
+            "accepted": 131,
+            "admitted": 166,
+            "changed": 9,
+            "changes": [
+              [
+                38,
+                1,
+                "loss"
+              ],
+              [
+                47,
+                1,
+                "both_wrong"
+              ],
+              [
+                70,
+                1,
+                "both_wrong"
+              ],
+              [
+                80,
+                1,
+                "both_wrong"
+              ],
+              [
+                103,
+                1,
+                "rescue"
+              ],
+              [
+                112,
+                1,
+                "rescue"
+              ],
+              [
+                136,
+                1,
+                "rescue"
+              ],
+              [
+                182,
+                1,
+                "both_wrong"
+              ],
+              [
+                183,
+                1,
+                "rescue"
+              ]
+            ],
+            "computed": 237,
+            "loss": 1,
+            "ms": {
+              "eager": 878.7386844999926,
+              "graph": 849.7314165000066
+            },
+            "neither": 4,
+            "new_starts": 8,
+            "rescue": 4,
+            "rounds": 60,
+            "same_start_loss": 1,
+            "same_start_rescue": 4,
+            "tails": 0,
+            "widths": "443114334341111421434421431434431411444421434344441144311141"
+          },
+          "ops": {
+            "accepted": 95,
+            "admitted": 177,
+            "changed": 7,
+            "changes": [
+              [
+                1,
+                1,
+                "both_wrong"
+              ],
+              [
+                38,
+                1,
+                "rescue"
+              ],
+              [
+                43,
+                1,
+                "both_wrong"
+              ],
+              [
+                56,
+                1,
+                "both_wrong"
+              ],
+              [
+                86,
+                1,
+                "both_wrong"
+              ],
+              [
+                102,
+                1,
+                "loss"
+              ],
+              [
+                124,
+                1,
+                "loss"
+              ]
+            ],
+            "computed": 381,
+            "loss": 2,
+            "ms": {
+              "eager": 1295.9441674999916,
+              "graph": 1241.613052499999
+            },
+            "neither": 4,
+            "new_starts": 3,
+            "rescue": 1,
+            "rounds": 96,
+            "same_start_loss": 2,
+            "same_start_rescue": 1,
+            "tails": 0,
+            "widths": "131144441114341113121111221231212122114411224132111214211121221214413212111431212122112211121212"
+          },
+          "queue": {
+            "accepted": 121,
+            "admitted": 168,
+            "changed": 2,
+            "changes": [
+              [
+                136,
+                1,
+                "rescue"
+              ],
+              [
+                141,
+                1,
+                "both_wrong"
+              ]
+            ],
+            "computed": 274,
+            "loss": 0,
+            "ms": {
+              "eager": 991.8453094999933,
+              "graph": 955.9080655000037
+            },
+            "neither": 1,
+            "new_starts": 1,
+            "rescue": 1,
+            "rounds": 70,
+            "same_start_loss": 0,
+            "same_start_rescue": 1,
+            "tails": 0,
+            "widths": "4313422111114244412221212321114423442443441444211211244434432113111211"
+          },
+          "ru": {
+            "accepted": 82,
+            "admitted": 171,
+            "changed": 25,
+            "changes": [
+              [
+                9,
+                1,
+                "both_wrong"
+              ],
+              [
+                11,
+                1,
+                "both_wrong"
+              ],
+              [
+                20,
+                1,
+                "both_wrong"
+              ],
+              [
+                21,
+                1,
+                "loss"
+              ],
+              [
+                35,
+                1,
+                "both_wrong"
+              ],
+              [
+                36,
+                1,
+                "rescue"
+              ],
+              [
+                40,
+                1,
+                "rescue"
+              ],
+              [
+                44,
+                1,
+                "rescue"
+              ],
+              [
+                48,
+                1,
+                "both_wrong"
+              ],
+              [
+                49,
+                1,
+                "both_wrong"
+              ],
+              [
+                51,
+                1,
+                "rescue"
+              ],
+              [
+                77,
+                1,
+                "both_wrong"
+              ],
+              [
+                94,
+                1,
+                "loss"
+              ],
+              [
+                97,
+                1,
+                "both_wrong"
+              ],
+              [
+                120,
+                1,
+                "both_wrong"
+              ],
+              [
+                121,
+                1,
+                "both_wrong"
+              ],
+              [
+                125,
+                1,
+                "rescue"
+              ],
+              [
+                140,
+                1,
+                "loss"
+              ],
+              [
+                141,
+                1,
+                "both_wrong"
+              ],
+              [
+                150,
+                1,
+                "both_wrong"
+              ],
+              [
+                151,
+                1,
+                "both_wrong"
+              ],
+              [
+                152,
+                1,
+                "both_wrong"
+              ],
+              [
+                158,
+                1,
+                "rescue"
+              ],
+              [
+                162,
+                1,
+                "both_wrong"
+              ],
+              [
+                174,
+                1,
+                "both_wrong"
+              ]
+            ],
+            "computed": 433,
+            "loss": 3,
+            "ms": {
+              "eager": 1437.404979499991,
+              "graph": 1373.9456154999962
+            },
+            "neither": 16,
+            "new_starts": 8,
+            "rescue": 6,
+            "rounds": 109,
+            "same_start_loss": 3,
+            "same_start_rescue": 5,
+            "tails": 0,
+            "widths": "4211133222112212211111211111111212112432111142212431111222131332111112111111111112211112411111421111111133112"
+          },
+          "rust": {
+            "accepted": 111,
+            "admitted": 172,
+            "changed": 5,
+            "changes": [
+              [
+                15,
+                1,
+                "both_wrong"
+              ],
+              [
+                22,
+                1,
+                "both_wrong"
+              ],
+              [
+                63,
+                1,
+                "both_wrong"
+              ],
+              [
+                66,
+                1,
+                "both_wrong"
+              ],
+              [
+                151,
+                1,
+                "rescue"
+              ]
+            ],
+            "computed": 315,
+            "loss": 0,
+            "ms": {
+              "eager": 1108.104572999992,
+              "graph": 1065.7620345000003
+            },
+            "neither": 4,
+            "new_starts": 2,
+            "rescue": 1,
+            "rounds": 79,
+            "same_start_loss": 0,
+            "same_start_rescue": 1,
+            "tails": 1,
+            "widths": "41341441121112444423332111143441222312444344421411111111133311111211311311113320"
+          },
+          "sql": {
+            "accepted": 136,
+            "admitted": 167,
+            "changed": 1,
+            "changes": [
+              [
+                33,
+                1,
+                "loss"
+              ]
+            ],
+            "computed": 218,
+            "loss": 1,
+            "ms": {
+              "eager": 824.2520889999947,
+              "graph": 798.8615395000073
+            },
+            "neither": 0,
+            "new_starts": 4,
+            "rescue": 0,
+            "rounds": 55,
+            "same_start_loss": 1,
+            "same_start_rescue": 0,
+            "tails": 0,
+            "widths": "2424244414444244414114434344444444421111311134441443442"
+          }
+        },
+        "relative": {
+          "eager": {
+            "ci95_pct": [
+              -0.3464755630017822,
+              2.238966073260374
+            ],
+            "gain_pct": 0.8837705250887207,
+            "positive": 5
+          },
+          "graph": {
+            "ci95_pct": [
+              -0.3368578678008121,
+              2.2006158192344456
+            ],
+            "gain_pct": 0.8607238160818477,
+            "positive": 5
+          }
+        },
+        "rescue": 19,
+        "rounds": 684,
+        "same_start_loss": 11,
+        "same_start_rescue": 18,
+        "tails": 3
+      }
+    }
+  },
+  "parent": "13c7c7ed58474f1e259b1dd93cf04b912b4a6f8876dccd7f84c89315a72aaea7",
+  "reached": {
+    "1": {
+      "head": 21,
+      "n": 83,
+      "neither": 49,
+      "selected": 13
+    },
+    "2": {
+      "head": 2,
+      "n": 14,
+      "neither": 5,
+      "selected": 7
+    },
+    "3": {
+      "head": 1,
+      "n": 9,
+      "neither": 2,
+      "selected": 6
+    },
+    "4": {
+      "head": 2,
+      "n": 11,
+      "neither": 3,
+      "selected": 6
+    }
+  },
+  "votes": {
+    "archive": [
+      1
+    ],
+    "he": [
+      1
+    ],
+    "json": [
+      1
+    ],
+    "ops": [
+      1
+    ],
+    "queue": [
+      1
+    ],
+    "ru": [
+      1
+    ],
+    "rust": [
+      1
+    ],
+    "sql": [
+      1
+    ]
+  }
+}

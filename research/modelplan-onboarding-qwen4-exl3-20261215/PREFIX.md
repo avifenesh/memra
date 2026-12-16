@@ -20,6 +20,8 @@ At 425 positions both drafters started from the same committed prefix. Tether em
 
 Among the 104 remaining misses, the first disagreement was at slot one 71 times, slot two 15 times and slot three 18 times. The correct token ranked first by the unconditioned head 15 times, second 34 times, third 21 times and fourth six times. It ranked fifth through sixteenth ten times and was absent 18 times. This uses only the first wrong slot, where the preceding draft tokens still agree with the target. It doesn't tell us how to choose the right alternative.
 
+I then [tested using the head winner for the last admitted proposal](SELECTOR.md). The best simple rule saved eight simulated iterations across the eight prompts, but its interval included a slowdown. I kept the selector.
+
 ## Better calibration did not establish a faster policy
 
 [Tether's confidence](../../crates/memra-spec/src/dspark.rs) is a softmax over 16 candidates. I multiplied the scores, rounding each product to FP32, and tested whether the entire prefix matched. A label was usable only if the output budget also left room for a bonus. Each fold fit on seven unique prompts and evaluated the eighth. The short prompts had already been used to choose 0.35, so this is a development comparison.
