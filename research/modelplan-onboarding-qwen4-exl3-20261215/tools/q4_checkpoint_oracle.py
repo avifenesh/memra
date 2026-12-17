@@ -10,6 +10,10 @@ load. Embeddings, the head, norms and buffers outside the decoder layers are F32
 The forward runs on CPU.
 """
 import argparse, gc, json, struct, sys, time
+# Force Transformers' PyTorch reference paths for the GDN and conv ops on every device: the
+# hub-kernel fallback imports these packages at model import and prefers them when present.
+for _pkg in ("fla", "causal_conv1d"):
+    sys.modules[_pkg] = None
 import torch
 import torch.nn.functional as F
 import transformers
@@ -17,14 +21,14 @@ import transformers.utils.import_utils as _iu
 from transformers import AutoModelForCausalLM
 
 p = argparse.ArgumentParser()
-p.add_argument("--device", default="cpu", choices=("cpu", "cuda"))
+p.add_argument("--device", default="cpu", choices=("cpu", "cuda", "cuda-stream"))
 p.add_argument("--threads", type=int, default=16)
 p.add_argument("--model", required=True)
 p.add_argument("--out", required=True)
 p.add_argument("--receipt", required=True)
 p.add_argument("--tokens", default="1,2,3,4")
 a = p.parse_args()
-if a.device == "cuda":
+if a.device in ("cuda", "cuda-stream"):
     # Same PyTorch reference paths as the CPU run: no Triton GDN / conv kernels, no TF32.
     for _name in ("is_flash_linear_attention_available", "is_causal_conv1d_available"):
         if hasattr(_iu, _name):
@@ -46,7 +50,8 @@ class Bf16TableUpcast(torch.nn.Module):
         self.weight = table.weight  # BF16 storage, not copied
         self.padding_idx = table.padding_idx
     def forward(self, ids):
-        return F.embedding(ids, self.weight, self.padding_idx).float()
+        rows = F.embedding(ids.to(self.weight.device), self.weight, self.padding_idx).float()
+        return rows.to(ids.device)
 
 tables = 0
 for name, module in list(model.named_modules()):
@@ -76,28 +81,51 @@ with torch.no_grad():
 gc.collect()
 def _params(layer):
     return [p for p in layer.parameters() if id(p) not in table_params and p.is_floating_point()]
+STREAM = a.device == "cuda-stream"
+DEV = torch.device("cuda") if STREAM else None
+_saved = {}
+_layer_t = {}
 def to_f32(layer, args, kwargs=None):
+    _layer_t[id(layer)] = time.time()
     with torch.no_grad():
         for p in _params(layer):
-            p.data = p.data.float()
+            _saved[id(p)] = p.data  # the BF16 tensor itself; restored as-is after the layer
+            p.data = p.data.to(DEV, torch.float32) if STREAM else p.data.float()
         for m in layer.modules():
             for bname, buf in list(m.named_buffers(recurse=False)):
-                if buf.is_floating_point() and buf.dtype != torch.float32:
-                    setattr(m, bname, buf.float())
+                if buf.is_floating_point():
+                    setattr(m, bname, buf.to(DEV, torch.float32) if STREAM else buf.float())
+                elif STREAM:
+                    setattr(m, bname, buf.to(DEV))
 def to_bf16(layer, args, output):
     with torch.no_grad():
         for p in _params(layer):
-            p.data = p.data.to(torch.bfloat16)
-    gc.collect()
+            p.data = _saved.pop(id(p))
+    if STREAM:
+        torch.cuda.synchronize()
+        torch.cuda.empty_cache()
+    print(f"layer done in {time.time() - _layer_t.pop(id(layer)):.2f}s", flush=True)
 for layer in layers:
     layer.register_forward_pre_hook(to_f32)
     layer.register_forward_hook(to_bf16)
+if STREAM:
+    with torch.no_grad():
+        for module in model.modules():
+            for pname, param in list(module.named_parameters(recurse=False)):
+                if id(param) in table_params or id(param) in layer_params:
+                    continue
+                param.data = param.data.to(DEV)
+            if any(module is l for l in layers):
+                continue
+            for bname, buf in list(module.named_buffers(recurse=False)):
+                if not any(buf is b for l in layers for b in l.buffers()):
+                    setattr(module, bname, buf.to(DEV))
 dtypes = {}
 for n, prm in model.named_parameters():
     dtypes[str(prm.dtype)] = dtypes.get(str(prm.dtype), 0) + prm.numel()
 convert_s = time.time() - t0 - load_s
 with torch.no_grad():
-    logits = model(input_ids=torch.tensor([tokens], device=a.device)).logits[0, -1].float().cpu()
+    logits = model(input_ids=torch.tensor([tokens], device=("cuda" if STREAM else a.device))).logits[0, -1].float().cpu()
 forward_s = time.time() - t0 - load_s - convert_s
 with open(a.out, "w", encoding="utf-8") as f:
     f.write("format\tmemra-checkpoint-oracle-v1\n")
@@ -110,8 +138,8 @@ with open(a.out, "w", encoding="utf-8") as f:
     for i, v in enumerate(logits.tolist()):
         f.write(f"logit\t{i}\t{struct.unpack('<I', struct.pack('<f', v))[0]:08x}\n")
 json.dump(dict(model=a.model, tokens=tokens, transformers=transformers.__version__, torch=torch.__version__,
-               device=(torch.cuda.get_device_name() if a.device == "cuda" else "cpu"), threads=torch.get_num_threads(),
-               tf32=(torch.backends.cuda.matmul.allow_tf32 if a.device == "cuda" else None), class_name=type(model).__name__, layers=layers_name,
+               device=(torch.cuda.get_device_name() + (" (layer-streamed)" if STREAM else "") if a.device != "cpu" else "cpu"), threads=torch.get_num_threads(),
+               tf32=(torch.backends.cuda.matmul.allow_tf32 if a.device != "cpu" else None), class_name=type(model).__name__, layers=layers_name,
                ngram_tables_kept_bf16=tables, converted_to_f32=converted, param_numel_by_dtype=dtypes,
                argmax=int(logits.argmax()), max_logit=float(logits.max()),
                seconds=dict(load=load_s, convert=convert_s, forward=forward_s)),

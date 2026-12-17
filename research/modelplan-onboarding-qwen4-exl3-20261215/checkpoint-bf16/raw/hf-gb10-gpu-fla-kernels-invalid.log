@@ -1,0 +1,71 @@
+W1217 02:12:24.901000 512568 torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W1217 02:12:24.946000 512568 torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+Detected NVIDIA Blackwell (sm121) with Triton 3.8.0. Triton 3.9.0 or newer is recommended for Hopper and Blackwell. Please consider upgrading Triton.
+Loading weights:   0%|          | 0/975 [00:00<?, ?it/s]Loading weights:   6%|▌         | 60/975 [00:05<01:22, 11.05it/s]Loading weights: 100%|██████████| 975/975 [00:05<00:00, 179.20it/s]
+text decoder layers: model.layers
+layer done in 1.48s
+[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is either not installed or doesn't support the device or the arguments of the inputs. This is correct but much slower.
+layer done in 0.72s
+layer done in 0.48s
+layer done in 0.53s
+layer done in 0.48s
+layer done in 0.49s
+layer done in 0.46s
+layer done in 0.49s
+layer done in 0.49s
+layer done in 0.50s
+layer done in 0.50s
+layer done in 0.49s
+layer done in 0.50s
+layer done in 0.49s
+layer done in 0.48s
+layer done in 0.78s
+layer done in 0.63s
+layer done in 1.11s
+layer done in 0.47s
+layer done in 0.50s
+layer done in 0.50s
+layer done in 0.51s
+layer done in 0.50s
+layer done in 0.50s
+layer done in 0.48s
+layer done in 0.49s
+layer done in 0.47s
+layer done in 0.49s
+layer done in 0.47s
+layer done in 0.49s
+layer done in 0.46s
+layer done in 0.49s
+layer done in 0.46s
+layer done in 0.45s
+layer done in 0.47s
+layer done in 0.49s
+layer done in 0.50s
+layer done in 0.49s
+layer done in 0.48s
+layer done in 0.46s
+oracle done 5 14.40459156036377 {'torch.float32': 1021321216, 'torch.bfloat16': 54496744576}
+	Command being timed: "<venv>/bin/python -u <run>/capture_oracle_bf16table.py --device cuda-stream --model <source> --out <run>/hf-oracle-gpu.tsv --receipt <run>/hf-oracle-gpu.json"
+	User time (seconds): 22.32
+	System time (seconds): 46.34
+	Percent of CPU this job got: 180%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:37.97
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 114160492
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 167133
+	Minor (reclaiming a frame) page faults: 1907312
+	Voluntary context switches: 443554
+	Involuntary context switches: 593
+	Swaps: 0
+	File system inputs: 219249456
+	File system outputs: 10496
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+exit 0
