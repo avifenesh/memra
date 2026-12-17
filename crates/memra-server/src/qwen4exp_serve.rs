@@ -354,13 +354,14 @@ fn route_cfg(
 }
 
 /// The numeric class of the program the route runs with the seams now set. The F32 class
-/// holds only with every seam that stores or computes values in fewer bits off: KV and
-/// indexer-cache quantization, the W8 trunk, the W4 prefill MoE and the BF16 router. The
-/// route's defaults quantize the KV cache, the indexer cache and the trunk, so they are in no
-/// declared class.
+/// holds only with every seam that stores values in fewer bits off: the quantized KV cache
+/// (`kvq`; `kvv8` only picks its V format), the W8 trunk and the quantized indexer cache. The
+/// BF16 twins of the trunk and the router widen the checkpoint's own BF16 values exactly and
+/// stay on; the W4 prefill MoE reads NVFP4 banks only. The route's defaults quantize the KV
+/// cache, the indexer cache and the trunk, so they are in no declared class.
 pub fn served_numeric_class() -> Result<&'static str, String> {
     use memra_engine::qwen4exp_gpu as q;
-    let mut lossy: Vec<String> = ["kvq", "kvv8", "trunkw8", "pfw4", "routerb16"]
+    let mut lossy: Vec<String> = ["kvq", "trunkw8"]
         .into_iter()
         .filter(|s| q::seam_state(s) != Some(false))
         .map(str::to_string)
@@ -372,8 +373,8 @@ pub fn served_numeric_class() -> Result<&'static str, String> {
         Ok(CHECKPOINT_CLASS)
     } else {
         Err(format!(
-            "the route's seams {} store or compute values in fewer bits; no declared numeric \
-             class covers them (set MEMRA_Q4E_SEAMS=kvq=0,kvv8=0,trunkw8=0,pfw4=0,routerb16=0,idxq=f32)",
+            "the route's seams {} store values in fewer bits; no declared numeric class covers \
+             them (set MEMRA_Q4E_SEAMS=kvq=0,trunkw8=0,idxq=f32)",
             lossy.join(",")
         ))
     }
