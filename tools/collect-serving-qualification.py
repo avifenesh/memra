@@ -229,19 +229,32 @@ def witness_lines(server, start, cold, warm):
     return list(server.lines[start:])
 
 
-# qwen4_moe: the route reuses a session only for a prompt that EXTENDS an earlier one in the same
-# cache namespace (a later turn); an identical repeat is a fresh session by design.
+# qwen4_moe: the route keeps a restorable point at the start of a prompt's last turn header and
+# reuses it for a later prompt that extends it in the same cache namespace (the next turn of a
+# conversation). Every prefill splits at every turn header, so a restored turn makes the calls a
+# fresh prefill makes. A prompt with no header has no point.
 CONTINUATION = "Alice: patch. Bob: tests. Carol: docs.\nNow list the three people in reverse order:\n"
 
 
-def reuse_check(cold, warm, control):
-    """qwen4_moe reuse: `warm` (cold's prompt plus a continuation, same namespace) restores exactly
-    cold's prompt; `control` (the same prompt in a fresh namespace) restores nothing; both give the
-    same completion, so the restored state is the state a fresh prefill builds."""
+def turn(text):
+    return "<|im_start|>user\n" + text + "<|im_end|>\n<|im_start|>assistant\n"
+
+
+def next_turn(first, answer, follow_up):
+    """`first` plus its answer and a follow-up turn: what a client sends for turn two."""
+    return first + answer + "<|im_end|>\n" + turn(follow_up)
+
+
+def reuse_check(cold, warm, control, restored):
+    """qwen4_moe reuse: `warm` (cold's turn plus the next turn, same namespace) restores exactly
+    `restored` rows (cold up to its final turn header); `control` (the same prompt in a fresh
+    namespace) restores nothing; both give the same completion, so the restored state is the state
+    a fresh prefill builds."""
     require(cold["cached_tokens"] == 0, "cold request restored cache")
     require(control["cached_tokens"] == 0, "fresh-namespace control restored cache")
     require(warm["prompt_tokens"] > cold["prompt_tokens"], "warm prompt does not extend cold")
-    require(warm["cached_tokens"] == cold["prompt_tokens"], "warm request did not reuse the cold prompt")
+    require(0 < restored < cold["prompt_tokens"], "restorable point outside the cold prompt")
+    require(warm["cached_tokens"] == restored, "warm request did not reuse cold up to its final header")
     same_completion(warm, control, "reused/fresh")
 
 
@@ -343,13 +356,28 @@ def collect(args):
             return {"blocking": plain, "stream": streamed}
         cell("streaming", streaming)
 
+        def restored_rows(name, prompt):
+            head = prompt[:prompt.rfind("<|im_start|>")]
+            count, _ = server.request(name, {"model": "gate", "prompt": head}, "/v1/tokenize")
+            return count["count"]
+
         def cache_q4():
-            cold, _ = req("cache-cold", body(salt="cache"))
-            warm, _ = req("cache-warm", body(PROMPT + CONTINUATION, "cache"))
-            control, _ = req("cache-control", body(PROMPT + CONTINUATION, "cache-fresh"))
-            reuse_check(cold, warm, control)
-            red["fresh_namespace_is_not_reuse"] = rejected(lambda: reuse_check(cold, control, control))
-            return {"cold": cold, "warm": warm, "control": control}
+            first = turn(PROMPT)
+            second = next_turn(first, "Alice reads the patch, Bob checks the tests and Carol verifies the documentation.",
+                               "Now list the three people in reverse order.")
+            cold, _ = req("cache-cold", body(first, "cache"))
+            warm, _ = req("cache-warm", body(second, "cache"))
+            control, _ = req("cache-control", body(second, "cache-fresh"))
+            restored = restored_rows("cache-restorable", first)
+            reuse_check(cold, warm, control, restored)
+            red["fresh_namespace_is_not_reuse"] = rejected(lambda: reuse_check(cold, control, control, restored))
+            # a prompt with no turn header keeps no restorable point
+            plain_cold, _ = req("plain-cold", body(salt="plain"))
+            plain_next, _ = req("plain-next", body(PROMPT + CONTINUATION, "plain"))
+            require(plain_cold["cached_tokens"] == plain_next["cached_tokens"] == 0,
+                    "a headerless prompt was reused at its arbitrary end")
+            return {"cold": cold, "warm": warm, "control": control, "restored_rows": restored,
+                    "plain_cold": plain_cold, "plain_next": plain_next}
 
         def cache():
             start = len(server.lines)
@@ -398,18 +426,22 @@ def collect(args):
 
         def long_context():
             prompt = ("Read the numbered archive. Preserve the order of all entries.\n"
-                      + "The archive contains red blue green gold silver white black.\n" * (480 if q4 else 520)
+                      + "The archive contains red blue green gold silver white black.\n" * (540 if q4 else 520)
                       + "List the colors from the archive:\n")
             tokens, _ = server.request("long-tokenize", {"model": "gate", "prompt": prompt}, "/v1/tokenize")
             # qwen4_moe extends the prompt by CONTINUATION inside the same 8192-token envelope
             ceiling = 7900 if q4 else 8128
             require(6000 <= tokens["count"] <= ceiling, f"long fixture has {tokens['count']} tokens outside declared band")
             if q4:
-                cold, _ = req("long-cold", body(prompt, "long"))
-                warm, _ = req("long-warm", body(prompt + CONTINUATION, "long"))
-                control, _ = req("long-control", body(prompt + CONTINUATION, "long-fresh"))
-                reuse_check(cold, warm, control)
-                require(cold["prompt_tokens"] == tokens["count"], "tokenize/usage mismatch")
+                first = turn(prompt)
+                second = next_turn(first, "red, blue, green, gold, silver, white, black.",
+                                   "Which color comes fourth?")
+                cold, _ = req("long-cold", body(first, "long"))
+                warm, _ = req("long-warm", body(second, "long"))
+                control, _ = req("long-control", body(second, "long-fresh"))
+                reuse_check(cold, warm, control, restored_rows("long-restorable", first))
+                require(cold["prompt_tokens"] > tokens["count"], "tokenize/usage mismatch")
+                require(warm["prompt_tokens"] + 64 <= 8192, "the warm turn exceeds the context envelope")
                 return {"cold": cold, "warm": warm, "control": control, "context_envelope": 8192,
                         "tested_prompt_tokens": tokens["count"], "generation_budget": 64}
             start = len(server.lines)
