@@ -624,8 +624,10 @@ struct Active {
     prompt: Vec<u32>,
     /// prompt positions already in the state (reused + prefilled)
     filled: usize,
+    /// the prompt's turn headers past the restored rows: every one is a prefill boundary
+    headers: Vec<usize>,
     /// where the prompt's restorable point goes: the start of its last turn header (the
-    /// generation prompt a later turn renders differently), else the prompt's end
+    /// generation prompt a later turn renders differently); `usize::MAX` (none) without a header
     snap_at: usize,
     cached: usize,
     stream: Stream,
@@ -791,8 +793,18 @@ fn pick_slot(
         .map(|(i, _)| (i, 0))
 }
 
-fn finish(mut a: Active, slots: &mut [Slot], health: &Arc<RouteHealth>) {
+fn finish(name: &str, mut a: Active, slots: &mut [Slot], health: &Arc<RouteHealth>) {
     let elapsed = a.t0.elapsed().as_secs_f64();
+    if a.stream.client_gone && !a.fault {
+        eprintln!(
+            "[abort] client disconnected: model {name:?}, prompt {} ({} cached, {} fed), {} tokens out; slot {} freed",
+            a.prompt.len(),
+            a.cached,
+            a.filled,
+            a.stream.ids.len(),
+            a.slot
+        );
+    }
     if !a.fault {
         a.stream.finish(a.prompt.len(), a.cached, elapsed);
     }
@@ -822,10 +834,18 @@ fn finish(mut a: Active, slots: &mut [Slot], health: &Arc<RouteHealth>) {
     health.end_request();
 }
 
-/// The snapshot splits the prompt at its own turn boundary. No row count
-/// from another request enters this schedule.
-fn prefill_end(filled: usize, len: usize, snap_at: usize, chunk: usize) -> usize {
-    let limit = if filled < snap_at { snap_at } else { len };
+/// The end of the next prefill call: at most `chunk` rows, and never across a turn header of the
+/// prompt itself. A prompt therefore splits at EVERY header whether its prefix was restored or
+/// prefilled fresh, and a restorable point sits only at a header, so a request served from a
+/// restored point makes exactly the calls a fresh prefill makes (one numeric program per request).
+/// No row count from another request enters this schedule.
+fn prefill_end(filled: usize, len: usize, headers: &[usize], chunk: usize) -> usize {
+    let limit = headers
+        .iter()
+        .copied()
+        .find(|&h| h > filled)
+        .unwrap_or(len)
+        .min(len);
     filled.saturating_add(chunk).min(limit)
 }
 
@@ -1010,11 +1030,18 @@ fn serve_loop(
                 stop: None,
                 client_gone: false,
             };
-            let snap_at = cfg
+            // every turn header past the restored rows is a prefill boundary; the restorable point
+            // is the last one. A prompt with no header gets no point: an arbitrary prompt end is
+            // not a boundary a fresh prefill of a longer prompt would split at.
+            let headers: Vec<usize> = cfg
                 .turn_start
-                .and_then(|id| pr.prompt.iter().rposition(|&t| t == id))
-                .filter(|&at| at > reused)
-                .unwrap_or(pr.prompt.len());
+                .map(|id| {
+                    (reused + 1..pr.prompt.len())
+                        .filter(|&i| pr.prompt[i] == id)
+                        .collect()
+                })
+                .unwrap_or_default();
+            let snap_at = headers.last().copied().unwrap_or(usize::MAX);
             if let Some(t) = pr.req.ttft.as_ref() {
                 t.mark_prime_start();
             }
@@ -1029,6 +1056,7 @@ fn serve_loop(
                 slot: si,
                 prompt: pr.prompt,
                 filled: reused,
+                headers,
                 snap_at,
                 cached: reused,
                 stream,
@@ -1047,7 +1075,7 @@ fn serve_loop(
         if let Some(i) = act.iter().position(|a| a.filled < a.prompt.len()) {
             let a = &mut act[i];
             let s0 = a.filled;
-            let s1 = prefill_end(s0, a.prompt.len(), a.snap_at, cfg.chunk);
+            let s1 = prefill_end(s0, a.prompt.len(), &a.headers, cfg.chunk);
             let si = a.slot;
             let called = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
                 let mut st = slots[si]
@@ -1217,7 +1245,7 @@ fn serve_loop(
         done.dedup();
         for &i in done.iter().rev() {
             let a = act.remove(i);
-            finish(a, &mut slots, health);
+            finish(&cfg.name, a, &mut slots, health);
         }
     }
 }
@@ -1276,20 +1304,45 @@ mod tests {
         std::fs::remove_dir_all(&bundle).unwrap();
     }
 
+    fn ends(mut filled: usize, len: usize, headers: &[usize], chunk: usize) -> Vec<usize> {
+        let mut ends = vec![];
+        while filled < len {
+            let end = prefill_end(filled, len, headers, chunk);
+            assert!(filled < end && end <= len && end - filled <= chunk);
+            ends.push(end);
+            filled = end;
+        }
+        ends
+    }
+
     #[test]
     fn prefill_respects_the_turn_boundary_and_fresh_suffix() {
-        let ends = |mut filled, len, snap_at, chunk| {
-            let mut ends = vec![];
-            while filled < len {
-                let end = prefill_end(filled, len, snap_at, chunk);
-                assert!(filled < end && end <= len && end - filled <= chunk);
-                ends.push(end);
-                filled = end;
+        assert_eq!(ends(0, 301, &[173], 128), [128, 173, 301]);
+        assert_eq!(ends(173, 301, &[173], 128), [301]);
+        assert_eq!(ends(300, 301, &[], usize::MAX), [301]);
+        assert_eq!(ends(0, 301, &[], 128), [128, 256, 301]);
+    }
+
+    /// A request restored at any turn header makes exactly the remaining calls of a fresh
+    /// prefill of the same prompt: the prefix it restored was built by those same calls.
+    #[test]
+    fn a_restored_header_resumes_the_fresh_schedule() {
+        let headers = [40, 100, 173, 250, 260];
+        for chunk in [16, 64, 128, 4096] {
+            let fresh = ends(0, 301, &headers, chunk);
+            for &h in &headers {
+                assert!(
+                    fresh.contains(&h),
+                    "fresh prefill splits at every header ({h}, {chunk})"
+                );
+                let rest: Vec<usize> = fresh.iter().copied().filter(|&e| e > h).collect();
+                let later: Vec<usize> = headers.iter().copied().filter(|&x| x > h).collect();
+                assert_eq!(
+                    ends(h, 301, &later, chunk),
+                    rest,
+                    "restore at {h}, chunk {chunk}"
+                );
             }
-            ends
-        };
-        assert_eq!(ends(0, 301, 173, 128), [128, 173, 301]);
-        assert_eq!(ends(173, 301, 173, 128), [301]);
-        assert_eq!(ends(300, 301, 301, usize::MAX), [301]);
+        }
     }
 }
