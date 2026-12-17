@@ -316,6 +316,14 @@ enum NgramTable {
         rows_per_shard: usize,
         scale: f32,
     },
+    /// A BF16 n-gram table read in place from the checkpoint's shard files (`LoadOptions::
+    /// ngram_mapped` on the official BF16 source): file-backed pages instead of a 38 GB
+    /// anonymous copy. Rows decode exactly like `Bf16`.
+    Bf16Mapped {
+        /// (mapping, byte offset of the shard tensor) in shard order.
+        shards: Vec<(std::sync::Arc<memmap2::Mmap>, usize)>,
+        rows_per_shard: usize,
+    },
     /// NVFP4 table in host RAM (the Flare checkpoint layout, `Qwen4ExpGpu::load_ngram_nvfp4`):
     /// per row `head_dim/2` code bytes (e2m1 pairs, low nibble first) and `head_dim/16` e4m3
     /// block scales, one F32 tensor scale. Row value = (e2m1 * block scale) * scale2: the first
@@ -342,6 +350,10 @@ impl NgramTable {
                 rows_per_shard,
                 ..
             } => (shards.as_slice(), *rows_per_shard, head_dim),
+            Self::Bf16Mapped {
+                shards,
+                rows_per_shard,
+            } => (shards.as_slice(), *rows_per_shard, head_dim * 2),
             Self::Exl3(table) => {
                 // Each ring stores a two-byte scale as well as its 8-bit codes.
                 // Include both pages when a row straddles their boundary.
@@ -393,6 +405,10 @@ impl NgramTable {
                 rows_per_shard,
                 ..
             } => shards.len() * rows_per_shard,
+            Self::Bf16Mapped {
+                shards,
+                rows_per_shard,
+            } => shards.len() * rows_per_shard,
             Self::Nvfp4 { codes, .. } => codes.len() * 2 / head_dim,
         }
     }
@@ -425,6 +441,17 @@ impl NgramTable {
                 let at = start + (row % rows_per_shard) * head_dim;
                 for (out, &b) in dst.iter_mut().zip(&map[at..at + head_dim]) {
                     *out = memra_gguf::dsv41_forward::e4m3(b) * *scale;
+                }
+            }
+            Self::Bf16Mapped {
+                shards,
+                rows_per_shard,
+            } => {
+                let (map, start) = &shards[row / rows_per_shard];
+                let at = start + (row % rows_per_shard) * head_dim * 2;
+                for (i, out) in dst.iter_mut().enumerate() {
+                    let b = u16::from_le_bytes([map[at + 2 * i], map[at + 2 * i + 1]]);
+                    *out = f32::from_bits(u32::from(b) << 16);
                 }
             }
             Self::Nvfp4 {
@@ -19438,9 +19465,11 @@ impl Qwen4ExpGpu {
                 NgramTable::Fp8E4m3 { .. }
                 | NgramTable::Exl3(_)
                 | NgramTable::Fp8E4m3Mapped { .. }
+                | NgramTable::Bf16Mapped { .. }
                 | NgramTable::Nvfp4 { .. } => {
                     return Err(
-                        "PLE tier: the FP8/NVFP4 n-gram tables have no tier encoding yet".into(),
+                        "PLE tier: the FP8/NVFP4 and mapped n-gram tables have no tier encoding yet"
+                            .into(),
                     );
                 }
             };
@@ -23067,11 +23096,21 @@ pub fn read_checkpoint_with(dir: &std::path::Path, opts: LoadOptions) -> Res<Loa
         }
     }
     let contract = if pack.family == "qwen4_moe" {
+        // The official BF16 source keeps fused expert banks (the pack's SOURCE_LAYOUT, the same
+        // probe the census binder uses); the NVFP4 and EXL3 artifacts carry per-expert rows.
+        let source = !packed
+            && model
+                .raw("model.language_model.layers.0.mlp.experts.gate_up_proj")
+                .is_some();
         tensor_contract_for_layout(
             &cfg,
             &plan,
             memra_gguf::tensor_contract::CheckpointDialect::HfSafetensors,
-            memra_gguf::model_packs::qwen4_moe::ARTIFACT_LAYOUT,
+            if source {
+                memra_gguf::model_packs::qwen4_moe::SOURCE_LAYOUT
+            } else {
+                memra_gguf::model_packs::qwen4_moe::ARTIFACT_LAYOUT
+            },
         )?
     } else {
         // Dialect probe: layer 0 is always MoE; the mint un-fuses its experts.
@@ -23112,6 +23151,11 @@ pub fn read_checkpoint_with(dir: &std::path::Path, opts: LoadOptions) -> Res<Loa
         u32,
         (Vec<(std::sync::Arc<memmap2::Mmap>, usize)>, usize),
     > = Default::default();
+    #[allow(clippy::type_complexity)]
+    let mut bf16_mapped: std::collections::BTreeMap<
+        u32,
+        (Vec<(std::sync::Arc<memmap2::Mmap>, usize)>, usize),
+    > = Default::default();
     let mut table_scales: std::collections::BTreeMap<u32, f32> = Default::default();
     let n_trunk = plan.layers.len() as u32;
 
@@ -23148,9 +23192,9 @@ pub fn read_checkpoint_with(dir: &std::path::Path, opts: LoadOptions) -> Res<Loa
                     memra_gguf::tensor_contract::FloatType::Fp8E4m3,
                 );
             let dtype = if fp8 { "F8_E4M3" } else { "BF16" };
-            if fp8 && opts.ngram_mapped {
+            if opts.ngram_mapped {
                 let rows = requirement.shape[0] as usize;
-                let row_bytes = requirement.shape[1] as usize;
+                let row_bytes = requirement.shape[1] as usize * if fp8 { 1 } else { 2 };
                 let mut shards = Vec::with_capacity(requirement.names.len());
                 for name in &requirement.names {
                     let info = model
@@ -23173,7 +23217,11 @@ pub fn read_checkpoint_with(dir: &std::path::Path, opts: LoadOptions) -> Res<Loa
                     }
                     shards.push((map, start));
                 }
-                fp8_mapped.insert(layer, (shards, rows));
+                if fp8 {
+                    fp8_mapped.insert(layer, (shards, rows));
+                } else {
+                    bf16_mapped.insert(layer, (shards, rows));
+                }
                 continue;
             }
             let mut bytes = Vec::new();
@@ -23389,6 +23437,15 @@ pub fn read_checkpoint_with(dir: &std::path::Path, opts: LoadOptions) -> Res<Loa
                 shards,
                 rows_per_shard,
                 scale,
+            },
+        );
+    }
+    for (layer, (shards, rows_per_shard)) in bf16_mapped {
+        tables.insert(
+            layer,
+            NgramTable::Bf16Mapped {
+                shards,
+                rows_per_shard,
             },
         );
     }
@@ -27353,6 +27410,55 @@ impl Qwen4ExpGpu {
 }
 
 #[cfg(test)]
+mod ngram_table_tests {
+    use super::NgramTable;
+    use std::io::Write as _;
+
+    /// A BF16 table read in place from two mapped shards (each at a non-zero file offset, as
+    /// in a safetensors data section) gathers exactly the rows of the in-RAM copy.
+    #[test]
+    fn mapped_bf16_table_gathers_the_same_rows_as_the_copy() {
+        let (head_dim, rows_per_shard, offset) = (8usize, 5usize, 24usize);
+        let values: Vec<u16> = (0..2 * rows_per_shard * head_dim)
+            .map(|i| (0x3f80u16).wrapping_add((i as u16).wrapping_mul(37)))
+            .collect();
+        let bytes: Vec<u8> = values.iter().flat_map(|v| v.to_le_bytes()).collect();
+        let shard_bytes = rows_per_shard * head_dim * 2;
+        let dir = std::env::temp_dir().join(format!("q4e-ngram-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let mut shards = Vec::new();
+        for s in 0..2 {
+            let path = dir.join(format!("shard-{s}.bin"));
+            let mut f = std::fs::File::create(&path).unwrap();
+            f.write_all(&vec![0xa5; offset]).unwrap();
+            f.write_all(&bytes[s * shard_bytes..(s + 1) * shard_bytes])
+                .unwrap();
+            f.sync_all().unwrap();
+            let file = std::fs::File::open(&path).unwrap();
+            let map = unsafe { memmap2::Mmap::map(&file) }.unwrap();
+            shards.push((std::sync::Arc::new(map), offset));
+        }
+        let copy = NgramTable::Bf16(bytes.clone());
+        let mapped = NgramTable::Bf16Mapped {
+            shards,
+            rows_per_shard,
+        };
+        assert_eq!(mapped.rows(head_dim), copy.rows(head_dim));
+        let (mut a, mut b) = (vec![0f32; head_dim], vec![0f32; head_dim]);
+        for row in 0..2 * rows_per_shard {
+            copy.gather_into(row, head_dim, &mut a);
+            mapped.gather_into(row, head_dim, &mut b);
+            assert_eq!(
+                a.iter().map(|v| v.to_bits()).collect::<Vec<_>>(),
+                b.iter().map(|v| v.to_bits()).collect::<Vec<_>>(),
+                "row {row}"
+            );
+        }
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+}
+
+#[cfg(test)]
 mod sel_group_tests {
     use super::*;
 
@@ -27911,6 +28017,7 @@ impl Qwen4ExpGpu {
             | NgramTable::Exl3(_)
             | NgramTable::Fp8E4m3 { .. }
             | NgramTable::Fp8E4m3Mapped { .. }
+            | NgramTable::Bf16Mapped { .. }
             | NgramTable::Nvfp4 { .. } => {
                 return Err("PLE rows gate requires the F32 tiny fixture".into());
             }
