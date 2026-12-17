@@ -140,6 +140,10 @@ mod multi_choice;
 mod prefill_receipt;
 pub mod prime_fairness;
 mod qwen4exp_serve;
+/// The qwen4_moe route's checkpoint-gate entry points (the `qwen4-moe-route-checkpoint` binary).
+pub mod qwen4_moe_checkpoint {
+    pub use crate::qwen4exp_serve::{CHECKPOINT_CLASS, checkpoint_logits, served_numeric_class};
+}
 mod request_log;
 mod request_metrics;
 mod responses_api;

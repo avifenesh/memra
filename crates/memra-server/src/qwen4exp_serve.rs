@@ -255,8 +255,39 @@ pub fn load(name: &str, dir: &Path, tok: Arc<Tokenizer>) -> Result<Qwen4ExpModel
             Path::new(&bundle).display()
         );
     }
+    let cfg = route_cfg(name, dir, &config_text, tok.clone())?;
+    let sessions = cfg.sessions;
+    let (ready_tx, ready_rx) = std::sync::mpsc::channel::<Result<Ready, String>>();
+    let (start_tx, start_rx) = std::sync::mpsc::channel::<Start>();
+    let handle = std::thread::Builder::new()
+        .name(format!("q4e-serve-{name}"))
+        .spawn(move || engine_thread(cfg, ready_tx, start_rx))
+        .map_err(|e| format!("spawn the qwen4_moe serving thread: {e}"))?;
+    THREADS
+        .lock()
+        .unwrap_or_else(|p| p.into_inner())
+        .push(handle);
+    let ready = ready_rx
+        .recv()
+        .map_err(|_| format!("qwen4_moe model {name:?}: the serving thread died loading"))??;
+    Ok(Qwen4ExpModel {
+        tok,
+        max_seq: ready.max_seq,
+        sessions,
+        start: start_tx,
+    })
+}
+
+/// The route's configuration from the model directory and the environment, shared by the
+/// serving thread and the checkpoint runner so both run one program.
+fn route_cfg(
+    name: &str,
+    dir: &Path,
+    config_text: &str,
+    tok: Arc<Tokenizer>,
+) -> Result<EngineCfg, String> {
     let json: serde_json::Value =
-        serde_json::from_str(&config_text).map_err(|e| format!("qwen4_moe {name:?}: {e}"))?;
+        serde_json::from_str(config_text).map_err(|e| format!("qwen4_moe {name:?}: {e}"))?;
     let declared = json
         .get("text_config")
         .unwrap_or(&json)
@@ -319,25 +350,79 @@ pub fn load(name: &str, dir: &Path, tok: Arc<Tokenizer>) -> Result<Qwen4ExpModel
         promote_reserve_mib,
         experts_device,
     };
-    let (ready_tx, ready_rx) = std::sync::mpsc::channel::<Result<Ready, String>>();
-    let (start_tx, start_rx) = std::sync::mpsc::channel::<Start>();
-    let handle = std::thread::Builder::new()
-        .name(format!("q4e-serve-{name}"))
-        .spawn(move || engine_thread(cfg, ready_tx, start_rx))
-        .map_err(|e| format!("spawn the qwen4_moe serving thread: {e}"))?;
-    THREADS
-        .lock()
-        .unwrap_or_else(|p| p.into_inner())
-        .push(handle);
-    let ready = ready_rx
-        .recv()
-        .map_err(|_| format!("qwen4_moe model {name:?}: the serving thread died loading"))??;
-    Ok(Qwen4ExpModel {
-        tok,
-        max_seq: ready.max_seq,
-        sessions,
-        start: start_tx,
-    })
+    Ok(cfg)
+}
+
+/// The numeric class of the program the route runs with the seams now set. The F32 class
+/// holds only with every seam that stores or computes values in fewer bits off: KV and
+/// indexer-cache quantization, the W8 trunk, the W4 prefill MoE and the BF16 router. The
+/// route's defaults quantize the KV cache, the indexer cache and the trunk, so they are in no
+/// declared class.
+pub fn served_numeric_class() -> Result<&'static str, String> {
+    use memra_engine::qwen4exp_gpu as q;
+    let mut lossy: Vec<String> = ["kvq", "kvv8", "trunkw8", "pfw4", "routerb16"]
+        .into_iter()
+        .filter(|s| q::seam_state(s) != Some(false))
+        .map(str::to_string)
+        .collect();
+    if q::idxq_mode_name() != "f32" {
+        lossy.push(format!("idxq={}", q::idxq_mode_name()));
+    }
+    if lossy.is_empty() {
+        Ok(CHECKPOINT_CLASS)
+    } else {
+        Err(format!(
+            "the route's seams {} store or compute values in fewer bits; no declared numeric \
+             class covers them (set MEMRA_Q4E_SEAMS=kvq=0,kvv8=0,trunkw8=0,pfw4=0,routerb16=0,idxq=f32)",
+            lossy.join(",")
+        ))
+    }
+}
+
+pub const CHECKPOINT_CLASS: &str = "source-weights-float32-accumulation";
+
+/// The checkpoint gate's native side for this route: bring the route up exactly as the
+/// serving thread does (same configuration, seams, residency and warm-up), then prefill
+/// `tokens` with the route's own prefill schedule and return the last row's logits with the
+/// numeric class of the program that produced them.
+pub fn checkpoint_logits(
+    dir: &Path,
+    tok: Arc<Tokenizer>,
+    tokens: &[u32],
+) -> Result<(&'static str, Vec<f32>), String> {
+    if tokens.is_empty() {
+        return Err("no tokens".into());
+    }
+    let config_text = std::fs::read_to_string(dir.join("config.json"))
+        .map_err(|e| format!("config.json: {e}"))?;
+    let cfg = route_cfg("checkpoint", dir, &config_text, tok)?;
+    let up = bring_up(&cfg)?;
+    let class = served_numeric_class()?;
+    let err = |e: Box<dyn std::error::Error>| e.to_string();
+    let mut st = up
+        .model
+        .alloc_state_reserve(&up.e, tokens.len() + 10, cfg.chunk, None)
+        .map_err(err)?;
+    let headers: Vec<usize> = cfg
+        .turn_start
+        .map(|id| (1..tokens.len()).filter(|&i| tokens[i] == id).collect())
+        .unwrap_or_default();
+    let (mut filled, mut last) = (0, Vec::new());
+    while filled < tokens.len() {
+        let end = prefill_end(filled, tokens.len(), &headers, cfg.chunk);
+        last = up
+            .model
+            .prefill_extend_ahead(
+                &up.e,
+                &tokens[filled..end],
+                &mut st,
+                cfg.chunk,
+                &tokens[end..],
+            )
+            .map_err(err)?;
+        filled = end;
+    }
+    Ok((class, last))
 }
 
 struct ExitLatch(Arc<RouteHealth>, Option<String>);
