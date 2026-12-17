@@ -14,7 +14,7 @@ All three runs produce the same top 10. Against the GPU oracle, the native run d
 
 ## Serve
 
-`memra model verify serve` started `memra-server` (sm_121a) on the same source with this bundle's lock, waited for `/readyz` and sent one `/v1/completions` request for "Hello" with one output token. The qwen4_moe route answered "," in 0.098 s ([response](serve-response.json), [server log](raw/memra-server.log)). The receipt binds lock `d109a561…` and the server binary.
+`memra model verify serve` started `memra-server` (sm_121a) on the same source with this bundle's lock, waited for `/readyz` and sent one `/v1/completions` request for "Hello" with one output token. The first pass, at `beca388`, answered "," in 0.098 s ([receipts](raw/serve-beca388/)). After the prefill fix below, the gate ran again on the final head `ecc14bf`, with `memra` and `memra-server` built from a clean clone of it. It answered "," again, in 0.097 s ([response](serve-response.json), [server log](raw/memra-server.log)). The receipt binds lock `d109a561…` and the server binary `05c851ef…`.
 
 Three attempts failed before that, and each failure led to a fix ([raw/serve-attempts/](raw/serve-attempts/)):
 

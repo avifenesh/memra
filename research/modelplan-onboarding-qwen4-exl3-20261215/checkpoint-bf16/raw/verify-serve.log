@@ -1,22 +1,22 @@
 family=qwen4_moe verified=Serve
-	Command being timed: "<run>/target/release/memra model verify serve <source> --against qwen4_moe --out <run>/bundle-band --native-runner <run>/target-gpu/release/memra-server"
-	User time (seconds): 13.85
-	System time (seconds): 33.96
-	Percent of CPU this job got: 53%
-	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:28.81
+	Command being timed: "<run>/qual-src/target/release/memra model verify serve <source> --against qwen4_moe --out <run>/bundle-serve-final --native-runner <run>/qual-src/target/release/memra-server"
+	User time (seconds): 12.94
+	System time (seconds): 35.79
+	Percent of CPU this job got: 54%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:29.16
 	Average shared text size (kbytes): 0
 	Average unshared data size (kbytes): 0
 	Average stack size (kbytes): 0
 	Average total size (kbytes): 0
-	Maximum resident set size (kbytes): 121447552
+	Maximum resident set size (kbytes): 121568188
 	Average resident set size (kbytes): 0
-	Major (requiring I/O) page faults: 1275
-	Minor (reclaiming a frame) page faults: 37293057
-	Voluntary context switches: 272960
-	Involuntary context switches: 633
+	Major (requiring I/O) page faults: 1289
+	Minor (reclaiming a frame) page faults: 37232865
+	Voluntary context switches: 272790
+	Involuntary context switches: 683
 	Swaps: 0
-	File system inputs: 137994056
-	File system outputs: 107136
+	File system inputs: 138132176
+	File system outputs: 48
 	Socket messages sent: 0
 	Socket messages received: 0
 	Signals delivered: 0
