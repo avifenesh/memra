@@ -404,9 +404,11 @@ impl RouteContract {
         // a session's state is sized to its prompt plus budget; an allocation that fails frees
         // the idle sessions and retries once, then fails the request
         .implemented(PolicySurface::MemoryCost, "alloc_state_reserve(")
-        .refused(
+        // the bundle must name this checkpoint and plan; the route runs the qwen4_exp engine's
+        // own program
+        .implemented(
             PolicySurface::RewriteQualification,
-            "the qwen4_moe route runs the qwen4_exp engine's own program",
+            "install_q4e_rewrite_bundle(",
         )
         // a prompt's prefill yields between chunks: each step runs one chunk, then every
         // generating request's decode
@@ -744,6 +746,26 @@ mod tests {
             );
         }
         assert!(route.describe().contains("route=hy4f-thread"));
+    }
+
+    /// The qwen4_moe route consumes the bundle (`qwen4exp_serve::install_q4e_rewrite_bundle`
+    /// checks it names this checkpoint and plan) and declares every surface implemented.
+    #[test]
+    fn a_qwen4exp_route_honors_an_armed_rewrite_bundle_and_declares_every_surface() {
+        let env = |var: &str| (var == "MEMRA_REWRITE_BUNDLE").then(|| "/tmp/bundle".to_string());
+        let mut only = RouteRegistry::default();
+        only.register(RouteContract::qwen4exp_thread("q4e", 4));
+        only.check(&no_env).unwrap();
+        only.check(&env).unwrap();
+        let route = only.contract_for("q4e").unwrap();
+        for surface in PolicySurface::ALL {
+            assert!(
+                matches!(route.decl(surface), Some(PolicyDecl::Implemented { .. })),
+                "{}",
+                surface.name()
+            );
+        }
+        assert!(route.describe().contains("route=qwen4exp-thread"));
     }
 
     #[test]

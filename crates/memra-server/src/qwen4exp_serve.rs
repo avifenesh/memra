@@ -178,9 +178,83 @@ fn env_usize(key: &str, default: usize) -> Result<usize, String> {
     }
 }
 
+/// The plan hash `memra model` writes to `artifact.lock` (`plan_sha256`).
+fn plan_sha256(plan: &memra_gguf::model_plan::ModelPlan) -> String {
+    use sha2::Digest;
+    sha2::Sha256::digest(format!("{plan:#?}\n").as_bytes())
+        .iter()
+        .map(|x| format!("{x:02x}"))
+        .collect()
+}
+
+/// An armed `MEMRA_REWRITE_BUNDLE` must name this checkpoint and plan: the lock's family is
+/// `qwen4_moe`, its `config_sha256` is this directory's `config.json` and its `plan_sha256` is the
+/// plan this binary compiles from it. Any rewrite receipts it carries must load against that plan.
+/// The route then runs the qwen4_exp engine's own program; it executes no plan rewrite.
+pub(crate) fn install_q4e_rewrite_bundle(bundle: &Path, dir: &Path) -> Result<String, String> {
+    use sha2::Digest;
+    let lock = std::fs::read_to_string(bundle.join("artifact.lock"))
+        .map_err(|e| format!("rewrite bundle {}: artifact.lock: {e}", bundle.display()))?;
+    let field = |k: &str| {
+        lock.lines()
+            .find_map(|l| l.strip_prefix(&format!("{k}=")))
+            .map(str::to_string)
+    };
+    if field("family").as_deref() != Some("qwen4_moe") {
+        return Err(format!(
+            "rewrite bundle {}: artifact.lock family {:?} is not qwen4_moe",
+            bundle.display(),
+            field("family")
+        ));
+    }
+    let config = std::fs::read(dir.join("config.json")).map_err(|e| e.to_string())?;
+    let config_hash: String = sha2::Sha256::digest(&config)
+        .iter()
+        .map(|x| format!("{x:02x}"))
+        .collect();
+    if field("config_sha256").as_deref() != Some(config_hash.as_str()) {
+        return Err(format!(
+            "rewrite bundle {}: artifact.lock config_sha256 does not match {}",
+            bundle.display(),
+            dir.join("config.json").display()
+        ));
+    }
+    let plan = qwen4_moe_plan(dir)?;
+    let plan_hash = plan_sha256(&plan);
+    if field("plan_sha256").as_deref() != Some(plan_hash.as_str()) {
+        return Err(format!(
+            "rewrite bundle {}: artifact.lock plan_sha256 {:?} is not this binary's plan {plan_hash}",
+            bundle.display(),
+            field("plan_sha256")
+        ));
+    }
+    if bundle.join("rewrite-receipts.tsv").exists() {
+        memra_gguf::execution_manifest::RewriteQualifications::load(bundle, &plan)
+            .map_err(|e| format!("rewrite bundle {}: {e}", bundle.display()))?;
+    }
+    Ok(plan_hash)
+}
+
+fn qwen4_moe_plan(dir: &Path) -> Result<memra_gguf::model_plan::ModelPlan, String> {
+    let mc = memra_gguf::config::ModelConfig::from_config_json(&dir.join("config.json"))
+        .map_err(|e| format!("qwen4_moe config.json: {e}"))?;
+    let pack = memra_gguf::model_packs::by_alias("qwen4_moe")
+        .ok_or("the qwen4_moe pack is not in this build")?;
+    pack.compile_plan(&mc).map_err(|e| e.to_string())
+}
+
 pub fn load(name: &str, dir: &Path, tok: Arc<Tokenizer>) -> Result<Qwen4ExpModel, String> {
     let config_text = std::fs::read_to_string(dir.join("config.json"))
         .map_err(|e| format!("qwen4_moe model {name:?}: config.json: {e}"))?;
+    if let Some(bundle) = std::env::var_os("MEMRA_REWRITE_BUNDLE") {
+        let plan = install_q4e_rewrite_bundle(Path::new(&bundle), dir)
+            .map_err(|e| format!("qwen4_moe model {name:?}: {e}"))?;
+        eprintln!(
+            "[qwen4exp-serve] {name}: rewrite bundle {} installed for plan {plan}; the route runs \
+             the qwen4_exp engine's own program, no rewrite",
+            Path::new(&bundle).display()
+        );
+    }
     let json: serde_json::Value =
         serde_json::from_str(&config_text).map_err(|e| format!("qwen4_moe {name:?}: {e}"))?;
     let declared = json
@@ -1139,6 +1213,56 @@ fn serve_loop(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The bundle check accepts a lock naming this config and the plan `memra model` recorded
+    /// for it (the BF16 source lock in research/modelplan-onboarding-qwen4-exl3-20261215/
+    /// checkpoint-bf16/artifact.lock carries the same plan_sha256), and refuses a lock that
+    /// names another family, config or plan.
+    #[test]
+    fn rewrite_bundle_must_name_this_config_and_plan() {
+        use sha2::Digest;
+        let raw = Path::new(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../research/qwen4moe-5090-20261212/raw"
+        ));
+        let config = std::fs::read(raw.join("config.json"))
+            .expect("the tracked qwen4_moe config fixture is required");
+        let config_hash: String = sha2::Sha256::digest(&config)
+            .iter()
+            .map(|x| format!("{x:02x}"))
+            .collect();
+        let plan = "77d93420d0c6b5ac4a347b9efc06e804b11022846b4c2edfa60af98d2ebc6866";
+        let bundle = std::env::temp_dir().join(format!("q4e-bundle-{}", std::process::id()));
+        std::fs::create_dir_all(&bundle).unwrap();
+        let write = |family: &str, config: &str, plan: &str| {
+            std::fs::write(
+                bundle.join("artifact.lock"),
+                format!("family={family}\nconfig_sha256={config}\nplan_sha256={plan}\n"),
+            )
+            .unwrap();
+        };
+        write("qwen4_moe", &config_hash, plan);
+        assert_eq!(install_q4e_rewrite_bundle(&bundle, raw).unwrap(), plan);
+        write("qwen4_exp", &config_hash, plan);
+        assert!(
+            install_q4e_rewrite_bundle(&bundle, raw)
+                .unwrap_err()
+                .contains("family")
+        );
+        write("qwen4_moe", &"0".repeat(64), plan);
+        assert!(
+            install_q4e_rewrite_bundle(&bundle, raw)
+                .unwrap_err()
+                .contains("config_sha256")
+        );
+        write("qwen4_moe", &config_hash, &"0".repeat(64));
+        assert!(
+            install_q4e_rewrite_bundle(&bundle, raw)
+                .unwrap_err()
+                .contains("plan_sha256")
+        );
+        std::fs::remove_dir_all(&bundle).unwrap();
+    }
 
     #[test]
     fn prefill_respects_the_turn_boundary_and_fresh_suffix() {
