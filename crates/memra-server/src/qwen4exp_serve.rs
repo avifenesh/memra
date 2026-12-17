@@ -874,6 +874,15 @@ fn serve_loop(
         while i < act.len() {
             if act[i].req.tx.is_closed() {
                 let a = act.remove(i);
+                eprintln!(
+                    "[abort] client disconnected: model {:?}, prompt {} ({} cached, {} fed), {} tokens out; slot {} freed",
+                    cfg.name,
+                    a.prompt.len(),
+                    a.cached,
+                    a.filled,
+                    a.stream.ids.len(),
+                    a.slot
+                );
                 slots[a.slot].busy = false;
                 if let Some(run) = a.run {
                     run.cancel();
