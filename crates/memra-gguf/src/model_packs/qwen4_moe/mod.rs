@@ -74,7 +74,22 @@ pub static PACK: ModelPack = ModelPack {
         max_rel: 1e-5,
         require_argmax: true,
     }),
-    checkpoint_parity_classes: &[],
+    // The official BF16 checkpoint (Qwen/Qwen4-35B-A3B@c93e56b) on the default 1,2,3,4 probe:
+    // Transformers 5.27.1 runs its own F32 program on the GB10 CPU and on its GPU (PyTorch
+    // reference GDN and conv kernels, TF32 off) and the two differ by up to 2.54e-5 across all
+    // 248,320 logits, with the same argmax and top 10. As for deepseek_v41, a native backend may
+    // sit twice that far from the source and must give the same argmax
+    // (research/modelplan-onboarding-qwen4-exl3-20261215/checkpoint-bf16/). The tiny gate keeps
+    // the 1e-5 band above.
+    checkpoint_parity_classes: &[ClassParityGate {
+        numeric_class: "source-weights-float32-accumulation",
+        gate: CheckpointParityGate {
+            max_abs: 5.1e-5,
+            max_rel: 0.0,
+            require_argmax: true,
+        },
+        tape: None,
+    }],
     checkpoint_probe: None,
     checkpoint_requests: &[],
     matches_config: |config| matches!(config.arch, Arch::Qwen4Moe) && config.qwen4exp.is_some(),
