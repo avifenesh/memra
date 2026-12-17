@@ -24,6 +24,10 @@ Three attempts failed before that, and each failure led to a fix ([raw/serve-att
 
 This was one request on one GB10. The five serving cells below ran next.
 
+## Route parity
+
+CheckpointParity above compares the F32 reference executor with Transformers. The serving route runs a different program, and it falls outside the F32 band: same argmax and top 10, logits up to 1.74e-3 apart ([route-parity/](route-parity/)). That is why the record stays NativeReference.
+
 ## Serving cells
 
 `tools/collect-serving-qualification.py --family qwen4_moe` ran the five cells at `043e620` against the same source and bundle. It used `memra-server` built for sm_121a from a clean clone of that commit, on one GB10 under its sparklock lease. All five passed, and `memra model qualify` accepts the [record](qualification-043e620/qualification.tsv). Context was 8,192 tokens with four sessions, temperature 0.
