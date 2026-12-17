@@ -381,6 +381,9 @@ fn bring_up(cfg: &EngineCfg) -> Result<Up, String> {
     let opts = LoadOptions {
         exl3_trunk_bf16: cfg.exl3 && std::env::var("MEMRA_Q4E_EXL3_TRUNK").as_deref() == Ok("bf16"),
         host_nvfp4_banks: !cfg.experts_device,
+        // `host` residency covers the BF16 source's fused banks too (raw BF16 in host memory,
+        // each routed expert upcast per call: the same values as device F32 banks)
+        host_bf16_banks: !cfg.experts_device,
         ngram_mapped: true,
         diet_at_load: true,
         load_mtp: false,
