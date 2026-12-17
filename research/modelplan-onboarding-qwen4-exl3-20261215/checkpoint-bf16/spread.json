@@ -117,6 +117,46 @@
   "hf_cpu_t16": "3229e9597fe0859e6a2965e788603295da739fab2b41608c0ce8be35829c9c81",
   "hf_cpu_t7": "3229e9597fe0859e6a2965e788603295da739fab2b41608c0ce8be35829c9c81",
   "hf_cpu_t1": "3229e9597fe0859e6a2965e788603295da739fab2b41608c0ce8be35829c9c81",
-  "native": "471457abce4cea299d7ad5ded8966ecf16939eac2ecc57b4e26cc935fb890c15"
- }
+  "native": "471457abce4cea299d7ad5ded8966ecf16939eac2ecc57b4e26cc935fb890c15",
+  "hf_gb10_gpu": "18683bd4ee1b31e9539986efe4f91f8c9be46e05106de60a6bba166ce6d15519"
+ },
+ "hf-cpu vs hf-gb10-gpu": {
+  "vocab": 248320,
+  "argmax": [
+   5,
+   5
+  ],
+  "top10_equal": true,
+  "max_abs": 0.000025391578674316406,
+  "mean_abs": 0.000003984362569898793,
+  "max_ref_abs": 14.309660911560059,
+  "max_logit": [
+   14.309660911560059,
+   14.309650421142578
+  ],
+  "min_equal_band": 0.000019786008629424025,
+  "violations_at_1e5": 943,
+  "violations_at_3e5": 0,
+  "violations_at_1e4": 0
+ },
+ "hf-gb10-gpu vs native": {
+  "vocab": 248320,
+  "argmax": [
+   5,
+   5
+  ],
+  "top10_equal": true,
+  "max_abs": 0.000029087066650390625,
+  "mean_abs": 0.000004692405001167609,
+  "max_ref_abs": 14.309650421142578,
+  "max_logit": [
+   14.309650421142578,
+   14.309651374816895
+  ],
+  "min_equal_band": 0.000022527439396031227,
+  "violations_at_1e5": 2606,
+  "violations_at_3e5": 0,
+  "violations_at_1e4": 0
+ },
+ "invalid_run_note": "A first GPU run used the flash-linear-attention Triton kernels (not an F32 reference path): max abs 0.70 and mean 0.11 against the CPU oracle; excluded. See raw/hf-gb10-gpu-fla-kernels-invalid.*"
 }

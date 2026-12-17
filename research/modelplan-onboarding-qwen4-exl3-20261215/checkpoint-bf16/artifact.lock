@@ -6,6 +6,7 @@ support=NativeReference
 checkpoint_atol=0.00001
 checkpoint_rtol=0.00001
 checkpoint_require_argmax=true
+checkpoint_class=source-weights-float32-accumulation atol=0.000051 rtol=0 require_argmax=true
 config_sha256=14f1a7430d1af641c545ad54bff3c0541994dc5a8061cd58245ff6f484a0b1ba
 census_sha256=ffbb818ac14e1acf71847fb7120a8da69f419eed040eeb875803ff3276152dcd
 plan_sha256=77d93420d0c6b5ac4a347b9efc06e804b11022846b4c2edfa60af98d2ebc6866

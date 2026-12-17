@@ -1,0 +1,71 @@
+W1217 02:13:58.131000 517047 torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W1217 02:13:58.163000 517047 torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+Loading weights:   0%|          | 0/975 [00:00<?, ?it/s]Loading weights:   6%|▌         | 60/975 [00:07<01:55,  7.91it/s]Loading weights: 100%|██████████| 975/975 [00:07<00:00, 127.97it/s]
+text decoder layers: model.layers
+[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is either not installed or doesn't support the device or the arguments of the inputs. This is correct but much slower.
+[transformers] `chunk_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is either not installed or doesn't support the device or the arguments of the inputs. This is correct but much slower.
+layer done in 1.10s
+layer done in 0.61s
+layer done in 0.50s
+layer done in 0.51s
+layer done in 0.48s
+layer done in 0.48s
+layer done in 0.47s
+layer done in 0.49s
+layer done in 0.49s
+layer done in 0.51s
+layer done in 0.49s
+layer done in 0.49s
+layer done in 0.50s
+layer done in 0.49s
+layer done in 0.47s
+layer done in 0.48s
+layer done in 0.50s
+layer done in 1.94s
+layer done in 1.08s
+layer done in 1.06s
+layer done in 1.07s
+layer done in 0.95s
+layer done in 1.09s
+layer done in 0.85s
+layer done in 0.48s
+layer done in 0.51s
+layer done in 0.48s
+layer done in 0.50s
+layer done in 0.49s
+layer done in 0.51s
+layer done in 0.49s
+layer done in 0.50s
+layer done in 0.48s
+layer done in 0.53s
+layer done in 0.49s
+layer done in 0.49s
+layer done in 0.49s
+layer done in 0.49s
+layer done in 0.48s
+layer done in 0.47s
+oracle done 5 14.309650421142578 {'torch.float32': 1021321216, 'torch.bfloat16': 54496744576}
+	Command being timed: "<venv>/bin/python -u <run>/capture_oracle_bf16table.py --device cuda-stream --model <source> --out <run>/hf-oracle-gpu.tsv --receipt <run>/hf-oracle-gpu.json"
+	User time (seconds): 20.14
+	System time (seconds): 120.89
+	Percent of CPU this job got: 351%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:40.17
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 113576228
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 164606
+	Minor (reclaiming a frame) page faults: 4359573
+	Voluntary context switches: 434324
+	Involuntary context switches: 1309
+	Swaps: 0
+	File system inputs: 218041288
+	File system outputs: 10504
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+exit 0

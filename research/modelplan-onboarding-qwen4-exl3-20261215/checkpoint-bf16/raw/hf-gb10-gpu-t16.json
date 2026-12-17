@@ -1,0 +1,29 @@
+{
+ "model": "<source>",
+ "tokens": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "transformers": "5.27.1",
+ "torch": "2.14.0+cu130",
+ "device": "NVIDIA GB10 (layer-streamed)",
+ "threads": 16,
+ "tf32": false,
+ "class_name": "Qwen4MoeForCausalLM",
+ "layers": "model.layers",
+ "ngram_tables_kept_bf16": 1,
+ "converted_to_f32": 5,
+ "param_numel_by_dtype": {
+  "torch.float32": 1021321216,
+  "torch.bfloat16": 54496744576
+ },
+ "argmax": 5,
+ "max_logit": 14.309650421142578,
+ "seconds": {
+  "load": 9.936761856079102,
+  "convert": 0.7738659381866455,
+  "forward": 25.123672008514404
+ }
+}
