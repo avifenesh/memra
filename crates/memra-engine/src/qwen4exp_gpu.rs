@@ -13286,6 +13286,11 @@ impl Qwen4ExpGpu {
     /// Configure a fresh, single-device model before allocating generation states.
     /// Preserve physical row stride; mask only ids beyond the tokenizer, including
     /// in graph replay, batched requests, and the shared MTP head.
+    /// Rows of the output head (the checkpoint's vocabulary, padding included).
+    pub fn vocab(&self) -> usize {
+        self.vocab
+    }
+
     pub fn for_generation(mut self, e: &Engine, tokens: usize) -> Res<Self> {
         if tokens == 0 || tokens > self.vocab || self.mtp_dev1.is_some() {
             return Err("invalid generation vocabulary or device placement".into());
