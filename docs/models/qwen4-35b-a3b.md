@@ -37,7 +37,7 @@ The [selector study](../../research/modelplan-onboarding-qwen4-exl3-20261215/SEL
 
 ## Limits
 
-Checkpoint parity [passes on the official BF16 source](../../research/modelplan-onboarding-qwen4-exl3-20261215/checkpoint-bf16/README.md). The F32 reference runner and Transformers F32 agree on the argmax and top 10 of the probe, 2.72e-5 apart at most. The band is twice Transformers' own CPU-GPU spread. Optimized rewrites and serving qualification are pending for every artifact.
+Checkpoint parity and the Serve gate [pass on the official BF16 source](../../research/modelplan-onboarding-qwen4-exl3-20261215/checkpoint-bf16/README.md). The F32 reference runner and Transformers F32 agree on the argmax and top 10 of the probe, 2.72e-5 apart at most. The band is twice Transformers' own CPU-GPU spread. `memra-server` loaded the source on one GB10 and answered a completion. Optimized rewrites and the serving-qualification cells are pending for every artifact.
 The tiny gate covers neither packed weights nor long-context index selection.
 The text worker interleaves sessions but decodes each separately. The
 [four-row experiment](../../research/qwen4moe-5090-20261212/README.md#multi-session-batched-decode-2026-12-13)

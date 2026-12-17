@@ -108,10 +108,10 @@ pack = "qwen4_moe"
 state = "NativeReference"
 artifact = "Qwen/Qwen4-35B-A3B@c93e56b88723044caa5fb44d752795e41f7a0cc8"
 numeric_program = "f32 reference executor, layer-streamed (qwen4_moe_checkpoint_runner); text trunk only, MTP and vision bound but not executed"
-topology = "cpu (one DGX Spark GB10, 121 GiB)"
-route = "memra model verify checkpoint --native-runner qwen4_moe_checkpoint_runner"
-memra_commit = "6efa23a54a1610d366aaab3fd5713c9b1d54f96d"
-notes = "The official BF16 checkpoint binds (fused expert banks, sharded BF16 n-gram table, tokenizer-compat/) and its F32 reference run matches Transformers 5.27.1 F32 on the 1,2,3,4 probe: argmax 5 on both sides, max abs 2.72e-5 inside the source-weights-float32-accumulation class band of 5.1e-5, twice Transformers' own CPU-GPU spread (research/modelplan-onboarding-qwen4-exl3-20261215/checkpoint-bf16/). No optimized rewrite or serving qualification on this artifact."
+topology = "one DGX Spark GB10 (121 GiB unified memory): the reference runner on its CPU, memra-server on its GPU (sm_121a)"
+route = "memra model verify checkpoint --native-runner qwen4_moe_checkpoint_runner; memra model verify serve on memra-server's qwen4_moe route"
+memra_commit = "beca388270024cae51d04c595f0f4b510b5c97e0"
+notes = "The official BF16 checkpoint binds (fused expert banks, sharded BF16 n-gram table, tokenizer-compat/) and its F32 reference run matches Transformers 5.27.1 F32 on the 1,2,3,4 probe: argmax 5 on both sides, max abs 2.72e-5 inside the source-weights-float32-accumulation class band of 5.1e-5, twice Transformers' own CPU-GPU spread (research/modelplan-onboarding-qwen4-exl3-20261215/checkpoint-bf16/). Serve passed at beca388270 on one GB10: memra-server's qwen4_moe route loaded the source (host BF16 expert banks, n-gram table read in place), honored the bundle and answered one /v1/completions token. No optimized rewrite or serving-qualification cells (streaming, cache, concurrency, cancellation, long context) on this artifact."
 [record.gates]
 Config = "passed"
 TokenizerTemplate = "passed"
@@ -119,13 +119,14 @@ TensorCensus = "passed"
 TinyParity = "passed"
 CheckpointParity = "passed"
 RewriteParity = "pending"
-Serve = "pending"
+Serve = "passed"
 [record.evidence]
 Config = ["research/modelplan-onboarding-qwen4-exl3-20261215/checkpoint-bf16/gates.txt"]
 TokenizerTemplate = ["research/modelplan-onboarding-qwen4-exl3-20261215/checkpoint-bf16/gates.txt"]
 TensorCensus = ["research/modelplan-onboarding-qwen4-exl3-20261215/checkpoint-bf16/gates.txt"]
 TinyParity = ["ci:verify-tiny"]
 CheckpointParity = ["research/modelplan-onboarding-qwen4-exl3-20261215/checkpoint-bf16/gates.txt"]
+Serve = ["research/modelplan-onboarding-qwen4-exl3-20261215/checkpoint-bf16/gates.txt"]
 
 [[record]]
 id = "qwen35-9b-nvfp4-gguf"
