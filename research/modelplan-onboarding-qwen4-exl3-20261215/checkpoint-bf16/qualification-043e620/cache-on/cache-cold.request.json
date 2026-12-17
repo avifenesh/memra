@@ -1,0 +1,18 @@
+{
+  "content_frame_seconds": [],
+  "ended_monotonic": 646138.677673906,
+  "request": {
+    "cache_salt": "cache",
+    "max_tokens": 64,
+    "model": "gate",
+    "prompt": "<|im_start|>user\nDuring a code review, Alice reads the patch, Bob checks the tests, and Carol verifies the documentation. They record each result before the release. During a code review, Alice reads the patch, Bob checks the tests, and Carol verifies the documentation. They record each result before the release. During a code review, Alice reads the patch, Bob checks the tests, and Carol verifies the documentation. They record each result before the release. During a code review, Alice reads the patch, Bob checks the tests, and Carol verifies the documentation. They record each result before the release. During a code review, Alice reads the patch, Bob checks the tests, and Carol verifies the documentation. They record each result before the release. During a code review, Alice reads the patch, Bob checks the tests, and Carol verifies the documentation. They record each result before the release. During a code review, Alice reads the patch, Bob checks the tests, and Carol verifies the documentation. They record each result before the release. During a code review, Alice reads the patch, Bob checks the tests, and Carol verifies the documentation. They record each result before the release. List the three people and their tasks:\n<|im_end|>\n<|im_start|>assistant\n",
+    "seed": 7,
+    "temperature": 0
+  },
+  "response_file": "cache-cold.json",
+  "response_sha256": "5e39c369cd59707dda8c04a3a7eb95445f583655ca466a9535f32e38c3673b94",
+  "route": "/v1/completions",
+  "started_monotonic": 646130.680587351,
+  "status": 200,
+  "wall_seconds": 7.997086554998532
+}

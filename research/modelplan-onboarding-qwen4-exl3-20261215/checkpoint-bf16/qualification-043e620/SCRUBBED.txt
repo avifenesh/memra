@@ -1,0 +1,4 @@
+Local paths were replaced with placeholders (<source>, <run>, ~) in three files that are not cell evidence:
+cache-on/environment.json, cache-on/server.log and record-validation.json.
+The raw_files_sha256 maps inside the cell JSONs hash the originals of those three files.
+The cell JSONs, qualification.tsv and every other file are byte-identical to the run on the host.

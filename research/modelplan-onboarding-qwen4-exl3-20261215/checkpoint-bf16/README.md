@@ -22,7 +22,21 @@ Three attempts failed before that, and each failure led to a fix ([raw/serve-att
 2. The GPU loader expected per-expert NVFP4 rows. It now uses the pack's fused source layout when the BF16 banks are present.
 3. The process was killed during load. F32 device banks would need about 129 GB, and the BF16 n-gram table was copied into RAM. The route's `host` residency now keeps BF16 banks raw on the host and upcasts each routed expert per call, with the same values. The table is read in place from the checkpoint files, like the FP8 table.
 
-This is one request on one GB10. It is not a serving qualification: streaming, cache reuse, concurrency, cancellation and long context have not run on this artifact.
+This was one request on one GB10. The five serving cells below ran next.
+
+## Serving cells
+
+`tools/collect-serving-qualification.py --family qwen4_moe` ran the five cells at `043e620` against the same source and bundle. It used `memra-server` built for sm_121a from a clean clone of that commit, on one GB10 under its sparklock lease. All five passed, and `memra model qualify` accepts the [record](qualification-043e620/qualification.tsv). Context was 8,192 tokens with four sessions, temperature 0.
+
+| Cell | What passed |
+| --- | --- |
+| streaming | The SSE stream matches the blocking completion token for token, with one terminal `[DONE]` |
+| cache | Turn two restored exactly turn one up to its final header, 246 rows, and gave the same text as a fresh prefill of turn two. A headerless prompt extended later was not reused |
+| concurrency | Four overlapped requests match their serial runs |
+| cancellation | A client that left after 8 frames is logged and its slot freed. The next request matches the control |
+| long_context | A 6,538-token second turn restored 6,506 rows and matches its fresh control |
+
+The first run, at `83349b3`, failed three cells, and each failure was real. Most important, a reused turn gave different text than a fresh prefill. The route had restored from the previous prompt's end, a position a fresh prefill never splits at, so one request could run under two numeric programs. Every prefill now stops at every turn header, and restorable points sit only at headers. A restored turn therefore makes the calls a fresh prefill makes. That run also showed that the route logged no disconnect when a token send failed, and that the long fixture fell below 6,000 tokens with this tokenizer. Local paths are placeholders in three non-evidence files ([SCRUBBED.txt](qualification-043e620/SCRUBBED.txt)).
 
 ## How the runs fit in 121 GiB
 

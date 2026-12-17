@@ -1,0 +1,25 @@
+{
+  "cli_sha256": "f9dd80e506efba8b6ec05431053846691633af243a73e76497c126800998a32c",
+  "collector_sha256": "9364d31a42d58c1a2ac5ae6351bbfacb1d0a5640fc5d1bc4f0148b1d74eb8c56",
+  "context": 8192,
+  "family": "qwen4_moe",
+  "gpu": "name, uuid, memory.total [MiB], driver_version\nNVIDIA GB10, GPU-bc609992-36a4-3d82-ec2a-eb42b663bcf3, [N/A], 580.196.07\n",
+  "gpu_lease": "cb33:drinkme-q4-qual-1217-20261217T045533-843074",
+  "inspection_artifact_lock_sha256": "d109a561def4e366ea8c62ba9aeb86da07bb6e48e1e69de9b49ddfd37a8a1bf8",
+  "inspection_prerequisites": {
+    "tensor_binding": "passed",
+    "tokenizer": "passed"
+  },
+  "max_offered_concurrency": 4,
+  "model_bytes": 113646722552,
+  "model_config_sha256": "14f1a7430d1af641c545ad54bff3c0541994dc5a8061cd58245ff6f484a0b1ba",
+  "model_filename": "q4-real",
+  "model_index_sha256": "0e83dee470bca51ebfd44394ac57cd7136e3ce497660af7c47c171348242e947",
+  "model_shards": 33,
+  "remaining_prerequisites": [
+    "rewrite receipts"
+  ],
+  "scope": "bounded serving mechanics; raw greedy tapes; no support promotion",
+  "server_sha256": "730ee63328e9451c43ca91b4cb8243607d9842170cb12f0828db1ab08762fb87",
+  "source": "043e62043582bbde2036d9663a420db34e1fde3e"
+}
