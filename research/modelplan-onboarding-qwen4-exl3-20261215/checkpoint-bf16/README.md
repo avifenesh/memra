@@ -1,6 +1,6 @@
 # Checkpoint parity on the official BF16 source, 2026-12-17
 
-I ran `memra model verify checkpoint` against [`Qwen/Qwen4-35B-A3B@c93e56b`](https://huggingface.co/Qwen/Qwen4-35B-A3B/tree/c93e56b88723044caa5fb44d752795e41f7a0cc8), the checkpoint Transformers loads. All 33 shards matched the source SHA-256 manifest. The probe is token ids 1, 2, 3, 4, and the gate scores the last-position logits across all 248,320 vocabulary rows. **Config, TokenizerTemplate, TensorCensus and CheckpointParity pass** ([gates.txt](gates.txt), [checkpoint-parity.tsv](checkpoint-parity.tsv), [lock](artifact.lock), [binary hashes](bins.sha256)).
+I ran `memra model verify checkpoint` against [`Qwen/Qwen4-35B-A3B@c93e56b`](https://huggingface.co/Qwen/Qwen4-35B-A3B/tree/c93e56b88723044caa5fb44d752795e41f7a0cc8), the checkpoint Transformers loads. All 33 shards matched the source SHA-256 manifest. The probe is token ids 1, 2, 3, 4, and the gate scores the last-position logits across all 248,320 vocabulary rows. **Config, TokenizerTemplate, TensorCensus, CheckpointParity and Serve pass** ([gates.txt](gates.txt), [checkpoint-parity.tsv](checkpoint-parity.tsv), [serve-gate.tsv](serve-gate.tsv), [lock](artifact.lock), [binary hashes](bins.sha256)).
 
 | Run on one DGX Spark (GB10, 121 GiB shared) | Argmax | Max abs vs CPU oracle | Peak RSS | Wall time |
 | --- | ---: | ---: | ---: | ---: |
@@ -11,6 +11,18 @@ I ran `memra model verify checkpoint` against [`Qwen/Qwen4-35B-A3B@c93e56b`](htt
 All three runs produce the same top 10. Against the GPU oracle, the native run differs by at most 2.91e-5 ([spread.json](spread.json)).
 
 **The band comes from the source program.** The first run used the pack's 1e-5 band, which was set on the four-layer tiny fixture. 403 logits fell outside it, so it failed ([raw/band-1e-5/](raw/band-1e-5/)). Transformers on CPU gave the same bytes at every thread count, so a second backend was needed: Transformers' own CPU and GPU runs differ by up to 2.54e-5, and 943 of their logits are farther apart than 1e-5. As for `deepseek_v41`, the `source-weights-float32-accumulation` class band is twice the source spread: 5.1e-5 absolute, argmax required. The native run passes at 2.72e-5. The tiny gate keeps its 1e-5 band.
+
+## Serve
+
+`memra model verify serve` started `memra-server` (sm_121a) on the same source with this bundle's lock, waited for `/readyz` and sent one `/v1/completions` request for "Hello" with one output token. The qwen4_moe route answered "," in 0.098 s ([response](serve-response.json), [server log](raw/memra-server.log)). The receipt binds lock `d109a561…` and the server binary.
+
+Three attempts failed before that, and each failure led to a fix ([raw/serve-attempts/](raw/serve-attempts/)):
+
+1. The route refused `MEMRA_REWRITE_BUNDLE`. It now checks that the bundle names `qwen4_moe`, this config and this plan, then runs the engine's own program, as the DeepSeek V4.1 and Hy4-flash routes do.
+2. The GPU loader expected per-expert NVFP4 rows. It now uses the pack's fused source layout when the BF16 banks are present.
+3. The process was killed during load. F32 device banks would need about 129 GB, and the BF16 n-gram table was copied into RAM. The route's `host` residency now keeps BF16 banks raw on the host and upcasts each routed expert per call, with the same values. The table is read in place from the checkpoint files, like the FP8 table.
+
+This is one request on one GB10. It is not a serving qualification: streaming, cache reuse, concurrency, cancellation and long context have not run on this artifact.
 
 ## How the runs fit in 121 GiB
 
