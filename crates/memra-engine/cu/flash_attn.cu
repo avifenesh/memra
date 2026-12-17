@@ -108,7 +108,7 @@ static __device__ __forceinline__ void ld_A(ATile& t, const __nv_bfloat16* xs0, 
     int* xi = (int*)t.x;
     const uint32_t* xs = (const uint32_t*)xs0 + (threadIdx.x % 16)*stride_pairs + (threadIdx.x / 16)*4;
     uint32_t addr = (uint32_t)__cvta_generic_to_shared(xs);
-    asm volatile("ldmatrix.sync.aligned.m8n8.x4.b16 {%0,%1,%2,%3}, [%4];"
+    asm volatile("ldmatrix.sync.aligned.m8n8.x4.shared.b16 {%0,%1,%2,%3}, [%4];"
         : "=r"(xi[0]),"=r"(xi[1]),"=r"(xi[2]),"=r"(xi[3]) : "r"(addr));
 }
 // Swizzled ldmatrix variants (P1 swizzle, engine-study mech 4): 512B smem rows put every
@@ -121,7 +121,7 @@ static __device__ __forceinline__ void ld_A_sw(ATile& t, const __nv_bfloat16* sm
     const int c = chunk0 + ((int)threadIdx.x / 16);
     const uint32_t* xs = (const uint32_t*)smem_base + (size_t)r*row_chunks*4 + (size_t)(c ^ (r & 7))*4;
     uint32_t addr = (uint32_t)__cvta_generic_to_shared(xs);
-    asm volatile("ldmatrix.sync.aligned.m8n8.x4.b16 {%0,%1,%2,%3}, [%4];"
+    asm volatile("ldmatrix.sync.aligned.m8n8.x4.shared.b16 {%0,%1,%2,%3}, [%4];"
         : "=r"(xi[0]),"=r"(xi[1]),"=r"(xi[2]),"=r"(xi[3]) : "r"(addr));
 }
 // Four-chunk-row twin for P[64][32].  The row mask must stay within the
@@ -133,7 +133,7 @@ static __device__ __forceinline__ void ld_A_sw4(ATile& t, const __nv_bfloat16* s
     const int c = chunk0 + ((int)threadIdx.x / 16);
     const uint32_t* xs = (const uint32_t*)smem_base + (size_t)r*row_chunks*4 + (size_t)(c ^ (r & 3))*4;
     uint32_t addr = (uint32_t)__cvta_generic_to_shared(xs);
-    asm volatile("ldmatrix.sync.aligned.m8n8.x4.b16 {%0,%1,%2,%3}, [%4];"
+    asm volatile("ldmatrix.sync.aligned.m8n8.x4.shared.b16 {%0,%1,%2,%3}, [%4];"
         : "=r"(xi[0]),"=r"(xi[1]),"=r"(xi[2]),"=r"(xi[3]) : "r"(addr));
 }
 static __device__ __forceinline__ void ld_A_trans_sw(ATile& t, const __nv_bfloat16* smem_base,
@@ -143,7 +143,7 @@ static __device__ __forceinline__ void ld_A_trans_sw(ATile& t, const __nv_bfloat
     const int c = chunk0 + ((int)threadIdx.x / 16);
     const uint32_t* xs = (const uint32_t*)smem_base + (size_t)r*row_chunks*4 + (size_t)(c ^ (r & 7))*4;
     uint32_t addr = (uint32_t)__cvta_generic_to_shared(xs);
-    asm volatile("ldmatrix.sync.aligned.m8n8.x4.trans.b16 {%0,%1,%2,%3}, [%4];"
+    asm volatile("ldmatrix.sync.aligned.m8n8.x4.trans.shared.b16 {%0,%1,%2,%3}, [%4];"
         : "=r"(xi[0]),"=r"(xi[2]),"=r"(xi[1]),"=r"(xi[3]) : "r"(addr));
 }
 
@@ -153,7 +153,7 @@ static __device__ __forceinline__ void ld_A_trans(ATile& t, const __nv_bfloat16*
     int* xi = (int*)t.x;
     const uint32_t* xs = (const uint32_t*)xs0 + (threadIdx.x % 16)*stride_pairs + (threadIdx.x / 16)*4;
     uint32_t addr = (uint32_t)__cvta_generic_to_shared(xs);
-    asm volatile("ldmatrix.sync.aligned.m8n8.x4.trans.b16 {%0,%1,%2,%3}, [%4];"
+    asm volatile("ldmatrix.sync.aligned.m8n8.x4.trans.shared.b16 {%0,%1,%2,%3}, [%4];"
         : "=r"(xi[0]),"=r"(xi[2]),"=r"(xi[1]),"=r"(xi[3]) : "r"(addr));
 }
 // mma m16n8k16 .f32.bf16.bf16.f32 (mma.cuh:1187). D[16x8] += A[16x16] @ B[8x16]^T.
@@ -1044,12 +1044,36 @@ static __device__ __forceinline__ void fa_cp_wait() { asm volatile("cp.async.wai
 // unchanged per-warp math: each query row still walks the same KV tiles in the same
 // order, so outputs are BIT-IDENTICAL to NW=4 — a pure coverage/occupancy trade
 // (K/V staging traffic doubles; mem SOL was 9.2%, plenty of headroom).
-template<int HD, int NW = N_WARPS, bool BF16KV = false>
+// MASK (qwen4_exp QSA prefill, 2026-12-12): `keep` is a per-query-row bitmap over key positions
+// ([T, keep_words] u32, bit p of row r = query r may attend key p); an unset bit scores -inf
+// exactly like the causal mask, so a masked key contributes 0 to l and O. MASK = false compiles the
+// historical body unchanged (every other instantiation keeps its bits).
+// MASK tile skip (qwen4_exp QSA prefill): a KV tile none of the CTA's query rows keeps
+// contributes exactly nothing (every score -inf: P = 0, alpha = 1 or the all-zero start), so the
+// ring prefetches the next LIVE tile instead. BK == 32: one keep word per row per tile.
+template<int BQ_>
+static __device__ __forceinline__ bool fa_tile_live(const unsigned* __restrict__ keep, int keep_words,
+                                                    int q_base, int T, int k0) {
+    const int t = threadIdx.y * WARP_SZ + threadIdx.x;
+    unsigned v = 0u;
+    if (t < BQ_ && q_base + t < T) v = keep[(size_t)(q_base + t) * keep_words + (k0 >> 5)];
+    return __syncthreads_or(v != 0u) != 0;
+}
+template<int BQ_>
+static __device__ __forceinline__ int fa_next_live(const unsigned* __restrict__ keep, int keep_words,
+                                                   int q_base, int T, int T_kv, int k, int q_pos_max,
+                                                   int causal) {
+    while (k < T_kv && !(causal && k > q_pos_max) && !fa_tile_live<BQ_>(keep, keep_words, q_base, T, k))
+        k += BK;
+    return k;
+}
+template<int HD, int NW = N_WARPS, bool BF16KV = false, bool MASK = false, int HPB = 1>
 static __device__ __forceinline__ void fa_prefill_f32_pp_body(
         const float* __restrict__ Q, const float* __restrict__ K,
         const float* __restrict__ V, float* __restrict__ O,
         int head_dim, int n_head, int n_head_kv, int T, int T_kv,
-        float scale, int causal, int window = 0)
+        float scale, int causal, int window = 0,
+        const unsigned* __restrict__ keep = nullptr, int keep_words = 0)
 {
     constexpr int HEAD_DIM  = HD;
     constexpr int HD_KTILES = HD / K_STEP;
@@ -1057,13 +1081,18 @@ static __device__ __forceinline__ void fa_prefill_f32_pp_body(
     constexpr int BQ        = M_ROWS * NW;   // CTA query-row tile (BQ at NW=4)
     const int warp = threadIdx.y;
     const int lane = threadIdx.x;
-    const int head    = blockIdx.y;
+    // HPB heads per CTA (GQA packing): warps [h*NW, (h+1)*NW) serve head blockIdx.y*HPB + h over
+    // the SAME query rows and the SAME K/V tiles (heads of one KV group) — each warp's math is
+    // the HPB == 1 program verbatim, only the K/V staging is shared.
+    const int hsub = warp / NW;
+    const int wq   = warp - hsub * NW;
+    const int head    = blockIdx.y * HPB + hsub;
     const int kv_head = head / (n_head / n_head_kv);
     // (FA4-class reversed-x causal swizzle probed FLAT here 2026-07-30: −0.2% pp1736
     // 31B / +0.1% pp512 9B x3 interleaved — the grid is fully waved at prefill shapes
     // on 82 SMs, no tail to pack. Seam removed per flags doctrine.)
     const int q_base  = blockIdx.x * BQ;
-    const int qrow_base = q_base + warp*M_ROWS;
+    const int qrow_base = q_base + wq*M_ROWS;
     if (head >= n_head || q_base >= T) return;
     const int nqw = min(M_ROWS, T - qrow_base);
 
@@ -1073,12 +1102,12 @@ static __device__ __forceinline__ void fa_prefill_f32_pp_body(
     constexpr int KV_STAGES = BF16KV ? 2 : 1;
     __nv_bfloat16* sK = (__nv_bfloat16*)smem_raw;                 // KV_STAGES*BK*HEAD_DIM
     __nv_bfloat16* sV = sK + KV_STAGES*BK*HEAD_DIM;               // KV_STAGES*BK*HEAD_DIM
-    __nv_bfloat16* sP = sV + KV_STAGES*BK*HEAD_DIM;               // BQ*BK
+    __nv_bfloat16* sP = sV + KV_STAGES*BK*HEAD_DIM;               // HPB*BQ*BK
     // sS retained ONLY as the alpha broadcast slot (BQ f32 is enough but
     // keep the same layout offsets so the launcher smem calc is unchanged).
-    float* sS = (float*)(sP + BQ*BK);                        // BQ*BK f32
-    float* sM = sS + BQ*BK;                                  // BQ f32
-    float* sL = sM + BQ;                                     // BQ f32
+    float* sS = (float*)(sP + HPB*BQ*BK);                    // HPB*BQ*BK f32
+    float* sM = sS + HPB*BQ*BK;                              // HPB*BQ f32
+    float* sL = sM + HPB*BQ;                                 // HPB*BQ f32
     __nv_bfloat16* sPw = sP + warp*M_ROWS*BK;
     float* sMw = sM + warp*M_ROWS;
     float* sLw = sL + warp*M_ROWS;
@@ -1091,19 +1120,24 @@ static __device__ __forceinline__ void fa_prefill_f32_pp_body(
         ATile Qf[HD_KTILES];
         load_q_frags<HD>(Qf, Q, sQstage, qrow_base, nqw, head, n_head, head_dim, lane);
         __syncthreads();
+        int kf = 0;
+        if constexpr (MASK) {
+            static_assert(BK == 32, "MASK tile skip assumes one keep word per KV tile");
+            kf = fa_next_live<BQ>(keep, keep_words, q_base, T, T_kv, 0, (T_kv - T) + q_base + (BQ - 1), causal_i);
+        }
         if constexpr (BF16KV) {
             // ring prologue: tile 0 into stage 0 (after the sync — Q staging reused sK smem).
-            const int nk0 = min(BK, T_kv);
+            const int nk0 = max(0, min(BK, T_kv - kf));
             const int bt0 = warp*WARP_SZ + lane;
             const __nv_bfloat16* Kb = (const __nv_bfloat16*)K;
             const __nv_bfloat16* Vb = (const __nv_bfloat16*)V;
-            for (int i8 = bt0; i8 < BK*HEAD_DIM/8; i8 += NW*WARP_SZ) {
+            for (int i8 = bt0; i8 < BK*HEAD_DIM/8; i8 += NW*HPB*WARP_SZ) {
                 int kk = (i8 * 8) / HEAD_DIM, d = (i8 * 8) % HEAD_DIM;
                 int ok = (kk < nk0) ? 16 : 0;
                 unsigned dk = (unsigned)__cvta_generic_to_shared(sK + i8*8);
                 unsigned dv = (unsigned)__cvta_generic_to_shared(sV + i8*8);
-                const void* srck = Kb + ((size_t)kk * n_head_kv + kv_head) * head_dim + d;
-                const void* srcv = Vb + ((size_t)kk * n_head_kv + kv_head) * head_dim + d;
+                const void* srck = Kb + ((size_t)(kf + kk) * n_head_kv + kv_head) * head_dim + d;
+                const void* srcv = Vb + ((size_t)(kf + kk) * n_head_kv + kv_head) * head_dim + d;
                 asm volatile("cp.async.cg.shared.global [%0], [%1], 16, %2;\n" :: "r"(dk), "l"(srck), "r"(ok));
                 asm volatile("cp.async.cg.shared.global [%0], [%1], 16, %2;\n" :: "r"(dv), "l"(srcv), "r"(ok));
             }
@@ -1119,27 +1153,29 @@ static __device__ __forceinline__ void fa_prefill_f32_pp_body(
         const int r_hi = r_lo + 8;          // CTile get_i(l=2,3)
         const int c0   = (lane % 4) * 2;    // CTile get_j base for this lane
 
-        for (int k0 = 0; k0 < T_kv; k0 += BK) {
+        for (int k0 = kf, stage_ = 0; k0 < T_kv; ) {
             const int nk = min(BK, T_kv - k0);
             const int q_pos_max = (T_kv - T) + q_base + (BQ - 1);
             if (causal_i && k0 > q_pos_max) break;
             // window skip (same rule as the floor body): tile fully below every window.
-            if (window > 0 && (k0 + BK) <= ((T_kv - T) + q_base) - (window - 1)) continue;
+            if (window > 0 && (k0 + BK) <= ((T_kv - T) + q_base) - (window - 1)) { k0 += BK; stage_ ^= 1; continue; }
 
+            int knext = k0 + BK;
+            if constexpr (MASK) knext = fa_next_live<BQ>(keep, keep_words, q_base, T, T_kv, knext, q_pos_max, causal_i);
             const int bt = warp*WARP_SZ + lane;
             if constexpr (BF16KV) {
                 // ring: current tile was prefetched (prologue / previous iter); wait, then
                 // issue the NEXT tile into the other stage before this tile's mma.
                 asm volatile("cp.async.wait_group 0;");
                 __syncthreads();
-                int nxt0 = k0 + BK;
+                int nxt0 = knext;
                 if (nxt0 < T_kv && !(causal_i && nxt0 > q_pos_max)) {
                     const int nnk = min(BK, T_kv - nxt0);
-                    __nv_bfloat16* nK = sK + ((k0 / BK + 1) & 1) * BK*HEAD_DIM;
-                    __nv_bfloat16* nV = sV + ((k0 / BK + 1) & 1) * BK*HEAD_DIM;
+                    __nv_bfloat16* nK = sK + (((MASK ? (stage_ ^ 1) : (k0 / BK + 1))) & 1) * BK*HEAD_DIM;
+                    __nv_bfloat16* nV = sV + (((MASK ? (stage_ ^ 1) : (k0 / BK + 1))) & 1) * BK*HEAD_DIM;
                     const __nv_bfloat16* Kb = (const __nv_bfloat16*)K;
                     const __nv_bfloat16* Vb = (const __nv_bfloat16*)V;
-                    for (int i8 = bt; i8 < BK*HEAD_DIM/8; i8 += NW*WARP_SZ) {
+                    for (int i8 = bt; i8 < BK*HEAD_DIM/8; i8 += NW*HPB*WARP_SZ) {
                         int kk = (i8 * 8) / HEAD_DIM, d = (i8 * 8) % HEAD_DIM;
                         int ok = (kk < nnk) ? 16 : 0;
                         unsigned dk = (unsigned)__cvta_generic_to_shared(nK + i8*8);
@@ -1161,8 +1197,8 @@ static __device__ __forceinline__ void fa_prefill_f32_pp_body(
                 }
             }
             __syncthreads();
-            const __nv_bfloat16* cK = BF16KV ? (sK + ((k0 / BK) & (KV_STAGES - 1)) * BK*HEAD_DIM) : sK;
-            const __nv_bfloat16* cV = BF16KV ? (sV + ((k0 / BK) & (KV_STAGES - 1)) * BK*HEAD_DIM) : sV;
+            const __nv_bfloat16* cK = BF16KV ? (sK + (((MASK ? stage_ : (k0 / BK))) & (KV_STAGES - 1)) * BK*HEAD_DIM) : sK;
+            const __nv_bfloat16* cV = BF16KV ? (sV + (((MASK ? stage_ : (k0 / BK))) & (KV_STAGES - 1)) * BK*HEAD_DIM) : sV;
 
             // ---- GEMM0: QK^T -> 4 score CTiles HELD IN REGISTERS (no sSw write) ----
             CTile Sc[BK/N_KEYS];                 // BK/8 = 4 CTiles, 8 cols each
@@ -1188,6 +1224,15 @@ static __device__ __forceinline__ void fa_prefill_f32_pp_body(
             // ---- SOFTMAX on registers: scale + causal mask, then 4-lane reduce ----
             // Sc[g].x[l]: row (l<2?r_lo:r_hi), col g*8 + c0 + (l&1).
             float s_tile_max_lo = NEG_INF, s_tile_max_hi = NEG_INF;
+            // MASK: a BK == 32 tile at a 32-aligned k0 is ONE keep word per query row, so each lane
+            // loads its two rows' words once per tile instead of one global read per score (same
+            // bit tested, same predicate — bit-identical).
+            unsigned kw_lo = 0xffffffffu, kw_hi = 0xffffffffu;
+            if constexpr (MASK) {
+                const int qlo = qrow_base + r_lo, qhi = qrow_base + r_hi;
+                if (qlo < T) kw_lo = keep[(size_t)qlo * keep_words + (k0 >> 5)];
+                if (qhi < T) kw_hi = keep[(size_t)qhi * keep_words + (k0 >> 5)];
+            }
             #pragma unroll
             for (int g = 0; g < BK/N_KEYS; ++g) {
                 #pragma unroll
@@ -1199,6 +1244,12 @@ static __device__ __forceinline__ void fa_prefill_f32_pp_body(
                     if (col >= nk) s = NEG_INF;
                     if (causal_i && (k0 + col) > q_pos) s = NEG_INF;
                     if (window > 0 && (k0 + col) < q_pos - (window - 1)) s = NEG_INF;
+                    if constexpr (MASK) {
+                        const int key = k0 + col;
+                        const unsigned kw = (l < 2) ? kw_lo : kw_hi;
+                        if (key < T_kv && !((kw >> (key & 31)) & 1u))
+                            s = NEG_INF;
+                    }
                     Sc[g].x[l] = s;
                     if (l < 2) s_tile_max_lo = fmaxf(s_tile_max_lo, s);
                     else       s_tile_max_hi = fmaxf(s_tile_max_hi, s);
@@ -1271,6 +1322,7 @@ static __device__ __forceinline__ void fa_prefill_f32_pp_body(
                 O_acc[(d0/N_KEYS) + 1].x[2] += Chi.x[2]; O_acc[(d0/N_KEYS) + 1].x[3] += Chi.x[3];
             }
             __syncthreads();
+            k0 = knext; stage_ ^= 1;
         }
 
         // store l_i for the two rows this lane owns (col-pair lanes agree after row_sum4),
@@ -3630,6 +3682,27 @@ extern "C" __global__ void __launch_bounds__(N_WARPS*WARP_SZ, FA_PP_MINBLOCKS) f
         float scale, int causal)
 {
     fa_prefill_f32_pp_body<128, N_WARPS, true>(Q, K, V, O, head_dim, n_head, n_head_kv, T, T_kv, scale, causal);
+}
+// Keep-bitmap twin (qwen4_exp QSA prefill past the indexer budget, `Engine::fa_prefill_masked`).
+extern "C" __global__ void __launch_bounds__(N_WARPS*WARP_SZ, FA_PP_MINBLOCKS) fa_prefill_bf16kv_pp_mask(
+        const float* __restrict__ Q, const float* __restrict__ K,
+        const float* __restrict__ V, float* __restrict__ O,
+        int head_dim, int n_head, int n_head_kv, int T, int T_kv,
+        float scale, int causal, const unsigned* __restrict__ keep, int keep_words)
+{
+    fa_prefill_f32_pp_body<256, N_WARPS, true, true>(Q, K, V, O, head_dim, n_head, n_head_kv, T, T_kv,
+                                                    scale, causal, 0, keep, keep_words);
+}
+// GQA-packed twin (fah2): two query heads of one KV group per CTA (8 warps) share every staged
+// K/V tile; per-warp math is the single-head kernel's, so outputs are bit-identical to it.
+extern "C" __global__ void __launch_bounds__(2*N_WARPS*WARP_SZ, 1) fa_prefill_bf16kv_pp_mask_h2(
+        const float* __restrict__ Q, const float* __restrict__ K,
+        const float* __restrict__ V, float* __restrict__ O,
+        int head_dim, int n_head, int n_head_kv, int T, int T_kv,
+        float scale, int causal, const unsigned* __restrict__ keep, int keep_words)
+{
+    fa_prefill_f32_pp_body<256, N_WARPS, true, true, 2>(Q, K, V, O, head_dim, n_head, n_head_kv, T, T_kv,
+                                                    scale, causal, 0, keep, keep_words);
 }
 
 // ===================================================================== //

@@ -1,0 +1,159 @@
+# qwen4exp_real_gate	label=sprof-k3	binary_sha256=d448b7f044e3c6e75bb6e0ba87f951acb9066427951fd774ca33ee379a61c00f	ckpt=/home/avifenesh/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=true	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
+# cache	kv_quant=q8_0/q8_0	idxq=q8	golden_pin=true	seams_env=kvq,idxq=q8
+# vram	post-engine	0, 333 MiB, 24463 MiB
+# load	53.8s
+# vram	post-load	0, 5581 MiB, 24463 MiB
+# pool	pre-promote	pool_used=5273MiB pool_reserved=5280MiB
+# promote-experts	reserve=4500MiB	budget=13963.1MiB	layers=32	bytes=13824.1MiB
+# vram	post-promote	0, 19405 MiB, 24463 MiB
+# hostcache	slots=64	layers=8	bytes=864.0MiB
+# qwen4exp_real_gate	label=sprof-k3	binary_sha256=d448b7f044e3c6e75bb6e0ba87f951acb9066427951fd774ca33ee379a61c00f	ckpt=/home/avifenesh/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=true	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
+# cache	kv_quant=q8_0/q8_0	idxq=q8	golden_pin=true	seams_env=kvq,idxq=q8
+# spec-profile k=3 tokens=64 rounds=24 total_ms=14221.1 draft_ms=2102.6 verify_ms=7933.7 attributed_ms=10010.3
+# scope	ROUNDS ONLY (prompt + draft prefill split into the prefill table below; prefill_ms=4178.4 draft_prefill_ms=131.7 prefill_attributed_ms=4354.5)
+section	calls_per_round	total_ms	ms_per_round	pct_of_attributed
+moe.dequant	169.1	3013.1	125.544	30.1
+mtp.lm_head	3.0	1627.1	67.795	16.3
+gdn.proj	30.0	960.4	40.018	9.6
+moe.sel_grouped	35.0	881.5	36.728	8.8
+lm_head	1.0	554.5	23.103	5.5
+hyper.read	80.0	534.2	22.260	5.3
+qsa.proj	13.0	320.3	13.347	3.2
+gdn.norm_gate_out	30.0	301.6	12.568	3.0
+moe.shared	43.0	244.5	10.189	2.4
+moe.expert_gemms	169.1	215.2	8.966	2.1
+ple.key_gate	1.0	191.3	7.971	1.9
+ple.host_ngram_gather	1.0	189.0	7.875	1.9
+gdn.conv_scan	30.0	181.6	7.566	1.8
+qsa.gate_wo	13.0	141.9	5.914	1.4
+mtp.qsa	3.0	136.7	5.695	1.4
+qsa.idx_proj	13.0	81.4	3.393	0.8
+qsa.sdpa_fd	13.0	79.6	3.316	0.8
+moe.router	43.0	74.7	3.112	0.7
+moe.idx_gather	169.1	70.5	2.938	0.7
+mtp.moe	3.0	53.6	2.235	0.5
+mtp.hyper.read	6.0	41.5	1.729	0.4
+mtp.fuse	3.0	38.4	1.600	0.4
+hyper.write	80.0	33.5	1.396	0.3
+mtp.exit	3.0	18.2	0.757	0.2
+ple.conv_write	1.0	5.7	0.237	0.1
+exit.mixer	1.0	5.6	0.235	0.1
+logits.argmax	1.0	4.0	0.167	0.0
+qsa.mask_h2d	13.0	3.6	0.151	0.0
+moe.reduce	8.0	3.3	0.137	0.0
+mtp.hyper.write	6.0	1.8	0.074	0.0
+entry.embed	1.0	1.1	0.044	0.0
+ple.h2d	1.0	0.7	0.031	0.0
+# prefill-section	total_ms	pct_of_prefill_attributed
+prefill:moe.pfmoe	1810.9	41.6
+prefill:moe.dequant	946.1	21.7
+prefill:hyper.read	227.7	5.2
+prefill:logits.dtoh	167.7	3.9
+prefill:moe.router	164.4	3.8
+prefill:ple.host_ngram_gather	155.8	3.6
+prefill:gdn.conv_scan	142.6	3.3
+prefill:gdn.proj	131.7	3.0
+prefill:lm_head	126.1	2.9
+prefill:moe.expert_gemms	93.1	2.1
+prefill:hyper.write	63.5	1.5
+prefill:gdn.norm_gate_out	54.0	1.2
+prefill:mtp.lm_head	46.2	1.1
+prefill:mtp.moe	40.8	0.9
+prefill:qsa.proj	36.4	0.8
+prefill:moe.shared	32.6	0.7
+prefill:moe.idx_gather	23.0	0.5
+prefill:mtp.fuse	22.6	0.5
+prefill:qsa.gate_wo	19.8	0.5
+prefill:ple.key_gate	13.3	0.3
+prefill:mtp.qsa	7.0	0.2
+prefill:qsa.idx_proj	6.6	0.2
+prefill:qsa.fa	6.5	0.1
+prefill:mtp.hyper.read	4.1	0.1
+prefill:entry.embed	2.7	0.1
+prefill:moe.reduce	1.7	0.0
+prefill:ple.h2d	1.6	0.0
+prefill:mtp.hyper.write	1.5	0.0
+prefill:mtp.exit	1.5	0.0
+prefill:exit.mixer	1.3	0.0
+prefill:ple.conv_write	0.8	0.0
+prefill:moe.sel_grouped	0.4	0.0
+prefill:qsa.sdpa_fd	0.3	0.0
+prefill:qsa.mask_h2d	0.0	0.0
+
+# spec-profile receipt: /home/avifenesh/projects/inference/memra-qwen4/research/qwen4moe-5090-20261212/layout/spec/spec-profile-k3-sprof-k3.tsv
+# qwen4exp_real_gate	label=sprof-k3	binary_sha256=d448b7f044e3c6e75bb6e0ba87f951acb9066427951fd774ca33ee379a61c00f	ckpt=/home/avifenesh/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=true	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
+# cache	kv_quant=q8_0/q8_0	idxq=q8	golden_pin=true	seams_env=kvq,idxq=q8
+# load_seconds=53.8
+# vram	post-load	0, 5581 MiB, 24463 MiB
+# probe_tokens=10	ids=[760, 3841, 13477, 37550, 33075, 888, 279, 15217, 5388, 13]
+# prefill_seconds=1.07
+# vram	post-prefill	0, 20425 MiB, 24463 MiB
+record	rows	cols	max_abs	max_rel	mean_abs	ref_absmax
+layer0	10	8192	1.456e-2	1.187e-2	1.191e-4	1.266e0
+layer1	10	8192	2.144e-2	1.683e-2	4.482e-4	1.336e0
+layer2	10	8192	3.176e-2	3.176e-2	1.251e-3	1.406e0
+layer3	10	8192	3.539e-2	3.539e-2	1.685e-3	1.367e0
+layer4	10	8192	1.143e-1	9.977e-2	2.580e-3	1.719e0
+layer5	10	8192	1.339e-1	1.339e-1	3.300e-3	2.484e0
+layer6	10	8192	1.345e-1	1.345e-1	3.676e-3	5.188e0
+layer7	10	8192	1.342e-1	1.342e-1	3.782e-3	5.156e0
+layer8	10	8192	1.329e-1	1.329e-1	4.165e-3	5.125e0
+layer9	10	8192	1.358e-1	1.358e-1	4.811e-3	6.094e0
+layer10	10	8192	1.359e-1	1.359e-1	5.461e-3	1.025e1
+layer11	10	8192	1.367e-1	1.367e-1	6.293e-3	1.638e1
+layer12	10	8192	1.364e-1	1.364e-1	7.317e-3	1.888e1
+layer13	10	8192	1.996e-1	1.996e-1	8.695e-3	1.888e1
+layer14	10	8192	2.089e-1	2.089e-1	1.015e-2	1.888e1
+layer15	10	8192	2.172e-1	2.172e-1	1.078e-2	1.838e1
+layer16	10	8192	2.257e-1	2.257e-1	1.141e-2	1.825e1
+layer17	10	8192	2.590e-1	2.590e-1	1.367e-2	1.812e1
+layer18	10	8192	4.441e-1	4.441e-1	1.505e-2	1.750e1
+layer19	10	8192	4.444e-1	4.444e-1	1.605e-2	1.750e1
+layer20	10	8192	4.437e-1	4.437e-1	1.736e-2	1.750e1
+layer21	10	8192	5.124e-1	5.124e-1	1.916e-2	1.750e1
+layer22	10	8192	5.278e-1	5.278e-1	2.344e-2	2.175e1
+layer23	10	8192	5.622e-1	5.618e-1	2.830e-2	2.325e1
+layer24	10	8192	5.601e-1	5.575e-1	3.109e-2	2.325e1
+layer25	10	8192	8.955e-1	8.955e-1	3.449e-2	3.025e1
+layer26	10	8192	8.933e-1	8.933e-1	4.165e-2	3.062e1
+layer27	10	8192	8.908e-1	8.908e-1	4.465e-2	3.062e1
+layer28	10	8192	9.255e-1	9.255e-1	4.904e-2	3.062e1
+layer29	10	8192	1.074e0	9.468e-1	5.574e-2	3.625e1
+layer30	10	8192	1.072e0	9.522e-1	5.934e-2	3.625e1
+layer31	10	8192	1.070e0	9.506e-1	6.456e-2	3.625e1
+layer32	10	8192	1.067e0	9.515e-1	6.974e-2	3.700e1
+layer33	10	8192	1.580e0	9.808e-1	7.740e-2	5.325e1
+layer34	10	8192	1.562e0	9.861e-1	8.084e-2	5.350e1
+layer35	10	8192	1.558e0	9.519e-1	8.374e-2	5.325e1
+layer36	10	8192	2.263e0	1.453e0	1.113e-1	5.375e1
+layer37	10	8192	2.304e0	1.368e0	1.196e-1	5.350e1
+layer38	10	8192	2.383e0	1.378e0	1.271e-1	5.425e1
+layer39	10	8192	2.415e0	1.382e0	1.422e-1	5.325e1
+exit_mixer	10	2048	2.938e0	1.280e0	1.867e-1	8.550e1
+logits	10	248320	1.524e0	1.370e0	1.412e-1	2.025e1
+logits_row	max_abs	max_rel	ref_absmax	golden_top1	our_top1	match
+0	9.449e-2	8.290e-2	1.238e1	220	220	true
+1	9.636e-1	9.075e-1	1.456e1	6646	6646	true
+2	8.454e-1	8.009e-1	1.788e1	37550	37550	true
+3	1.046e0	9.631e-1	1.838e1	33075	33075	true
+4	1.184e0	1.038e0	2.025e1	888	888	true
+5	9.922e-1	9.244e-1	1.962e1	279	279	true
+6	1.524e0	1.370e0	1.862e1	15217	15217	true
+7	8.987e-1	8.987e-1	1.850e1	5388	5388	true
+8	1.095e0	9.856e-1	1.738e1	13	13	true
+9	9.993e-1	9.186e-1	1.512e1	198	198	true
+# logits_argmax_agreement	10/10
+# probe_logits	/home/avifenesh/projects/inference/memra-qwen4/research/qwen4moe-5090-20261212/layout/spec/probe-logits-sprof-k3.bin	rows=10	vocab=248320
+
+# hidden receipt: /home/avifenesh/projects/inference/memra-qwen4/research/qwen4moe-5090-20261212/layout/spec/hidden-gate-sprof-k3.tsv
+# greedy prompt 0: first_divergence=0 matched=0/1 prefill=3.80s mean_decode=-0.0ms
+# greedy receipt: /home/avifenesh/projects/inference/memra-qwen4/research/qwen4moe-5090-20261212/layout/spec/greedy-gate-sprof-k3.tsv
+EXIT 0
+               total        used        free      shared  buff/cache   available
+Mem:              60           6          31           0          23          54
+Swap:             31          15          16
+memory.used [MiB]
+38 MiB

@@ -1,0 +1,374 @@
+diff --git a/crates/memra-engine/cu/exl3_mcg.cu b/crates/memra-engine/cu/exl3_mcg.cu
+index 74c1186c4d..d340eb2d6e 100644
+--- a/crates/memra-engine/cu/exl3_mcg.cu
++++ b/crates/memra-engine/cu/exl3_mcg.cu
+@@ -14,7 +14,11 @@ struct Exl3Plane {
+ };
+ static_assert(sizeof(Exl3Plane) == 32);
+ namespace {
+-template <bool Input, bool Group = false, bool GateUp = false, bool Mapped = false>
++// Tether's two ranges are [0,98304) and [248000,248077). Round the latter
++// outwards to whole butterflies and mask the two overhangs after rotation.
++constexpr int kPrefix = 98304, kTail = 247936, kCompact = kPrefix + 384;
++template <bool Input, bool Group = false, bool GateUp = false, bool Mapped = false,
++          bool Compact = false>
+ __global__ void rotate(const float *x, const __half *scale, float *y,
+                        int src_stride, int dst_stride, int logical,
+                        int elem_stride, const Exl3Plane *selection = nullptr,
+@@ -72,7 +76,12 @@ __global__ void rotate(const float *x, const __half *scale, float *y,
+   float value = cur * 0.08838834764831845f;
+   if constexpr (Input)
+     y[static_cast<size_t>(row) * dst_stride + col] = value;
+-  else if (col < logical)
++  else if constexpr (Compact) {
++    const unsigned id = col < kPrefix ? col : col + kTail - kPrefix;
++    y[static_cast<size_t>(row) * dst_stride + col] =
++        id < kPrefix || (id >= 248000 && id < 248077)
++            ? value * __half2float(scale[id]) : -__int_as_float(0x7f800000);
++  } else if (col < logical)
+     y[static_cast<size_t>(dst_row) * dst_stride + col * elem_stride] =
+         value * __half2float(scale[col]);
+ }
+@@ -735,7 +744,7 @@ __global__ void __launch_bounds__(128) routed_group_mma(const Exl3Plane *selecti
+ 
+ // K6/K8 MUL1 verifier: stage each packed tile once and share the eight weights
+ // across target rows. Match product_body's two half-column sums bit for bit.
+-template <int Bits, int Rows>
++template <int Bits, int Rows, bool Compact = false>
+ __global__ void exl3_head_rows(const uint32_t *raw, const float *x, float *y,
+                                int k, int n) {
+   const unsigned tid = threadIdx.x, warp = tid / 32, lane = tid % 32;
+@@ -744,8 +753,10 @@ __global__ void exl3_head_rows(const uint32_t *raw, const float *x, float *y,
+   __shared__ uint32_t buf[8][words];
+   __shared__ float partial[Rows][8][16];
+   float sum[Rows] = {};
++  const unsigned src_block = Compact && blockIdx.x >= kPrefix / 16
++      ? blockIdx.x + (kTail - kPrefix) / 16 : blockIdx.x;
+   for (unsigned tile = warp; tile < k / 16; tile += 8) {
+-    const auto src = raw + (static_cast<size_t>(tile) * (n / 16) + blockIdx.x) * words;
++    const auto src = raw + (static_cast<size_t>(tile) * (n / 16) + src_block) * words;
+ #pragma unroll
+     for (int j = lane; j < words; j += 32) buf[warp][j] = __ldcs(src + j);
+     __syncwarp();
+@@ -768,7 +779,7 @@ __global__ void exl3_head_rows(const uint32_t *raw, const float *x, float *y,
+     float a = 0.f;
+ #pragma unroll
+     for (int w = 0; w < 8; w++) a += partial[tid / 16][w][col];
+-    y[(tid / 16) * n + blockIdx.x * 16 + col] = a;
++    y[(tid / 16) * (Compact ? kCompact : n) + blockIdx.x * 16 + col] = a;
+   }
+ }
+ 
+@@ -785,6 +796,11 @@ int apply_rows(int bits, int rows, int k, int n,
+       elem_stride <= 0 || dst_stride < (int64_t)(emit - 1) * elem_stride + 1 ||
+       bits < 1 || bits > 8 || !raw || !su || !sv || !x || !xh || !yh || !y)
+     return cudaErrorInvalidValue;
++  const bool compact = grouped_rows == 3;
++  if (compact && (!Mul1 || rows < 2 || rows > 8 || (bits != 6 && bits != 8) ||
++                  k != 2048 || logical_k != k || n != 248320 ||
++                  emit != kCompact || dst_stride != emit || elem_stride != 1))
++    return cudaErrorInvalidValue;
+   auto stream = static_cast<cudaStream_t>(stream_ptr);
+   rotate<true><<<dim3(k / 128, rows), 128, 0, stream>>>(x, su, xh, logical_k, k,
+                                                         logical_k, 1);
+@@ -795,7 +811,21 @@ int apply_rows(int bits, int rows, int k, int n,
+     product<B, Mul1><<<dim3(n / 16, rows), 256, 0, stream>>>(raw, xh, yh, k, n,      \
+                                                        warp_layout != 0);      \
+     break
+-  if (Mul1 && grouped_rows == 2 && rows >= 2 && rows <= 9 && (bits == 6 || bits == 8)) {
++  if (compact) {
++#define COMPACT_ROWS(B, R) case B * 10 + R: exl3_head_rows<B, R, true><<<kCompact / 16, 256, 0, stream>>>(raw, xh, yh, k, n); break
++    switch (bits * 10 + rows) {
++      COMPACT_ROWS(6, 2); COMPACT_ROWS(6, 3); COMPACT_ROWS(6, 4); COMPACT_ROWS(6, 5);
++      COMPACT_ROWS(6, 6); COMPACT_ROWS(6, 7); COMPACT_ROWS(6, 8);
++      COMPACT_ROWS(8, 2); COMPACT_ROWS(8, 3); COMPACT_ROWS(8, 4); COMPACT_ROWS(8, 5);
++      COMPACT_ROWS(8, 6); COMPACT_ROWS(8, 7); COMPACT_ROWS(8, 8);
++      default: return cudaErrorInvalidValue;
++    }
++#undef COMPACT_ROWS
++    if (auto err = cudaGetLastError(); err != cudaSuccess) return err;
++    rotate<false, false, false, false, true><<<dim3(kCompact / 128, rows), 128, 0, stream>>>(
++        yh, sv, y, kCompact, kCompact, kCompact, 1);
++    return cudaGetLastError();
++  } else if (Mul1 && grouped_rows == 2 && rows >= 2 && rows <= 9 && (bits == 6 || bits == 8)) {
+ #define HEAD_ROWS(B, R) case B * 10 + R: exl3_head_rows<B, R><<<n / 16, 256, 0, stream>>>(raw, xh, yh, k, n); break
+     switch (bits * 10 + rows) {
+       HEAD_ROWS(6, 2); HEAD_ROWS(6, 3); HEAD_ROWS(6, 4);
+diff --git a/crates/memra-engine/src/bin/qwen4exp_ids.rs b/crates/memra-engine/src/bin/qwen4exp_ids.rs
+index 934b568c4b..182227f3ff 100644
+--- a/crates/memra-engine/src/bin/qwen4exp_ids.rs
++++ b/crates/memra-engine/src/bin/qwen4exp_ids.rs
+@@ -138,7 +138,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
+         let fixed: Option<f32> = serde_json::from_value(case["fixed_cost"].clone())?;
+         let inspect: bool =
+             serde_json::from_value(case.get("inspect").cloned().unwrap_or(json!(false)))?;
++        let compact: bool =
++            serde_json::from_value(case.get("compact").cloned().unwrap_or(json!(false)))?;
++        let audit: bool =
++            serde_json::from_value(case.get("audit_head").cloned().unwrap_or(json!(false)))?;
+         if !(0.0..=1.0).contains(&cutoff)
++            || (compact && (!tether || depth < 2))
++            || (audit && !compact)
+             || (depth == 0 && (adaptive || cutoff > 0.0))
+             || fixed.is_some_and(|c| !tether || !c.is_finite() || c <= 0.0 || cutoff > 0.0)
+             || (inspect && (!tether || adaptive || cutoff > 0.0 || fixed.is_some()))
+@@ -160,6 +166,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
+         // Reset after the preceding request's state has gone out of scope.
+         e.pool_high_water_reset_checked();
+         let mut state = model.alloc_state_reserve(&e, capacity, chunk, None)?;
++        if compact {
++            state.enable_tether_compact(audit)?;
++        }
+         let mut draft = if depth > 0 && !block {
+             Some(model.mtp_state(&e, capacity)?)
+         } else {
+@@ -283,6 +292,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
+             "{}",
+             json!({"name":case["name"],"kind":case["kind"],"prompt":ids.len(),"tokens":tokens,
+             "processed":processed,"stop":stop,"wall_s":wall,"token_times_s":times,"spec":stats,"inspection":trace,
++            "compact":compact,"audit_head":audit,"compact_rounds":state.tether_compact_rounds(),
+             "capacity":capacity,"request_pool_bytes":pool_sample(&e),
+             "free_bytes":e.ctx().mem_get_info()?.0})
+         );
+diff --git a/crates/memra-engine/src/qwen4exp_gpu.rs b/crates/memra-engine/src/qwen4exp_gpu.rs
+index 1b0f8e8b27..2ce64f4779 100644
+--- a/crates/memra-engine/src/qwen4exp_gpu.rs
++++ b/crates/memra-engine/src/qwen4exp_gpu.rs
+@@ -1086,6 +1086,7 @@ pub struct Qwen4ExpState {
+     tp2: Option<Tp2State>,
+     /// Verify-chunk stash (mtp-spec lane), armed by `spec_arm`.
+     verify: Option<VerifyStash>,
++    tether_head: tether::DraftHead,
+ }
+ 
+ /// Named-slot device workspace for the forward step (perf lane item 2a: PROFILE-0
+@@ -13992,6 +13993,7 @@ impl Qwen4ExpGpu {
+             tokens: Vec::new(),
+             layers,
+             ws: StepPool::default(),
++            tether_head: Default::default(),
+             graphs: StepGraphs::default(),
+             tp2: None,
+             verify: None,
+diff --git a/crates/memra-engine/src/qwen4exp_gpu/exl3.rs b/crates/memra-engine/src/qwen4exp_gpu/exl3.rs
+index 736054d889..54c5540122 100644
+--- a/crates/memra-engine/src/qwen4exp_gpu/exl3.rs
++++ b/crates/memra-engine/src/qwen4exp_gpu/exl3.rs
+@@ -312,13 +312,26 @@ impl Head {
+         x: &CudaSlice<f32>,
+         y: &mut CudaSlice<f32>,
+         t: usize,
++    ) -> Res<()> {
++        self.project(e, ws, x, y, t, false)
++    }
++
++    pub(super) fn project(
++        &self,
++        e: &Engine,
++        ws: &mut StepPool,
++        x: &CudaSlice<f32>,
++        y: &mut CudaSlice<f32>,
++        t: usize,
++        compact: bool,
+     ) -> Res<()> {
+         let (k, n) = (self.su.len() / 2, self.sv.len() / 2);
+-        if x.len() < t * k || y.len() < t * n {
++        let width = if compact { tether::COMPACT } else { n };
++        if x.len() < t * k || y.len() < t * width {
+             return Err("EXL3 head workspace mismatch".into());
+         }
+         let mut xh = ws.take_f32(e, "exl3.head.x", t * k, 0)?;
+-        let mut yh = ws.take_f32(e, "exl3.head.y", t * n, 0)?;
++        let mut yh = ws.take_f32(e, "exl3.head.y", t * width, 0)?;
+         let s = e.gpu.stream();
+         let err = unsafe {
+             memra_exl3_apply_rows(
+@@ -328,8 +341,8 @@ impl Head {
+                 k as i32,
+                 n as i32,
+                 k as i32,
+-                n as i32,
+-                n as i32,
++                width as i32,
++                width as i32,
+                 1,
+                 self.raw.device_ptr(&s).0,
+                 self.su.device_ptr(&s).0,
+@@ -340,7 +353,7 @@ impl Head {
+                 y.device_ptr_mut(&s).0,
+                 s.cu_stream() as *mut c_void,
+                 1,
+-                2, // share packed K6/K8 head reads across 2..=9 verify rows
++                if compact { 3 } else { 2 },
+             )
+         };
+         ws.put_f32("exl3.head.x", xh);
+diff --git a/crates/memra-engine/src/qwen4exp_gpu/tether.rs b/crates/memra-engine/src/qwen4exp_gpu/tether.rs
+index 8890f6769b..5e1a180e1b 100644
+--- a/crates/memra-engine/src/qwen4exp_gpu/tether.rs
++++ b/crates/memra-engine/src/qwen4exp_gpu/tether.rs
+@@ -8,6 +8,54 @@ use std::path::Path;
+ 
+ const H: usize = 2048;
+ const V: usize = 248320;
++const PREFIX: usize = 98304;
++const TAIL: usize = 247936;
++pub(super) const COMPACT: usize = PREFIX + V - TAIL;
++
++#[derive(Default)]
++pub(super) struct DraftHead {
++    enabled: bool,
++    audit: bool,
++    rounds: usize,
++}
++
++fn eligible(tokens: &[u32], bonus: u32) -> bool {
++    // Examine only retained IDs, including the bonus about to be verified.
++    // A discarded proposal or a previous request must not force full mode.
++    !tokens
++        .iter()
++        .copied()
++        .chain([bonus])
++        .any(|id| (98304..248000).contains(&id))
++}
++
++fn global_id(col: usize) -> Option<usize> {
++    match col {
++        0..PREFIX => Some(col),
++        _ if (PREFIX + 64..PREFIX + 141).contains(&col) => Some(col + TAIL - PREFIX),
++        _ => None,
++    }
++}
++
++impl Qwen4ExpState {
++    /// Opt-in draft-only experiment. Audit compares every retained output
++    /// against the shared full head and every masked column against -inf.
++    pub fn enable_tether_compact(&mut self, audit: bool) -> Res<()> {
++        if self.pos != 0 || self.verify.is_some() {
++            return Err("enable compact Tether before prefill".into());
++        }
++        self.tether_head = DraftHead {
++            enabled: true,
++            audit,
++            rounds: 0,
++        };
++        Ok(())
++    }
++
++    pub fn tether_compact_rounds(&self) -> usize {
++        self.tether_head.rounds
++    }
++}
+ const QSA: [usize; 5] = [11, 19, 27, 35, 39];
+ const GDN: [usize; 5] = [10, 18, 26, 34, 38];
+ const EPS: f32 = 1e-6;
+@@ -481,14 +529,26 @@ impl Tether {
+         Ok((u, head))
+     }
+ 
+-    fn select(&self, e: &Engine, u: &F, logits: &F, n: usize, bonus: u32) -> Res<TetherSelection> {
+-        // The selector always takes 16 candidates over the full physical head.
++    fn select(
++        &self,
++        e: &Engine,
++        u: &F,
++        logits: &F,
++        n: usize,
++        bonus: u32,
++        width: usize,
++    ) -> Res<TetherSelection> {
+         // Use the exact warp merge (descending score, then ascending token ID).
+         let (vals, ids) = e
+-            .topk_rows_warp(logits, n, V, 16)?
++            .topk_rows_warp(logits, n, width, 16)?
+             .ok_or("Tether requires the top-16 warp selector")?;
+         let proj = self.selector.apply(e, u, n)?;
+-        let ids = e.dtoh_u32(&ids)?;
++        let mut ids = e.dtoh_u32(&ids)?;
++        if width == COMPACT {
++            for id in &mut ids {
++                *id = global_id(*id as usize).ok_or("masked compact Tether candidate")? as u32;
++            }
++        }
+         dflash2_guard_candidates(&ids, 248077, "Tether")?;
+         let (vals, proj) = e.dtoh_pair(&vals, &proj)?;
+         if !vals.iter().chain(&proj).all(|x| x.is_finite()) {
+@@ -510,6 +570,7 @@ impl Tether {
+             || m.layers.len() != 40
+             || m.vocab != V
+             || m.exl3_head.is_none()
++            || m.has_mtp()
+             || m.sampling_tail.as_ref().map(|x| x.len()) != Some(V - 248077)
+             || m.draft_trim.is_some()
+         {
+@@ -686,9 +747,41 @@ impl Tether {
+             }
+         }
+         let (u, head) = self.finish(e, &h, n)?;
+-        let mut logits = s.ws.take_f32(e, "tether.logits", n * V, 0)?;
+-        m.project_head(e, &mut s.ws, &head, &mut logits, n)?;
+-        let proposals = self.select(e, &u, &logits, n, bonus)?;
++        let compact =
++            s.tether_head.enabled && n >= 2 && capture.is_none() && eligible(&s.tokens, bonus);
++        let width = if compact { COMPACT } else { V };
++        let mut logits = s.ws.take_f32(e, "tether.logits", n * width, 0)?;
++        if compact {
++            m.exl3_head.as_ref().ok_or("missing packed head")?.project(
++                e,
++                &mut s.ws,
++                &head,
++                &mut logits,
++                n,
++                true,
++            )?;
++            if s.tether_head.audit {
++                let mut full = e.uninit(n * V)?;
++                m.project_head(e, &mut s.ws, &head, &mut full, n)?;
++                let (got, expected) = e.dtoh_pair(&logits, &full)?;
++                for (i, &value) in got[..n * COMPACT].iter().enumerate() {
++                    let reference = global_id(i % COMPACT)
++                        .map_or(f32::NEG_INFINITY, |id| expected[i / COMPACT * V + id]);
++                    if value.to_bits() != reference.to_bits() {
++                        return Err(format!(
++                            "compact Tether mismatch at row {} col {}",
++                            i / COMPACT,
++                            i % COMPACT
++                        )
++                        .into());
++                    }
++                }
++            }
++            s.tether_head.rounds += 1;
++        } else {
++            m.project_head(e, &mut s.ws, &head, &mut logits, n)?;
++        }
++        let proposals = self.select(e, &u, &logits, n, bonus, width)?;
+         if let Some(dir) = capture {
+             save("u", &u)?;
+             save("head", &head)?;
+@@ -817,7 +910,9 @@ impl Tether {
+             let (u, head) = self.finish(e, &h, n)?;
+             check("u", &u)?;
+             check("head", &head)?;
+-            let ids = self.select(e, &u, &e.htod(&logits[..n * V])?, n, 314)?.path;
++            let ids = self
++                .select(e, &u, &e.htod(&logits[..n * V])?, n, 314, V)?
++                .path;
+             if ids != path[..n] {
+                 return Err(format!("Tether width {n} selector mismatch: {ids:?}").into());
+             }
+@@ -831,6 +926,14 @@ impl Tether {
+ mod tests {
+     use super::positions;
+     #[test]
++    fn compact_keeps_special_ids_and_rejects_nonprefix_history() {
++        let ids: Vec<_> = (0..super::COMPACT).filter_map(super::global_id).collect();
++        assert!(ids.into_iter().eq((0..98304).chain(248000..248077)));
++        assert!(super::eligible(&[98303, 248000], 248044));
++        assert!(!super::eligible(&[98304, 248000], 1));
++        assert!(!super::eligible(&[0, 248044], 247999));
++    }
++    #[test]
+     fn tether_window_includes_anchor_and_excludes_speculative_suffix() {
+         for len in [1, 15, 16, 17, 1023, 1024, 1025, 1067, 14549, 122049] {
+             let got = positions(len);

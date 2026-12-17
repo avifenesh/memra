@@ -1,0 +1,37 @@
+== bytes by class (GiB)
+  ngram     19.074
+  experts   16.875
+  dense      3.368
+  lm_head    0.947
+  embed      0.947
+  vision     0.832
+  mtp        0.521
+    ngram    F8_E4M3   19.074
+    experts  U8        15.000
+    dense    BF16       3.368
+    experts  F8_E4M3    1.875
+    lm_head  BF16       0.947
+    embed    BF16       0.947
+    vision   BF16       0.832
+    mtp      U8         0.375
+    mtp      BF16       0.099
+    mtp      F8_E4M3    0.047
+    experts  F32        0.000
+    mtp      F32        0.000
+    ngram    I64        0.000
+    dense    I64        0.000
+    ngram    F32        0.000
+== decode bytes / token
+  routed experts (8/256 x 40)   0.566 GB
+  dense trunk (BF16)            3.616 GB
+  lm_head (BF16)                1.017 GB
+  total 5.200 GB -> roofline 5.42 ms/token = 184 tok/s at 959 GB/s
+  what-if lm_head int8    : 4.691 GB -> 204 tok/s
+  what-if dense+head int8 : 2.883 GB -> 333 tok/s
+== VRAM (GiB)
+  usable 23.57; resident weights (experts+dense+head+mtp) 21.71; context est 0.44; left 1.42
+== per session: KV8 10240 B/token (+indexer ~320); GDN state 60.0 MiB + conv 2.81 MiB
+     8192 tokens: 0.142 GiB/session, x2 0.284
+    32768 tokens: 0.384 GiB/session, x2 0.767
+   131072 tokens: 1.350 GiB/session, x2 2.701
+== n-gram table: 19.07 GiB as stored; host RAM 24 GB box

@@ -1,0 +1,179 @@
+   Compiling libc v0.2.186
+   Compiling itoa v1.0.18
+   Compiling serde_core v1.0.228
+   Compiling hashbrown v0.17.1
+   Compiling equivalent v1.0.2
+   Compiling indexmap v2.14.0
+   Compiling serde v1.0.228
+   Compiling cfg-if v1.0.4
+   Compiling memchr v2.8.2
+   Compiling once_cell v1.21.4
+   Compiling smallvec v1.15.2
+   Compiling zmij v1.0.21
+   Compiling typenum v1.20.1
+   Compiling serde_json v1.0.150
+   Compiling generic-array v0.14.7
+   Compiling pin-project-lite v0.2.17
+   Compiling zerofrom v0.1.8
+   Compiling percent-encoding v2.3.2
+   Compiling stable_deref_trait v1.2.1
+   Compiling bytes v1.12.0
+   Compiling futures-core v0.3.34
+   Compiling yoke v0.8.3
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling cpufeatures v0.2.17
+   Compiling digest v0.10.7
+   Compiling zerovec v0.11.8
+   Compiling sha2 v0.10.9
+   Compiling errno v0.3.14
+   Compiling signal-hook-registry v1.4.8
+   Compiling memra-quant v0.141.1 (<memra-checkout>/crates/memra-quant)
+   Compiling memmap2 v0.9.11
+   Compiling mio v1.2.1
+   Compiling socket2 v0.6.4
+   Compiling regex-syntax v0.8.11
+   Compiling log v0.4.33
+   Compiling memra-spec v0.141.1 (<memra-checkout>/crates/memra-spec)
+   Compiling memra-gguf v0.141.1 (<memra-checkout>/crates/memra-gguf)
+   Compiling tokio v1.52.3
+   Compiling crossbeam-utils v0.8.22
+   Compiling http v1.4.2
+   Compiling tracing-core v0.1.36
+   Compiling slab v0.4.12
+   Compiling tracing v0.1.44
+   Compiling crossbeam-epoch v0.9.20
+   Compiling zerocopy v0.8.55
+   Compiling getrandom v0.3.4
+   Compiling tinystr v0.8.4
+   Compiling aho-corasick v1.1.4
+   Compiling zeroize v1.9.0
+   Compiling simd-adler32 v0.3.10
+   Compiling litemap v0.8.3
+   Compiling bytemuck v1.25.2
+   Compiling writeable v0.6.4
+   Compiling scopeguard v1.2.0
+   Compiling lock_api v0.4.14
+   Compiling icu_locale_core v2.3.0
+   Compiling ref-cast v1.0.26
+   Compiling regex-automata v0.4.18
+   Compiling ahash v0.8.12
+   Compiling crossbeam-deque v0.8.7
+   Compiling anyhow v1.0.104
+   Compiling parking_lot_core v0.9.12
+   Compiling http-body v1.0.1
+   Compiling zerotrie v0.2.5
+   Compiling potential_utf v0.1.6
+   Compiling libloading v0.9.0
+   Compiling bitflags v2.13.1
+   Compiling utf8_iter v1.0.4
+   Compiling base64 v0.22.1
+   Compiling borrow-or-share v0.2.4
+   Compiling adler2 v2.0.1
+   Compiling futures-task v0.3.34
+   Compiling miniz_oxide v0.8.9
+   Compiling futures-util v0.3.34
+   Compiling fluent-uri v0.3.2
+   Compiling regex v1.12.3
+   Compiling icu_collections v2.3.0
+   Compiling icu_provider v2.3.1
+   Compiling parking_lot v0.12.5
+   Compiling rayon-core v1.13.0
+   Compiling strum v0.28.0
+   Compiling crc32fast v1.5.0
+   Compiling rustls-pki-types v1.15.1
+   Compiling aws-lc-sys v0.45.0
+   Compiling unicode-normalization-alignments v0.1.12
+   Compiling either v1.17.0
+   Compiling futures-sink v0.3.34
+   Compiling tower-service v0.3.3
+   Compiling tokio-util v0.7.19
+   Compiling rayon v1.12.0
+   Compiling memra-tokenizer v0.141.1 (<memra-checkout>/crates/memra-tokenizer)
+   Compiling aws-lc-rs v1.18.1
+   Compiling num-traits v0.2.19
+   Compiling flate2 v1.1.9
+   Compiling derivre v0.3.12
+   Compiling referencing v0.29.1
+   Compiling icu_normalizer_data v2.3.0
+   Compiling cudarc v0.19.8
+   Compiling icu_properties_data v2.3.0
+   Compiling toktrie v1.7.6
+   Compiling fdeflate v0.3.7
+   Compiling memra-profile v0.141.1 (<memra-checkout>/crates/memra-profile)
+   Compiling weezl v0.1.12
+   Compiling atomic-waker v1.1.2
+   Compiling byteorder-lite v0.1.0
+   Compiling untrusted v0.9.0
+   Compiling quick-error v2.0.1
+   Compiling pxfm v0.1.30
+   Compiling color_quant v1.1.0
+   Compiling try-lock v0.2.5
+   Compiling zune-core v0.5.3
+   Compiling fnv v1.0.7
+   Compiling h2 v0.4.19
+   Compiling zune-jpeg v0.5.15
+   Compiling want v0.3.1
+   Compiling gif v0.14.2
+   Compiling moxcms v0.8.1
+   Compiling image-webp v0.2.4
+   Compiling rustls-webpki v0.103.15
+   Compiling png v0.18.1
+   Compiling llguidance v1.7.6
+   Compiling icu_properties v2.3.0
+   Compiling icu_normalizer v2.3.0
+   Compiling httparse v1.10.1
+   Compiling memra-tier v0.141.1 (<memra-checkout>/crates/memra-tier)
+   Compiling futures-channel v0.3.32
+   Compiling sync_wrapper v1.0.2
+   Compiling form_urlencoded v1.2.2
+   Compiling memra-engine v0.141.1 (<memra-checkout>/crates/memra-engine)
+   Compiling tower-layer v0.3.3
+   Compiling httpdate v1.0.3
+   Compiling subtle v2.6.1
+   Compiling rustls v0.23.46
+   Compiling memra-vocab v0.141.1 (<memra-checkout>/crates/memra-vocab)
+   Compiling hyper v1.10.1
+   Compiling memra-kv v0.141.1 (<memra-checkout>/crates/memra-kv)
+   Compiling idna_adapter v1.2.2
+   Compiling image v0.25.10
+   Compiling memra-runtime v0.141.1 (<memra-checkout>/crates/memra-runtime)
+   Compiling memra-parallel v0.141.1 (<memra-checkout>/crates/memra-parallel)
+   Compiling memra-reference v0.141.1 (<memra-checkout>/crates/memra-reference)
+   Compiling memra-sampling v0.141.1 (<memra-checkout>/crates/memra-sampling)
+   Compiling memra-validate v0.141.1 (<memra-checkout>/crates/memra-validate)
+   Compiling ipnet v2.12.2
+   Compiling hyper-util v0.1.20
+   Compiling idna v1.1.0
+   Compiling tower v0.5.3
+   Compiling http-body-util v0.1.3
+   Compiling openssl-probe v0.2.1
+   Compiling rustls-native-certs v0.8.4
+   Compiling url v2.5.8
+   Compiling tokio-rustls v0.26.5
+   Compiling toml_datetime v0.6.11
+   Compiling serde_spanned v0.6.9
+   Compiling winnow v0.7.15
+   Compiling ryu v1.0.23
+   Compiling mime v0.3.17
+   Compiling toml_write v0.1.2
+   Compiling toml_edit v0.22.27
+   Compiling axum-core v0.4.5
+   Compiling serde_urlencoded v0.7.1
+   Compiling hyper-rustls v0.27.10
+   Compiling tower-http v0.6.11
+   Compiling rustls-platform-verifier v0.7.1
+   Compiling serde_path_to_error v0.1.20
+   Compiling base64 v0.23.1
+   Compiling matchit v0.7.3
+   Compiling memra-server v0.141.1 (<memra-checkout>/crates/memra-server)
+   Compiling axum v0.7.9
+   Compiling reqwest v0.13.5
+   Compiling async-stream v0.3.6
+   Compiling toml v0.8.23
+   Compiling memra-admit v0.141.1 (<memra-checkout>/crates/memra-admit)
+   Compiling memra-toolcall v0.141.1 (<memra-checkout>/crates/memra-toolcall)
+   Compiling memra-lanes v0.141.1 (<memra-checkout>/crates/memra-lanes)
+   Compiling memra-net-guard v0.141.1 (<memra-checkout>/crates/memra-net-guard)
+warning: memra-engine@0.141.1: nvcc from $CUDA_HOME: /usr/local/cuda/bin/nvcc
+    Finished `release` profile [optimized] target(s) in 10m 14s

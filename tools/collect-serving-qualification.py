@@ -93,7 +93,7 @@ class Server:
         save(out / "environment.json", settings)
         self.process = subprocess.Popen([args.server], env=env, stdout=subprocess.PIPE,
                                         stderr=subprocess.STDOUT, text=True, bufsize=1,
-                                        pass_fds=(args.external_lock,))
+                                        pass_fds=(() if args.external_lock is None else (args.external_lock,)))
         self.log = out / "server.log"
         self.reader = threading.Thread(target=self._read, daemon=True)
         self.reader.start()
@@ -229,6 +229,49 @@ def witness_lines(server, start, cold, warm):
     return list(server.lines[start:])
 
 
+# qwen4_moe: the route keeps a restorable point at the start of a prompt's last turn header and
+# reuses it for a later prompt that extends it in the same cache namespace (the next turn of a
+# conversation). Every prefill splits at every turn header, so a restored turn makes the calls a
+# fresh prefill makes. A prompt with no header has no point.
+CONTINUATION = "Alice: patch. Bob: tests. Carol: docs.\nNow list the three people in reverse order:\n"
+
+
+def turn(text):
+    return "<|im_start|>user\n" + text + "<|im_end|>\n<|im_start|>assistant\n"
+
+
+def next_turn(first, answer, follow_up):
+    """`first` plus its answer and a follow-up turn: what a client sends for turn two."""
+    return first + answer + "<|im_end|>\n" + turn(follow_up)
+
+
+def reuse_check(cold, warm, control, restored):
+    """qwen4_moe reuse: `warm` (cold's turn plus the next turn, same namespace) restores exactly
+    `restored` rows (cold up to its final turn header); `control` (the same prompt in a fresh
+    namespace) restores nothing; both give the same completion, so the restored state is the state
+    a fresh prefill builds."""
+    require(cold["cached_tokens"] == 0, "cold request restored cache")
+    require(control["cached_tokens"] == 0, "fresh-namespace control restored cache")
+    require(warm["prompt_tokens"] > cold["prompt_tokens"], "warm prompt does not extend cold")
+    require(0 < restored < cold["prompt_tokens"], "restorable point outside the cold prompt")
+    require(warm["cached_tokens"] == restored, "warm request did not reuse cold up to its final header")
+    same_completion(warm, control, "reused/fresh")
+
+
+def model_identity(path):
+    """A GGUF file or a safetensors checkpoint directory."""
+    path = Path(path)
+    if path.is_file():
+        return {"model_sha256": digest(path), "model_bytes": path.stat().st_size, "model_filename": path.name}
+    shards = sorted(path.glob("*.safetensors"))
+    require(shards, "model directory has no safetensors shards")
+    index = path / "model.safetensors.index.json"
+    return {"model_config_sha256": digest(path / "config.json"),
+            "model_index_sha256": digest(index) if index.exists() else None,
+            "model_bytes": sum(s.stat().st_size for s in shards), "model_shards": len(shards),
+            "model_filename": path.name}
+
+
 def same_completion(a, b, label):
     for field in ("text_sha256", "completion_tokens", "prompt_tokens", "finish"):
         require(a[field] == b[field], f"{label} {field} differs")
@@ -245,26 +288,38 @@ def rejected(call):
 def collect(args):
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=False)
-    proof = subprocess.check_output(["python3", "tools/tier-lock-proof.py", "--fd", str(args.external_lock),
-                                     "--lock", "/tmp/memra-5090.lock", "--owner", "collector"],
-                                    pass_fds=(args.external_lock,), text=True)
-    (out / "LOCK.json").write_text(proof)
+    q4 = args.family == "qwen4_moe"
+    if args.lease:
+        # A DGX Spark is held through its sparklock lease, never a local flock (AGENTS.md, lock
+        # names): the proof is the unit's own status naming this lease as the holder.
+        unit, _, lease = args.lease.partition(":")
+        status = subprocess.check_output(["sparklock", "status", "--unit", unit], text=True)
+        require(status.splitlines()[0].startswith(f"{unit}: held by") and f"id {lease}" in status,
+                f"sparklock lease {lease} does not hold {unit}")
+        save(out / "LOCK.json", {"kind": "sparklock", "unit": unit, "lease": lease, "status": status})
+    else:
+        require(args.external_lock is not None, "--external-lock or --lease is required")
+        proof = subprocess.check_output(["python3", "tools/tier-lock-proof.py", "--fd", str(args.external_lock),
+                                         "--lock", "/tmp/memra-5090.lock", "--owner", "collector"],
+                                        pass_fds=(args.external_lock,), text=True)
+        (out / "LOCK.json").write_text(proof)
     inspection = Path(args.inspection)
     artifact_lock = (inspection / "artifact.lock").read_text()
     fields = dict(line.split("=", 1) for line in artifact_lock.splitlines() if "=" in line)
-    require(fields.get("source") == args.model and fields.get("family") == "qwen35",
-            "inspection must identify this Qwen3.5 artifact")
+    require(fields.get("source") == args.model and fields.get("family") == args.family,
+            f"inspection must identify this {args.family} artifact")
     require(fields.get("binding") == fields.get("tokenizer") == "passed",
             "inspection tensor/tokenizer prerequisites failed")
     metadata = {"source": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
                 "server_sha256": digest(args.server), "cli_sha256": digest(args.cli),
-                "model_sha256": digest(args.model), "model_bytes": Path(args.model).stat().st_size,
-                "model_filename": Path(args.model).name, "collector_sha256": digest(__file__),
+                **model_identity(args.model), "family": args.family, "collector_sha256": digest(__file__),
+                "gpu_lease": args.lease,
                 "inspection_artifact_lock_sha256": digest(inspection / "artifact.lock"),
                 "context": 8192, "max_offered_concurrency": 4, "gpu": subprocess.check_output(
                     ["nvidia-smi", "--query-gpu=name,uuid,memory.total,driver_version", "--format=csv"], text=True),
                 "scope": "bounded serving mechanics; raw greedy tapes; no support promotion",
-                "remaining_prerequisites": ["checkpoint parity", "strict runtime and rewrite receipts"],
+                "remaining_prerequisites": (["rewrite receipts"] if q4
+                                            else ["checkpoint parity", "strict runtime and rewrite receipts"]),
                 "inspection_prerequisites": {"tensor_binding": fields["binding"], "tokenizer": fields["tokenizer"]}}
     save(out / "manifest.json", metadata)
     results, red = {}, {}
@@ -301,6 +356,29 @@ def collect(args):
             return {"blocking": plain, "stream": streamed}
         cell("streaming", streaming)
 
+        def restored_rows(name, prompt):
+            head = prompt[:prompt.rfind("<|im_start|>")]
+            count, _ = server.request(name, {"model": "gate", "prompt": head}, "/v1/tokenize")
+            return count["count"]
+
+        def cache_q4():
+            first = turn(PROMPT)
+            second = next_turn(first, "Alice reads the patch, Bob checks the tests and Carol verifies the documentation.",
+                               "Now list the three people in reverse order.")
+            cold, _ = req("cache-cold", body(first, "cache"))
+            warm, _ = req("cache-warm", body(second, "cache"))
+            control, _ = req("cache-control", body(second, "cache-fresh"))
+            restored = restored_rows("cache-restorable", first)
+            reuse_check(cold, warm, control, restored)
+            red["fresh_namespace_is_not_reuse"] = rejected(lambda: reuse_check(cold, control, control, restored))
+            # a prompt with no turn header keeps no restorable point
+            plain_cold, _ = req("plain-cold", body(salt="plain"))
+            plain_next, _ = req("plain-next", body(PROMPT + CONTINUATION, "plain"))
+            require(plain_cold["cached_tokens"] == plain_next["cached_tokens"] == 0,
+                    "a headerless prompt was reused at its arbitrary end")
+            return {"cold": cold, "warm": warm, "control": control, "restored_rows": restored,
+                    "plain_cold": plain_cold, "plain_next": plain_next}
+
         def cache():
             start = len(server.lines)
             cold, _ = req("cache-cold", body(salt="cache"))
@@ -309,7 +387,7 @@ def collect(args):
             return {"cold": cold, "warm": warm, "expected_cached": server_capture_len(cold["prompt_tokens"]),
                     "restored_through_tail": warm["cached_tokens"] == cold["prompt_tokens"]
                     != server_capture_len(cold["prompt_tokens"])}
-        cell("cache", cache)
+        cell("cache", cache_q4 if q4 else cache)
 
         def concurrency():
             serial = [req(f"serial-{i}", body(salt=f"serial-{i}"))[0] for i in range(4)]
@@ -336,17 +414,36 @@ def collect(args):
             aborted = server.event("[abort] client disconnected:", start, timeout=30)
             require(not b"data: [DONE]" in (on / "cancel-disconnect.sse").read_bytes(), "cancel stream already complete")
             recovery, _ = req("cancel-recovery", body(salt="cancel-control"))
-            cache_check(control, recovery, witness_lines(server, cell_start, control, recovery))
+            if q4:
+                # An identical repeat is a fresh session on this route: the recovery must equal
+                # the control token for token.
+                same_completion(control, recovery, "control/recovery")
+            else:
+                cache_check(control, recovery, witness_lines(server, cell_start, control, recovery))
             server.request("cancel-readyz", route="/readyz")
             return {"control": control, "disconnected": cancelled, "abort_log": aborted, "recovery": recovery}
         cell("cancellation", cancellation)
 
         def long_context():
             prompt = ("Read the numbered archive. Preserve the order of all entries.\n"
-                      + "The archive contains red blue green gold silver white black.\n" * 520
+                      + "The archive contains red blue green gold silver white black.\n" * (540 if q4 else 520)
                       + "List the colors from the archive:\n")
             tokens, _ = server.request("long-tokenize", {"model": "gate", "prompt": prompt}, "/v1/tokenize")
-            require(6000 <= tokens["count"] <= 8128, f"long fixture has {tokens['count']} tokens outside declared band")
+            # qwen4_moe extends the prompt by CONTINUATION inside the same 8192-token envelope
+            ceiling = 7900 if q4 else 8128
+            require(6000 <= tokens["count"] <= ceiling, f"long fixture has {tokens['count']} tokens outside declared band")
+            if q4:
+                first = turn(prompt)
+                second = next_turn(first, "red, blue, green, gold, silver, white, black.",
+                                   "Which color comes fourth?")
+                cold, _ = req("long-cold", body(first, "long"))
+                warm, _ = req("long-warm", body(second, "long"))
+                control, _ = req("long-control", body(second, "long-fresh"))
+                reuse_check(cold, warm, control, restored_rows("long-restorable", first))
+                require(cold["prompt_tokens"] > tokens["count"], "tokenize/usage mismatch")
+                require(warm["prompt_tokens"] + 64 <= 8192, "the warm turn exceeds the context envelope")
+                return {"cold": cold, "warm": warm, "control": control, "context_envelope": 8192,
+                        "tested_prompt_tokens": tokens["count"], "generation_budget": 64}
             start = len(server.lines)
             cold, _ = req("long-cold", body(prompt, "long"))
             warm, _ = req("long-warm", body(prompt, "long"))
@@ -357,20 +454,23 @@ def collect(args):
         cell("long_context", long_context)
     finally:
         server.close()
-    off = out / "cache-off-red"
-    off.mkdir()
-    server = Server(args, off, 0)
-    try:
-        server.event("[server] listening on")
-        cold, _ = req("cache-cold", body(salt="cache-off"))
-        warm, _ = req("cache-warm", body(salt="cache-off"))
-        require(cold["cached_tokens"] == warm["cached_tokens"] == 0, "cache-off arm unexpectedly hit")
-        red["real_cache_disabled"] = rejected(lambda: cache_check(cold, warm))
-    finally:
-        server.close()
+    if not q4:
+        # qwen4_moe's red arm is the fresh-namespace control inside the cache cell: the route has
+        # no prefix-cache size knob to turn off.
+        off = out / "cache-off-red"
+        off.mkdir()
+        server = Server(args, off, 0)
+        try:
+            server.event("[server] listening on")
+            cold, _ = req("cache-cold", body(salt="cache-off"))
+            warm, _ = req("cache-warm", body(salt="cache-off"))
+            require(cold["cached_tokens"] == warm["cached_tokens"] == 0, "cache-off arm unexpectedly hit")
+            red["real_cache_disabled"] = rejected(lambda: cache_check(cold, warm))
+        finally:
+            server.close()
     save(out / "red-arms.json", red)
     raw_hashes = {str(p.relative_to(out)): digest(p) for p in out.rglob("*") if p.is_file()}
-    record = ["format\tmemra-qualification-record-v1", "family\tqwen35", "promote_to\tNativeReference"]
+    record = ["format\tmemra-qualification-record-v1", f"family\t{args.family}", "promote_to\tNativeReference"]
     for name, result in results.items():
         result["raw_files_sha256"] = raw_hashes
         path = out / (name + ".json")
@@ -393,5 +493,8 @@ if __name__ == "__main__":
     parser.add_argument("--inspection", required=True)
     parser.add_argument("--out", required=True)
     parser.add_argument("--port", type=int, required=True)
-    parser.add_argument("--external-lock", type=int, required=True)
+    parser.add_argument("--external-lock", type=int,
+                        help="the inherited FD holding /tmp/memra-5090.lock (the RTX 5090 rig)")
+    parser.add_argument("--family", choices=("qwen35", "qwen4_moe"), default="qwen35")
+    parser.add_argument("--lease", help="UNIT:LEASE_ID of the sparklock lease holding a DGX Spark")
     collect(parser.parse_args())

@@ -1,0 +1,449 @@
+diff --git a/crates/memra-engine/cu/kernels.cu b/crates/memra-engine/cu/kernels.cu
+index ae76d85308..58dcb25d06 100644
+--- a/crates/memra-engine/cu/kernels.cu
++++ b/crates/memra-engine/cu/kernels.cu
+@@ -3926,6 +3926,41 @@ extern "C" __global__ void gdn_conv_step_batch_f32(
+     if (K >= 2) hist[(size_t)(K - 2) * C + c] = xcur;
+ }
+ 
++// One thread owns a channel through the whole verify chunk. Save both rewind
++// inputs before rolling the live 3-row history. This also covers T=2, when
++// the oldest retained row comes from history, not the current chunk.
++#if __CUDA_ARCH__ == 890
++extern "C" __global__ void gdn_verify_conv4_f32(
++        const float* __restrict__ x, float* __restrict__ hist,
++        const float* __restrict__ w, float* __restrict__ y,
++        float* __restrict__ before, float* __restrict__ raw, int T, int C) {
++    const int c = blockIdx.x * blockDim.x + threadIdx.x;
++    if (c >= C) return;
++    float a = hist[c], b = hist[C+c], d = hist[2*C+c];
++    before[c] = a;
++    before[C+c] = b;
++    before[2*C+c] = d;
++    const float4 taps = reinterpret_cast<const float4*>(w)[c];
++    for (int t = 0; t < T; ++t) {
++        const int i = t*C+c;
++        float v = x[i];
++        raw[i] = v;
++        float acc = 0.0f;
++        acc += a * taps.x;
++        acc += b * taps.y;
++        acc += d * taps.z;
++        acc += v * taps.w;
++        y[i] = acc / (1.0f + expf(-acc));
++        a = b;
++        b = d;
++        d = v;
++    }
++    hist[c] = a;
++    hist[C+c] = b;
++    hist[2*C+c] = d;
++}
++#endif
++
+ // Depthwise causal conv, TOKEN-major, arbitrary dilation, explicit history rows — the
+ // qwen4_exp eager conv (GDN conv dilation=1; PLE conv dilation=max_ngram with left-reach
+ // (K-1)*dilation, SEMANTICS.md §PLE). x [T, C] current rows; hist [Th, C] cached left
+diff --git a/crates/memra-engine/src/bin/qwen4exp_ids.rs b/crates/memra-engine/src/bin/qwen4exp_ids.rs
+index 934b568c4b..0219b9fb03 100644
+--- a/crates/memra-engine/src/bin/qwen4exp_ids.rs
++++ b/crates/memra-engine/src/bin/qwen4exp_ids.rs
+@@ -53,6 +53,9 @@ fn pool_sample(e: &Engine) -> Option<Value> {
+ 
+ fn main() -> Result<(), Box<dyn std::error::Error>> {
+     let args: Vec<_> = std::env::args().collect();
++    if args.len() == 2 && args[1] == "--verify-conv-gate" {
++        return q::verify_conv::gate(&Engine::new(0)?);
++    }
+     let path = Path::new(args.get(1).ok_or(
+         "usage: qwen4exp_ids CHECKPOINT [DEPTH] [CHUNK] [DRAFT_IDS | --dflash2 DIR | --tether DIR | --mtp-defer]",
+     )?);
+@@ -136,10 +139,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
+         let cutoff: f32 =
+             serde_json::from_value(case.get("cutoff").cloned().unwrap_or(json!(0.0)))?;
+         let fixed: Option<f32> = serde_json::from_value(case["fixed_cost"].clone())?;
++        let verify_conv: bool =
++            serde_json::from_value(case.get("verify_conv").cloned().unwrap_or(json!(false)))?;
+         let inspect: bool =
+             serde_json::from_value(case.get("inspect").cloned().unwrap_or(json!(false)))?;
+         if !(0.0..=1.0).contains(&cutoff)
+-            || (depth == 0 && (adaptive || cutoff > 0.0))
++            || (depth == 0 && (adaptive || cutoff > 0.0 || verify_conv))
++            || (verify_conv && inspect)
+             || fixed.is_some_and(|c| !tether || !c.is_finite() || c <= 0.0 || cutoff > 0.0)
+             || (inspect && (!tether || adaptive || cutoff > 0.0 || fixed.is_some()))
+         {
+@@ -171,6 +177,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
+         let mut widths = Vec::new();
+         let mut trace = Vec::new();
+         let profile = case["profile"] == true;
++        q::verify_conv::arm(verify_conv)?;
+         if profile {
+             cudarc::driver::profiler_start()?;
+         }
+@@ -226,6 +233,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
+         if let Some(report) = report {
+             tokens = report.tokens;
+             stats = json!({"accepted":report.accepted,"drafted":report.drafted,"rounds":report.rounds,
++                "verify_conv_launches":q::verify_conv::dispatches(),
+                 "adaptive":adaptive,"cutoff":cutoff,"fixed_cost":fixed,"block_widths":widths,
+                 "guard_stops":report.guard_stops,"zero_draft_rounds":report.zero_draft_rounds,
+                 "rewind_ms":report.rewind_ms,"chain_ms":report.chain_ms,"replay_ms":report.replay_ms,
+diff --git a/crates/memra-engine/src/bin/qwen4exp_real_gate.rs b/crates/memra-engine/src/bin/qwen4exp_real_gate.rs
+index cdbf462a55..a7fbb32cc3 100644
+--- a/crates/memra-engine/src/bin/qwen4exp_real_gate.rs
++++ b/crates/memra-engine/src/bin/qwen4exp_real_gate.rs
+@@ -678,6 +678,7 @@ struct Args {
+     rewind_bit: usize,
+     /// Replay an exact (t,keep) round pattern across rewinds (mtp11 diagnosis).
+     rewind_replay: Option<PathBuf>,
++    verify_conv: bool,
+     /// Spec byte-identity gate over n tokens per prompt (requires --prompts; implies
+     /// --mtp): plain greedy chain vs spec_generate chain, token for token.
+     spec_gate: usize,
+@@ -878,6 +879,7 @@ fn parse_args() -> Res<Args> {
+         verify_bit_deep: 0,
+         rewind_bit: 0,
+         rewind_replay: None,
++        verify_conv: false,
+         spec_gate: 0,
+         spec_ab: None,
+         spec_k: 4,
+@@ -994,7 +996,8 @@ fn parse_args() -> Res<Args> {
+                 args.opts.load_mtp = true;
+                 args.draft_gate = true;
+             }
+-            "--rewind-bit-replay" => {
++            "--rewind-bit-replay" | "--rewind-bit-replay-conv" => {
++                args.verify_conv = flag == "--rewind-bit-replay-conv";
+                 args.opts.load_mtp = true;
+                 args.rewind_replay = Some(PathBuf::from(value("--rewind-bit-replay")?));
+             }
+@@ -3030,6 +3033,7 @@ fn main() -> Res<()> {
+             let mut mismatched = 0usize;
+             let mut first_bad: i64 = -1;
+             let mut first_bad_round: i64 = -1;
++            memra_engine::qwen4exp_gpu::verify_conv::arm(args.verify_conv)?;
+             for (ri, &(t_r, keep_r)) in pattern.iter().enumerate() {
+                 if rows_done >= n {
+                     break;
+@@ -3065,6 +3069,13 @@ fn main() -> Res<()> {
+                 }
+                 rows_done += keep_r;
+             }
++            if let Some(n) = memra_engine::qwen4exp_gpu::verify_conv::dispatches() {
++                memra_engine::qwen4exp_gpu::verify_conv::arm(false)?;
++                receipt.push_str(&format!("# verify_conv_launches={n}\n"));
++                if n == 0 {
++                    return Err("verify conv probe did not engage".into());
++                }
++            }
+             let pass = mismatched == 0;
+             receipt.push_str(&format!(
+                 "# verdict\trows={rows_done}\tmismatched={mismatched}\tfirst_bad_row={first_bad}\tfirst_bad_round={first_bad_round}\tpass={pass}\n"
+diff --git a/crates/memra-engine/src/qwen4exp_gpu.rs b/crates/memra-engine/src/qwen4exp_gpu.rs
+index 1b0f8e8b27..55eba2fb2a 100644
+--- a/crates/memra-engine/src/qwen4exp_gpu.rs
++++ b/crates/memra-engine/src/qwen4exp_gpu.rs
+@@ -69,6 +69,7 @@ use crate::Engine;
+ mod block_draft;
+ mod exl3;
+ mod tether;
++pub mod verify_conv;
+ pub use block_draft::BlockDraft;
+ pub use exl3::gate_exl3_routed;
+ pub use tether::Tether;
+@@ -16898,10 +16899,10 @@ impl Qwen4ExpGpu {
+         })?;
+ 
+         let o = prof_section(e, "gdn.conv_scan", || {
+-            // Verify stash: the pre-chunk conv history + the chunk's raw rows are the
+-            // rewind rebuild inputs (pure retains — no kernel sees them). Kept OUTSIDE the
+-            // segment graph: they are the only part whose destination is the stash itself.
+-            if let Some(st) = stash.as_deref_mut() {
++            // Only exact, armed verification owns both rewind inputs. A single
++            // channel owner can save them, convolve, and roll before the scan.
++            let fused_conv = stash.is_some() && verify_conv::enabled(t, kernel, conv_dim);
++            if let Some(st) = stash.as_deref_mut().filter(|_| !fused_conv) {
+                 e.copy_range_into(&mut st.conv_pre, 0, conv, 0, pad * conv_dim)?;
+                 e.copy_range_into(&mut st.qkv_rows, 0, &qkv, 0, t * conv_dim)?;
+             }
+@@ -16909,16 +16910,27 @@ impl Qwen4ExpGpu {
+             // capture region opens; addresses are stable from here on.
+             let mut conv_out = ws.take_f32(e, "gdn.conv_out", t * conv_dim, 0)?;
+             let mut o = ws.take_f32(e, "gdn.o", t * nv * hv, 0)?;
+-            let mut tmp = if t >= pad {
++            let mut tmp = if t >= pad || fused_conv {
+                 None
+             } else {
+                 Some(ws.take_f32(e, "gdn.tmp", (pad - t) * conv_dim, 0)?)
+             };
+             let scale = 1.0 / (hk as f32).sqrt();
+             let step_ok = gdn_step_on() && hk % 32 == 0 && hk <= 1024;
+-            // The dwconv -> per-column scan -> conv-history roll chain, as ONE callable
+-            // unit so the eager arm and the captured arm run the IDENTICAL launch
+-            // sequence (the graph A/B's bit-identity is by construction, not by review).
++            if fused_conv {
++                let st = stash.as_deref_mut().ok_or("missing verify conv stash")?;
++                verify_conv::launch(
++                    e,
++                    &qkv,
++                    conv,
++                    &gdn.conv_w,
++                    &mut conv_out,
++                    &mut st.conv_pre,
++                    &mut st.qkv_rows,
++                    t,
++                    conv_dim,
++                )?;
++            }
+             //
+             // Decode-step twin (perf round 3): one state element per thread instead of
+             // one state row — geometry guard keeps the tiny plan (hk 4) on the naive
+@@ -16934,19 +16946,21 @@ impl Qwen4ExpGpu {
+                          o: &mut CudaSlice<f32>,
+                          tmp: Option<&mut CudaSlice<f32>>|
+              -> Res<()> {
+-                launch_dwconv(
+-                    eng,
+-                    &qkv,
+-                    conv,
+-                    &gdn.conv_w,
+-                    conv_out,
+-                    t,
+-                    pad,
+-                    conv_dim,
+-                    kernel,
+-                    1,
+-                    1,
+-                )?;
++                if !fused_conv {
++                    launch_dwconv(
++                        eng,
++                        &qkv,
++                        conv,
++                        &gdn.conv_w,
++                        conv_out,
++                        t,
++                        pad,
++                        conv_dim,
++                        kernel,
++                        1,
++                        1,
++                    )?;
++                }
+                 match states_snap {
+                     Some(states) if step_ok && gdn_mt_on() => {
+                         launch_gdn_scan_step_multi(
+@@ -17005,16 +17019,8 @@ impl Qwen4ExpGpu {
+                         )?;
+                     }
+                 }
+-                // conv history <- last `pad` raw qkv rows (zeros keep their place when
+-                // t < pad).
+-                if t >= pad {
+-                    eng.copy_range_into(conv, 0, &qkv, (t - pad) * conv_dim, pad * conv_dim)?;
+-                } else {
+-                    let keep = pad - t;
+-                    let tmp = tmp.ok_or("qwen4exp_gpu: gdn conv roll needs the tmp slot")?;
+-                    eng.copy_range_into(tmp, 0, conv, t * conv_dim, keep * conv_dim)?;
+-                    eng.copy_range_into(conv, 0, tmp, 0, keep * conv_dim)?;
+-                    eng.copy_range_into(conv, keep * conv_dim, &qkv, 0, t * conv_dim)?;
++                if !fused_conv {
++                    verify_conv::roll(eng, conv, &qkv, tmp, t, pad, conv_dim)?;
+                 }
+                 Ok(())
+             };
+diff --git a/crates/memra-engine/src/qwen4exp_gpu/verify_conv.rs b/crates/memra-engine/src/qwen4exp_gpu/verify_conv.rs
+new file mode 100644
+index 0000000000..1b06bdc873
+--- /dev/null
++++ b/crates/memra-engine/src/qwen4exp_gpu/verify_conv.rs
+@@ -0,0 +1,175 @@
++//! SM89 probe for exact four-tap GDN verification. The references below
++//! use the original causal convolution and the ordinary history roll.
++use super::{CudaSlice, Engine, LaunchConfig, Res, launch_dwconv};
++use cudarc::driver::PushKernelArg;
++use std::cell::Cell;
++
++thread_local! {
++    static PROBE: Cell<Option<usize>> = const { Cell::new(None) };
++}
++
++/// Called only by the single-threaded comparison and rewind probes.
++pub fn arm(on: bool) -> Res<()> {
++    if on && !cfg!(memra_ada_mma) {
++        return Err("verify conv probe requires an SM89 build".into());
++    }
++    PROBE.set(on.then_some(0));
++    Ok(())
++}
++
++pub fn dispatches() -> Option<usize> {
++    PROBE.get()
++}
++
++pub(super) fn enabled(t: usize, k: usize, c: usize) -> bool {
++    cfg!(memra_ada_mma) && k == 4 && c == 8192 && (2..=9).contains(&t) && dispatches().is_some()
++}
++
++pub(super) fn roll(
++    e: &Engine,
++    hist: &mut CudaSlice<f32>,
++    x: &CudaSlice<f32>,
++    tmp: Option<&mut CudaSlice<f32>>,
++    t: usize,
++    pad: usize,
++    c: usize,
++) -> Res<()> {
++    if t >= pad {
++        e.copy_range_into(hist, 0, x, (t - pad) * c, pad * c)?;
++    } else {
++        let keep = pad - t;
++        let tmp = tmp.ok_or("qwen4exp_gpu: gdn conv roll needs the tmp slot")?;
++        e.copy_range_into(tmp, 0, hist, t * c, keep * c)?;
++        e.copy_range_into(hist, 0, tmp, 0, keep * c)?;
++        e.copy_range_into(hist, keep * c, x, 0, t * c)?;
++    }
++    Ok(())
++}
++
++#[allow(clippy::too_many_arguments)]
++pub(super) fn launch(
++    e: &Engine,
++    x: &CudaSlice<f32>,
++    hist: &mut CudaSlice<f32>,
++    w: &CudaSlice<f32>,
++    y: &mut CudaSlice<f32>,
++    before: &mut CudaSlice<f32>,
++    raw: &mut CudaSlice<f32>,
++    t: usize,
++    c: usize,
++) -> Res<()> {
++    if !enabled(t, 4, c)
++        || hist.len() < 3 * c
++        || before.len() < 3 * c
++        || w.len() < 4 * c
++        || [x.len(), y.len(), raw.len()].into_iter().any(|n| n < t * c)
++    {
++        return Err("gdn_verify_conv4_f32: invalid geometry or inactive probe".into());
++    }
++    let f = e.func("gdn_verify_conv4_f32");
++    let cfg = LaunchConfig {
++        grid_dim: (c.div_ceil(64) as u32, 1, 1),
++        block_dim: (64, 1, 1),
++        shared_mem_bytes: 0,
++    };
++    let (ti, ci) = (t as i32, c as i32);
++    let stream = e.stream();
++    let mut b = stream.launch_builder(&f);
++    b.arg(x)
++        .arg(hist)
++        .arg(w)
++        .arg(y)
++        .arg(before)
++        .arg(raw)
++        .arg(&ti)
++        .arg(&ci);
++    unsafe {
++        b.launch(cfg)?;
++    }
++    PROBE.set(dispatches().map(|n| n + 1));
++    Ok(())
++}
++
++/// Compare each value and both saved buffers with repeated single-row
++/// convolution, then time the isolated chain at the measured geometry.
++pub fn gate(e: &Engine) -> Res<()> {
++    use cudarc::driver::sys::CUevent_flags::CU_EVENT_DEFAULT;
++    const C: usize = 8192;
++    const REPS: usize = 600;
++    arm(true)?;
++    let mut seed = 0xbee5_1234_u32;
++    let mut values = |n: usize| -> Vec<f32> {
++        (0..n)
++            .map(|i| {
++                seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
++                if i % 53 == 0 {
++                    -0.0
++                } else {
++                    (seed as i32) as f32 / 536870912.0
++                }
++            })
++            .collect()
++    };
++    let stream = e.stream();
++    for t in 2..=9 {
++        let xh = values(t * C);
++        let hh = values(3 * C);
++        let x = e.htod(&xh)?;
++        let w = e.htod(&values(4 * C))?;
++        let mut hist = e.htod(&hh)?;
++        let mut before = e.zeros(3 * C)?;
++        let mut raw = e.htod(&vec![-99.0; 10 * C])?;
++        let mut y = e.htod(&vec![-99.0; 10 * C])?;
++        let mut tmp = e.zeros(2 * C)?;
++        let mut one = e.zeros(C)?;
++        let mut expected = vec![-99.0; 10 * C];
++        let mut expected_raw = expected.clone();
++        expected_raw[..t * C].copy_from_slice(&xh);
++        let mut plain = e.htod(&hh)?;
++        for (i, row) in xh.chunks_exact(C).enumerate() {
++            let input = e.htod(row)?;
++            launch_dwconv(e, &input, &plain, &w, &mut one, 1, 3, C, 4, 1, 1)?;
++            expected[i * C..(i + 1) * C].copy_from_slice(&e.dtoh(&one)?);
++            roll(e, &mut plain, &input, Some(&mut tmp), 1, 3, C)?;
++        }
++        launch(e, &x, &mut hist, &w, &mut y, &mut before, &mut raw, t, C)?;
++        for (name, a, b) in [
++            ("output", expected, e.dtoh(&y)?),
++            ("before", hh, e.dtoh(&before)?),
++            ("raw", expected_raw, e.dtoh(&raw)?),
++            ("history", e.dtoh(&plain)?, e.dtoh(&hist)?),
++        ] {
++            if a.len() != b.len()
++                || a.iter()
++                    .zip(&b)
++                    .any(|(v, u)| !v.is_finite() || v.to_bits() != u.to_bits())
++            {
++                return Err(
++                    format!("verify conv t={t} {name} differs from single-row path").into(),
++                );
++            }
++        }
++        println!("width={t} output=exact before=exact raw=exact roll=exact");
++        for rep in 0..=5 {
++            for fused in [rep % 2 == 0, rep % 2 != 0] {
++                let start = stream.record_event(Some(CU_EVENT_DEFAULT))?;
++                for _ in 0..REPS {
++                    if fused {
++                        launch(e, &x, &mut hist, &w, &mut y, &mut before, &mut raw, t, C)?;
++                    } else {
++                        e.copy_range_into(&mut before, 0, &hist, 0, 3 * C)?;
++                        e.copy_range_into(&mut raw, 0, &x, 0, t * C)?;
++                        launch_dwconv(e, &x, &hist, &w, &mut y, t, 3, C, 4, 1, 1)?;
++                        roll(e, &mut hist, &x, Some(&mut tmp), t, 3, C)?;
++                    }
++                }
++                let end = stream.record_event(Some(CU_EVENT_DEFAULT))?;
++                let us = start.elapsed_ms(&end)? * 1000.0 / REPS as f32;
++                if rep > 0 {
++                    println!("width={t} rep={rep} fused={fused} iterations={REPS} us={us}");
++                }
++            }
++        }
++    }
++    arm(false)
++}
+diff --git a/docs/KERNELS.md b/docs/KERNELS.md
+index 811bb0a1e6..82e12c62af 100644
+--- a/docs/KERNELS.md
++++ b/docs/KERNELS.md
+@@ -180,6 +180,7 @@ sm_90 and above and a no-op below.
+ | `q4e_gdn_split_qkv` | qwen4_exp `gdnchunk` seam: fused post-conv GDN rows split into packed q/k/v planes for `Engine::gdn_scan_prefill` (chunked WY) | f32 | any | `MEMRA_Q4E_SEAMS=gdnchunk` (default ON) | `qwen4exp_gpu::gdn_chunk_prefill` | long-context golden (research/qwen4moe-5090-20261212/goldens/) |
+ | `q4e_bf16_split_rows` | qwen4_exp prefill GEMM operand (`pfgemm` seam): f32 activation rows split into packed bf16 hi = bf16_rn(x) and lo = bf16_rn(x - hi), fed to two `memra_bf16_pp_gemm_pre_beta` calls (beta 0 then 1) at t >= 64, for the trunk projections (`pfgemm`) and each routed expert's gathered rows (`pfmoe`); numeric class, not bit-identical to the matvec | f32 in, bf16 out | any | `MEMRA_Q4E_SEAMS=pfgemm`, `pfmoe` (default ON) | `qwen4exp_gpu::split_rows_bf16`, `gemm_split_bf16` | `qwen4exp_real_gate` ladder A/B (research/qwen4moe-5090-20261212/layout/pfgemm/) |
+ | `hc_diet_stage1_pair2_f32`, `hc_diet_stage1_pair3_f32`, `hc_diet_stage1_pair4_f32` | qwen4_exp hyper-gate stage 1, two weight rows per block for 2–4 tokens; same reduction as generic stage 1 | f32, bf16 weights | any | hidden 2048, rank 256, four streams with injection | `qwen4exp_gpu::launch_hc_diet_stage1_mt` | `qwen4exp_gpu_gate`, `ada_hc_probe.cu` |
++| `gdn_verify_conv4_f32` | Four-tap causal SiLU convolution, rewind input retention and history roll in one launch | f32 | SM89 | Explicit verification probe only, 8192 channels, 2–9 rows | `qwen4exp_gpu::verify_conv::launch` | `qwen4exp_ids --verify-conv-gate`, `qwen4exp_real_gate --rewind-bit-replay-conv` |
+ | `hc_diet_stage0_mt_f32`, `hc_diet_stage1_f32`, `hc_diet_stage1_mt_f32`, `hc_diet_stage2_f32`, `hc_diet_stage3_f32`, `hc_diet_stage3_mt_f32`, `hc_inject_gates_bf16w_f32`, `hc_inject_gates_f32`, `hc_inject_partials_bf16w_f32`, `hc_inject_partials_f32`, `hc_inject_reduce_f32`, `hc_lowrank_reduce_f32`, `hc_mix_epilogue_f32`, `hc_norm_planes_f32`, `hc_write_planes_f32` | qwen4_exp gated-residual hyper-gate glue; most are bit-identical to the chains they replace; `hc_inject_gates_f32` and the diet stages are accumulation classes | f32, bf16 weights | any | qwen4_exp `set_hc_*` seams | `qwen4exp_gpu::launch_hc_*` | `qwen4exp_gpu_gate` (`gate_hc_diet_kernels`, `gate_hc_micro_kernels`) |
+ | `gdn_scan_naive_f32`, `gdn_scan_step_f32`, `gdn_scan_step_multi_f32`, `dwconv_causal_f32`, `rms_sigmul_f32`, `axpy_rows_seq_pack_f32` | qwen4_exp GDN scan and decode-step twin (accumulation class); multi-step scan writes a bounded snapshot prefix (T−1 for verification), depthwise causal conv, fused RMSNorm and sigmoid gate (bit-identical), count-gated slot combine | f32 | any | qwen4_exp eager and seam paths | `qwen4exp_gpu::launch_gdn_scan*`, `launch_dwconv`, `launch_rms_sigmul` | `qwen4exp_gpu_gate` (`gate_gdn_step_kernels`) |
+ 

@@ -1,0 +1,44 @@
+{
+  "args": {
+    "engine": "exl",
+    "ckpt": "models/drinkme-q4-24gb",
+    "out": "runs/exl-warm",
+    "bin": "qwen4exp_ids",
+    "tokenizer": null,
+    "inputs": "warmed",
+    "trunk": "bf16",
+    "seams": "kvq,idxq=q8,trunkw8=0",
+    "depths": [
+      0,
+      2
+    ],
+    "graph": false,
+    "chunk": 1024,
+    "context": 16384,
+    "kv": 16,
+    "suite": "speed"
+  },
+  "command": [
+    "workspace/exl3-venv/bin/python",
+    "./scripts/ada_bench.py",
+    "runs/exl-warm/speed-k2.jsonl",
+    "--model",
+    "models/drinkme-q4-24gb",
+    "--inputs",
+    "warmed",
+    "--tasks",
+    "speed",
+    "--draft",
+    "2",
+    "--context",
+    "16384",
+    "--chunk",
+    "1024",
+    "--kv",
+    "16"
+  ],
+  "binary": "889c603f0d17cb54060951bcf4c4f9b8c9ebd9e52b392c70209bbb9755d797d9",
+  "manifest": "4e8f6e748ae644b773321b11501eb954c24095cdac506a6bba83fc08dbaf4571",
+  "inputs": "0e62e278e9a0955d98c026acf2fcad09aa92e956d1a73d52f07261d5f70a3f98",
+  "settings": {}
+}

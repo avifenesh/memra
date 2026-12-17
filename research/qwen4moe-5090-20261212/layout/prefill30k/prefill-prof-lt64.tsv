@@ -1,0 +1,25 @@
+# qwen4exp_real_gate	label=lt64	binary_sha256=e2f2be5b2db6f42084e69658c1eba6401ef41eec69047ca34021f0a3a2c8b65d	ckpt=/home/avifenesh/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=true	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
+# cache	kv_quant=q8_0/q8_0	idxq=q8	golden_pin=true	seams_env=kvq,idxq=q8,trunkw8,hostcache=192
+# prefill-prof	tokens=30720	chunk=4096	wall_ms=13231
+moe.pfmoe	360	4149.5
+qsa.fa_mask	90	3174.4
+hyper.read	720	1228.8
+gdn.conv_scan	270	1203.9
+gdn.proj	270	836.0
+qsa.idx_host	90	762.2
+gdn.norm_gate_out	270	397.2
+ple.host_ngram_gather	9	312.6
+qsa.proj	90	285.6
+moe.shared	360	273.0
+hyper.write	720	262.7
+qsa.gate_wo	90	126.5
+moe.router	360	120.9
+ple.key_gate	9	49.4
+entry.embed	9	47.4
+qsa.idx_proj	90	32.1
+ple.h2d	9	21.2
+ple.conv_write	9	14.5
+lm_head	2	1.4
+exit.mixer	2	0.9
+logits.dtoh	2	0.2

@@ -1,0 +1,28 @@
+{
+  "content_frame_seconds": [
+    1.4556384700117633,
+    1.5523610609816387,
+    1.6509340209886432,
+    1.749842404969968,
+    1.8481716039823368,
+    1.9464456519344822,
+    2.0446911560138687,
+    2.1431462590117007
+  ],
+  "ended_monotonic": 646237.706434286,
+  "request": {
+    "cache_salt": "cancel-fault",
+    "max_tokens": 1024,
+    "model": "gate",
+    "prompt": "During a code review, Alice reads the patch, Bob checks the tests, and Carol verifies the documentation. They record each result before the release. During a code review, Alice reads the patch, Bob checks the tests, and Carol verifies the documentation. They record each result before the release. During a code review, Alice reads the patch, Bob checks the tests, and Carol verifies the documentation. They record each result before the release. During a code review, Alice reads the patch, Bob checks the tests, and Carol verifies the documentation. They record each result before the release. During a code review, Alice reads the patch, Bob checks the tests, and Carol verifies the documentation. They record each result before the release. During a code review, Alice reads the patch, Bob checks the tests, and Carol verifies the documentation. They record each result before the release. During a code review, Alice reads the patch, Bob checks the tests, and Carol verifies the documentation. They record each result before the release. During a code review, Alice reads the patch, Bob checks the tests, and Carol verifies the documentation. They record each result before the release. List the three people and their tasks:\n",
+    "seed": 7,
+    "stream": true,
+    "temperature": 0
+  },
+  "response_file": "cancel-disconnect.sse",
+  "response_sha256": "a9d47f90ec97e540540904a2db7ca6301fcb448392739b8341e9c497a59a648f",
+  "route": "/v1/completions",
+  "started_monotonic": 646235.563262891,
+  "status": 200,
+  "wall_seconds": 2.1431713949423283
+}

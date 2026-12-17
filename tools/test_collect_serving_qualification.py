@@ -32,6 +32,55 @@ def stream():
 
 
 class RefusalChecks(unittest.TestCase):
+    def test_qwen4_reuse_requires_exact_prefix_restore_and_fresh_control_identity(self):
+        cold = collector.completion(response(), 64)
+        warm_doc = response()
+        warm_doc["usage"].update({"prompt_tokens": 130, "total_tokens": 132,
+                                  "prompt_tokens_details": {"cached_tokens": 106}})
+        warm = collector.completion(warm_doc, 64)
+        control_doc = response()
+        control_doc["usage"].update({"prompt_tokens": 130, "total_tokens": 132})
+        control = collector.completion(control_doc, 64)
+        warm = dict(warm, cached_tokens=100)
+        collector.reuse_check(cold, warm, control, 100)
+        # a fresh-namespace pair is not reuse
+        with self.assertRaises(ValueError):
+            collector.reuse_check(cold, control, control, 100)
+        # a restore that stops short of the final header is not the turn
+        with self.assertRaises(ValueError):
+            collector.reuse_check(cold, dict(warm, cached_tokens=90), control, 100)
+        # a point at or past the cold prompt end is not a turn header
+        with self.assertRaises(ValueError):
+            collector.reuse_check(cold, dict(warm, cached_tokens=106), control, 106)
+        # a control that hit the cache proves nothing
+        with self.assertRaises(ValueError):
+            collector.reuse_check(cold, warm, dict(control, cached_tokens=100), 100)
+        # reuse must not change the completion
+        with self.assertRaises(ValueError):
+            collector.reuse_check(cold, warm, dict(control, text_sha256="0" * 64), 100)
+
+    def test_next_turn_extends_the_first_turn_at_its_final_header(self):
+        first = collector.turn("hello")
+        second = collector.next_turn(first, "hi", "again")
+        self.assertTrue(second.startswith(first))
+        self.assertTrue(first.endswith("<|im_start|>assistant\n"))
+        self.assertEqual(second.count("<|im_start|>"), 4)
+
+    def test_model_identity_covers_a_checkpoint_directory_and_a_file(self):
+        with tempfile.TemporaryDirectory() as root:
+            root = Path(root)
+            (root / "config.json").write_text("{}")
+            for i in range(2):
+                (root / f"model-{i}.safetensors").write_bytes(b"x" * (i + 3))
+            directory = collector.model_identity(root)
+            self.assertEqual((directory["model_bytes"], directory["model_shards"]), (7, 2))
+            self.assertEqual(directory["model_config_sha256"], collector.digest(root / "config.json"))
+            single = collector.model_identity(root / "model-0.safetensors")
+            self.assertEqual(single["model_bytes"], 3)
+            (root / "empty").mkdir()
+            with self.assertRaises(ValueError):
+                collector.model_identity(root / "empty")
+
     def test_stub_and_error_are_rejected(self):
         for document in ({"choices": [{"text": "ok"}]}, {"error": "failed"}, {}):
             with self.assertRaises(ValueError):

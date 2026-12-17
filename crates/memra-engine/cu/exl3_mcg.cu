@@ -733,6 +733,45 @@ __global__ void __launch_bounds__(128) routed_group_mma(const Exl3Plane *selecti
 #undef MMA_RATE
 }
 
+// K6/K8 MUL1 verifier: stage each packed tile once and share the eight weights
+// across target rows. Match product_body's two half-column sums bit for bit.
+template <int Bits, int Rows>
+__global__ void exl3_head_rows(const uint32_t *raw, const float *x, float *y,
+                               int k, int n) {
+  const unsigned tid = threadIdx.x, warp = tid / 32, lane = tid % 32;
+  const unsigned col = lane % 16, base = (lane / 16) * 8;
+  constexpr int words = Bits * 8;
+  __shared__ uint32_t buf[8][words];
+  __shared__ float partial[Rows][8][16];
+  float sum[Rows] = {};
+  for (unsigned tile = warp; tile < k / 16; tile += 8) {
+    const auto src = raw + (static_cast<size_t>(tile) * (n / 16) + blockIdx.x) * words;
+#pragma unroll
+    for (int j = lane; j < words; j += 32) buf[warp][j] = __ldcs(src + j);
+    __syncwarp();
+#pragma unroll
+    for (int j = 0; j < 8; j++) {
+      const float a = weight<Bits, true>(buf[warp], base + j, col);
+#pragma unroll
+      for (int r = 0; r < Rows; r++)
+        sum[r] = fmaf(a, x[r * k + tile * 16 + base + j], sum[r]);
+    }
+    __syncwarp();
+  }
+#pragma unroll
+  for (int r = 0; r < Rows; r++) {
+    sum[r] += __shfl_xor_sync(0xffffffff, sum[r], 16);
+    if (lane < 16) partial[r][warp][col] = sum[r];
+  }
+  __syncthreads();
+  if (tid < 16 * Rows) {
+    float a = 0.f;
+#pragma unroll
+    for (int w = 0; w < 8; w++) a += partial[tid / 16][w][col];
+    y[(tid / 16) * n + blockIdx.x * 16 + col] = a;
+  }
+}
+
 template <bool Mul1>
 int apply_rows(int bits, int rows, int k, int n,
                                     int logical_k, int emit, int dst_stride,
@@ -756,7 +795,16 @@ int apply_rows(int bits, int rows, int k, int n,
     product<B, Mul1><<<dim3(n / 16, rows), 256, 0, stream>>>(raw, xh, yh, k, n,      \
                                                        warp_layout != 0);      \
     break
-  if (grouped_rows && warp_layout && rows >= 2 && (bits == 3 || bits == 4)) {
+  if (Mul1 && grouped_rows == 2 && rows >= 2 && rows <= 9 && (bits == 6 || bits == 8)) {
+#define HEAD_ROWS(B, R) case B * 10 + R: exl3_head_rows<B, R><<<n / 16, 256, 0, stream>>>(raw, xh, yh, k, n); break
+    switch (bits * 10 + rows) {
+      HEAD_ROWS(6, 2); HEAD_ROWS(6, 3); HEAD_ROWS(6, 4);
+      HEAD_ROWS(6, 5); HEAD_ROWS(6, 6); HEAD_ROWS(6, 7); HEAD_ROWS(6, 8); HEAD_ROWS(6, 9);
+      HEAD_ROWS(8, 2); HEAD_ROWS(8, 3); HEAD_ROWS(8, 4);
+      HEAD_ROWS(8, 5); HEAD_ROWS(8, 6); HEAD_ROWS(8, 7); HEAD_ROWS(8, 8); HEAD_ROWS(8, 9);
+    }
+#undef HEAD_ROWS
+  } else if (grouped_rows == 1 && warp_layout && rows >= 2 && (bits == 3 || bits == 4)) {
     constexpr int group = 4;
     const dim3 grid(n / 16, (rows + group - 1) / group);
     if (bits == 3) {
@@ -923,6 +971,160 @@ extern "C" int memra_exl3_routed(uint32_t multiplier, const Exl3Plane *selection
     return apply_selected<false, true>(selection, nullptr, part, pairs, repeat, k, n, logical_k,
         logical_n, elem_stride, x, xh, yh, y, stream_ptr, warp_layout, ids_or_pair_map, group_count);
   return cudaErrorInvalidValue;
+}
+
+// Uniform projection rate per bank, in half bits. Each warp consumes a 16x16
+// tile. A 3.5-bit tile appends 3,4,3,4,... bits; the 16-bit state ends at
+// floor((position+1)*rate2/2), including across the circular tile boundary.
+namespace {
+// Load four tiles before consuming any. Align the incoming state and its
+// following 4*R bits in two registers; wrap the ring at the word loads.
+// The caller checks k % (128*ILP) == 0 before launching.
+template<int R, int ILP>
+__global__ void exl3_bank_ilp(const Exl3Plane *planes, const uint32_t *ids,
+                              int part, const float *x, float *y, int k, int n) {
+  static_assert(R == 7 || R == 8 || R == 10);
+  constexpr unsigned words = 4 * R;
+  __shared__ float partial[8][16];
+  const unsigned tid = threadIdx.x, warp = tid / 32, lane = tid % 32;
+  const unsigned row = blockIdx.y, col = blockIdx.x;
+  const auto raw = planes[3 * ids[row] + part].raw;
+  const unsigned start = (lane * words + words * 32 - 16) % (words * 32);
+  const unsigned w0 = start / 32, w1 = (w0 + 1) % words, w2 = (w0 + 2) % words;
+  float sum[2] = {};
+  for (unsigned base = warp; base < k / 16; base += 8 * ILP) {
+    uint32_t hi[ILP], mid[ILP], lo[ILP];
+    float2 a[ILP], b[ILP];
+#pragma unroll
+    for (unsigned j = 0; j < ILP; ++j) {
+      unsigned i = base + 8 * j;
+      const auto p = raw + (static_cast<size_t>(i) * (n / 16) + col) * words;
+      const auto v = x + row * k + i * 16 + 2 * (lane % 4);
+      hi[j] = __ldcs(p + w0);
+      mid[j] = __ldcs(p + w1);
+      if constexpr (R != 8) lo[j] = __ldcs(p + w2);
+      a[j] = *reinterpret_cast<const float2 *>(v);
+      b[j] = *reinterpret_cast<const float2 *>(v + 8);
+    }
+#pragma unroll
+    for (unsigned j = 0; j < ILP; ++j) {
+      unsigned u = __funnelshift_l(mid[j], hi[j], start % 32);
+      unsigned v;
+      if constexpr (R == 8) v = mid[j] << 16;
+      else v = __funnelshift_l(lo[j], mid[j], start % 32);
+      const float xv[] = {a[j].x, a[j].y, b[j].x, b[j].y};
+#pragma unroll
+      for (unsigned i = 0; i < 8; ++i) {
+        const unsigned shift = (i + 1) * R / 2;
+        uint32_t code = shift < 32 ? __funnelshift_l(v, u, shift) >> 16 : (v << (shift - 32)) >> 16;
+        sum[i / 4] = fmaf(decode_codeword<true>(code), xv[i % 4], sum[i / 4]);
+      }
+    }
+  }
+#pragma unroll
+  for (unsigned j = 0; j < 2; ++j) {
+    float a = sum[j];
+    a += __shfl_down_sync(0xffffffff, a, 2);
+    a += __shfl_down_sync(0xffffffff, a, 1);
+    if (!(lane & 3)) partial[warp][lane / 4 + 8 * j] = a;
+  }
+  __syncthreads();
+  if (tid < 16) {
+    float a = 0.f;
+#pragma unroll
+    for (unsigned w = 0; w < 8; ++w) a += partial[w][tid];
+    y[row * n + col * 16 + tid] = a;
+  }
+}
+
+template<int Rate2>
+__global__ void exl3_bank_product(const Exl3Plane *planes, const uint32_t *ids,
+                                  int part, const float *x, float *y, int k, int n) {
+  constexpr unsigned words = 4 * Rate2;
+  __shared__ uint32_t data[8][words];
+  __shared__ float partial[8][16];
+  const unsigned tid = threadIdx.x, warp = tid / 32, lane = tid % 32;
+  const unsigned row = blockIdx.y, col = blockIdx.x;
+  const auto raw = planes[3 * ids[row] + part].raw;
+  float sum[2] = {};
+  for (unsigned i = warp; i < k / 16; i += 8) {
+    const auto tile = raw + (static_cast<size_t>(i) * (n / 16) + col) * words;
+    #pragma unroll
+    for (unsigned j = lane; j < words; j += 32) data[warp][j] = __ldcs(tile + j);
+    const auto v = x + row * k + i * 16 + 2 * (lane % 4);
+    __syncwarp();
+    #pragma unroll
+    for (unsigned j = 0; j < 8; ++j) {
+      unsigned start = (((lane * 8 + j + 1) * Rate2) / 2 + words * 32 - 16) % (words * 32);
+      unsigned w = start / 32;
+      uint32_t code = __funnelshift_l(data[warp][(w + 1) % words], data[warp][w], start % 32) >> 16;
+      sum[j / 4] = fmaf(decode_codeword<true>(code), v[(j & 1) + 4 * (j & 2)], sum[j / 4]);
+    }
+    __syncwarp();
+  }
+  #pragma unroll
+  for (unsigned j = 0; j < 2; ++j) {
+    float a = sum[j];
+    a += __shfl_down_sync(0xffffffff, a, 2);
+    a += __shfl_down_sync(0xffffffff, a, 1);
+    if (!(lane & 3)) partial[warp][lane / 4 + 8 * j] = a;
+  }
+  __syncthreads();
+  if (tid < 16) {
+    float a = 0.f;
+    #pragma unroll
+    for (unsigned w = 0; w < 8; ++w) a += partial[w][tid];
+    y[row * n + col * 16 + tid] = a;
+  }
+}
+
+__global__ void exl3_sum_rows(const float *rows, const float *weights, float *out,
+                               int width, int selected) {
+  int col = blockIdx.x * blockDim.x + threadIdx.x;
+  if (col >= width) return;
+  int base = blockIdx.y * selected;
+  float acc = 0.f;
+  for (int i = 0; i < selected; ++i)
+    acc = fmaf(weights[base+i], rows[(base+i)*width + col], acc);
+  out[blockIdx.y * width + col] = acc;
+}
+}
+
+extern "C" int memra_exl3_bank(const Exl3Plane *planes, const uint32_t *ids,
+    int part, int pairs, int repeat, int k, int n, int rate2, const float *x,
+    float *xh, float *yh, float *y, void *stream_ptr) {
+  if (!planes || !ids || part < 0 || part > 2 || pairs < 1 || pairs > 65535 ||
+      repeat < 1 || pairs % repeat || k < 1 || n < 1 || k % 128 || n % 128 ||
+      !x || !xh || !yh || !y) return cudaErrorInvalidValue;
+  auto s = static_cast<cudaStream_t>(stream_ptr);
+  rotate<true, true><<<dim3(k/128, pairs), 128, 0, s>>>(
+      x, nullptr, xh, k, k, k, 1, planes, part, repeat, ids);
+  if (auto err = cudaGetLastError(); err != cudaSuccess) return err;
+  if (k % 512 == 0 && (rate2 == 7 || rate2 == 8 || rate2 == 10)) {
+    const dim3 grid(n / 16, pairs);
+    switch (rate2) {
+      case 7: exl3_bank_ilp<7, 4><<<grid, 256, 0, s>>>(planes, ids, part, xh, yh, k, n); break;
+      case 8: exl3_bank_ilp<8, 4><<<grid, 256, 0, s>>>(planes, ids, part, xh, yh, k, n); break;
+      case 10: exl3_bank_ilp<10, 4><<<grid, 256, 0, s>>>(planes, ids, part, xh, yh, k, n); break;
+    }
+  } else switch (rate2) {
+#define BANK_RATE(R) case R: exl3_bank_product<R><<<dim3(n/16,pairs),256,0,s>>>(planes, ids, part, xh, yh, k, n); break
+    BANK_RATE(6); BANK_RATE(7); BANK_RATE(8); BANK_RATE(9); BANK_RATE(10);
+    BANK_RATE(11); BANK_RATE(12); BANK_RATE(13); BANK_RATE(14); BANK_RATE(16);
+    default: return cudaErrorInvalidValue;
+#undef BANK_RATE
+  }
+  if (auto err = cudaGetLastError(); err != cudaSuccess) return err;
+  rotate<false, true><<<dim3(n/128, pairs), 128, 0, s>>>(
+      yh, nullptr, y, n, n, n, 1, planes, part, 1, ids);
+  return cudaGetLastError();
+}
+
+extern "C" int memra_exl3_sum_rows(const float *rows, const float *weights, float *out,
+    int t, int width, int selected, void *stream_ptr) {
+  exl3_sum_rows<<<dim3((width+255)/256,t),256,0,static_cast<cudaStream_t>(stream_ptr)>>>(
+      rows, weights, out, width, selected);
+  return cudaGetLastError();
 }
 
 extern "C" int memra_exl3_mcg_apply_rows(int bits, int rows, int k, int n, int logical_k,

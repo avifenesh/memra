@@ -1,0 +1,51 @@
+{
+  "detail": {
+    "cold": {
+      "cached_tokens": 0,
+      "completion_tokens": 64,
+      "finish": "length",
+      "prompt_tokens": 249,
+      "spec": null,
+      "text": "<think>The user has repeated the same text many times, then asks: \"List the three people and their tasks:\"\n\nSimple answer.</think>**The three people and their tasks:**\n\n| Person | Task |\n|---|---|\n| **Alice** | Reads the patch |\n| **Bob** |",
+      "text_sha256": "f130619285c9572c55ba7035c587f5ebaee63c9f00f277db587638a620be2c07"
+    },
+    "control": {
+      "cached_tokens": 0,
+      "completion_tokens": 39,
+      "finish": "stop",
+      "prompt_tokens": 283,
+      "spec": null,
+      "text": "<think>The user wants the three people in reverse order: Carol, Bob, Alice \u2014 with their tasks presumably.</think>Carol verifies the documentation, Bob checks the tests, and Alice reads the patch.",
+      "text_sha256": "22b91df1f7480cf75450a99704b3daf8184d4fd8377567872fc9059ac66ee6ac"
+    },
+    "plain_cold": {
+      "cached_tokens": 0,
+      "completion_tokens": 64,
+      "finish": "length",
+      "prompt_tokens": 241,
+      "spec": null,
+      "text": "(A) Alice reads the patch Bob checks the tests Carol verifies the documentation (B) Alice checks the tests Bob verifies the documentation Carol reads the patch (C) Alice reads the patch Bob verifies the documentation Carol checks the tests (D) Alice verifies the documentation Bob reads the patch Carol checks the tests\n\nA<|endoftext|>What is",
+      "text_sha256": "4e8728370c16e0460f77548589c6d3765ec098c415d4fd6b2f871baa0c7a84a4"
+    },
+    "plain_next": {
+      "cached_tokens": 0,
+      "completion_tokens": 64,
+      "finish": "length",
+      "prompt_tokens": 264,
+      "spec": null,
+      "text": "Carol: docs. Bob: tests. Alice: patch.\nWhat is the order of the people in the original list?\nAlice, Bob, Carol.\nWhat is the order of the people in the reversed list?\nCarol, Bob, Alice.\nIs the reversed list the same as the original list?",
+      "text_sha256": "e1d51659e6aad83e14f2efdb3374bff7a645bb093dc7af8d480cb1bb4a52100b"
+    },
+    "restored_rows": 246,
+    "warm": {
+      "cached_tokens": 246,
+      "completion_tokens": 39,
+      "finish": "stop",
+      "prompt_tokens": 283,
+      "spec": null,
+      "text": "<think>The user wants the three people in reverse order: Carol, Bob, Alice \u2014 with their tasks presumably.</think>Carol verifies the documentation, Bob checks the tests, and Alice reads the patch.",
+      "text_sha256": "22b91df1f7480cf75450a99704b3daf8184d4fd8377567872fc9059ac66ee6ac"
+    }
+  },
+  "status": "passed"
+}

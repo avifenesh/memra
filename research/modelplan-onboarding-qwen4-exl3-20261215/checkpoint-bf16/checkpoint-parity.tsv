@@ -1,0 +1,12 @@
+status	passed
+reference_engine	hf-transformers-fp32
+native_engine	memra-reference-fp32
+numeric_class	source-weights-float32-accumulation
+tokens	1,2,3,4
+vocab	248320
+max_abs	0.000027179718
+max_rel	0.23328893
+reference_argmax	5
+native_argmax	5
+artifact_lock_sha256	d109a561def4e366ea8c62ba9aeb86da07bb6e48e1e69de9b49ddfd37a8a1bf8
+native_runner_sha256	41b125a35f394e16c871c904b4a3bd4ce3da563d406a37050ba3b029e0a8b5f4

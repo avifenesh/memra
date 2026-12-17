@@ -1,0 +1,10 @@
+{
+  "manifest": "ad610adc0a86c6988079cc009ac8564fbcac23b08a0a49d5d7ae9ef0d0c3e6e1",
+  "binary": "a6a7f8f697e7adfd3d99dfcaedb9d9420a6ca777d0b6d633db1b43c6fd4c02e0",
+  "inputs": "9c44767ad04d6d5b7112fea51b4ac179d80488221b4335efebe4b74a7065ac0d",
+  "settings": {
+    "NVIDIA_TF32_OVERRIDE": null,
+    "MEMRA_Q4E_EXL3_TRUNK": "bf16",
+    "MEMRA_Q4E_SEAMS": "kvq,idxq=q8,trunkw8=0,graph=0"
+  }
+}

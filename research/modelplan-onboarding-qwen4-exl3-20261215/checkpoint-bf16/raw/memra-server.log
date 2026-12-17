@@ -1,0 +1,24 @@
+[server] build: memra-0.141.1-c3633a8e988a (id: source-tree, git: ecc14bf44f64)
+[server] starting; models config = [("verify", "<source>", None)]
+[gpu-watch] Xid source: journalctl -k -f (/dev/kmsg unreadable — kernel.dmesg_restrict)
+[worker-affinity] off (MEMRA_WORKER_CPUSET / MEMRA_WORKER_AFFINITY unset or =0)
+[gpu-watch] on: every 60s, probe deadline 10s, fatal after 3 consecutive misses (MEMRA_GPU_PROBE_MISSES), fatal Xid [48, 64, 79, 94, 95, 119, 120]
+[worker] Engine ready (device=0, MEMRA_FAST=true)
+[worker] loading model "verify" <- <source>
+[qwen4exp-serve] verify: rewrite bundle <run>/bundle-serve-final installed for plan 77d93420d0c6b5ac4a347b9efc06e804b11022846b4c2edfa60af98d2ebc6866; the route runs the qwen4_exp engine's own program, no rewrite
+[q4e-serve] drafter=none mtp_loaded=false
+[q4e-serve] verify: loaded in 78.9s; 0 expert layers promoted (0.0 GiB), hostcache on 0 host layers (0 MiB)
+[q4e-serve] verify: warm-up 4096 + 1 tokens in 5.9s
+[spec-gate] policy placement=single-or-non-pp2 LOW=2 HIGH=4 source=placement-default spec-admission=on
+[spec-k] automatic table: prompt<1024 -> K=3; cold-long -> K=3; prompt>= 1024 and cached>= 1024 -> K=2 (K=5 when the loaded MTP head is rank-trimmed), greedy only: a sampled request takes its cold rung
+[route-contract] model="verify" route=qwen4exp-thread capacity=4 sessions implemented=[capacity,occupancy,progress,fault-ownership,shutdown-ownership,memory-cost,rewrite-qualification,prime-fairness,service-metrics] refused=[]
+[prefix-cache] on: budget 22796MB (22795880448 B, derived: 2 x 0 B max entry for model "(none)" at served ctx 0 (from checkpoint; MEMRA_CTX unset), unified memory: the larger of that and 1/2 of allocatable free after the transient reserve, driver headroom 2147483648 B and host tier 0 B, requested 22795880448 B; boot driver free 49349857280 B, post-reserve clamp 45591760896 B), policy plain-LRU (global oldest unleased entry first; leases untouchable), min prefix 64 tokens, whole-entry restores only
+[admission] idle capacity (post-load, cache empty): dev0 free 52415MB (pool used 2975MB)
+[admit-mem] door=OFF open_output_tokens=32768 defer_budget_ms=8000 (not the receipted card; the single-card default of the RTX PRO 6000 Blackwell Workstation Edition: armed, admission charges prompt+output, the reclaim flush demotes to the host tier before dropping, and a memory defer past the budget refuses 429 instead of queueing past the client's deadline)
+[admit-oom] batch OOM recovery: OFF (no receipt for this card: a batched chunk's OOM ends the chunk's sessions)
+[admission] prefill workspace: cold (no receipt for this card: the widest call on an empty slab and a whole-prompt stack)
+[kv-vmm] door=OFF (pooled K/V planes: the on-demand planes are the default on the RTX PRO 6000 Blackwell Workstation Edition only)
+[deadline] unified memory (48 SMs, served ctx 1048576): streaming TTFT default/max 3989241 ms (derived), SSE prefill commit 60000 ms; non-streaming default/max 6037241 ms (derived: full-context prefill + 8192 open output tokens at 4 tok/s). MEMRA_SSE_PREFILL_COMMIT_MS=0 restores the shipped 90 s windows
+[server] worker ready; serving models: ["verify"]
+[server] listening on http://127.0.0.1:35375
+[meter] admit id=cmpl-517cc2de2faf21cef46a188eea85ae12 tenant=default lane=interactive model="verify"

@@ -1,0 +1,21 @@
+# qwen4exp_real_gate	label=p7	binary_sha256=eeb2fcd7cccd74e6ab07bc281ccab4d46d2c63d5413a529cc8d831a33e31bba2	ckpt=/home/avifenesh/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=true	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
+# cache	kv_quant=q8_0/q5_1	idxq=q8	golden_pin=false	seams_env=(unset)
+# vram	post-engine	0, 339 MiB, 24463 MiB
+# load	32.4s
+# vram	post-load	0, 4979 MiB, 24463 MiB
+# pool	pre-promote	pool_used=4538MiB pool_reserved=4672MiB
+# promote-experts	reserve=3000MiB	budget=16065.1MiB	layers=37	bytes=15984.1MiB
+# vram	post-promote	0, 20883 MiB, 24463 MiB
+# ladder	state-allocated	0, 20915 MiB, 24463 MiB
+# ladder-progress	fill=2048	elapsed_s=9.5	0, 22063 MiB, 24463 MiB
+# ladder-rung	2048	9.6	9.6	1	27.1	26.9	27.5	36.95	rounds=3x21 medians=[26.9, 26.9, 26.9] spread=0.26%	false	8957	0, 22069 MiB, 24463 MiB	21119,82,681,469,2662,52,91613,11,198,262,1013,19110,2195,1687,1901,478,3074,2468,20952,318,40819,20,10930,2902,553,198,262,426,2506,48,41973,12054,1753,19314,19860,681,198,262,1013,40186,43,3191,17,16683,20618,25,220,17,19,87,17,19,19868,11,9218,65269,37794,11,469,2662,52,12,2581,47
+
+# ladder-jitter	rung=2048	arm=rung-default	n=61 mean=27.06 med=26.89 sd=1.223 cv=4.52% p99=36.13 max=36.13 outliers_1.5x=0
+# ladder receipt: out/ladder-p7.tsv
+Collecting data...
+Generating '/tmp/nsys-avifenesh/nsys-report-52b6.qdstrm'
+[1/1] [0%                          ] p7.nsys-rep[1/1] [0%                          ] p7.nsys-rep[1/1] [1%                          ] p7.nsys-rep[1/1] [2%                          ] p7.nsys-rep[1/1] [5%                          ] p7.nsys-rep[1/1] [6%                          ] p7.nsys-rep[1/1] [7%                          ] p7.nsys-rep[1/1] [8%                          ] p7.nsys-rep[1/1] [9%                          ] p7.nsys-rep[1/1] [10%                         ] p7.nsys-rep[1/1] [11%                         ] p7.nsys-rep[1/1] [12%                         ] p7.nsys-rep[1/1] [13%                         ] p7.nsys-rep[1/1] [14%                         ] p7.nsys-rep[1/1] [=15%                        ] p7.nsys-rep[1/1] [=16%                        ] p7.nsys-rep[1/1] [=17%                        ] p7.nsys-rep[1/1] [==18%                       ] p7.nsys-rep[1/1] [==19%                       ] p7.nsys-rep[1/1] [==20%                       ] p7.nsys-rep[1/1] [====28%                     ] p7.nsys-rep[1/1] [=======================93%  ] p7.nsys-rep[1/1] [=======================96%  ] p7.nsys-rep[1/1] [========================98% ] p7.nsys-rep[1/1] [========================100%] p7.nsys-rep[1/1] [========================100%] p7.nsys-rep
+Generated:
+	/home/avifenesh/projects/inference/memra-qwen4/research/qwen4moe-5090-20261212/layout/prof/p7.nsys-rep
+EXIT 0

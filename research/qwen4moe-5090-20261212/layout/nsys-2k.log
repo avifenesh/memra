@@ -1,0 +1,27 @@
+gpulock: 5090 leased as shell-20261212T083151-1270043 for 60m
+WARNING: The version of the system or its configuration does not allow enabling CPU profiling:
+- CPU IP/backtrace sampling will be disabled.
+- CPU context switch tracing will be disabled.
+Try the 'nsys status --environment' command to learn more.
+
+# qwen4exp_real_gate	label=nsys-2k	binary_sha256=5b3431c52053af9d75af9fefdc781876dd80bdf4d5747be670b37f1f2239f052	ckpt=/home/avifenesh/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=true	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
+# cache	kv_quant=q8_0/q5_1	idxq=q8	golden_pin=false	seams_env=(unset)
+# vram	post-engine	0, 339 MiB, 24463 MiB
+# load	37.2s
+# vram	post-load	0, 4979 MiB, 24463 MiB
+# pool	pre-promote	pool_used=4538MiB pool_reserved=4672MiB
+# promote-experts	reserve=3000MiB	budget=16065.1MiB	layers=37	bytes=15984.1MiB
+# vram	post-promote	0, 20883 MiB, 24463 MiB
+# ladder	state-allocated	0, 20915 MiB, 24463 MiB
+# ladder-progress	fill=2048	elapsed_s=11.6	0, 22063 MiB, 24463 MiB
+# ladder-rung	2048	11.8	11.8	1	29.3	29.0	31.3	34.17	rounds=5x10 medians=[29.9, 26.9, 29.0, 27.5, 30.6] spread=12.89% (escalated x5)	false	8897	0, 22069 MiB, 24463 MiB	21119,82,681,469,2662,52,91613,11,198,262,1013,19110,2195,1687,1901,478,3074,2468,20952,318,40819,20,10930,2902,553,198,262,426,2506,48,41973,12054,1753,19314,19860,681,198,262,1013,40186,43,3191,17,16683,20618,25,220,17,19,87,17
+
+# ladder-jitter	rung=2048	arm=rung-default	n=48 mean=29.27 med=28.96 sd=2.876 cv=9.83% p99=39.72 max=39.72 outliers_1.5x=0
+# ladder receipt: out/ladder-nsys-2k.tsv
+Collecting data...
+Generating '/tmp/nsys-avifenesh/nsys-report-9b55.qdstrm'
+[1/1] [0%                          ] prefill-2k.nsys-rep[1/1] [0%                          ] prefill-2k.nsys-rep[1/1] [1%                          ] prefill-2k.nsys-rep[1/1] [2%                          ] prefill-2k.nsys-rep[1/1] [5%                          ] prefill-2k.nsys-rep[1/1] [6%                          ] prefill-2k.nsys-rep[1/1] [7%                          ] prefill-2k.nsys-rep[1/1] [8%                          ] prefill-2k.nsys-rep[1/1] [9%                          ] prefill-2k.nsys-rep[1/1] [10%                         ] prefill-2k.nsys-rep[1/1] [11%                         ] prefill-2k.nsys-rep[1/1] [12%                         ] prefill-2k.nsys-rep[1/1] [13%                         ] prefill-2k.nsys-rep[1/1] [14%                         ] prefill-2k.nsys-rep[1/1] [=15%                        ] prefill-2k.nsys-rep[1/1] [=16%                        ] prefill-2k.nsys-rep[1/1] [=17%                        ] prefill-2k.nsys-rep[1/1] [==18%                       ] prefill-2k.nsys-rep[1/1] [==19%                       ] prefill-2k.nsys-rep[1/1] [==20%                       ] prefill-2k.nsys-rep[1/1] [=======================93%  ] prefill-2k.nsys-rep[1/1] [=======================96%  ] prefill-2k.nsys-rep[1/1] [========================98% ] prefill-2k.nsys-rep[1/1] [========================100%] prefill-2k.nsys-rep[1/1] [========================100%] prefill-2k.nsys-rep
+Generated:
+	/home/avifenesh/projects/inference/memra-qwen4/research/qwen4moe-5090-20261212/layout/prefill-2k.nsys-rep
+EXIT 0

@@ -1,0 +1,29 @@
+memra: native checkpoint runner failed (exit status: 1): stdout= stderr=[q4e-serve] drafter=none mtp_loaded=false
+[q4e-serve] checkpoint: loaded in 90.2s; 0 expert layers promoted (0.0 GiB), hostcache on 0 host layers (0 MiB)
+qwen4-moe-route-checkpoint: qwen4exp_gpu: trunk f32 original dropped (trunk_f32_diet) — the bf16 twin path is required (keep trunk seams ON)
+
+Command exited with non-zero status 2
+	Command being timed: "<run>/qual-src/target/release/memra model verify checkpoint <source> --against qwen4_moe --out <run>/bundle-route --oracle <run>/hf-oracle.tsv --native-runner <run>/qual-src/target/release/qwen4-moe-route-checkpoint"
+	User time (seconds): 7.56
+	System time (seconds): 35.41
+	Percent of CPU this job got: 45%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:34.82
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 121623108
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 70789
+	Minor (reclaiming a frame) page faults: 36763172
+	Voluntary context switches: 302682
+	Involuntary context switches: 413
+	Swaps: 0
+	File system inputs: 112459248
+	File system outputs: 648
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 2
+exit 2

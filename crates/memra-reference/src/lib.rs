@@ -23,6 +23,7 @@ pub mod mimo_text_chunk;
 pub mod mimo_vision;
 pub mod mimo_vision_patchify;
 pub mod mimo_vision_rope;
+pub mod qwen4exp_weights;
 pub mod speech;
 
 use memra_gguf::config::AttentionGateKind;
@@ -2313,6 +2314,80 @@ pub fn execute_multimodal(
     Ok(ReferenceMultimodalOutput { language, vision })
 }
 
+/// Trunk entry shared by [`execute`] and [`StreamedTrunkExecution`]: a gated-residual trunk
+/// (qwen4_exp) starts its wide stream as `streams` copies of the embedding (modular L1012
+/// `repeat(1, 1, hc_count)`); a HyperConnections trunk expands through `hc_expand`; any
+/// other trunk starts from the embedding.
+fn trunk_entry(
+    plan: &ModelPlan,
+    embedded: &[f32],
+    tokens: usize,
+    hidden: usize,
+) -> Result<Vec<f32>, ReferenceError> {
+    if let Some((streams, _)) = gated_residual_topology(plan)? {
+        let wide = streams * hidden;
+        let mut expanded = vec![0.0; tokens * wide];
+        for token in 0..tokens {
+            for stream in 0..streams {
+                expanded[token * wide + stream * hidden..token * wide + (stream + 1) * hidden]
+                    .copy_from_slice(&embedded[token * hidden..(token + 1) * hidden]);
+            }
+        }
+        return Ok(expanded);
+    }
+    Ok(match hyper_topology(plan)? {
+        Some((streams, _, _, _)) => {
+            memra_gguf::dsv4_forward::hc_expand(embedded, tokens, streams, hidden)
+        }
+        None => embedded.to_vec(),
+    })
+}
+
+/// Trunk exit shared by [`execute`] and [`StreamedTrunkExecution::finish`]. On a
+/// gated-residual trunk the exit downmix replaces the final norm: the mixer read gate
+/// (use_combine=false) collapses the wide stream and its grouped hc_norm IS the exit
+/// normalization (SEMANTICS.md §Layer stack; census has no model.language_model.norm), so
+/// that arm bypasses project_trunk_logits' OutputNorm rms_norm.
+#[allow(clippy::too_many_arguments)]
+fn trunk_exit_logits(
+    plan: &ModelPlan,
+    weights: &ReferenceWeights,
+    trunk_hidden: &[f32],
+    tokens: usize,
+    hidden: usize,
+    vocab: usize,
+    embedding: &[f32],
+    output: &[f32],
+) -> Result<Vec<f32>, ReferenceError> {
+    if let Some((streams, rank)) = gated_residual_topology(plan)? {
+        let collapsed = gated_residual_read(
+            weights,
+            LayerScope::Trunk.mixer_prefix(),
+            "",
+            trunk_hidden,
+            tokens,
+            streams,
+            hidden,
+            rank,
+            plan.output_norm.epsilon,
+            false,
+        )?
+        .0;
+        let mut logits = linear(&collapsed, output, tokens, hidden, vocab);
+        apply_logits_transforms(&mut logits, vocab, &plan.logits);
+        return Ok(logits);
+    }
+    project_trunk_logits(
+        plan,
+        weights,
+        trunk_hidden,
+        tokens,
+        hidden,
+        vocab,
+        embedding,
+    )
+}
+
 fn embed_token_rows(
     plan: &ModelPlan,
     embedding: &[f32],
@@ -2366,24 +2441,7 @@ fn execute_embedded(
         });
     }
     let hyper = hyper_topology(plan)?;
-    let gated = gated_residual_topology(plan)?;
-    let mut x = if let Some((streams, _)) = gated {
-        // qwen4_exp entry: the wide stream starts as `streams` copies of the embedding
-        // (modular L1012 `repeat(1, 1, hc_count)`).
-        let wide = streams * hidden;
-        let mut expanded = vec![0.0; tokens * wide];
-        for token in 0..tokens {
-            for stream in 0..streams {
-                expanded[token * wide + stream * hidden..token * wide + (stream + 1) * hidden]
-                    .copy_from_slice(&embedded[token * hidden..(token + 1) * hidden]);
-            }
-        }
-        expanded
-    } else if let Some((streams, _, _, _)) = hyper {
-        memra_gguf::dsv4_forward::hc_expand(&embedded, tokens, streams, hidden)
-    } else {
-        embedded.clone()
-    };
+    let mut x = trunk_entry(plan, &embedded, tokens, hidden)?;
 
     let mut state = Vec::with_capacity(plan.layers.len());
     let mut layer_hidden = Vec::with_capacity(plan.layers.len());
@@ -2469,38 +2527,16 @@ fn execute_embedded(
         .map(|tensor| tensor_checked(&TensorId::OutputProjection, tensor, &[vocab, hidden]))
         .transpose()?
         .unwrap_or(embedding);
-    let logits = if let Some((streams, rank)) = gated {
-        // Exit downmix replaces the final norm: the mixer read gate (use_combine=false)
-        // collapses the wide stream and its grouped hc_norm IS the exit normalization
-        // (SEMANTICS.md §Layer stack; census has no model.language_model.norm), so this
-        // arm bypasses project_trunk_logits' OutputNorm rms_norm.
-        let collapsed = gated_residual_read(
-            weights,
-            LayerScope::Trunk.mixer_prefix(),
-            "",
-            &trunk_hidden,
-            tokens,
-            streams,
-            hidden,
-            rank,
-            plan.output_norm.epsilon,
-            false,
-        )?
-        .0;
-        let mut logits = linear(&collapsed, output, tokens, hidden, vocab);
-        apply_logits_transforms(&mut logits, vocab, &plan.logits);
-        logits
-    } else {
-        project_trunk_logits(
-            plan,
-            weights,
-            &trunk_hidden,
-            tokens,
-            hidden,
-            vocab,
-            embedding,
-        )?
-    };
+    let logits = trunk_exit_logits(
+        plan,
+        weights,
+        &trunk_hidden,
+        tokens,
+        hidden,
+        vocab,
+        embedding,
+        output,
+    )?;
     let draft = match (dspark, draft_taps) {
         (Some(dspark), Some(taps)) => Some(execute_dspark(
             dspark,
@@ -2667,12 +2703,7 @@ impl<'a> StreamedTrunkExecution<'a> {
         let vocab = plan.vocab_size as usize;
         let embedding = tensor(globals, &TensorId::TokenEmbedding, &[vocab, hidden])?;
         let embedded = embed_token_rows(plan, embedding, token_ids, vocab, hidden)?;
-        let x = match hyper_topology(plan)? {
-            Some((streams, _, _, _)) => {
-                memra_gguf::dsv4_forward::hc_expand(&embedded, tokens, streams, hidden)
-            }
-            None => embedded,
-        };
+        let x = trunk_entry(plan, &embedded, tokens, hidden)?;
         if crate::hidden_trace::enabled() {
             crate::hidden_trace::emit_tokens(token_ids);
             let width = x.len() / tokens;
@@ -2736,7 +2767,18 @@ impl<'a> StreamedTrunkExecution<'a> {
             &TensorId::TokenEmbedding,
             &[self.vocab, self.hidden],
         )?;
-        let logits = project_trunk_logits(
+        let output = globals
+            .get(&TensorId::OutputProjection)
+            .map(|tensor| {
+                tensor_checked(
+                    &TensorId::OutputProjection,
+                    tensor,
+                    &[self.vocab, self.hidden],
+                )
+            })
+            .transpose()?
+            .unwrap_or(embedding);
+        let logits = trunk_exit_logits(
             self.plan,
             globals,
             &self.x,
@@ -2744,6 +2786,7 @@ impl<'a> StreamedTrunkExecution<'a> {
             self.hidden,
             self.vocab,
             embedding,
+            output,
         )?;
         Ok(ReferenceOutput {
             logits,
@@ -10256,6 +10299,31 @@ mod tests {
             first.logits, reshared.logits,
             "shared-expert sigmoid gate must scale the shared branch"
         );
+    }
+
+    /// The streamed driver enters and exits a gated-residual trunk exactly as [`execute`]
+    /// does: wide-stream expansion at entry, mixer read gate (no final norm) at exit. Both
+    /// qwen4 packs, logits bit-identical; MTP is out of the streamed scope by design.
+    #[test]
+    fn streamed_trunk_matches_execute_on_gated_residual_qwen4_plans() {
+        for alias in ["qwen4_exp", "qwen4_moe"] {
+            let pack = memra_gguf::model_packs::by_alias(alias).expect("qwen4 pack");
+            let plan = pack.compile_tiny_plan().expect("tiny plan compiles");
+            let fixture = deterministic_fixture(&plan).unwrap();
+            let token_ids: Vec<u32> = (1..=16).collect();
+            let whole = execute(&plan, &fixture.weights, &token_ids).unwrap();
+            let mut streamed =
+                StreamedTrunkExecution::begin(&plan, &fixture.weights, &token_ids).unwrap();
+            while streamed.next_layer().is_some() {
+                streamed.step(&fixture.weights).unwrap();
+            }
+            let streamed = streamed.finish(&fixture.weights).unwrap();
+            assert_eq!(streamed.logits.len(), whole.logits.len(), "{alias}");
+            for (index, (a, b)) in streamed.logits.iter().zip(&whole.logits).enumerate() {
+                assert_eq!(a.to_bits(), b.to_bits(), "{alias} logit {index}");
+            }
+            assert_eq!(streamed.state, whole.state, "{alias}");
+        }
     }
 
     #[test]

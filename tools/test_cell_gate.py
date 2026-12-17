@@ -570,6 +570,15 @@ class CellGate(unittest.TestCase):
         ce.research_kept.cache_clear()
         self.assertTrue((tree / "research/lane/run.log").exists())
 
+    def test_unpinned_build_script_stops_before_checkout_or_device_work(self):
+        f = self.f
+        f.write("crates/memra-server/build.rs", "fn main() {}\n")
+        commit = f.commit("introduce an unreviewed build input")
+        tree = f.root / "cells" / "tree-120a"
+        with self.assertRaisesRegex(ce.EvidenceError, r"memra-server/build\.rs.*validation_inputs\.json"):
+            ce.tree_at(f.repo, commit, tree)
+        self.assertFalse(tree.exists())
+
     def test_a_cell_tree_is_sparse_on_git_before_2_45(self):
         # GB10 units run git 2.43, which has no `--no-lazy-fetch`: the census answers there too
         # (a clone with no promisor remote cannot fetch lazily), with the same kept files.

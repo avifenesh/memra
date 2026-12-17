@@ -1,0 +1,39 @@
+gpulock: 5090 leased as shell-20261212T081654-1227233 for 60m
+# qwen4exp_real_gate	label=host-diet	binary_sha256=63d894ec72b4eecd68892f5c3e77f7926a149ac9d9901da0e0b467338333d8e8	ckpt=/home/avifenesh/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=true	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
+# cache	kv_quant=q8_0/q5_1	idxq=q8	golden_pin=false	seams_env=(unset)
+# vram	post-engine	0, 327 MiB, 24463 MiB
+# load	44.3s
+# vram	post-load	0, 13543 MiB, 24463 MiB
+# trunk-diet	freed=8701.0MiB
+# vram	post-diet	0, 13543 MiB, 24463 MiB
+# ladder	state-allocated	0, 13543 MiB, 24463 MiB
+# ladder-progress	fill=512	elapsed_s=3.5	0, 13603 MiB, 24463 MiB
+# ladder-rung	512	3.5	3.5	1	71.4	71.0	79.1	14.00	rounds=5x8 medians=[71.8, 70.8, 68.7, 72.1, 72.7] spread=5.84% (escalated x5)	false	21838	0, 13605 MiB, 24463 MiB	198,262,6466,1414,25,6743,36776,19860,7813,198,92,271,12966,26227,63091,11,53190,7025,198,9299,1968,2824,19860,313,198,262,6466,5157,25,9214,11,198,262,6466,13224,25,10985,27,8915,19860,7813
+
+# ladder-jitter	rung=512	arm=rung-default	n=38 mean=71.41 med=70.97 sd=3.584 cv=5.02% p99=79.64 max=79.64 outliers_1.5x=0
+# ladder receipt: out/ladder-host-diet.tsv
+	Command being timed: "/home/avifenesh/projects/inference/memra-qwen4/target/release/qwen4exp_real_gate /home/avifenesh/models/qwen4-35b-a3b-nvfp4 out --label host-diet --ngram-mapped --trunk-diet --host-nvfp4-banks --ladder 512 --ladder-ids ladder-ids.txt --ladder-decode 16"
+	User time (seconds): 16.83
+	System time (seconds): 24.12
+	Percent of CPU this job got: 78%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:52.00
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 47529736
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 89879
+	Minor (reclaiming a frame) page faults: 16771141
+	Voluntary context switches: 144696
+	Involuntary context switches: 605
+	Swaps: 0
+	File system inputs: 29533744
+	File system outputs: 40
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+EXIT 0

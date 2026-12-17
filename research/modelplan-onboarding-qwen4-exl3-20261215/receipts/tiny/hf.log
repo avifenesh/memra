@@ -1,0 +1,10 @@
+torch 2.11.0+cu128 transformers 5.27.0
+modeling_qwen4_moe.py 6e0bac4c340c90ece8ecfceb5e7ce461266c76c5ea762546377bbf83dee0d9ce
+fixture.tsv 6e77f9c621b68b50e22b67c71c5f151b8f3bac0bbf5ee2bd2d9d4a396a3cb711
+layer0 (1, 3, 32) max_abs 2.8312206268310547e-07 argmax [[3, 3, 4]] [[3, 3, 4]]
+layer1 (1, 3, 32) max_abs 4.3213367462158203e-07 argmax [[22, 13, 23]] [[22, 13, 23]]
+layer2 (1, 3, 32) max_abs 4.3213367462158203e-07 argmax [[22, 16, 23]] [[22, 16, 23]]
+layer3 (1, 3, 32) max_abs 4.3958425521850586e-07 argmax [[22, 16, 11]] [[22, 16, 11]]
+main (1, 3, 64) max_abs 1.4901161193847656e-07 argmax [[39, 52, 57]] [[39, 52, 57]]
+hidden (1, 3, 32) max_abs 4.76837158203125e-07 argmax [[10, 8, 11]] [[10, 8, 11]]
+mtp:0 (1, 3, 64) max_abs 7.450580596923828e-08 argmax [[15, 5, 50]] [[15, 5, 50]]

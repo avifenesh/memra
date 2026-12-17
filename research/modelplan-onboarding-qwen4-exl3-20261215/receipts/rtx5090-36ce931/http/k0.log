@@ -1,0 +1,55 @@
+[server] build: memra-0.141.1-babd032aaaa2 (id: source-tree, git: 36ce9318b60b)
+[server] starting; models config = [("qwen4", "<published-checkpoint>", None)]
+[gpu-watch] Xid source: journalctl -k -f (/dev/kmsg unreadable — kernel.dmesg_restrict)
+[worker-affinity] off (MEMRA_WORKER_CPUSET / MEMRA_WORKER_AFFINITY unset or =0)
+[gpu-watch] on: every 60s, probe deadline 10s, fatal after 3 consecutive misses (MEMRA_GPU_PROBE_MISSES), fatal Xid [48, 64, 79, 94, 95, 119, 120]
+[worker] Engine ready (device=0, MEMRA_FAST=true)
+[worker] loading model "qwen4" <- <published-checkpoint>
+[q4e-serve] drafter=none mtp_loaded=false
+[q4e-serve] qwen4: loaded in 32.7s; 0 expert layers promoted (0.0 GiB), hostcache on 0 host layers (0 MiB)
+[q4e-serve] qwen4: warm-up 128 + 1 tokens in 0.3s
+[spec-gate] policy placement=single-or-non-pp2 LOW=2 HIGH=4 source=placement-default spec-admission=on
+[spec-k] automatic table: prompt<1024 -> K=3; cold-long -> K=2; prompt>= 1024 and cached>= 1024 -> K=2 (K=5 when the loaded MTP head is rank-trimmed), greedy only: a sampled request takes its cold rung
+[route-contract] model="qwen4" route=qwen4exp-thread capacity=1 sessions implemented=[capacity,occupancy,progress,fault-ownership,shutdown-ownership,memory-cost,prime-fairness,service-metrics] refused=[rewrite-qualification: the qwen4_moe route runs the qwen4_exp engine's own program]
+[prefix-cache] WARNING: derived budget is 0 B after the boot free-VRAM reserve clamp; prefix caching disabled
+[admission] idle capacity (post-load, cache empty): dev0 free 4550MB (pool used 20354MB)
+[admit-mem] door=OFF open_output_tokens=32768 defer_budget_ms=8000 (not the receipted card; the single-card default of the RTX PRO 6000 Blackwell Workstation Edition: armed, admission charges prompt+output, the reclaim flush demotes to the host tier before dropping, and a memory defer past the budget refuses 429 instead of queueing past the client's deadline)
+[admit-oom] batch OOM recovery: ON (RTX 5090 Laptop GPU: an untouched batched chunk takes one reclaim rung and retries once)
+[admission] prefill workspace: held (RTX 5090 Laptop: a single-device slab prime is charged what it allocates beside the resident slab; concat batches fit free memory)
+[kv-vmm] door=OFF (pooled K/V planes: the on-demand planes are the default on the RTX PRO 6000 Blackwell Workstation Edition only)
+[server] worker ready; serving models: ["qwen4"]
+[server] listening on http://127.0.0.1:19453
+[meter] admit id=cmpl-ecd6ecbdddfa8283e6f8f731d3d9594a tenant=default lane=interactive model="qwen4"
+[meter] admit id=cmpl-bb5a8d741e88ef106d565e9a85763389 tenant=default lane=interactive model="qwen4"
+[meter] admit id=cmpl-e82596fa8c89d48ab790b3bc96e6be62 tenant=default lane=interactive model="qwen4"
+[meter] admit id=cmpl-8b50319202214546b2bf238d6e31a8fb tenant=default lane=interactive model="qwen4"
+[meter] admit id=cmpl-5bff031c83f5bba8532d968d0c932ba4 tenant=default lane=interactive model="qwen4"
+[meter] admit id=cmpl-991a8f689e589e9ae095bc0a69115437 tenant=default lane=interactive model="qwen4"
+[meter] admit id=cmpl-8ebd2e501af39ad278a440868480d239 tenant=default lane=interactive model="qwen4"
+[meter] admit id=cmpl-7e2c346bc5cfec04e27332b9092c4156 tenant=default lane=interactive model="qwen4"
+[meter] admit id=cmpl-0f2d188ec8558434deea3f09deeef0eb tenant=default lane=interactive model="qwen4"
+[meter] admit id=cmpl-dd2d6bb029fea7f387e07b065418127a tenant=default lane=interactive model="qwen4"
+[meter] admit id=cmpl-a80609f39cf26f91e0304bda03666519 tenant=default lane=interactive model="qwen4"
+[meter] admit id=cmpl-359b02a826068fc06bf29668008b6380 tenant=default lane=interactive model="qwen4"
+[meter] admit id=cmpl-0dcb2ba98518b750c6b039eade305199 tenant=default lane=interactive model="qwen4"
+[meter] admit id=cmpl-a68ae690fb4e4dd0a1243fa0419cb70a tenant=default lane=interactive model="qwen4"
+[meter] admit id=cmpl-93fc4e98809dab6ac894d9fe8ed12cb4 tenant=default lane=interactive model="qwen4"
+[meter] admit id=cmpl-912de61d502dfc31df5daf657b67da39 tenant=default lane=interactive model="qwen4"
+[meter] admit id=cmpl-2ef2338d1e2083fa6ddaf13ab6c4b01d tenant=default lane=interactive model="qwen4"
+[meter] admit id=cmpl-81b7ec53513505ac9de708df3b157816 tenant=default lane=interactive model="qwen4"
+[meter] admit id=cmpl-0968ecb6293de33485775ea4df651cfb tenant=default lane=interactive model="qwen4"
+[meter] admit id=cmpl-dd93d4941630e348792c3a8575351963 tenant=default lane=interactive model="qwen4"
+[meter] admit id=cmpl-dbed28b52a57bbd48de4cfc3b5da3475 tenant=default lane=interactive model="qwen4"
+[meter] admit id=cmpl-b2228187c80415ab76d0b090c40a7dfd tenant=default lane=interactive model="qwen4"
+[meter] admit id=cmpl-3eb382a41bbd2d818de5caa2ab6149d6 tenant=default lane=interactive model="qwen4"
+[meter] admit id=cmpl-a0e743ab2290074c8fbb1a9bf285a262 tenant=default lane=interactive model="qwen4"
+[meter] admit id=cmpl-565316bb34d0b514689b4e997b038df9 tenant=default lane=interactive model="qwen4"
+[meter] admit id=cmpl-7ac0978b536160cdb643e15467a8f93b tenant=default lane=interactive model="qwen4"
+[meter] admit id=cmpl-f9dff0c8cf84ebfb2b943da0516200d6 tenant=default lane=interactive model="qwen4"
+[meter] admit id=cmpl-1cd41a649987aae1fb4186a43482560f tenant=default lane=interactive model="qwen4"
+[meter] admit id=cmpl-0228c196979ee5f454d6dbfc8aa083dc tenant=default lane=interactive model="qwen4"
+[meter] admit id=cmpl-5bbdf32881d9ee282501e20b8f7108cf tenant=default lane=interactive model="qwen4"
+[meter] admit id=cmpl-55f3bb3cc1c0109decf1b3d23beb1d13 tenant=default lane=interactive model="qwen4"
+[server] SIGTERM: draining (0 in flight, deadline 30s)
+[server] drain complete in 0.0s; exiting
+[server] GPU worker shutdown complete

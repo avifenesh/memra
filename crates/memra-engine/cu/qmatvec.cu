@@ -13591,6 +13591,60 @@ extern "C" __global__ void qmatvec_q8_0_rows_tw(
     }
 }
 
+// Compile-time-T twin of qmatvec_q8_0_rows_tw (verify widths 2..8): acc[T] lives in registers
+// (the runtime-t loop over acc[MEMRA_Q8T_TMAX] can spill to local memory). Same weight-once
+// walk and the same per-(row, column) `acc[c] += dw * ad * (float)sumi` order in the same blk
+// order, the same warp_reduce_sum — BIT-IDENTICAL outputs.
+template <int T>
+__device__ __forceinline__ void qmatvec_q8_0_rows_twt_body(
+        const unsigned char* __restrict__ W,
+        const signed char* __restrict__ aq, const float* __restrict__ ad,
+        float* __restrict__ y, int in_f, int out_f) {
+    const int row = blockIdx.x * MEMRA_MMVQ_ROWS + threadIdx.y;
+    if (row >= out_f) return;
+    const int lane = threadIdx.x;
+    const int nblk = in_f / 32;
+    const unsigned char* wq; const unsigned short* wd;
+    q8_0_rp_planes(W, out_f, row, nblk, &wq, &wd);
+    float acc[T];
+    #pragma unroll
+    for (int c = 0; c < T; c++) acc[c] = 0.0f;
+    for (int blk = lane; blk < nblk; blk += 32) {
+        int4 w01 = __ldcs((const int4*)(wq + (size_t)blk * 32));
+        int4 w23 = __ldcs((const int4*)(wq + (size_t)blk * 32 + 16));
+        int wi[8] = { w01.x, w01.y, w01.z, w01.w, w23.x, w23.y, w23.z, w23.w };
+        float dw = half_to_float(wd[blk]);
+        #pragma unroll
+        for (int c = 0; c < T; c++) {
+            const int4* aq16 = (const int4*)(aq + (size_t)c * in_f + blk * 32);
+            int4 a01 = aq16[0], a23 = aq16[1];
+            int aq4[8] = { a01.x, a01.y, a01.z, a01.w, a23.x, a23.y, a23.z, a23.w };
+            int sumi = 0;
+            #pragma unroll
+            for (int k = 0; k < 8; k++) sumi = dp4a(wi[k], aq4[k], sumi);
+            acc[c] += dw * ad[(size_t)c * nblk + blk] * (float)sumi;
+        }
+    }
+    #pragma unroll
+    for (int c = 0; c < T; c++) {
+        float a = warp_reduce_sum(acc[c]);
+        if (lane == 0) y[(size_t)c * out_f + row] = a;
+    }
+}
+
+extern "C" __global__ void qmatvec_q8_0_rows_twt(
+        const unsigned char* __restrict__ W,
+        const signed char* __restrict__ aq, const float* __restrict__ ad,
+        float* __restrict__ y, int in_f, int out_f, int t) {
+    MEMRA_PDL_ENTRY();
+    switch (t) {
+#define Q8TWT(N) case N: qmatvec_q8_0_rows_twt_body<N>(W, aq, ad, y, in_f, out_f); break;
+        Q8TWT(2) Q8TWT(3) Q8TWT(4) Q8TWT(5) Q8TWT(6) Q8TWT(7) Q8TWT(8)
+#undef Q8TWT
+        default: break;
+    }
+}
+
 extern "C" __global__ void qmatvec_q8_0_rows_tw32(
         const unsigned char* __restrict__ W,
         const signed char* __restrict__ aq, const float* __restrict__ ad,

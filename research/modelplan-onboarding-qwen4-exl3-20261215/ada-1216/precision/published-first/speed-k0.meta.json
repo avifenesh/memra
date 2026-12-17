@@ -1,0 +1,34 @@
+{
+  "args": {
+    "engine": "memra",
+    "ckpt": "target",
+    "out": "runs/precision-recovered/24gb/bf16-float-cache",
+    "bin": "dense-bin-89/qwen4exp_ids",
+    "tokenizer": null,
+    "inputs": "warmed",
+    "trunk": "bf16",
+    "seams": "kvq=0,idxq=f32,trunkw8=0",
+    "depths": [
+      0,
+      2
+    ],
+    "graph": false,
+    "chunk": 128,
+    "context": 16384,
+    "kv": 16,
+    "suite": "speed"
+  },
+  "command": [
+    "dense-bin-89/qwen4exp_ids",
+    "target",
+    "0",
+    "128"
+  ],
+  "binary": "e0719adc677839653d96ee1400e41c64c6f84124b8adb10e439d6c37e00eef71",
+  "manifest": "4e8f6e748ae644b773321b11501eb954c24095cdac506a6bba83fc08dbaf4571",
+  "inputs": "9c44767ad04d6d5b7112fea51b4ac179d80488221b4335efebe4b74a7065ac0d",
+  "settings": {
+    "MEMRA_Q4E_EXL3_TRUNK": "bf16",
+    "MEMRA_Q4E_SEAMS": "kvq=0,idxq=f32,trunkw8=0,graph=0"
+  }
+}

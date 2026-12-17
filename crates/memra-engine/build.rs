@@ -316,6 +316,7 @@ fn main() {
         }
         println!("cargo:rustc-check-cfg=cfg(memra_portable_cuda)");
         println!("cargo:rustc-check-cfg=cfg(memra_hopper_mma)");
+        println!("cargo:rustc-check-cfg=cfg(memra_ada_mma)");
         println!("cargo:rustc-check-cfg=cfg(memra_sm100_tcgen05)");
         println!("cargo:rustc-check-cfg=cfg(memra_cutlass)");
         println!("cargo:rustc-env=MEMRA_BUILT_CUDA_ARCH=120a");
@@ -410,6 +411,7 @@ fn main() {
         .to_string();
     println!("cargo:rustc-check-cfg=cfg(memra_portable_cuda)");
     println!("cargo:rustc-check-cfg=cfg(memra_hopper_mma)");
+    println!("cargo:rustc-check-cfg=cfg(memra_ada_mma)");
     println!("cargo:rustc-check-cfg=cfg(memra_sm100_tcgen05)");
     println!("cargo:rustc-check-cfg=cfg(memra_cutlass)");
     // `target` is the exact -gencode value; `cuda_arch` is its policy family (src/cuda_arch.rs).
@@ -431,6 +433,9 @@ fn main() {
     // launchers remain fail-closed stubs on this arch.
     let portable = matches!(cuda_arch.as_str(), "89" | "90a");
     let hopper_mma = cuda_arch == "90a";
+    // Ada (sm_89) re-enables the same sm_80-class tensor-core paths Hopper Phase A did (bf16/f16
+    // mma.sync, int8 mma, ldmatrix, cp.async), without Hopper's clusters or wgmma.
+    let ada_mma = cuda_arch == "89";
     // The opt-in CUTLASS archive below uses CUTLASS's sm_120 kernels, which CUTLASS builds for the
     // whole 120 family (sm_121a shares the SM120 code since CUTLASS 4.2.0). It compiles for the
     // build's own target, so it keys on the FAMILY.
@@ -444,6 +449,9 @@ fn main() {
     }
     if hopper_mma {
         println!("cargo:rustc-cfg=memra_hopper_mma");
+    }
+    if ada_mma {
+        println!("cargo:rustc-cfg=memra_ada_mma");
     }
     if cuda_arch == "100a" {
         println!("cargo:rustc-cfg=memra_sm100_tcgen05");
@@ -488,6 +496,9 @@ fn main() {
         if hopper_mma {
             args.push("-DMEMRA_HOPPER_MMA=1");
         }
+        if ada_mma {
+            args.push("-DMEMRA_ADA_MMA=1");
+        }
         // The hand-written mxf4nvf4 block-scale MMA in qmatvec_gemm.cu is an sm_120a
         // instruction encoding, so omit that opt-in kernel from the sm_100a fatbin.
         // qmatvec_gemm's optional native-FP4 fatbin kernel is still the sm_120a encoding and stays
@@ -528,6 +539,9 @@ fn main() {
         }
         if hopper_mma {
             args.push("-DMEMRA_HOPPER_MMA=1".to_string());
+        }
+        if ada_mma {
+            args.push("-DMEMRA_ADA_MMA=1".to_string());
         }
         args.extend([
             "-DMEMRA_KV_KFMT=1".to_string(),
@@ -891,6 +905,9 @@ fn main() {
             if mmq_src.ends_with("dsv41_gpu.cu") {
                 // The V4.1 kernels mirror the reference's separate fp32 products and sums.
                 args.push("-fmad=false".into());
+            }
+            if ada_mma {
+                args.push("-DMEMRA_ADA_MMA=1".into());
             }
             if mmq_src.ends_with("inkling2_actq.cu") && cuda_arch == "120a" {
                 args.push("-DMEMRA_INK2_BLOCK_SCALED=1".into());

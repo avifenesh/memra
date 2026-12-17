@@ -1,0 +1,15 @@
+60 steps; idle 4534 us/step; gaps > 20 us: 3347 us/step
+     3079 us/step  x 0.7  after hc_write_planes_f32  ->  before kernel
+      181 us/step  x 0.8  after topk_rows_wshard_merge_f32  ->  before rms_norm_f32_v2
+       36 us/step  x 0.8  after reduce_1Block_kernel  ->  before add_scaled_rows_f32
+       32 us/step  x 0.8  after argmax_final_f32  ->  before hc_diet_stage0_mt_f32
+        6 us/step  x 0.1  after argmax_final_f32  ->  before rms_norm_f32_v2
+        5 us/step  x 0.2  after hc_write_planes_f32  ->  before hc_diet_stage0_mt_f32
+        4 us/step  x 0.0  after kernel  ->  before kernel
+        1 us/step  x 0.1  after dwconv_causal_f32  ->  before axpy_f32
+        1 us/step  x 0.0  after mul_f32  ->  before qmatvec_bf16w_f32
+        1 us/step  x 0.0  after q4e_idx_append_q8  ->  before q4e_sdpa_fd_partial_q8q8
+        0 us/step  x 0.0  after rms_norm_f32_v2  ->  before dwconv_causal_f32
+memcpy DtoD: 181.9/step, 38329.4 KB/step, 232 us/step
+memcpy DtoH: 4.2/step, 0.7 KB/step, 4 us/step
+memcpy HtoD: 37.5/step, 135.4 KB/step, 35 us/step

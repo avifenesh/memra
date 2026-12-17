@@ -1,0 +1,26 @@
+memra: non-finite checkpoint logit at token 248077
+Command exited with non-zero status 2
+	Command being timed: "<run>/qual-src/target/release/memra model verify checkpoint <source> --against qwen4_moe --out <run>/bundle-route --oracle <run>/hf-oracle.tsv --native-runner <run>/qual-src/target/release/qwen4-moe-route-checkpoint"
+	User time (seconds): 13.67
+	System time (seconds): 34.49
+	Percent of CPU this job got: 55%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:26.35
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 121709292
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 22667
+	Minor (reclaiming a frame) page faults: 37360643
+	Voluntary context switches: 229353
+	Involuntary context switches: 461
+	Swaps: 0
+	File system inputs: 104089120
+	File system outputs: 11120
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 2
+exit 2

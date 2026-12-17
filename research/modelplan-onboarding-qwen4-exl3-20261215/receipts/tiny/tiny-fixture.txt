@@ -1,0 +1,489 @@
+tokens=[1, 2, 3]
+plan=ModelPlan {
+    arch: Qwen4Moe,
+    hidden_size: 16,
+    vocab_size: 64,
+    context_length: 64,
+    embedding_scale: 1.0,
+    vision: None,
+    multimodal: None,
+    layers: [
+        LayerPlan {
+            index: 0,
+            pre_attention_norm: NormPlan {
+                kind: Rms,
+                epsilon: 1e-6,
+                weight_transform: AddOne,
+            },
+            attention: GatedDeltaNet(
+                GatedDeltaNetPlan {
+                    key_heads: 1,
+                    value_heads: 2,
+                    key_head_dim: 4,
+                    value_head_dim: 4,
+                    conv_kernel: 4,
+                    gate_activation: Sigmoid,
+                },
+            ),
+            pre_mlp_norm: NormPlan {
+                kind: Rms,
+                epsilon: 1e-6,
+                weight_transform: AddOne,
+            },
+            mlp: Moe(
+                MoeMlpPlan {
+                    expert_count: 8,
+                    experts_per_token: 2,
+                    expert_intermediate_size: 8,
+                    router: Softmax,
+                    shared: Some(
+                        SharedMlpPlan {
+                            intermediate_size: 8,
+                            gated: true,
+                        },
+                    ),
+                    activation: Silu,
+                },
+            ),
+            residual: GatedResidual {
+                streams: 2,
+                bottleneck_rank: 4,
+            },
+            state: Recurrent {
+                conv_width: 16,
+                conv_kernel: 4,
+                state_width: 32,
+            },
+            sparse_overlay: None,
+            ple: None,
+        },
+        LayerPlan {
+            index: 1,
+            pre_attention_norm: NormPlan {
+                kind: Rms,
+                epsilon: 1e-6,
+                weight_transform: AddOne,
+            },
+            attention: GatedDeltaNet(
+                GatedDeltaNetPlan {
+                    key_heads: 1,
+                    value_heads: 2,
+                    key_head_dim: 4,
+                    value_head_dim: 4,
+                    conv_kernel: 4,
+                    gate_activation: Sigmoid,
+                },
+            ),
+            pre_mlp_norm: NormPlan {
+                kind: Rms,
+                epsilon: 1e-6,
+                weight_transform: AddOne,
+            },
+            mlp: Moe(
+                MoeMlpPlan {
+                    expert_count: 8,
+                    experts_per_token: 2,
+                    expert_intermediate_size: 8,
+                    router: Softmax,
+                    shared: Some(
+                        SharedMlpPlan {
+                            intermediate_size: 8,
+                            gated: true,
+                        },
+                    ),
+                    activation: Silu,
+                },
+            ),
+            residual: GatedResidual {
+                streams: 2,
+                bottleneck_rank: 4,
+            },
+            state: Recurrent {
+                conv_width: 16,
+                conv_kernel: 4,
+                state_width: 32,
+            },
+            sparse_overlay: None,
+            ple: Some(
+                PleEmbeddingPlan {
+                    ngram_heads: 4,
+                    head_embed_dim: 4,
+                    vocab_shards: 2,
+                    embed_dim: 16,
+                    conv_kernel: 4,
+                    max_ngram: 3,
+                    eos_token_id: 63,
+                },
+            ),
+        },
+        LayerPlan {
+            index: 2,
+            pre_attention_norm: NormPlan {
+                kind: Rms,
+                epsilon: 1e-6,
+                weight_transform: AddOne,
+            },
+            attention: GatedDeltaNet(
+                GatedDeltaNetPlan {
+                    key_heads: 1,
+                    value_heads: 2,
+                    key_head_dim: 4,
+                    value_head_dim: 4,
+                    conv_kernel: 4,
+                    gate_activation: Sigmoid,
+                },
+            ),
+            pre_mlp_norm: NormPlan {
+                kind: Rms,
+                epsilon: 1e-6,
+                weight_transform: AddOne,
+            },
+            mlp: Moe(
+                MoeMlpPlan {
+                    expert_count: 8,
+                    experts_per_token: 2,
+                    expert_intermediate_size: 8,
+                    router: Softmax,
+                    shared: Some(
+                        SharedMlpPlan {
+                            intermediate_size: 8,
+                            gated: true,
+                        },
+                    ),
+                    activation: Silu,
+                },
+            ),
+            residual: GatedResidual {
+                streams: 2,
+                bottleneck_rank: 4,
+            },
+            state: Recurrent {
+                conv_width: 16,
+                conv_kernel: 4,
+                state_width: 32,
+            },
+            sparse_overlay: None,
+            ple: None,
+        },
+        LayerPlan {
+            index: 3,
+            pre_attention_norm: NormPlan {
+                kind: Rms,
+                epsilon: 1e-6,
+                weight_transform: AddOne,
+            },
+            attention: Full(
+                FullAttentionPlan {
+                    query_heads: 2,
+                    kv_heads: 1,
+                    key_head_dim: 8,
+                    value_head_dim: 8,
+                    rope: RopePlan {
+                        dimensions: 2,
+                        base: 10000.0,
+                        factors: None,
+                    },
+                    qk_norm: Required,
+                    output_gate: FusedQ,
+                    scale: InverseSqrtKeyDim,
+                    value_projection: Separate,
+                    value_norm: None,
+                },
+            ),
+            pre_mlp_norm: NormPlan {
+                kind: Rms,
+                epsilon: 1e-6,
+                weight_transform: AddOne,
+            },
+            mlp: Moe(
+                MoeMlpPlan {
+                    expert_count: 8,
+                    experts_per_token: 2,
+                    expert_intermediate_size: 8,
+                    router: Softmax,
+                    shared: Some(
+                        SharedMlpPlan {
+                            intermediate_size: 8,
+                            gated: true,
+                        },
+                    ),
+                    activation: Silu,
+                },
+            ),
+            residual: GatedResidual {
+                streams: 2,
+                bottleneck_rank: 4,
+            },
+            state: KvCache {
+                key_width: 8,
+                value_width: 8,
+            },
+            sparse_overlay: Some(
+                MicroBlockIndexPlan {
+                    query_heads: 1,
+                    kv_heads: 1,
+                    head_dim: 4,
+                    rope_dimensions: 2,
+                    block_size: 4,
+                    budget_blocks: 2,
+                    budget_tokens: 8,
+                },
+            ),
+            ple: None,
+        },
+    ],
+    output_norm: NormPlan {
+        kind: Rms,
+        epsilon: 1e-6,
+        weight_transform: AddOne,
+    },
+    exit_mixer: Some(
+        GatedResidualMixerPlan {
+            streams: 2,
+            bottleneck_rank: 4,
+        },
+    ),
+    logits: [],
+    mtp_blocks: [
+        MtpBlockPlan {
+            depth: 0,
+            layer: LayerPlan {
+                index: 4,
+                pre_attention_norm: NormPlan {
+                    kind: Rms,
+                    epsilon: 1e-6,
+                    weight_transform: AddOne,
+                },
+                attention: Full(
+                    FullAttentionPlan {
+                        query_heads: 2,
+                        kv_heads: 1,
+                        key_head_dim: 8,
+                        value_head_dim: 8,
+                        rope: RopePlan {
+                            dimensions: 2,
+                            base: 10000.0,
+                            factors: None,
+                        },
+                        qk_norm: Required,
+                        output_gate: FusedQ,
+                        scale: InverseSqrtKeyDim,
+                        value_projection: Separate,
+                        value_norm: None,
+                    },
+                ),
+                pre_mlp_norm: NormPlan {
+                    kind: Rms,
+                    epsilon: 1e-6,
+                    weight_transform: AddOne,
+                },
+                mlp: Moe(
+                    MoeMlpPlan {
+                        expert_count: 8,
+                        experts_per_token: 2,
+                        expert_intermediate_size: 8,
+                        router: Softmax,
+                        shared: Some(
+                            SharedMlpPlan {
+                                intermediate_size: 8,
+                                gated: true,
+                            },
+                        ),
+                        activation: Silu,
+                    },
+                ),
+                residual: GatedResidual {
+                    streams: 2,
+                    bottleneck_rank: 4,
+                },
+                state: KvCache {
+                    key_width: 8,
+                    value_width: 8,
+                },
+                sparse_overlay: Some(
+                    MicroBlockIndexPlan {
+                        query_heads: 1,
+                        kv_heads: 1,
+                        head_dim: 4,
+                        rope_dimensions: 2,
+                        block_size: 4,
+                        budget_blocks: 2,
+                        budget_tokens: 8,
+                    },
+                ),
+                ple: None,
+            },
+            input: MtpInputPlan {
+                embedding_norm: NormPlan {
+                    kind: Rms,
+                    epsilon: 1e-6,
+                    weight_transform: AddOne,
+                },
+                hidden_norm: NormPlan {
+                    kind: Rms,
+                    epsilon: 1e-6,
+                    weight_transform: AddOne,
+                },
+                fusion: SeparateProjections,
+            },
+            output: MtpOutputPlan {
+                norm: PreferPrivateThenModel,
+                projection: PreferPrivateThenModel,
+            },
+        },
+    ],
+    drafter: None,
+    draft_source: Embedded,
+    sampling_defaults: None,
+    partition_boundaries: [
+        1,
+        2,
+        3,
+    ],
+}
+tensor=TokenEmbedding	shape=[64, 16]	sha256=fabc34ff93b75976de085a96dd2421d7d1d77ac502bbc0de7b57b2e3ccdb18ae
+tensor=Layer { index: 0, tensor: GdnQkv }	shape=[16, 16]	sha256=fbb6777c19dd6bfdd6308c35b48b6af0683ac9b47bac455d66b464133bcc8eef
+tensor=Layer { index: 0, tensor: GdnGate }	shape=[8, 16]	sha256=2a1d3d1ba98753afc6cabbf6f0bcdc4907524895539f87045e23d614f13c5cbc
+tensor=Layer { index: 0, tensor: GdnBeta }	shape=[2, 16]	sha256=cc651eb058bf9a3fe8af726e66b96894c6178a4f5c101f47aaa885bc1ca11ff6
+tensor=Layer { index: 0, tensor: GdnAlpha }	shape=[2, 16]	sha256=fe6f4acead554a33fdc095da5040e79afe39bb117fea3a85a631b3d95f028b51
+tensor=Layer { index: 0, tensor: GdnA }	shape=[2]	sha256=3d52d25cfe43a8513f27d09e9e56df26583c6c0d14228241cb240a52ea331233
+tensor=Layer { index: 0, tensor: GdnDtBias }	shape=[2]	sha256=af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc
+tensor=Layer { index: 0, tensor: GdnConv1d }	shape=[16, 4]	sha256=ad7ad0838a9e9bd3498b8a1d7583779cebf60e904822f6757d372118c9b2e4e7
+tensor=Layer { index: 0, tensor: GdnNorm }	shape=[4]	sha256=f6bb1294da2f78cd935b01c7656280df5eaa0439e9d97bc03775825a41a508e4
+tensor=Layer { index: 0, tensor: GdnOutput }	shape=[16, 8]	sha256=d38eb31f30dd8edf1cf426d895e67970ef7ba6f8b24ca00e5789c9d1ef1b7be4
+tensor=Layer { index: 0, tensor: MoeRouter }	shape=[8, 16]	sha256=608a93c53c8e9e1fbdea1741d81caccd944622cfac274a55fad9552a12dac7e2
+tensor=Layer { index: 0, tensor: MoeExpertGateBank }	shape=[8, 8, 16]	sha256=dd0abc219c3399a8187ed2b562ede1f1f6a23611318999e0983d1bfff4ca96e4
+tensor=Layer { index: 0, tensor: MoeExpertUpBank }	shape=[8, 8, 16]	sha256=35a52e7d2fefbd7266908881a0662f7118d46dc4a60360fc73bdb7187ba26f70
+tensor=Layer { index: 0, tensor: MoeExpertDownBank }	shape=[8, 16, 8]	sha256=dd4006f06d43fe4f1873469c39ef5e8b4373347887c8ac2ae9e3dc2888fad215
+tensor=Layer { index: 0, tensor: SharedMlpGate }	shape=[8, 16]	sha256=9e1dd84943ce53d3f8dd28c8a993493401ef5e93017675bcbf148c303e516f0e
+tensor=Layer { index: 0, tensor: SharedMlpUp }	shape=[8, 16]	sha256=dfc074d28d94225bfc2663fd7f4eb82a74f4436e068e25bac9e1a1bbe2f320f9
+tensor=Layer { index: 0, tensor: SharedMlpDown }	shape=[16, 8]	sha256=8bfefa828b45b7e22d35cfd6f484bdfcf625dcbb3640243416ee3e05d394075f
+tensor=Layer { index: 0, tensor: SharedMlpInputGate }	shape=[16]	sha256=c1b3f8a7fb8b0ddc737f8955086aad927865011b940d9118eade19131d066682
+tensor=Layer { index: 1, tensor: GdnQkv }	shape=[16, 16]	sha256=8037f91a1f4086eef654336e737c60e3a7f1a61cf495b35ced50b59f61d340e9
+tensor=Layer { index: 1, tensor: GdnGate }	shape=[8, 16]	sha256=b888ffe501b4ea6892eb3b0752cbd2331339e9ef0bc69ac406819adfa734ca22
+tensor=Layer { index: 1, tensor: GdnBeta }	shape=[2, 16]	sha256=1521a29bf941c1846ac22e7a43767fb6c7b3cb8c1fdb3d64c4612ef5643aee12
+tensor=Layer { index: 1, tensor: GdnAlpha }	shape=[2, 16]	sha256=d44c62c26cc2d439923c27caf23ac1086c2652d451f498daab5c58a5f152ae55
+tensor=Layer { index: 1, tensor: GdnA }	shape=[2]	sha256=3d52d25cfe43a8513f27d09e9e56df26583c6c0d14228241cb240a52ea331233
+tensor=Layer { index: 1, tensor: GdnDtBias }	shape=[2]	sha256=af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc
+tensor=Layer { index: 1, tensor: GdnConv1d }	shape=[16, 4]	sha256=d37f1a350ef1bd6ed7ef6a2ecda23f8f8a5c81275452da0902deaaf3796acfc3
+tensor=Layer { index: 1, tensor: GdnNorm }	shape=[4]	sha256=f6bb1294da2f78cd935b01c7656280df5eaa0439e9d97bc03775825a41a508e4
+tensor=Layer { index: 1, tensor: GdnOutput }	shape=[16, 8]	sha256=69bdff736938816ca9c18ed6c06ee0c5410b423f95f8881640bb0c46ef8d1936
+tensor=Layer { index: 1, tensor: MoeRouter }	shape=[8, 16]	sha256=76f23b18f995053e2263cf7f939ad7e66d803a987f76ae63e2b80e9e95d39cb9
+tensor=Layer { index: 1, tensor: MoeExpertGateBank }	shape=[8, 8, 16]	sha256=dc9c4fb0c6ef8a0c8d910c17bbfe3951f43d85a3d6c26a40c8e04abb9fe95cc9
+tensor=Layer { index: 1, tensor: MoeExpertUpBank }	shape=[8, 8, 16]	sha256=76405b43b57efab71ef48fa96b194d62a2faa2b226ecbdb6a245778047968e02
+tensor=Layer { index: 1, tensor: MoeExpertDownBank }	shape=[8, 16, 8]	sha256=59a812f3b88aa43976a0d8bbd0f304c03d62453064f23fb6a317007b021d5f6e
+tensor=Layer { index: 1, tensor: SharedMlpGate }	shape=[8, 16]	sha256=2c510fc4a5092b7e0fedd138da75d7a84d462cda6763c9df43127f02a2345818
+tensor=Layer { index: 1, tensor: SharedMlpUp }	shape=[8, 16]	sha256=b914c6835229c96ca0b6b2f10e15f626e4698111e3dfaec95fd6ecf5db5f5ec5
+tensor=Layer { index: 1, tensor: SharedMlpDown }	shape=[16, 8]	sha256=5594ae5ae34d51901db007de207868cc6f433dd65c52cb7fbba63326a63f0509
+tensor=Layer { index: 1, tensor: SharedMlpInputGate }	shape=[16]	sha256=de5958777819542ed57e45a435912879786008209321894d63d5c5106547be14
+tensor=Layer { index: 2, tensor: GdnQkv }	shape=[16, 16]	sha256=d80b971bd9c3bf05c12f9643c88ea488c76f176c925886029c7335659c0bea6b
+tensor=Layer { index: 2, tensor: GdnGate }	shape=[8, 16]	sha256=303f8a122cafa79717659a54cdde10bb775eb81526ca0498905cdb7e8492f09f
+tensor=Layer { index: 2, tensor: GdnBeta }	shape=[2, 16]	sha256=a639104ecda3ce9d89b677009d449072b8852cd08f6f277bbd421b00ae5e0a15
+tensor=Layer { index: 2, tensor: GdnAlpha }	shape=[2, 16]	sha256=9bfce4e938e55e3389f143fc8a7931faee9a2a5c75a20dc2ad39aaf77a0c4ca7
+tensor=Layer { index: 2, tensor: GdnA }	shape=[2]	sha256=3d52d25cfe43a8513f27d09e9e56df26583c6c0d14228241cb240a52ea331233
+tensor=Layer { index: 2, tensor: GdnDtBias }	shape=[2]	sha256=af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc
+tensor=Layer { index: 2, tensor: GdnConv1d }	shape=[16, 4]	sha256=3ecbb9e38c53439437c8b0b75cac8dcd6bde8d6fa94cb584fb87029b2b49c474
+tensor=Layer { index: 2, tensor: GdnNorm }	shape=[4]	sha256=f6bb1294da2f78cd935b01c7656280df5eaa0439e9d97bc03775825a41a508e4
+tensor=Layer { index: 2, tensor: GdnOutput }	shape=[16, 8]	sha256=e16a165cad0229154c08dd7246dfad3e26b09b353f48eb4a002ffca86a5a2ba2
+tensor=Layer { index: 2, tensor: MoeRouter }	shape=[8, 16]	sha256=9c5d9d0f6cafee6fd775addbdbdca5725dd21ef2ed53d2e83d60ff79a487c4b5
+tensor=Layer { index: 2, tensor: MoeExpertGateBank }	shape=[8, 8, 16]	sha256=1af50ab940890eee61e81347dcf471289feaddf4c06ad823cf65bc7e8159cb75
+tensor=Layer { index: 2, tensor: MoeExpertUpBank }	shape=[8, 8, 16]	sha256=7f56187c586b2e556354f76f467bb6276b234b2179096c9ee3a457a531f09b08
+tensor=Layer { index: 2, tensor: MoeExpertDownBank }	shape=[8, 16, 8]	sha256=58946c5a1f1f664814c37b5640a82fc96447643b7826418c41ce3f397004b95b
+tensor=Layer { index: 2, tensor: SharedMlpGate }	shape=[8, 16]	sha256=02a00ca9806500e531625cf21e9382d7d63840397ed3dbf01a58683d09ad5880
+tensor=Layer { index: 2, tensor: SharedMlpUp }	shape=[8, 16]	sha256=99fe15d5435f6b800e460bb2eac5ff38293b422004f2f79b499dc9ca50908235
+tensor=Layer { index: 2, tensor: SharedMlpDown }	shape=[16, 8]	sha256=7218ea8b613f0469cb988763eb64e88d01e143d7d299e7f0655f9592cb827c35
+tensor=Layer { index: 2, tensor: SharedMlpInputGate }	shape=[16]	sha256=922258f67134c49afcb3e036e43f9cdca71d9d67e91d72d8d51612a92e1536f5
+tensor=Layer { index: 3, tensor: Query }	shape=[32, 16]	sha256=bda8bfd88ec7063cec6e6cdcd05904fc2d36430a954738013636321f25c96407
+tensor=Layer { index: 3, tensor: Key }	shape=[8, 16]	sha256=2ad54bd095e1af418e7faa0f2928ed2db7ca04bb8c8e8dc6c52808d56a8cf19c
+tensor=Layer { index: 3, tensor: Value }	shape=[8, 16]	sha256=7bad6955281b9bb0154472d80cb47aabaec0661e4cc4f1c6bea53bd04db1ec67
+tensor=Layer { index: 3, tensor: AttentionOutput }	shape=[16, 16]	sha256=23190a54ff54c5b3f7bfb2553bcee78f897562a7f6640b26d173d0f610f22335
+tensor=Layer { index: 3, tensor: QueryNorm }	shape=[8]	sha256=4f05df05f8da9356bd66425351f166a5f7305b7c805e6900d9ec0f50790c9886
+tensor=Layer { index: 3, tensor: KeyNorm }	shape=[8]	sha256=4f05df05f8da9356bd66425351f166a5f7305b7c805e6900d9ec0f50790c9886
+tensor=Layer { index: 3, tensor: MoeRouter }	shape=[8, 16]	sha256=0baa2cf02bec6aab480a74dfa194fc94d2662c936acdd005d439a85f0fea39b2
+tensor=Layer { index: 3, tensor: MoeExpertGateBank }	shape=[8, 8, 16]	sha256=16e571d8f67083f165b521c01112c998da49d57e3c78bcade311468c61353f09
+tensor=Layer { index: 3, tensor: MoeExpertUpBank }	shape=[8, 8, 16]	sha256=6f598b18897e527b245df28a5de0e864ad1f517c2c9836c7ef655354bb6daf95
+tensor=Layer { index: 3, tensor: MoeExpertDownBank }	shape=[8, 16, 8]	sha256=6df32e68fa46116233c1203b8cc204391a64adb840c02cbcf85d40b00e3fe914
+tensor=Layer { index: 3, tensor: SharedMlpGate }	shape=[8, 16]	sha256=3f4a0de6436b0ed6c5befd36acc7a00fe1f1708d9afcc22e7aff1dde39574894
+tensor=Layer { index: 3, tensor: SharedMlpUp }	shape=[8, 16]	sha256=4b49b0d1ef6b84d7d1273555ce8d87ecc9ea254bc3e36ebf2bb463f9f95afd80
+tensor=Layer { index: 3, tensor: SharedMlpDown }	shape=[16, 8]	sha256=08811d84ba82d7f1ce3c46516552d8bb30ab06fde851c758a06c65bf460bbb8a
+tensor=Layer { index: 3, tensor: SharedMlpInputGate }	shape=[16]	sha256=d3a52975a3bb9fa01597afcbcba2e6ce6eca2e01cfb4d832819cff1027ab12ed
+tensor=Layer { index: 4, tensor: Query }	shape=[32, 16]	sha256=770a70f8e52005b59353c2baeebfa2f7e1c519227b49dbe090a94ea376677990
+tensor=Layer { index: 4, tensor: Key }	shape=[8, 16]	sha256=303f8a122cafa79717659a54cdde10bb775eb81526ca0498905cdb7e8492f09f
+tensor=Layer { index: 4, tensor: Value }	shape=[8, 16]	sha256=76bda077e1ac3d4d82b37d7c5fb1e3ead5d1207bcb15b7a1e3a0b1065bfa714b
+tensor=Layer { index: 4, tensor: AttentionOutput }	shape=[16, 16]	sha256=0264f0f5fc1c7887703ee20b9bcb381f7b6f3e0c3f723d2ab589a518e5c6fb73
+tensor=Layer { index: 4, tensor: QueryNorm }	shape=[8]	sha256=4f05df05f8da9356bd66425351f166a5f7305b7c805e6900d9ec0f50790c9886
+tensor=Layer { index: 4, tensor: KeyNorm }	shape=[8]	sha256=4f05df05f8da9356bd66425351f166a5f7305b7c805e6900d9ec0f50790c9886
+tensor=Layer { index: 4, tensor: MoeRouter }	shape=[8, 16]	sha256=ec1d49a0423f29cd345895e5725148719496edb9ea98c153d29993e2664d271d
+tensor=Layer { index: 4, tensor: MoeExpertGateBank }	shape=[8, 8, 16]	sha256=4895cca3d3fd12dd16613ff315fb01a61a39a0695cfea69cf02381ae829f6473
+tensor=Layer { index: 4, tensor: MoeExpertUpBank }	shape=[8, 8, 16]	sha256=96a1c56194544111f53cebe75d282a597e76092cbeadc31ac1152d23a0829fc9
+tensor=Layer { index: 4, tensor: MoeExpertDownBank }	shape=[8, 16, 8]	sha256=eb5676231b3dffce779823e68fe8d8b11e004dc185f57b0b57530084837ad9a2
+tensor=Layer { index: 4, tensor: SharedMlpGate }	shape=[8, 16]	sha256=864dbb728188c2d604ad1ea4355e2a3da7b83619a9d5e8498cc6d1b62e31afde
+tensor=Layer { index: 4, tensor: SharedMlpUp }	shape=[8, 16]	sha256=cbc841bb65ddaa6d3f988e92105f893fafff7eb3eeb5766d9c983e0d1b264948
+tensor=Layer { index: 4, tensor: SharedMlpDown }	shape=[16, 8]	sha256=6caf62302fc6a53f7b21d5cd9ce1b4631a17bd7aa52bfaa965ab37dda88a8e09
+tensor=Layer { index: 4, tensor: SharedMlpInputGate }	shape=[16]	sha256=d6d2163f0e88f30e1fae9af69347207b2380353cfef4908682aa655ea3ad8705
+tensor=Mtp { depth: 0, tensor: EmbeddingNorm }	shape=[16]	sha256=9628e545ed3ac074e5a6cbf542a642b62482fbfca9b4cb3ea4743a1874256e37
+tensor=Mtp { depth: 0, tensor: HiddenNorm }	shape=[32]	sha256=b638277a8690e175a9137feff1e43c067f9faf4e2f600caf468fb05b0403b717
+tensor=Mtp { depth: 0, tensor: EmbeddingProjection }	shape=[16, 16]	sha256=7dab3b06745985d715db9fd3c0303d47ce601b96d1c0bf9d821287970599ce82
+tensor=Mtp { depth: 0, tensor: HiddenProjection }	shape=[16, 16]	sha256=df4aca04920b413ff697f763c917d75a639959c3f3332900210b50294adb5b7c
+tensor=Family { family: "qwen4_exp", key: "mtp.hyper_connection_mixer.hc_norm.weight" }	shape=[32]	sha256=b638277a8690e175a9137feff1e43c067f9faf4e2f600caf468fb05b0403b717
+tensor=Family { family: "qwen4_exp", key: "mtp.hyper_connection_mixer.input_mix_weight_down.weight" }	shape=[4, 32]	sha256=cc51df57a25a0c13d9f4e83521ec7cfdd4e3fff1aa8881c6edf5bbd1d6ad5d89
+tensor=Family { family: "qwen4_exp", key: "mtp.hyper_connection_mixer.input_mix_weight_up.weight" }	shape=[32, 4]	sha256=2379fd192837bf8c5475824060196e8786a8e98826da9116dcb3b84b1d754055
+tensor=Family { family: "qwen4_exp", key: "mtp.layers.0.attn_hyper_connection.block_inject_weight.weight" }	shape=[2, 32]	sha256=552e5945ebdc761d6328ab552b5b5d1e61aab895df08cc39b30cf0fc7056bf69
+tensor=Family { family: "qwen4_exp", key: "mtp.layers.0.attn_hyper_connection.hc_norm.weight" }	shape=[32]	sha256=b638277a8690e175a9137feff1e43c067f9faf4e2f600caf468fb05b0403b717
+tensor=Family { family: "qwen4_exp", key: "mtp.layers.0.attn_hyper_connection.input_mix_weight_down.weight" }	shape=[4, 32]	sha256=21cbbbdf9d4ebc2408dc33db8f39024707643babd56532829ac737135d5cda59
+tensor=Family { family: "qwen4_exp", key: "mtp.layers.0.attn_hyper_connection.input_mix_weight_up.weight" }	shape=[32, 4]	sha256=e59c6e0ddb917a5f10220e68135d65b9c9631bf8f065591e951c72803b9c8900
+tensor=Family { family: "qwen4_exp", key: "mtp.layers.0.mlp_hyper_connection.block_inject_weight.weight" }	shape=[2, 32]	sha256=ad05a306ae95958521d7c29cdb9b4e411a95eaa1265b6c454e0fd2148ab94ec2
+tensor=Family { family: "qwen4_exp", key: "mtp.layers.0.mlp_hyper_connection.hc_norm.weight" }	shape=[32]	sha256=b638277a8690e175a9137feff1e43c067f9faf4e2f600caf468fb05b0403b717
+tensor=Family { family: "qwen4_exp", key: "mtp.layers.0.mlp_hyper_connection.input_mix_weight_down.weight" }	shape=[4, 32]	sha256=805bb7d7425682fe29314cbe8f98de2d225ff5b999a51358f63f28a602dc059f
+tensor=Family { family: "qwen4_exp", key: "mtp.layers.0.mlp_hyper_connection.input_mix_weight_up.weight" }	shape=[32, 4]	sha256=757dca76faf5e3e420a17abbc7bc04c66aeb510d59376063dd0c3b26c2ecc242
+tensor=Family { family: "qwen4_exp", key: "mtp.layers.0.self_attn.indexer.index_qk_proj.weight" }	shape=[8, 16]	sha256=2ee5dcf8815a4eb5e16673b85b034c3ed15aa8d2b69042289d45777c5fb2926f
+tensor=Family { family: "qwen4_exp", key: "mtp.layers.0.self_attn.indexer.k_layernorm.weight" }	shape=[4]	sha256=f6bb1294da2f78cd935b01c7656280df5eaa0439e9d97bc03775825a41a508e4
+tensor=Family { family: "qwen4_exp", key: "mtp.layers.0.self_attn.indexer.q_layernorm.weight" }	shape=[4]	sha256=f6bb1294da2f78cd935b01c7656280df5eaa0439e9d97bc03775825a41a508e4
+tensor=Family { family: "qwen4_exp", key: "trunk.hyper_connection_mixer.hc_norm.weight" }	shape=[32]	sha256=b638277a8690e175a9137feff1e43c067f9faf4e2f600caf468fb05b0403b717
+tensor=Family { family: "qwen4_exp", key: "trunk.hyper_connection_mixer.input_mix_weight_down.weight" }	shape=[4, 32]	sha256=11639b85f6b63d10e11ecabdbc8513ad8601703702198991ec4c76b807f416b5
+tensor=Family { family: "qwen4_exp", key: "trunk.hyper_connection_mixer.input_mix_weight_up.weight" }	shape=[32, 4]	sha256=c4150f44ebe0343a46df0016085d4f7526a158c0a3be46c40021d68128ac6e22
+tensor=Family { family: "qwen4_exp", key: "trunk.layers.0.attn_hyper_connection.block_inject_weight.weight" }	shape=[2, 32]	sha256=f32de34cc6b857334273c822dc7480adee21355388ee0737d2ab22306b7b399a
+tensor=Family { family: "qwen4_exp", key: "trunk.layers.0.attn_hyper_connection.hc_norm.weight" }	shape=[32]	sha256=b638277a8690e175a9137feff1e43c067f9faf4e2f600caf468fb05b0403b717
+tensor=Family { family: "qwen4_exp", key: "trunk.layers.0.attn_hyper_connection.input_mix_weight_down.weight" }	shape=[4, 32]	sha256=99b08db1c1e66055f9ca9f0f1b7ce5d7f12e429de2abe451f5ce79c8a5d4ed08
+tensor=Family { family: "qwen4_exp", key: "trunk.layers.0.attn_hyper_connection.input_mix_weight_up.weight" }	shape=[32, 4]	sha256=0f1624c5bf3ba1e91cdd8f826adf2873a8fdd2d892cd21217204ba7191c08236
+tensor=Family { family: "qwen4_exp", key: "trunk.layers.0.mlp_hyper_connection.block_inject_weight.weight" }	shape=[2, 32]	sha256=30a8569ef31a3eb3df2199abc536287eb03102e02aa2a9c1654f0a06d0fb4c28
+tensor=Family { family: "qwen4_exp", key: "trunk.layers.0.mlp_hyper_connection.hc_norm.weight" }	shape=[32]	sha256=b638277a8690e175a9137feff1e43c067f9faf4e2f600caf468fb05b0403b717
+tensor=Family { family: "qwen4_exp", key: "trunk.layers.0.mlp_hyper_connection.input_mix_weight_down.weight" }	shape=[4, 32]	sha256=e037f338197d698debc7101b74db94a919a88443393cd809cdb4ac9a84eb424d
+tensor=Family { family: "qwen4_exp", key: "trunk.layers.0.mlp_hyper_connection.input_mix_weight_up.weight" }	shape=[32, 4]	sha256=d03003983425c54fe4422edd43ddd33ce66745eb6e4d595d0d57c934b91730e4
+tensor=Family { family: "qwen4_exp", key: "trunk.layers.1.attn_hyper_connection.block_inject_weight.weight" }	shape=[2, 32]	sha256=35f3e809127dc6b950bf48f82896ba3e77a78d554660a47ca11208d2efd7004f
+tensor=Family { family: "qwen4_exp", key: "trunk.layers.1.attn_hyper_connection.hc_norm.weight" }	shape=[32]	sha256=b638277a8690e175a9137feff1e43c067f9faf4e2f600caf468fb05b0403b717
+tensor=Family { family: "qwen4_exp", key: "trunk.layers.1.attn_hyper_connection.input_mix_weight_down.weight" }	shape=[4, 32]	sha256=856650f3bca1cde9a5afd3b282d0a297a8e69ef6de1fda332c96ec8d6177d971
+tensor=Family { family: "qwen4_exp", key: "trunk.layers.1.attn_hyper_connection.input_mix_weight_up.weight" }	shape=[32, 4]	sha256=2503aca9b700ec254e3906bd2d777034814397671673249e8feaf82603f019d0
+tensor=Family { family: "qwen4_exp", key: "trunk.layers.1.mlp_hyper_connection.block_inject_weight.weight" }	shape=[2, 32]	sha256=77bc22d19315f67bcc216d4426207e5ae86a2e9418865d831b505dd00631d787
+tensor=Family { family: "qwen4_exp", key: "trunk.layers.1.mlp_hyper_connection.hc_norm.weight" }	shape=[32]	sha256=b638277a8690e175a9137feff1e43c067f9faf4e2f600caf468fb05b0403b717
+tensor=Family { family: "qwen4_exp", key: "trunk.layers.1.mlp_hyper_connection.input_mix_weight_down.weight" }	shape=[4, 32]	sha256=0ea82313b0956fc733643bdc009f28570776e3548a4a6a3a1cfd7ebcc29115cc
+tensor=Family { family: "qwen4_exp", key: "trunk.layers.1.mlp_hyper_connection.input_mix_weight_up.weight" }	shape=[32, 4]	sha256=db6ceb2070320280a80c138f4953058050267b3de00aa61cec2cdd67f8392c87
+tensor=Family { family: "qwen4_exp", key: "trunk.layers.1.ple.conv1d.weight" }	shape=[32, 4]	sha256=a7b3eb37fb98db8343c0fc43a7e47125b9cd9e26aaefbe439c8dcea2a3f1a219
+tensor=Family { family: "qwen4_exp", key: "trunk.layers.1.ple.key_proj.weight" }	shape=[32, 16]	sha256=4acfd0d75a1e8b63eb01375efcf64f2c6dbbf76f3e108fbaccc64d6b1a62c6ad
+tensor=Family { family: "qwen4_exp", key: "trunk.layers.1.ple.norm_conv.weight" }	shape=[32]	sha256=b638277a8690e175a9137feff1e43c067f9faf4e2f600caf468fb05b0403b717
+tensor=Family { family: "qwen4_exp", key: "trunk.layers.1.ple.norm_key.weight" }	shape=[32]	sha256=b638277a8690e175a9137feff1e43c067f9faf4e2f600caf468fb05b0403b717
+tensor=Family { family: "qwen4_exp", key: "trunk.layers.1.ple.norm_query.weight" }	shape=[32]	sha256=b638277a8690e175a9137feff1e43c067f9faf4e2f600caf468fb05b0403b717
+tensor=Family { family: "qwen4_exp", key: "trunk.layers.1.ple.ple_embedding.layer_multipliers" }	shape=[3]	sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+tensor=Family { family: "qwen4_exp", key: "trunk.layers.1.ple.ple_embedding.ngram_embedding" }	shape=[83, 4]	sha256=ada042fb74f8499744109f936e1ff6be78b0e7e031c73b272b864b8e00aa1954
+tensor=Family { family: "qwen4_exp", key: "trunk.layers.1.ple.ple_embedding.ngram_heads_offsets" }	shape=[4]	sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+tensor=Family { family: "qwen4_exp", key: "trunk.layers.1.ple.ple_embedding.ngram_heads_vocab_sizes" }	shape=[4]	sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+tensor=Family { family: "qwen4_exp", key: "trunk.layers.1.ple.value_proj.weight" }	shape=[16, 16]	sha256=cf8b6305a7034698ba55d30cdb9863955ded5059bfa953131ca211e846e0195d
+tensor=Family { family: "qwen4_exp", key: "trunk.layers.2.attn_hyper_connection.block_inject_weight.weight" }	shape=[2, 32]	sha256=7c44c7a1612443b380047e5b28824ca9f6e50302e273ed86b16305150ef4b2a9
+tensor=Family { family: "qwen4_exp", key: "trunk.layers.2.attn_hyper_connection.hc_norm.weight" }	shape=[32]	sha256=b638277a8690e175a9137feff1e43c067f9faf4e2f600caf468fb05b0403b717
+tensor=Family { family: "qwen4_exp", key: "trunk.layers.2.attn_hyper_connection.input_mix_weight_down.weight" }	shape=[4, 32]	sha256=37ca06ae2c2c12108a74ceed11aea37d7631a68aff2ec5f1598a2d4f02b420f6
+tensor=Family { family: "qwen4_exp", key: "trunk.layers.2.attn_hyper_connection.input_mix_weight_up.weight" }	shape=[32, 4]	sha256=b266b834f1bf7dd99694e2daddbc547846aa302edc6eb672d5dcc617cdfbccb0
+tensor=Family { family: "qwen4_exp", key: "trunk.layers.2.mlp_hyper_connection.block_inject_weight.weight" }	shape=[2, 32]	sha256=ebf1c2362dbe1105e9c2c2b897ea67cc1d7a9186b8f63058d89f46e943a2e21d
+tensor=Family { family: "qwen4_exp", key: "trunk.layers.2.mlp_hyper_connection.hc_norm.weight" }	shape=[32]	sha256=b638277a8690e175a9137feff1e43c067f9faf4e2f600caf468fb05b0403b717
+tensor=Family { family: "qwen4_exp", key: "trunk.layers.2.mlp_hyper_connection.input_mix_weight_down.weight" }	shape=[4, 32]	sha256=5ac2626d47116e785badac0d363947c7ef4b45c2d6d4d1a31f014a0dcea40393
+tensor=Family { family: "qwen4_exp", key: "trunk.layers.2.mlp_hyper_connection.input_mix_weight_up.weight" }	shape=[32, 4]	sha256=5f71a3682dbb6358878aa3218f0366443dbcc02a125ef84f8d60483a4658d6bd
+tensor=Family { family: "qwen4_exp", key: "trunk.layers.3.attn_hyper_connection.block_inject_weight.weight" }	shape=[2, 32]	sha256=3c1d8a83346cadfa7e92f5f3ffa2a4400e430d9b568970ff5c78c6f73be1246c
+tensor=Family { family: "qwen4_exp", key: "trunk.layers.3.attn_hyper_connection.hc_norm.weight" }	shape=[32]	sha256=b638277a8690e175a9137feff1e43c067f9faf4e2f600caf468fb05b0403b717
+tensor=Family { family: "qwen4_exp", key: "trunk.layers.3.attn_hyper_connection.input_mix_weight_down.weight" }	shape=[4, 32]	sha256=1099a8fa75ac2a329c634e24c6d3cca1d2b140e8a1e0b1d53d0474aa8d807eb8
+tensor=Family { family: "qwen4_exp", key: "trunk.layers.3.attn_hyper_connection.input_mix_weight_up.weight" }	shape=[32, 4]	sha256=c4d0feb4d0cda1830e3bc9df63032d001b5b6b06f4369ca51fcb003bf9245e8c
+tensor=Family { family: "qwen4_exp", key: "trunk.layers.3.mlp_hyper_connection.block_inject_weight.weight" }	shape=[2, 32]	sha256=3fcf5e652b11a4927df099f203ce104637b0cb2b93aac938fa0f6671ce51af8c
+tensor=Family { family: "qwen4_exp", key: "trunk.layers.3.mlp_hyper_connection.hc_norm.weight" }	shape=[32]	sha256=b638277a8690e175a9137feff1e43c067f9faf4e2f600caf468fb05b0403b717
+tensor=Family { family: "qwen4_exp", key: "trunk.layers.3.mlp_hyper_connection.input_mix_weight_down.weight" }	shape=[4, 32]	sha256=0cb5e257ea1c8a8841ce96d8c3e01330dcfedb924132e8063d0e5b1b03b68801
+tensor=Family { family: "qwen4_exp", key: "trunk.layers.3.mlp_hyper_connection.input_mix_weight_up.weight" }	shape=[32, 4]	sha256=3d7e067cdd5bf2b7ab8f8950247376d5ad6967f26b1ed785f16612c168c7c384
+tensor=Family { family: "qwen4_exp", key: "trunk.layers.3.self_attn.indexer.index_qk_proj.weight" }	shape=[8, 16]	sha256=ced320bdfb88cf49f720a42815dd4063a584b0abc81d6d016bf974785fdd1f1b
+tensor=Family { family: "qwen4_exp", key: "trunk.layers.3.self_attn.indexer.k_layernorm.weight" }	shape=[4]	sha256=f6bb1294da2f78cd935b01c7656280df5eaa0439e9d97bc03775825a41a508e4
+tensor=Family { family: "qwen4_exp", key: "trunk.layers.3.self_attn.indexer.q_layernorm.weight" }	shape=[4]	sha256=f6bb1294da2f78cd935b01c7656280df5eaa0439e9d97bc03775825a41a508e4

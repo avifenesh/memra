@@ -1,0 +1,46 @@
+Time (%),Total Time (ns),Instances,Avg (ns),Med (ns),Min (ns),Max (ns),StdDev (ns),Name
+33.7,66731393,6136,10875.4,5312.0,3584,70752,9631.4,qmatvec_bf16w_mt_f32
+9.0,17705021,35,505857.7,390591.0,384607,4412727,679815.1,"void <unnamed>::product<(int)6, (bool)1>(const unsigned int *, const float *, float *, int, int, bool)"
+6.6,12969001,1428,9081.9,8096.0,7680,28064,3791.1,hc_diet_stage1_mt_f32
+6.3,12431340,952,13058.1,12192.0,4768,36255,5355.0,"void <unnamed>::exl3_bank_ilp<(int)8, (int)4>(const Exl3Plane *, const unsigned int *, int, const float *, float *, int, int)"
+6.1,12120177,816,14853.2,13568.0,12256,38240,5415.8,"void <unnamed>::exl3_bank_ilp<(int)7, (int)4>(const Exl3Plane *, const unsigned int *, int, const float *, float *, int, int)"
+5.3,10476110,1428,7336.2,6976.0,6592,13919,1421.2,hc_diet_stage3_mt_f32
+4.5,8934538,16,558408.6,558431.0,556223,560606,1331.5,"void <unnamed>::exl3_head_rows<(int)6, (int)3>(const unsigned int *, const float *, float *, int, int)"
+4.5,8801252,510,17257.4,15680.0,15232,43392,6199.9,gdn_scan_step_multi_f32
+2.7,5388788,374,14408.5,12768.0,12224,40704,6383.7,"void <unnamed>::exl3_bank_ilp<(int)10, (int)4>(const Exl3Plane *, const unsigned int *, int, const float *, float *, int, int)"
+2.6,5118008,714,7168.1,7136.0,6912,7744,141.2,qwen4exp_route_topk_f32
+2.4,4674360,741,6308.2,5056.0,1792,13184,3353.3,"std::enable_if<!T7, void>::type internal::gemvx::kernel<int, int, float, float, float, float, (bool)0, (bool)1, (bool)1, (bool)0, (int)7, (bool)0, cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<const float>, cublasGemvTensorStridedBatched<const float>, cublasGemvTensorStridedBatched<float>, float>>(T13)"
+2.2,4289064,204,21024.8,24111.5,9152,25760,4910.1,q4e_sdpa_fd_partial_q8q8
+2.0,3883356,2142,1813.0,1760.0,1568,3264,237.1,"void <unnamed>::rotate<(bool)1, (bool)1, (bool)0, (bool)0>(const float *, const __half *, float *, int, int, int, int, const Exl3Plane *, int, int, const unsigned int *, const unsigned int *)"
+1.8,3553978,1428,2488.8,2496.0,2400,3200,77.6,hc_diet_stage0_mt_f32
+1.5,3010011,2142,1405.2,1376.0,1184,2144,129.3,"void <unnamed>::rotate<(bool)0, (bool)1, (bool)0, (bool)0>(const float *, const __half *, float *, int, int, int, int, const Exl3Plane *, int, int, const unsigned int *, const unsigned int *)"
+1.0,1926426,1428,1349.0,1472.0,896,2176,256.9,silu_mul_f32
+0.9,1706286,680,2509.2,2048.0,1632,5024,813.5,rms_norm_f32_v2
+0.8,1526716,578,2641.4,2624.0,2400,3072,114.9,dwconv_causal_f32
+0.7,1454399,1428,1018.5,1024.0,928,1312,53.6,hc_write_planes_f32
+0.7,1383740,1428,969.0,960.0,896,1312,43.1,hc_diet_stage2_f32
+0.5,1052958,714,1474.7,1440.0,1376,1920,77.4,sigmoid_dot_rows_f32
+0.5,928157,510,1819.9,1760.0,1664,2240,108.8,rms_sigmul_f32
+0.5,891647,782,1140.2,1120.0,1024,1536,78.7,add_scaled_rows_f32
+0.4,737566,714,1033.0,1024.0,960,1440,76.2,"<unnamed>::exl3_sum_rows(const float *, const float *, float *, int, int)"
+0.3,629631,510,1234.6,1184.0,1120,1664,84.9,gdn_glog_f32
+0.3,521663,51,10228.7,10112.0,9664,11168,393.6,hc_diet_stage1_f32
+0.3,512128,408,1255.2,1184.0,992,1664,196.6,rope_neox_f32
+0.2,492991,34,14499.7,14544.0,3904,25280,10574.8,qmatvec_bf16w_multi4_f32
+0.2,485983,69,7043.2,7168.0,2336,66239,8185.1,qmatvec_bf16w_f32
+0.2,382144,204,1873.3,1888.0,1792,2048,39.6,q4e_sdpa_fd_combine
+0.2,336546,204,1649.7,1663.0,1503,1855,43.0,q_gate_split_f32
+0.2,328991,51,6450.8,6303.0,5920,7776,459.9,hc_diet_stage23_f32
+0.2,307888,204,1509.3,1504.0,1376,1664,41.4,q4e_kv_append_q8q8_rows
+0.2,307136,192,1599.7,1568.0,1504,2080,110.5,"std::enable_if<!T7, void>::type internal::gemvx::kernel<int, int, float, float, float, float, (bool)0, (bool)1, (bool)1, (bool)0, (int)8, (bool)0, cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<const float>, cublasGemvTensorStridedBatched<const float>, cublasGemvTensorStridedBatched<float>, float>>(T13)"
+0.1,280224,272,1030.2,1056.0,864,1248,70.1,mul_f32
+0.1,223904,204,1097.6,1088.0,1024,1280,37.8,q4e_idx_append_q8
+0.1,219583,204,1076.4,1088.0,1024,1280,33.3,sigmoid_f32
+0.1,206016,51,4039.5,3008.0,2816,16736,2175.3,"void <unnamed>::rotate<(bool)0, (bool)0, (bool)0, (bool)0>(const float *, const __half *, float *, int, int, int, int, const Exl3Plane *, int, int, const unsigned int *, const unsigned int *)"
+0.1,198080,204,971.0,928.0,832,1344,112.3,axpy_f32
+0.1,178784,80,2234.8,2240.0,2016,2528,166.5,argmax_partial_f32
+0.1,154400,27,5718.5,5696.0,5280,6144,200.6,nvjet_sm120_sss_tf32_mma_64x16x64_4_16x16x64_tmaAB_alignCD4_splitK_TNNN
+0.1,115872,80,1448.4,1504.0,1216,1728,157.7,argmax_final_f32
+0.0,68992,51,1352.8,1344.0,1184,1696,99.8,"void <unnamed>::rotate<(bool)1, (bool)0, (bool)0, (bool)0>(const float *, const __half *, float *, int, int, int, int, const Exl3Plane *, int, int, const unsigned int *, const unsigned int *)"
+0.0,67040,5,13408.0,13280.0,13024,14016,414.1,nvjet_sm120_sss_tf32_mma_128x32x32_4_128x8x32_tmaAB_alignCD4_splitK_TNNN
+0.0,51904,32,1622.0,1536.0,1440,2240,211.2,"void cublasLt::splitKreduce_kernel<(int)32, (int)16, int, float, float, float, float, (bool)0, float, float, float, (bool)1, (bool)0, (bool)0, (bool)0>(cublasLt::cublasSplitKParams<T6>, const T4 *, const T10 *, T9 *, T5 *, const T6 *, const T6 *, const T11 *, const T4 *, T11 *, void *, long, T6 *, int *, T6 *, T6 *, const T6 *, const T6 *, const T6 *, const T6 *, const T6 *)"

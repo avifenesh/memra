@@ -1,0 +1,40 @@
+# To display the perf.data header info, please use --header/--header-only options.
+#
+#
+# Total Lost Samples: 0
+#
+# Samples: 1K of event 'cpu_atom/cycles/P'
+# Event count (approx.): 3151820598
+#
+# Overhead  CPU
+# ........  ...
+#
+   100.00%  -001
+            |          
+            |--20.61%--asm_exc_page_fault
+            |          |          
+            |          |--17.69%--__memmove_avx_unaligned_erms
+            |          |          |          
+            |          |          |--8.11%--0x6ffec5237220fa83
+            |          |          |          
+            |          |           --2.13%--realloc
+            |          |                     <alloc::raw_vec::RawVecInner>::finish_grow
+            |          |          
+            |           --2.07%--__memset_avx2_unaligned_erms
+            |          
+            |--16.51%--kernel_init_pages
+            |          |          
+            |           --16.43%--post_alloc_hook
+            |                     get_page_from_freelist
+            |                     __alloc_frozen_pages_noprof
+            |                     alloc_pages_mpol
+            |                     |          
+            |                     |--8.47%--vma_alloc_folio_noprof
+            |                     |          |          
+            |                     |           --8.45%--alloc_anon_folio
+            |                     |                     do_anonymous_page
+            |                     |                     handle_pte_fault
+            |                     |                     __handle_mm_fault
+            |                     |                     handle_mm_fault
+            |                     |                     do_user_addr_fault
+            |                     |                     exc_page_fault

@@ -1,0 +1,2 @@
+# Preserve the blank context lines in the hash-bound experimental source diffs.
+builds/*.patch -text whitespace=-blank-at-eol,-blank-at-eof

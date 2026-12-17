@@ -1,0 +1,200 @@
+=================================================
+            Trace Event Information              
+=================================================
+  Total records                     :     372485
+  Locked Load/Store Operations      :      16841
+  Load Operations                   :     180960
+  Loads - uncacheable               :          0
+  Loads - IO                        :          0
+  Loads - Miss                      :        176
+  Loads - no mapping                :          1
+  Load Fill Buffer Hit              :      39337
+  Load L1D hit                      :     133230
+  Load L2D hit                      :       3403
+  Load LLC hit                      :        711
+  Load Local HITM                   :         60
+  Load Remote HITM                  :          0
+  Load Remote HIT                   :          0
+  Load Local DRAM                   :        965
+  Load Remote DRAM                  :          0
+  Load MESI State Exclusive         :        965
+  Load MESI State Shared            :          0
+  Load LLC Misses                   :        965
+  Load access blocked by data       :      19329
+  Load access blocked by address    :      58656
+  Load HIT Local Peer               :          0
+  Load HIT Remote Peer              :          0
+  LLC Misses to Local DRAM          :      100.0%
+  LLC Misses to Remote DRAM         :        0.0%
+  LLC Misses to Remote cache (HIT)  :        0.0%
+  LLC Misses to Remote cache (HITM) :        0.0%
+  Store Operations                  :     191525
+  Store - uncacheable               :          6
+  Store - no mapping                :         41
+  Store L1D Hit                     :     173581
+  Store L1D Miss                    :          0
+  Store No available memory level   :          0
+  No Page Map Rejects               :     174318
+  Unable to parse data source       :          0
+
+=================================================
+    Global Shared Cache Line Event Information   
+=================================================
+  Total Shared Cache Lines          :         49
+  Load HITs on shared lines         :        471
+  Fill Buffer Hits on shared lines  :         69
+  L1D hits on shared lines          :        319
+  L2D hits on shared lines          :          6
+  LLC hits on shared lines          :         65
+  Load hits on peer cache or nodes  :          0
+  Locked Access on shared lines     :        172
+  Blocked Access on shared lines    :        294
+  Store HITs on shared lines        :        645
+  Store L1D hits on shared lines    :        614
+  Store No available memory level   :          0
+  Total Merged records              :        705
+
+=================================================
+                 c2c details                     
+=================================================
+  Events                            : cpu_atom/mem-loads,ldlat=30/P
+                                    : cpu_atom/mem-stores/P
+                                    : cpu_core/mem-loads,ldlat=30/P
+                                    : cpu_core/mem-stores/P
+                                    : dummy:u
+  Cachelines sort on                : Total HITMs
+  Cacheline data grouping           : offset,iaddr
+
+=================================================
+           Shared Data Cache Line Table          
+=================================================
+#
+#        ----------- Cacheline ----------      Tot  ------- Load Hitm -------    Total    Total    Total  --------- Stores --------  ----- Core Load Hit -----  - LLC Load Hit --  - RMT Load Hit --  --- Load Dram ----
+# Index             Address  Node  PA cnt     Hitm    Total  LclHitm  RmtHitm  records    Loads   Stores    L1Hit   L1Miss      N/A       FB       L1       L2    LclHit  LclHitm    RmtHit  RmtHitm       Lcl       Rmt
+# .....  ..................  ....  ......  .......  .......  .......  .......  .......  .......  .......  .......  .......  .......  .......  .......  .......  ........  .......  ........  .......  ........  ........
+#
+      0  0xffff8e3c3ffd6600     0      17    6.67%        4        4        0       43       43        0        0        0        0        2       36        1         0        4         0        0         0         0
+      1  0xffff8e2d5604a1c0     0       3    5.00%        3        3        0        3        3        0        0        0        0        0        0        0         0        3         0        0         0         0
+      2  0xffffffff985bcdc0     0       1    3.33%        2        2        0        4        4        0        0        0        0        1        0        0         1        2         0        0         0         0
+      3  0xffff8e2bcbf00540     0       1    3.33%        2        2        0        5        5        0        0        0        0        0        3        0         0        2         0        0         0         0
+      4  0xffff8e2db4c8b380     0       1    3.33%        2        2        0        2        2        0        0        0        0        0        0        0         0        2         0        0         0         0
+      5  0xffff8e31de6f7e40     0       1    3.33%        2        2        0        2        2        0        0        0        0        0        0        0         0        2         0        0         0         0
+      6  0xffff8e3c3f4b4680     0       2    3.33%        2        2        0        2        2        0        0        0        0        0        0        0         0        2         0        0         0         0
+      7  0xffff8e3c3ffd6580     0       6    3.33%        2        2        0       56       48        8        8        0        0        1       43        2         0        2         0        0         0         0
+      8  0xffff8e2cc06b5f40     0       3    1.67%        1        1        0        3        3        0        0        0        0        1        0        0         1        1         0        0         0         0
+      9  0xffff8e2cd0ee4b40     0       1    1.67%        1        1        0        3        3        0        0        0        0        1        0        0         1        1         0        0         0         0
+     10  0xffff8e2ce6eeb840     0       1    1.67%        1        1        0        2        2        0        0        0        0        1        0        0         0        1         0        0         0         0
+     11  0xffff8e2d765a5300     0       1    1.67%        1        1        0       65       50       15       15        0        0       30       19        0         0        1         0        0         0         0
+     12  0xffff8e2e7c804dc0     0       3    1.67%        1        1        0        4        3        1        1        0        0        2        0        0         0        1         0        0         0         0
+     13  0xffff8e3172ee9480     0       3    1.67%        1        1        0        3        2        1        1        0        0        0        1        0         0        1         0        0         0         0
+     14  0xffff8e3656356280     0       1    1.67%        1        1        0        1        1        0        0        0        0        0        0        0         0        1         0        0         0         0
+     15  0xffff8e3ba3f2d940     0       1    1.67%        1        1        0        2        2        0        0        0        0        0        1        0         0        1         0        0         0         0
+     16  0xffff8e3c3f3327c0     0       3    1.67%        1        1        0        3        3        0        0        0        0        2        0        0         0        1         0        0         0         0
+     17  0xffff8e3c3f43c640     0       1    1.67%        1        1        0        1        1        0        0        0        0        0        0        0         0        1         0        0         0         0
+     18  0xffff8e3c3f4b41c0     0       2    1.67%        1        1        0        4        4        0        0        0        0        3        0        0         0        1         0        0         0         0
+     19  0xffff8e3c3ffd6140     0      70    1.67%        1        1        0      167       12      155      155        0        0        7        4        0         0        1         0        0         0         0
+     20  0xffff8e3c3ffffe00     0      15    1.67%        1        1        0       46       46        0        0        0        0        0       40        3         2        1         0        0         0         0
+     21  0xffff8e3c3ffffe80     0      14    1.67%        1        1        0       23       22        1        1        0        0       17        4        0         0        1         0        0         0         0
+     22  0xffffcfc9015777c0   N/A       0    1.67%        1        1        0      603      170      464      433        0        0        1      168        0         0        1         0        0         0         0
+     23  0xfffff94f0486f6c0   N/A       0    1.67%        1        1        0        1        1        0        0        0        0        0        0        0         0        1         0        0         0         0
+     24  0xfffff94f053f8c40   N/A       0    1.67%        1        1        0        1        1        0        0        0        0        0        0        0         0        1         0        0         0         0
+     25  0xfffff94f05dac5c0   N/A       0    1.67%        1        1        0        1        1        0        0        0        0        0        0        0         0        1         0        0         0         0
+     26  0xfffff94f05f0e840   N/A       0    1.67%        1        1        0        1        1        0        0        0        0        0        0        0         0        1         0        0         0         0
+     27  0xfffff94f06d9c680   N/A       0    1.67%        1        1        0        1        1        0        0        0        0        0        0        0         0        1         0        0         0         0
+     28  0xfffff94f0cab2400   N/A       0    1.67%        1        1        0        1        1        0        0        0        0        0        0        0         0        1         0        0         0         0
+     29  0xfffff94f0ce27a80   N/A       0    1.67%        1        1        0        1        1        0        0        0        0        0        0        0         0        1         0        0         0         0
+     30  0xfffff94f0d295480   N/A       0    1.67%        1        1        0        1        1        0        0        0        0        0        0        0         0        1         0        0         0         0
+     31  0xfffff94f11898780   N/A       0    1.67%        1        1        0        1        1        0        0        0        0        0        0        0         0        1         0        0         0         0
+     32  0xfffff94f183bd200   N/A       0    1.67%        1        1        0        1        1        0        0        0        0        0        0        0         0        1         0        0         0         0
+     33  0xfffff94f18c6bc40   N/A       0    1.67%        1        1        0        1        1        0        0        0        0        0        0        0         0        1         0        0         0         0
+     34  0xfffff94f1a84d180   N/A       0    1.67%        1        1        0        1        1        0        0        0        0        0        0        0         0        1         0        0         0         0
+     35  0xfffff94f1bfdb080   N/A       0    1.67%        1        1        0        1        1        0        0        0        0        0        0        0         0        1         0        0         0         0
+     36  0xfffff94f1cb99140   N/A       0    1.67%        1        1        0        1        1        0        0        0        0        0        0        0         0        1         0        0         0         0
+     37  0xfffff94f1ef80c40   N/A       0    1.67%        1        1        0        1        1        0        0        0        0        0        0        0         0        1         0        0         0         0
+     38  0xfffff94f1f7c9400   N/A       0    1.67%        1        1        0        1        1        0        0        0        0        0        0        0         0        1         0        0         0         0
+     39  0xfffff94f2b51ce80   N/A       0    1.67%        1        1        0        1        1        0        0        0        0        0        0        0         0        1         0        0         0         0
+     40  0xfffff94f2f97b1c0   N/A       0    1.67%        1        1        0        1        1        0        0        0        0        0        0        0         0        1         0        0         0         0
+     41  0xfffff94f2faef640   N/A       0    1.67%        1        1        0        1        1        0        0        0        0        0        0        0         0        1         0        0         0         0
+     42  0xfffff94f311a1400   N/A       0    1.67%        1        1        0        1        1        0        0        0        0        0        0        0         0        1         0        0         0         0
+     43  0xfffff94f31265bc0   N/A       0    1.67%        1        1        0        1        1        0        0        0        0        0        0        0         0        1         0        0         0         0
+     44  0xfffff94f325bd000   N/A       0    1.67%        1        1        0        1        1        0        0        0        0        0        0        0         0        1         0        0         0         0
+     45  0xfffff94f37f3bd40   N/A       0    1.67%        1        1        0        1        1        0        0        0        0        0        0        0         0        1         0        0         0         0
+     46  0xfffff94f3e3a5640   N/A       0    1.67%        1        1        0        1        1        0        0        0        0        0        0        0         0        1         0        0         0         0
+     47         0x206a0ffc0     0       1    1.67%        1        1        0        2        2        0        0        0        0        0        0        0         0        1         0        0         1         0
+     48         0x206a37c40     0       5    1.67%        1        1        0        5        5        0        0        0        0        0        0        0         0        1         0        0         4         0
+
+=================================================
+      Shared Cache Line Distribution Pareto      
+=================================================
+#
+#        ----- HITM -----  ------- Store Refs ------  --------- Data address ---------                      ---------- cycles ----------    Total       cpu                                         Shared                                  
+#   Num  RmtHitm  LclHitm   L1 Hit  L1 Miss      N/A              Offset  Node  PA cnt        Code address  rmt hitm  lcl hitm      load  records       cnt                      Symbol             Object                 Source:Line  Node{cpu list}
+# .....  .......  .......  .......  .......  .......  ..................  ....  ......  ..................  ........  ........  ........  .......  ........  ..........................  .................  ..........................  ....
+#
+  ----------------------------------------------------------------------
+      0        0        4        0        0        0  0xffff8e3c3ffd6600
+  ----------------------------------------------------------------------
+           0.00%  100.00%    0.00%    0.00%    0.00%                 0x0     0       1  0xffffffff962421df         0       235        91        5         2  [k] get_page_from_freelist  [kernel.kallsyms]  get_page_from_freelist+319   0{5,7}
+
+  ----------------------------------------------------------------------
+      1        0        3        0        0        0  0xffff8e2d5604a1c0
+  ----------------------------------------------------------------------
+           0.00%   33.33%    0.00%    0.00%    0.00%                 0x8     0       1  0xffffffff961b30aa         0       198         0        1         1  [k] scan_folios         [kernel.kallsyms]  scan_folios+938          0{5}
+           0.00%   33.33%    0.00%    0.00%    0.00%                 0x8     0       1  0xffffffff961b641d         0       265         0        1         1  [k] move_folios_to_lru  [kernel.kallsyms]  move_folios_to_lru+237   0{5}
+           0.00%   33.33%    0.00%    0.00%    0.00%                0x30     0       1  0xffffffff95f05270         0       198         0        1         1  [k] up_read             [kernel.kallsyms]  up_read+16               0{5}
+
+  ----------------------------------------------------------------------
+      2        0        2        0        0        0  0xffffffff985bcdc0
+  ----------------------------------------------------------------------
+           0.00%  100.00%    0.00%    0.00%    0.00%                 0x8     0       1  0xffffffff95f46736         0       208         0        2         2  [k] note_gp_changes    [kernel.kallsyms]  note_gp_changes+38      0{5,7}
+
+  ----------------------------------------------------------------------
+      3        0        2        0        0        0  0xffff8e2bcbf00540
+  ----------------------------------------------------------------------
+           0.00%  100.00%    0.00%    0.00%    0.00%                0x10     0       1  0xffffffff95e1f64b         0       144         0        2         2  [k] flush_tlb_func  [kernel.kallsyms]  flush_tlb_func+251   0{5,8}
+
+  ----------------------------------------------------------------------
+      4        0        2        0        0        0  0xffff8e2db4c8b380
+  ----------------------------------------------------------------------
+           0.00%  100.00%    0.00%    0.00%    0.00%                0x10     0       1  0xffffffff95f05270         0       176         0        2         1  [k] up_read  [kernel.kallsyms]  up_read+16    0{5}
+
+  ----------------------------------------------------------------------
+      5        0        2        0        0        0  0xffff8e31de6f7e40
+  ----------------------------------------------------------------------
+           0.00%  100.00%    0.00%    0.00%    0.00%                0x38     0       1  0xffffffff95f05270         0       206         0        2         1  [k] up_read  [kernel.kallsyms]  up_read+16    0{5}
+
+  ----------------------------------------------------------------------
+      6        0        2        0        0        0  0xffff8e3c3f4b4680
+  ----------------------------------------------------------------------
+           0.00%   50.00%    0.00%    0.00%    0.00%                 0x0     0       1  0xffffffff9715639a         0       205         0        1         1  [k] native_queued_spin_lock_slowpath  [kernel.kallsyms]  native_queued_spin_lock_slowpath+682   0{5}
+           0.00%   50.00%    0.00%    0.00%    0.00%                 0x8     0       1  0xffffffff971563f1         0       246         0        1         1  [k] native_queued_spin_lock_slowpath  [kernel.kallsyms]  native_queued_spin_lock_slowpath+769   0{5}
+
+  ----------------------------------------------------------------------
+      7        0        2        8        0        0  0xffff8e3c3ffd6580
+  ----------------------------------------------------------------------
+           0.00%  100.00%    0.00%    0.00%    0.00%                0x28     0       1  0xffffffff962421d0         0       182        69        4         2  [k] get_page_from_freelist       [kernel.kallsyms]  get_page_from_freelist+304       0{5,7}
+           0.00%    0.00%   25.00%    0.00%    0.00%                0x30     0       1  0xffffffff95f05997         0         0         4       45         7  [k] __raw_spin_lock_irqsave      [kernel.kallsyms]  __raw_spin_lock_irqsave+39       0{1,4-8,11}
+           0.00%    0.00%   75.00%    0.00%    0.00%                0x30     0       1  0xffffffff971556fc         0         0         0        6         2  [k] _raw_spin_unlock_irqrestore  [kernel.kallsyms]  _raw_spin_unlock_irqrestore+12   0{1,5}
+
+  ----------------------------------------------------------------------
+      8        0        1        0        0        0  0xffff8e2cc06b5f40
+  ----------------------------------------------------------------------
+           0.00%  100.00%    0.00%    0.00%    0.00%                0x10     0       1  0xffffffff95f99a83         0       250         0        1         1  [k] tmigr_requires_handle_remote  [kernel.kallsyms]  tmigr_requires_handle_remote+179   0{5}
+
+  ----------------------------------------------------------------------
+      9        0        1        0        0        0  0xffff8e2cd0ee4b40
+  ----------------------------------------------------------------------
+           0.00%  100.00%    0.00%    0.00%    0.00%                 0x0     0       1  0xffffffff95ebca4b         0       227        72        2         1  [k] update_cfs_group  [kernel.kallsyms]  update_cfs_group+91   0{5}
+
+  ----------------------------------------------------------------------
+     10        0        1        0        0        0  0xffff8e2ce6eeb840
+  ----------------------------------------------------------------------
+           0.00%  100.00%    0.00%    0.00%    0.00%                 0x0     0       1  0xffffffff9628ef08         0       190        67        2         1  [k] __mmu_notifier_clear_young  [kernel.kallsyms]  __mmu_notifier_clear_young+56   0{5}
+
+  ----------------------------------------------------------------------
+     11        0        1       15        0        0  0xffff8e2d765a5300
+  ----------------------------------------------------------------------
+           0.00%  100.00%    0.00%    0.00%    0.00%                0x10     0       1  0xffffffff9715616a         0       296         0        1         1  [k] native_queued_spin_lock_slowpath  [kernel.kallsyms]  native_queued_spin_lock_slowpath+122   0{5}
+           0.00%    0.00%   60.00%    0.00%    0.00%                0x10     0       1  0xffffffff95f05997         0         0        17       58         4  [k] __raw_spin_lock_irqsave           [kernel.kallsyms]  __raw_spin_lock_irqsave+39             0{3,5-7}
+           0.00%    0.00%   40.00%    0.00%    0.00%                0x10     0       1  0xffffffff971556fc         0         0         0        6         3  [k] _raw_spin_unlock_irqrestore       [kernel.kallsyms]  _raw_spin_unlock_irqrestore+12         0{5-7}
+

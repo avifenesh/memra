@@ -1,0 +1,76 @@
+[    0.8s] transformers 5.27.0 torch 2.11.0+cu130; building model shell
+[   51.1s] shell built, rss 6.8 GiB
+[   51.3s] read model-00001-of-00061.safetensors
+[   51.4s] read model-00002-of-00061.safetensors
+[   51.5s] read model-00003-of-00061.safetensors
+[   51.8s] read model-00004-of-00061.safetensors
+[   52.1s] read model-00005-of-00061.safetensors
+[   52.4s] read model-00006-of-00061.safetensors
+[   52.7s] read model-00007-of-00061.safetensors
+[   53.0s] read model-00008-of-00061.safetensors
+[   53.3s] read model-00009-of-00061.safetensors
+[   53.6s] read model-00010-of-00061.safetensors
+[   53.8s] read model-00011-of-00061.safetensors
+[   54.1s] read model-00012-of-00061.safetensors
+[   54.4s] read model-00013-of-00061.safetensors
+[   54.7s] read model-00014-of-00061.safetensors
+[   55.1s] read model-00015-of-00061.safetensors
+[   55.4s] read model-00016-of-00061.safetensors
+[   55.7s] read model-00017-of-00061.safetensors
+[   56.0s] read model-00018-of-00061.safetensors
+[   56.3s] read model-00019-of-00061.safetensors
+[   56.6s] read model-00020-of-00061.safetensors
+[   56.9s] read model-00021-of-00061.safetensors
+[   57.2s] read model-00022-of-00061.safetensors
+[   57.4s] read model-00023-of-00061.safetensors
+[   57.7s] read model-00024-of-00061.safetensors
+[   58.0s] read model-00025-of-00061.safetensors
+[   58.3s] read model-00026-of-00061.safetensors
+[   58.6s] read model-00027-of-00061.safetensors
+[   58.9s] read model-00028-of-00061.safetensors
+[   59.2s] read model-00029-of-00061.safetensors
+[   59.5s] read model-00030-of-00061.safetensors
+[   59.8s] read model-00031-of-00061.safetensors
+[   60.2s] read model-00032-of-00061.safetensors
+[   60.4s] read model-00033-of-00061.safetensors
+[   60.7s] read model-00034-of-00061.safetensors
+[   61.0s] read model-00035-of-00061.safetensors
+[   61.3s] read model-00036-of-00061.safetensors
+[   61.6s] read model-00037-of-00061.safetensors
+[   61.9s] read model-00038-of-00061.safetensors
+[   62.1s] read model-00039-of-00061.safetensors
+[   62.4s] read model-00040-of-00061.safetensors
+[   62.7s] read model-00041-of-00061.safetensors
+[   63.0s] read model-00042-of-00061.safetensors
+[   63.3s] read model-00043-of-00061.safetensors
+[   63.3s] read model-00044-of-00061.safetensors
+[   63.4s] read model-00045-of-00061.safetensors
+[   63.4s] read model-00046-of-00061.safetensors
+[   63.4s] read model-00047-of-00061.safetensors
+[   63.4s] read model-00048-of-00061.safetensors
+[   63.4s] read model-00049-of-00061.safetensors
+[   63.4s] read model-00050-of-00061.safetensors
+[   63.4s] read model-00051-of-00061.safetensors
+[   63.4s] read model-00052-of-00061.safetensors
+[   63.4s] read model-00053-of-00061.safetensors
+[   63.4s] read model-00054-of-00061.safetensors
+[   63.4s] read model-00055-of-00061.safetensors
+[   63.4s] read model-00056-of-00061.safetensors
+[   63.4s] read model-00057-of-00061.safetensors
+[   63.4s] read model-00058-of-00061.safetensors
+[   63.4s] read model-00059-of-00061.safetensors
+[   63.4s] read model-00060-of-00061.safetensors
+[   63.5s] read model-00061-of-00061.safetensors
+[   94.0s] experts 120 (layer,proj) banks, ngram tables [1], mtp tensors skipped 2333
+[   94.0s] all parameters bound
+[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is either not installed or doesn't support the device or the arguments of the inputs. This is correct but much slower.
+[transformers] `chunk_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is either not installed or doesn't support the device or the arguments of the inputs. This is correct but much slower.
+[  108.2s] hidden goldens: probe T=10 argmax [220, 6646, 37550, 33075, 888, 279, 15217, 5388, 13, 198]
+[transformers] `causal_conv1d_update` is falling back to its reference PyTorch implementation because `causal_conv1d` is either not installed or doesn't support the device or the arguments of the inputs. This is correct but much slower.
+[transformers] `fused_recurrent_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is either not installed or doesn't support the device or the arguments of the inputs. This is correct but much slower.
+[  242.5s] greedy 'Write a Python function to merge two sor': ' The function should take two heads as input and return the head of a new sorted'
+[  337.5s] greedy 'The capital of Australia is': ' Canberra, not Sydney, which is the largest city. Canberra was purpose-built as '
+[  410.8s] greedy 'def fib(n):\n    ': " a, b = 0, 1\n     while a < n:\n         print(a, end=' ')\n         a, b = b, a+b"
+[  446.2s] greedy 'Translate to French: the weather is nice': '\n\nIl fait beau aujourd\'hui.\n\n*(Note: "Aujourd\'hui" is the correct spelling with '
+[  446.2s] done
+EXIT 0

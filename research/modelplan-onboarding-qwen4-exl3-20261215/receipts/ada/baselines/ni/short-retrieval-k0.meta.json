@@ -1,0 +1,30 @@
+{
+  "args": {
+    "engine": "ninfer",
+    "ckpt": "models/ninfer-4090/qwen4_35b_a3b_lowram.ninfer",
+    "out": "runs/rotate-1/ni",
+    "bin": "other/ninfer_ids",
+    "tokenizer": "models/drinkme-q4-24gb/tokenizer.json",
+    "inputs": "inputs",
+    "trunk": "bf16",
+    "seams": "kvq,idxq=q8,trunkw8=0",
+    "depths": [
+      0
+    ],
+    "graph": false,
+    "chunk": 256,
+    "context": 16384,
+    "kv": 16,
+    "suite": "short-retrieval"
+  },
+  "command": [
+    "other/ninfer_ids",
+    "models/ninfer-4090/qwen4_35b_a3b_lowram.ninfer",
+    "0",
+    "16384"
+  ],
+  "binary": "81f43c036c1569efaffa13415ac30e4689cf4bd61124b30fd167bda4553c3695",
+  "manifest": null,
+  "inputs": "ea7b8c635ea29a30932f5bac82f2967b6bff33e728562d6bbffe88773aad526b",
+  "settings": {}
+}

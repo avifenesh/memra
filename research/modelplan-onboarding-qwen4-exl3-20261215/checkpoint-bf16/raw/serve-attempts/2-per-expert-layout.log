@@ -1,0 +1,9 @@
+[server] build: memra-0.141.1-75c052c343a9 (id: source-tree, git: unknown)
+[server] starting; models config = [("verify", "<source>", None)]
+[gpu-watch] Xid source: journalctl -k -f (/dev/kmsg unreadable — kernel.dmesg_restrict)
+[worker-affinity] off (MEMRA_WORKER_CPUSET / MEMRA_WORKER_AFFINITY unset or =0)
+[gpu-watch] on: every 60s, probe deadline 10s, fatal after 3 consecutive misses (MEMRA_GPU_PROBE_MISSES), fatal Xid [48, 64, 79, 94, 95, 119, 120]
+[worker] Engine ready (device=0, MEMRA_FAST=true)
+[worker] loading model "verify" <- <source>
+[qwen4exp-serve] verify: rewrite bundle <run>/bundle-band installed for plan 77d93420d0c6b5ac4a347b9efc06e804b11022846b4c2edfa60af98d2ebc6866; the route runs the qwen4_exp engine's own program, no rewrite
+[server] FATAL: worker init failed: load verify: qwen4_moe model "verify": qwen4exp_gpu: checkpoint is missing model.language_model.layers.0.mlp.experts.0.down_proj.weight

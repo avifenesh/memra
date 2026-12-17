@@ -1,0 +1,47 @@
+[server] build: memra-0.141.1-c3633a8e988a (id: source-tree, git: 043e62043582)
+[server] starting; models config = [("gate", "<source>", None)]
+[gpu-watch] Xid source: journalctl -k -f (/dev/kmsg unreadable — kernel.dmesg_restrict)
+[worker-affinity] off (MEMRA_WORKER_CPUSET / MEMRA_WORKER_AFFINITY unset or =0)
+[gpu-watch] on: every 60s, probe deadline 10s, fatal after 3 consecutive misses (MEMRA_GPU_PROBE_MISSES), fatal Xid [48, 64, 79, 94, 95, 119, 120]
+[worker] Engine ready (device=0, MEMRA_FAST=true)
+[worker] loading model "gate" <- <source>
+[q4e-serve] drafter=none mtp_loaded=false
+[q4e-serve] gate: loaded in 76.6s; 0 expert layers promoted (0.0 GiB), hostcache on 0 host layers (0 MiB)
+[q4e-serve] gate: warm-up 4096 + 1 tokens in 5.2s
+[spec-gate] policy placement=single-or-non-pp2 LOW=2 HIGH=4 source=placement-default spec-admission=on
+[spec-k] automatic table: prompt<1024 -> K=3; cold-long -> K=3; prompt>= 1024 and cached>= 1024 -> K=2 (K=5 when the loaded MTP head is rank-trimmed), greedy only: a sampled request takes its cold rung
+[route-contract] model="gate" route=qwen4exp-thread capacity=4 sessions implemented=[capacity,occupancy,progress,fault-ownership,shutdown-ownership,memory-cost,rewrite-qualification,prime-fairness,service-metrics] refused=[]
+[prefix-cache] on: budget 2147MB (2147483648 B, configured by MEMRA_PREFIX_CACHE_MB), policy plain-LRU (global oldest unleased entry first; leases untouchable), min prefix 64 tokens, whole-entry restores only
+[admission] idle capacity (post-load, cache empty): dev0 free 52558MB (pool used 2975MB)
+[admit-mem] door=OFF open_output_tokens=32768 defer_budget_ms=8000 (not the receipted card; the single-card default of the RTX PRO 6000 Blackwell Workstation Edition: armed, admission charges prompt+output, the reclaim flush demotes to the host tier before dropping, and a memory defer past the budget refuses 429 instead of queueing past the client's deadline)
+[admit-oom] batch OOM recovery: OFF (no receipt for this card: a batched chunk's OOM ends the chunk's sessions)
+[admission] prefill workspace: cold (no receipt for this card: the widest call on an empty slab and a whole-prompt stack)
+[kv-vmm] door=OFF (pooled K/V planes: the on-demand planes are the default on the RTX PRO 6000 Blackwell Workstation Edition only)
+[deadline] unified memory (48 SMs, served ctx 8192): streaming TTFT default/max 90000 ms (derived), SSE prefill commit 60000 ms; non-streaming default/max 2138000 ms (derived: full-context prefill + 8192 open output tokens at 4 tok/s). MEMRA_SSE_PREFILL_COMMIT_MS=0 restores the shipped 90 s windows
+[server] worker ready; serving models: ["gate"]
+[server] listening on http://127.0.0.1:18431
+[meter] admit id=cmpl-c18c267076c4b0582e7360f0dbf77f4c tenant=default lane=interactive model="gate"
+[meter] admit id=cmpl-6958e60301352ddcb59a3a3892c9b097 tenant=default lane=interactive model="gate"
+[meter] admit id=cmpl-a428e7e31fbb565881e723873e3effce tenant=default lane=interactive model="gate"
+[meter] admit id=cmpl-7b739ed70d775929faf69337b0eee0b6 tenant=default lane=interactive model="gate"
+[meter] admit id=cmpl-dc6aabb263cc383796efd6f1fd1a4ee4 tenant=default lane=interactive model="gate"
+[meter] admit id=cmpl-08b90c35cbdca504631c13d0de53c1e3 tenant=default lane=interactive model="gate"
+[meter] admit id=cmpl-ff46639b1e5fa5c497a8a528bc6a1ee1 tenant=default lane=interactive model="gate"
+[meter] admit id=cmpl-d912e22d8680e8996cd28728d55b4a59 tenant=default lane=interactive model="gate"
+[meter] admit id=cmpl-90c445b41f3c21a726a32cc8a4764a3c tenant=default lane=interactive model="gate"
+[meter] admit id=cmpl-0cee8defe22d85ba5afcfc38038761cc tenant=default lane=interactive model="gate"
+[meter] admit id=cmpl-a38ac6695acb4ede30e66cfdc0a2acf8 tenant=default lane=interactive model="gate"
+[meter] admit id=cmpl-7ebb59f1cba2bfb21afff2ab8b14f719 tenant=default lane=interactive model="gate"
+[meter] admit id=cmpl-d02787cc427b6c8d039ea372e347173f tenant=default lane=interactive model="gate"
+[meter] admit id=cmpl-59ceee07903c45fbd6236f4742bf38fe tenant=default lane=interactive model="gate"
+[meter] admit id=cmpl-b6032c97181239a893f0df8082f99e9e tenant=default lane=interactive model="gate"
+[meter] admit id=cmpl-86cb35baceda9b17353618eaea5e224c tenant=default lane=interactive model="gate"
+[meter] admit id=cmpl-48f55296c98963a3362c7ab3ce8d6325 tenant=default lane=interactive model="gate"
+[abort] client disconnected: model "gate", prompt 241 (0 cached, 241 fed), 9 tokens out; slot 3 freed
+[meter] admit id=cmpl-0074bd09e1060414cb02566205879568 tenant=default lane=interactive model="gate"
+[meter] admit id=cmpl-9af23661ab079b91740884559d886008 tenant=default lane=interactive model="gate"
+[meter] admit id=cmpl-5dcdd3994f0a500a8949d79d8a7f4250 tenant=default lane=interactive model="gate"
+[meter] admit id=cmpl-31353f8e5aefe0e0c69b681dfd5a0117 tenant=default lane=interactive model="gate"
+[server] SIGTERM: draining (0 in flight, deadline 30s)
+[server] drain complete in 0.0s; exiting
+[server] GPU worker shutdown complete

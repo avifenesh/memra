@@ -1,0 +1,28 @@
+{
+ "model": "<source>",
+ "tokens": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "transformers": "5.27.1",
+ "torch": "2.14.0+cu130",
+ "device": "cpu",
+ "threads": 16,
+ "class_name": "Qwen4MoeForCausalLM",
+ "layers": "model.layers",
+ "ngram_tables_kept_bf16": 1,
+ "converted_to_f32": 5,
+ "param_numel_by_dtype": {
+  "torch.float32": 1021321216,
+  "torch.bfloat16": 54496744576
+ },
+ "argmax": 5,
+ "max_logit": 14.309660911560059,
+ "seconds": {
+  "load": 13.379393577575684,
+  "convert": 1.0072412490844727,
+  "forward": 39.97427773475647
+ }
+}

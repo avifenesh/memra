@@ -1,0 +1,29 @@
+WARNING: The version of the system or its configuration does not allow enabling CPU profiling:
+- CPU IP/backtrace sampling will be disabled.
+- CPU context switch tracing will be disabled.
+Try the 'nsys status --environment' command to learn more.
+
+# qwen4exp_real_gate	label=pf16	binary_sha256=03da62b20a4e1cad618e8c6e581d000326a4293620f9932db2905d4e81c993c3	ckpt=/home/avifenesh/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=true	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
+# cache	kv_quant=q8_0/q8_0	idxq=q8	golden_pin=false	seams_env=kvq,idxq=q8,trunkw8,hostcache=192
+# vram	post-engine	0, 341 MiB, 24463 MiB
+# load	38.8s
+# vram	post-load	0, 4981 MiB, 24463 MiB
+# trunk-w8-diet	freed=1733.2MiB
+# vram	post-w8-diet	0, 6037 MiB, 24463 MiB	pool_used=2805MiB pool_reserved=5728MiB
+# pool	pre-promote	pool_used=2805MiB pool_reserved=5728MiB
+# promote-experts	reserve=3200MiB	budget=16540.8MiB	layers=38	bytes=16416.1MiB
+# vram	post-promote	0, 19861 MiB, 24463 MiB
+# hostcache	slots=192	layers=2	bytes=648.0MiB
+# ladder	state-allocated	0, 20599 MiB, 24463 MiB
+# ladder-progress	fill=16384	elapsed_s=15.1	0, 22231 MiB, 24463 MiB
+# ladder-rung	16384	15.2	15.2	8	12.6	12.3	12.8	79.46	rounds=5x8 medians=[12.7, 12.5, 12.3, 12.3, 12.3] spread=3.67% (escalated x5)	false	8916	0, 22271 MiB, 24463 MiB	59,371,487,434,4613,279,6220,198,309,328,76,59,765,59,2491,59,647,1361,59,1251,4795,16,13,15,4795,20,4795,18,4795,15,13,17,20,4795,15,13,20,4795,15,13,22
+
+# ladder-jitter	rung=16384	arm=rung-default	n=38 mean=12.59 med=12.32 sd=1.226 cv=9.74% p99=19.90 max=19.90 outliers_1.5x=1
+# ladder receipt: /home/avifenesh/projects/inference/memra-qwen4/research/qwen4moe-5090-20261212/layout/prefill30k/ladder-pf16.tsv
+Collecting data...
+Generating '/tmp/nsys-avifenesh/nsys-report-266a.qdstrm'
+[1/1] [0%                          ] pf16.nsys-rep[1/1] [0%                          ] pf16.nsys-rep[1/1] [1%                          ] pf16.nsys-rep[1/1] [2%                          ] pf16.nsys-rep[1/1] [5%                          ] pf16.nsys-rep[1/1] [6%                          ] pf16.nsys-rep[1/1] [7%                          ] pf16.nsys-rep[1/1] [8%                          ] pf16.nsys-rep[1/1] [9%                          ] pf16.nsys-rep[1/1] [10%                         ] pf16.nsys-rep[1/1] [11%                         ] pf16.nsys-rep[1/1] [12%                         ] pf16.nsys-rep[1/1] [13%                         ] pf16.nsys-rep[1/1] [14%                         ] pf16.nsys-rep[1/1] [=15%                        ] pf16.nsys-rep[1/1] [=16%                        ] pf16.nsys-rep[1/1] [=17%                        ] pf16.nsys-rep[1/1] [==18%                       ] pf16.nsys-rep[1/1] [==19%                       ] pf16.nsys-rep[1/1] [==20%                       ] pf16.nsys-rep[1/1] [=======================93%  ] pf16.nsys-rep[1/1] [=======================96%  ] pf16.nsys-rep[1/1] [========================98% ] pf16.nsys-rep[1/1] [========================100%] pf16.nsys-rep[1/1] [========================100%] pf16.nsys-rep
+Generated:
+	/home/avifenesh/projects/inference/memra-qwen4/research/qwen4moe-5090-20261212/layout/prefill30k/pf16.nsys-rep
+EXIT 0

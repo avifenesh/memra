@@ -155,7 +155,14 @@ pub fn output_head_for(
         .tensors
         .iter()
         .any(|row| HEAD_NAMES.contains(&row.entry.name.as_str()));
-    if head_present {
+    if head_present
+        || (family == "qwen4_moe"
+            && census.dialect == CheckpointDialect::HfSafetensors
+            && census
+                .tensors
+                .iter()
+                .any(|r| r.entry.name == "lm_head.trellis"))
+    {
         return Ok(OutputHead::Separate);
     }
     let policy = pack
@@ -229,13 +236,57 @@ pub fn bind_census(
     let dialect = census.dialect;
     let output_head = output_head_for(pack, cfg, census)?;
     let options = ContractOptions { output_head };
-    let contract = compile_contract(pack, cfg, plan, dialect, options).map_err(|error| {
+    let mut contract = compile_contract(pack, cfg, plan, dialect, options).map_err(|error| {
         CheckpointBindError::Contract {
             family,
             dialect,
             error: Box::new(error),
         }
     })?;
+    if dialect == CheckpointDialect::HfSafetensors {
+        if family == "qwen4_moe"
+            && census
+                .tensors
+                .iter()
+                .any(|r| r.entry.name == "lm_head.trellis")
+        {
+            contract = crate::model_packs::qwen4_moe::exl3::physical_contract(contract, census)
+                .map_err(|error| CheckpointBindError::Contract {
+                    family,
+                    dialect,
+                    error: Box::new(error),
+                })?;
+        } else if family == "qwen4_moe"
+            && census.tensors.iter().any(|r| {
+                canonical_hf_name(&r.entry.name)
+                    == crate::model_packs::qwen4_moe::SOURCE_PROBE_TENSOR
+            })
+        {
+            // The official BF16 source keeps fused expert banks; the pack default is the
+            // per-expert NVFP4 artifact.
+            contract = crate::model_packs::qwen4_moe::source_contract(cfg, plan, dialect).map_err(
+                |error| CheckpointBindError::Contract {
+                    family,
+                    dialect,
+                    error: Box::new(error),
+                },
+            )?;
+        }
+        // The census names tensors through `canonical_hf_name` (wrapper prefixes dropped); a
+        // contract that keeps the raw checkpoint path (the qwen4_exp program's packs, whose
+        // engines read tensors by those names) binds under the same canonical names here.
+        // Idempotent for contracts already written canonically.
+        for requirement in &mut contract.requirements {
+            for name in &mut requirement.names {
+                *name = canonical_hf_name(name);
+            }
+            if let Some(auxiliaries) = requirement.auxiliaries.as_mut() {
+                for name in auxiliaries {
+                    *name = canonical_hf_name(name);
+                }
+            }
+        }
+    }
     let entries: Vec<_> = census.tensors.iter().map(|row| row.entry.clone()).collect();
     let bound = contract
         .bind(&entries)

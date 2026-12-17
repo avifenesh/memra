@@ -1,0 +1,30 @@
+# qwen4exp_real_gate	label=probe	binary_sha256=1cf245493b56bb1746ede8878869e29d73dc15410510ea37efea336d6be8d151	ckpt=quality-443	host_bf16_banks=false	host_nvfp4_banks=false	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { stop_ids: None, dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
+# cache	kv_quant=q8_0/q8_0	idxq=q8	golden_pin=false	seams_env=idxdec=0,idxgemm=0
+# verify-bit-deep: plain t==1 rows vs t==4 chunk rows, same fed tokens, SEEDED FROM A 3049-TOKEN CORPUS PREFIX (chunk 256), n=24, wide_ring_rows=512
+row	abs_pos	chunk	bit_identical
+0	3049	0	true
+1	3050	0	true
+2	3051	0	true
+3	3052	0	true
+4	3053	1	true
+5	3054	1	true
+6	3055	1	true
+7	3056	1	true
+8	3057	2	true
+9	3058	2	true
+10	3059	2	true
+11	3060	2	true
+12	3061	3	true
+13	3062	3	true
+14	3063	3	true
+15	3064	3	true
+16	3065	4	true
+17	3066	4	true
+18	3067	4	true
+19	3068	4	true
+20	3069	5	true
+21	3070	5	true
+22	3071	5	true
+23	3072	5	true
+# verdict	fill=3049	rows=24	mismatched=0	policy=bit-identity	pass=true	0, 2 MiB, 97887 MiB | 1, 2 MiB, 97887 MiB | 2, 22422 MiB, 97887 MiB | 3, 2 MiB, 97887 MiB

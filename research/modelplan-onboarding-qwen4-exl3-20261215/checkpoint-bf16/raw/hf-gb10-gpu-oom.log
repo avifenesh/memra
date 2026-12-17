@@ -1,0 +1,27 @@
+W1217 01:16:27.227000 381587 torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W1217 01:16:27.261000 381587 torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+Detected NVIDIA Blackwell (sm121) with Triton 3.8.0. Triton 3.9.0 or newer is recommended for Hopper and Blackwell. Please consider upgrading Triton.
+	Command being timed: "<venv>/bin/python -u <run>/capture_oracle_bf16table.py --device cuda --model <source> --out <run>/hf-oracle-gpu.tsv --receipt <run>/hf-oracle-gpu.json"
+	User time (seconds): 17.46
+	System time (seconds): 236.30
+	Percent of CPU this job got: 386%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:05.64
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 11475060
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 33546
+	Minor (reclaiming a frame) page faults: 3506597
+	Voluntary context switches: 62814
+	Involuntary context switches: 68601
+	Swaps: 0
+	File system inputs: 26600840
+	File system outputs: 32
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+exit 137

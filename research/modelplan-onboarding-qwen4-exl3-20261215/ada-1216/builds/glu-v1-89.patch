@@ -1,0 +1,663 @@
+diff --git a/crates/memra-engine/cu/exl3_mcg.cu b/crates/memra-engine/cu/exl3_mcg.cu
+index 74c1186c4d..5325cf5044 100644
+--- a/crates/memra-engine/cu/exl3_mcg.cu
++++ b/crates/memra-engine/cu/exl3_mcg.cu
+@@ -981,8 +981,8 @@ namespace {
+ // following 4*R bits in two registers; wrap the ring at the word loads.
+ // The caller checks k % (128*ILP) == 0 before launching.
+ template<int R, int ILP>
+-__global__ void exl3_bank_ilp(const Exl3Plane *planes, const uint32_t *ids,
+-                              int part, const float *x, float *y, int k, int n) {
++__device__ __forceinline__ void exl3_bank_tiles(const Exl3Plane *planes, const uint32_t *ids,
++                                                int part, const float *x, float *y, int k, int n) {
+   static_assert(R == 7 || R == 8 || R == 10);
+   constexpr unsigned words = 4 * R;
+   __shared__ float partial[8][16];
+@@ -1037,6 +1037,70 @@ __global__ void exl3_bank_ilp(const Exl3Plane *planes, const uint32_t *ids,
+   }
+ }
+ 
++template<int R, int ILP>
++__global__ void exl3_bank_ilp(const Exl3Plane *planes, const uint32_t *ids,
++                              int part, const float *x, float *y, int k, int n) {
++  exl3_bank_tiles<R, ILP>(planes, ids, part, x, y, k, n);
++}
++
++#ifdef MEMRA_ADA_MMA
++// Each projection has its own signs and scales. Preserve the butterfly
++// order and FP32 round points of rotate, including the normalization.
++__device__ __forceinline__ float exl3_rotate_128(float v, float *a, float *b) {
++  const unsigned i = threadIdx.x;
++#pragma unroll
++  for (unsigned s = 1; s < 32; s <<= 1) {
++    const float peer = __shfl_xor_sync(0xffffffff, v, s);
++    v = (i & s) ? (peer - v) : (v + peer);
++  }
++  a[i] = v;
++  __syncthreads();
++  const float lo = a[i ^ 32];
++  v = (i & 32) ? (lo - v) : (v + lo);
++  b[i] = v;
++  __syncthreads();
++  const float hi = b[i ^ 64];
++  return __fmul_rn((i & 64) ? (hi - v) : (v + hi), 0.08838834764831845f);
++}
++
++__global__ void exl3_gu_inputs(const Exl3Plane *planes, const uint32_t *ids,
++                               const float *x, float *gate, float *up) {
++  __shared__ float g0[128], g1[128], u0[128], u1[128];
++  const unsigned row = blockIdx.y, col = 128 * blockIdx.x + threadIdx.x;
++  const auto p = planes + 3 * ids[row];
++  const float a = x[(row / 8) * 2048 + col];
++  const float g = __fmul_rn(a, __half2float(p[0].su[col]));
++  const float u = __fmul_rn(a, __half2float(p[1].su[col]));
++  gate[row * 2048 + col] = exl3_rotate_128(g, g0, g1);
++  up[row * 2048 + col] = exl3_rotate_128(u, u0, u1);
++}
++
++template<int R>
++__global__ void exl3_gu_tiles(const Exl3Plane *planes, const uint32_t *ids,
++                              const float *gate, const float *up, float *both) {
++  const unsigned part = blockIdx.z;
++  exl3_bank_tiles<R, 4>(planes, ids, part, part ? up : gate,
++                        both + part * gridDim.y * 512, 2048, 512);
++}
++
++// One CTA owns the same 128 channels through both output rotations, the
++// original silu_mul_f32 arithmetic, and the down input rotation.
++__global__ void exl3_glu_rotate(const Exl3Plane *planes, const uint32_t *ids,
++                                const float *both, float *down) {
++  __shared__ float g0[128], g1[128], u0[128], u1[128], d0[128], d1[128];
++  const unsigned row = blockIdx.y, col = 128 * blockIdx.x + threadIdx.x;
++  const unsigned i = row * 512 + col;
++  const auto p = planes + 3 * ids[row];
++  const float a = both[i], b = both[gridDim.y * 512 + i];
++  const float gs = __half2float(p[0].sv[col]), us = __half2float(p[1].sv[col]);
++  const float ds = __half2float(p[2].su[col]);
++  const float g = __fmul_rn(exl3_rotate_128(a, g0, g1), gs);
++  const float u = __fmul_rn(exl3_rotate_128(b, u0, u1), us);
++  const float act = (g / (1.0f + expf(-g))) * u;
++  down[i] = exl3_rotate_128(__fmul_rn(act, ds), d0, d1);
++}
++#endif
++
+ template<int Rate2>
+ __global__ void exl3_bank_product(const Exl3Plane *planes, const uint32_t *ids,
+                                   int part, const float *x, float *y, int k, int n) {
+@@ -1127,6 +1191,38 @@ extern "C" int memra_exl3_sum_rows(const float *rows, const float *weights, floa
+   return cudaGetLastError();
+ }
+ 
++#ifdef MEMRA_ADA_MMA
++// Reuse all three [pairs,2048] buffers after their last read on this stream.
++// gx: gate -> rotated activation; rows: up -> down result; work: both -> down.
++extern "C" int memra_exl3_verify_glu(const Exl3Plane *planes, const uint32_t *ids,
++    int pairs, int gu, int down, const float *x, float *gx, float *work,
++    float *rows, void *stream_ptr) {
++  if (!planes || !ids || !x || !gx || !work || !rows || pairs < 16 ||
++      pairs > 72 || pairs % 8 || (down != 8 && down != 10) ||
++      (gu != 7 && gu != 8 && gu != 10)) return cudaErrorInvalidValue;
++  const auto s = static_cast<cudaStream_t>(stream_ptr);
++  exl3_gu_inputs<<<dim3(16, pairs), 128, 0, s>>>(planes, ids, x, gx, rows);
++  if (auto err = cudaGetLastError(); err != cudaSuccess) return err;
++  const dim3 grid(32, pairs, 2);
++  switch (gu) {
++    case 7: exl3_gu_tiles<7><<<grid, 256, 0, s>>>(planes, ids, gx, rows, work); break;
++    case 8: exl3_gu_tiles<8><<<grid, 256, 0, s>>>(planes, ids, gx, rows, work); break;
++    case 10: exl3_gu_tiles<10><<<grid, 256, 0, s>>>(planes, ids, gx, rows, work); break;
++  }
++  if (auto err = cudaGetLastError(); err != cudaSuccess) return err;
++  exl3_glu_rotate<<<dim3(4, pairs), 128, 0, s>>>(planes, ids, work, gx);
++  if (auto err = cudaGetLastError(); err != cudaSuccess) return err;
++  if (down == 8)
++    exl3_bank_ilp<8, 4><<<dim3(128, pairs), 256, 0, s>>>(planes, ids, 2, gx, work, 512, 2048);
++  else
++    exl3_bank_ilp<10, 4><<<dim3(128, pairs), 256, 0, s>>>(planes, ids, 2, gx, work, 512, 2048);
++  if (auto err = cudaGetLastError(); err != cudaSuccess) return err;
++  rotate<false, true><<<dim3(16, pairs), 128, 0, s>>>(
++      work, nullptr, rows, 2048, 2048, 2048, 1, planes, 2, 1, ids);
++  return cudaGetLastError();
++}
++#endif
++
+ extern "C" int memra_exl3_mcg_apply_rows(int bits, int rows, int k, int n, int logical_k,
+                                         int emit, int dst_stride, int elem_stride, const uint32_t *raw,
+                                         const __half *su, const __half *sv, const float *x,
+diff --git a/crates/memra-engine/src/bin/qwen4exp_ids.rs b/crates/memra-engine/src/bin/qwen4exp_ids.rs
+index 934b568c4b..bea450b380 100644
+--- a/crates/memra-engine/src/bin/qwen4exp_ids.rs
++++ b/crates/memra-engine/src/bin/qwen4exp_ids.rs
+@@ -53,6 +53,11 @@ fn pool_sample(e: &Engine) -> Option<Value> {
+ 
+ fn main() -> Result<(), Box<dyn std::error::Error>> {
+     let args: Vec<_> = std::env::args().collect();
++    if args.len() == 2 && args[1] == "--verify-glu-gate" {
++        let e = Engine::new(0)?;
++        println!("{}", q::gate_exl3_routed(&e)?);
++        return q::verify_glu::gate(&e);
++    }
+     let path = Path::new(args.get(1).ok_or(
+         "usage: qwen4exp_ids CHECKPOINT [DEPTH] [CHUNK] [DRAFT_IDS | --dflash2 DIR | --tether DIR | --mtp-defer]",
+     )?);
+@@ -138,6 +143,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
+         let fixed: Option<f32> = serde_json::from_value(case["fixed_cost"].clone())?;
+         let inspect: bool =
+             serde_json::from_value(case.get("inspect").cloned().unwrap_or(json!(false)))?;
++        let glu: bool =
++            serde_json::from_value(case.get("verify_glu").cloned().unwrap_or(json!(false)))?;
++        if glu && (depth == 0 || inspect || (block && !tether)) {
++            return Err("EXL3 verifier probe requires MTP or Tether".into());
++        }
++        q::verify_glu::arm(glu)?;
+         if !(0.0..=1.0).contains(&cutoff)
+             || (depth == 0 && (adaptive || cutoff > 0.0))
+             || fixed.is_some_and(|c| !tether || !c.is_finite() || c <= 0.0 || cutoff > 0.0)
+@@ -226,6 +237,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
+         if let Some(report) = report {
+             tokens = report.tokens;
+             stats = json!({"accepted":report.accepted,"drafted":report.drafted,"rounds":report.rounds,
++                "verify_glu_banks":q::verify_glu::dispatches(),
+                 "adaptive":adaptive,"cutoff":cutoff,"fixed_cost":fixed,"block_widths":widths,
+                 "guard_stops":report.guard_stops,"zero_draft_rounds":report.zero_draft_rounds,
+                 "rewind_ms":report.rewind_ms,"chain_ms":report.chain_ms,"replay_ms":report.replay_ms,
+diff --git a/crates/memra-engine/src/bin/qwen4exp_real_gate.rs b/crates/memra-engine/src/bin/qwen4exp_real_gate.rs
+index cdbf462a55..5628840877 100644
+--- a/crates/memra-engine/src/bin/qwen4exp_real_gate.rs
++++ b/crates/memra-engine/src/bin/qwen4exp_real_gate.rs
+@@ -678,6 +678,7 @@ struct Args {
+     rewind_bit: usize,
+     /// Replay an exact (t,keep) round pattern across rewinds (mtp11 diagnosis).
+     rewind_replay: Option<PathBuf>,
++    verify_glu: bool,
+     /// Spec byte-identity gate over n tokens per prompt (requires --prompts; implies
+     /// --mtp): plain greedy chain vs spec_generate chain, token for token.
+     spec_gate: usize,
+@@ -878,6 +879,7 @@ fn parse_args() -> Res<Args> {
+         verify_bit_deep: 0,
+         rewind_bit: 0,
+         rewind_replay: None,
++        verify_glu: false,
+         spec_gate: 0,
+         spec_ab: None,
+         spec_k: 4,
+@@ -994,7 +996,8 @@ fn parse_args() -> Res<Args> {
+                 args.opts.load_mtp = true;
+                 args.draft_gate = true;
+             }
+-            "--rewind-bit-replay" => {
++            "--rewind-bit-replay" | "--rewind-bit-replay-glu" => {
++                args.verify_glu = flag == "--rewind-bit-replay-glu";
+                 args.opts.load_mtp = true;
+                 args.rewind_replay = Some(PathBuf::from(value("--rewind-bit-replay")?));
+             }
+@@ -3030,6 +3033,7 @@ fn main() -> Res<()> {
+             let mut mismatched = 0usize;
+             let mut first_bad: i64 = -1;
+             let mut first_bad_round: i64 = -1;
++            memra_engine::qwen4exp_gpu::verify_glu::arm(args.verify_glu)?;
+             for (ri, &(t_r, keep_r)) in pattern.iter().enumerate() {
+                 if rows_done >= n {
+                     break;
+@@ -3065,6 +3069,10 @@ fn main() -> Res<()> {
+                 }
+                 rows_done += keep_r;
+             }
++            if let Some(n) = memra_engine::qwen4exp_gpu::verify_glu::dispatches() {
++                memra_engine::qwen4exp_gpu::verify_glu::arm(false)?;
++                receipt.push_str(&format!("# verify_glu_banks={n}\n"));
++            }
+             let pass = mismatched == 0;
+             receipt.push_str(&format!(
+                 "# verdict\trows={rows_done}\tmismatched={mismatched}\tfirst_bad_row={first_bad}\tfirst_bad_round={first_bad_round}\tpass={pass}\n"
+diff --git a/crates/memra-engine/src/qwen4exp_gpu.rs b/crates/memra-engine/src/qwen4exp_gpu.rs
+index 1b0f8e8b27..66419b9f97 100644
+--- a/crates/memra-engine/src/qwen4exp_gpu.rs
++++ b/crates/memra-engine/src/qwen4exp_gpu.rs
+@@ -70,7 +70,7 @@ mod block_draft;
+ mod exl3;
+ mod tether;
+ pub use block_draft::BlockDraft;
+-pub use exl3::gate_exl3_routed;
++pub use exl3::{gate_exl3_routed, verify_glu};
+ pub use tether::Tether;
+ 
+ type Res<T> = Result<T, Box<dyn std::error::Error>>;
+@@ -14555,7 +14555,8 @@ impl Qwen4ExpGpu {
+                     e.dtoh_view(&mixed.slice((t - 1) * hidden..t * hidden))?,
+                 ));
+             }
+-            let mlp = self.moe_forward(e, ws, &layer.moe, &mixed, t, grouped, layer.index)?;
++            let mlp =
++                self.moe_forward(e, ws, &layer.moe, &mixed, t, grouped, exact, layer.index)?;
+             if li == 0
+                 && let Some(c) = capture.as_deref_mut()
+             {
+@@ -15424,7 +15425,7 @@ impl Qwen4ExpGpu {
+             let mixed = ws.take_f32(e, "hc.mixed", hidden, 0)?;
+             let sel = ws.i32s.remove("moe.sel").ok_or("missing EXL3 route")?;
+             let weights = ws.take_f32(e, "moe.w", n_sel, 0)?;
+-            let out = bank.forward(e, ws, &mixed, &sel, &weights, 1, n_sel, hidden, ff)?;
++            let out = bank.forward(e, ws, &mixed, &sel, &weights, 1, n_sel, hidden, ff, false)?;
+             ws.put_i32("moe.sel", sel);
+             ws.put_f32("moe.w", weights);
+             let out = self.moe_shared_tail(e, ws, moe, &mixed, out, 1)?;
+@@ -15585,7 +15586,8 @@ impl Qwen4ExpGpu {
+             } else {
+                 // Eager MoE (per-expert path routes internally) + mlp write.
+                 let mixed = ws.take_f32(e, "hc.mixed", self.hidden, 0)?;
+-                let mlp = self.moe_forward(e, ws, &layer.moe, &mixed, 1, false, layer.index)?;
++                let mlp =
++                    self.moe_forward(e, ws, &layer.moe, &mixed, 1, false, false, layer.index)?;
+                 ws.put_f32("hc.mixed", mixed);
+                 let inject = take_inject(e, ws, self.streams, 1)?;
+                 self.gate_write(e, &mut planes, &ptrs, &mlp, &inject, 1)?;
+@@ -17715,6 +17717,9 @@ impl Qwen4ExpGpu {
+         // program per TOKEN — each token's launch sequence is the t == 1 program
+         // verbatim (bit-identical rows), instead of the prefill per-expert executor.
+         rows_grouped: bool,
++        // A short prefill tail and a draft replay can also be grouped.
++        // Only a real target verification chunk may use the Ada probe.
++        verify_exact: bool,
+         // Layer index, for the shared-format MoE route trace only (`MEMRA_MOE_TRACE`); it does
+         // not select any behaviour. Threaded rather than kept in a thread-local because a hidden
+         // ambient layer id is the kind of state that mislabels a whole trace file silently.
+@@ -17893,7 +17898,18 @@ impl Qwen4ExpGpu {
+                     )
+                 }
+             };
+-            let out = bank.forward(e, ws, mixed, &sel, &w, t, selected, hidden, ff)?;
++            let out = bank.forward(
++                e,
++                ws,
++                mixed,
++                &sel,
++                &w,
++                t,
++                selected,
++                hidden,
++                ff,
++                verify_exact,
++            )?;
+             ws.put_i32("moe.sel", sel);
+             ws.put_f32("moe.w", w);
+             if let Some(tok) = tok {
+@@ -19868,7 +19884,7 @@ impl Qwen4ExpGpu {
+                 layer.eps_mlp,
+                 true,
+             )?;
+-            let mlp = self.moe_forward(e, ws, &layer.moe, &mixed, t, true, layer.index)?;
++            let mlp = self.moe_forward(e, ws, &layer.moe, &mixed, t, true, false, layer.index)?;
+             ws.put_f32("hc.mixed", mixed);
+             self.gate_write(e, &mut planes, &ptrs, &mlp, &inject, t)?;
+             ws.put_f32("moe.out", mlp);
+@@ -20646,7 +20662,7 @@ impl Qwen4ExpGpu {
+         let mlp = prof_section(e, "mtp.moe", || {
+             // Rows mode for chain/replay shapes; the big draft PREFILL takes the
+             // per-expert executor (each expert's rows widen once for all its tokens).
+-            self.moe_forward(e, ws, &layer.moe, &mixed, t, t <= 32, layer.index)
++            self.moe_forward(e, ws, &layer.moe, &mixed, t, t <= 32, false, layer.index)
+         })?;
+         ws.put_f32("hc.mixed", mixed);
+         prof_section(e, "mtp.hyper.write", || {
+diff --git a/crates/memra-engine/src/qwen4exp_gpu/exl3.rs b/crates/memra-engine/src/qwen4exp_gpu/exl3.rs
+index 736054d889..f641d00035 100644
+--- a/crates/memra-engine/src/qwen4exp_gpu/exl3.rs
++++ b/crates/memra-engine/src/qwen4exp_gpu/exl3.rs
+@@ -2,6 +2,7 @@
+ //! only the selected trellises are evaluated. Dense matrices are reconstructed
+ //! once, before the family's GDN permutations, without another quantization.
+ use super::*;
++pub mod verify_glu;
+ use memra_gguf::dequant::fp16_to_f32;
+ use memra_gguf::safetensors::{
+     StModel,
+@@ -485,6 +486,7 @@ pub fn gate_exl3_routed(e: &Engine) -> Res<String> {
+             2,
+             h,
+             ff,
++            false,
+         )?;
+         let got = e.dtoh(&y)?;
+         let mut reference = vec![0f32; 2 * h];
+@@ -572,6 +574,7 @@ impl Bank {
+         selected: usize,
+         h: usize,
+         ff: usize,
++        verify_exact: bool,
+     ) -> Res<CudaSlice<f32>> {
+         let pairs = t * selected;
+         if pairs > 65535 || ids.len() < pairs || weights.len() < pairs || x.len() < t * h {
+@@ -581,44 +584,49 @@ impl Bank {
+         let mut yh = ws.take_f32(e, "exl3.y", pairs * h.max(ff), 0)?;
+         let s = e.gpu.stream();
+         let stream = s.cu_stream() as *mut c_void;
+-        let mut run =
+-            |part: usize, input: &CudaSlice<f32>, output: &mut CudaSlice<f32>| -> Res<()> {
+-                let (k, n, repeat) = if part == 2 {
+-                    (ff, h, 1)
+-                } else {
+-                    (h, ff, selected)
+-                };
+-                let err = unsafe {
+-                    memra_exl3_bank(
+-                        self.planes.device_ptr(&s).0,
+-                        ids.device_ptr(&s).0,
+-                        part as i32,
+-                        pairs as i32,
+-                        repeat as i32,
+-                        k as i32,
+-                        n as i32,
+-                        self.rates[part],
+-                        input.device_ptr(&s).0,
+-                        xh.device_ptr_mut(&s).0,
+-                        yh.device_ptr_mut(&s).0,
+-                        output.device_ptr_mut(&s).0,
+-                        stream,
+-                    )
+-                };
+-                if err != 0 {
+-                    return Err(format!("EXL3 bank {part} CUDA error {err}").into());
+-                }
+-                Ok(())
+-            };
+         let mut g = ws.take_f32(e, "moe.yg", pairs * ff, 0)?;
+         let mut u = ws.take_f32(e, "moe.yu", pairs * ff, 0)?;
+         let mut act = ws.take_f32(e, "moe.act", pairs * ff, 0)?;
+         let mut partial = ws.take_f32(e, "moe.partial", pairs * h, 0)?;
+         let mut out = ws.take_f32(e, "moe.out", t * h, 0)?;
+-        run(0, x, &mut g)?;
+-        run(1, x, &mut u)?;
+-        e.silu_mul(&g, &u, &mut act, pairs * ff)?;
+-        run(2, &act, &mut partial)?;
++        let fused = verify_exact && verify_glu::eligible(self.rates, t, selected, h, ff);
++        if fused {
++            verify_glu::launch(e, self, ids, x, &mut xh, &mut yh, &mut partial, pairs)?;
++        } else {
++            let mut run =
++                |part: usize, input: &CudaSlice<f32>, output: &mut CudaSlice<f32>| -> Res<()> {
++                    let (k, n, repeat) = if part == 2 {
++                        (ff, h, 1)
++                    } else {
++                        (h, ff, selected)
++                    };
++                    let err = unsafe {
++                        memra_exl3_bank(
++                            self.planes.device_ptr(&s).0,
++                            ids.device_ptr(&s).0,
++                            part as i32,
++                            pairs as i32,
++                            repeat as i32,
++                            k as i32,
++                            n as i32,
++                            self.rates[part],
++                            input.device_ptr(&s).0,
++                            xh.device_ptr_mut(&s).0,
++                            yh.device_ptr_mut(&s).0,
++                            output.device_ptr_mut(&s).0,
++                            stream,
++                        )
++                    };
++                    if err != 0 {
++                        return Err(format!("EXL3 bank {part} CUDA error {err}").into());
++                    }
++                    Ok(())
++                };
++            run(0, x, &mut g)?;
++            run(1, x, &mut u)?;
++            e.silu_mul(&g, &u, &mut act, pairs * ff)?;
++            run(2, &act, &mut partial)?;
++        }
+         let err = unsafe {
+             memra_exl3_sum_rows(
+                 partial.device_ptr(&s).0,
+diff --git a/crates/memra-engine/src/qwen4exp_gpu/exl3/verify_glu.rs b/crates/memra-engine/src/qwen4exp_gpu/exl3/verify_glu.rs
+new file mode 100644
+index 0000000000..5e8a02a5c0
+--- /dev/null
++++ b/crates/memra-engine/src/qwen4exp_gpu/exl3/verify_glu.rs
+@@ -0,0 +1,233 @@
++//! Exact multirow EXL3 bank probe. The ID and rewind gates run on one host
++//! thread. A null counter means the original chain was requested.
++use super::*;
++use std::cell::Cell;
++
++thread_local! {
++    static COUNT: Cell<Option<usize>> = const { Cell::new(None) };
++}
++
++pub fn arm(active: bool) -> Res<()> {
++    if active && !cfg!(memra_ada_mma) {
++        return Err("EXL3 verification probe requires SM89".into());
++    }
++    COUNT.set(active.then_some(0));
++    Ok(())
++}
++
++pub fn dispatches() -> Option<usize> {
++    COUNT.get()
++}
++
++pub(super) fn eligible(rates: [i32; 3], t: usize, selected: usize, h: usize, ff: usize) -> bool {
++    cfg!(memra_ada_mma)
++        && dispatches().is_some()
++        && (2..=9).contains(&t)
++        && (selected, h, ff) == (8, 2048, 512)
++        && matches!(rates, [7, 7, 8 | 10] | [8, 8, 10] | [10, 10, 10])
++}
++
++#[cfg(memra_ada_mma)]
++unsafe extern "C" {
++    fn memra_exl3_verify_glu(
++        planes: u64,
++        ids: u64,
++        pairs: i32,
++        gu: i32,
++        down: i32,
++        input: u64,
++        gate: u64,
++        work: u64,
++        rows: u64,
++        stream: *mut c_void,
++    ) -> i32;
++}
++
++#[cfg_attr(not(memra_ada_mma), allow(unused_variables))]
++pub(super) fn launch(
++    e: &Engine,
++    bank: &Bank,
++    ids: &CudaSlice<i32>,
++    input: &CudaSlice<f32>,
++    gate: &mut CudaSlice<f32>,
++    work: &mut CudaSlice<f32>,
++    rows: &mut CudaSlice<f32>,
++    pairs: usize,
++) -> Res<()> {
++    #[cfg(not(memra_ada_mma))]
++    return Err("EXL3 verification probe unavailable".into());
++    #[cfg(memra_ada_mma)]
++    {
++        let s = e.gpu.stream();
++        let err = unsafe {
++            memra_exl3_verify_glu(
++                bank.planes.device_ptr(&s).0,
++                ids.device_ptr(&s).0,
++                pairs as i32,
++                bank.rates[0],
++                bank.rates[2],
++                input.device_ptr(&s).0,
++                gate.device_ptr_mut(&s).0,
++                work.device_ptr_mut(&s).0,
++                rows.device_ptr_mut(&s).0,
++                s.cu_stream() as *mut c_void,
++            )
++        };
++        if err != 0 {
++            return Err(format!("EXL3 verification CUDA error {err}").into());
++        }
++        COUNT.set(dispatches().map(|n| n + 1));
++        Ok(())
++    }
++}
++
++/// Exercise independent signed projection scales, nonmonotone top-8 routes,
++/// repeated IDs across rows and every gate/up/down rate on the two targets.
++/// Time the whole bank including the unchanged final weighted reduction.
++pub fn gate(e: &Engine) -> Res<()> {
++    use cudarc::driver::sys::CUevent_flags::CU_EVENT_DEFAULT;
++    const H: usize = 2048;
++    const F: usize = 512;
++    const E: usize = 64;
++    const REPS: usize = 128;
++    arm(true)?;
++    if !step_ws_on() || eligible([7, 8, 10], 2, 8, H, F) || eligible([7, 7, 8], 1, 8, H, F) {
++        return Err("invalid verification dispatch boundary or workspace disabled".into());
++    }
++    let stream = e.stream();
++    let mut seed = 0x8af1_3659u32;
++    let mut rand = || {
++        seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
++        seed
++    };
++    for rates in [[7, 7, 8], [7, 7, 10], [8, 8, 10], [10, 10, 10]] {
++        let mut desc = vec![0u64; E * 12];
++        let mut slabs = Vec::new();
++        for (part, &rate) in rates.iter().enumerate() {
++            let bytes = H * F / 16 * rate as usize;
++            let mut slab = Vec::with_capacity(E * (bytes + 2 * (H + F)));
++            for row in desc.chunks_exact_mut(12) {
++                let offset = part * 4;
++                row[offset] = slab.len() as u64;
++                for _ in 0..bytes / 4 {
++                    slab.extend_from_slice(&rand().to_le_bytes());
++                }
++                for (i, size) in if part == 2 { [F, H] } else { [H, F] }
++                    .into_iter()
++                    .enumerate()
++                {
++                    row[offset + i + 1] = slab.len() as u64;
++                    for _ in 0..size {
++                        let bits = (rand() >> 16) as u16;
++                        let half = (bits & 0x8000) | (0x2980 + (bits & 0x07ff));
++                        slab.extend_from_slice(&half.to_le_bytes());
++                    }
++                }
++            }
++            let dev = e.htod_bytes(&slab)?;
++            let base = dev.device_ptr(&stream).0;
++            for row in desc.chunks_exact_mut(12) {
++                for p in &mut row[part * 4..part * 4 + 3] {
++                    *p += base;
++                }
++            }
++            slabs.push(dev);
++        }
++        let bank = Bank {
++            _slabs: slabs,
++            planes: e.htod_u64(&desc)?,
++            rates,
++        };
++        for t in 2..=9 {
++            let pairs = t * 8;
++            let x = e.htod(
++                &(0..t * H)
++                    .map(|i| {
++                        if i % 71 == 0 {
++                            -0.
++                        } else {
++                            rand() as i32 as f32 / 1073741824.
++                        }
++                    })
++                    .collect::<Vec<_>>(),
++            )?;
++            let ids = e.htod_i32(
++                &(0..pairs)
++                    .map(|i| ((i / 8 * 7 + i % 8 * 17 + 13) % E) as i32)
++                    .collect::<Vec<_>>(),
++            )?;
++            let weights = e.htod(
++                &(0..pairs)
++                    .map(|i| ((i * 5) % 8 + 1) as f32 / 36.)
++                    .collect::<Vec<_>>(),
++            )?;
++            let mut ws = StepPool::default();
++            let mut expected = Vec::new();
++            let mut run = |fused: bool, n: usize, check: bool| -> Res<f32> {
++                arm(fused)?;
++                if check {
++                    for (name, len) in [
++                        ("exl3.x", pairs * H),
++                        ("exl3.y", pairs * H),
++                        ("moe.partial", pairs * H),
++                        ("moe.out", t * H),
++                    ] {
++                        ws.put_f32(name, e.htod(&vec![-1777.; len + 128])?);
++                    }
++                }
++                let start = stream.record_event(Some(CU_EVENT_DEFAULT))?;
++                for _ in 0..n {
++                    let y = bank.forward(e, &mut ws, &x, &ids, &weights, t, 8, H, F, true)?;
++                    ws.put_f32("moe.out", y);
++                }
++                let end = stream.record_event(Some(CU_EVENT_DEFAULT))?;
++                let us = start.elapsed_ms(&end)? * 1000. / n as f32;
++                if dispatches() != fused.then_some(n) {
++                    return Err("unexpected EXL3 dispatch count".into());
++                }
++                if check {
++                    let mut values = Vec::new();
++                    for (name, len) in [
++                        ("exl3.x", pairs * F),
++                        ("exl3.y", pairs * H),
++                        ("moe.partial", pairs * H),
++                        ("moe.out", t * H),
++                    ] {
++                        let a = e.dtoh(&ws.f32s[name])?;
++                        let extent = if name == "moe.out" { t * H } else { pairs * H };
++                        if a[extent..].iter().any(|&v| v != -1777.)
++                            || a[..len].iter().any(|v| !v.is_finite())
++                        {
++                            return Err(
++                                format!("nonfinite result or guard overwrite at {name}").into()
++                            );
++                        }
++                        values.extend(a[..len].iter().map(|x| x.to_bits()));
++                    }
++                    if !fused {
++                        expected = values;
++                    } else if values != expected {
++                        let i = values.iter().zip(&expected).position(|(a, b)| a != b);
++                        return Err(format!("EXL3 {rates:?} width {t}: mismatch at {i:?}").into());
++                    }
++                }
++                Ok(us)
++            };
++            run(false, 1, true)?;
++            run(true, 1, true)?;
++            let label = format!("rates={},{},{} width={t}", rates[0], rates[1], rates[2]);
++            println!(
++                "{label} activation=exact product=exact rows=exact reduced=exact guards=exact"
++            );
++            for rep in 0..=5 {
++                for fused in [rep % 2 == 0, rep % 2 != 0] {
++                    let us = run(fused, REPS, false)?;
++                    if rep > 0 {
++                        println!("{label} rep={rep} fused={fused} iterations={REPS} us={us}");
++                    }
++                }
++            }
++        }
++    }
++    arm(false)
++}
+diff --git a/docs/KERNELS.md b/docs/KERNELS.md
+index 811bb0a1e6..756f2c04d7 100644
+--- a/docs/KERNELS.md
++++ b/docs/KERNELS.md
+@@ -346,6 +346,7 @@ only those entries launch. Nothing outside the TU looks the kernels up by name.
+ | `product`, `grouped_product`, `memra_exl3_apply_rows`, `memra_exl3_mcg_apply`, `memra_exl3_mcg_apply_rows` | Apply an EXL3 projection to single or grouped activation rows. | `cu/exl3_mcg.cu` |
+ | `selected_product`, `memra_exl3_selected`, `memra_exl3_mcg_selected` | Select expert weights and project indexed rows. | `cu/exl3_mcg.cu` |
+ | `exl3_head_rows<Bits, Rows>` | Qwen4 `exl3::Head::apply` via `memra_exl3_apply_rows` mode 2. Shared K6/K8 MUL1 trellis reads for 2–9 rows, F32 accumulation in single-token order. Same targets as `product`. Gates: `gate_exl3_routed`, `qwen4exp_real_gate --verify-bit-deep`. | `cu/exl3_mcg.cu` |
++| `exl3_gu_inputs`, `exl3_gu_tiles<R>`, `exl3_glu_rotate`, `memra_exl3_verify_glu` | SM89 exact-verification probe in `exl3::Bank::forward`, H2048 I512 top-8 T2–9. Two independent F16 scale vectors per projection, MUL1 K3.5/4/5 gate and up, K4/5 down. Reuse the ILP F32 products, combine the gate/up output rotations with SiLU and down input rotation. Explicit probes only: `qwen4exp_ids --verify-glu-gate`, `qwen4exp_real_gate --rewind-bit-replay-glu`. | `cu/exl3_mcg.cu` |
+ | `exl3_bank_product<Rate2>`, `exl3_bank_ilp<R, ILP>`, `memra_exl3_bank` | Qwen4 `exl3::Bank::forward`: device i32 router IDs select MUL1 I16 trellises and F16 scales. Two 128-wide rotations surround the F32 product. Rate2 counts half bits per weight; one rate per layer and projection. K divisible by 512 at 3.5, 4 or 5 bits stages four tiles per warp; other geometries use one. All EXL3 CUDA targets. Gate: `qwen4exp_gpu_gate` / `exl3-routed`. | `cu/exl3_mcg.cu` |
+ | `exl3_sum_rows`, `memra_exl3_sum_rows` | Qwen4 `exl3::Bank::forward`: F32 weighted sum of down rows in router order before the shared expert. Same target and gate as `memra_exl3_bank`. | `cu/exl3_mcg.cu` |
+ | `routed_group_product`, `routed_gate_up_product`, `memra_exl3_routed` | Group routed pairs and project gate and up activations. | `cu/exl3_mcg.cu` |

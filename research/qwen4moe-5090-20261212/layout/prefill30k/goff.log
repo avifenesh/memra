@@ -1,0 +1,23 @@
+# qwen4exp_real_gate	label=goff	binary_sha256=5345ffa96014a7a956d84f2e72c7791deeae3bd86bdf12235c0302c2f6d317c5	ckpt=/home/avifenesh/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=true	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
+# cache	kv_quant=q8_0/q8_0	idxq=q8	golden_pin=false	seams_env=kvq,idxq=q8,trunkw8,hostcache=192,graph=0
+# vram	post-engine	0, 329 MiB, 24463 MiB
+# load	43.3s
+# vram	post-load	0, 4969 MiB, 24463 MiB
+# trunk-w8-diet	freed=1733.2MiB
+# vram	post-w8-diet	0, 6025 MiB, 24463 MiB	pool_used=2805MiB pool_reserved=5728MiB
+# pool	pre-promote	pool_used=2805MiB pool_reserved=5728MiB
+# promote-experts	reserve=3200MiB	budget=16552.8MiB	layers=38	bytes=16416.1MiB
+# vram	post-promote	0, 19849 MiB, 24463 MiB
+# hostcache	slots=192	layers=2	bytes=648.0MiB
+# ladder	state-allocated	0, 20811 MiB, 24463 MiB
+# ladder-progress	fill=2048	elapsed_s=0.9	0, 22379 MiB, 24463 MiB
+# ladder-rung	2048	0.9	0.9	1	9.7	9.5	10.2	102.90	rounds=5x21 medians=[9.8, 9.8, 9.4, 9.3, 9.3] spread=5.99% (escalated x5)	false	7413	0, 22381 MiB, 24463 MiB	281,58,21,60,606,328,9405,4961,198,285,413,2713,2011,54130,363,606,7268,313,198,309,460,15040,20072,9991,198,388,328,1938,2713,87781,279,34271,21389,30,92,21605,29015,279,13746,4535,321,23911,198,388,2713,12633,11,281,58,21,1089,2713,61411,473,10116,16,11,2713,15452,10116,16,198,309,57774,198,285,333,198,285,413,1042,4188,30738,8,283,6761,18879,973,3772,21729,81,91,427,12633,606,2713,12633,8,313,198,309,460,15040,20072,9991,198,388,328,1938,2713,4535,7701,10598,318,3256,4535
+
+# ladder-jitter	rung=2048	arm=rung-default	n=103 mean=9.72 med=9.47 sd=1.294 cv=13.32% p99=17.05 max=19.66 outliers_1.5x=2
+# ladder-progress	fill=30720	elapsed_s=11.6	0, 23789 MiB, 24463 MiB
+# ladder-rung	30720	11.6	12.6	7	10.7	10.7	11.1	93.10	rounds=5x21 medians=[10.7, 10.8, 10.7, 10.6, 10.6] spread=2.01% (escalated x5)	false	8114	0, 23789 MiB, 24463 MiB	8712,78407,10497,1290,17289,25,43112,50132,2387,1411,5536,66514,894,29,313,198,262,1042,5041,716,25,40746,476,15992,2516,516,283,19255,313,1407,476,10223,476,13749,290,363,19455,198,262,364,594,15992,303,12133,350,313,198,285,19255,313,40746,476,30576,8221,47181,11,594,6767,716,8,19455,198,262,333,198,262,413,19255,313,40746,476,35084,625,1850,529,13101,40381,43337,66,476,35084,24821,1453,1407,476,10223,476,2073,3456,26742,723,37727,594,723,8,333,198,285,931,220,15,198,262,313,198,285
+
+# ladder-jitter	rung=30720	arm=rung-default	n=103 mean=10.74 med=10.66 sd=0.820 cv=7.63% p99=11.44 max=18.42 outliers_1.5x=1
+# ladder receipt: /home/avifenesh/projects/inference/memra-qwen4/research/qwen4moe-5090-20261212/layout/prefill30k/ladder-goff.tsv
+EXIT 0

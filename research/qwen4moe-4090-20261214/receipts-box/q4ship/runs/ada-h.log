@@ -1,0 +1,5 @@
+# qwen4exp_real_gate	label=ada-h	binary_sha256=aedb60fdbed97cf5c98769e7f58eba8d50e0cc1751e6c88b89a73ef7d957465a	ckpt=/data/models/qwen4-35b-a3b-nvfp4	host_bf16_banks=false	host_nvfp4_banks=false	ngram_mapped=true	indexer_norm_raw=false	mtp_dev1=false	spec_opts=SpecOpts { dynk: None, adapt_k_lo: None, pmin: 0.0, defer: false, defer_guard_sync: false, prefill_chunk: None, wide_ring: None }
+# timing lines are UNTUNED EAGER wall clocks under correctness-arm residency — NOT perf claims
+# cache	kv_quant=q8_0/q8_0	idxq=q8	golden_pin=true	seams_env=kvq,idxq=q8,graph,hcw
+# vram	post-engine	0, 21672 MiB, 24564 MiB
+Error: DriverError(CUDA_ERROR_OUT_OF_MEMORY, "out of memory")

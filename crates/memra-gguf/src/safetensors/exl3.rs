@@ -2,6 +2,7 @@
 use super::StModel;
 pub use memra_quant::exl3::Codebook;
 use memra_quant::exl3::project;
+pub use memra_quant::exl3::{butterfly, decode_embedding_ring, reconstruct_mul1};
 
 /// The rotations operate on 128-channel blocks. The checkpoint may pad a logical dimension.
 pub struct Exl3Projection<'a> {
