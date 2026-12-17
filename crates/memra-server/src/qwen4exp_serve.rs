@@ -397,7 +397,12 @@ pub fn checkpoint_logits(
     let config_text = std::fs::read_to_string(dir.join("config.json"))
         .map_err(|e| format!("config.json: {e}"))?;
     let cfg = route_cfg("checkpoint", dir, &config_text, tok)?;
-    let up = bring_up(&cfg)?;
+    let Up { e, model, tether } = bring_up(&cfg)?;
+    // the route masks head rows past the tokenizer (ids no text encodes) for sampling only;
+    // the gate compares the head's own rows, so the runner keeps all of them
+    let rows = model.vocab();
+    let model = model.for_generation(&e, rows).map_err(|e| e.to_string())?;
+    let up = Up { e, model, tether };
     let class = served_numeric_class()?;
     let err = |e: Box<dyn std::error::Error>| e.to_string();
     let mut st = up
