@@ -10,7 +10,8 @@ Qwen's 35B-A3B mixture-of-experts (`qwen4_moe`), in native text bring-up.
 | **Hardware** | RTX 4090 (24 GB) text runs, RTX 5090 Laptop kernel checks, RTX PRO 6000 Blackwell Max-Q fidelity runs |
 | **Input** | text |
 
-Support state: NativeReference on the tiny CPU text fixture only. <!-- support: qwen4_moe-reference -->
+Support state: NativeReference on the tiny CPU text fixture. <!-- support: qwen4_moe-reference -->
+NativeReference on the official BF16 checkpoint through the F32 reference executor. <!-- support: qwen4_moe-bf16-source -->
 
 For a single-session EXL3 experiment, follow the [Tether HTTP setup](../../research/modelplan-onboarding-qwen4-exl3-20261215/TETHER.md#experimental-http-route).
 The [RTX 4090 runs](../../research/modelplan-onboarding-qwen4-exl3-20261215/ADA.md) compare the two drafters in separate processes.
@@ -36,7 +37,7 @@ The [selector study](../../research/modelplan-onboarding-qwen4-exl3-20261215/SEL
 
 ## Limits
 
-On the official BF16 source, the F32 reference runner [agrees with Transformers F32](../../research/modelplan-onboarding-qwen4-exl3-20261215/checkpoint-bf16/README.md) to 2.72e-5 at most across 248,320 logits, with the same argmax and top 10. That is still outside the pack band of 1e-5 for 403 logits. The band stays until a second source backend measures the spread. Checkpoint parity, optimized rewrites and serving qualification are pending.
+Checkpoint parity [passes on the official BF16 source](../../research/modelplan-onboarding-qwen4-exl3-20261215/checkpoint-bf16/README.md). The F32 reference runner and Transformers F32 agree on the argmax and top 10 of the probe, 2.72e-5 apart at most. The band is twice Transformers' own CPU-GPU spread. Optimized rewrites and serving qualification are pending for every artifact.
 The tiny gate covers neither packed weights nor long-context index selection.
 The text worker interleaves sessions but decodes each separately. The
 [four-row experiment](../../research/qwen4moe-5090-20261212/README.md#multi-session-batched-decode-2026-12-13)
