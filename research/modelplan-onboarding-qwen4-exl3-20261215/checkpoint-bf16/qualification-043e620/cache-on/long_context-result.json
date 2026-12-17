@@ -1,0 +1,35 @@
+{
+  "detail": {
+    "cold": {
+      "cached_tokens": 0,
+      "completion_tokens": 64,
+      "finish": "length",
+      "prompt_tokens": 6509,
+      "spec": null,
+      "text": "<think>The user wants me to list the colors from the archive, preserving order of entries. The archive contains the same list repeated many times: red blue green gold silver white black.\n\nSo the answer: the colors are red, blue, green, gold, silver, white, black \u2014 in that order.\n\nI",
+      "text_sha256": "44c1f46bd5d1ef871beb5fac98f25b25baaf91d633f016b2771cb2dba7f9098f"
+    },
+    "context_envelope": 8192,
+    "control": {
+      "cached_tokens": 0,
+      "completion_tokens": 64,
+      "finish": "length",
+      "prompt_tokens": 6538,
+      "spec": null,
+      "text": "<think>The archive lists: red, blue, green, gold, silver, white, black. Fourth is gold.</think>**Gold** \u2014 the order is red (1st), blue (2nd), green (3rd), **gold (4th)**, silver (5th), white (6th), black (",
+      "text_sha256": "b3069fea6cc928db4cf9d69a82e7d4d0925aa468b89ff9ae09b8e32b25dac2e4"
+    },
+    "generation_budget": 64,
+    "tested_prompt_tokens": 6501,
+    "warm": {
+      "cached_tokens": 6506,
+      "completion_tokens": 64,
+      "finish": "length",
+      "prompt_tokens": 6538,
+      "spec": null,
+      "text": "<think>The archive lists: red, blue, green, gold, silver, white, black. Fourth is gold.</think>**Gold** \u2014 the order is red (1st), blue (2nd), green (3rd), **gold (4th)**, silver (5th), white (6th), black (",
+      "text_sha256": "b3069fea6cc928db4cf9d69a82e7d4d0925aa468b89ff9ae09b8e32b25dac2e4"
+    }
+  },
+  "status": "passed"
+}
