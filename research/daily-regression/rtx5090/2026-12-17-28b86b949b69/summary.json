@@ -1,0 +1,15 @@
+{
+ "commit": "28b86b949b693602298dacd3e8fef14a2aa4decb",
+ "date": "2026-12-17",
+ "device": "rtx5090",
+ "failing": [
+  "battery: argmax cell qwen/qwen3.8-27b did not pass its calibrated gate",
+  "serving: serve-smoke failed: serve-smoke: 2 failed",
+  "perf: perf run printed no decode rate"
+ ],
+ "perf": null,
+ "perf_base": "15d846d78e44cd61bad28dd995d289ea07399f4c",
+ "record": "2026-12-17-28b86b949b69",
+ "status": "fail",
+ "target": "sm_120a"
+}

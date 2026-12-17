@@ -1,0 +1,7 @@
+argmax-margin-gate: model=Qwen3.8-27B-NVFP4-Q5K-mtp.gguf prompt=board-2048.txt window=12 decode=eager canary=0
+  device: NVIDIA GeForce RTX 5090 Laptop GPU
+  model sha256: 1facf36c2db359dcf9c2475cf8f85fe84a528d10aaaaff20f7c0db3d561e024a (cached)
+  flip budget: 1 (row: default)
+argmax-margin-gate: SKIP (GPU out of memory — not an exactness signal)
+  quoted: Error: "forward_last over 2037 tokens: DriverError(CUDA_ERROR_OUT_OF_MEMORY, \"out of memory\") (last kernel: embed_gather_u32_t)"
+  concurrent-GPU: 986517, 8486 MiB
