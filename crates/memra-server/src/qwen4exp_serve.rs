@@ -353,12 +353,12 @@ fn route_cfg(
     Ok(cfg)
 }
 
-/// The numeric class of the program the route runs with the seams now set. The F32 class
-/// holds only with every seam that stores values in fewer bits off: the quantized KV cache
-/// (`kvq`; `kvv8` only picks its V format), the W8 trunk and the quantized indexer cache. The
-/// BF16 twins of the trunk and the router widen the checkpoint's own BF16 values exactly and
-/// stay on; the W4 prefill MoE reads NVFP4 banks only. The route's defaults quantize the KV
-/// cache, the indexer cache and the trunk, so they are in no declared class.
+/// The numeric class the route's checkpoint runner declares. The route is not the F32
+/// reference program even with its value-narrowing seams off (`kvq`, `trunkw8`, `idxq`): on the
+/// official BF16 checkpoint it matched the Transformers F32 argmax and top 10 but differed by up
+/// to 1.7e-3, 34 times the F32 class band (research/modelplan-onboarding-qwen4-exl3-20261215/
+/// checkpoint-bf16/route-parity/). Its own class has no band yet: a band must come from a
+/// reference of this program, so the gate refuses the comparison instead of passing it.
 pub fn served_numeric_class() -> Result<&'static str, String> {
     use memra_engine::qwen4exp_gpu as q;
     let mut lossy: Vec<String> = ["kvq", "trunkw8"]
@@ -373,14 +373,17 @@ pub fn served_numeric_class() -> Result<&'static str, String> {
         Ok(CHECKPOINT_CLASS)
     } else {
         Err(format!(
-            "the route's seams {} store values in fewer bits; no declared numeric class covers \
-             them (set MEMRA_Q4E_SEAMS=kvq=0,trunkw8=0,idxq=f32)",
+            "the route's seams {} store values in fewer bits; the runner measures only the route \
+             with them off (set MEMRA_Q4E_SEAMS=kvq=0,trunkw8=0,idxq=f32)",
             lossy.join(",")
         ))
     }
 }
 
-pub const CHECKPOINT_CLASS: &str = "source-weights-float32-accumulation";
+/// The route's own program: the checkpoint's BF16 values through the route's kernels (BF16
+/// twins of the trunk and router, its attention and MoE paths) with F32 accumulation. No pack
+/// declares a band for it.
+pub const CHECKPOINT_CLASS: &str = "qwen4-moe-route-bf16-twins";
 
 /// The checkpoint gate's native side for this route: bring the route up exactly as the
 /// serving thread does (same configuration, seams, residency and warm-up), then prefill
