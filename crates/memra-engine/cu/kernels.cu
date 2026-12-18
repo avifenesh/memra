@@ -5752,17 +5752,41 @@ extern "C" __global__ void hc_diet_stage1_mt_f32(
 // Row-count template for stage3_mt: each up-weight uint4 loads ONCE and feeds all T token
 // accumulators (registers), instead of a reload per token. Each accumulator keeps the
 // lane-strided fma chain + shfl tree of the runtime-t form: bit-identical outputs.
-template <int T>
+template <int T, bool FUSE2 = false>
 __device__ __forceinline__ void hc_diet_stage3_mt_body(
         const unsigned long long* __restrict__ planes, const float* __restrict__ nw,
         const float* __restrict__ inv_in, const unsigned short* __restrict__ wup,
         const float* __restrict__ low_act, float* __restrict__ mixed,
-        int hidden, int rank, int streams, int dims_pb, float inv_streams) {
+        int hidden, int rank, int streams, int dims_pb, float inv_streams,
+        const float* __restrict__ parts = nullptr, const float* __restrict__ inj_parts = nullptr,
+        float* __restrict__ inj_all = nullptr, int n_inj = 0) {
     extern __shared__ float sm[];
     float* gdots = sm + (size_t)T * rank;
     int tid = threadIdx.x;
     int d0 = blockIdx.x * dims_pb;
-    for (int i = tid; i < T * rank; i += blockDim.x) sm[i] = low_act[i];
+    if (FUSE2) {
+        // hc_diet_stage2 folded in, its arithmetic verbatim (s-ascending sum, post-sum scale,
+        // the same silu / 2*sigmoid forms): low_act rows land in smem, block 0 writes inj.
+        for (int i = tid; i < T * rank; i += blockDim.x) {
+            int tok = i / rank, idx = i - tok * rank;
+            float acc = 0.0f;
+            for (int s = 0; s < streams; s++) acc += parts[((size_t)tok * streams + s) * rank + idx];
+            float g = acc * inv_streams;
+            sm[i] = g / (1.0f + expf(-g));
+        }
+        if (blockIdx.x == 0) {
+            for (int p = tid; p < n_inj * T; p += blockDim.x) {
+                int j = p / T, tok = p - j * T;
+                float acc = 0.0f;
+                for (int s = 0; s < streams; s++)
+                    acc += inj_parts[((size_t)tok * n_inj + j) * streams + s];
+                float g = acc * inv_streams;
+                inj_all[(size_t)j * T + tok] = 2.0f / (1.0f + expf(-g));
+            }
+        }
+    } else {
+        for (int i = tid; i < T * rank; i += blockDim.x) sm[i] = low_act[i];
+    }
     __syncthreads();
     int warp = tid >> 5;
     int lane = tid & 31;
@@ -5831,6 +5855,22 @@ __device__ __forceinline__ void hc_diet_stage3_mt_body(
             }
             mixed[(size_t)j * hidden + d] = acc * inv_streams;
         }
+    }
+}
+
+// hc_diet_stage2 + stage3_mt in one launch (t in 2..=12, rank % 8 == 0): bit-identical to the
+// pair. grid (ceil(hidden/dims_pb), 1, 1), block 256, smem as stage3_mt.
+extern "C" __global__ void hc_diet_stage23_mt_f32(
+        const unsigned long long* __restrict__ planes, const float* __restrict__ nw,
+        const float* __restrict__ inv_in, const unsigned short* __restrict__ wup,
+        const float* __restrict__ parts, const float* __restrict__ inj_parts,
+        float* __restrict__ inj_all, float* __restrict__ mixed,
+        int hidden, int rank, int streams, int dims_pb, int t, float inv_streams, int n_inj) {
+    switch (t) {
+#define HC_S23(N) case N: hc_diet_stage3_mt_body<N, true>(planes, nw, inv_in, wup, nullptr, mixed, hidden, rank, streams, dims_pb, inv_streams, parts, inj_parts, inj_all, n_inj); return;
+        HC_S23(2) HC_S23(3) HC_S23(4) HC_S23(5) HC_S23(6) HC_S23(7)
+        HC_S23(8) HC_S23(9) HC_S23(10) HC_S23(11) HC_S23(12)
+#undef HC_S23
     }
 }
 

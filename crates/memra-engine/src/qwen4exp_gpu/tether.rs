@@ -36,7 +36,7 @@ impl Matrix {
         let mut y = e.uninit(n * m)?;
         if let Some(slab) = w8s_slab_of(e, &self.w) {
             let yp = y.device_ptr_mut(&e.gpu.stream()).0;
-            w8s_launch(e, &slab, 0, x, k, &[(yp, m)], n)?;
+            w8s_launch_with(e, &slab, 0, x, k, &[(yp, m)], n, w8s_mma_tether_on())?;
             return Ok(y);
         }
         if n == 1 {
@@ -928,7 +928,7 @@ impl Tether {
             let w = ids.len();
             let mut logits = s.ws.take_f32(e, "tether.tlogits", n * w, 0)?;
             let yp = logits.device_ptr_mut(&e.gpu.stream()).0;
-            super::w8s_launch(e, slab, 0, head, H, &[(yp, w)], n)?;
+            super::w8s_launch_with(e, slab, 0, head, H, &[(yp, w)], n, w8s_mma_tether_on())?;
             let proposals = self.select(e, u, &logits, n, bonus, w, Some(ids));
             s.ws.put_f32("tether.tlogits", logits);
             return proposals;

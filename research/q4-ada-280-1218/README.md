@@ -133,3 +133,7 @@ Output identical to plain on 8/8 in every row. Best so far: depth 3 with the 64K
 | 6, cutoff 0.5 | 247.1 | 2.57 | 1.68 | 8.80 |
 
 Best: depth 5 with cutoff 0.3, 251.6 tok/s.
+21. **`hc23mt`: stages 2 and 3 of the verify read gate in one launch.** Bit-identical (output unchanged); depth 5 cutoff 0.3: 251.3 -> 251.9. Launch count is not where the hyper-connection time goes.
+22. **`w8smmatether`: Tether's own int8 slabs on tensor cores.** Tether's 2,048- and 4,096-row projections ran at 350 to 380 GB/s with five draft rows on the warp-per-row kernel. On `qmatvec_w8s_mma4_f32` (f16 activations, draft only): draft 1.56 -> 1.42 ms per round, acceptance unchanged (1,283 of 1,976 both ways), depth 5 cutoff 0.3 251.9 -> 255.0 tok/s, output identical to plain on 8/8. `graph=1` lifts plain decode 131.3 -> 141.0 and leaves the spec path unchanged, so the probes now run with it.
+
+Best so far: 255.0 tok/s (seams `kvq,idxq=q8,trunkw8=0,graph=1,w8s,w8tether,projb16,w8smma,hc23mt,w8smmatether`, the n-gram table in RAM, the 64K Tether trim, draft depth 5 admitted at confidence 0.3).
