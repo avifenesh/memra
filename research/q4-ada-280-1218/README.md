@@ -68,3 +68,4 @@ Greedy Tether output must equal plain greedy output token for token on all eight
 | depth 4, all four | 132.8 | 2.65 | 3.90 | 16.68 |
 
 Since the lane began: Tether depth 2 133.3 -> 153.1 (+15%).
+8. **`w8tether`: Tether's own projections from an int8 copy.** Depth 2, all four probes armed: draft 3.63 -> 3.35 ms per round, acceptance unchanged (1,114 of 1,814), decode 153.1 -> 153.8 (noise level); depth 3 145.8 -> 144.3. Output identical to plain at every depth. Left off.
