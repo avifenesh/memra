@@ -140,3 +140,7 @@ Best so far: 255.0 tok/s (seams `kvq,idxq=q8,trunkw8=0,graph=1,w8s,w8tether,proj
 23. **`shexpar`: the shared expert on a side stream.** The routed experts' EXL3 kernels and the shared expert (int8 gate/up, SiLU, int8 down, input gate: five small launches per layer, about 0.75 ms per round) are independent within a MoE layer. Under the seam, decode and verify rows fork the shared expert onto a second stream (the runtime's stream override, an event at fork and one at join, both legal inside graph capture) and the main stream only does the final add after the join. Same kernels, identical values: output equal to the run without it on 8/8, plain and Tether. Depth 5 cutoff 0.3: 254.9 -> 264.1 tok/s (verify 9.22 -> 8.85 ms per round); plain unchanged at 141.
 
 Best so far: 264.1 tok/s.
+
+## Artifacts
+
+The lane's model artifacts live in `Avifenesh/Qwen4-35B-A3B-4090-lane` (Hugging Face, commit 1a07a65f): the NVFP4 n-gram table, the Tether retrained on the EXL3 target, and the 64K trim list, with SHA256SUMS.
