@@ -8953,6 +8953,21 @@ fn stacked_rows_w8(
     let Some(stack) = stack else {
         return Ok(false);
     };
+    // w8s: every part of the projection group in ONE launch at any t <= 12 (the per-part
+    // launches it replaces read the same rows; each token's chain is unchanged).
+    if t <= 12 && parts.len() <= 4 {
+        if let Some(slab) = w8s_lookup(e, stack) {
+            let stream = e.gpu.stream();
+            if parts.iter().all(|&(buf, r)| buf.len() >= t * r) {
+                let flat: Vec<(u64, usize)> = parts
+                    .iter()
+                    .map(|&(buf, r)| (buf.device_ptr(&stream).0, r))
+                    .collect();
+                w8s_launch(e, &slab, 0, x, in_f, &flat, t)?;
+                return Ok(true);
+            }
+        }
+    }
     if !(2..=8).contains(&t) || !proj_stack_on() || !trunk_bf16_on() || !w8t_on() {
         return Ok(false);
     }

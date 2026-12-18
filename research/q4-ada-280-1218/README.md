@@ -34,10 +34,11 @@ Largest kernel items per round: dense int8 3.3 ms (311 launches: q, k, v, the fo
 1. **Packed EXL3 dense (`x3dense`), negative.** Running the checkpoint's own K8 trellises through `memra_exl3_apply_rows` instead of the bf16 twin: plain 100.6 -> 93.8 tok/s with the same text. The GDN projections could not be served this way: their rows are reordered after load (a twin check refused all 90 at relative error above 1). Each packed call is three launches, which costs more than the bytes it saves on these shapes.
 2. **`w8s`: weight-only int8 dense twin.** int8 with one f32 absmax scale per 32 weights, f32 activations, one kernel for 1 to 12 rows whose per-token chain does not depend on the row count (verify rows equal the t == 1 row). 160 slabs, 1.48 GiB; worst relative difference to the bf16 twin 2.1%. Plain +14% (99.0 -> 112.9). Tether acceptance drops slightly (2.29 -> 2.23 tokens per round at depth 2): Tether was trained on bf16 states. The fidelity panel has not been run on it yet.
 3. **`pinh2d`: step-pool uploads staged through a page-locked ring, neutral.** Token-identical output, same speed: the pageable uploads were not on the critical path.
+4. **One w8s launch per projection group at every t (`stacked_rows_w8` arm).** Tether depth 2: 136.1 -> 141.8 tok/s (verify 12.78 -> 12.17 ms per round); depth 3: 129.9 -> 134.4; depth 4: 124.4. All eight continuations identical to the per-part launches.
 
 ## Next, in order of expected milliseconds
 
-1. One launch per projection group in verify (w8s multi-part at t > 1): about 150 fewer launches per round.
+1. (done, item 4 above)
 2. Fuse the hyper-connection stages (4 kernels -> 2) for t = 1 and verify.
 3. Verify and draft graphs (the Ada `vgraph` patch gave +4.8%); draft head trimmed to a frequent-token vocabulary for Tether.
 4. Expert banks: fold the input and output rotations into the bank kernels.
