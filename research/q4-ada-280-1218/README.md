@@ -37,15 +37,15 @@ Largest kernel items per round: dense int8 3.3 ms (311 launches: q, k, v, the fo
 4. **One w8s launch per projection group at every t (`stacked_rows_w8` arm).** Tether depth 2: 136.1 -> 141.8 tok/s (verify 12.78 -> 12.17 ms per round); depth 3: 129.9 -> 134.4; depth 4: 124.4. All eight continuations identical to the per-part launches.
 5. **What w8s costs in fidelity.** `qwen4exp_ids` now has a teacher-forced `score` mode: the prefix through chunked prefill, then every later position in forwards of at most 12 rows, so the decode and verify programs produce the logits. On the eight prompts plus 128 tokens of the bf16 trunk's own continuation each (1,024 positions), w8s against the bf16 twin: KL mean 0.0081, p99 0.160, max 0.454, top-1 97.4%. That is the expected price of absmax int8 on groups of 32 (step near 0.02 sigma, about five times bf16's per-weight error; bf16 itself costs about 0.0004 against the F32 reconstruction). An MSE clip search over eight scales changed no group: at 8 bits clipping never pays. The published build sits at about 0.031 against BF16, so w8s alone would add roughly a quarter; it only makes sense inside a quant plan that spends the freed memory (about 1.2 GB once the bf16 twins go) on expert bits, where the 4.43-bpw candidate bought -0.013.
 
-## Next, in order of expected milliseconds
+## Next
 
-1. (done, item 4 above)
-2. Fuse the hyper-connection stages (4 kernels -> 2) for t = 1 and verify.
-3. Verify and draft graphs (the Ada `vgraph` patch gave +4.8%); draft head trimmed to a frequent-token vocabulary for Tether.
-4. Expert banks: fold the input and output rotations into the bank kernels.
-5. Dense below 8 bits (6-bit) once the panel KL of `w8s` is known, and a quant plan that frees VRAM for context.
-6. Tether retrained on the final quant (Myron), then its own weights in int8.
-7. Context: host-resident KV for the QSA layers (the indexer reads 2,048 positions per layer per step), then a second session.
+Current best (Tether depth 2, w8s + grouped launches + the four Ada probes): 153.1 tok/s, 2.23 tokens per round, about 15 ms per round of which about 10 ms is kernels. Profile of that round with graph nodes traced: dense int8 2.24 ms, hyper-connection stages 1.6 ms, experts 1.56 ms, head 1.04 ms (verify 0.57, Tether's full-vocabulary draft head 0.47), Tether bf16 projections 0.96 ms, GDN scan 0.49 ms, per-row f32 cuBLAS 0.43 ms.
+
+Two tracks:
+
+**A. Acceptance: retrain Tether on the quantized target.** Tether's training validation reached about 4.18 expected tokens per cycle against the FP8 target; against the EXL3 24 GB build on the 4090 it delivers 2.23 at depth 2 and 2.65 at depth 4. The trainer (`tether-qwen4/scripts/train_qwen4_tether_vllm.py`) runs the target live in vLLM. Plan: decode the EXL3 build to full weights (the quantized values), store them as FP8 with `myron quant export`, train against that target (warm start from v4 mega-final) on an instabox PRO 6000, then measure acceptance here. Retrain again after the final requant with the same script.
+
+**B. Round cost.** In order of expected milliseconds: hyper-connection weights to int8 with a faster kernel (about 0.8); a trimmed draft head for Tether (about 0.4); index_qk_proj on a twin instead of per-row f32 cuBLAS (about 0.3); w8s at 3 rows from 660 to about 850 GB/s (about 0.5); expert banks. Then the quant plan (dense below 8 bits only if the KL budget allows, the freed memory to expert bits and context), and host-resident KV for 1M context and a second session.
 
 ## Correctness gate used for every change
 
