@@ -46,3 +46,11 @@ Largest kernel items per round: dense int8 3.3 ms (311 launches: q, k, v, the fo
 5. Dense below 8 bits (6-bit) once the panel KL of `w8s` is known, and a quant plan that frees VRAM for context.
 6. Tether retrained on the final quant (Myron), then its own weights in int8.
 7. Context: host-resident KV for the QSA layers (the indexer reads 2,048 positions per layer per step), then a second session.
+
+## Correctness gate used for every change
+
+Greedy Tether output must equal plain greedy output token for token on all eight prompts (it does on the baseline, with w8s, with the grouped launches and with hcw), and a seam that claims to be data movement only must reproduce the previous tokens exactly.
+
+## More experiments
+
+6. **`hcw` (warp-row hyper-gate stage 1) with the warp-batch kernel for verify rows.** Bit-identical between decode and verify (Tether output equals plain on 8/8), but no faster: plain 113.0 (from 112.9), Tether depth 2 138.0 (from 141.8). Left off. Found on the way: the warp-batch stage-1 kernel needs the dynamic shared-memory opt-in above 48 KB (t >= 7 rows), which the batched path never set; fixed.
