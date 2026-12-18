@@ -678,6 +678,7 @@ struct Args {
     rewind_bit: usize,
     /// Replay an exact (t,keep) round pattern across rewinds (mtp11 diagnosis).
     rewind_replay: Option<PathBuf>,
+    verify_conv: bool,
     /// Spec byte-identity gate over n tokens per prompt (requires --prompts; implies
     /// --mtp): plain greedy chain vs spec_generate chain, token for token.
     spec_gate: usize,
@@ -878,6 +879,7 @@ fn parse_args() -> Res<Args> {
         verify_bit_deep: 0,
         rewind_bit: 0,
         rewind_replay: None,
+        verify_conv: false,
         spec_gate: 0,
         spec_ab: None,
         spec_k: 4,
@@ -994,7 +996,8 @@ fn parse_args() -> Res<Args> {
                 args.opts.load_mtp = true;
                 args.draft_gate = true;
             }
-            "--rewind-bit-replay" => {
+            "--rewind-bit-replay" | "--rewind-bit-replay-conv" => {
+                args.verify_conv = flag == "--rewind-bit-replay-conv";
                 args.opts.load_mtp = true;
                 args.rewind_replay = Some(PathBuf::from(value("--rewind-bit-replay")?));
             }
@@ -3030,6 +3033,7 @@ fn main() -> Res<()> {
             let mut mismatched = 0usize;
             let mut first_bad: i64 = -1;
             let mut first_bad_round: i64 = -1;
+            memra_engine::qwen4exp_gpu::verify_conv::arm(args.verify_conv)?;
             for (ri, &(t_r, keep_r)) in pattern.iter().enumerate() {
                 if rows_done >= n {
                     break;
@@ -3064,6 +3068,13 @@ fn main() -> Res<()> {
                     model.verify_rewind(&engine, &mut sc, keep_r)?;
                 }
                 rows_done += keep_r;
+            }
+            if let Some(n) = memra_engine::qwen4exp_gpu::verify_conv::dispatches() {
+                memra_engine::qwen4exp_gpu::verify_conv::arm(false)?;
+                receipt.push_str(&format!("# verify_conv_launches={n}\n"));
+                if n == 0 {
+                    return Err("verify conv probe did not engage".into());
+                }
             }
             let pass = mismatched == 0;
             receipt.push_str(&format!(

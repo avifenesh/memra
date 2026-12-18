@@ -69,6 +69,7 @@ use crate::Engine;
 mod block_draft;
 mod exl3;
 mod tether;
+pub mod verify_conv;
 pub use block_draft::BlockDraft;
 pub use exl3::gate_exl3_routed;
 pub use tether::Tether;
@@ -16898,10 +16899,10 @@ impl Qwen4ExpGpu {
         })?;
 
         let o = prof_section(e, "gdn.conv_scan", || {
-            // Verify stash: the pre-chunk conv history + the chunk's raw rows are the
-            // rewind rebuild inputs (pure retains — no kernel sees them). Kept OUTSIDE the
-            // segment graph: they are the only part whose destination is the stash itself.
-            if let Some(st) = stash.as_deref_mut() {
+            // Only exact, armed verification owns both rewind inputs. A single
+            // channel owner can save them, convolve, and roll before the scan.
+            let fused_conv = stash.is_some() && verify_conv::enabled(t, kernel, conv_dim);
+            if let Some(st) = stash.as_deref_mut().filter(|_| !fused_conv) {
                 e.copy_range_into(&mut st.conv_pre, 0, conv, 0, pad * conv_dim)?;
                 e.copy_range_into(&mut st.qkv_rows, 0, &qkv, 0, t * conv_dim)?;
             }
@@ -16909,16 +16910,27 @@ impl Qwen4ExpGpu {
             // capture region opens; addresses are stable from here on.
             let mut conv_out = ws.take_f32(e, "gdn.conv_out", t * conv_dim, 0)?;
             let mut o = ws.take_f32(e, "gdn.o", t * nv * hv, 0)?;
-            let mut tmp = if t >= pad {
+            let mut tmp = if t >= pad || fused_conv {
                 None
             } else {
                 Some(ws.take_f32(e, "gdn.tmp", (pad - t) * conv_dim, 0)?)
             };
             let scale = 1.0 / (hk as f32).sqrt();
             let step_ok = gdn_step_on() && hk % 32 == 0 && hk <= 1024;
-            // The dwconv -> per-column scan -> conv-history roll chain, as ONE callable
-            // unit so the eager arm and the captured arm run the IDENTICAL launch
-            // sequence (the graph A/B's bit-identity is by construction, not by review).
+            if fused_conv {
+                let st = stash.as_deref_mut().ok_or("missing verify conv stash")?;
+                verify_conv::launch(
+                    e,
+                    &qkv,
+                    conv,
+                    &gdn.conv_w,
+                    &mut conv_out,
+                    &mut st.conv_pre,
+                    &mut st.qkv_rows,
+                    t,
+                    conv_dim,
+                )?;
+            }
             //
             // Decode-step twin (perf round 3): one state element per thread instead of
             // one state row — geometry guard keeps the tiny plan (hk 4) on the naive
@@ -16934,19 +16946,21 @@ impl Qwen4ExpGpu {
                          o: &mut CudaSlice<f32>,
                          tmp: Option<&mut CudaSlice<f32>>|
              -> Res<()> {
-                launch_dwconv(
-                    eng,
-                    &qkv,
-                    conv,
-                    &gdn.conv_w,
-                    conv_out,
-                    t,
-                    pad,
-                    conv_dim,
-                    kernel,
-                    1,
-                    1,
-                )?;
+                if !fused_conv {
+                    launch_dwconv(
+                        eng,
+                        &qkv,
+                        conv,
+                        &gdn.conv_w,
+                        conv_out,
+                        t,
+                        pad,
+                        conv_dim,
+                        kernel,
+                        1,
+                        1,
+                    )?;
+                }
                 match states_snap {
                     Some(states) if step_ok && gdn_mt_on() => {
                         launch_gdn_scan_step_multi(
@@ -17005,16 +17019,8 @@ impl Qwen4ExpGpu {
                         )?;
                     }
                 }
-                // conv history <- last `pad` raw qkv rows (zeros keep their place when
-                // t < pad).
-                if t >= pad {
-                    eng.copy_range_into(conv, 0, &qkv, (t - pad) * conv_dim, pad * conv_dim)?;
-                } else {
-                    let keep = pad - t;
-                    let tmp = tmp.ok_or("qwen4exp_gpu: gdn conv roll needs the tmp slot")?;
-                    eng.copy_range_into(tmp, 0, conv, t * conv_dim, keep * conv_dim)?;
-                    eng.copy_range_into(conv, 0, tmp, 0, keep * conv_dim)?;
-                    eng.copy_range_into(conv, keep * conv_dim, &qkv, 0, t * conv_dim)?;
+                if !fused_conv {
+                    verify_conv::roll(eng, conv, &qkv, tmp, t, pad, conv_dim)?;
                 }
                 Ok(())
             };
