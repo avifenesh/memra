@@ -117,3 +117,19 @@ Tether output identical to plain on 8/8 at every depth; against the previous pla
 | depth 3, 96K trim | 236.7 | 2.53 | 1.38 | 9.34 |
 
 Output identical to plain on 8/8 in every row. Best so far: depth 3 with the 64K trim, 237.5 tok/s.
+20. **Admitting only Tether's confident prefix.** A verify row costs about 1 ms, so a deeper draft pays only where Tether is likely right. The probe's per-request `cutoff` keeps the draft prefix whose selector confidence stays at or above the cutoff; `fixed_cost` picks the length that maximizes expected tokens per (fixed cost + rows). With the 64K trim and the seams of item 19, output identical to plain on 8/8 in every case:
+
+| Draft depth, admission | Decode tok/s | Tokens per round | Draft ms | Verify ms |
+| --- | ---: | ---: | ---: | ---: |
+| 3, all (item 19) | 237.5 | 2.52 | 1.30 | 9.32 |
+| 3, cutoff 0.3 | 249.2 | 2.46 | 1.28 | 8.59 |
+| 4, cutoff 0.3 | 249.0 | 2.61 | 1.41 | 9.06 |
+| 4, cutoff 0.4 | 248.9 | 2.53 | 1.40 | 8.80 |
+| 4, cutoff 0.5 | 247.3 | 2.46 | 1.40 | 8.59 |
+| 4, fixed cost 6 | 247.1 | 2.63 | 1.43 | 9.23 |
+| 5, cutoff 0.3 | 251.6 | 2.70 | 1.55 | 9.24 |
+| 5, cutoff 0.4 | 251.3 | 2.62 | 1.54 | 8.95 |
+| 5, fixed cost 5 | 249.7 | 2.69 | 1.55 | 9.28 |
+| 6, cutoff 0.5 | 247.1 | 2.57 | 1.68 | 8.80 |
+
+Best: depth 5 with cutoff 0.3, 251.6 tok/s.
