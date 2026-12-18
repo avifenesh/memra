@@ -104,3 +104,16 @@ Best: Tether depth 2 at 229.3 tok/s (seams `kvq,idxq=q8,trunkw8=0,graph=0,w8s,w8
 | depth 4 | 198.5 -> 214.7 | 2.67 -> 2.71 | 1.97 | 11.67 -> 10.80 |
 
 Tether output identical to plain on 8/8 at every depth; against the previous plain build, teacher-forced KL 0.0031 (p99 0.071, top-1 98.7%) for the f16 rounding. Small at depth 2, real at depth 3 and 4. Kept behind the seam.
+18. **`hc8`: hyper-connection weights in int8, negative.** Every hc-diet kernel (decode stage 1 and 2+3, verify stage 1 and 3) reading int8 copies (absmax per 32, 0.36 GiB for the 242 gate slabs) instead of the bf16 twins: plain 131.0 -> 135.2 but depth 2 229.7 -> 229.0 (verify only 8.26 -> 8.16 ms; these kernels are latency-bound, not byte-bound), and teacher-forced KL 0.0106 (p99 0.20, top-1 97.3%) against the bf16 gates. Dropped.
+19. **A token-level trimmed draft head for Tether.** `tools/tokfreq.py` ranks tokens by frequency over 29.3 M tokens of Tether's harvest; the top 65,536 (`tether-trim-64k.txt`) cover 98.7%. `Tether::arm_trim` decodes those rows once from the EXL3 head (the head applied to basis vectors), rounds them to bf16 and stores a w8s int8 slab (144 MiB); Tether's top-16 runs over it and maps back to token ids (ascending, so ties order as before). `MEMRA_Q4E_TETHER_TRIM` arms it in `qwen4exp_ids`.
+
+| Program (table in RAM, w8tether, projb16, w8smma) | Decode tok/s | Tokens per round | Draft ms | Verify ms |
+| --- | ---: | ---: | ---: | ---: |
+| depth 2, full head | 230.3 | 2.25 | 1.53 | 8.24 |
+| depth 2, 64K trim | 236.6 | 2.24 | 1.21 | 8.24 |
+| depth 2, 96K trim | 235.4 | 2.25 | 1.30 | 8.25 |
+| depth 3, full head | 229.5 | 2.53 | 1.72 | 9.35 |
+| depth 3, 64K trim | 237.5 | 2.52 | 1.30 | 9.32 |
+| depth 3, 96K trim | 236.7 | 2.53 | 1.38 | 9.34 |
+
+Output identical to plain on 8/8 in every row. Best so far: depth 3 with the 64K trim, 237.5 tok/s.

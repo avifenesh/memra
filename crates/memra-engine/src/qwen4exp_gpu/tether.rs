@@ -100,6 +100,9 @@ pub struct Tether {
     succ: Vec<u8>,
     ones: F,
     gdn_scale: F,
+    /// Optional trimmed draft head (`arm_trim`): int8 rows of the target head for a token
+    /// subset, ascending ids. Draft quality only; the verify head stays full-vocabulary.
+    trim: Option<(super::W8sSlab, Vec<u32>)>,
 }
 
 struct Loader<'a> {
@@ -496,6 +499,7 @@ impl Tether {
                 .to_vec(),
             ones: e.htod(&[1.; H])?,
             gdn_scale: e.htod(&[1. / 128.; 128])?,
+            trim: None,
         })
     }
 
@@ -537,14 +541,30 @@ impl Tether {
         Ok((u, head))
     }
 
-    fn select(&self, e: &Engine, u: &F, logits: &F, n: usize, bonus: u32) -> Res<TetherSelection> {
-        // The selector always takes 16 candidates over the full physical head.
-        // Use the exact warp merge (descending score, then ascending token ID).
+    fn select(
+        &self,
+        e: &Engine,
+        u: &F,
+        logits: &F,
+        n: usize,
+        bonus: u32,
+        width: usize,
+        map: Option<&[u32]>,
+    ) -> Res<TetherSelection> {
+        // The selector takes 16 candidates over the head (full, or the trimmed rows whose
+        // ascending ids keep the tie order). Exact warp merge (score desc, then id asc).
         let (vals, ids) = e
-            .topk_rows_warp(logits, n, V, 16)?
+            .topk_rows_warp(logits, n, width, 16)?
             .ok_or("Tether requires the top-16 warp selector")?;
         let proj = self.selector.apply(e, u, n)?;
-        let ids = e.dtoh_u32(&ids)?;
+        let mut ids = e.dtoh_u32(&ids)?;
+        if let Some(map) = map {
+            for id in ids.iter_mut() {
+                *id = *map
+                    .get(*id as usize)
+                    .ok_or("Tether trim row out of range")?;
+            }
+        }
         dflash2_guard_candidates(&ids, 248077, "Tether")?;
         let (vals, proj) = e.dtoh_pair(&vals, &proj)?;
         if !vals.iter().chain(&proj).all(|x| x.is_finite()) {
@@ -558,6 +578,59 @@ impl Tether {
             confidence,
             candidates: ids,
         })
+    }
+
+    /// Arm a trimmed draft head over `ids` (target vocabulary ids below the sampling tail).
+    /// The rows are decoded once from the EXL3 head (head applied to basis vectors), rounded
+    /// to bf16 and stored as a w8s int8 slab. Changes what Tether proposes, never the output.
+    pub fn arm_trim(&mut self, e: &Engine, m: &Qwen4ExpGpu, ids: &[u32]) -> Res<()> {
+        let head = m
+            .exl3_head
+            .as_ref()
+            .ok_or("Tether trim needs the EXL3 head")?;
+        let mut ids: Vec<u32> = ids
+            .iter()
+            .copied()
+            .filter(|&i| (i as usize) < 248077)
+            .collect();
+        ids.sort_unstable();
+        ids.dedup();
+        let n = ids.len();
+        if n == 0 || n % 32 != 0 {
+            return Err("Tether trim wants a nonzero multiple of 32 ids".into());
+        }
+        const B: usize = 64;
+        let mut rows = vec![0u16; n * H];
+        let mut ws = super::StepPool::default();
+        let mut y = e.uninit(B * V)?;
+        for j0 in (0..H).step_by(B) {
+            let mut basis = vec![0f32; B * H];
+            for b in 0..B {
+                basis[b * H + j0 + b] = 1.0;
+            }
+            let x = e.htod(&basis)?;
+            head.apply(e, &mut ws, &x, &mut y, B)?;
+            let host = e.dtoh(&y)?;
+            for (r, &id) in ids.iter().enumerate() {
+                for b in 0..B {
+                    let v = host[b * V + id as usize];
+                    // round to nearest even bf16
+                    let bits = v.to_bits();
+                    let round = ((bits >> 16) & 1) + 0x7fff;
+                    rows[r * H + j0 + b] = ((bits + round) >> 16) as u16;
+                }
+            }
+        }
+        let bytes: Vec<u8> = rows.iter().flat_map(|v| v.to_le_bytes()).collect();
+        let b16 = e.htod_bytes(&bytes)?;
+        let slab = super::w8s_build(e, &b16, H)?;
+        e.gpu.stream().synchronize()?;
+        eprintln!(
+            "[tether-trim] {n} draft-head rows, {:.1} MiB int8",
+            (slab.q.len() + 4 * slab.s.len()) as f64 / (1u64 << 20) as f64
+        );
+        self.trim = Some((slab, ids));
+        Ok(())
     }
 
     pub(super) fn validate(&self, m: &Qwen4ExpGpu) -> Res<()> {
@@ -851,9 +924,18 @@ impl Tether {
         bonus: u32,
         capture: Option<&Path>,
     ) -> Res<TetherSelection> {
+        if let Some((slab, ids)) = self.trim.as_ref() {
+            let w = ids.len();
+            let mut logits = s.ws.take_f32(e, "tether.tlogits", n * w, 0)?;
+            let yp = logits.device_ptr_mut(&e.gpu.stream()).0;
+            super::w8s_launch(e, slab, 0, head, H, &[(yp, w)], n)?;
+            let proposals = self.select(e, u, &logits, n, bonus, w, Some(ids));
+            s.ws.put_f32("tether.tlogits", logits);
+            return proposals;
+        }
         let mut logits = s.ws.take_f32(e, "tether.logits", n * V, 0)?;
         m.project_head(e, &mut s.ws, head, &mut logits, n)?;
-        let proposals = self.select(e, u, &logits, n, bonus)?;
+        let proposals = self.select(e, u, &logits, n, bonus, V, None)?;
         if let Some(dir) = capture {
             save(e, dir, "u", u)?;
             save(e, dir, "head", head)?;
@@ -984,7 +1066,9 @@ impl Tether {
             let (u, head) = self.finish(e, &h, n)?;
             check("u", &u)?;
             check("head", &head)?;
-            let ids = self.select(e, &u, &e.htod(&logits[..n * V])?, n, 314)?.path;
+            let ids = self
+                .select(e, &u, &e.htod(&logits[..n * V])?, n, 314, V, None)?
+                .path;
             if ids != path[..n] {
                 return Err(format!("Tether width {n} selector mismatch: {ids:?}").into());
             }

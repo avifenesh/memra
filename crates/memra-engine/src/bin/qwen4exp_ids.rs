@@ -99,11 +99,18 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         return Err("loaded MTP block does not match selected drafter".into());
     }
     let target_pool = pool_sample(&e);
-    let t4 = if tether {
+    let mut t4 = if tether {
         Some(q::Tether::load(&e, Path::new(&args[5]))?)
     } else {
         None
     };
+    if let (Some(t), Some(file)) = (t4.as_mut(), std::env::var_os("MEMRA_Q4E_TETHER_TRIM")) {
+        let ids = std::fs::read_to_string(file)?
+            .split_whitespace()
+            .map(str::parse)
+            .collect::<Result<Vec<u32>, _>>()?;
+        t.arm_trim(&e, &model, &ids)?;
+    }
     let d2 = if block && !tether {
         Some(memra_engine::dflash::DflashDraft::load_causal_dflash2(
             &e,
