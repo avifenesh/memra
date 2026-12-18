@@ -1156,6 +1156,9 @@ struct StepPool {
     topk_out: Vec<(u32, f32)>,
     /// Row stride of `topk_out` (>= topk_k: the warp-sharded kernel's k bucket).
     topk_stride: usize,
+    /// `shexpar`: the shared expert of the current MoE layer runs on the side stream; the
+    /// event its last launch recorded, joined by `moe_shared_tail`.
+    shexp_join: Option<cudarc::driver::CudaEvent>,
 }
 
 /// Per-stream slot names (hc_count is 4 on the artifact, 2 on the tiny plan; the loader
@@ -4449,6 +4452,7 @@ pub fn seam_state(name: &str) -> Option<bool> {
         "w8smma" => w8s_mma_on(),
         "hc23mt" => hc23mt_on(),
         "w8smmatether" => w8s_mma_tether_on(),
+        "shexpar" => shexpar_on(),
         "pinh2d" => pin_h2d_on(),
         "hcw" => hc_warp_rows_on(),
         "pfgroup" => prefill_moe_grouped_on(),
@@ -4600,6 +4604,7 @@ fn seam_dispatch(name: &str, on: bool, value: Option<&str>, apply: bool) -> bool
         "w8smma" => seam!(set_w8s_mma(on)),
         "hc23mt" => seam!(set_hc23mt(on)),
         "w8smmatether" => seam!(set_w8s_mma_tether(on)),
+        "shexpar" => seam!(set_shexpar(on)),
         "pinh2d" => seam!(set_pin_h2d(on)),
         "hcw" => seam!(set_hc_warp_rows(on)),
         "pfgroup" => seam!(set_prefill_moe_grouped(on)),
@@ -8429,6 +8434,20 @@ pub fn set_w8s_mma_tether(on: bool) {
 
 fn w8s_mma_tether_on() -> bool {
     W8S_MMA_TETHER.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+/// `shexpar` (Ada lane 2026-12-18, default OFF): decode and verify rows (t <= 12) run the
+/// shared expert on a side stream concurrently with the routed experts (event fork/join;
+/// same kernels, identical values).
+pub const SHEXPAR_DEFAULT: bool = false;
+static SHEXPAR: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(SHEXPAR_DEFAULT);
+
+pub fn set_shexpar(on: bool) {
+    SHEXPAR.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+fn shexpar_on() -> bool {
+    SHEXPAR.load(std::sync::atomic::Ordering::Relaxed)
 }
 
 /// The registered int8 copy of a slab, whichever seam built it.
@@ -18330,6 +18349,13 @@ impl Qwen4ExpGpu {
         let experts = moe.plan.expert_count as usize;
         let selected = moe.plan.experts_per_token as usize;
         let ff = moe.plan.expert_intermediate_size as usize;
+        if shexpar_on() {
+            // Create the side stream outside any capture (prefill runs eager first).
+            let _ = e.gpu.phase_pair(1)?;
+            if t <= 12 && ws.shexp_join.is_none() {
+                self.moe_shared_fork(e, ws, moe, mixed, t)?;
+            }
+        }
 
         // Device router engage (devtwin lane): grouped dispatch only — those consumers
         // read device sel/w(/tok) arrays, so the route never crosses. NVFP4 (trunk):
@@ -19847,6 +19873,106 @@ impl Qwen4ExpGpu {
 
     /// Shared expert, sigmoid input gate (Qwen3NextSparseMoeBlock convention) — the
     /// common tail of both routed-expert executors.
+    /// `shexpar`: the shared expert's projections on the side stream, concurrent with the
+    /// routed experts on the main stream (same kernels and values; joined by an event in
+    /// `moe_shared_tail`, which does the final add on the main stream).
+    fn moe_shared_fork(
+        &self,
+        e: &Engine,
+        ws: &mut StepPool,
+        moe: &MoeW,
+        mixed: &CudaSlice<f32>,
+        t: usize,
+    ) -> Res<()> {
+        let hidden = self.hidden;
+        let sff = moe
+            .plan
+            .shared
+            .as_ref()
+            .map(|s| s.intermediate_size as usize)
+            .unwrap_or(0);
+        if sff == 0 || !micro_shexp_on() || moe.shared_gu_b16.is_none() {
+            return Ok(());
+        }
+        let main = e.gpu.stream();
+        let start = main.record_event(None)?;
+        let (side, blas) = e.gpu.phase_pair(1)?;
+        side.wait(&start)?;
+        {
+            let _guard = memra_runtime::push_stream_override(side.clone(), blas);
+            let mut gate = ws.take_f32(e, "moe.shx.gate", t * sff, 0)?;
+            let mut up = ws.take_f32(e, "moe.shx.up", t * sff, 0)?;
+            if !stacked_rows_w8(
+                e,
+                moe.shared_gu_b16.as_ref(),
+                mixed,
+                &[(&gate, sff), (&up, sff)],
+                hidden,
+                t,
+            )? {
+                if let (true, Some(stack)) = (
+                    t == 1 && proj_stack_on() && trunk_bf16_on(),
+                    moe.shared_gu_b16.as_ref(),
+                ) {
+                    launch_qmatvec_bf16w_multi4(
+                        e,
+                        stack,
+                        mixed,
+                        &[(&gate, sff), (&up, sff)],
+                        hidden,
+                    )?;
+                } else {
+                    self.linear_trunk_stacked_into(
+                        e,
+                        &moe.shared_gate,
+                        &moe.shared_gu_b16,
+                        0,
+                        mixed,
+                        &mut gate,
+                        t,
+                        hidden,
+                        sff,
+                    )?;
+                    self.linear_trunk_stacked_into(
+                        e,
+                        &moe.shared_up,
+                        &moe.shared_gu_b16,
+                        sff,
+                        mixed,
+                        &mut up,
+                        t,
+                        hidden,
+                        sff,
+                    )?;
+                }
+            }
+            let mut act = ws.take_f32(e, "moe.shx.act", t * sff, 0)?;
+            e.silu_mul(&gate, &up, &mut act, t * sff)?;
+            let mut shared = ws.take_f32(e, "moe.shx.down", t * hidden, 0)?;
+            self.linear_trunk_into(
+                e,
+                &moe.shared_down,
+                &moe.shared_down_b16,
+                &act,
+                &mut shared,
+                t,
+                sff,
+                hidden,
+            )?;
+            if let Some(input_gate) = moe.shared_input_gate.as_ref() {
+                let mut g = ws.take_f32(e, "moe.shx.g", t, 0)?;
+                e.sigmoid_dot_rows_into(mixed, input_gate, &mut g, hidden, t)?;
+                ws.put_f32("moe.shx.g", g);
+            }
+            ws.put_f32("moe.shx.gate", gate);
+            ws.put_f32("moe.shx.up", up);
+            ws.put_f32("moe.shx.act", act);
+            ws.put_f32("moe.shx.down", shared);
+        }
+        ws.shexp_join = Some(side.record_event(None)?);
+        Ok(())
+    }
+
     fn moe_shared_tail(
         &self,
         e: &Engine,
@@ -19857,6 +19983,20 @@ impl Qwen4ExpGpu {
         t: usize,
     ) -> Res<CudaSlice<f32>> {
         let hidden = self.hidden;
+        if let Some(done) = ws.shexp_join.take() {
+            e.gpu.stream().wait(&done)?;
+            let shared = ws.take_f32(e, "moe.shx.down", t * hidden, 0)?;
+            if moe.shared_input_gate.is_some() {
+                let g = ws.take_f32(e, "moe.shx.g", t, 0)?;
+                e.add_scaled_rows(&shared, &g, &mut out, hidden, t)?;
+                ws.put_f32("moe.shx.g", g);
+            } else {
+                let mut view = out.slice_mut(0..t * hidden);
+                e.axpy_into(&shared, 1.0, &mut view, t * hidden)?;
+            }
+            ws.put_f32("moe.shx.down", shared);
+            return Ok(out);
+        }
         let sff = moe
             .plan
             .shared
