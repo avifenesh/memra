@@ -127,6 +127,8 @@ struct QsaW {
     q_norm: Option<CudaSlice<f32>>,
     k_norm: Option<CudaSlice<f32>>,
     idx_proj: CudaSlice<f32>, // [(ih+ikv)*id, H]
+    /// `projb16`: exact bf16 twin of `idx_proj` (decode and verify rows, t <= 12).
+    idx_proj_b16: Option<CudaSlice<u8>>,
     /// Indexer norms live host-side: the selection is a host twin of
     /// `memra_reference::micro_block_selection_mask`.
     idx_q_norm: Vec<f32>,
@@ -481,6 +483,9 @@ struct PleW {
     plan: PleEmbeddingPlan,
     key_proj: Vec<CudaSlice<f32>>, // per-stream [H, embed] row slices of [wide, embed]
     value_proj: CudaSlice<f32>,    // [H, embed]
+    /// `projb16`: exact bf16 twins of `value_proj` and each `key_proj` slice.
+    value_b16: Option<CudaSlice<u8>>,
+    key_b16: Vec<Option<CudaSlice<u8>>>,
     norm_key: Vec<CudaSlice<f32>>, // per-stream [H]
     norm_query: Vec<CudaSlice<f32>>,
     norm_conv: Vec<CudaSlice<f32>>,
@@ -4440,6 +4445,7 @@ pub fn seam_state(name: &str) -> Option<bool> {
         "trunkw8" => trunk_w8_on(),
         "w8s" => w8s_on(),
         "w8tether" => w8_tether_on(),
+        "projb16" => proj_b16_on(),
         "pinh2d" => pin_h2d_on(),
         "hcw" => hc_warp_rows_on(),
         "pfgroup" => prefill_moe_grouped_on(),
@@ -4587,6 +4593,7 @@ fn seam_dispatch(name: &str, on: bool, value: Option<&str>, apply: bool) -> bool
         "trunkw8" => seam!(set_trunk_w8(on)),
         "w8s" => seam!(set_w8s(on)),
         "w8tether" => seam!(set_w8_tether(on)),
+        "projb16" => seam!(set_proj_b16(on)),
         "pinh2d" => seam!(set_pin_h2d(on)),
         "hcw" => seam!(set_hc_warp_rows(on)),
         "pfgroup" => seam!(set_prefill_moe_grouped(on)),
@@ -8349,6 +8356,21 @@ pub fn set_w8_tether(on: bool) {
 
 fn w8_tether_on() -> bool {
     W8_TETHER.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+/// `projb16` (Ada lane 2026-12-18, default OFF): the QSA indexer projection and the PLE
+/// value/key projections run decode and verify rows (t <= 12) through their exact bf16 twins
+/// on the trunk kernels (one weight read for all rows) instead of per-row f32 cuBLAS.
+pub const PROJ_B16_DEFAULT: bool = false;
+static PROJ_B16: std::sync::atomic::AtomicBool =
+    std::sync::atomic::AtomicBool::new(PROJ_B16_DEFAULT);
+
+pub fn set_proj_b16(on: bool) {
+    PROJ_B16.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+fn proj_b16_on() -> bool {
+    PROJ_B16.load(std::sync::atomic::Ordering::Relaxed)
 }
 
 /// The registered int8 copy of a slab, whichever seam built it.
@@ -13358,6 +13380,10 @@ fn build_layer_w(
                 &layer_id(layer.index, LayerTensor::AttentionOutput),
             )?;
             let o_in = (attn.query_heads * attn.key_head_dim) as usize;
+            let idx_t = expect(
+                weights,
+                &family_id(format!("{prefix}self_attn.indexer.index_qk_proj.weight")),
+            )?;
             MixerW::Qsa(QsaW {
                 attn: attn.clone(),
                 overlay,
@@ -13370,13 +13396,8 @@ fn build_layer_w(
                 wo: upload(e, &wo_t)?,
                 q_norm: load_opt_norm(LayerTensor::QueryNorm)?,
                 k_norm: load_opt_norm(LayerTensor::KeyNorm)?,
-                idx_proj: upload(
-                    e,
-                    &expect(
-                        weights,
-                        &family_id(format!("{prefix}self_attn.indexer.index_qk_proj.weight")),
-                    )?,
-                )?,
+                idx_proj_b16: bf16_twin(e, &idx_t.data, hidden)?,
+                idx_proj: upload(e, &idx_t)?,
                 idx_q_norm: expect(
                     weights,
                     &family_id(format!("{prefix}self_attn.indexer.q_layernorm.weight")),
@@ -13547,19 +13568,23 @@ fn build_layer_w(
                     NgramTable::F32(t.data)
                 }
             };
+            let value_t = expect(
+                weights,
+                &family_id(format!("{prefix}ple.value_proj.weight")),
+            )?;
+            let key_rows = split_rows(&key_proj.data, streams, hidden, embed_dim);
             Some(PleW {
                 plan: *ple_plan,
-                key_proj: split_rows(&key_proj.data, streams, hidden, embed_dim)
+                key_b16: key_rows
+                    .iter()
+                    .map(|v| bf16_twin(e, v, embed_dim))
+                    .collect::<Res<_>>()?,
+                key_proj: key_rows
                     .into_iter()
                     .map(|v| e.htod(&v))
                     .collect::<Result<_, _>>()?,
-                value_proj: upload(
-                    e,
-                    &expect(
-                        weights,
-                        &family_id(format!("{prefix}ple.value_proj.weight")),
-                    )?,
-                )?,
+                value_b16: bf16_twin(e, &value_t.data, embed_dim)?,
+                value_proj: upload(e, &value_t)?,
                 norm_key: norm_slices("norm_key")?,
                 norm_query: norm_slices("norm_query")?,
                 norm_conv: norm_slices("norm_conv")?,
@@ -16102,7 +16127,18 @@ impl Qwen4ExpGpu {
         }
         let idx_proj = prof_section(e, "qsa.idx_proj", || {
             let mut idx_proj = ws.take_f32(e, "qsa.idxp", t * qk_width, 0)?;
-            if exact && t > 1 {
+            if proj_b16_on() && t <= 12 && qsa.idx_proj_b16.is_some() {
+                self.linear_trunk_into(
+                    e,
+                    &qsa.idx_proj,
+                    &qsa.idx_proj_b16,
+                    mixed,
+                    &mut idx_proj,
+                    t,
+                    hidden,
+                    qk_width,
+                )?;
+            } else if exact && t > 1 {
                 let wv = qsa.idx_proj.slice(0..qsa.idx_proj.len());
                 for tok in 0..t {
                     let xv = mixed.slice(tok * hidden..(tok + 1) * hidden);
@@ -19987,11 +20023,14 @@ impl Qwen4ExpGpu {
         // decode dispatch for that projection, so chunk rows equal decode rows bitwise.
         let lin_rows = |x: &CudaSlice<f32>,
                         w: &CudaSlice<f32>,
+                        w16: &Option<CudaSlice<u8>>,
                         in_f: usize,
                         out_f: usize|
          -> Res<CudaSlice<f32>> {
             let mut out = e.uninit(t * out_f)?;
-            if exact && t > 1 {
+            if proj_b16_on() && t <= 12 && w16.is_some() {
+                self.linear_trunk_into(e, w, w16, x, &mut out, t, in_f, out_f)?;
+            } else if exact && t > 1 {
                 let wv = w.slice(0..w.len());
                 for tok in 0..t {
                     let xv = x.slice(tok * in_f..(tok + 1) * in_f);
@@ -20004,18 +20043,24 @@ impl Qwen4ExpGpu {
             Ok(out)
         };
         let (value, gates) = prof_section(e, "ple.key_gate", || {
-            let value = lin_rows(&emb, &ple.value_proj, embed_dim, hidden)?;
+            let value = lin_rows(&emb, &ple.value_proj, &ple.value_b16, embed_dim, hidden)?;
             let ones = e.htod(&vec![1.0f32; hidden])?;
             let mut dots_all = e.uninit(streams * t)?;
             for s in 0..streams {
-                let key = lin_rows(&emb, &ple.key_proj[s], embed_dim, hidden)?;
+                let key = lin_rows(
+                    &emb,
+                    &ple.key_proj[s],
+                    ple.key_b16.get(s).unwrap_or(&None),
+                    embed_dim,
+                    hidden,
+                )?;
                 let mut key_normed = e.uninit(t * hidden)?;
                 e.rms_norm(&key, &ple.norm_key[s], &mut key_normed, hidden, t, eps)?;
                 let mut query = e.uninit(t * hidden)?;
                 e.rms_norm(&planes[s], &ple.norm_query[s], &mut query, hidden, t, eps)?;
                 let mut prod = e.uninit(t * hidden)?;
                 e.mul(&key_normed, &query, &mut prod, t * hidden)?;
-                let dots = lin_rows(&prod, &ones, hidden, 1)?;
+                let dots = lin_rows(&prod, &ones, &None, hidden, 1)?;
                 e.copy_range_into(&mut dots_all, s * t, &dots, 0, t)?;
             }
             // signed sqrt + sigmoid (modular L770; torch sign(0) = 0) on the device:
@@ -20592,7 +20637,10 @@ impl Qwen4ExpGpu {
     /// [rows, head_dim/16], `weight_scale_2` F32 [1]), read into host RAM. Returns the bytes held.
     /// The shard count and rows must match the table it replaces.
     pub fn load_ngram_nvfp4(&mut self, dir: &std::path::Path) -> Res<usize> {
-        if self.exl3_head.is_some() {
+        // Lane probe (research/q4-ada-280-1218): a host-RAM NVFP4 table in place of the
+        // mapped EXL3 rings, so the table stays resident where RAM cannot cache 20.8 GB.
+        if self.exl3_head.is_some() && std::env::var_os("MEMRA_Q4E_NGRAM_NVFP4_OVER_EXL3").is_none()
+        {
             return Err("cannot substitute NVFP4 for EXL3 n-grams".into());
         }
         let model = memra_gguf::safetensors::StModel::open(dir)
@@ -24674,6 +24722,8 @@ fn build_ple_replica(
     };
     Ok(PleW {
         plan: *ple_plan,
+        value_b16: None,
+        key_b16: Vec::new(),
         key_proj: split_rows(&key_proj.data, streams, hidden, embed_dim)
             .into_iter()
             .map(|v| e.htod(&v))
