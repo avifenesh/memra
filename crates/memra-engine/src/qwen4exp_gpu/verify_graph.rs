@@ -60,7 +60,9 @@ fn census(graph: &CudaGraph) -> Res<(usize, usize)> {
                 kind => return Err(format!("unexpected verify graph node: {kind:?}").into()),
             }
         }
-        if kernels == 0 || copies == 0 {
+        // With the fused convolution armed, the kernel keeps the rewind history itself, so a
+        // segment may legitimately capture no device copy.
+        if kernels == 0 || (copies == 0 && super::verify_conv::dispatches().is_none()) {
             return Err("verify graph lacks kernels or rewind copies".into());
         }
         Ok((kernels, copies))

@@ -54,3 +54,17 @@ Greedy Tether output must equal plain greedy output token for token on all eight
 ## More experiments
 
 6. **`hcw` (warp-row hyper-gate stage 1) with the warp-batch kernel for verify rows.** Bit-identical between decode and verify (Tether output equals plain on 8/8), but no faster: plain 113.0 (from 112.9), Tether depth 2 138.0 (from 141.8). Left off. Found on the way: the warp-batch stage-1 kernel needs the dynamic shared-memory opt-in above 48 KB (t >= 7 rows), which the batched path never set; fixed.
+7. **The Ada probes combined.** The December 16 verify fusions and graphs (`conv`, `glu`, `draft_graph`, `verify_graph`, each a per-request field) were measured one at a time on their own builds. Combined here on top of w8s and the grouped launches; the verify-graph census assumed a rewind copy in every segment, which the fused convolution removes, so it now accepts kernel-only segments when `conv` is armed. Tether, all four armed, eight chat prompts, Tether output identical to plain on 8/8 at every depth:
+
+| Program | Decode tok/s | Tokens per round | Draft ms | Verify ms |
+| --- | ---: | ---: | ---: | ---: |
+| depth 2, w8s + grouped (base) | 141.1 | 2.23 | 3.78 | 12.18 |
+| + verify graph only | 146.7 | 2.23 | 3.75 | 11.59 |
+| + glu only | 146.2 | 2.23 | 3.73 | 11.67 |
+| + draft graph only | 143.5 | 2.23 | 3.55 | 12.14 |
+| + conv only | 142.9 | 2.23 | 3.72 | 12.04 |
+| depth 2, all four | 153.1 | 2.23 | 3.63 | 11.08 |
+| depth 3, all four | 145.8 | 2.49 | 3.72 | 13.79 |
+| depth 4, all four | 132.8 | 2.65 | 3.90 | 16.68 |
+
+Since the lane began: Tether depth 2 133.3 -> 153.1 (+15%).
