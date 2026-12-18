@@ -428,23 +428,34 @@ impl Layer {
     }
 }
 
+fn tether_timing_on() -> bool {
+    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *ON.get_or_init(|| std::env::var_os("MEMRA_Q4E_TETHER_TIMING").is_some())
+}
+
 impl Tether {
     /// Bind only the published v4 export. Earlier exports with the same family
     /// name can have different tap order, feedback paths and position semantics.
     pub fn load(e: &Engine, dir: &Path) -> Res<Self> {
+        // The published v4 export, and v4 retrained on the EXL3 24 GB target (same tensors,
+        // tap order and positions; research/q4-ada-280-1218).
         for (name, want) in [
             (
                 "config.json",
-                "b7b418a7e3312b82abdd7658ea2e3990def4bbe8fe97de51f4347ac2530919f3",
+                &["b7b418a7e3312b82abdd7658ea2e3990def4bbe8fe97de51f4347ac2530919f3"][..],
             ),
             (
                 "model.safetensors",
-                "608e93b278412cdcc1c1660a747bbf073453b16c20d1f4119c6360f7115fdc3e",
+                &[
+                    "608e93b278412cdcc1c1660a747bbf073453b16c20d1f4119c6360f7115fdc3e",
+                    "1680e98920f8f8d3c8483f8e5a3de4453e59fbbcbd76765a4dbd64fb7fa2478b",
+                ][..],
             ),
         ] {
             let mut hash = Sha256::new();
             std::io::copy(&mut std::fs::File::open(dir.join(name))?, &mut hash)?;
-            if format!("{:x}", hash.finalize()) != want {
+            let got = format!("{:x}", hash.finalize());
+            if !want.contains(&got.as_str()) {
                 return Err(format!("Tether v4 {name} digest mismatch").into());
             }
         }
@@ -671,6 +682,11 @@ impl Tether {
             8,
             p.plan.eos_token_id,
         );
+        let t_gather = std::time::Instant::now();
+        if ngram_prefetch_on() {
+            p.table
+                .prefetch_rows(rows[rows.len() - 16..].iter().copied(), 128);
+        }
         let mut ple = [0.; H];
         for (&row, dst) in rows[rows.len() - 16..]
             .iter()
@@ -681,6 +697,7 @@ impl Tether {
             }
             p.table.gather_into(row as usize, 128, dst);
         }
+        let t_prep = std::time::Instant::now();
         let (u, head) = if let Some((slot, audit)) = replay {
             if slot.is_none() {
                 let mut win = Window::new(e, len, n)?;
@@ -720,6 +737,7 @@ impl Tether {
                 e.htod_f32_into(&ple, &mut g.ple)?;
             }
             let g = slot.as_ref().unwrap();
+            let t_launch = std::time::Instant::now();
             g.graph.0.launch()?;
             if audit {
                 let win = Window::new(e, len, n)?;
@@ -739,7 +757,18 @@ impl Tether {
                     }
                 }
             }
-            return self.project_select(e, m, s, &g.u, &g.head, n, bonus, None);
+            let t_sel = std::time::Instant::now();
+            let out = self.project_select(e, m, s, &g.u, &g.head, n, bonus, None);
+            if tether_timing_on() {
+                eprintln!(
+                    "[tether-timing] gather_us={} prep_us={} launch_us={} select_us={}",
+                    (t_prep - t_gather).as_micros(),
+                    (t_launch - t_prep).as_micros(),
+                    (t_sel - t_launch).as_micros(),
+                    t_sel.elapsed().as_micros()
+                );
+            }
+            return out;
         } else {
             let win = Window::new(e, len, n)?;
             let mut wide = e.uninit(4 * H)?;
