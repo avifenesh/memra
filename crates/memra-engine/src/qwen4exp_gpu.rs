@@ -4439,6 +4439,7 @@ pub fn seam_state(name: &str) -> Option<bool> {
         "idxdec" => idx_dec_on(),
         "trunkw8" => trunk_w8_on(),
         "w8s" => w8s_on(),
+        "w8tether" => w8_tether_on(),
         "pinh2d" => pin_h2d_on(),
         "hcw" => hc_warp_rows_on(),
         "pfgroup" => prefill_moe_grouped_on(),
@@ -4585,6 +4586,7 @@ fn seam_dispatch(name: &str, on: bool, value: Option<&str>, apply: bool) -> bool
         "idxdec" => seam!(set_idx_dec(on)),
         "trunkw8" => seam!(set_trunk_w8(on)),
         "w8s" => seam!(set_w8s(on)),
+        "w8tether" => seam!(set_w8_tether(on)),
         "pinh2d" => seam!(set_pin_h2d(on)),
         "hcw" => seam!(set_hc_warp_rows(on)),
         "pfgroup" => seam!(set_prefill_moe_grouped(on)),
@@ -8334,6 +8336,25 @@ fn w8s_slabs() -> &'static std::sync::Mutex<std::collections::HashMap<u64, std::
         std::sync::Mutex<std::collections::HashMap<u64, std::sync::Arc<W8sSlab>>>,
     > = std::sync::OnceLock::new();
     T.get_or_init(|| std::sync::Mutex::new(std::collections::HashMap::new()))
+}
+
+/// `w8tether` (default OFF): Tether's own projections read an int8 copy (see `w8s`).
+pub const W8_TETHER_DEFAULT: bool = false;
+static W8_TETHER: std::sync::atomic::AtomicBool =
+    std::sync::atomic::AtomicBool::new(W8_TETHER_DEFAULT);
+
+pub fn set_w8_tether(on: bool) {
+    W8_TETHER.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+fn w8_tether_on() -> bool {
+    W8_TETHER.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+/// The registered int8 copy of a slab, whichever seam built it.
+fn w8s_slab_of(e: &Engine, w: &CudaSlice<u8>) -> Option<std::sync::Arc<W8sSlab>> {
+    let key = w.device_ptr(&e.gpu.stream()).0;
+    w8s_slabs().lock().ok()?.get(&key).cloned()
 }
 
 fn w8s_lookup(e: &Engine, w: &CudaSlice<u8>) -> Option<std::sync::Arc<W8sSlab>> {

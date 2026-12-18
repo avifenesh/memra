@@ -34,6 +34,11 @@ impl Matrix {
             return Err("Tether projection shape mismatch".into());
         }
         let mut y = e.uninit(n * m)?;
+        if let Some(slab) = w8s_slab_of(e, &self.w) {
+            let yp = y.device_ptr_mut(&e.gpu.stream()).0;
+            w8s_launch(e, &slab, 0, x, k, &[(yp, m)], n)?;
+            return Ok(y);
+        }
         if n == 1 {
             launch_qmatvec_bf16w(e, &self.w, x, &mut y, k, m, 1, 1, 0, 0, k, 0)?;
         } else {
@@ -120,10 +125,21 @@ impl Loader<'_> {
         Ok(b)
     }
     fn matrix(&self, key: &str, m: usize, k: usize) -> Res<Matrix> {
+        let w = self
+            .e
+            .htod_bytes(self.raw(&format!("{key}.weight"), &[m, k])?)?;
+        // `w8tether`: an int8 copy of the drafter's own projections (draft quality only; the
+        // target verifies every proposal).
+        if w8_tether_on() && k % 32 == 0 {
+            let slab = w8s_build(self.e, &w, k)?;
+            let key = w.device_ptr(&self.e.gpu.stream()).0;
+            w8s_slabs()
+                .lock()
+                .map_err(|_| "w8s lock poisoned")?
+                .insert(key, std::sync::Arc::new(slab));
+        }
         Ok(Matrix {
-            w: self
-                .e
-                .htod_bytes(self.raw(&format!("{key}.weight"), &[m, k])?)?,
+            w,
             input: k,
             output: m,
         })
