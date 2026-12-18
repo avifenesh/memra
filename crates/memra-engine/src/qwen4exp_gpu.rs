@@ -7582,7 +7582,10 @@ fn launch_hc_diet_stage1_mt(
         return Err("hc_diet_stage1_mt_f32: geometry".into());
     }
     let n_inj = if winj_b16.is_some() { streams } else { 0 };
-    if BATCH_GATE.load(std::sync::atomic::Ordering::Relaxed)
+    // `hcw` arms the same warp-row program for verify rows that stage1w runs at t == 1 (lane g
+    // order, eight-term chain, xor reduce, (x * inv) * nw rows), so verify stays bit-identical
+    // to decode under the seam.
+    if (BATCH_GATE.load(std::sync::atomic::Ordering::Relaxed) || hc_warp_rows_on())
         && t <= 12
         && (t * hidden * 4) <= 96 * 1024
     {
@@ -7590,6 +7593,13 @@ fn launch_hc_diet_stage1_mt(
         const ROWS_PW: usize = 2;
         let total_rows = rank + n_inj;
         let f = e.func("hc_diet_stage1_bw_f32");
+        if t * hidden * 4 > 48 * 1024 {
+            use cudarc::driver::sys::CUfunction_attribute_enum as A;
+            f.set_attribute(
+                A::CU_FUNC_ATTRIBUTE_MAX_DYNAMIC_SHARED_SIZE_BYTES,
+                (t * hidden * 4) as i32,
+            )?;
+        }
         let cfg = LaunchConfig {
             grid_dim: (
                 total_rows.div_ceil(WARPS * ROWS_PW) as u32,
