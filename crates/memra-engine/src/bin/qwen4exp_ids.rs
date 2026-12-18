@@ -160,6 +160,36 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         // Reset after the preceding request's state has gone out of scope.
         e.pool_high_water_reset_checked();
         let mut state = model.alloc_state_reserve(&e, capacity, chunk, None)?;
+        // Teacher-forced scoring (Ada lane): the prefix [0, from) through chunked prefill, then
+        // every later position in forwards of `score.chunk` (<= 12) rows, so the decode and
+        // verify programs produce the logits. Rows go to `score.out` as f32 [rows, vocab];
+        // row i predicts ids[from + i + 1].
+        if let Some(sc) = case.get("score") {
+            let from = sc["from"].as_u64().ok_or("score.from")? as usize;
+            let step = sc.get("chunk").and_then(|v| v.as_u64()).unwrap_or(8) as usize;
+            let out = sc["out"].as_str().ok_or("score.out")?;
+            if from == 0 || from >= ids.len() || step == 0 || step > 12 {
+                return Err("invalid score request".into());
+            }
+            model.prefill_extend(&e, &ids[..from], &mut state, chunk)?;
+            let mut f = std::io::BufWriter::new(std::fs::File::create(out)?);
+            let (mut pos, mut rows) = (from, 0usize);
+            while pos < ids.len() {
+                let end = (pos + step).min(ids.len());
+                let logits = model.prefill(&e, &ids[pos..end], &mut state)?;
+                for v in &logits {
+                    std::io::Write::write_all(&mut f, &v.to_le_bytes())?;
+                }
+                rows += end - pos;
+                pos = end;
+            }
+            std::io::Write::flush(&mut f)?;
+            println!(
+                "{}",
+                json!({"kind":"score","rows":rows,"vocab":model.vocab(),"from":from,"out":out})
+            );
+            continue;
+        }
         let mut draft = if depth > 0 && !block {
             Some(model.mtp_state(&e, capacity)?)
         } else {
