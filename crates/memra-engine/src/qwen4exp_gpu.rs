@@ -6496,7 +6496,7 @@ fn launch_q4e_kv_dequant_rows_bf16(
 /// fdec seam: query rows up to this many take the split-K block-list kernels.
 const FDEC_MAX_T: usize = 64;
 /// Selected entries per split; `Q4E_FD_CH` in kernels.cu.
-const FDEC_CH: usize = 32;
+const FDEC_CH: usize = 16;
 
 /// K/V source of the fdec kernels: the f32 row caches or the q8_0/q5_1 byte caches.
 enum FdKv<'a> {
@@ -6524,7 +6524,7 @@ fn launch_q4e_sdpa_fd(
     scale: f32,
 ) -> Res<()> {
     let n_split = max_count.div_ceil(FDEC_CH).max(1);
-    let fits = n_split <= 128
+    let fits = n_split <= 256
         && head_dim <= 256
         && head_dim % 32 == 0
         && n_head_kv > 0
@@ -18111,7 +18111,7 @@ impl Qwen4ExpGpu {
         // n_split <= 128: the combine's split table (q4e_sdpa_fd_combine, w[128]), the single-row
         // path's bound; a row past the indexer budget selects 2,048 + an incomplete block = 65
         // splits of 32, which the old 64 refused for every batched session past ~8K.
-        if !batched || !v8_all || n_split > 128 || hd > 256 || hd % 32 != 0 || nh / nkv > 8 {
+        if !batched || !v8_all || n_split > 256 || hd > 256 || hd % 32 != 0 || nh / nkv > 8 {
             return Err(
                 "qwen4exp_gpu: batched QSA attention outside the table kernel's geometry".into(),
             );
