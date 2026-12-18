@@ -2,6 +2,7 @@
 //! only the selected trellises are evaluated. Dense matrices are reconstructed
 //! once, before the family's GDN permutations, without another quantization.
 use super::*;
+pub mod verify_glu;
 use memra_gguf::dequant::fp16_to_f32;
 use memra_gguf::safetensors::{
     StModel,
@@ -485,6 +486,7 @@ pub fn gate_exl3_routed(e: &Engine) -> Res<String> {
             2,
             h,
             ff,
+            false,
         )?;
         let got = e.dtoh(&y)?;
         let mut reference = vec![0f32; 2 * h];
@@ -572,6 +574,7 @@ impl Bank {
         selected: usize,
         h: usize,
         ff: usize,
+        verify_exact: bool,
     ) -> Res<CudaSlice<f32>> {
         let pairs = t * selected;
         if pairs > 65535 || ids.len() < pairs || weights.len() < pairs || x.len() < t * h {
@@ -581,44 +584,49 @@ impl Bank {
         let mut yh = ws.take_f32(e, "exl3.y", pairs * h.max(ff), 0)?;
         let s = e.gpu.stream();
         let stream = s.cu_stream() as *mut c_void;
-        let mut run =
-            |part: usize, input: &CudaSlice<f32>, output: &mut CudaSlice<f32>| -> Res<()> {
-                let (k, n, repeat) = if part == 2 {
-                    (ff, h, 1)
-                } else {
-                    (h, ff, selected)
-                };
-                let err = unsafe {
-                    memra_exl3_bank(
-                        self.planes.device_ptr(&s).0,
-                        ids.device_ptr(&s).0,
-                        part as i32,
-                        pairs as i32,
-                        repeat as i32,
-                        k as i32,
-                        n as i32,
-                        self.rates[part],
-                        input.device_ptr(&s).0,
-                        xh.device_ptr_mut(&s).0,
-                        yh.device_ptr_mut(&s).0,
-                        output.device_ptr_mut(&s).0,
-                        stream,
-                    )
-                };
-                if err != 0 {
-                    return Err(format!("EXL3 bank {part} CUDA error {err}").into());
-                }
-                Ok(())
-            };
         let mut g = ws.take_f32(e, "moe.yg", pairs * ff, 0)?;
         let mut u = ws.take_f32(e, "moe.yu", pairs * ff, 0)?;
         let mut act = ws.take_f32(e, "moe.act", pairs * ff, 0)?;
         let mut partial = ws.take_f32(e, "moe.partial", pairs * h, 0)?;
         let mut out = ws.take_f32(e, "moe.out", t * h, 0)?;
-        run(0, x, &mut g)?;
-        run(1, x, &mut u)?;
-        e.silu_mul(&g, &u, &mut act, pairs * ff)?;
-        run(2, &act, &mut partial)?;
+        let fused = verify_exact && verify_glu::eligible(self.rates, t, selected, h, ff);
+        if fused {
+            verify_glu::launch(e, self, ids, x, &mut xh, &mut yh, &mut partial, pairs)?;
+        } else {
+            let mut run =
+                |part: usize, input: &CudaSlice<f32>, output: &mut CudaSlice<f32>| -> Res<()> {
+                    let (k, n, repeat) = if part == 2 {
+                        (ff, h, 1)
+                    } else {
+                        (h, ff, selected)
+                    };
+                    let err = unsafe {
+                        memra_exl3_bank(
+                            self.planes.device_ptr(&s).0,
+                            ids.device_ptr(&s).0,
+                            part as i32,
+                            pairs as i32,
+                            repeat as i32,
+                            k as i32,
+                            n as i32,
+                            self.rates[part],
+                            input.device_ptr(&s).0,
+                            xh.device_ptr_mut(&s).0,
+                            yh.device_ptr_mut(&s).0,
+                            output.device_ptr_mut(&s).0,
+                            stream,
+                        )
+                    };
+                    if err != 0 {
+                        return Err(format!("EXL3 bank {part} CUDA error {err}").into());
+                    }
+                    Ok(())
+                };
+            run(0, x, &mut g)?;
+            run(1, x, &mut u)?;
+            e.silu_mul(&g, &u, &mut act, pairs * ff)?;
+            run(2, &act, &mut partial)?;
+        }
         let err = unsafe {
             memra_exl3_sum_rows(
                 partial.device_ptr(&s).0,

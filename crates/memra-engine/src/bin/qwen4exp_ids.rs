@@ -53,6 +53,14 @@ fn pool_sample(e: &Engine) -> Option<Value> {
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<_> = std::env::args().collect();
+    if args.len() == 2 && args[1] == "--verify-conv-gate" {
+        return q::verify_conv::gate(&Engine::new(0)?);
+    }
+    if args.len() == 2 && args[1] == "--verify-glu-gate" {
+        let e = Engine::new(0)?;
+        println!("{}", q::gate_exl3_routed(&e)?);
+        return q::verify_glu::gate(&e);
+    }
     let path = Path::new(args.get(1).ok_or(
         "usage: qwen4exp_ids CHECKPOINT [DEPTH] [CHUNK] [DRAFT_IDS | --dflash2 DIR | --tether DIR | --mtp-defer]",
     )?);
@@ -136,10 +144,28 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let cutoff: f32 =
             serde_json::from_value(case.get("cutoff").cloned().unwrap_or(json!(0.0)))?;
         let fixed: Option<f32> = serde_json::from_value(case["fixed_cost"].clone())?;
+        let verify_conv: bool =
+            serde_json::from_value(case.get("verify_conv").cloned().unwrap_or(json!(false)))?;
         let inspect: bool =
             serde_json::from_value(case.get("inspect").cloned().unwrap_or(json!(false)))?;
+        let verify_graph: bool =
+            serde_json::from_value(case.get("verify_graph").cloned().unwrap_or(json!(false)))?;
+        let glu: bool =
+            serde_json::from_value(case.get("verify_glu").cloned().unwrap_or(json!(false)))?;
+        if glu && (depth == 0 || inspect || (block && !tether)) {
+            return Err("EXL3 verifier probe requires MTP or Tether".into());
+        }
+        q::verify_glu::arm(glu)?;
+        let graph: bool =
+            serde_json::from_value(case.get("draft_graph").cloned().unwrap_or(json!(false)))?;
+        let audit: bool =
+            serde_json::from_value(case.get("audit_graph").cloned().unwrap_or(json!(false)))?;
         if !(0.0..=1.0).contains(&cutoff)
-            || (depth == 0 && (adaptive || cutoff > 0.0))
+            || (graph && (!tether || inspect || adaptive))
+            || (audit && !graph)
+            || (depth == 0 && (adaptive || cutoff > 0.0 || verify_conv))
+            || (verify_graph && (depth == 0 || inspect || defer || (block && !tether)))
+            || (verify_conv && inspect)
             || fixed.is_some_and(|c| !tether || !c.is_finite() || c <= 0.0 || cutoff > 0.0)
             || (inspect && (!tether || adaptive || cutoff > 0.0 || fixed.is_some()))
         {
@@ -190,6 +216,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             );
             continue;
         }
+        if verify_graph {
+            model.arm_verify_graph(&mut state)?;
+        }
         let mut draft = if depth > 0 && !block {
             Some(model.mtp_state(&e, capacity)?)
         } else {
@@ -201,6 +230,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let mut widths = Vec::new();
         let mut trace = Vec::new();
         let profile = case["profile"] == true;
+        q::verify_conv::arm(verify_conv)?;
         if profile {
             cudarc::driver::profiler_start()?;
         }
@@ -213,7 +243,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             .map(q::BlockDraft::DFlash2)
             .or_else(|| t4.as_ref().map(q::BlockDraft::Tether))
         {
-            Some(model.block_generate_with_admission(
+            Some(model.block_generate_probe(
                 &e,
                 draft,
                 &ids,
@@ -223,6 +253,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 chunk,
                 &[248046, 248044],
                 adaptive,
+                graph,
+                audit,
                 |q| {
                     let keep = fixed.map_or_else(|| prefix_len(q, cutoff), |c| best_rate_len(q, c));
                     widths.push((q.len(), keep));
@@ -256,6 +288,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         if let Some(report) = report {
             tokens = report.tokens;
             stats = json!({"accepted":report.accepted,"drafted":report.drafted,"rounds":report.rounds,
+                "verify_conv_launches":q::verify_conv::dispatches(),
+                "verify_glu_banks":q::verify_glu::dispatches(),
+                "draft_graph":graph,"audit_graph":audit,"draft_graph_rounds":report.draft_graph_rounds,
+                "verify_graph":state.verify_graph_stats(),
                 "adaptive":adaptive,"cutoff":cutoff,"fixed_cost":fixed,"block_widths":widths,
                 "guard_stops":report.guard_stops,"zero_draft_rounds":report.zero_draft_rounds,
                 "rewind_ms":report.rewind_ms,"chain_ms":report.chain_ms,"replay_ms":report.replay_ms,
