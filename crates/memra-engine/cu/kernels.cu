@@ -4672,6 +4672,145 @@ __device__ __forceinline__ void w8s_mma_body(
         if (gid + 8 < t) y[(long)(gid + 8) * out_f + lo] = c[2 + h];
     }
 }
+// ---- w4s: int4 twin of a bf16 slab on tensor cores (Ada lane 2026-12-18, Tether only) -----
+// Codes: one nibble per weight, low nibble = even k, stored q + 8 (q in [-7, 7]); f32 scale per
+// 32 weights (absmax / 7). Same warp/K-split structure and per-row independence as w8s_mma.
+template <int KS>
+__device__ __forceinline__ void w4s_mma_body(
+        const unsigned char* __restrict__ q, const float* __restrict__ s,
+        const float* __restrict__ x, float* __restrict__ y0, float* __restrict__ y1,
+        float* __restrict__ y2, float* __restrict__ y3, int r0, int r1, int r2, int r3,
+        int in_f, int t, long x_tstride) {
+    __shared__ float part[4][KS][32][4];
+    const int wib = threadIdx.x >> 5, lane = threadIdx.x & 31;
+    const int tl = wib / KS, ks = wib % KS;
+    const int total = r0 + r1 + r2 + r3;
+    const int n0 = (blockIdx.x * (4 / KS) + tl) * 8;
+    const int gid = lane >> 2, kq = lane & 3;
+    const int klen = in_f / KS, kbeg = ks * klen, ng = in_f >> 5;
+    const int nc0 = n0 + 2 * kq;
+    float c[4] = {0.f, 0.f, 0.f, 0.f};
+    if (n0 < total) {
+        const bool wl = n0 + gid < total;
+        const unsigned char* wrow = q + (size_t)(wl ? n0 + gid : 0) * (in_f >> 1);
+        const bool m0 = gid < t, m1 = gid + 8 < t;
+        const float* xr0 = x + (long)gid * x_tstride;
+        const float* xr1 = x + (long)(gid + 8) * x_tstride;
+        const bool sc0 = nc0 < total, sc1 = nc0 + 1 < total;
+        constexpr int U = 4;
+        for (int b0 = kbeg; b0 < kbeg + klen; b0 += 64 * U) {
+            unsigned wv[U][2];
+            #pragma unroll
+            for (int u = 0; u < U; u++) {
+                const int base = b0 + 64 * u;
+                if (base < kbeg + klen && wl) {
+                    wv[u][0] = __ldcs(reinterpret_cast<const unsigned*>(wrow + ((base + kq * 8) >> 1)));
+                    wv[u][1] = __ldcs(reinterpret_cast<const unsigned*>(wrow + ((base + 32 + kq * 8) >> 1)));
+                } else {
+                    wv[u][0] = 0x88888888u;
+                    wv[u][1] = 0x88888888u;
+                }
+            }
+            #pragma unroll
+            for (int u = 0; u < U; u++) {
+                const int base = b0 + 64 * u;
+                if (base >= kbeg + klen) break;
+                #pragma unroll
+                for (int g = 0; g < 2; g++) {
+                    const unsigned w = wv[u][g];
+                    const int kb = base + g * 32 + kq * 8;
+                    float acc[4] = {0.f, 0.f, 0.f, 0.f};
+                    #pragma unroll
+                    for (int j = 0; j < 2; j++) {
+                        // nibbles 4j..4j+3 of this lane's 8 (low nibble = even k), stored q + 8.
+                        const unsigned hw = (w >> (16 * j)) & 0xffffu;
+                        const unsigned b0r = w8m_h2((float)((int)(hw & 15) - 8), (float)((int)((hw >> 4) & 15) - 8));
+                        const unsigned b1r = w8m_h2((float)((int)((hw >> 8) & 15) - 8), (float)((int)((hw >> 12) & 15) - 8));
+                        unsigned a0 = 0, a1 = 0, a2 = 0, a3 = 0;
+                        if (m0) {
+                            const float4 xv = *reinterpret_cast<const float4*>(xr0 + kb + 4 * j);
+                            a0 = w8m_h2(xv.x, xv.y);
+                            a2 = w8m_h2(xv.z, xv.w);
+                        }
+                        if (m1) {
+                            const float4 xv = *reinterpret_cast<const float4*>(xr1 + kb + 4 * j);
+                            a1 = w8m_h2(xv.x, xv.y);
+                            a3 = w8m_h2(xv.z, xv.w);
+                        }
+                        asm volatile(
+                            "mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 {%0,%1,%2,%3}, {%4,%5,%6,%7}, {%8,%9}, {%0,%1,%2,%3};"
+                            : "+f"(acc[0]), "+f"(acc[1]), "+f"(acc[2]), "+f"(acc[3])
+                            : "r"(a0), "r"(a1), "r"(a2), "r"(a3), "r"(b0r), "r"(b1r));
+                    }
+                    const int grp = (base >> 5) + g;
+                    const float s0 = sc0 ? __ldg(s + (size_t)nc0 * ng + grp) : 0.f;
+                    const float s1 = sc1 ? __ldg(s + (size_t)(nc0 + 1) * ng + grp) : 0.f;
+                    c[0] = fmaf(s0, acc[0], c[0]);
+                    c[1] = fmaf(s1, acc[1], c[1]);
+                    c[2] = fmaf(s0, acc[2], c[2]);
+                    c[3] = fmaf(s1, acc[3], c[3]);
+                }
+            }
+        }
+    }
+    if (KS > 1) {
+        #pragma unroll
+        for (int i = 0; i < 4; i++) part[tl][ks][lane][i] = c[i];
+        __syncthreads();
+        if (ks != 0) return;
+        #pragma unroll
+        for (int i = 0; i < 4; i++) {
+            float r = part[tl][0][lane][i];
+            #pragma unroll
+            for (int k2 = 1; k2 < KS; k2++) r += part[tl][k2][lane][i];
+            c[i] = r;
+        }
+    }
+    if (n0 >= total) return;
+    #pragma unroll
+    for (int h = 0; h < 2; h++) {
+        const int col = nc0 + h;
+        if (col >= total) continue;
+        float* y; int lo, out_f;
+        if (col < r0) { y = y0; lo = col; out_f = r0; }
+        else if (col < r0 + r1) { y = y1; lo = col - r0; out_f = r1; }
+        else if (col < r0 + r1 + r2) { y = y2; lo = col - r0 - r1; out_f = r2; }
+        else { y = y3; lo = col - r0 - r1 - r2; out_f = r3; }
+        if (gid < t) y[(long)gid * out_f + lo] = c[h];
+        if (gid + 8 < t) y[(long)(gid + 8) * out_f + lo] = c[2 + h];
+    }
+}
+// grid ceil(total/8) blocks, block 128. in_f % 256 == 0, t <= 16.
+extern "C" __global__ void qmatvec_w4s_mma4_f32(
+        const unsigned char* __restrict__ q, const float* __restrict__ s, const float* __restrict__ x,
+        float* y0, float* y1, float* y2, float* y3, int r0, int r1, int r2, int r3, int in_f, int t, long xs) {
+    w4s_mma_body<4>(q, s, x, y0, y1, y2, y3, r0, r1, r2, r3, in_f, t, xs);
+}
+
+// One thread per 32-weight group of a bf16 slab: absmax / 7 scale (f32), round to nearest.
+extern "C" __global__ void w4s_encode_bf16(const unsigned short* __restrict__ w,
+                                           unsigned char* __restrict__ q, float* __restrict__ s,
+                                           long groups) {
+    const long gi = (long)blockIdx.x * blockDim.x + threadIdx.x;
+    if (gi >= groups) return;
+    const unsigned short* src = w + gi * 32;
+    float v[32];
+    float amax = 0.0f;
+    #pragma unroll
+    for (int i = 0; i < 32; i++) {
+        v[i] = __uint_as_float((unsigned)src[i] << 16);
+        amax = fmaxf(amax, fabsf(v[i]));
+    }
+    const float sc = amax > 0.0f ? amax / 7.0f : 1.0f;
+    s[gi] = sc;
+    #pragma unroll
+    for (int i = 0; i < 32; i += 2) {
+        int a = (int)fminf(fmaxf(rintf(v[i] / sc), -7.0f), 7.0f) + 8;
+        int b = (int)fminf(fmaxf(rintf(v[i + 1] / sc), -7.0f), 7.0f) + 8;
+        q[gi * 16 + i / 2] = (unsigned char)(a | (b << 4));
+    }
+}
+
 // grid ceil(ceil(total/8) / (4/KS)), block 128. in_f % (64*KS) == 0, t <= 16.
 extern "C" __global__ void qmatvec_w8s_mma4_f32(
         const signed char* __restrict__ q, const float* __restrict__ s, const float* __restrict__ x,

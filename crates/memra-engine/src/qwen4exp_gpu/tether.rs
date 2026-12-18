@@ -128,13 +128,40 @@ impl Loader<'_> {
         Ok(b)
     }
     fn matrix(&self, key: &str, m: usize, k: usize) -> Res<Matrix> {
-        let w = self
-            .e
-            .htod_bytes(self.raw(&format!("{key}.weight"), &[m, k])?)?;
+        let raw = self.raw(&format!("{key}.weight"), &[m, k])?;
+        // Probe: `MEMRA_Q4E_TETHER_Q4SIM=1` rounds Tether's weights to int4 levels (absmax/7
+        // per 32) before upload, to measure what a 4-bit drafter costs in acceptance.
+        let sim: Vec<u8>;
+        let raw = if std::env::var_os("MEMRA_Q4E_TETHER_Q4SIM").is_some() && k % 32 == 0 {
+            let vals: Vec<f32> = raw
+                .chunks_exact(2)
+                .map(|b| f32::from_bits((u16::from_le_bytes([b[0], b[1]]) as u32) << 16))
+                .collect();
+            let mut out = Vec::with_capacity(raw.len());
+            for g in vals.chunks_exact(32) {
+                let amax = g.iter().fold(0f32, |a, v| a.max(v.abs()));
+                let sc = if amax > 0.0 { amax / 7.0 } else { 1.0 };
+                for &v in g {
+                    let q = (v / sc).round().clamp(-7.0, 7.0) * sc;
+                    let bits = q.to_bits();
+                    let r = ((bits + 0x7fff + ((bits >> 16) & 1)) >> 16) as u16;
+                    out.extend_from_slice(&r.to_le_bytes());
+                }
+            }
+            sim = out;
+            &sim[..]
+        } else {
+            raw
+        };
+        let w = self.e.htod_bytes(raw)?;
         // `w8tether`: an int8 copy of the drafter's own projections (draft quality only; the
         // target verifies every proposal).
         if w8_tether_on() && k % 32 == 0 {
-            let slab = w8s_build(self.e, &w, k)?;
+            let slab = if tether4_on() && k % 256 == 0 {
+                w4s_build(self.e, &w, k)?
+            } else {
+                w8s_build(self.e, &w, k)?
+            };
             let key = w.device_ptr(&self.e.gpu.stream()).0;
             w8s_slabs()
                 .lock()
@@ -623,7 +650,11 @@ impl Tether {
         }
         let bytes: Vec<u8> = rows.iter().flat_map(|v| v.to_le_bytes()).collect();
         let b16 = e.htod_bytes(&bytes)?;
-        let slab = super::w8s_build(e, &b16, H)?;
+        let slab = if super::tether4_on() {
+            super::w4s_build(e, &b16, H)?
+        } else {
+            super::w8s_build(e, &b16, H)?
+        };
         e.gpu.stream().synchronize()?;
         eprintln!(
             "[tether-trim] {n} draft-head rows, {:.1} MiB int8",
