@@ -680,6 +680,7 @@ struct Args {
     rewind_replay: Option<PathBuf>,
     verify_conv: bool,
     verify_glu: bool,
+    verify_graph: bool,
     /// Spec byte-identity gate over n tokens per prompt (requires --prompts; implies
     /// --mtp): plain greedy chain vs spec_generate chain, token for token.
     spec_gate: usize,
@@ -882,6 +883,7 @@ fn parse_args() -> Res<Args> {
         rewind_replay: None,
         verify_conv: false,
         verify_glu: false,
+        verify_graph: false,
         spec_gate: 0,
         spec_ab: None,
         spec_k: 4,
@@ -998,10 +1000,14 @@ fn parse_args() -> Res<Args> {
                 args.opts.load_mtp = true;
                 args.draft_gate = true;
             }
-            "--rewind-bit-replay" | "--rewind-bit-replay-conv" | "--rewind-bit-replay-glu" => {
+            "--rewind-bit-replay"
+            | "--rewind-bit-replay-conv"
+            | "--rewind-bit-replay-glu"
+            | "--rewind-bit-replay-graph" => {
                 args.verify_conv = flag == "--rewind-bit-replay-conv";
                 args.verify_glu = flag == "--rewind-bit-replay-glu";
                 args.opts.load_mtp = true;
+                args.verify_graph = flag == "--rewind-bit-replay-graph";
                 args.rewind_replay = Some(PathBuf::from(value("--rewind-bit-replay")?));
             }
             "--rewind-bit-gate" => {
@@ -3030,6 +3036,9 @@ fn main() -> Res<()> {
                 plain_rows.push(row);
             }
             let mut sc = model.alloc_state(&engine, pt + n + tmax + 2)?;
+            if args.verify_graph {
+                model.arm_verify_graph(&mut sc)?;
+            }
             model.spec_arm(&engine, &mut sc, tmax.max(args.spec_k + 1))?;
             let _ = model.prefill(&engine, &ids, &mut sc)?;
             let mut rows_done = 0usize;
@@ -3083,6 +3092,9 @@ fn main() -> Res<()> {
             if let Some(n) = memra_engine::qwen4exp_gpu::verify_glu::dispatches() {
                 memra_engine::qwen4exp_gpu::verify_glu::arm(false)?;
                 receipt.push_str(&format!("# verify_glu_banks={n}\n"));
+            }
+            if let Some(stats) = sc.verify_graph_stats() {
+                receipt.push_str(&format!("# verify_graph={stats}\n"));
             }
             let pass = mismatched == 0;
             receipt.push_str(&format!(

@@ -148,6 +148,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             serde_json::from_value(case.get("verify_conv").cloned().unwrap_or(json!(false)))?;
         let inspect: bool =
             serde_json::from_value(case.get("inspect").cloned().unwrap_or(json!(false)))?;
+        let verify_graph: bool =
+            serde_json::from_value(case.get("verify_graph").cloned().unwrap_or(json!(false)))?;
         let glu: bool =
             serde_json::from_value(case.get("verify_glu").cloned().unwrap_or(json!(false)))?;
         if glu && (depth == 0 || inspect || (block && !tether)) {
@@ -162,6 +164,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             || (graph && (!tether || inspect || adaptive))
             || (audit && !graph)
             || (depth == 0 && (adaptive || cutoff > 0.0 || verify_conv))
+            || (verify_graph && (depth == 0 || inspect || defer || (block && !tether)))
             || (verify_conv && inspect)
             || fixed.is_some_and(|c| !tether || !c.is_finite() || c <= 0.0 || cutoff > 0.0)
             || (inspect && (!tether || adaptive || cutoff > 0.0 || fixed.is_some()))
@@ -183,6 +186,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         // Reset after the preceding request's state has gone out of scope.
         e.pool_high_water_reset_checked();
         let mut state = model.alloc_state_reserve(&e, capacity, chunk, None)?;
+        if verify_graph {
+            model.arm_verify_graph(&mut state)?;
+        }
         let mut draft = if depth > 0 && !block {
             Some(model.mtp_state(&e, capacity)?)
         } else {
@@ -255,6 +261,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 "verify_conv_launches":q::verify_conv::dispatches(),
                 "verify_glu_banks":q::verify_glu::dispatches(),
                 "draft_graph":graph,"audit_graph":audit,"draft_graph_rounds":report.draft_graph_rounds,
+                "verify_graph":state.verify_graph_stats(),
                 "adaptive":adaptive,"cutoff":cutoff,"fixed_cost":fixed,"block_widths":widths,
                 "guard_stops":report.guard_stops,"zero_draft_rounds":report.zero_draft_rounds,
                 "rewind_ms":report.rewind_ms,"chain_ms":report.chain_ms,"replay_ms":report.replay_ms,
