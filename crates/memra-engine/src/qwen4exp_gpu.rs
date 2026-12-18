@@ -4453,6 +4453,7 @@ pub fn seam_state(name: &str) -> Option<bool> {
         "hc23mt" => hc23mt_on(),
         "w8smmatether" => w8s_mma_tether_on(),
         "shexpar" => shexpar_on(),
+        "tether4" => tether4_on(),
         "gdnw" => gdnw_on(),
         "pinh2d" => pin_h2d_on(),
         "hcw" => hc_warp_rows_on(),
@@ -4606,6 +4607,7 @@ fn seam_dispatch(name: &str, on: bool, value: Option<&str>, apply: bool) -> bool
         "hc23mt" => seam!(set_hc23mt(on)),
         "w8smmatether" => seam!(set_w8s_mma_tether(on)),
         "shexpar" => seam!(set_shexpar(on)),
+        "tether4" => seam!(set_tether4(on)),
         "gdnw" => seam!(set_gdnw(on)),
         "pinh2d" => seam!(set_pin_h2d(on)),
         "hcw" => seam!(set_hc_warp_rows(on)),
@@ -8404,6 +8406,39 @@ struct W8sSlab {
     s: CudaSlice<f32>,
     in_f: usize,
     rows: usize,
+    /// int4 codes (`w4s`, Tether only): q holds in_f / 2 bytes per row; tensor cores only.
+    four: bool,
+}
+
+/// The int4 twin of a bf16 slab (absmax / 7 per 32, f32 scales).
+fn w4s_build(e: &Engine, w: &CudaSlice<u8>, in_f: usize) -> Res<W8sSlab> {
+    if in_f == 0 || in_f % 256 != 0 || w.len() % (2 * in_f) != 0 {
+        return Err("w4s: slab geometry".into());
+    }
+    let rows = w.len() / (2 * in_f);
+    let groups = rows * in_f / 32;
+    let mut q = e.alloc_u8(rows * in_f / 2)?;
+    let mut s = e.zeros(groups)?;
+    let f = e.func("w4s_encode_bf16");
+    let cfg = LaunchConfig {
+        grid_dim: (groups.div_ceil(256) as u32, 1, 1),
+        block_dim: (256, 1, 1),
+        shared_mem_bytes: 0,
+    };
+    let gl = groups as i64;
+    let stream = e.gpu.stream();
+    let mut b = stream.launch_builder(&f);
+    b.arg(w).arg(&mut q).arg(&mut s).arg(&gl);
+    unsafe {
+        b.launch(cfg)?;
+    }
+    Ok(W8sSlab {
+        q,
+        s,
+        in_f,
+        rows,
+        four: true,
+    })
 }
 
 fn w8s_slabs() -> &'static std::sync::Mutex<std::collections::HashMap<u64, std::sync::Arc<W8sSlab>>>
@@ -8522,6 +8557,19 @@ fn gdnw_on() -> bool {
     GDNW.load(std::sync::atomic::Ordering::Relaxed)
 }
 
+/// `tether4` (Ada lane 2026-12-18, default OFF): under `w8tether`, Tether's projections and
+/// its trimmed head use int4 slabs (`w4s`) on tensor cores. Draft quality only.
+pub const TETHER4_DEFAULT: bool = false;
+static TETHER4: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(TETHER4_DEFAULT);
+
+pub fn set_tether4(on: bool) {
+    TETHER4.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+fn tether4_on() -> bool {
+    TETHER4.load(std::sync::atomic::Ordering::Relaxed)
+}
+
 /// The registered int8 copy of a slab, whichever seam built it.
 fn w8s_slab_of(e: &Engine, w: &CudaSlice<u8>) -> Option<std::sync::Arc<W8sSlab>> {
     let key = w.device_ptr(&e.gpu.stream()).0;
@@ -8558,7 +8606,13 @@ fn w8s_build(e: &Engine, w: &CudaSlice<u8>, in_f: usize) -> Res<W8sSlab> {
     unsafe {
         b.launch(cfg)?;
     }
-    Ok(W8sSlab { q, s, in_f, rows })
+    Ok(W8sSlab {
+        q,
+        s,
+        in_f,
+        rows,
+        four: false,
+    })
 }
 
 /// `t` rows of `x` ([t, in_f], row stride `x_tstride`) through rows [row_off, ..) of the int8
@@ -8593,7 +8647,8 @@ fn w8s_launch_with(
         return Err("w8s: bad row plan".into());
     }
     let in_f = slab.in_f;
-    let qv = slab.q.slice(row_off * in_f..(row_off + total) * in_f);
+    let qb = if slab.four { in_f / 2 } else { in_f };
+    let qv = slab.q.slice(row_off * qb..(row_off + total) * qb);
     let sv = slab
         .s
         .slice(row_off * in_f / 32..(row_off + total) * in_f / 32);
@@ -8606,11 +8661,19 @@ fn w8s_launch_with(
     // `w8smma`: the split depends on the slab shape only, never on t (decode == verify rows).
     // Tensor cores win on the wide slabs only (measured on the 4090); small slabs keep the
     // warp-per-row kernel. Both choices depend on the slab shape alone.
-    let mma_ks = (in_f % 256 == 0 && (force_mma || (w8s_mma_on() && total >= w8s_mma_min_rows())))
-        .then_some(4usize);
+    let mma_ks = (in_f % 256 == 0
+        && (slab.four || force_mma || (w8s_mma_on() && total >= w8s_mma_min_rows())))
+    .then_some(4usize);
+    if slab.four && mma_ks.is_none() {
+        return Err("w4s: needs in_f % 256 == 0 (tensor-core kernel only)".into());
+    }
     let (f, cfg) = match mma_ks {
         Some(ks) => (
-            e.func("qmatvec_w8s_mma4_f32"),
+            e.func(if slab.four {
+                "qmatvec_w4s_mma4_f32"
+            } else {
+                "qmatvec_w8s_mma4_f32"
+            }),
             LaunchConfig {
                 grid_dim: (total.div_ceil(8).div_ceil(4 / ks) as u32, 1, 1),
                 block_dim: (128, 1, 1),
