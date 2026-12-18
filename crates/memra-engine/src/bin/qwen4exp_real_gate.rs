@@ -679,6 +679,7 @@ struct Args {
     /// Replay an exact (t,keep) round pattern across rewinds (mtp11 diagnosis).
     rewind_replay: Option<PathBuf>,
     verify_conv: bool,
+    verify_glu: bool,
     /// Spec byte-identity gate over n tokens per prompt (requires --prompts; implies
     /// --mtp): plain greedy chain vs spec_generate chain, token for token.
     spec_gate: usize,
@@ -880,6 +881,7 @@ fn parse_args() -> Res<Args> {
         rewind_bit: 0,
         rewind_replay: None,
         verify_conv: false,
+        verify_glu: false,
         spec_gate: 0,
         spec_ab: None,
         spec_k: 4,
@@ -996,8 +998,9 @@ fn parse_args() -> Res<Args> {
                 args.opts.load_mtp = true;
                 args.draft_gate = true;
             }
-            "--rewind-bit-replay" | "--rewind-bit-replay-conv" => {
+            "--rewind-bit-replay" | "--rewind-bit-replay-conv" | "--rewind-bit-replay-glu" => {
                 args.verify_conv = flag == "--rewind-bit-replay-conv";
+                args.verify_glu = flag == "--rewind-bit-replay-glu";
                 args.opts.load_mtp = true;
                 args.rewind_replay = Some(PathBuf::from(value("--rewind-bit-replay")?));
             }
@@ -3034,6 +3037,7 @@ fn main() -> Res<()> {
             let mut first_bad: i64 = -1;
             let mut first_bad_round: i64 = -1;
             memra_engine::qwen4exp_gpu::verify_conv::arm(args.verify_conv)?;
+            memra_engine::qwen4exp_gpu::verify_glu::arm(args.verify_glu)?;
             for (ri, &(t_r, keep_r)) in pattern.iter().enumerate() {
                 if rows_done >= n {
                     break;
@@ -3075,6 +3079,10 @@ fn main() -> Res<()> {
                 if n == 0 {
                     return Err("verify conv probe did not engage".into());
                 }
+            }
+            if let Some(n) = memra_engine::qwen4exp_gpu::verify_glu::dispatches() {
+                memra_engine::qwen4exp_gpu::verify_glu::arm(false)?;
+                receipt.push_str(&format!("# verify_glu_banks={n}\n"));
             }
             let pass = mismatched == 0;
             receipt.push_str(&format!(

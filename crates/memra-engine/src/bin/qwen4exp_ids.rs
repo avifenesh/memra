@@ -56,6 +56,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     if args.len() == 2 && args[1] == "--verify-conv-gate" {
         return q::verify_conv::gate(&Engine::new(0)?);
     }
+    if args.len() == 2 && args[1] == "--verify-glu-gate" {
+        let e = Engine::new(0)?;
+        println!("{}", q::gate_exl3_routed(&e)?);
+        return q::verify_glu::gate(&e);
+    }
     let path = Path::new(args.get(1).ok_or(
         "usage: qwen4exp_ids CHECKPOINT [DEPTH] [CHUNK] [DRAFT_IDS | --dflash2 DIR | --tether DIR | --mtp-defer]",
     )?);
@@ -143,6 +148,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             serde_json::from_value(case.get("verify_conv").cloned().unwrap_or(json!(false)))?;
         let inspect: bool =
             serde_json::from_value(case.get("inspect").cloned().unwrap_or(json!(false)))?;
+        let glu: bool =
+            serde_json::from_value(case.get("verify_glu").cloned().unwrap_or(json!(false)))?;
+        if glu && (depth == 0 || inspect || (block && !tether)) {
+            return Err("EXL3 verifier probe requires MTP or Tether".into());
+        }
+        q::verify_glu::arm(glu)?;
         if !(0.0..=1.0).contains(&cutoff)
             || (depth == 0 && (adaptive || cutoff > 0.0 || verify_conv))
             || (verify_conv && inspect)
@@ -234,6 +245,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             tokens = report.tokens;
             stats = json!({"accepted":report.accepted,"drafted":report.drafted,"rounds":report.rounds,
                 "verify_conv_launches":q::verify_conv::dispatches(),
+                "verify_glu_banks":q::verify_glu::dispatches(),
                 "adaptive":adaptive,"cutoff":cutoff,"fixed_cost":fixed,"block_widths":widths,
                 "guard_stops":report.guard_stops,"zero_draft_rounds":report.zero_draft_rounds,
                 "rewind_ms":report.rewind_ms,"chain_ms":report.chain_ms,"replay_ms":report.replay_ms,

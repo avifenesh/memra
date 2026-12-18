@@ -981,8 +981,8 @@ namespace {
 // following 4*R bits in two registers; wrap the ring at the word loads.
 // The caller checks k % (128*ILP) == 0 before launching.
 template<int R, int ILP>
-__global__ void exl3_bank_ilp(const Exl3Plane *planes, const uint32_t *ids,
-                              int part, const float *x, float *y, int k, int n) {
+__device__ __forceinline__ void exl3_bank_tiles(const Exl3Plane *planes, const uint32_t *ids,
+                                                int part, const float *x, float *y, int k, int n) {
   static_assert(R == 7 || R == 8 || R == 10);
   constexpr unsigned words = 4 * R;
   __shared__ float partial[8][16];
@@ -1036,6 +1036,70 @@ __global__ void exl3_bank_ilp(const Exl3Plane *planes, const uint32_t *ids,
     y[row * n + col * 16 + tid] = a;
   }
 }
+
+template<int R, int ILP>
+__global__ void exl3_bank_ilp(const Exl3Plane *planes, const uint32_t *ids,
+                              int part, const float *x, float *y, int k, int n) {
+  exl3_bank_tiles<R, ILP>(planes, ids, part, x, y, k, n);
+}
+
+#ifdef MEMRA_ADA_MMA
+// Each projection has its own signs and scales. Preserve the butterfly
+// order and FP32 round points of rotate, including the normalization.
+__device__ __forceinline__ float exl3_rotate_128(float v, float *a, float *b) {
+  const unsigned i = threadIdx.x;
+#pragma unroll
+  for (unsigned s = 1; s < 32; s <<= 1) {
+    const float peer = __shfl_xor_sync(0xffffffff, v, s);
+    v = (i & s) ? (peer - v) : (v + peer);
+  }
+  a[i] = v;
+  __syncthreads();
+  const float lo = a[i ^ 32];
+  v = (i & 32) ? (lo - v) : (v + lo);
+  b[i] = v;
+  __syncthreads();
+  const float hi = b[i ^ 64];
+  return __fmul_rn((i & 64) ? (hi - v) : (v + hi), 0.08838834764831845f);
+}
+
+__global__ void exl3_gu_inputs(const Exl3Plane *planes, const uint32_t *ids,
+                               const float *x, float *gate, float *up) {
+  __shared__ float g0[128], g1[128], u0[128], u1[128];
+  const unsigned row = blockIdx.y, col = 128 * blockIdx.x + threadIdx.x;
+  const auto p = planes + 3 * ids[row];
+  const float a = x[(row / 8) * 2048 + col];
+  const float g = __fmul_rn(a, __half2float(p[0].su[col]));
+  const float u = __fmul_rn(a, __half2float(p[1].su[col]));
+  gate[row * 2048 + col] = exl3_rotate_128(g, g0, g1);
+  up[row * 2048 + col] = exl3_rotate_128(u, u0, u1);
+}
+
+template<int R>
+__global__ void exl3_gu_tiles(const Exl3Plane *planes, const uint32_t *ids,
+                              const float *gate, const float *up, float *both) {
+  const unsigned part = blockIdx.z;
+  exl3_bank_tiles<R, 4>(planes, ids, part, part ? up : gate,
+                        both + part * gridDim.y * 512, 2048, 512);
+}
+
+// One CTA owns the same 128 channels through both output rotations, the
+// original silu_mul_f32 arithmetic, and the down input rotation.
+__global__ void exl3_glu_rotate(const Exl3Plane *planes, const uint32_t *ids,
+                                const float *both, float *down) {
+  __shared__ float g0[128], g1[128], u0[128], u1[128], d0[128], d1[128];
+  const unsigned row = blockIdx.y, col = 128 * blockIdx.x + threadIdx.x;
+  const unsigned i = row * 512 + col;
+  const auto p = planes + 3 * ids[row];
+  const float a = both[i], b = both[gridDim.y * 512 + i];
+  const float gs = __half2float(p[0].sv[col]), us = __half2float(p[1].sv[col]);
+  const float ds = __half2float(p[2].su[col]);
+  const float g = __fmul_rn(exl3_rotate_128(a, g0, g1), gs);
+  const float u = __fmul_rn(exl3_rotate_128(b, u0, u1), us);
+  const float act = (g / (1.0f + expf(-g))) * u;
+  down[i] = exl3_rotate_128(__fmul_rn(act, ds), d0, d1);
+}
+#endif
 
 template<int Rate2>
 __global__ void exl3_bank_product(const Exl3Plane *planes, const uint32_t *ids,
@@ -1126,6 +1190,38 @@ extern "C" int memra_exl3_sum_rows(const float *rows, const float *weights, floa
       rows, weights, out, width, selected);
   return cudaGetLastError();
 }
+
+#ifdef MEMRA_ADA_MMA
+// Reuse all three [pairs,2048] buffers after their last read on this stream.
+// gx: gate -> rotated activation; rows: up -> down result; work: both -> down.
+extern "C" int memra_exl3_verify_glu(const Exl3Plane *planes, const uint32_t *ids,
+    int pairs, int gu, int down, const float *x, float *gx, float *work,
+    float *rows, void *stream_ptr) {
+  if (!planes || !ids || !x || !gx || !work || !rows || pairs < 16 ||
+      pairs > 72 || pairs % 8 || (down != 8 && down != 10) ||
+      (gu != 7 && gu != 8 && gu != 10)) return cudaErrorInvalidValue;
+  const auto s = static_cast<cudaStream_t>(stream_ptr);
+  exl3_gu_inputs<<<dim3(16, pairs), 128, 0, s>>>(planes, ids, x, gx, rows);
+  if (auto err = cudaGetLastError(); err != cudaSuccess) return err;
+  const dim3 grid(32, pairs, 2);
+  switch (gu) {
+    case 7: exl3_gu_tiles<7><<<grid, 256, 0, s>>>(planes, ids, gx, rows, work); break;
+    case 8: exl3_gu_tiles<8><<<grid, 256, 0, s>>>(planes, ids, gx, rows, work); break;
+    case 10: exl3_gu_tiles<10><<<grid, 256, 0, s>>>(planes, ids, gx, rows, work); break;
+  }
+  if (auto err = cudaGetLastError(); err != cudaSuccess) return err;
+  exl3_glu_rotate<<<dim3(4, pairs), 128, 0, s>>>(planes, ids, work, gx);
+  if (auto err = cudaGetLastError(); err != cudaSuccess) return err;
+  if (down == 8)
+    exl3_bank_ilp<8, 4><<<dim3(128, pairs), 256, 0, s>>>(planes, ids, 2, gx, work, 512, 2048);
+  else
+    exl3_bank_ilp<10, 4><<<dim3(128, pairs), 256, 0, s>>>(planes, ids, 2, gx, work, 512, 2048);
+  if (auto err = cudaGetLastError(); err != cudaSuccess) return err;
+  rotate<false, true><<<dim3(16, pairs), 128, 0, s>>>(
+      work, nullptr, rows, 2048, 2048, 2048, 1, planes, 2, 1, ids);
+  return cudaGetLastError();
+}
+#endif
 
 extern "C" int memra_exl3_mcg_apply_rows(int bits, int rows, int k, int n, int logical_k,
                                         int emit, int dst_stride, int elem_stride, const uint32_t *raw,

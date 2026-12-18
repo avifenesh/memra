@@ -71,7 +71,7 @@ mod exl3;
 mod tether;
 pub mod verify_conv;
 pub use block_draft::BlockDraft;
-pub use exl3::gate_exl3_routed;
+pub use exl3::{gate_exl3_routed, verify_glu};
 pub use tether::Tether;
 
 type Res<T> = Result<T, Box<dyn std::error::Error>>;
@@ -14556,7 +14556,8 @@ impl Qwen4ExpGpu {
                     e.dtoh_view(&mixed.slice((t - 1) * hidden..t * hidden))?,
                 ));
             }
-            let mlp = self.moe_forward(e, ws, &layer.moe, &mixed, t, grouped, layer.index)?;
+            let mlp =
+                self.moe_forward(e, ws, &layer.moe, &mixed, t, grouped, exact, layer.index)?;
             if li == 0
                 && let Some(c) = capture.as_deref_mut()
             {
@@ -15425,7 +15426,7 @@ impl Qwen4ExpGpu {
             let mixed = ws.take_f32(e, "hc.mixed", hidden, 0)?;
             let sel = ws.i32s.remove("moe.sel").ok_or("missing EXL3 route")?;
             let weights = ws.take_f32(e, "moe.w", n_sel, 0)?;
-            let out = bank.forward(e, ws, &mixed, &sel, &weights, 1, n_sel, hidden, ff)?;
+            let out = bank.forward(e, ws, &mixed, &sel, &weights, 1, n_sel, hidden, ff, false)?;
             ws.put_i32("moe.sel", sel);
             ws.put_f32("moe.w", weights);
             let out = self.moe_shared_tail(e, ws, moe, &mixed, out, 1)?;
@@ -15586,7 +15587,8 @@ impl Qwen4ExpGpu {
             } else {
                 // Eager MoE (per-expert path routes internally) + mlp write.
                 let mixed = ws.take_f32(e, "hc.mixed", self.hidden, 0)?;
-                let mlp = self.moe_forward(e, ws, &layer.moe, &mixed, 1, false, layer.index)?;
+                let mlp =
+                    self.moe_forward(e, ws, &layer.moe, &mixed, 1, false, false, layer.index)?;
                 ws.put_f32("hc.mixed", mixed);
                 let inject = take_inject(e, ws, self.streams, 1)?;
                 self.gate_write(e, &mut planes, &ptrs, &mlp, &inject, 1)?;
@@ -17721,6 +17723,9 @@ impl Qwen4ExpGpu {
         // program per TOKEN — each token's launch sequence is the t == 1 program
         // verbatim (bit-identical rows), instead of the prefill per-expert executor.
         rows_grouped: bool,
+        // A short prefill tail and a draft replay can also be grouped.
+        // Only a real target verification chunk may use the Ada probe.
+        verify_exact: bool,
         // Layer index, for the shared-format MoE route trace only (`MEMRA_MOE_TRACE`); it does
         // not select any behaviour. Threaded rather than kept in a thread-local because a hidden
         // ambient layer id is the kind of state that mislabels a whole trace file silently.
@@ -17899,7 +17904,18 @@ impl Qwen4ExpGpu {
                     )
                 }
             };
-            let out = bank.forward(e, ws, mixed, &sel, &w, t, selected, hidden, ff)?;
+            let out = bank.forward(
+                e,
+                ws,
+                mixed,
+                &sel,
+                &w,
+                t,
+                selected,
+                hidden,
+                ff,
+                verify_exact,
+            )?;
             ws.put_i32("moe.sel", sel);
             ws.put_f32("moe.w", w);
             if let Some(tok) = tok {
@@ -19874,7 +19890,7 @@ impl Qwen4ExpGpu {
                 layer.eps_mlp,
                 true,
             )?;
-            let mlp = self.moe_forward(e, ws, &layer.moe, &mixed, t, true, layer.index)?;
+            let mlp = self.moe_forward(e, ws, &layer.moe, &mixed, t, true, false, layer.index)?;
             ws.put_f32("hc.mixed", mixed);
             self.gate_write(e, &mut planes, &ptrs, &mlp, &inject, t)?;
             ws.put_f32("moe.out", mlp);
@@ -20652,7 +20668,7 @@ impl Qwen4ExpGpu {
         let mlp = prof_section(e, "mtp.moe", || {
             // Rows mode for chain/replay shapes; the big draft PREFILL takes the
             // per-expert executor (each expert's rows widen once for all its tokens).
-            self.moe_forward(e, ws, &layer.moe, &mixed, t, t <= 32, layer.index)
+            self.moe_forward(e, ws, &layer.moe, &mixed, t, t <= 32, false, layer.index)
         })?;
         ws.put_f32("hc.mixed", mixed);
         prof_section(e, "mtp.hyper.write", || {
