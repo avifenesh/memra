@@ -8504,6 +8504,17 @@ fn w8s_mma_min_rows() -> usize {
     })
 }
 
+/// `MEMRA_Q4E_W4S_KS=4|8|16`: warps per tile (K split) for w4s (Tether int4) slabs; default 16.
+fn w4s_ks() -> usize {
+    static KS: std::sync::OnceLock<usize> = std::sync::OnceLock::new();
+    *KS.get_or_init(|| {
+        std::env::var("MEMRA_Q4E_W4S_KS")
+            .ok()
+            .and_then(|v| v.parse().ok())
+            .unwrap_or(16)
+    })
+}
+
 /// `hc23mt` (Ada lane 2026-12-18, default OFF): verify rows run hyper-connection stages 2
 /// and 3 as one launch (`hc_diet_stage23_mt_f32`), bit-identical to the pair.
 pub const HC23MT_DEFAULT: bool = false;
@@ -8684,18 +8695,29 @@ fn w8s_launch_with(
         return Err("w4s: needs in_f % 256 == 0 (tensor-core kernel only)".into());
     }
     let (f, cfg) = match mma_ks {
-        Some(ks) => (
-            e.func(if slab.four {
-                "qmatvec_w4s_mma4_f32"
-            } else {
-                "qmatvec_w8s_mma4_f32"
-            }),
-            LaunchConfig {
-                grid_dim: (total.div_ceil(8).div_ceil(4 / ks) as u32, 1, 1),
-                block_dim: (128, 1, 1),
-                shared_mem_bytes: 0,
-            },
-        ),
+        Some(ks) => {
+            // `MEMRA_Q4E_W4S_KS=8|16`: Tether's int4 slabs on 8 or 16 warps per tile.
+            let wks = match w4s_ks() {
+                k @ (8 | 16) if slab.four && in_f % (64 * k) == 0 => k,
+                _ => 4,
+            };
+            (
+                e.func(if wks == 16 {
+                    "qmatvec_w4s_mma16_f32"
+                } else if wks == 8 {
+                    "qmatvec_w4s_mma8_f32"
+                } else if slab.four {
+                    "qmatvec_w4s_mma4_f32"
+                } else {
+                    "qmatvec_w8s_mma4_f32"
+                }),
+                LaunchConfig {
+                    grid_dim: (total.div_ceil(8).div_ceil(4 / ks) as u32, 1, 1),
+                    block_dim: (32 * wks.max(4) as u32, 1, 1),
+                    shared_mem_bytes: 0,
+                },
+            )
+        }
         None => (
             e.func("qmatvec_w8s_f32"),
             LaunchConfig {
