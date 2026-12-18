@@ -4453,6 +4453,7 @@ pub fn seam_state(name: &str) -> Option<bool> {
         "hc23mt" => hc23mt_on(),
         "w8smmatether" => w8s_mma_tether_on(),
         "shexpar" => shexpar_on(),
+        "idxr16" => idx_r16_on(),
         "tether4" => tether4_on(),
         "gdnw" => gdnw_on(),
         "pinh2d" => pin_h2d_on(),
@@ -4607,6 +4608,7 @@ fn seam_dispatch(name: &str, on: bool, value: Option<&str>, apply: bool) -> bool
         "hc23mt" => seam!(set_hc23mt(on)),
         "w8smmatether" => seam!(set_w8s_mma_tether(on)),
         "shexpar" => seam!(set_shexpar(on)),
+        "idxr16" => seam!(set_idx_r16(on)),
         "tether4" => seam!(set_tether4(on)),
         "gdnw" => seam!(set_gdnw(on)),
         "pinh2d" => seam!(set_pin_h2d(on)),
@@ -8568,6 +8570,20 @@ pub fn set_tether4(on: bool) {
 
 fn tether4_on() -> bool {
     TETHER4.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+/// `idxr16` (Ada lane 2026-12-18, default OFF): with `projb16`, the QSA indexer projection gets
+/// a rounded bf16 copy when its values are not bf16-exact. Changes only the indexer's raw keys
+/// and block scores (selection past the budget), not attention below it.
+pub const IDX_R16_DEFAULT: bool = false;
+static IDX_R16: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(IDX_R16_DEFAULT);
+
+pub fn set_idx_r16(on: bool) {
+    IDX_R16.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+fn idx_r16_on() -> bool {
+    IDX_R16.load(std::sync::atomic::Ordering::Relaxed)
 }
 
 /// The registered int8 copy of a slab, whichever seam built it.
@@ -13641,7 +13657,24 @@ fn build_layer_w(
                 wo: upload(e, &wo_t)?,
                 q_norm: load_opt_norm(LayerTensor::QueryNorm)?,
                 k_norm: load_opt_norm(LayerTensor::KeyNorm)?,
-                idx_proj_b16: bf16_twin(e, &idx_t.data, hidden)?,
+                idx_proj_b16: match bf16_twin(e, &idx_t.data, hidden)? {
+                    Some(t) => Some(t),
+                    // `idxr16`: a ROUNDED bf16 copy when the checkpoint's values are not
+                    // bf16-exact (the EXL3 build). Indexer outputs only fill the raw-key cache and
+                    // score blocks past the selection budget.
+                    None if idx_r16_on() && hidden % 8 == 0 => {
+                        let bytes: Vec<u8> = idx_t
+                            .data
+                            .iter()
+                            .flat_map(|v| {
+                                let b = v.to_bits();
+                                (((b + 0x7fff + ((b >> 16) & 1)) >> 16) as u16).to_le_bytes()
+                            })
+                            .collect();
+                        Some(e.htod_bytes(&bytes)?)
+                    }
+                    None => None,
+                },
                 idx_proj: upload(e, &idx_t)?,
                 idx_q_norm: expect(
                     weights,
@@ -14111,6 +14144,16 @@ impl Qwen4ExpGpu {
             false,
         )?;
         w8s_register(e, &layers, hidden)?;
+        if proj_b16_on() {
+            let (mut idx, mut n) = (0, 0);
+            for l in &layers {
+                if let MixerW::Qsa(q) = &l.mixer {
+                    n += 1;
+                    idx += usize::from(q.idx_proj_b16.is_some());
+                }
+            }
+            eprintln!("[projb16] indexer bf16 twins {idx}/{n}");
+        }
         Ok(Self {
             plan: plan.clone(),
             hidden,
