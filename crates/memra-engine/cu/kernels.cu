@@ -6863,7 +6863,7 @@ extern "C" __global__ void q4e_sdpa_blocklist_q8q8(
 // QUANT reads the q8_0 K / q5_1 V caches with the q4e_deq_q8/q5 element decoders; the f32 and
 // quantized instantiations share every arithmetic step, so on dequantized rows they are
 // BIT-IDENTICAL (gate_sdpa_fd). Against the single-block kernels: f32 reassociation class.
-#define Q4E_FD_CH 32
+#define Q4E_FD_CH 16
 template <bool QUANT>
 static __device__ __forceinline__ float q4e_fd_k(const void* __restrict__ K, int t, int kvh, int d,
                                                  int hd, int nkv, long ktb) {
@@ -6986,7 +6986,7 @@ extern "C" __global__ void q4e_sdpa_fd_combine(
     const int head = blockIdx.x, qt = blockIdx.y;
     if (head >= nh || qt >= T) return;
     const size_t r0 = ((size_t)qt * nh + head) * ns;
-    __shared__ float w[128];
+    __shared__ float w[256];
     __shared__ float inv_l;
     if (threadIdx.x == 0) {
         float M = -INFINITY;
