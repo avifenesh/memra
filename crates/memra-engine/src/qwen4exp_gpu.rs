@@ -1232,7 +1232,7 @@ impl StepPool {
                 _ => e.alloc_uninit::<i32>(host.len().max(reserve))?,
             };
             let mut view = buf.slice_mut(0..host.len());
-            e.gpu.stream().memcpy_htod(host, &mut view)?;
+            stage_htod(e, host, &mut view)?;
             Ok(buf)
         } else {
             e.htod_i32(host)
@@ -1277,7 +1277,7 @@ impl StepPool {
                 _ => e.uninit(host.len().max(reserve))?,
             };
             let mut view = buf.slice_mut(0..host.len());
-            e.gpu.stream().memcpy_htod(host, &mut view)?;
+            stage_htod(e, host, &mut view)?;
             Ok(buf)
         } else {
             e.htod(host)
@@ -1297,7 +1297,7 @@ impl StepPool {
                 _ => e.alloc_u8_uninit(host.len().max(reserve))?,
             };
             let mut view = buf.slice_mut(0..host.len());
-            e.gpu.stream().memcpy_htod(host, &mut view)?;
+            stage_htod(e, host, &mut view)?;
             Ok(buf)
         } else {
             e.htod_bytes(host)
@@ -1376,7 +1376,7 @@ impl StepPool {
                 _ => e.alloc_uninit::<u64>(host.len().max(reserve))?,
             };
             let mut view = buf.slice_mut(0..host.len());
-            e.gpu.stream().memcpy_htod(host, &mut view)?;
+            stage_htod(e, host, &mut view)?;
             Ok(buf)
         } else {
             e.htod_u64(host)
@@ -4434,6 +4434,8 @@ pub fn seam_state(name: &str) -> Option<bool> {
         "hostcache" => host_cache_slots() > 0,
         "idxdec" => idx_dec_on(),
         "trunkw8" => trunk_w8_on(),
+        "w8s" => w8s_on(),
+        "pinh2d" => pin_h2d_on(),
         "hcw" => hc_warp_rows_on(),
         "pfgroup" => prefill_moe_grouped_on(),
         "bgw" => batch_gate_warp_on(),
@@ -4578,6 +4580,8 @@ fn seam_dispatch(name: &str, on: bool, value: Option<&str>, apply: bool) -> bool
         "kvv8" => seam!(set_kv_v8(on)),
         "idxdec" => seam!(set_idx_dec(on)),
         "trunkw8" => seam!(set_trunk_w8(on)),
+        "w8s" => seam!(set_w8s(on)),
+        "pinh2d" => seam!(set_pin_h2d(on)),
         "hcw" => seam!(set_hc_warp_rows(on)),
         "pfgroup" => seam!(set_prefill_moe_grouped(on)),
         "bgw" => seam!(set_batch_gate_warp(on)),
@@ -8258,6 +8262,14 @@ impl Qwen4ExpGpu {
         in_f: usize,
         out_f: usize,
     ) -> Res<()> {
+        if let Some(slab) = stack_b16
+            .as_ref()
+            .filter(|_| t <= 12)
+            .and_then(|w| w8s_lookup(e, w))
+        {
+            let yp = y.device_ptr_mut(&e.gpu.stream()).0;
+            return w8s_launch(e, &slab, row_off, x, in_f, &[(yp, out_f)], t);
+        }
         if trunk_bf16_on() {
             if let Some(w) = stack_b16 {
                 if (2..=12).contains(&t) && verify_mt_on() {
@@ -8275,6 +8287,296 @@ impl Qwen4ExpGpu {
         }
         self.trunk_f32_rows(e, x, w_f32, y, t, in_f, out_f)
     }
+}
+
+/// `w8s` (Ada lane 2026-12-18, default OFF): decode and verify rows (t <= 12) read the dense
+/// trunk from a weight-only int8 copy of each bf16 twin (absmax per 32 weights, f32 scales:
+/// 1.125 bytes per weight against 2) through `qmatvec_w8s_f32`, with f32 activations. A verify
+/// row is bit-identical to the t == 1 row (the kernel's per-token chain does not depend on t).
+/// Prefill chunks (t > 12) keep the bf16 twin. An accuracy-class change: each slab is checked
+/// against its twin at load, and the panel KL decides.
+pub const W8S_DEFAULT: bool = false;
+static W8S: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(W8S_DEFAULT);
+
+pub fn set_w8s(on: bool) {
+    W8S.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+fn w8s_on() -> bool {
+    W8S.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+/// The int8 copy of one bf16 twin slab: q [rows, in_f], s [rows, in_f / 32].
+struct W8sSlab {
+    q: CudaSlice<u8>,
+    s: CudaSlice<f32>,
+    in_f: usize,
+    rows: usize,
+}
+
+fn w8s_slabs() -> &'static std::sync::Mutex<std::collections::HashMap<u64, std::sync::Arc<W8sSlab>>>
+{
+    static T: std::sync::OnceLock<
+        std::sync::Mutex<std::collections::HashMap<u64, std::sync::Arc<W8sSlab>>>,
+    > = std::sync::OnceLock::new();
+    T.get_or_init(|| std::sync::Mutex::new(std::collections::HashMap::new()))
+}
+
+fn w8s_lookup(e: &Engine, w: &CudaSlice<u8>) -> Option<std::sync::Arc<W8sSlab>> {
+    if !w8s_on() {
+        return None;
+    }
+    let key = w.device_ptr(&e.gpu.stream()).0;
+    w8s_slabs().lock().ok()?.get(&key).cloned()
+}
+
+/// Encode a bf16 twin slab of `in_f` columns into its int8 copy.
+fn w8s_build(e: &Engine, w: &CudaSlice<u8>, in_f: usize) -> Res<W8sSlab> {
+    if in_f == 0 || in_f % 32 != 0 || w.len() % (2 * in_f) != 0 {
+        return Err("w8s: slab geometry".into());
+    }
+    let rows = w.len() / (2 * in_f);
+    let groups = rows * in_f / 32;
+    let mut q = e.alloc_u8(rows * in_f)?;
+    let mut s = e.zeros(groups)?;
+    let f = e.func("w8s_encode_bf16");
+    let cfg = LaunchConfig {
+        grid_dim: (groups.div_ceil(256) as u32, 1, 1),
+        block_dim: (256, 1, 1),
+        shared_mem_bytes: 0,
+    };
+    let gl = groups as i64;
+    let stream = e.gpu.stream();
+    let mut b = stream.launch_builder(&f);
+    b.arg(w).arg(&mut q).arg(&mut s).arg(&gl);
+    unsafe {
+        b.launch(cfg)?;
+    }
+    Ok(W8sSlab { q, s, in_f, rows })
+}
+
+/// `t` rows of `x` ([t, in_f], row stride `x_tstride`) through rows [row_off, ..) of the int8
+/// copy, into up to four destinations taking consecutive rows.
+fn w8s_launch(
+    e: &Engine,
+    slab: &W8sSlab,
+    row_off: usize,
+    x: &CudaSlice<f32>,
+    x_tstride: usize,
+    parts: &[(u64, usize)],
+    t: usize,
+) -> Res<()> {
+    let total: usize = parts.iter().map(|&(_, r)| r).sum();
+    if parts.is_empty() || parts.len() > 4 || t == 0 || t > 12 || row_off + total > slab.rows {
+        return Err("w8s: bad row plan".into());
+    }
+    let in_f = slab.in_f;
+    let qv = slab.q.slice(row_off * in_f..(row_off + total) * in_f);
+    let sv = slab
+        .s
+        .slice(row_off * in_f / 32..(row_off + total) * in_f / 32);
+    let mut ptrs = [0u64; 4];
+    let mut rows = [0i32; 4];
+    for (i, &(p, r)) in parts.iter().enumerate() {
+        ptrs[i] = p;
+        rows[i] = r as i32;
+    }
+    let f = e.func("qmatvec_w8s_f32");
+    let cfg = LaunchConfig {
+        grid_dim: (total.div_ceil(4) as u32, 1, 1),
+        block_dim: (128, 1, 1),
+        shared_mem_bytes: 0,
+    };
+    let (inf, ti, xs) = (in_f as i32, t as i32, x_tstride as i64);
+    let stream = e.gpu.stream();
+    let mut b = stream.launch_builder(&f);
+    b.arg(&qv)
+        .arg(&sv)
+        .arg(x)
+        .arg(&ptrs[0])
+        .arg(&ptrs[1])
+        .arg(&ptrs[2])
+        .arg(&ptrs[3])
+        .arg(&rows[0])
+        .arg(&rows[1])
+        .arg(&rows[2])
+        .arg(&rows[3])
+        .arg(&inf)
+        .arg(&ti)
+        .arg(&xs);
+    unsafe {
+        b.launch(cfg)?;
+    }
+    Ok(())
+}
+
+/// Max |w8s - bf16 twin| / max |bf16 twin| over one random row of the whole slab.
+fn w8s_check(e: &Engine, w: &CudaSlice<u8>, slab: &W8sSlab) -> Res<f32> {
+    let mut seed = 0x2545_F491_u32 ^ (slab.rows as u32);
+    let host: Vec<f32> = (0..slab.in_f)
+        .map(|_| {
+            seed ^= seed << 13;
+            seed ^= seed >> 17;
+            seed ^= seed << 5;
+            (seed as f32 / u32::MAX as f32) * 2.0 - 1.0
+        })
+        .collect();
+    let x = e.htod(&host)?;
+    let mut ya = e.zeros(slab.rows)?;
+    launch_qmatvec_bf16w_off(e, w, 0, &x, &mut ya, slab.in_f, slab.rows, 1)?;
+    let mut yb = e.zeros(slab.rows)?;
+    let yp = yb.device_ptr_mut(&e.gpu.stream()).0;
+    w8s_launch(e, slab, 0, &x, slab.in_f, &[(yp, slab.rows)], 1)?;
+    let (a, b) = (e.dtoh(&ya)?, e.dtoh(&yb)?);
+    let scale = a.iter().fold(0f32, |m, v| m.max(v.abs())).max(1e-12);
+    let diff = a
+        .iter()
+        .zip(&b)
+        .fold(0f32, |m, (p, q)| m.max((p - q).abs()));
+    Ok(diff / scale)
+}
+
+/// Build and register the int8 copy of every dense trunk twin (QSA, GDN, shared expert).
+fn w8s_register(e: &Engine, layers: &[LayerW], hidden: usize) -> Res<()> {
+    if !w8s_on() {
+        return Ok(());
+    }
+    let (mut slabs, mut bytes, mut worst) = (0usize, 0usize, 0f32);
+    for lw in layers {
+        let mut plan: Vec<(&Option<CudaSlice<u8>>, usize)> = Vec::new();
+        match &lw.mixer {
+            MixerW::Qsa(q) => {
+                plan.push((&q.proj_b16, hidden));
+                plan.push((
+                    &q.wo_b16,
+                    (q.attn.query_heads * q.attn.key_head_dim) as usize,
+                ));
+            }
+            MixerW::Gdn(g) => {
+                plan.push((&g.proj_b16, hidden));
+                plan.push((
+                    &g.out_b16,
+                    (g.plan.value_heads * g.plan.value_head_dim) as usize,
+                ));
+            }
+        }
+        plan.push((&lw.moe.shared_gu_b16, hidden));
+        let sff = lw
+            .moe
+            .shared_down_b16
+            .as_ref()
+            .map_or(0, |w| w.len() / (2 * hidden));
+        plan.push((&lw.moe.shared_down_b16, sff));
+        for (slot, in_f) in plan {
+            let Some(w) = slot else { continue };
+            if in_f == 0 || in_f % 32 != 0 {
+                continue;
+            }
+            let slab = w8s_build(e, w, in_f)?;
+            let err = w8s_check(e, w, &slab)?;
+            worst = worst.max(err);
+            if !(err <= 0.05) {
+                eprintln!(
+                    "[w8s] refused a {}x{in_f} slab: max rel diff {err:.4}",
+                    slab.rows
+                );
+                continue;
+            }
+            bytes += slab.q.len() + 4 * slab.s.len();
+            let key = w.device_ptr(&e.gpu.stream()).0;
+            w8s_slabs()
+                .lock()
+                .map_err(|_| "w8s lock poisoned")?
+                .insert(key, std::sync::Arc::new(slab));
+            slabs += 1;
+        }
+    }
+    eprintln!(
+        "[w8s] {slabs} int8 dense slabs, {:.3} GiB, worst max-rel diff vs bf16 twin {worst:.4}",
+        bytes as f64 / (1u64 << 30) as f64
+    );
+    Ok(())
+}
+
+/// `pinh2d` (Ada lane 2026-12-18, default OFF): step-pool uploads (`take_i32`, `take_f32_h2d`)
+/// stage through a page-locked ring instead of copying from pageable memory. A pageable
+/// `cuMemcpyHtoDAsync` waits for the stream before it copies, so each of a verify round's ~50
+/// small uploads serialized the host behind the GPU (Tether depth 3 on the RTX 4090: 8.8 ms of
+/// a 20.6 ms round). Data movement only: outputs are unchanged.
+pub const PIN_H2D_DEFAULT: bool = false;
+static PIN_H2D: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(PIN_H2D_DEFAULT);
+
+pub fn set_pin_h2d(on: bool) {
+    PIN_H2D.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+fn pin_h2d_on() -> bool {
+    PIN_H2D.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+/// Two halves of page-locked memory. Before the host rewrites a half it waits on the event
+/// recorded when it last left that half, so every copy out of it has finished.
+struct PinRing {
+    buf: crate::PinnedHostBuf,
+    half: usize,
+    cur: usize,
+    used: usize,
+    left: [Option<cudarc::driver::CudaEvent>; 2],
+}
+
+const PIN_RING_HALF: usize = 8 << 20;
+
+fn pin_ring() -> &'static std::sync::Mutex<Option<PinRing>> {
+    static R: std::sync::OnceLock<std::sync::Mutex<Option<PinRing>>> = std::sync::OnceLock::new();
+    R.get_or_init(|| std::sync::Mutex::new(None))
+}
+
+/// `memcpy_htod` through the pinned ring when `pinh2d` is armed and the payload fits.
+fn stage_htod<T: Copy + cudarc::driver::DeviceRepr>(
+    e: &Engine,
+    src: &[T],
+    dst: &mut cudarc::driver::CudaViewMut<'_, T>,
+) -> Res<()> {
+    let stream = e.gpu.stream();
+    let bytes = std::mem::size_of_val(src);
+    if !pin_h2d_on() || bytes == 0 || bytes > PIN_RING_HALF / 4 {
+        stream.memcpy_htod(src, dst)?;
+        return Ok(());
+    }
+    let mut guard = pin_ring().lock().map_err(|_| "pinh2d ring poisoned")?;
+    if guard.is_none() {
+        *guard = Some(PinRing {
+            buf: crate::PinnedHostBuf::new(2 * PIN_RING_HALF)?,
+            half: PIN_RING_HALF,
+            cur: 0,
+            used: 0,
+            left: [None, None],
+        });
+    }
+    let r = guard.as_mut().expect("initialized above");
+    let off = r.used.div_ceil(16) * 16;
+    let off = if off + bytes > r.half {
+        r.left[r.cur] = Some(stream.record_event(None)?);
+        r.cur ^= 1;
+        if let Some(ev) = r.left[r.cur].take() {
+            ev.synchronize()?;
+        }
+        0
+    } else {
+        off
+    };
+    let base = r.cur * r.half + off;
+    let staged: &[T] = {
+        let dstb = &mut r.buf.as_mut_slice()[base..base + bytes];
+        // Safety: T is plain Copy data and the ring is page-locked host memory owned here.
+        unsafe {
+            std::ptr::copy_nonoverlapping(src.as_ptr() as *const u8, dstb.as_mut_ptr(), bytes);
+            std::slice::from_raw_parts(dstb.as_ptr() as *const T, src.len())
+        }
+    };
+    stream.memcpy_htod(staged, dst)?;
+    r.used = off + bytes;
+    Ok(())
 }
 
 /// `trunkw8` (goal lane 2026-12-12, opt-in, default OFF): dense trunk matvecs of decode and
@@ -8849,6 +9151,16 @@ fn launch_qmatvec_bf16w_multi4(
         return Err("qmatvec_bf16w_multi4_f32: 1..=4 parts".into());
     }
     let total: usize = parts.iter().map(|&(_, r)| r).sum();
+    if let Some(slab) = w8s_lookup(e, w_stack) {
+        let stream = e.gpu.stream();
+        if parts.iter().all(|&(buf, r)| buf.len() >= r) {
+            let flat: Vec<(u64, usize)> = parts
+                .iter()
+                .map(|&(buf, r)| (buf.device_ptr(&stream).0, r))
+                .collect();
+            return w8s_launch(e, &slab, 0, x, in_f, &flat, 1);
+        }
+    }
     if (trunk_w8_on() || w8_resident(e, w_stack).is_some()) && in_f % 32 == 0 {
         let stream = e.gpu.stream();
         let flat: Vec<(u64, usize)> = parts
@@ -8931,6 +9243,14 @@ impl Qwen4ExpGpu {
         in_f: usize,
         out_f: usize,
     ) -> Res<()> {
+        if let Some(slab) = w_b16
+            .as_ref()
+            .filter(|_| t <= 12)
+            .and_then(|w| w8s_lookup(e, w))
+        {
+            let yp = y.device_ptr_mut(&e.gpu.stream()).0;
+            return w8s_launch(e, &slab, 0, x, in_f, &[(yp, out_f)], t);
+        }
         if trunk_bf16_on() {
             if let Some(w) = w_b16 {
                 if (2..=12).contains(&t) && verify_mt_on() {
@@ -13470,6 +13790,7 @@ impl Qwen4ExpGpu {
             rank,
             false,
         )?;
+        w8s_register(e, &layers, hidden)?;
         Ok(Self {
             plan: plan.clone(),
             hidden,

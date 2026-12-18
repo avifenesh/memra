@@ -4340,6 +4340,113 @@ extern "C" __global__ void qmatvec_bf16w_wide_f32(
     }
 }
 
+// ---- w8s: weight-only int8 dense twin (Ada lane 2026-12-18) -------------------------------
+template <int T>
+__device__ __forceinline__ void w8s_warp_row(const uint4* __restrict__ qrow,
+                                             const float* __restrict__ srow,
+                                             const float* __restrict__ x, long x_tstride,
+                                             int n16, float* __restrict__ yrow, int out_f) {
+    const int lane = threadIdx.x & 31;
+    float acc[T];
+    #pragma unroll
+    for (int j = 0; j < T; j++) acc[j] = 0.0f;
+    #pragma unroll 2
+    for (int g = lane; g < n16; g += 32) {
+        const uint4 pk = __ldcs(qrow + g);
+        const float sc = __ldg(srow + (g >> 1));
+        float w[16];
+        const int words[4] = {(int)pk.x, (int)pk.y, (int)pk.z, (int)pk.w};
+        #pragma unroll
+        for (int k = 0; k < 4; k++) {
+            const int v = words[k];
+            w[4 * k + 0] = (float)(signed char)(v & 0xff);
+            w[4 * k + 1] = (float)(signed char)((v >> 8) & 0xff);
+            w[4 * k + 2] = (float)(signed char)((v >> 16) & 0xff);
+            w[4 * k + 3] = (float)(signed char)((v >> 24) & 0xff);
+        }
+        #pragma unroll
+        for (int j = 0; j < T; j++) {
+            const float4* xv = reinterpret_cast<const float4*>(x + (long)j * x_tstride + ((long)g << 4));
+            const float4 a = xv[0], b = xv[1], c = xv[2], d = xv[3];
+            float p = w[0] * a.x;
+            p = fmaf(w[1], a.y, p); p = fmaf(w[2], a.z, p); p = fmaf(w[3], a.w, p);
+            p = fmaf(w[4], b.x, p); p = fmaf(w[5], b.y, p); p = fmaf(w[6], b.z, p); p = fmaf(w[7], b.w, p);
+            p = fmaf(w[8], c.x, p); p = fmaf(w[9], c.y, p); p = fmaf(w[10], c.z, p); p = fmaf(w[11], c.w, p);
+            p = fmaf(w[12], d.x, p); p = fmaf(w[13], d.y, p); p = fmaf(w[14], d.z, p); p = fmaf(w[15], d.w, p);
+            acc[j] = fmaf(sc, p, acc[j]);
+        }
+    }
+    #pragma unroll
+    for (int j = 0; j < T; j++) {
+        float a = acc[j];
+        #pragma unroll
+        for (int off = 16; off > 0; off >>= 1) a += __shfl_xor_sync(0xffffffff, a, off);
+        if (lane == 0) yrow[(long)j * out_f] = a;
+    }
+}
+
+// q int8 [rows, in_f], s f32 [rows, in_f / 32], activations f32. One WARP per output row, four
+// rows per 128-thread block; each lane streams 16-weight uint4 loads at stride 32 and applies
+// each to every one of t <= 12 tokens. A token's fma chain (lane g order, 16-term group dot,
+// xor-shuffle reduce) does not depend on t, so a verify row is BIT-IDENTICAL to the t == 1
+// decode row. Up to four destination parts take consecutive rows (the multi4 shape).
+extern "C" __global__ void qmatvec_w8s_f32(
+        const signed char* __restrict__ q, const float* __restrict__ s,
+        const float* __restrict__ x, float* __restrict__ y0, float* __restrict__ y1,
+        float* __restrict__ y2, float* __restrict__ y3, int r0, int r1, int r2, int r3,
+        int in_f, int t, long x_tstride) {
+    const int o = blockIdx.x * 4 + (threadIdx.x >> 5);
+    float* y;
+    int lo, out_f;
+    if (o < r0) { y = y0; lo = o; out_f = r0; }
+    else if (o < r0 + r1) { y = y1; lo = o - r0; out_f = r1; }
+    else if (o < r0 + r1 + r2) { y = y2; lo = o - r0 - r1; out_f = r2; }
+    else { y = y3; lo = o - r0 - r1 - r2; out_f = r3; if (lo >= r3) return; }
+    const uint4* qrow = reinterpret_cast<const uint4*>(q + (size_t)o * (size_t)in_f);
+    const float* srow = s + (size_t)o * (size_t)(in_f >> 5);
+    const int n16 = in_f >> 4;
+    float* yrow = y + lo;
+    switch (t) {
+        case 1: return w8s_warp_row<1>(qrow, srow, x, x_tstride, n16, yrow, out_f);
+        case 2: return w8s_warp_row<2>(qrow, srow, x, x_tstride, n16, yrow, out_f);
+        case 3: return w8s_warp_row<3>(qrow, srow, x, x_tstride, n16, yrow, out_f);
+        case 4: return w8s_warp_row<4>(qrow, srow, x, x_tstride, n16, yrow, out_f);
+        case 5: return w8s_warp_row<5>(qrow, srow, x, x_tstride, n16, yrow, out_f);
+        case 6: return w8s_warp_row<6>(qrow, srow, x, x_tstride, n16, yrow, out_f);
+        case 7: return w8s_warp_row<7>(qrow, srow, x, x_tstride, n16, yrow, out_f);
+        case 8: return w8s_warp_row<8>(qrow, srow, x, x_tstride, n16, yrow, out_f);
+        case 9: return w8s_warp_row<9>(qrow, srow, x, x_tstride, n16, yrow, out_f);
+        case 10: return w8s_warp_row<10>(qrow, srow, x, x_tstride, n16, yrow, out_f);
+        case 11: return w8s_warp_row<11>(qrow, srow, x, x_tstride, n16, yrow, out_f);
+        case 12: return w8s_warp_row<12>(qrow, srow, x, x_tstride, n16, yrow, out_f);
+    }
+}
+
+// One thread per 32-weight group of a bf16 slab: absmax / 127 scale (f32), round to nearest.
+extern "C" __global__ void w8s_encode_bf16(const unsigned short* __restrict__ w,
+                                           signed char* __restrict__ q, float* __restrict__ s,
+                                           long groups) {
+    const long gi = (long)blockIdx.x * blockDim.x + threadIdx.x;
+    if (gi >= groups) return;
+    const unsigned short* src = w + gi * 32;
+    float v[32];
+    float amax = 0.0f;
+    #pragma unroll
+    for (int k = 0; k < 32; k++) {
+        v[k] = __uint_as_float((unsigned)src[k] << 16);
+        amax = fmaxf(amax, fabsf(v[k]));
+    }
+    const float sc = amax / 127.0f;
+    const float inv = sc > 0.0f ? 1.0f / sc : 0.0f;
+    #pragma unroll
+    for (int k = 0; k < 32; k++) {
+        int qv = __float2int_rn(v[k] * inv);
+        qv = qv > 127 ? 127 : (qv < -127 ? -127 : qv);
+        q[gi * 32 + k] = (signed char)qv;
+    }
+    s[gi] = sc;
+}
+
 // Multi-token WEIGHT-SHARED twin of qmatvec_bf16w_f32 (mtp-spec verify chunks): grid
 // (out_f, 1, batch), one block per output row; each weight uint4 is loaded ONCE and
 // FMA'd into every token's accumulator. Per (row, token) the fma CHAIN (g order, the
