@@ -4453,6 +4453,7 @@ pub fn seam_state(name: &str) -> Option<bool> {
         "hc23mt" => hc23mt_on(),
         "w8smmatether" => w8s_mma_tether_on(),
         "shexpar" => shexpar_on(),
+        "gdnw" => gdnw_on(),
         "pinh2d" => pin_h2d_on(),
         "hcw" => hc_warp_rows_on(),
         "pfgroup" => prefill_moe_grouped_on(),
@@ -4605,6 +4606,7 @@ fn seam_dispatch(name: &str, on: bool, value: Option<&str>, apply: bool) -> bool
         "hc23mt" => seam!(set_hc23mt(on)),
         "w8smmatether" => seam!(set_w8s_mma_tether(on)),
         "shexpar" => seam!(set_shexpar(on)),
+        "gdnw" => seam!(set_gdnw(on)),
         "pinh2d" => seam!(set_pin_h2d(on)),
         "hcw" => seam!(set_hc_warp_rows(on)),
         "pfgroup" => seam!(set_prefill_moe_grouped(on)),
@@ -6824,11 +6826,24 @@ fn launch_gdn_scan_step(
     if hk % 32 != 0 || hk > 1024 {
         return Err("gdn_scan_step_f32: hk must be a multiple of 32 and <= 1024".into());
     }
-    let f = e.func("gdn_scan_step_f32");
-    let cfg = LaunchConfig {
-        grid_dim: (nv as u32, hv as u32, 1),
-        block_dim: (hk as u32, 1, 1),
-        shared_mem_bytes: 0,
+    let warp = gdnw_on() && hk == 128 && hv % 4 == 0;
+    let f = e.func(if warp {
+        "gdn_scan_step_w_f32"
+    } else {
+        "gdn_scan_step_f32"
+    });
+    let cfg = if warp {
+        LaunchConfig {
+            grid_dim: (nv as u32, (hv / 4) as u32, 1),
+            block_dim: (128, 1, 1),
+            shared_mem_bytes: 0,
+        }
+    } else {
+        LaunchConfig {
+            grid_dim: (nv as u32, hv as u32, 1),
+            block_dim: (hk as u32, 1, 1),
+            shared_mem_bytes: 0,
+        }
     };
     let (nki, nvi, hki, hvi) = (nk as i32, nv as i32, hk as i32, hv as i32);
     let stream = e.gpu.stream();
@@ -6869,6 +6884,46 @@ fn launch_gdn_scan_step_multi(
     scale: f32,
     eps: f32,
 ) -> Res<()> {
+    if gdnw_on() && hk == 128 && hv % 4 == 0 && t >= 1 {
+        let state_len = nv * hv * hk;
+        if snaps.len() < (t - 1) * state_len || state.len() < state_len || o.len() < t * nv * hv {
+            return Err("gdn_scan_step_multi_w_f32: buffer too short".into());
+        }
+        let f = e.func("gdn_scan_step_multi_w_f32");
+        let cfg = LaunchConfig {
+            grid_dim: (nv as u32, (hv / 4) as u32, 1),
+            block_dim: (128, 1, 1),
+            shared_mem_bytes: 0,
+        };
+        let (nki, nvi, hki, hvi, ti, sc) = (
+            nk as i32,
+            nv as i32,
+            hk as i32,
+            hv as i32,
+            t as i32,
+            (t - 1) as i32,
+        );
+        let stream = e.gpu.stream();
+        let mut b = stream.launch_builder(&f);
+        b.arg(conv_out)
+            .arg(g_log)
+            .arg(beta_raw)
+            .arg(&mut *state)
+            .arg(&mut *snaps)
+            .arg(&mut *o)
+            .arg(&nki)
+            .arg(&nvi)
+            .arg(&hki)
+            .arg(&hvi)
+            .arg(&scale)
+            .arg(&eps)
+            .arg(&ti)
+            .arg(&sc);
+        unsafe {
+            b.launch(cfg)?;
+        }
+        return Ok(());
+    }
     e.gdn_scan_step_with_snapshots(
         conv_out,
         g_log,
@@ -6907,6 +6962,9 @@ fn launch_gdn_scan_step_at(
 ) -> Res<()> {
     if hk % 32 != 0 || hk > 1024 {
         return Err("gdn_scan_step_f32: hk must be a multiple of 32 and <= 1024".into());
+    }
+    if gdnw_on() {
+        return Err("gdnw: the per-column verify scan has no warp-row twin; keep gdnmt on".into());
     }
     let conv_dim = 2 * nk * hk + nv * hv;
     let qv = conv_out.slice(tok * conv_dim..(tok + 1) * conv_dim);
@@ -8448,6 +8506,20 @@ pub fn set_shexpar(on: bool) {
 
 fn shexpar_on() -> bool {
     SHEXPAR.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+/// `gdnw` (Ada lane 2026-12-18, default OFF): the GDN step scan runs one warp per state row
+/// (`gdn_scan_step_w_f32` / `gdn_scan_step_multi_w_f32`, hk == 128) for decode and verify:
+/// no block barriers; a different reduction order (accumulation class), same in both.
+pub const GDNW_DEFAULT: bool = false;
+static GDNW: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(GDNW_DEFAULT);
+
+pub fn set_gdnw(on: bool) {
+    GDNW.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+fn gdnw_on() -> bool {
+    GDNW.load(std::sync::atomic::Ordering::Relaxed)
 }
 
 /// The registered int8 copy of a slab, whichever seam built it.

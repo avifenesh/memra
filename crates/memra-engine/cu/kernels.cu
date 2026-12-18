@@ -3903,6 +3903,103 @@ extern "C" __global__ void gdn_scan_step_multi_f32(
     state[idx] = s;
 }
 
+// ---- gdnw: warp-per-row GDN step scan (Ada lane 2026-12-18) -------------------------------
+// One WARP owns one state row (hk == 128: four elements per lane, lane + 32*i), four rows per
+// 128-thread block, so the three row reductions (q/k square sums, kv_dot, attn) are warp xor
+// trees with no block barrier. Same per-element math as gdn_scan_step_core; the reduction
+// order differs (an accumulation class), so decode (t == 1) and verify (T columns) both run
+// THIS core under the seam and stay bit-identical to each other.
+__device__ __forceinline__ void gdn_w_core(
+        const float* __restrict__ qkv, const float* __restrict__ g_log,
+        const float* __restrict__ beta_raw, float s[4], float* __restrict__ o,
+        int nk, int hk, int hv, int h, int col, int lane, float scale, float eps) {
+    const int kh = h % nk;
+    float q[4], k[4];
+    #pragma unroll
+    for (int i = 0; i < 4; i++) {
+        q[i] = qkv[kh * hk + lane + 32 * i];
+        k[i] = qkv[nk * hk + kh * hk + lane + 32 * i];
+    }
+    float aq = q[0] * q[0], ak = k[0] * k[0];
+    #pragma unroll
+    for (int i = 1; i < 4; i++) {
+        aq = fmaf(q[i], q[i], aq);
+        ak = fmaf(k[i], k[i], ak);
+    }
+    #pragma unroll
+    for (int off = 16; off > 0; off >>= 1) {
+        aq += __shfl_xor_sync(0xffffffff, aq, off);
+        ak += __shfl_xor_sync(0xffffffff, ak, off);
+    }
+    const float rq = 1.0f / sqrtf(aq + eps), rk = 1.0f / sqrtf(ak + eps);
+    const float g = expf(g_log[h]);
+    const float b = 1.0f / (1.0f + expf(-beta_raw[h]));
+    const float vcol = qkv[2 * nk * hk + h * hv + col];
+    float kn[4], qn[4];
+    float acc = 0.0f;
+    #pragma unroll
+    for (int i = 0; i < 4; i++) {
+        qn[i] = q[i] * rq;
+        kn[i] = k[i] * rk;
+        acc = fmaf(s[i], kn[i], acc);
+    }
+    #pragma unroll
+    for (int off = 16; off > 0; off >>= 1) acc += __shfl_xor_sync(0xffffffff, acc, off);
+    const float delta = (vcol - g * acc) * b;
+    float att = 0.0f;
+    #pragma unroll
+    for (int i = 0; i < 4; i++) {
+        s[i] = g * s[i] + kn[i] * delta;
+        att = fmaf(s[i], qn[i], att);
+    }
+    #pragma unroll
+    for (int off = 16; off > 0; off >>= 1) att += __shfl_xor_sync(0xffffffff, att, off);
+    if (lane == 0) o[(size_t)h * hv + col] = att * scale;
+}
+
+// t == 1. grid (nv, hv / 4), block 128 (warp w -> column blockIdx.y * 4 + w). hk == 128.
+extern "C" __global__ void gdn_scan_step_w_f32(
+        const float* __restrict__ qkv, const float* __restrict__ g_log,
+        const float* __restrict__ beta_raw, float* __restrict__ state, float* __restrict__ o,
+        int nk, int nv, int hk, int hv, float scale, float eps) {
+    const int lane = threadIdx.x & 31;
+    const int h = blockIdx.x, col = blockIdx.y * 4 + (threadIdx.x >> 5);
+    float* srow = state + ((size_t)h * hv + col) * hk;
+    float s[4];
+    #pragma unroll
+    for (int i = 0; i < 4; i++) s[i] = srow[lane + 32 * i];
+    gdn_w_core(qkv, g_log, beta_raw, s, o, nk, hk, hv, h, col, lane, scale, eps);
+    #pragma unroll
+    for (int i = 0; i < 4; i++) srow[lane + 32 * i] = s[i];
+}
+
+// T verify columns; snapshots of the first snap_count post-step states (rewind checkpoints).
+extern "C" __global__ void gdn_scan_step_multi_w_f32(
+        const float* __restrict__ conv_out, const float* __restrict__ g_log,
+        const float* __restrict__ beta_raw, float* __restrict__ state, float* __restrict__ snaps,
+        float* __restrict__ o, int nk, int nv, int hk, int hv, float scale, float eps, int T,
+        int snap_count) {
+    const int lane = threadIdx.x & 31;
+    const int h = blockIdx.x, col = blockIdx.y * 4 + (threadIdx.x >> 5);
+    const int conv_dim = 2 * nk * hk + nv * hv;
+    const size_t state_len = (size_t)nv * hv * hk;
+    const size_t base = ((size_t)h * hv + col) * hk;
+    float s[4];
+    #pragma unroll
+    for (int i = 0; i < 4; i++) s[i] = state[base + lane + 32 * i];
+    for (int tok = 0; tok < T; tok++) {
+        gdn_w_core(conv_out + (size_t)tok * conv_dim, g_log + (size_t)tok * nv,
+                   beta_raw + (size_t)tok * nv, s, o + (size_t)tok * nv * hv, nk, hk, hv, h, col,
+                   lane, scale, eps);
+        if (tok < snap_count) {
+            #pragma unroll
+            for (int i = 0; i < 4; i++) snaps[(size_t)tok * state_len + base + lane + 32 * i] = s[i];
+        }
+    }
+    #pragma unroll
+    for (int i = 0; i < 4; i++) state[base + lane + 32 * i] = s[i];
+}
+
 // Multi-session decode: the GDN causal conv (silu, dilation 1, history = the last K-1 raw
 // rows) for row b of qkv against session b's history (pointer table), then the history roll
 // (drop the oldest row, append row b) in place. Each thread owns one (b, c): reads finish
