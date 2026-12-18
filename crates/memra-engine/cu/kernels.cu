@@ -4675,17 +4675,17 @@ __device__ __forceinline__ void w8s_mma_body(
 // ---- w4s: int4 twin of a bf16 slab on tensor cores (Ada lane 2026-12-18, Tether only) -----
 // Codes: one nibble per weight, low nibble = even k, stored q + 8 (q in [-7, 7]); f32 scale per
 // 32 weights (absmax / 7). Same warp/K-split structure and per-row independence as w8s_mma.
-template <int KS>
+template <int KS, int NW = 4>
 __device__ __forceinline__ void w4s_mma_body(
         const unsigned char* __restrict__ q, const float* __restrict__ s,
         const float* __restrict__ x, float* __restrict__ y0, float* __restrict__ y1,
         float* __restrict__ y2, float* __restrict__ y3, int r0, int r1, int r2, int r3,
         int in_f, int t, long x_tstride) {
-    __shared__ float part[4][KS][32][4];
+    __shared__ float part[NW / KS][KS][32][4];
     const int wib = threadIdx.x >> 5, lane = threadIdx.x & 31;
     const int tl = wib / KS, ks = wib % KS;
     const int total = r0 + r1 + r2 + r3;
-    const int n0 = (blockIdx.x * (4 / KS) + tl) * 8;
+    const int n0 = (blockIdx.x * (NW / KS) + tl) * 8;
     const int gid = lane >> 2, kq = lane & 3;
     const int klen = in_f / KS, kbeg = ks * klen, ng = in_f >> 5;
     const int nc0 = n0 + 2 * kq;
@@ -4781,6 +4781,18 @@ __device__ __forceinline__ void w4s_mma_body(
     }
 }
 // grid ceil(total/8) blocks, block 128. in_f % 256 == 0, t <= 16.
+// 8 (16) warps on one 8-row tile, K split eight (sixteen) ways, block 256 (512): more warps in
+// flight on the small Tether slabs. in_f % (64 * KS) == 0. Different slice sums than KS = 4.
+extern "C" __global__ void __launch_bounds__(256) qmatvec_w4s_mma8_f32(
+        const unsigned char* __restrict__ q, const float* __restrict__ s, const float* __restrict__ x,
+        float* y0, float* y1, float* y2, float* y3, int r0, int r1, int r2, int r3, int in_f, int t, long xs) {
+    w4s_mma_body<8, 8>(q, s, x, y0, y1, y2, y3, r0, r1, r2, r3, in_f, t, xs);
+}
+extern "C" __global__ void __launch_bounds__(512) qmatvec_w4s_mma16_f32(
+        const unsigned char* __restrict__ q, const float* __restrict__ s, const float* __restrict__ x,
+        float* y0, float* y1, float* y2, float* y3, int r0, int r1, int r2, int r3, int in_f, int t, long xs) {
+    w4s_mma_body<16, 16>(q, s, x, y0, y1, y2, y3, r0, r1, r2, r3, in_f, t, xs);
+}
 extern "C" __global__ void qmatvec_w4s_mma4_f32(
         const unsigned char* __restrict__ q, const float* __restrict__ s, const float* __restrict__ x,
         float* y0, float* y1, float* y2, float* y3, int r0, int r1, int r2, int r3, int in_f, int t, long xs) {
