@@ -4447,6 +4447,8 @@ pub fn seam_state(name: &str) -> Option<bool> {
         "w8tether" => w8_tether_on(),
         "projb16" => proj_b16_on(),
         "w8smma" => w8s_mma_on(),
+        "hc23mt" => hc23mt_on(),
+        "w8smmatether" => w8s_mma_tether_on(),
         "pinh2d" => pin_h2d_on(),
         "hcw" => hc_warp_rows_on(),
         "pfgroup" => prefill_moe_grouped_on(),
@@ -4596,6 +4598,8 @@ fn seam_dispatch(name: &str, on: bool, value: Option<&str>, apply: bool) -> bool
         "w8tether" => seam!(set_w8_tether(on)),
         "projb16" => seam!(set_proj_b16(on)),
         "w8smma" => seam!(set_w8s_mma(on)),
+        "hc23mt" => seam!(set_hc23mt(on)),
+        "w8smmatether" => seam!(set_w8s_mma_tether(on)),
         "pinh2d" => seam!(set_pin_h2d(on)),
         "hcw" => seam!(set_hc_warp_rows(on)),
         "pfgroup" => seam!(set_prefill_moe_grouped(on)),
@@ -8400,6 +8404,33 @@ fn w8s_mma_min_rows() -> usize {
     })
 }
 
+/// `hc23mt` (Ada lane 2026-12-18, default OFF): verify rows run hyper-connection stages 2
+/// and 3 as one launch (`hc_diet_stage23_mt_f32`), bit-identical to the pair.
+pub const HC23MT_DEFAULT: bool = false;
+static HC23MT: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(HC23MT_DEFAULT);
+
+pub fn set_hc23mt(on: bool) {
+    HC23MT.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+fn hc23mt_on() -> bool {
+    HC23MT.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+/// `w8smmatether` (Ada lane 2026-12-18, default OFF): Tether's int8 slabs (and its trimmed
+/// head) always take the tensor-core w8s kernel. Draft quality only.
+pub const W8S_MMA_TETHER_DEFAULT: bool = false;
+static W8S_MMA_TETHER: std::sync::atomic::AtomicBool =
+    std::sync::atomic::AtomicBool::new(W8S_MMA_TETHER_DEFAULT);
+
+pub fn set_w8s_mma_tether(on: bool) {
+    W8S_MMA_TETHER.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+fn w8s_mma_tether_on() -> bool {
+    W8S_MMA_TETHER.load(std::sync::atomic::Ordering::Relaxed)
+}
+
 /// The registered int8 copy of a slab, whichever seam built it.
 fn w8s_slab_of(e: &Engine, w: &CudaSlice<u8>) -> Option<std::sync::Arc<W8sSlab>> {
     let key = w.device_ptr(&e.gpu.stream()).0;
@@ -8450,6 +8481,22 @@ fn w8s_launch(
     parts: &[(u64, usize)],
     t: usize,
 ) -> Res<()> {
+    w8s_launch_with(e, slab, row_off, x, x_tstride, parts, t, false)
+}
+
+/// `w8s_launch` with `force_mma`: take the tensor-core kernel whatever the slab size (a
+/// caller whose rows of one projection always come through here, e.g. Tether's own slabs).
+#[allow(clippy::too_many_arguments)]
+fn w8s_launch_with(
+    e: &Engine,
+    slab: &W8sSlab,
+    row_off: usize,
+    x: &CudaSlice<f32>,
+    x_tstride: usize,
+    parts: &[(u64, usize)],
+    t: usize,
+    force_mma: bool,
+) -> Res<()> {
     let total: usize = parts.iter().map(|&(_, r)| r).sum();
     if parts.is_empty() || parts.len() > 4 || t == 0 || t > 12 || row_off + total > slab.rows {
         return Err("w8s: bad row plan".into());
@@ -8468,7 +8515,8 @@ fn w8s_launch(
     // `w8smma`: the split depends on the slab shape only, never on t (decode == verify rows).
     // Tensor cores win on the wide slabs only (measured on the 4090); small slabs keep the
     // warp-per-row kernel. Both choices depend on the slab shape alone.
-    let mma_ks = (w8s_mma_on() && in_f % 256 == 0 && total >= w8s_mma_min_rows()).then_some(4usize);
+    let mma_ks = (in_f % 256 == 0 && (force_mma || (w8s_mma_on() && total >= w8s_mma_min_rows())))
+        .then_some(4usize);
     let (f, cfg) = match mma_ks {
         Some(ks) => (
             e.func("qmatvec_w8s_mma4_f32"),
@@ -15384,7 +15432,11 @@ impl Qwen4ExpGpu {
             let mut low_act = ws.take_f32(e, "hc.low_act", t * rank, 0)?;
             let mut all = ws.take_f32(e, "hc.inj_all", streams * t, 0)?;
             let mt3 = mt && (t * rank + 8 * streams * t) * 4 <= 96 * 1024;
-            if mt3 {
+            let fuse23 = mt3
+                && hc23mt_on()
+                && rank % 8 == 0
+                && !BATCH_GATE.load(std::sync::atomic::Ordering::Relaxed);
+            if mt3 && !fuse23 {
                 launch_hc_diet_stage2(
                     e,
                     &parts,
@@ -15398,7 +15450,44 @@ impl Qwen4ExpGpu {
                 )?;
             }
             let mut mixed = ws.take_f32(e, "hc.mixed", t * hidden, 0)?;
-            if mt3 {
+            if fuse23 {
+                const DIMS_PB: usize = 8;
+                let f = e.func("hc_diet_stage23_mt_f32");
+                let cfg = LaunchConfig {
+                    grid_dim: (hidden.div_ceil(DIMS_PB) as u32, 1, 1),
+                    block_dim: (256, 1, 1),
+                    shared_mem_bytes: ((t * rank + DIMS_PB * streams * t) * 4) as u32,
+                };
+                let n_inj = if with_inject { streams as i32 } else { 0 };
+                let (hi, ri, si, dpb, ti) = (
+                    hidden as i32,
+                    rank as i32,
+                    streams as i32,
+                    DIMS_PB as i32,
+                    t as i32,
+                );
+                let inv_streams = 1.0f32 / streams as f32;
+                let stream = e.gpu.stream();
+                let mut b = stream.launch_builder(&f);
+                b.arg(ptrs)
+                    .arg(&gate.norm_stack)
+                    .arg(&inv)
+                    .arg(gate.up_b16.as_ref().expect("guarded above"))
+                    .arg(&parts)
+                    .arg(&injp)
+                    .arg(&mut all)
+                    .arg(&mut mixed)
+                    .arg(&hi)
+                    .arg(&ri)
+                    .arg(&si)
+                    .arg(&dpb)
+                    .arg(&ti)
+                    .arg(&inv_streams)
+                    .arg(&n_inj);
+                unsafe {
+                    b.launch(cfg)?;
+                }
+            } else if mt3 {
                 launch_hc_diet_stage3_mt(
                     e,
                     ptrs,
