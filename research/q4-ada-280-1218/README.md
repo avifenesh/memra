@@ -92,3 +92,15 @@ The verify gains as much as the draft: its own gather of the round's rows faulte
 ## Next (after item 15)
 
 Best: Tether depth 2 at 229.3 tok/s (seams `kvq,idxq=q8,trunkw8=0,graph=0,w8s,w8tether,projb16`, the four Ada probes, the n-gram table in RAM). A round is 1.53 ms of draft and 8.21 ms of verify; 280 at 2.24 tokens per round needs 8.0 ms. Kernel time per round from the profile with the table in RAM: experts 1.83 ms, dense int8 2.22, hyper-connection stages 1.63 (they read 656 MB of bf16 low-rank weights per round at 510 to 570 GB/s), heads 1.04 (verify 0.57, Tether's draft 0.47), GDN 0.64. Idle is down to 0.5 ms per round. In order: stage 3 of the hyper-connection gate issues its loads one warp step at a time (prefetch, bit-identical); a token-level trimmed draft head; hyper-connection weights in int8; experts and w8s at three rows.
+
+16. **Prefetching the hyper-connection weight loads, negative.** Stage 1 at t == 1 loading its four rows before the RMS pass, and stages 2+3 and 3 (multi-row) issuing each warp's four up-weight loads together: output bit-identical to the previous build (8/8), but plain 133.4 -> 131.4 and depth 2 229.3 -> 226.5. Reverted.
+17. **`w8smma`: the int8 dense slabs on tensor cores.** Each verify row added about 0.48 ms of w8s time: the warp-per-row kernel re-reads every token row of x for every output row, so it falls from about 940 GB/s at one row to 500 at five. `qmatvec_w8s_mma4_f32` puts 8 output rows on one warp (m16n8k16, f16 activations, int8 weights exact in f16, f32 accumulate, scale per 32-group, K split four ways); microbenchmark on the 12,352 x 2,048 slab: 930 GB/s at one and three rows against 978 and 821. A row's result does not depend on how many rows ride with it, so verify still equals decode. In the engine, slabs of 8,192 rows or more take it (smaller ones lose: launch-bound and, for Tether's slabs, f16 activations cost acceptance):
+
+| Program (table in RAM, w8tether, projb16) | Decode tok/s | Tokens per round | Draft ms | Verify ms |
+| --- | ---: | ---: | ---: | ---: |
+| plain | 133.4 -> 131.0 | 1 | | |
+| depth 2 | 229.3 -> 229.7 | 2.24 -> 2.25 | 1.53 -> 1.54 | 8.21 -> 8.26 |
+| depth 3 | 224.8 -> 229.3 | 2.52 -> 2.53 | 1.73 | 9.55 -> 9.35 |
+| depth 4 | 198.5 -> 214.7 | 2.67 -> 2.71 | 1.97 | 11.67 -> 10.80 |
+
+Tether output identical to plain on 8/8 at every depth; against the previous plain build, teacher-forced KL 0.0031 (p99 0.071, top-1 98.7%) for the f16 rounding. Small at depth 2, real at depth 3 and 4. Kept behind the seam.

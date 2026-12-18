@@ -4446,6 +4446,7 @@ pub fn seam_state(name: &str) -> Option<bool> {
         "w8s" => w8s_on(),
         "w8tether" => w8_tether_on(),
         "projb16" => proj_b16_on(),
+        "w8smma" => w8s_mma_on(),
         "pinh2d" => pin_h2d_on(),
         "hcw" => hc_warp_rows_on(),
         "pfgroup" => prefill_moe_grouped_on(),
@@ -4594,6 +4595,7 @@ fn seam_dispatch(name: &str, on: bool, value: Option<&str>, apply: bool) -> bool
         "w8s" => seam!(set_w8s(on)),
         "w8tether" => seam!(set_w8_tether(on)),
         "projb16" => seam!(set_proj_b16(on)),
+        "w8smma" => seam!(set_w8s_mma(on)),
         "pinh2d" => seam!(set_pin_h2d(on)),
         "hcw" => seam!(set_hc_warp_rows(on)),
         "pfgroup" => seam!(set_prefill_moe_grouped(on)),
@@ -8373,6 +8375,31 @@ fn proj_b16_on() -> bool {
     PROJ_B16.load(std::sync::atomic::Ordering::Relaxed)
 }
 
+/// `w8smma` (Ada lane 2026-12-18, default OFF): w8s slabs run on tensor cores
+/// (`qmatvec_w8s_mma4_f32`, f16 activations, f32 accumulate, K split four ways): cost nearly
+/// flat in t. Only slabs of at least `MEMRA_Q4E_W8SMMA_MIN_ROWS` rows (default 8192) take it.
+pub const W8S_MMA_DEFAULT: bool = false;
+static W8S_MMA: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(W8S_MMA_DEFAULT);
+
+pub fn set_w8s_mma(on: bool) {
+    W8S_MMA.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+fn w8s_mma_on() -> bool {
+    W8S_MMA.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+/// Smallest slab (output rows of one launch) that takes the tensor-core kernel.
+fn w8s_mma_min_rows() -> usize {
+    static N: std::sync::OnceLock<usize> = std::sync::OnceLock::new();
+    *N.get_or_init(|| {
+        std::env::var("MEMRA_Q4E_W8SMMA_MIN_ROWS")
+            .ok()
+            .and_then(|v| v.parse().ok())
+            .unwrap_or(8192)
+    })
+}
+
 /// The registered int8 copy of a slab, whichever seam built it.
 fn w8s_slab_of(e: &Engine, w: &CudaSlice<u8>) -> Option<std::sync::Arc<W8sSlab>> {
     let key = w.device_ptr(&e.gpu.stream()).0;
@@ -8438,11 +8465,27 @@ fn w8s_launch(
         ptrs[i] = p;
         rows[i] = r as i32;
     }
-    let f = e.func("qmatvec_w8s_f32");
-    let cfg = LaunchConfig {
-        grid_dim: (total.div_ceil(4) as u32, 1, 1),
-        block_dim: (128, 1, 1),
-        shared_mem_bytes: 0,
+    // `w8smma`: the split depends on the slab shape only, never on t (decode == verify rows).
+    // Tensor cores win on the wide slabs only (measured on the 4090); small slabs keep the
+    // warp-per-row kernel. Both choices depend on the slab shape alone.
+    let mma_ks = (w8s_mma_on() && in_f % 256 == 0 && total >= w8s_mma_min_rows()).then_some(4usize);
+    let (f, cfg) = match mma_ks {
+        Some(ks) => (
+            e.func("qmatvec_w8s_mma4_f32"),
+            LaunchConfig {
+                grid_dim: (total.div_ceil(8).div_ceil(4 / ks) as u32, 1, 1),
+                block_dim: (128, 1, 1),
+                shared_mem_bytes: 0,
+            },
+        ),
+        None => (
+            e.func("qmatvec_w8s_f32"),
+            LaunchConfig {
+                grid_dim: (total.div_ceil(4) as u32, 1, 1),
+                block_dim: (128, 1, 1),
+                shared_mem_bytes: 0,
+            },
+        ),
     };
     let (inf, ti, xs) = (in_f as i32, t as i32, x_tstride as i64);
     let stream = e.gpu.stream();
