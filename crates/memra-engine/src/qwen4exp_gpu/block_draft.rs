@@ -260,8 +260,35 @@ impl Qwen4ExpGpu {
         chunk: usize,
         stops: &[u32],
         adaptive: bool,
+        admit: impl FnMut(&[f32]) -> usize,
+    ) -> Res<SpecReport> {
+        self.block_generate_probe(
+            e, drafter, prompt, max_new, depth, state, chunk, stops, adaptive, false, false, admit,
+        )
+    }
+
+    /// Experimental fixed-width Tether graph, retained for this request only.
+    #[allow(clippy::too_many_arguments)]
+    pub fn block_generate_probe(
+        &self,
+        e: &Engine,
+        drafter: BlockDraft<'_>,
+        prompt: &[u32],
+        max_new: usize,
+        depth: usize,
+        state: &mut Qwen4ExpState,
+        chunk: usize,
+        stops: &[u32],
+        adaptive: bool,
+        graph: bool,
+        audit: bool,
         mut admit: impl FnMut(&[f32]) -> usize,
     ) -> Res<SpecReport> {
+        if (graph && (adaptive || !matches!(&drafter, BlockDraft::Tether(_)))) || (audit && !graph)
+        {
+            return Err("draft graph requires fixed proposal depth and Tether".into());
+        }
+        let mut captured = None;
         let h = self.hidden;
         let b = match &drafter {
             BlockDraft::DFlash2(_) => 8, // mask block includes its known first row
@@ -369,6 +396,11 @@ impl Qwen4ExpGpu {
             let at = Instant::now();
             let n = next_depth.min(remaining - 1);
             let (proposals, confidence) = match (&drafter, &mut d2) {
+                (BlockDraft::Tether(t), None) if graph && n == depth && report.rounds > 0 => {
+                    let pick = t.graph_propose(e, self, state, anchor, n, &mut captured, audit)?;
+                    report.draft_graph_rounds += 1;
+                    pick
+                }
                 (BlockDraft::Tether(t), None) => t.propose(e, self, state, anchor, n)?,
                 (BlockDraft::DFlash2(_), Some(d)) => d.propose(e, self, state, anchor, n)?,
                 _ => return Err("inconsistent block draft state".into()),
