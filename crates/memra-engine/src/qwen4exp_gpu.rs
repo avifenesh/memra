@@ -2053,6 +2053,13 @@ fn fill_keep_row(row: &mut [u32], sel: &RowSel, block_size: usize) {
     }
 }
 
+/// Capacity (rows) for a growing indexer key cache or pooled mirror: need + 1/8, rounded up to
+/// 1,024 rows. Doubling to the next power of two over-allocated up to 2x past 128K rows (a 256K
+/// request reserved 524,288 raw-key rows) and briefly held old and new copies of that size.
+fn idx_grow_rows(need: usize, floor: usize) -> usize {
+    (need + need / 8).max(floor).div_ceil(1024) * 1024
+}
+
 /// `idxpf` device selection for a prefill chunk (see `IDX_PF_DEFAULT`). Caller guarantees the
 /// device raw cache holds rows [0, base_pos + t), the pooled mirror rows [0, pooled_dev_rows)
 /// are valid, and rows [first_scored, t) are past the budget. Leaves the keep bitmap
@@ -2095,7 +2102,7 @@ fn idx_pf_select_dev(
         .as_ref()
         .is_none_or(|m| m.len() < last_complete * dim)
     {
-        let cap_rows = last_complete.next_power_of_two().max(1024);
+        let cap_rows = idx_grow_rows(last_complete, 1024);
         let mut fresh = e.zeros(cap_rows * dim)?;
         if let Some(old) = pooled_dev.as_ref() {
             if block0 > 0 {
@@ -5374,7 +5381,7 @@ fn indexer_select_rows(
             // row and is the same source the append already uses (one H2D of the pooled cache per
             // capacity DOUBLING, log2 times over a fill).
             if mirror.as_ref().is_none_or(|m| m.len() < want * head_dim) {
-                let cap_rows = want.next_power_of_two().max(1024);
+                let cap_rows = idx_grow_rows(want, 1024);
                 let fresh = e.zeros(cap_rows * head_dim)?;
                 **mirror = Some(fresh);
                 **mirrored = 0;
@@ -8781,7 +8788,7 @@ fn w8s_check(e: &Engine, w: &CudaSlice<u8>, slab: &W8sSlab) -> Res<f32> {
 /// (about 2.95 GiB on the EXL3 24 GB build) and serve every use from the int8 slab: decode and
 /// verify rows on the w8s kernels, prefill GEMM chunks from bf16 rows rebuilt per matrix.
 /// Prefill then reads the same int8 weights decode reads.
-fn w8s_diet_on() -> bool {
+pub(super) fn w8s_diet_on() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ON.get_or_init(|| std::env::var("MEMRA_Q4E_W8S_DIET").as_deref() == Ok("1"))
 }
@@ -16742,7 +16749,7 @@ impl Qwen4ExpGpu {
         if dev_cache {
             let host_rows = raw_keys.rows(idx_dim);
             let base_rows = (*raw_dev_rows).max(host_rows);
-            let cap_rows = (base_rows + t).next_power_of_two().max(64);
+            let cap_rows = idx_grow_rows(base_rows + t, 64);
             let q_off = overlay.query_heads as usize * idx_dim;
             match &mut *raw_keys {
                 IdxRawCache::F32(h) => {
