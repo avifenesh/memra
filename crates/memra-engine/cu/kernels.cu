@@ -2848,7 +2848,7 @@ extern "C" __global__ void __launch_bounds__(256) sdpa_win_warp_hd128_f32(
 // Split-key variant for long windows: grid (n_head, T, S); block (head, qt, s) runs the
 // warp kernel's online softmax over its share of [lo, hi) with two keys in flight per warp,
 // and writes (m, l, acc[128]) to scratch; sdpa_win_combine_hd128_f32 merges the S parts.
-extern "C" __global__ void __launch_bounds__(128) sdpa_win_split_hd128_f32(
+static __device__ __forceinline__ void sdpa_win_split_body(
         const float* __restrict__ Q, const float* __restrict__ K, const float* __restrict__ V,
         float* __restrict__ part, int n_head, int n_head_kv, int T, int T_kv, float scale,
         int causal, int window, int kv_lo) {
@@ -2912,6 +2912,27 @@ extern "C" __global__ void __launch_bounds__(128) sdpa_win_split_hd128_f32(
         reinterpret_cast<float4*>(pp)[lane] = a;
         if (lane == 0) { pp[128] = M; pp[129] = L; }
     }
+}
+extern "C" __global__ void __launch_bounds__(128) sdpa_win_split_hd128_f32(
+        const float* __restrict__ Q, const float* __restrict__ K, const float* __restrict__ V,
+        float* __restrict__ part, int n_head, int n_head_kv, int T, int T_kv, float scale,
+        int causal, int window, int kv_lo) {
+    sdpa_win_split_body(Q, K, V, part, n_head, n_head_kv, T, T_kv, scale, causal, window, kv_lo);
+}
+// Graph-replayable twin: the block's ring offset and floor come from device memory
+// (meta[0] = physical row of the first block row, meta[1] = physical floor).
+extern "C" __global__ void __launch_bounds__(128) sdpa_win_split_dev_hd128_f32(
+        const float* __restrict__ Q, const float* __restrict__ K, const float* __restrict__ V,
+        float* __restrict__ part, int n_head, int n_head_kv, int T, const int* __restrict__ meta,
+        float scale, int causal, int window) {
+    sdpa_win_split_body(Q, K, V, part, n_head, n_head_kv, T, meta[0] + T, scale, causal, window, meta[1]);
+}
+// Copy n words to dst at row meta[0] (row_words per row): the draft block's K/V ring write.
+extern "C" __global__ void d2_put_rows_f32(float* __restrict__ dst, const float* __restrict__ src,
+                                           const int* __restrict__ meta, int row_words, int n) {
+    const size_t off = (size_t)meta[0] * row_words;
+    for (int i = blockIdx.x * blockDim.x + threadIdx.x; i < n; i += gridDim.x * blockDim.x)
+        dst[off + i] = src[i];
 }
 extern "C" __global__ void __launch_bounds__(32) sdpa_win_combine_hd128_f32(
         const float* __restrict__ part, float* __restrict__ O, int n_head, int S) {
