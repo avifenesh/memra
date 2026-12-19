@@ -153,7 +153,7 @@ impl Loader<'_> {
         } else {
             raw
         };
-        let w = self.e.htod_bytes(raw)?;
+        let mut w = self.e.htod_bytes(raw)?;
         // `w8tether`: an int8 copy of the drafter's own projections (draft quality only; the
         // target verifies every proposal).
         if w8_tether_on() && k % 32 == 0 {
@@ -162,6 +162,11 @@ impl Loader<'_> {
             } else {
                 w8s_build(self.e, &w, k)?
             };
+            // `w8sdiet`: Matrix::apply always takes the slab once one exists, so the bf16
+            // copy is dropped and a placeholder keeps the slab's key.
+            if super::w8s_diet_on() {
+                w = self.e.alloc_u8(256)?;
+            }
             let key = w.device_ptr(&self.e.gpu.stream()).0;
             w8s_slabs()
                 .lock()
