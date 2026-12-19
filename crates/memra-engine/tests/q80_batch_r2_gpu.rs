@@ -5,7 +5,7 @@
 //! the counter flat). Engagement is counted, and a perturbed-activation red arm bites THROUGH
 //! the door.
 //!
-//! Run: `flock /tmp/memra-5090.lock cargo test --release -p memra-engine --test q80_batch_r2_gpu -- --ignored --nocapture`
+//! Run: `flock ~/.local/state/memra-5090.lock cargo test --release -p memra-engine --test q80_batch_r2_gpu -- --ignored --nocapture`
 use memra_engine::{Engine, QT_Q8_0};
 
 fn varied(len: usize, seed: u64, spread: f32) -> Vec<f32> {
@@ -71,7 +71,7 @@ fn bit_diffs(a: &[f32], b: &[f32]) -> usize {
 }
 
 #[test]
-#[ignore = "needs a CUDA device, run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device, run under flock ~/.local/state/memra-5090.lock"]
 fn gpu_q80_batch_r2_matches_one_row_per_warp_bitwise() {
     let e = Engine::new(0).expect("CUDA engine on device 0");
     // the MLA/DSA projection shapes (q_a 4096->1536, kv_a 4096->576-class, o_proj 16384->4096,

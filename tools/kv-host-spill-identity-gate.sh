@@ -45,7 +45,7 @@
 #                                                message if no demote fires
 #        MEMRA_HOSTGATE_HOST_MB  (default 8192)  host tier budget for the ON boot
 #        MEMRA_HOSTGATE_TEETH=1                  forced-tiny red arm (see above)
-# Boots its own servers one arm at a time (flock ${MEMRA_GPU_LOCK:-/tmp/memra-5090.lock}).
+# Boots its own servers one arm at a time (flock ${MEMRA_GPU_LOCK:-$HOME/.local/state/memra-5090.lock}).
 # Exit 0 = every assertion held. Evidence: <evidence_dir>/host-{on,off}-r{1..4}.json + logs.
 set -euo pipefail
 # Optional proof argument precedes the unchanged MODEL BIN EV positional contract.
@@ -61,7 +61,7 @@ fi
 MODEL=$1
 BIN=$2
 EV=$3
-GPU_LOCK=${MEMRA_GPU_LOCK:-/tmp/memra-5090.lock}
+GPU_LOCK=${MEMRA_GPU_LOCK:-$HOME/.local/state/memra-5090.lock}
 PORT=${MEMRA_GATE_PORT:-18109}
 HERE=$(cd "$(dirname "$0")" && pwd)
 [ -f "$HERE/port-guard.sh" ] || {
@@ -70,7 +70,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 }
 . "$HERE/port-guard.sh"
 case "$GPU_LOCK" in
-    /tmp/memra-5090.lock|/tmp/memra-gpu.lock) ;;
+    "$HOME/.local/state/memra-5090.lock"|"$HOME/.local/state/memra-gpu.lock") ;;
     *) echo "REFUSED: noncanonical GPU lock" >&2; exit 2 ;;
 esac
 # One owner across ALL boots, requests, probes and teardown, never per-server locks.

@@ -24,7 +24,7 @@ Qwen3.8-27B), GB10 or the RTX PRO 6000 Max-Q; their numbers are under
 - TTFT is labeled cold or warm. An unsalted repeat hits the prefix cache, so a cold number needs a
   fresh `cache_salt` per request with `cached_tokens=0` checked.
 - One engine on the GPU at a time: a co-resident VRAM user forces spill and reads low. One scored
-  campaign per multi-card box, under `flock /tmp/memra-gpu.lock`, because the cards of a pair share
+  campaign per multi-card box, under `flock ~/.local/state/memra-gpu.lock`, because the cards of a pair share
   a PCIe path.
 - **Rig law.** The RTX 5090 Laptop throttles: correctness gates on it are valid, its timing
   numbers are never a serving receipt. They are 5090 development and regression numbers. A

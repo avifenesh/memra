@@ -108,7 +108,7 @@ V5 and V6: the off-grid prompt-end seed); 2 = REFUSED (lock, port, shape).
 usage: prefix-newest-turn-fits-gate.py [--external-lock FD] --model GGUF --bin memra-server \
            --out NEW_DIR [--port N] [--budget-mib 1024] [--cohort-tokens 2800,3000,3200] \
            [--turns 8] [--start-tokens 9200] [--grow-tokens 300] [--grid 32]
-Lock: the canonical rig lock only (`/tmp/memra-gpu.lock` or `/tmp/memra-5090.lock`), held for
+Lock: the canonical rig lock only (`~/.local/state/memra-gpu.lock` or `~/.local/state/memra-5090.lock`), held for
 the whole cell; `--external-lock FD` inherits the collector's FD (lead ruling 5) and is verified
 with tools/tier-lock-proof.py before anything binds a port or boots a server.
 """
@@ -128,7 +128,7 @@ import urllib.request
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-LOCKS = ("/tmp/memra-gpu.lock", "/tmp/memra-5090.lock")
+LOCKS = tuple(os.path.expanduser(p) for p in ("~/.local/state/memra-gpu.lock", "~/.local/state/memra-5090.lock"))
 MIB = 1 << 20
 V3_SLACK = 64 * MIB
 # The engine's constants the capture law is stated in (worker.rs / hybrid_forward.rs): a capture
@@ -637,7 +637,7 @@ def main() -> None:
     ap.add_argument("--start-tokens", type=int, default=9200)
     ap.add_argument("--grow-tokens", type=int, default=300)
     ap.add_argument("--grid", type=int, default=32, help="the GDN prime grid (Engine::gdn_chunk_size(), 32 shipped)")
-    ap.add_argument("--gpu-lock", default=os.environ.get("MEMRA_GPU_LOCK", "/tmp/memra-gpu.lock"))
+    ap.add_argument("--gpu-lock", default=os.environ.get("MEMRA_GPU_LOCK", LOCKS[0]))
     args = ap.parse_args(argv)
 
     if args.gpu_lock not in LOCKS:

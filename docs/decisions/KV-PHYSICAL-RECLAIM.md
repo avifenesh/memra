@@ -46,7 +46,8 @@ and the governor drops the device charge, does device memory actually come back?
 
 ## Measured on the target card (one RTX PRO 6000 Blackwell, 96 GB, 600/600 W; `DAY10.md` on `lane/spill-b-20260919`)
 - New 8k and 32k baselines frozen on the card (`BOX3-BASELINES.json`); never interchangeable with the
-  RTX 5090 bundles. Every cell N=1, `--rig pro-single`, `/tmp/memra-gpu.lock`, 250 ms telemetry.
+  RTX 5090 bundles. Every cell N=1, `--rig pro-single`, the `memra-gpu.lock` campaign lock (under
+  `/tmp` at the time), 250 ms telemetry.
 - **8k VMM**: `ACTIVE-8K G1 PASS`, released = reacquired = 201,326,592 B, residual 0, class `none`, free VRAM
   85,863,301,120 to 86,064,627,712 to 85,863,301,120 B, all 32 planes at their original VA.
 - **32k VMM**: bit-identical, 903,872,512 B observed vs 905,969,664 B released, residual **2,097,152 B**,

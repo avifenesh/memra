@@ -45,7 +45,7 @@ Exit 0 = PASS; 1 = a clause failed; 2 = REFUSED (lock, port, boot, an unserved s
 usage: prime-fairness-gate.py --model GGUF --bin memra-server --out NEW_DIR [--port N]
            [--long 131072] [--peer 2048] [--seed-tokens 4096] [--max-tokens 32] [--min-tokens 16]
            [--yield-values 0,1] [--reps 1] [--peer-ttft-bar 8] [--tick-bar-ms 6000]
-Lock: the canonical rig lock (`MEMRA_GPU_LOCK`, else `/tmp/memra-gpu.lock` or `/tmp/memra-5090.lock`)
+Lock: `MEMRA_GPU_LOCK`, else both rig locks (`~/.local/state/memra-gpu.lock` and `~/.local/state/memra-5090.lock`)
 held for the whole gate; under local-ci (`MEMRA_CI_LOCK_HELD=1`) the run's own hold is honored.
 """
 from __future__ import annotations
@@ -65,7 +65,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-LOCKS = ("/tmp/memra-gpu.lock", "/tmp/memra-5090.lock")
+LOCKS = tuple(os.path.expanduser(p) for p in ("~/.local/state/memra-gpu.lock", "~/.local/state/memra-5090.lock"))
 
 
 def refuse(msg: str) -> None:
@@ -75,14 +75,19 @@ def refuse(msg: str) -> None:
 
 def take_lock():
     if os.environ.get("MEMRA_CI_LOCK_HELD") == "1":
-        return None
-    path = os.environ.get("MEMRA_GPU_LOCK") or next((p for p in LOCKS if os.path.exists(p)), LOCKS[1])
-    fd = os.open(path, os.O_RDWR | os.O_CREAT, 0o666)
-    try:
-        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except OSError:
-        refuse(f"{path} is held by another campaign")
-    return fd
+        return []
+    # MEMRA_GPU_LOCK names the lock; without it both rig locks are taken. Which file exists says
+    # nothing about the card: a stray lock file under ~/.local/state outlives a reboot.
+    override = os.environ.get("MEMRA_GPU_LOCK")
+    fds = []
+    for path in ([override] if override else LOCKS):
+        fd = os.open(path, os.O_RDWR | os.O_CREAT, 0o666)
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            refuse(f"{path} is held by another campaign")
+        fds.append(fd)
+    return fds
 
 
 def port_free(port: int) -> bool:
@@ -365,7 +370,7 @@ def main() -> int:
     out.mkdir(parents=True)
     if not port_free(a.port):
         refuse(f"port {a.port} busy")
-    lock_fd = take_lock()
+    lock_fds = take_lock()
     arms = a.yield_values.split(",")
     if len(arms) != 2:
         refuse("--yield-values needs exactly two arms, e.g. 0,1")
@@ -418,8 +423,8 @@ def main() -> int:
                     flush=True,
                 )
     finally:
-        if lock_fd is not None:
-            os.close(lock_fd)
+        for fd in lock_fds:
+            os.close(fd)
 
     off, on = arms[0], arms[1]
     by_arm = {arm: [c for c in runs if c["arm"] == arm] for arm in arms}

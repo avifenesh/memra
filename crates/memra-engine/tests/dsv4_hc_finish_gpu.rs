@@ -16,7 +16,7 @@
 //! each be caught on the output it feeds, so a PASS cannot come from comparing a buffer
 //! against itself.
 //!
-//! Rig law: correctness-only, run under `flock /tmp/memra-5090.lock`, TF32 forced off,
+//! Rig law: correctness-only, run under `flock ~/.local/state/memra-5090.lock`, TF32 forced off,
 //! `-- --ignored --test-threads=1`.
 
 use cudarc::driver::{CudaSlice, DevicePtr, DevicePtrMut};
@@ -367,7 +367,7 @@ fn launch_fused(e: &Engine, b: &mut Bufs, rows: usize, slices: i32, with_y: bool
 const NAMES: [&str; 7] = ["mixes", "pre", "post", "comb", "y", "row", "pack"];
 
 #[test]
-#[ignore = "needs a CUDA device; run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device; run under flock ~/.local/state/memra-5090.lock"]
 fn dsv4_hc_finish_is_bit_identical_to_the_unfused_chain() {
     let _gpu = gpu_guard();
     force_true_f32();
@@ -455,7 +455,7 @@ fn chain_us(e: &Engine, launches: usize, mut f: impl FnMut()) -> f64 {
 /// inter-kernel gaps): the unfused chain, main's diet, and the fused pair, at the served
 /// plain (1) and DSpark verify (6) row counts. Correctness is the test above.
 #[test]
-#[ignore = "needs a CUDA device; run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device; run under flock ~/.local/state/memra-5090.lock"]
 fn dsv4_hc_finish_timing() {
     let _gpu = gpu_guard();
     force_true_f32();

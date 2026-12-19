@@ -131,7 +131,7 @@ Documentation changes use text checks and the link checker, `tools/check-doc-lin
 - `tee` a raw log first and parse the log second; a pipe into a parser loses the failure text.
 - Quote failure causes, never infer them. "OOM" means a captured `out of memory` or `CUDA_ERROR_OUT_OF_MEMORY` line plus the GPU compute-apps state at failure time. A run that died without captured stderr is "died, cause unknown, repro needed", and nothing is concluded from it.
 - Every published median states its N and thermal regime; single runs are labeled as single runs.
-- Run one scored campaign at a time per multi-card box, under `flock /tmp/memra-gpu.lock`. Both cards of a 2x RTX PRO 6000 box share a PCIe path (`nvidia-smi topo -m`), so work on the "idle" card changes the thermal and I/O regime of the campaign even with `CUDA_VISIBLE_DEVICES` pinning. The other card may take only builds, staging and short untimed pass/fail cells.
+- Run one scored campaign at a time per multi-card box, under `flock ~/.local/state/memra-gpu.lock`. Both cards of a 2x RTX PRO 6000 box share a PCIe path (`nvidia-smi topo -m`), so work on the "idle" card changes the thermal and I/O regime of the campaign even with `CUDA_VISIBLE_DEVICES` pinning. The other card may take only builds, staging and short untimed pass/fail cells.
 
 ### Lock names are a correctness surface
 
@@ -139,10 +139,12 @@ Exactly two memra GPU lock files exist, one per rig class. A third name gives no
 
 | rig | lock |
 |---|---|
-| any 2x RTX PRO 6000 pair or 3-card pod | `/tmp/memra-gpu.lock` |
-| an RTX 5090 | `/tmp/memra-5090.lock` |
+| any 2x RTX PRO 6000 pair or 3-card pod | `~/.local/state/memra-gpu.lock` |
+| an RTX 5090 | `~/.local/state/memra-5090.lock` |
 
-The lease wrapper's per-card locks, `/tmp/memra-gpu-locks/<UUID>.lock`, are not a campaign lock: `tools/memra-gpu-run` holds a card's lock for one lease, together with the box's lock above when `--box-lock` names it, so a lease and a campaign exclude each other.
+Both files left `/tmp` on 2026-12-19 (owner ruling: no `/tmp` path in a command, script, test or config). Shell defaults spell them `$HOME/.local/state/...`, Python expands `~`, and receipts record the `~` spelling, so a receipt names no home directory; receipts from before the move record the same names under `/tmp` and still validate. `~/.local/state` must exist on the box: the tier bootstrap and collector create it, the shell gates do not. A checkout from before the move still takes the files under `/tmp` and does not exclude this one: rebase a lane before it shares a rig with current `main`.
+
+The lease wrapper's per-card locks, `/tmp/memra-gpu-locks/<UUID>.lock`, did not move with the two above and are not a campaign lock: `tools/memra-gpu-run` holds a card's lock for one lease, together with the box's lock above when `--box-lock` names it, so a lease and a campaign exclude each other.
 
 `MEMRA_CI_LOCK` and `MEMRA_GPU_LOCK` remain override seams, but their defaults stay on this table. Where `gpulock` exists (SHARED.md), take the GPU through it; it also respects these locks. A DGX Spark is taken through its `sparklock` lease, never a local flock, which other machines cannot see; the `gb10` cell-evidence row does this with the unit from the box's `MEMRA_SPARK_UNIT`.
 

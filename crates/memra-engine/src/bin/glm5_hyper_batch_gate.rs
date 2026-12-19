@@ -48,7 +48,7 @@
 //! arms BOTH run split, isolating the batching axis; the split-vs-unsplit axis is
 //! `glm5-hyper-ppn-gate`'s job. Other MEMRA_PP_* knobs pass through and are printed.
 //!
-//! Rig law: exactness only, never a timing number. Run under `flock /tmp/memra-5090.lock`
+//! Rig law: exactness only, never a timing number. Run under `flock ~/.local/state/memra-5090.lock`
 //! with `NVIDIA_TF32_OVERRIDE=0`.
 //!
 //! usage: glm5-hyper-batch-gate [B=3] [P=5] [N=8] [stages=1]

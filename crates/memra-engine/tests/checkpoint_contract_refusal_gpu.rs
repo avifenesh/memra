@@ -4,7 +4,7 @@
 //! model built; the untampered fixture loads and logs the binding.
 //!
 //! GPU-gated: `#[ignore]` by default (CI is compile-only). Run on the rig:
-//!   flock /tmp/memra-5090.lock cargo test -p memra-engine --test checkpoint_contract_refusal_gpu -- --ignored
+//!   flock ~/.local/state/memra-5090.lock cargo test -p memra-engine --test checkpoint_contract_refusal_gpu -- --ignored
 
 use memra_engine::Engine;
 use memra_engine::hybrid::HybridModel;
@@ -26,7 +26,7 @@ fn tampered_copy(src: &std::path::Path, from: &str, to: &str) -> std::path::Path
 }
 
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn gpu_loader_refuses_a_tampered_census_before_upload_and_loads_the_clean_one() {
     let p = std::env::temp_dir().join(format!("memra-541-gpu-{}.gguf", std::process::id()));
     write_glm_dsa_micro(&p, 0x6_10AD_0802).unwrap();

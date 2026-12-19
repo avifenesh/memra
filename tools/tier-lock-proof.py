@@ -12,12 +12,21 @@ from pathlib import Path
 import stat
 import sys
 
-LOCKS = ('/tmp/memra-5090.lock', '/tmp/memra-gpu.lock')
+# The two rig locks in the spelling a receipt records, so a receipt names no home directory.
+# A caller passes this spelling or the path it expands to.
+LOCKS = ('~/.local/state/memra-5090.lock', '~/.local/state/memra-gpu.lock')
+
+
+def canonical_lock(path):
+    """The recorded spelling of `path` when it names one of the two rig locks, else None."""
+    return next((lock for lock in LOCKS if path in (lock, os.path.expanduser(lock))), None)
 
 
 def verify(fd, path, owner='collector'):
-    if path not in LOCKS or fd < 3:
+    lock = canonical_lock(path)
+    if lock is None or fd < 3:
         raise ValueError('canonical lock path and inherited non-stdio FD required')
+    path = os.path.expanduser(lock)
     actual = os.fstat(fd)
     canonical = os.stat(path, follow_symlinks=False)
     if not stat.S_ISREG(canonical.st_mode) or (actual.st_dev, actual.st_ino) != (canonical.st_dev, canonical.st_ino):
@@ -38,14 +47,14 @@ def verify(fd, path, owner='collector'):
             fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError as error:
             raise ValueError('inherited FD does not own the canonical flock') from error
-    return {'owner': owner, 'lock': path, 'mechanism': 'inherited-flock-same-open-description',
+    return {'owner': owner, 'lock': lock, 'mechanism': 'inherited-flock-same-open-description',
             'device': actual.st_dev, 'inode': actual.st_ino, 'qualification': False}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--fd', required=True, type=int)
-    parser.add_argument('--lock', required=True, choices=LOCKS)
+    parser.add_argument('--lock', required=True, help='one of the two rig locks; anything else is refused')
     parser.add_argument('--owner', choices=['collector', 'internal-canonical'], default='collector')
     args = parser.parse_args()
     try:

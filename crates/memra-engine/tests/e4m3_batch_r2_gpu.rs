@@ -5,7 +5,7 @@
 //! must stay identical with the counter flat). Engagement is counted, and a perturbed
 //! activation red arm bites THROUGH the door.
 //!
-//! Run: `flock /tmp/memra-5090.lock cargo test --release -p memra-engine --test e4m3_batch_r2_gpu -- --ignored --nocapture`
+//! Run: `flock ~/.local/state/memra-5090.lock cargo test --release -p memra-engine --test e4m3_batch_r2_gpu -- --ignored --nocapture`
 use memra_engine::{Engine, QT_F8_E4M3};
 
 fn varied(len: usize, seed: u64, spread: f32) -> Vec<f32> {
@@ -48,7 +48,7 @@ fn bit_diffs(a: &[f32], b: &[f32]) -> usize {
 }
 
 #[test]
-#[ignore = "needs a CUDA device, run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device, run under flock ~/.local/state/memra-5090.lock"]
 fn gpu_e4m3_batch_r2_matches_one_row_per_warp_bitwise() {
     let e = Engine::new(0).expect("CUDA engine on device 0");
     // the KDA six's shapes (q/k/v 8192, f_a/g_a 128, b 64 at in_f 4096), a narrower in_f, and an

@@ -14,7 +14,7 @@
 //! engagement counters advancing (wiring-assertions lesson: engagement is asserted, never
 //! inferred from a green diff).
 //!
-//! Rig law: correctness-only, run under `flock /tmp/memra-5090.lock`, TF32 forced off,
+//! Rig law: correctness-only, run under `flock ~/.local/state/memra-5090.lock`, TF32 forced off,
 //! `-- --ignored --test-threads=1`.
 
 use memra_engine::{Engine, SCRATCH_ALLOC_CALLS};
@@ -374,7 +374,7 @@ impl Harness {
 /// replayed. A green run that captured nothing would be the third time this lane shipped an
 /// instrument that observed nothing, and the assert is there so it cannot be the fourth.
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn graph_door_decode_matches_eager_bitwise() {
     let _gpu = gpu_guard();
     let h = Harness::new();
@@ -504,7 +504,7 @@ fn graph_door_decode_matches_eager_bitwise() {
 /// `MEMRA_GLM5_DECODE_GRAPH=0` tape. Non-vacuity: the fault fired, and no stage was captured or
 /// replayed (a session that captured would not be testing the refusal).
 #[test]
-#[ignore = "needs a CUDA device: run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device: run under flock ~/.local/state/memra-5090.lock"]
 fn graph_door_refused_capture_matches_eager_bitwise() {
     let _gpu = gpu_guard();
     let h = Harness::new();
@@ -574,7 +574,7 @@ fn graph_door_refused_capture_matches_eager_bitwise() {
 /// tape must equal the eager walk under the same seam. Non-vacuity: at least one MLA half was
 /// captured (`GLM5_DECODE_GRAPH_MLA_HALVES` advanced), the door captured and replayed.
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn graph_door_mla_halves_match_eager_bitwise() {
     let _gpu = gpu_guard();
     let h = Harness::new();
@@ -644,7 +644,7 @@ fn graph_door_mla_halves_match_eager_bitwise() {
 /// (`glm5_verify_rows_reusing`): the second round's in-place copies into the first round's
 /// buffers give the same logits and the same rollback as fresh clones.
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn verify_snapshot_reuse_matches_fresh_clones_bitwise() {
     let _gpu = gpu_guard();
     let h = Harness::new();

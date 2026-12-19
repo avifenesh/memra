@@ -27,7 +27,7 @@
 # Golden refresh protocol: goldens are (re)generated ONLY at full-battery green points —
 # --refresh-goldens refuses a dirty tree without --force and records the git SHA per golden.
 #
-# GPU work runs under flock /tmp/memra-5090.lock (shared-rig serialization) and each probe's raw
+# GPU work runs under flock ~/.local/state/memra-5090.lock (shared-rig serialization) and each probe's raw
 # output is tee'd to a log before parsing (evidence discipline: never parse a pipe).
 set -uo pipefail
 # CPU components use an isolated input view and never acquire a GPU.
@@ -42,9 +42,9 @@ cd "$ROOT"
 MODELS_TSV="$FG_DIR/models.tsv"
 GOLDENS="$FG_DIR/goldens"
 # MEMRA_GPU_LOCK, not MEMRA_GATE_LOCK: the v0.96.0 train standardised every gate on the one
-# seam (round 2's convention). The DEFAULT path stays /tmp/memra-5090.lock per the lock-path
+# seam (round 2's convention). The DEFAULT path stays ~/.local/state/memra-5090.lock per the lock-path
 # table in AGENTS.md — the path is what gives mutual exclusion, the var is only the override.
-LOCK="${MEMRA_GPU_LOCK:-/tmp/memra-5090.lock}"
+LOCK="${MEMRA_GPU_LOCK:-$HOME/.local/state/memra-5090.lock}"
 LOCK_WAIT="${MEMRA_GPU_LOCK_WAIT:-7200}"
 LOGDIR="${MEMRA_GATE_LOGDIR:-/tmp/fast-gate-$(date +%Y%m%d-%H%M%S)}"
 

@@ -67,7 +67,7 @@
 //!      restored keys), each refused by name or detected by the comparison it exists to feed.
 //!
 //! Rig law (exactness only, never timing):
-//!   NVIDIA_TF32_OVERRIDE=0 flock /tmp/memra-5090.lock \
+//!   NVIDIA_TF32_OVERRIDE=0 flock ~/.local/state/memra-5090.lock \
 //!     cargo test -p memra-engine --test glm5_kpool_indexer_gpu -- --ignored
 
 use cudarc::driver::CudaSlice;
@@ -1052,7 +1052,7 @@ impl Harness {
 /// GATE 4 — SELECTION PARITY. The device's selected index sets must be the oracle's, at four
 /// context lengths INCLUDING two above the raw budget where the selection actually rejects.
 #[test]
-#[ignore = "needs a CUDA device, run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device, run under flock ~/.local/state/memra-5090.lock"]
 fn gpu_kpool_selection_matches_the_reference() {
     let _gpu = gpu_guard();
     let h = Harness::new(true);
@@ -1086,7 +1086,7 @@ fn gpu_kpool_selection_matches_the_reference() {
 /// of weights: the reference (truth), the engine with the indexer, and the engine WITHOUT it. The
 /// gate is only meaningful if the third disagrees, which is asserted rather than assumed.
 #[test]
-#[ignore = "needs a CUDA device, run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device, run under flock ~/.local/state/memra-5090.lock"]
 fn gpu_kpool_attention_matches_the_reference_and_differs_from_dense() {
     let _gpu = gpu_guard();
     let sparse = Harness::new(true);
@@ -1133,7 +1133,7 @@ fn gpu_kpool_attention_matches_the_reference_and_differs_from_dense() {
 /// kernel the passing path uses, so the reported difference is what that mutation would have done
 /// to the model's output — not just to a list of integers.
 #[test]
-#[ignore = "needs a CUDA device, run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device, run under flock ~/.local/state/memra-5090.lock"]
 fn gpu_kpool_mutations_change_the_selection_and_the_output() {
     let _gpu = gpu_guard();
     let h = Harness::new(true);
@@ -1255,7 +1255,7 @@ fn gpu_kpool_mutations_change_the_selection_and_the_output() {
 /// is the exact failure this whole lane exists to prevent: fluent, plausible, and wrong past
 /// `index_topk` tokens.
 #[test]
-#[ignore = "needs a CUDA device, run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device, run under flock ~/.local/state/memra-5090.lock"]
 fn gpu_a_missing_indexer_tensor_refuses_the_load_by_name() {
     let _gpu = gpu_guard();
     force_true_f32();
@@ -1291,7 +1291,7 @@ fn gpu_a_missing_indexer_tensor_refuses_the_load_by_name() {
 /// The prompt is 40 tokens and the run extends to 64 — every decode step scores 10 to 16 pools
 /// against a 4-pool budget, so the seam is exercised inside the sparse regime, not below it.
 #[test]
-#[ignore = "needs a CUDA device, run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device, run under flock ~/.local/state/memra-5090.lock"]
 fn gpu_kpool_prime_then_decode_matches_the_reference() {
     let _gpu = gpu_guard();
     let h = Harness::new(true);
@@ -1354,7 +1354,7 @@ fn gpu_kpool_prime_then_decode_matches_the_reference() {
 /// select pools `0..select_k` and nothing else. A max-first-wins or last-wins reduction passes
 /// every other gate here and fails this one.
 #[test]
-#[ignore = "needs a CUDA device, run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device, run under flock ~/.local/state/memra-5090.lock"]
 fn gpu_kpool_ties_break_on_the_lowest_pool_index() {
     let _gpu = gpu_guard();
     force_true_f32();
@@ -1432,7 +1432,7 @@ fn gpu_kpool_ties_break_on_the_lowest_pool_index() {
 ///     Every query in a launch draws a DIFFERENT distribution, so one launch exercises all five and
 ///     the per-block independence at the same time.
 #[test]
-#[ignore = "needs a CUDA device, run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device, run under flock ~/.local/state/memra-5090.lock"]
 fn gpu_kpool_radix_selection_is_byte_identical_to_the_reference_kernel() {
     let _gpu = gpu_guard();
     force_true_f32();
@@ -1576,7 +1576,7 @@ fn gpu_kpool_radix_selection_is_byte_identical_to_the_reference_kernel() {
 /// the prime), so a regression that silently rebuilt everything would fail rather than pass by
 /// doing more work.
 #[test]
-#[ignore = "needs a CUDA device, run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device, run under flock ~/.local/state/memra-5090.lock"]
 fn gpu_kpool_resident_pool_keys_match_a_full_rebuild() {
     let _gpu = gpu_guard();
     let h = Harness::new(true);
@@ -1630,7 +1630,7 @@ fn gpu_kpool_resident_pool_keys_match_a_full_rebuild() {
 /// (whole tiles invisible, the block early-out), the middle (the horizon INSIDE a tile) and the
 /// end (everything visible).
 #[test]
-#[ignore = "needs a CUDA device, run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device, run under flock ~/.local/state/memra-5090.lock"]
 fn gpu_kpool_scoring_is_byte_identical_to_the_reference_kernel() {
     let _gpu = gpu_guard();
     force_true_f32();
@@ -1790,7 +1790,7 @@ const MONOLITHIC_LENGTHS: [usize; 2] = [CTX, 4 * CTX];
 ///      the liveness inequality catches it and the call fails loudly instead of selecting against
 ///      garbage.
 #[test]
-#[ignore = "needs a CUDA device, run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device, run under flock ~/.local/state/memra-5090.lock"]
 fn gpu_kpool_tail_ring_wraps_and_matches_the_flat_plane() {
     let _gpu = gpu_guard();
     let h = Harness::new(true);
@@ -1918,7 +1918,7 @@ fn gpu_kpool_tail_ring_wraps_and_matches_the_flat_plane() {
 /// Non-vacuity is asserted, not assumed: the ring must be shorter than the call, and the ring
 /// arm must be compared against BOTH the reference oracle and the flat plane.
 #[test]
-#[ignore = "needs a CUDA device, run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device, run under flock ~/.local/state/memra-5090.lock"]
 fn gpu_kpool_tail_ring_serves_a_whole_monolithic_prime() {
     let _gpu = gpu_guard();
     let h = Harness::new(true);
@@ -1985,7 +1985,7 @@ fn gpu_kpool_tail_ring_serves_a_whole_monolithic_prime() {
 /// Truth is the FLAT plane's own pool keys, compared as f32 bits: the ring must be BIT-identical
 /// to the flat build, because it is the same kernel over the same values in the same order.
 #[test]
-#[ignore = "needs a CUDA device, run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device, run under flock ~/.local/state/memra-5090.lock"]
 fn gpu_kpool_tail_ring_mutations_change_the_pool_keys() {
     let _gpu = gpu_guard();
     let h = Harness::new(true);
@@ -2254,7 +2254,7 @@ fn bits(v: &[f32]) -> Vec<u32> {
 }
 
 #[test]
-#[ignore = "needs a CUDA device, run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device, run under flock ~/.local/state/memra-5090.lock"]
 fn gpu_latent_plane_snapshot_restores_byte_identically_and_continues_the_ring() {
     let _gpu = gpu_guard();
     let h = Harness::new(true);
@@ -2411,7 +2411,7 @@ fn gpu_latent_plane_snapshot_restores_byte_identically_and_continues_the_ring() 
 }
 
 #[test]
-#[ignore = "needs a CUDA device, run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device, run under flock ~/.local/state/memra-5090.lock"]
 fn gpu_latent_plane_red_mutations_are_refused_or_detected() {
     let _gpu = gpu_guard();
     let h = Harness::new(true);
@@ -2584,7 +2584,7 @@ fn gpu_latent_plane_red_mutations_are_refused_or_detected() {
 // ---------------------------------------------------------------------------------------------
 
 #[test]
-#[ignore = "needs a CUDA device, run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device, run under flock ~/.local/state/memra-5090.lock"]
 fn gpu_deferred_boundary_capture_publishes_the_eager_snapshot_bytes() {
     let _gpu = gpu_guard();
     let h = Harness::new(true);

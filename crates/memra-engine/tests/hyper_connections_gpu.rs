@@ -19,7 +19,7 @@
 //! form has its own gate — `swiglu_preclamp_gpu.rs`.
 //!
 //! GPU-gated (`#[ignore]`); rig law = exactness only, never timing. Run under
-//! `flock /tmp/memra-5090.lock` with `NVIDIA_TF32_OVERRIDE=0` and `-- --ignored`.
+//! `flock ~/.local/state/memra-5090.lock` with `NVIDIA_TF32_OVERRIDE=0` and `-- --ignored`.
 
 use memra_engine::Engine;
 use memra_engine::hybrid::HybridModel;
@@ -351,7 +351,7 @@ fn the_mini_plan_declares_glm5_next_hyper_connections() {
 /// GATE 1 — stateless prefill. `HybridModel::forward` over the whole prompt against
 /// `memra_reference::execute`'s logits, at lengths that cross the KDA scan's chunk size.
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn hyper_prefill_logits_match_the_reference() {
     let _gpu = gpu_guard();
     let h = Harness::new();
@@ -366,7 +366,7 @@ fn hyper_prefill_logits_match_the_reference() {
 /// GATE 2 — `forward_last` returns exactly the last row `forward` returns. The two share the hc
 /// layer stack and differ only in the head projection; this pins that they cannot drift.
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn hyper_forward_last_matches_the_reference_last_row() {
     let _gpu = gpu_guard();
     let h = Harness::new();
@@ -388,7 +388,7 @@ fn hyper_forward_last_matches_the_reference_last_row() {
 /// is where a prime that left the KDA conv ring or recurrent state wrong shows up, and it is the
 /// shape real generation runs.
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn hyper_prime_then_decode_matches_a_full_recompute() {
     let _gpu = gpu_guard();
     let h = Harness::new();
@@ -430,7 +430,7 @@ fn hyper_prime_then_decode_matches_a_full_recompute() {
 /// is where a prime that keyed its positions or its mixer state to the CALL instead of the
 /// session shows up — gate 3 always primes from `cache.pos == 0`.
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn hyper_two_chunk_prime_then_decode_matches_a_full_recompute() {
     let _gpu = gpu_guard();
     let h = Harness::new();
@@ -478,7 +478,7 @@ fn hyper_two_chunk_prime_then_decode_matches_a_full_recompute() {
 /// pass on a lucky topology. Zeroing `scale` leaves every shape valid and every value finite —
 /// only the learned gate/combination arithmetic changes.
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn zeroing_an_hc_scale_breaks_the_comparison() {
     let _gpu = gpu_guard();
     force_true_f32();
@@ -511,7 +511,7 @@ fn zeroing_an_hc_scale_breaks_the_comparison() {
 
 /// The absent-tensor refusal fires, names the tensor, and does NOT fall back to a serial residual.
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn a_missing_hc_tensor_is_refused_by_name() {
     let _gpu = gpu_guard();
     force_true_f32();

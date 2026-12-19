@@ -23,7 +23,7 @@
 # while seqs 1 and 2 stay bit-identical (a batch-mate's prompt must not reach another sequence).
 #
 # GPU: run under the rig lock (fast-gate's cmd rows and local-ci hold it; standalone, wrap the call
-# in `flock /tmp/memra-5090.lock` on the local 5090). Raw logs are kept on a red run; a green run
+# in `flock ~/.local/state/memra-5090.lock` on the local 5090). Raw logs are kept on a red run; a green run
 # removes its scratch unless --logdir names where to keep them.
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1

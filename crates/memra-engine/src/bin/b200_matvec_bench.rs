@@ -8,7 +8,7 @@
 //! at 5.2%/~4% — a latency/occupancy signature on B200's 148-SM/8-TB/s shape from kernels
 //! whose block=(32,1,1) or RPW=2 grid was sized for the RTX PRO 6000's 188-SM/1.8-TB/s one.
 //! This bin does NOT run on this machine (no GPU here); it is the exact invocation the
-//! session with box access runs under `MEMRA_GPU_LOCK=/tmp/memra-gpu.lock` to produce the
+//! session with box access runs under `MEMRA_GPU_LOCK=~/.local/state/memra-gpu.lock` to produce the
 //! A/B receipt this lane's PR is pending.
 //!
 //! WHAT IT MEASURES, per kernel family: the SHIPPED kernel vs its `MEMRA_B200_MATVEC_ARM`

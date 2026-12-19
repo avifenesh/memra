@@ -26,7 +26,7 @@
 //! launches at the served shapes. Build it on the base tree and on the lane and run the
 //! two binaries interleaved; a served A/B at sub-2% size is swamped by run drift.
 //!
-//! Rig law: run under `flock /tmp/memra-5090.lock`, TF32 forced off,
+//! Rig law: run under `flock ~/.local/state/memra-5090.lock`, TF32 forced off,
 //! `-- --ignored --test-threads=1`.
 
 use cudarc::driver::{CudaSlice, DevicePtr, DevicePtrMut};

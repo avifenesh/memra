@@ -68,7 +68,7 @@
 #
 # Usage: tools/health-fault-gate.sh [model.gguf]
 #   HFG_PORT (8189; 8186 is serve-gemma4-batch-gate.sh's, revuto on #621; census of tools/ before choosing a default), HFG_ARMS (a,b,c,d,e,f,g,h,j,k by default; i runs by name; a and b share one boot), HFG_OUT (receipt dir).
-#   Run under the rig lock (`flock /tmp/memra-5090.lock`, or the collector on a PRO box); the
+#   Run under the rig lock (`flock ~/.local/state/memra-5090.lock`, or the collector on a PRO box); the
 #   gate boots its servers one at a time and never takes the lock itself, like serve-smoke.
 #   Exit 0 when no arm FAILED (DOCUMENTED and SKIP lines do not fail the gate); 1 on any FAIL; 2 on
 #   setup.

@@ -57,7 +57,7 @@
 //! Knobs pass through: MEMRA_PP_DEVICES / MEMRA_PP_SPLITS / MEMRA_PP_SHARD=0 /
 //! MEMRA_PP_STREAMS=0 / MEMRA_PP_OVERLAP.
 //!
-//! Rig law: exactness only, never a timing number. Run under `flock /tmp/memra-5090.lock`
+//! Rig law: exactness only, never a timing number. Run under `flock ~/.local/state/memra-5090.lock`
 //! with `NVIDIA_TF32_OVERRIDE=0`.
 //!
 //! usage: glm5-spec-ppn-gate [stages=2] [P=24] [N=20] [accept-probe=0] [prime-reps=8]

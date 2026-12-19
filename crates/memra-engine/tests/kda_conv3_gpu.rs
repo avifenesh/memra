@@ -21,7 +21,7 @@ fn lcg(n: usize, seed: u64, scale: f32) -> Vec<f32> {
 }
 
 #[test]
-#[ignore = "needs a CUDA device, run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device, run under flock ~/.local/state/memra-5090.lock"]
 fn conv3_matches_three_launches_bitwise() {
     let _g = gpu_guard();
     let e = Engine::new(0).expect("CUDA engine on device 0");

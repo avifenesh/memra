@@ -311,7 +311,7 @@ The coordinator supplies a card with no other work on it, leased through
 `tools/memra-gpu-run`. Capture requires the live wrapper and child ancestry, the canonical
 exclusive per-UUID flock and the exact CUDA-visible UUID; it never takes locks or evicts another
 process itself. The wrapper takes `/tmp/memra-gpu-locks/<UUID>.lock` and, with `--box-lock`, the
-box's campaign lock (`/tmp/memra-gpu.lock` on a 2x RTX PRO 6000 box), so a capture and a campaign
+box's campaign lock (`~/.local/state/memra-gpu.lock` on a 2x RTX PRO 6000 box), so a capture and a campaign
 exclude each other; `validate_lease` does not check this, so pass `--box-lock`. It refuses a card
 that already runs compute, runs the command in its own process group holding the lock
 descriptors, stops the whole group on a timeout or signal, and finishes the lease only when the
@@ -336,7 +336,7 @@ gate. It does not supply serving or perf evidence.
 ### Capture
 
 ```sh
-tools/memra-gpu-run --gpus "$GPU_UUID" --receipt "$LEASE" --box-lock /tmp/memra-gpu.lock -- \
+tools/memra-gpu-run --gpus "$GPU_UUID" --receipt "$LEASE" --box-lock ~/.local/state/memra-gpu.lock -- \
   python3 tools/qualify-release.py capture --expected-head "$COMMIT" --build "$BUILD" --out "$RUN" \
   --oracles "$ORACLES" --reference-build "$GITHUB_BUILD_JSON"
 ```

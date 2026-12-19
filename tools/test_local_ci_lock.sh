@@ -4,7 +4,7 @@
 # WHY THIS EXISTS: on 2026-08-21 two lanes independently hit the same pair of scheduling
 # bugs — (1) local-ci ran prime-gate and every other correctness-stage GPU step with NO
 # lock, so a foreign 10GB co-resident OOMed the battery (fail-open); (2) wrapping the whole
-# battery in `flock /tmp/memra-5090.lock tools/local-ci.sh` SELF-DEADLOCKED, because
+# battery in `flock ~/.local/state/memra-5090.lock tools/local-ci.sh` SELF-DEADLOCKED, because
 # spec-on-cache-hit-gate's internal per-boot `flock -w 300` contends the same file and
 # MEMRA_CI_LOCK_HELD=1 never covered it. The fix is one fd-held lock at the top of
 # local-ci's GPU section plus a distinct inner lock seam for the hit-gate. This harness

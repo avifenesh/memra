@@ -20,7 +20,7 @@
 //! comparator on the output it feeds, so a PASS cannot come from comparing a buffer against
 //! itself.
 //!
-//! Rig law: correctness-only, run under `flock /tmp/memra-5090.lock`, TF32 forced off,
+//! Rig law: correctness-only, run under `flock ~/.local/state/memra-5090.lock`, TF32 forced off,
 //! `-- --ignored --test-threads=1`.
 
 use cudarc::driver::{CudaSlice, DevicePtr, DevicePtrMut};
@@ -271,7 +271,7 @@ fn norm_fused(e: &Engine, x0: &[f32], w: &[f32]) -> [Vec<u32>; 2] {
 }
 
 #[test]
-#[ignore = "needs a CUDA device; run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device; run under flock ~/.local/state/memra-5090.lock"]
 fn dsv4_small_hc_diet_is_bit_identical_to_the_unfused_chain() {
     let _gpu = gpu_guard();
     force_true_f32();
@@ -308,7 +308,7 @@ fn dsv4_small_hc_diet_is_bit_identical_to_the_unfused_chain() {
 }
 
 #[test]
-#[ignore = "needs a CUDA device; run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device; run under flock ~/.local/state/memra-5090.lock"]
 fn dsv4_small_norm_pack_diet_is_bit_identical_to_the_unfused_pair() {
     let _gpu = gpu_guard();
     force_true_f32();
@@ -349,7 +349,7 @@ fn dsv4_small_norm_pack_diet_is_bit_identical_to_the_unfused_pair() {
 const MROWS: [usize; 6] = [2, 6, 7, 16, 17, 64];
 
 #[test]
-#[ignore = "needs a CUDA device; run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device; run under flock ~/.local/state/memra-5090.lock"]
 fn dsv4_small_hc_diet_multirow_is_bit_identical_to_the_unfused_chain_and_to_each_row_alone() {
     let _gpu = gpu_guard();
     force_true_f32();
@@ -400,7 +400,7 @@ fn dsv4_small_hc_diet_multirow_is_bit_identical_to_the_unfused_chain_and_to_each
 }
 
 #[test]
-#[ignore = "needs a CUDA device; run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device; run under flock ~/.local/state/memra-5090.lock"]
 fn dsv4_small_norm_pack_diet_multirow_is_bit_identical_to_the_unfused_pair_and_to_each_row_alone() {
     let _gpu = gpu_guard();
     force_true_f32();

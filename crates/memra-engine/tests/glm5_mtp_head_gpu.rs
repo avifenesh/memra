@@ -33,7 +33,7 @@
 //!      length is an Err naming the contract, never a silent wrong-horizon attend.
 //!
 //! Rig law (exactness only, never timing):
-//!   NVIDIA_TF32_OVERRIDE=0 flock /tmp/memra-5090.lock \
+//!   NVIDIA_TF32_OVERRIDE=0 flock ~/.local/state/memra-5090.lock \
 //!     cargo test -p memra-engine --test glm5_mtp_head_gpu -- --ignored
 
 use cudarc::driver::CudaSlice;
@@ -586,7 +586,7 @@ fn worst_row(got: &[f32], want: &[f32]) -> (usize, f32) {
 // ---------------------------------------------------------------------------------------------
 
 #[test]
-#[ignore = "needs a CUDA device, run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device, run under flock ~/.local/state/memra-5090.lock"]
 fn gpu_mtp_draft_logits_match_the_reference() {
     let _gpu = gpu_guard();
     let h = Harness::new(false);
@@ -622,7 +622,7 @@ fn gpu_mtp_draft_logits_match_the_reference() {
 // ---------------------------------------------------------------------------------------------
 
 #[test]
-#[ignore = "needs a CUDA device, run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device, run under flock ~/.local/state/memra-5090.lock"]
 fn gpu_mtp_eh_proj_transpose_mutation_fails_the_gate() {
     let _gpu = gpu_guard();
     let h = Harness::new(true);
@@ -643,7 +643,7 @@ fn gpu_mtp_eh_proj_transpose_mutation_fails_the_gate() {
 // ---------------------------------------------------------------------------------------------
 
 #[test]
-#[ignore = "needs a CUDA device, run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device, run under flock ~/.local/state/memra-5090.lock"]
 fn gpu_mtp_h_seed_off_by_one_row_fails_the_gate() {
     let _gpu = gpu_guard();
     let h = Harness::new(false);
@@ -664,7 +664,7 @@ fn gpu_mtp_h_seed_off_by_one_row_fails_the_gate() {
 // ---------------------------------------------------------------------------------------------
 
 #[test]
-#[ignore = "needs a CUDA device, run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device, run under flock ~/.local/state/memra-5090.lock"]
 fn gpu_mtp_head_load_is_flag_gated_default_off() {
     let _gpu = gpu_guard();
     force_true_f32();
@@ -695,7 +695,7 @@ fn gpu_mtp_head_load_is_flag_gated_default_off() {
 // ---------------------------------------------------------------------------------------------
 
 #[test]
-#[ignore = "needs a CUDA device, run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device, run under flock ~/.local/state/memra-5090.lock"]
 fn gpu_mtp_position_discipline_refuses_gaps() {
     let _gpu = gpu_guard();
     let h = Harness::new(false);

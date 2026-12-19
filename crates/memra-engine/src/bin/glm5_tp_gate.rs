@@ -76,7 +76,7 @@
 //! on the box card class); B=1 only (batched TP is refused by construction); no throughput
 //! claim of any kind.
 //!
-//! Rig law: exactness only. Run under `flock /tmp/memra-5090.lock` with
+//! Rig law: exactness only. Run under `flock ~/.local/state/memra-5090.lock` with
 //! `NVIDIA_TF32_OVERRIDE=0`.
 //!
 //! usage: glm5-tp-gate [P=16] [N=12] [TRACE_OUT (preserve arm T's fixture weight-trace)]

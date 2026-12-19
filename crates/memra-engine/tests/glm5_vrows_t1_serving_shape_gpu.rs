@@ -31,7 +31,7 @@
 //! and the comparison is bit identity, not realism. Bytes are kept in a range that dequantizes
 //! finite and O(1) so a fixture-induced inf/NaN cannot be mistaken for the failure under test.
 //!
-//! Rig law: correctness-only, run under `flock /tmp/memra-5090.lock`,
+//! Rig law: correctness-only, run under `flock ~/.local/state/memra-5090.lock`,
 //! `-- --ignored --test-threads=1`. Needs ~4.1 GB free VRAM.
 
 use cudarc::driver::DevicePtr;
@@ -170,7 +170,7 @@ fn run_pair(
 }
 
 #[test]
-#[ignore = "needs a CUDA device with ~4.1 GB free — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device with ~4.1 GB free — run under flock ~/.local/state/memra-5090.lock"]
 fn vrows_t1_device_tables_match_host_tables_at_serving_scale()
 -> Result<(), Box<dyn std::error::Error>> {
     let e = Engine::new(0)?;

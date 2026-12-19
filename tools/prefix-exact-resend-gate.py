@@ -62,7 +62,7 @@ rgate = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(rgate)
 gate = rgate.gate
 
-LOCKS = ("/tmp/memra-gpu.lock", "/tmp/memra-5090.lock")
+LOCKS = tuple(os.path.expanduser(p) for p in ("~/.local/state/memra-gpu.lock", "~/.local/state/memra-5090.lock"))
 RE_HIT = re.compile(r"\[prefix-cache\] hit: (\d+) of (\d+) prompt tokens")
 RE_TAIL = re.compile(r"\[prefix-cache\] insert tail: (\d+) prompt-end tokens past the (\d+)-token entry")
 RE_TAIL_REPLACED = re.compile(r"\[prefix-cache\] evict tail \(replaced\): (\d+) prompt-end tokens past the (\d+)-token entry")
@@ -91,7 +91,7 @@ def main() -> None:
     ap.add_argument("--grow-tokens", type=int, default=150)
     ap.add_argument("--grid", type=int, default=32)
     ap.add_argument("--max-tokens", type=int, default=16)
-    ap.add_argument("--gpu-lock", default=os.environ.get("MEMRA_GPU_LOCK", "/tmp/memra-gpu.lock"))
+    ap.add_argument("--gpu-lock", default=os.environ.get("MEMRA_GPU_LOCK", LOCKS[0]))
     args = ap.parse_args(argv)
 
     if args.gpu_lock not in LOCKS:

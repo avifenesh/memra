@@ -70,7 +70,7 @@ LOG=$D/primebatch35-$TAG-$TS.log
 # `tee` in the process substitution below (its buffer is not ours to flush), and a canary that
 # reads a half-written log is the same class of bug as one that reads only an exit code.
 CMP=$D/primebatch35-cmp-$TAG-$TS.log
-GPU_LOCK=${MEMRA_GPU_LOCK:-/tmp/memra-gpu.lock}
+GPU_LOCK=${MEMRA_GPU_LOCK:-$HOME/.local/state/memra-gpu.lock}
 exec > >(tee "$LOG") 2>&1
 
 echo "=== step35-prime-batch-gate tag=$TAG ts=$TS model=$MODEL lock=$GPU_LOCK ==="

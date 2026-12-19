@@ -57,7 +57,7 @@
 //! the arm itself is keyed to `cfg.glm5`).
 //!
 //! GPU-gated (`#[ignore]`); rig law = exactness only, never timing. Run under
-//! `flock /tmp/memra-5090.lock` with `NVIDIA_TF32_OVERRIDE=0` and `-- --ignored`.
+//! `flock ~/.local/state/memra-5090.lock` with `NVIDIA_TF32_OVERRIDE=0` and `-- --ignored`.
 
 use memra_engine::Engine;
 use memra_engine::hybrid::HybridModel;
@@ -938,7 +938,7 @@ fn check_engagement(label: &str, run: &Run, arm: Arm, placement: Placement) {
 /// oracle, across every width in the seam map plus the real prime/decode path, with the
 /// engagement map asserted row by row.
 #[test]
-#[ignore = "needs a CUDA device; run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device; run under flock ~/.local/state/memra-5090.lock"]
 fn grouped_prefill_matches_the_reference() {
     let _gpu = gpu_guard();
     let config = mini_config();
@@ -972,7 +972,7 @@ fn grouped_prefill_matches_the_reference() {
 /// honest independently of the grouped arm, and that the rollback seam rolls back (zero
 /// dispatches with the flag off).
 #[test]
-#[ignore = "needs a CUDA device; run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device; run under flock ~/.local/state/memra-5090.lock"]
 fn sequential_control_matches_the_reference() {
     let _gpu = gpu_guard();
     let config = mini_config();
@@ -1002,7 +1002,7 @@ fn sequential_control_matches_the_reference() {
 /// disagreement count reported rather than asserted (the grouped GEMM is measured
 /// non-bit-stable, so a bit-identity claim would be dishonest in either direction).
 #[test]
-#[ignore = "needs a CUDA device; run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device; run under flock ~/.local/state/memra-5090.lock"]
 fn the_two_arms_agree_and_the_knee_is_bitwise() {
     let _gpu = gpu_guard();
     let sequential = run_arm_at(
@@ -1063,7 +1063,7 @@ fn the_two_arms_agree_and_the_knee_is_bitwise() {
 /// clock. Reference band + engagement (exactly one grouped dispatch for the one MoE layer) +
 /// the sequential twin for attribution.
 #[test]
-#[ignore = "needs a CUDA device; run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device; run under flock ~/.local/state/memra-5090.lock"]
 fn grouped_prefill_matches_the_reference_at_the_chunk_cap() {
     let _gpu = gpu_guard();
     let config = mini_config();
@@ -1101,7 +1101,7 @@ fn grouped_prefill_matches_the_reference_at_the_chunk_cap() {
 /// slab it must refuse (zero dispatches) and the sequential fallback must still be green. This
 /// is the rollback seam and the placement predicate, measured rather than assumed.
 #[test]
-#[ignore = "needs a CUDA device; run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device; run under flock ~/.local/state/memra-5090.lock"]
 fn slru_placement_fails_closed() {
     let _gpu = gpu_guard();
     let config = mini_config();
@@ -1138,7 +1138,7 @@ fn slru_placement_fails_closed() {
 /// arms) closes the remainder). A routing difference larger than formatting also cannot hide:
 /// `softmax-for-sigmoid` binds at >= 3e-2 on this fixture's logits.
 #[test]
-#[ignore = "needs a CUDA device; run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device; run under flock ~/.local/state/memra-5090.lock"]
 fn routing_is_identical_between_arms() {
     let _gpu = gpu_guard();
     let dir = std::env::temp_dir().join(format!("memra-gpf-routes-{}", std::process::id()));
@@ -1193,7 +1193,7 @@ fn routing_is_identical_between_arms() {
 /// GPU output the passing assertion uses. `shared-expert-dropped` and `softmax-for-sigmoid`
 /// are two of this lane's required red arms.
 #[test]
-#[ignore = "needs a CUDA device; run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device; run under flock ~/.local/state/memra-5090.lock"]
 fn wrong_programs_fail_the_gate() {
     let _gpu = gpu_guard();
     let config = mini_config();
@@ -1257,7 +1257,7 @@ fn wrong_programs_fail_the_gate() {
 /// `scale_rows` gate/up fold is load-bearing (the down fold is covered jointly: it rides the
 /// same macro plane through the scatter weight).
 #[test]
-#[ignore = "needs a CUDA device; run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device; run under flock ~/.local/state/memra-5090.lock"]
 fn flattened_macro_plane_fails_the_gate() {
     let _gpu = gpu_guard();
     let config = mini_config();

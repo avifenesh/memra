@@ -444,7 +444,7 @@ mod tests {
     use super::*;
 
     #[test]
-    #[ignore = "requires CUDA; run on an isolated GPU under /tmp/memra-gpu.lock"]
+    #[ignore = "requires CUDA; run on an isolated GPU under ~/.local/state/memra-gpu.lock"]
     fn tap_replay_follows_relocated_destination_and_stride() -> Result<()> {
         let e = Engine::new(0)?;
         let tracking = e.ctx().is_event_tracking();

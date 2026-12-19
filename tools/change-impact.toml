@@ -88,7 +88,7 @@ lock = ["gpulock", "run", "--ttl", "6h", "--for", "memra cell evidence", "--wait
 name = "RTX PRO 6000 Blackwell"
 compute_cap = "12.0"
 roster = "tools/release-roster.tsv"
-lock = ["flock", "-w", "7200", "/tmp/memra-gpu.lock"]
+lock = ["flock", "-w", "7200", "${HOME}/.local/state/memra-gpu.lock"]
 
 # A DGX Spark is shared through its sparklock lease, which every session on every machine
 # sees; a local flock is invisible to them. This row serves both Sparks, so each box names
@@ -104,13 +104,13 @@ lock = ["sparklock", "run", "--unit", "${MEMRA_SPARK_UNIT}", "--ttl", "6h", "--f
 name = "H100"
 compute_cap = "9.0"
 roster = "tools/release-roster.tsv"
-lock = ["flock", "-w", "7200", "/tmp/memra-gpu.lock"]
+lock = ["flock", "-w", "7200", "${HOME}/.local/state/memra-gpu.lock"]
 
 [device.b200]
 name = "B200"
 compute_cap = "10.0"
 roster = "tools/release-roster.tsv"
-lock = ["flock", "-w", "7200", "/tmp/memra-gpu.lock"]
+lock = ["flock", "-w", "7200", "${HOME}/.local/state/memra-gpu.lock"]
 
 # ---- packages ------------------------------------------------------------------------
 # The default class of every file a workspace package owns. Path rules below refine it.

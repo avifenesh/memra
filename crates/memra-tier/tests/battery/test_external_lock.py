@@ -2,6 +2,7 @@
 import importlib.util
 import json
 import os
+import re
 import shutil
 from pathlib import Path
 import subprocess
@@ -24,7 +25,7 @@ class ExternalLockTests(private_lock.PrivateLockMixin, unittest.TestCase):
         super().setUp()
         # The tracked proof accepts exactly the two canonical paths and no environment switch
         # (its docstring); this suite drives a fixture copy that accepts the private paths.
-        self.assertIn("LOCKS = ('/tmp/memra-5090.lock', '/tmp/memra-gpu.lock')", PROOF.read_text())
+        self.assertIn("LOCKS = ('~/.local/state/memra-5090.lock', '~/.local/state/memra-gpu.lock')", PROOF.read_text())
         self.proof = self.proof_copy()
 
     def check_proof(self, fd, inherited=(), path=None):
@@ -103,7 +104,15 @@ class ExternalLockTests(private_lock.PrivateLockMixin, unittest.TestCase):
             # The fixture copies take the canonical NAMES under this test's private directory
             # (ruling 12); the tracked gates and proof keep their literals, asserted below.
             (tools/'tier-lock-proof.py').write_text(self.substitute((tools/'tier-lock-proof.py').read_text()))
-            patch = ROOT/'research/spill-d-20260919/LEGACY-EXTERNAL-LOCK.diff'
+            # The fragment is a record from before the two locks left /tmp (2026-12-19). A
+            # disposable copy names them where the tracked gates do now: quoted in the case
+            # pattern, bare in the comment.
+            record = (ROOT/'research/spill-d-20260919/LEGACY-EXTERNAL-LOCK.diff').read_text()
+            record = re.sub(r'/tmp/(memra-(?:5090|gpu)\.lock)(?=[|)])', r'"$HOME/.local/state/\1"', record)
+            record = re.sub(r'/tmp/(memra-(?:5090|gpu)\.lock)', r'$HOME/.local/state/\1', record)
+            self.assertNotIn('/tmp/memra-', record)
+            patch = root/'LEGACY-EXTERNAL-LOCK.diff'
+            patch.write_text(record)
             # The authorized fragment is now applied in-tree. Reverse/reapply in
             # the disposable tree to keep its historical assertion-preservation teeth.
             subprocess.run(['git', 'apply', '--reverse', str(patch)], cwd=root, check=True, capture_output=True)
@@ -117,8 +126,8 @@ class ExternalLockTests(private_lock.PrivateLockMixin, unittest.TestCase):
                 self.assertEqual(source[source.index(marker):], original[original.index(marker):])
                 self.assertNotIn('pkill', source)
                 self.assertNotIn('flock -w', source)
-                self.assertIn('/tmp/memra-5090.lock|/tmp/memra-gpu.lock) ;;', source)
-                self.assertIn('GPU_LOCK=${MEMRA_GPU_LOCK:-/tmp/memra-5090.lock}', source)
+                self.assertIn('"$HOME/.local/state/memra-5090.lock"|"$HOME/.local/state/memra-gpu.lock") ;;', source)
+                self.assertIn('GPU_LOCK=${MEMRA_GPU_LOCK:-$HOME/.local/state/memra-5090.lock}', source)
                 subprocess.run(['bash', '-n', str(script)], check=True, capture_output=True)
                 if shutil.which('shellcheck'):
                     checked = subprocess.run(['shellcheck', '-x', str(script)], cwd=tools, text=True, capture_output=True)

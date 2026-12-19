@@ -26,7 +26,7 @@
 //!    fail-closed warn without the MTP head); flag OFF = ZERO `[glm5-spec]` lines.
 //!
 //! Rig law (exactness only, never timing):
-//!   NVIDIA_TF32_OVERRIDE=0 flock /tmp/memra-5090.lock \
+//!   NVIDIA_TF32_OVERRIDE=0 flock ~/.local/state/memra-5090.lock \
 //!     cargo test -p memra-engine --test glm5_spec_session_gpu -- --ignored --test-threads=1
 
 use memra_engine::Engine;
@@ -443,7 +443,7 @@ fn drive_bursts(
 // ---------------------------------------------------------------------------------------------
 
 #[test]
-#[ignore = "needs a CUDA device, run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device, run under flock ~/.local/state/memra-5090.lock"]
 fn gpu_served_bursts_greedy_tape_matches_plain_decode_k1_to_7() {
     let _gpu = gpu_guard();
     let h = Harness::new(true);
@@ -483,7 +483,7 @@ fn gpu_served_bursts_greedy_tape_matches_plain_decode_k1_to_7() {
 // ---------------------------------------------------------------------------------------------
 
 #[test]
-#[ignore = "needs a CUDA device, run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device, run under flock ~/.local/state/memra-5090.lock"]
 fn gpu_served_bursts_forced_rejection_partial_accepts_stay_byte_identical() {
     let _gpu = gpu_guard();
     let h = Harness::new(true);
@@ -567,7 +567,7 @@ fn sampled_cfg(seed: u64) -> SpecSampling {
 }
 
 #[test]
-#[ignore = "needs a CUDA device, run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device, run under flock ~/.local/state/memra-5090.lock"]
 fn gpu_sampled_twin_is_deterministic_and_burst_split_invariant() {
     let _gpu = gpu_guard();
     let h = Harness::new(true);
@@ -612,7 +612,7 @@ fn gpu_sampled_twin_is_deterministic_and_burst_split_invariant() {
 // ---------------------------------------------------------------------------------------------
 
 #[test]
-#[ignore = "needs a CUDA device, run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device, run under flock ~/.local/state/memra-5090.lock"]
 fn gpu_eos_finishes_the_session_and_later_bursts_are_empty() {
     let _gpu = gpu_guard();
     let h = Harness::new(true);
@@ -670,7 +670,7 @@ fn gpu_eos_finishes_the_session_and_later_bursts_are_empty() {
 // ---------------------------------------------------------------------------------------------
 
 #[test]
-#[ignore = "needs a CUDA device, run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device, run under flock ~/.local/state/memra-5090.lock"]
 fn gpu_served_burst_with_rollback_disabled_bites() {
     let _gpu = gpu_guard();
     let h = Harness::new(true);
@@ -764,7 +764,7 @@ fn helper_emit_glm5_receipts() {
 }
 
 #[test]
-#[ignore = "needs a CUDA device, run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device, run under flock ~/.local/state/memra-5090.lock"]
 fn gpu_receipt_log_lines_red_and_green() {
     let _gpu = gpu_guard();
     let run_child =
@@ -864,7 +864,7 @@ fn gpu_receipt_log_lines_red_and_green() {
 // ---------------------------------------------------------------------------------------------
 
 #[test]
-#[ignore = "needs a CUDA device, run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device, run under flock ~/.local/state/memra-5090.lock"]
 fn gpu_confidence_gate_truncates_drafts_never_the_tape() {
     let _gpu = gpu_guard();
     let h = Harness::new(true);
@@ -965,7 +965,7 @@ fn gpu_confidence_gate_truncates_drafts_never_the_tape() {
 // ---------------------------------------------------------------------------------------------
 
 #[test]
-#[ignore = "needs a CUDA device, run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device, run under flock ~/.local/state/memra-5090.lock"]
 fn gpu_demote_handoff_continues_byte_identical() {
     let _gpu = gpu_guard();
     let h = Harness::new(true);
@@ -1056,7 +1056,7 @@ fn gpu_demote_handoff_continues_byte_identical() {
 // ---------------------------------------------------------------------------------------------
 
 #[test]
-#[ignore = "needs a CUDA device, run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device, run under flock ~/.local/state/memra-5090.lock"]
 fn gpu_verify_ws_bursts_byte_identical_with_alloc_receipt() {
     let _gpu = gpu_guard();
     let h = Harness::new(true);

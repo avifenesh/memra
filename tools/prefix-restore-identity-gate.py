@@ -40,7 +40,7 @@ Exit 0 = PASS; 1 = a clause failed; 2 = REFUSED (lock, port, shape, an unserved 
 usage: prefix-restore-identity-gate.py [--external-lock FD] --model GGUF --bin memra-server --out NEW_DIR \
            [--port N] [--budget-mib 1024] [--turns 10] [--start-tokens 11000] [--grow-tokens 150] \
            [--points 12288,12320,12200,12250,12300] [--grid 32] [--max-tokens 8]
-Lock: the canonical rig lock only (`/tmp/memra-gpu.lock` or `/tmp/memra-5090.lock`), held for the
+Lock: the canonical rig lock only (`~/.local/state/memra-gpu.lock` or `~/.local/state/memra-5090.lock`), held for the
 whole cell; `--external-lock FD` inherits the collector's FD (lead ruling 5) and is verified with
 tools/tier-lock-proof.py before anything binds a port or boots a server.
 """
@@ -64,7 +64,7 @@ _spec = importlib.util.spec_from_file_location("twin_gate", HERE / "prefix-newes
 gate = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(gate)
 
-LOCKS = ("/tmp/memra-gpu.lock", "/tmp/memra-5090.lock")
+LOCKS = tuple(os.path.expanduser(p) for p in ("~/.local/state/memra-gpu.lock", "~/.local/state/memra-5090.lock"))
 KEEP = ("[prefix-cache]", "[admit-oom]", "[spec-k]", "[primeseg] call", "[suffix-prime]")
 
 
@@ -150,7 +150,7 @@ def main() -> None:
     ap.add_argument("--points", default="12288,12320,12200,12250,12300", help="entry lengths p to seed and restore from (the day-17 five)")
     ap.add_argument("--grid", type=int, default=32, help="the GDN prime grid (Engine::gdn_chunk_size(), 32 shipped)")
     ap.add_argument("--max-tokens", type=int, default=8)
-    ap.add_argument("--gpu-lock", default=os.environ.get("MEMRA_GPU_LOCK", "/tmp/memra-gpu.lock"))
+    ap.add_argument("--gpu-lock", default=os.environ.get("MEMRA_GPU_LOCK", LOCKS[0]))
     args = ap.parse_args(argv)
 
     if args.gpu_lock not in LOCKS:

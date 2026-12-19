@@ -84,7 +84,7 @@ GLOG=$D/b2geo35-$TAG-$TS.log
 # whose buffer this shell cannot flush, so the canary must not parse it. This file is written
 # and closed inside the subshell that produces the verdicts.
 VLOG=$D/b2geo35-verdicts-$TAG-$TS.log
-GPU_LOCK=${MEMRA_GPU_LOCK:-/tmp/memra-gpu.lock}
+GPU_LOCK=${MEMRA_GPU_LOCK:-$HOME/.local/state/memra-gpu.lock}
 BASE=http://127.0.0.1:$PORT
 
 exec > >(tee "$GLOG") 2>&1

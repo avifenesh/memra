@@ -12,7 +12,7 @@
 //! a flip (batch width crossing 2, 4 and 8 mid-request) is named in its docs/FLAGS.md row.
 //!
 //! Rig law (exactness only, never timing):
-//!   NVIDIA_TF32_OVERRIDE=0 flock /tmp/memra-5090.lock \
+//!   NVIDIA_TF32_OVERRIDE=0 flock ~/.local/state/memra-5090.lock \
 //!     cargo test -p memra-engine --test tcol_twins_gpu -- --ignored --test-threads=1
 
 use memra_engine::Engine;
@@ -50,7 +50,7 @@ fn expected_twin_launches(t: usize) -> u64 {
 }
 
 #[test]
-#[ignore = "needs a CUDA device, run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device, run under flock ~/.local/state/memra-5090.lock"]
 fn gpu_tcol_twins_match_the_t1_program_per_column_bitwise() {
     // SAFETY: the only test in this binary, before any CUDA call or thread that reads the env.
     unsafe {

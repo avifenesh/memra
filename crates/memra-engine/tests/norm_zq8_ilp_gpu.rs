@@ -32,7 +32,7 @@ fn lcg_rows(n: usize, seed: u64, outlier_every: usize) -> Vec<f32> {
 }
 
 #[test]
-#[ignore = "needs a CUDA device, run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device, run under flock ~/.local/state/memra-5090.lock"]
 fn zq8_ilp_twin_is_bit_identical() {
     let _g = gpu_guard();
     let e = Engine::new(0).expect("CUDA engine on device 0");

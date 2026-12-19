@@ -62,7 +62,7 @@
 //! `hyper_connections_gpu`), so a failure here is the activation's.
 //!
 //! GPU-gated (`#[ignore]`); rig law = exactness only, never timing. Run under
-//! `flock /tmp/memra-5090.lock` with `NVIDIA_TF32_OVERRIDE=0` and `-- --ignored`.
+//! `flock ~/.local/state/memra-5090.lock` with `NVIDIA_TF32_OVERRIDE=0` and `-- --ignored`.
 
 use memra_engine::Engine;
 use memra_engine::hybrid::HybridModel;
@@ -602,7 +602,7 @@ fn the_limit_actually_binds() {
 
 /// GATE 1 — DENSE MLP, stateless prefill, at lengths that cross the KDA scan's chunk size.
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn dense_prefill_matches_the_reference() {
     let _gpu = gpu_guard();
     let h = Harness::new(Shape::Dense);
@@ -618,7 +618,7 @@ fn dense_prefill_matches_the_reference() {
 /// `ffn_swiglu_decode` and the fused q8 fast path it must decline), so prefill parity does not
 /// imply it.
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn dense_prime_then_decode_matches_the_reference() {
     let _gpu = gpu_guard();
     let h = Harness::new(Shape::Dense);
@@ -660,7 +660,7 @@ fn dense_prime_then_decode_matches_the_reference() {
 /// `gate_shexp`/`up_shexp`/`down_shexp` arms, including the fused dual-matvec ones that have to
 /// decline the PRE form).
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn shared_expert_matches_the_reference() {
     let _gpu = gpu_guard();
     let h = Harness::new(Shape::Moe { zero_routed: true });
@@ -679,7 +679,7 @@ fn shared_expert_matches_the_reference() {
 
 /// GATE 3b — SHARED expert through the decode seam and its own fused shexp matvec arms.
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn shared_expert_decode_matches_the_reference() {
     let _gpu = gpu_guard();
     let h = Harness::new(Shape::Moe { zero_routed: true });
@@ -746,7 +746,7 @@ fn the_routed_branch_selects_the_preclamped_kernel() {
 /// DISAGREE, which is what makes every "wrong form" assertion in this file mean something. It
 /// mirrors the `swiglu_clamped` cell in `src/bin/kernel_check.rs`.
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn the_preclamped_kernel_matches_its_oracle() {
     let _gpu = gpu_guard();
     force_true_f32();
@@ -811,7 +811,7 @@ fn the_preclamped_kernel_matches_its_oracle() {
 /// margin, on the same GPU output the passing assertion uses. If this ever lands inside TOL the
 /// gates above are worthless.
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn post_form_fails_the_gate() {
     let _gpu = gpu_guard();
     for shape in [Shape::Dense, Shape::Moe { zero_routed: true }] {
@@ -837,7 +837,7 @@ fn post_form_fails_the_gate() {
 /// THE BUG THIS LANE FIXES — plain `silu(gate)*up`, which is what every glm5_next FFN ran while
 /// the clamp accessors were step35-only. Must fail by a wide margin against the same GPU output.
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn plain_form_fails_the_gate() {
     let _gpu = gpu_guard();
     for shape in [Shape::Dense, Shape::Moe { zero_routed: true }] {

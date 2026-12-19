@@ -855,7 +855,7 @@ mod tests {
     /// reports green in perpetuity while running nothing. Not reachable from CI, which runs lib
     /// suites for the CUDA-FREE crates only; its receipt is the banked rig run.
     #[test]
-    #[ignore = "needs a CUDA device; run on the rig under flock /tmp/memra-5090.lock"]
+    #[ignore = "needs a CUDA device; run on the rig under flock ~/.local/state/memra-5090.lock"]
     fn a_foreign_context_overlay_is_refused_not_dereferenced() {
         let e = Engine::new(0).expect("CUDA engine on device 0");
         // An independent context on the same card, and rows allocated inside it. No Engine is

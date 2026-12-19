@@ -33,7 +33,7 @@
 # profile pairs fairly only against itself).
 #
 # GPU LOCK (lane/localci-lock-20260821): a bare invocation is safe on a shared rig. This
-# script takes ${MEMRA_CI_LOCK:-/tmp/memra-5090.lock} ONCE, before the first GPU-touching
+# script takes ${MEMRA_CI_LOCK:-$HOME/.local/state/memra-5090.lock} ONCE, before the first GPU-touching
 # step, and holds it on an fd for the rest of the run — so prime-gate, run-spec, gemma-gate,
 # run-gen, kernel-check, decode-batch-gate and every serving gate run inside one exclusive
 # window (previously prime-gate and friends ran LOCK-LESS: a foreign 10GB co-resident OOMed
@@ -41,7 +41,7 @@
 # never run lock-less, and a timeout is a loud non-zero exit. Inner steps do not re-take the
 # whole-run lock (MEMRA_CI_LOCK_HELD=1 is exported), and spec-on-cache-hit-gate's own
 # per-boot flock is redirected to a distinct inner file (MEMRA_GPU_LOCK) — wrapping this
-# script in an outer `flock /tmp/memra-5090.lock` used to SELF-DEADLOCK on exactly that
+# script in an outer `flock ~/.local/state/memra-5090.lock` used to SELF-DEADLOCK on exactly that
 # gate. The fd-held lock releases on ANY exit, SIGKILL included — no stale lock possible.
 # Mechanics tested CPU-only by tools/test_local_ci_lock.sh (wired below, fatal).
 set -euo pipefail
@@ -55,7 +55,7 @@ MODE="${1:---correctness}"
 command -v jq >/dev/null || { echo "local-ci: jq required"; exit 2; }
 
 # ---- whole-run GPU lock (see header) ----
-CI_LOCK="${MEMRA_CI_LOCK:-/tmp/memra-5090.lock}"
+CI_LOCK="${MEMRA_CI_LOCK:-$HOME/.local/state/memra-5090.lock}"
 CI_LOCK_WAIT="${MEMRA_CI_LOCK_WAIT:-7200}"
 acquire_gpu_lock() {
     if [ "${MEMRA_CI_LOCK_HELD:-0}" = "1" ]; then
@@ -389,7 +389,7 @@ if [ "${MEMRA_CI_SAMPCHECK:-1}" = "1" ]; then
             "$@"
         else
             flock -w "${MEMRA_CI_LOCK_WAIT:-7200}" \
-                "${MEMRA_CI_LOCK:-/tmp/memra-5090.lock}" "$@"
+                "${MEMRA_CI_LOCK:-$HOME/.local/state/memra-5090.lock}" "$@"
         fi
     }
     if sc_out=$(run_sampcheck "${CARGO_TARGET_DIR:-target}"/release/sample_check 2>&1); then
@@ -974,7 +974,7 @@ run_gpu_locked() {
         "$@"
     else
         flock -w "${MEMRA_CI_LOCK_WAIT:-7200}" \
-            "${MEMRA_CI_LOCK:-/tmp/memra-5090.lock}" "$@"
+            "${MEMRA_CI_LOCK:-$HOME/.local/state/memra-5090.lock}" "$@"
     fi
 }
 
@@ -1005,7 +1005,7 @@ run_cell() {
         # FAIL (-8.31%..-24.75%) at the v0.71.0 tag candidate while a concurrent Q8RP census
         # held run-gen on the same card, and every poisoned row still recorded
         # window_clean:true. Every other GPU consumer in this repo (fast-gate, the gate
-        # scripts) already takes /tmp/memra-5090.lock; the perf stage — the one stage whose whole
+        # scripts) already takes ~/.local/state/memra-5090.lock; the perf stage — the one stage whose whole
         # output is a timing number — did not.
         if [ "$mode" = "plain" ]; then
             # shellcheck disable=SC2046

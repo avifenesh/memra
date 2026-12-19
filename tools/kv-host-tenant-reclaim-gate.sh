@@ -49,7 +49,7 @@
 #
 # usage: kv-host-tenant-reclaim-gate.sh [--external-lock FD] <base|fix> <model.gguf> <server_bin> <evidence_dir>
 # env:   MEMRA_TENANTGATE_CACHE_MB (384), MEMRA_TENANTGATE_HOST_MB (1024), MEMRA_TENANTGATE_PCT (38),
-#        MEMRA_GATE_PORT (18129), MEMRA_GPU_LOCK (/tmp/memra-5090.lock or /tmp/memra-gpu.lock).
+#        MEMRA_GATE_PORT (18129), MEMRA_GPU_LOCK (~/.local/state/memra-5090.lock or ~/.local/state/memra-gpu.lock).
 # Exit 0 = every assertion for the named arm held. Evidence: <evidence_dir>/r{1..8}.json,
 # server.log, metrics.json, SUMMARY.json, LOCK.json.
 set -euo pipefail
@@ -67,7 +67,7 @@ MODEL=$2
 BIN=$3
 EV=$4
 case "$ARM" in base|fix) ;; *) echo "REFUSED: ARM must be base or fix" >&2; exit 2 ;; esac
-GPU_LOCK=${MEMRA_GPU_LOCK:-/tmp/memra-5090.lock}
+GPU_LOCK=${MEMRA_GPU_LOCK:-$HOME/.local/state/memra-5090.lock}
 PORT=${MEMRA_GATE_PORT:-18129}
 HERE=$(cd "$(dirname "$0")" && pwd)
 [ -f "$HERE/port-guard.sh" ] || {
@@ -76,7 +76,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 }
 . "$HERE/port-guard.sh"
 case "$GPU_LOCK" in
-    /tmp/memra-5090.lock|/tmp/memra-gpu.lock) ;;
+    "$HOME/.local/state/memra-5090.lock"|"$HOME/.local/state/memra-gpu.lock") ;;
     *) echo "REFUSED: noncanonical GPU lock" >&2; exit 2 ;;
 esac
 if [[ $LOCK_OWNER == internal-canonical ]]; then

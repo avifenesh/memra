@@ -9,7 +9,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[4]
-LOCK = '/tmp/memra-gpu.lock'
+LOCK = '~/.local/state/memra-gpu.lock'
 import private_lock
 
 
@@ -107,7 +107,7 @@ class ProSingleTests(private_lock.PrivateLockMixin, unittest.TestCase):
             self.assertEqual(report['rig'], 'pro-single')
             # The tracked script names the canonical lock; under the seam the report and the
             # wrapper carry the same name in this test's private directory.
-            self.assertIn("'lock': '/tmp/memra-gpu.lock'", source)
+            self.assertIn("'lock': '~/.local/state/memra-gpu.lock'", source)
             self.assertEqual(report['lock'], self.private(LOCK))
             self.assertEqual(report['lock_seam'], str(self.lock_dir))
             self.assertIn('PRIVATE lock directory (test seam); the rig lock is NOT held', result.stderr)

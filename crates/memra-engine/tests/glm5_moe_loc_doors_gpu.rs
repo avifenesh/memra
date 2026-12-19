@@ -143,7 +143,7 @@ fn host_tables(
 }
 
 #[test]
-#[ignore = "needs a CUDA device, run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device, run under flock ~/.local/state/memra-5090.lock"]
 fn gpu_dev_tables_match_the_host_table_build_bitwise() {
     let _gpu = gpu_guard();
     force_true_f32();
@@ -287,7 +287,7 @@ fn gpu_dev_tables_match_the_host_table_build_bitwise() {
 }
 
 #[test]
-#[ignore = "needs a CUDA device, run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device, run under flock ~/.local/state/memra-5090.lock"]
 fn gpu_dev_tables_drive_the_pair_to_identical_bytes() {
     let _gpu = gpu_guard();
     force_true_f32();
@@ -517,7 +517,7 @@ fn gpu_dev_tables_drive_the_pair_to_identical_bytes() {
 // -------------------------------------------------------------------------------------------
 
 #[test]
-#[ignore = "needs a CUDA device, run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device, run under flock ~/.local/state/memra-5090.lock"]
 fn gpu_htod_diet_shexp_ones_and_len_mirror_are_bit_identical() {
     let _gpu = gpu_guard();
     force_true_f32();

@@ -5,7 +5,7 @@
 //! the real shard, so a name/shape/dtype drift fails here, not in serving.
 //!
 //! Invocation (rig 5090, correctness-only — no timing on this box):
-//!   flock /tmp/memra-5090.lock env NVIDIA_TF32_OVERRIDE=0 \
+//!   flock ~/.local/state/memra-5090.lock env NVIDIA_TF32_OVERRIDE=0 \
 //!   MEMRA_GLM5_VISION_SHARD=~/models/glm53-vision/model-00062-of-00062.safetensors \
 //!   cargo test --release -p memra-engine --test glm5_vision_gpu -- --ignored --nocapture
 //!
@@ -70,7 +70,7 @@ fn visual_tensor_probe_is_false_on_a_textonly_artifact() {
 }
 
 #[test]
-#[ignore = "needs a CUDA device + the 1.26 GB visual shard — run under flock /tmp/memra-5090.lock with NVIDIA_TF32_OVERRIDE=0"]
+#[ignore = "needs a CUDA device + the 1.26 GB visual shard — run under flock ~/.local/state/memra-5090.lock with NVIDIA_TF32_OVERRIDE=0"]
 fn engine_tower_matches_banked_upstream_fixture() {
     let shard = std::env::var("MEMRA_GLM5_VISION_SHARD")
         .expect("MEMRA_GLM5_VISION_SHARD must point at model-00062-of-00062.safetensors");

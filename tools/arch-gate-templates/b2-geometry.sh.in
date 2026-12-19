@@ -191,7 +191,7 @@ BASE="http://127.0.0.1:${PORT}"
 # MEMRA_GPU_LOCK is the fleet-wide lock seam (gate-integrity round 2 standardised the
 # hand-written gates on it; the template briefly said MEMRA_GATE_LOCK — reconciled at the
 # v0.96.0 train so generated gates and hand-written gates serialise under ONE name).
-LOCK="${MEMRA_GPU_LOCK:-/tmp/memra-gpu.lock}"
+LOCK="${MEMRA_GPU_LOCK:-$HOME/.local/state/memra-gpu.lock}"
 LOCK_WAIT="${MEMRA_GPU_LOCK_WAIT:-3600}"
 TMP=$(mktemp -d "/tmp/${GATE_NAME}-XXXXXX")
 ASSERTIONS_RAN="$TMP/assertions-ran"

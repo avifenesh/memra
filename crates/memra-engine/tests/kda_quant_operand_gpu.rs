@@ -394,7 +394,7 @@ impl Harness {
 /// the arithmetic class is actually different before comparing anything, and assert the
 /// float-side control is Float, so a loader change in either direction fails here by name.
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn kda_quant_arm_is_actually_quantized() {
     let _gpu = gpu_guard();
     let h = Harness::new();
@@ -427,7 +427,7 @@ fn kda_quant_arm_is_actually_quantized() {
 /// count: T=1 and T=7 take the MMVQ matvec path, T=16 and above take the GEMM path. A quantized
 /// arm that is wired correctly for one and not the other passes a single-length gate.
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn kda_q8_0_operands_match_the_float_twin_within_the_quantization_floor() {
     let _gpu = gpu_guard();
     let h = Harness::new();
@@ -477,7 +477,7 @@ fn kda_q8_0_operands_match_the_float_twin_within_the_quantization_floor() {
 /// Both must land outside `QUANT_TOL`, and the margins are printed so the bar's strength is a
 /// measurement rather than an assertion.
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn a_mis_strided_quantized_operand_fails_the_gate() {
     let _gpu = gpu_guard();
     force_true_f32();
@@ -547,7 +547,7 @@ fn a_mis_strided_quantized_operand_fails_the_gate() {
 /// Four heads, four times the stride — the error scales with `ne[2]`, so it is invisible at
 /// heads == 1 and catastrophic on the real 64-head artifact. The loader must REFUSE by name.
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn a_quantized_3d_operand_is_refused_by_name_not_mis_strided() {
     let _gpu = gpu_guard();
     force_true_f32();

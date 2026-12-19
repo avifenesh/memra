@@ -22,7 +22,7 @@
 set -uo pipefail
 MODEL=$1; DRAFT=$2; BIN=$3; EV=$4
 # The RTX 5090 lock (AGENTS.md lock table); MEMRA_GPU_LOCK overrides it, as `gpulock run` does.
-GPU_LOCK=${MEMRA_GPU_LOCK:-/tmp/memra-5090.lock}
+GPU_LOCK=${MEMRA_GPU_LOCK:-$HOME/.local/state/memra-5090.lock}
 # A caller that already holds the lock on FD 9 (`gpulock run`) boots under it: a second flock
 # on a fresh descriptor would wait on that very lock. flock -n on the inherited FD succeeds only
 # when that open file description owns the lock or the lock is free.

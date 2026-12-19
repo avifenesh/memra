@@ -14,7 +14,7 @@
 //! engagement counters advancing (wiring-assertions lesson: engagement is asserted, never
 //! inferred from a green diff).
 //!
-//! Rig law: correctness-only, run under `flock /tmp/memra-5090.lock`, TF32 forced off,
+//! Rig law: correctness-only, run under `flock ~/.local/state/memra-5090.lock`, TF32 forced off,
 //! `-- --ignored --test-threads=1`.
 
 use memra_engine::hybrid_forward::HC_DECODE_WS_DISPATCHES;
@@ -290,7 +290,7 @@ impl Harness {
 /// decode-loop allocator-call count must be STRICTLY LOWER than the OFF arm's (the census
 /// class this lever exists to shrink). Both counts print — the lane receipt.
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn decode_24_steps_are_byte_identical_ws_on_vs_off_and_alloc_calls_drop() {
     let _gpu = gpu_guard();
     set_flag("MEMRA_HC_DECODE_WS", false);
@@ -345,7 +345,7 @@ fn decode_24_steps_are_byte_identical_ws_on_vs_off_and_alloc_calls_drop() {
 /// The two doors share `pre_finish_into`, so this is the arm that would catch a bad merge of
 /// the two code paths.
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn ws_composes_with_the_fused_prechain_bitwise() {
     let _gpu = gpu_guard();
     set_flag("MEMRA_HC_DECODE_WS", false);

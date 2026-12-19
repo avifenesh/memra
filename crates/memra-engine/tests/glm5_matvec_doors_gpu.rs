@@ -30,7 +30,7 @@
 //! session walk plus the `SCRATCH_ALLOC_CALLS` receipt, not a kernel seam.
 //!
 //! Rig law (exactness only, never timing):
-//!   NVIDIA_TF32_OVERRIDE=0 flock /tmp/memra-5090.lock \
+//!   NVIDIA_TF32_OVERRIDE=0 flock ~/.local/state/memra-5090.lock \
 //!     cargo test -p memra-engine --test glm5_matvec_doors_gpu -- --ignored --test-threads=1
 
 use memra_engine::Engine;
@@ -123,7 +123,7 @@ fn bit_diffs(a: &[f32], b: &[f32]) -> usize {
 // ---------------------------------------------------------------------------------------------
 
 #[test]
-#[ignore = "needs a CUDA device, run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device, run under flock ~/.local/state/memra-5090.lock"]
 fn gpu_tcols16_matches_per_row_t1_program_bitwise() {
     let _gpu = gpu_guard();
     force_true_f32();
@@ -223,7 +223,7 @@ fn gpu_tcols16_matches_per_row_t1_program_bitwise() {
 // ---------------------------------------------------------------------------------------------
 
 #[test]
-#[ignore = "needs a CUDA device, run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device, run under flock ~/.local/state/memra-5090.lock"]
 fn gpu_x1_tcols_matches_x4_bitwise() {
     let _gpu = gpu_guard();
     force_true_f32();
@@ -293,7 +293,7 @@ fn gpu_x1_tcols_matches_x4_bitwise() {
 // ---------------------------------------------------------------------------------------------
 
 #[test]
-#[ignore = "needs a CUDA device, run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device, run under flock ~/.local/state/memra-5090.lock"]
 fn gpu_red_fused_tcols_matches_standing_tree_bitwise() {
     let _gpu = gpu_guard();
     force_true_f32();
@@ -578,7 +578,7 @@ fn moe_pairs_program_qt(
 // ---------------------------------------------------------------------------------------------
 
 #[test]
-#[ignore = "needs a CUDA device, run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device, run under flock ~/.local/state/memra-5090.lock"]
 fn gpu_topk_shards_match_standing_kernel_exactly() {
     let _gpu = gpu_guard();
     force_true_f32();
@@ -698,7 +698,7 @@ fn gpu_topk_shards_match_standing_kernel_exactly() {
 /// narrower than the block; the rotated-row red arm bites through the twin. On an sm_100a
 /// build `topk_rows` must also route to the twin (dispatch counted).
 #[test]
-#[ignore = "needs a CUDA device, run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device, run under flock ~/.local/state/memra-5090.lock"]
 fn gpu_topk_warp_matches_standing_kernel_exactly() {
     let _gpu = gpu_guard();
     force_true_f32();
@@ -820,7 +820,7 @@ fn gpu_topk_warp_matches_standing_kernel_exactly() {
 /// two-deep round), plus the small vrest shape (nsb 4: the single tail only) — alone and composed
 /// with door M. Engagement is counted, and the swapped-pair red arm bites THROUGH the door.
 #[test]
-#[ignore = "needs a CUDA device, run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device, run under flock ~/.local/state/memra-5090.lock"]
 fn gpu_moe_ilp_matches_shipped_pair_bitwise() {
     let _gpu = gpu_guard();
     force_true_f32();
@@ -968,7 +968,7 @@ fn gpu_moe_ilp_matches_shipped_pair_bitwise() {
 /// at the served nsb classes; and the repacked shipped pair vs the interleaved shipped pair
 /// (the layout identity the rp lane gated, re-bitten here so the V2 reference is not vacuous).
 #[test]
-#[ignore = "needs a CUDA device, run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device, run under flock ~/.local/state/memra-5090.lock"]
 fn gpu_moe_ilp_v2_matches_shipped_pair_bitwise() {
     let _gpu = gpu_guard();
     force_true_f32();

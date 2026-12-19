@@ -103,7 +103,7 @@
 //! than the fixture's.
 //!
 //! GPU-gated (`#[ignore]`); rig law = exactness only, never timing. Run under
-//! `flock /tmp/memra-5090.lock` with `NVIDIA_TF32_OVERRIDE=0` and `-- --ignored`.
+//! `flock ~/.local/state/memra-5090.lock` with `NVIDIA_TF32_OVERRIDE=0` and `-- --ignored`.
 
 use memra_engine::Engine;
 use memra_engine::hybrid::HybridModel;
@@ -1151,7 +1151,7 @@ fn reference_rows(
 /// (LAW:wiring-assertions-match-prose). Until the fusion lands this test is RED on that
 /// assertion, which is the intended state.
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn fused_epilogue_matches_the_reference() {
     let _gpu = gpu_guard();
     let config = mini_config();
@@ -1175,7 +1175,7 @@ fn fused_epilogue_matches_the_reference() {
 /// is attributable to the fused arm and not to the harness. It must ALSO report zero fused
 /// dispatches, which is what proves the two arms are different programs.
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn unfused_control_matches_the_reference() {
     let _gpu = gpu_guard();
     let config = mini_config();
@@ -1198,7 +1198,7 @@ fn unfused_control_matches_the_reference() {
 /// relative distance, so a future claim of bit-identity is measured rather than asserted from
 /// the kernel's provenance.
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn the_two_arms_agree() {
     let _gpu = gpu_guard();
     let unfused = run_arm(Arm::Unfused, FixtureMutation::None);
@@ -1234,7 +1234,7 @@ fn the_two_arms_agree() {
 /// GPU output the passing assertion uses. If any of these ever lands inside TOL, GATE A is
 /// worthless.
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn wrong_epilogue_programs_fail_the_gate() {
     let _gpu = gpu_guard();
     let config = mini_config();
@@ -1292,7 +1292,7 @@ fn wrong_epilogue_programs_fail_the_gate() {
 /// still carries it, so the comparison must break. This is the failure mode the NVFP4 expert
 /// class is specifically prone to, and it is fluent and invisible in the output.
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn wrong_macro_plane_fails_the_gate() {
     let _gpu = gpu_guard();
     let config = mini_config();
@@ -1335,7 +1335,7 @@ fn wrong_macro_plane_fails_the_gate() {
 /// refuse on. `OPPORTUNITIES`-out-of-`OPPORTUNITIES` is therefore the bar, not `> 0` — anything
 /// less means a predicate is denying the arm somewhere and the serving config is not running it.
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn fused_epilogue_on_resident_slabs_matches_the_reference() {
     let _gpu = gpu_guard();
     let config = mini_config();
@@ -1357,7 +1357,7 @@ fn fused_epilogue_on_resident_slabs_matches_the_reference() {
 /// GATE E — the unfused control on resident slabs. Attribution control for GATE D, and it must
 /// report zero fused dispatches so the rollback seam is proven on this placement too.
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn unfused_control_on_resident_slabs_matches_the_reference() {
     let _gpu = gpu_guard();
     let config = mini_config();
@@ -1381,7 +1381,7 @@ fn unfused_control_on_resident_slabs_matches_the_reference() {
 /// agree; if they ever diverge, one of the two pointer computations is wrong and the fixture-width
 /// bit-identity of either arm alone would not have caught it.
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn slab_and_slru_fused_arms_agree() {
     let _gpu = gpu_guard();
     let unfused_slab = run_arm_at(Arm::Unfused, FixtureMutation::None, Placement::Slab);
@@ -1433,7 +1433,7 @@ fn slab_and_slru_fused_arms_agree() {
 /// MUTATION CHECK on slabs — the same four wrong programs must fail GATE D by a wide margin. A
 /// gate that binds on one placement and not the other is half a gate.
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn wrong_epilogue_programs_fail_the_slab_gate() {
     let _gpu = gpu_guard();
     let config = mini_config();

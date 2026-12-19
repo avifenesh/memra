@@ -21,7 +21,7 @@
 //! and the q8 gate's fixture must load WITHOUT the bf16 residency door. This binary sets
 //! MEMRA_BF16_MMV=1 before the first CUDA call; the q8 binary never does.
 //!
-//! Rig law: correctness-only, run under `flock /tmp/memra-5090.lock`, TF32 forced off,
+//! Rig law: correctness-only, run under `flock ~/.local/state/memra-5090.lock`, TF32 forced off,
 //! `-- --ignored --test-threads=1`.
 
 use cudarc::driver::CudaSlice;
@@ -459,7 +459,7 @@ const NAMES: [&str; 6] = ["wq", "wk", "wv", "f_a", "g_a", "b_proj"];
 /// the door engages, and per width t=1..15: bf16 rows BYTEWISE identical to the unfused arm,
 /// f32 rows within the calibrated band (measured value printed).
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn bf16_door_is_bit_identical_on_bf16_rows_and_banded_on_f32_rows_at_t_1_to_15() {
     let _gpu = gpu_guard();
     let h = Harness::new();
@@ -525,7 +525,7 @@ fn bf16_door_is_bit_identical_on_bf16_rows_and_banded_on_f32_rows_at_t_1_to_15()
 /// GATE 2 — whole mixer: fused-vs-unfused within the band, and against `memra_reference` the
 /// ON arm may not exceed the OFF arm beyond the band (the bf16 operand floor is in BOTH arms).
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn whole_mixer_matches_across_the_door_and_does_not_worsen_vs_reference() {
     let _gpu = gpu_guard();
     let h = Harness::new();
@@ -569,7 +569,7 @@ fn whole_mixer_matches_across_the_door_and_does_not_worsen_vs_reference() {
 /// runs, finite, silently wrong); the comparator must fail on EXACTLY that slice and pass on
 /// the other five.
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn transposed_slice_mutations_are_caught_on_exactly_their_own_slice() {
     let _gpu = gpu_guard();
     let h = Harness::new();
@@ -608,7 +608,7 @@ fn transposed_slice_mutations_are_caught_on_exactly_their_own_slice() {
 /// RED ARMS — dropped-range x6: each range removed from the launch (dims[i]=0, output
 /// zero-filled); the comparator must fail on exactly that slice.
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn dropped_range_mutations_are_caught_on_exactly_their_own_slice() {
     let _gpu = gpu_guard();
     let h = Harness::new();
@@ -637,7 +637,7 @@ fn dropped_range_mutations_are_caught_on_exactly_their_own_slice() {
 
 /// FLAG-OFF — the door never engages without the env; the mixer walk leaves the counter flat.
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn the_door_never_engages_with_the_flag_off() {
     let _gpu = gpu_guard();
     let h = Harness::new();

@@ -8,7 +8,7 @@
 //!   3. BLOCK forward   — `HybridModel::forward` on the glm-dsa micro fixture actually runs.
 //!
 //! GPU-gated (`#[ignore]`); rig law = exactness only, never timing:
-//!   flock /tmp/memra-5090.lock cargo test -p memra-engine --test mla_gpu_forward -- --ignored
+//!   flock ~/.local/state/memra-5090.lock cargo test -p memra-engine --test mla_gpu_forward -- --ignored
 //!
 //! Every test below takes `gpu_guard()` first: these cases allocate enough device memory
 //! that two of them running concurrently (cargo's default thread-per-test) fail on
@@ -32,7 +32,7 @@ fn gpu_guard() -> std::sync::MutexGuard<'static, ()> {
 }
 
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 #[allow(clippy::unusual_byte_groupings)] // allow: mnemonic grouping of a pinned seed/magic constant
 fn gpu_glm_dsa_micro_block_forward_runs() {
     let _gpu = gpu_guard();
@@ -217,7 +217,7 @@ fn glm5_next() -> MlaDims {
 /// suffix of a populated cache), at both production geometries plus shrunk shapes that make a
 /// layout bug obvious before the 64-head cases run.
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn gpu_mla_prefill_parity_vs_cpu_oracle() {
     let _gpu = gpu_guard();
     let e = Engine::new(0).expect("CUDA device 0");
@@ -267,7 +267,7 @@ fn gpu_mla_prefill_parity_vs_cpu_oracle() {
 /// EVERY step is compared against the oracle's FULL-SEQUENCE recompute at that position — the
 /// bar the task sets, and the one that catches a cache that drifts as it grows.
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn gpu_mla_decode_stepwise_parity_vs_cpu_oracle() {
     let _gpu = gpu_guard();
     let e = Engine::new(0).expect("CUDA device 0");
@@ -401,7 +401,7 @@ fn gpu_mla_decode_stepwise_parity_vs_cpu_oracle() {
 /// the rotation the GLM-5.2 projection chain applies. Pinned separately from the attention core
 /// so a rope regression cannot hide inside an attention maxdiff.
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn gpu_mla_rope_interleaved_matches_cpu() {
     let _gpu = gpu_guard();
     let e = Engine::new(0).expect("CUDA device 0");
@@ -456,7 +456,7 @@ fn gpu_mla_rope_interleaved_matches_cpu() {
 /// step (slot = P, t = 1), and requires the result to match the STATELESS `forward` over the
 /// same token sequence — the two arms share the core, so any disagreement is cache plumbing.
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 #[allow(clippy::unusual_byte_groupings)] // allow: mnemonic grouping of a pinned seed/magic constant
 fn gpu_mla_cached_prime_decode_matches_stateless_forward() {
     let _gpu = gpu_guard();

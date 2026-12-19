@@ -32,7 +32,7 @@ Verdict line:
 Exit 0 = PASS; 1 = a clause failed; 2 = REFUSED (lock, port, boot).
 
 usage: gpu-probe-recovery-gate.py --model GGUF --bin memra-server --out NEW_DIR [--port N]
-Lock: the canonical rig lock (`MEMRA_GPU_LOCK`, else `/tmp/memra-gpu.lock` or `/tmp/memra-5090.lock`)
+Lock: `MEMRA_GPU_LOCK`, else both rig locks (`~/.local/state/memra-gpu.lock` and `~/.local/state/memra-5090.lock`)
 held for the whole gate; under local-ci (`MEMRA_CI_LOCK_HELD=1`) the run's own hold is honored.
 """
 from __future__ import annotations
@@ -50,7 +50,7 @@ import time
 import urllib.request
 from pathlib import Path
 
-LOCKS = ("/tmp/memra-gpu.lock", "/tmp/memra-5090.lock")
+LOCKS = tuple(os.path.expanduser(p) for p in ("~/.local/state/memra-gpu.lock", "~/.local/state/memra-5090.lock"))
 
 FAKE_SMI = r'''#!/bin/bash
 # Fake nvidia-smi for tools/gpu-probe-recovery-gate.py (memra#516). Scripted answers for the
@@ -81,14 +81,19 @@ def refuse(msg: str) -> None:
 
 def take_lock():
     if os.environ.get("MEMRA_CI_LOCK_HELD") == "1":
-        return None
-    path = os.environ.get("MEMRA_GPU_LOCK") or next((p for p in LOCKS if os.path.exists(p)), LOCKS[1])
-    fd = os.open(path, os.O_RDWR | os.O_CREAT, 0o666)
-    try:
-        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except OSError:
-        refuse(f"{path} is held by another campaign")
-    return fd
+        return []
+    # MEMRA_GPU_LOCK names the lock; without it both rig locks are taken. Which file exists says
+    # nothing about the card: a stray lock file under ~/.local/state outlives a reboot.
+    override = os.environ.get("MEMRA_GPU_LOCK")
+    fds = []
+    for path in ([override] if override else LOCKS):
+        fd = os.open(path, os.O_RDWR | os.O_CREAT, 0o666)
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            refuse(f"{path} is held by another campaign")
+        fds.append(fd)
+    return fds
 
 
 def port_free(port: int) -> bool:
@@ -227,7 +232,7 @@ def main() -> int:
     out.mkdir(parents=True)
     if not port_free(a.port):
         refuse(f"port {a.port} busy")
-    lock_fd = take_lock()
+    lock_fds = take_lock()
     verdicts = {}
     try:
         # Each hang costs interval (2 s) + deadline (2 s); an answer costs interval (2 s).
@@ -265,8 +270,8 @@ def main() -> int:
         verdicts["fatal"] = f503 is not None and ecc and fstays
         print(f"  C fatal: first503_at={f503 and f503['t']} names_ecc={ecc} stays_latched={fstays}", flush=True)
     finally:
-        if lock_fd is not None:
-            os.close(lock_fd)
+        for fd in lock_fds:
+            os.close(fd)
     ok = all(verdicts.values())
     (out / "receipt.json").write_text(json.dumps({"model": a.model, "bin": a.bin, "verdicts": verdicts, "verdict": "PASS" if ok else "FAIL"}, indent=2))
     print(

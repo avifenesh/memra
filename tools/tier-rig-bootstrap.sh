@@ -32,7 +32,7 @@ p.add_argument('--repo', type=Path)
 p.add_argument('--resume', action='store_true', help='read prior receipt; revalidate in a new attempt')
 p.add_argument('--provider', choices=['auto', 'runpod', 'vast', 'other'], default='auto')
 p.add_argument('--rig', choices=['rtx5090', 'pro-single'], default='rtx5090',
-               help='rtx5090: one GeForce RTX 5090 (lock /tmp/memra-5090.lock); pro-single: one RTX PRO 6000 Blackwell (lock /tmp/memra-gpu.lock, per the lock table)')
+               help='rtx5090: one GeForce RTX 5090 (lock ~/.local/state/memra-5090.lock); pro-single: one RTX PRO 6000 Blackwell (lock ~/.local/state/memra-gpu.lock, per the lock table)')
 p.add_argument('--persistent-root', type=Path, help='operator-confirmed provider persistent volume')
 p.add_argument('--nvme-root', type=Path, help='candidate local NVMe mount; verified before use')
 p.add_argument('--allow-unproven-storage', action='store_true', help='allow only explicitly labeled development storage, never NVMe qualification')
@@ -47,9 +47,9 @@ p.add_argument('--private-lock-dir-for-tests', action='store_true',
                help='required with MEMRA_TIER_BATTERY_LOCK_DIR (test seam) for any run that holds the rig lock; an inherited environment variable alone never moves this bootstrap off the canonical lock')
 a = p.parse_args()
 RIGS = {
-    'rtx5090': {'match': 'RTX 5090', 'min_memory_mib': 31000, 'lock': '/tmp/memra-5090.lock',
+    'rtx5090': {'match': 'RTX 5090', 'min_memory_mib': 31000, 'lock': '~/.local/state/memra-5090.lock',
                 'stub': 'NVIDIA GeForce RTX 5090, 32607, 600.00, 600.00\n'},
-    'pro-single': {'match': 'RTX PRO 6000', 'min_memory_mib': 90000, 'lock': '/tmp/memra-gpu.lock',
+    'pro-single': {'match': 'RTX PRO 6000', 'min_memory_mib': 90000, 'lock': '~/.local/state/memra-gpu.lock',
                    'stub': 'NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887, 600.00, 600.00\n'},
 }
 RIG = RIGS[a.rig]
@@ -76,6 +76,16 @@ if LOCK_SEAM is not None and not a.status:
         sys.exit(2)
     RIG = {**RIG, 'lock': str(_private / Path(RIG['lock']).name)}
     print(f'tier-rig-bootstrap: MEMRA_TIER_BATTERY_LOCK_DIR={LOCK_SEAM}: PRIVATE lock directory (test seam); the rig lock is NOT held by this run', file=sys.stderr)
+
+
+def lock_file():
+    """The rig lock's file. RIG['lock'] keeps the ~ spelling for the report and the wrapper; a
+    fresh box may have no ~/.local/state yet, so the directory is created here."""
+    path = Path(os.path.expanduser(RIG['lock']))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    return path
+
+
 # A locked pidfile identifies this bootstrap invocation, not a process-name substring.
 # flock, rather than kill(pid, 0), also makes stale/recycled PIDs harmless. Never unlink
 # this inode while another invocation could have opened it. Status never creates files.
@@ -261,7 +271,7 @@ if True:
         report['power_verbatim'] = power
         report['power_limit_restricted'] = limit < a.expected_power
         if a.set_power:
-            with open(RIG['lock'], 'a') as power_lock:
+            with open(lock_file(), 'a') as power_lock:
                 fcntl.flock(power_lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
                 occupied = run('compute-before-power', ['nvidia-smi', '--query-compute-apps=pid,process_name,used_memory', '--format=csv'], 'pid, process_name, used_memory [MiB]\n')
                 check(len(occupied.strip().splitlines()) == 1 and occupied.startswith('pid,'),
@@ -359,7 +369,7 @@ if True:
         binary = scratch/'accept'
         run('cuda-compile', [nvcc, '-arch=sm_120a', str(source), '-o', str(binary)], timeout=180)
         # Actual lock held even in dry-run; all CUDA consumers serialized, including gap.
-        with open(RIG['lock'], 'a') as lock:
+        with open(lock_file(), 'a') as lock:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             processes = run('compute-before', ['nvidia-smi', '--query-compute-apps=pid,process_name,used_memory', '--format=csv'], 'pid, process_name, used_memory [MiB]\n')
             check(len(processes.strip().splitlines()) == 1 and processes.startswith('pid,'),
@@ -443,6 +453,7 @@ if True:
                     for block in iter(lambda: stream.read(1024*1024), b''): h.update(block)
                 report['release_binaries'][name] = {'sha256':h.hexdigest()}
         wrapper = destination/'locked-run.sh'
+        # RIG['lock'] goes in unquoted on purpose: bash expands its leading ~ when the wrapper runs.
         wrapper.write_text('#!/usr/bin/env bash\nset -euo pipefail\nexec flock --close -n -x '+RIG['lock']+' "$@"\n')
         wrapper.chmod(0o755)
         report['status'] = 'dry-run-complete-not-qualified' if a.dry_run else 'bootstrap-complete-not-tier-qualified'

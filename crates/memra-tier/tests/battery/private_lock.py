@@ -4,7 +4,7 @@ Lead ruling 12 (research/spill-lead-20260919/INTEGRATION-DAY12.md, 2026-09-21): 
 battery's Python tests take the real rig lock path; they must take a private lock path under
 test, so a serving job on the rig cannot redden a CPU suite." The integ10 battery's first
 attempt hit `REFUSED: [Errno 11] Resource temporarily unavailable` in 20 collector tests while a
-serve-smoke held /tmp/memra-5090.lock; with both real lock paths held, 24 of this suite's tests
+serve-smoke held the RTX 5090 rig lock; with both real lock paths held, 24 of this suite's tests
 failed (research/spill-d-20260919/day13/pytest-control-lock-held.log).
 
 The seam is MEMRA_TIER_BATTERY_LOCK_DIR (tools/tier-battery.py `lock_table`, and the same rule
@@ -33,7 +33,7 @@ from unittest import mock
 
 SEAM = 'MEMRA_TIER_BATTERY_LOCK_DIR'
 FLAG = '--private-lock-dir-for-tests'
-CANONICAL = ('/tmp/memra-5090.lock', '/tmp/memra-gpu.lock')
+CANONICAL = ('~/.local/state/memra-5090.lock', '~/.local/state/memra-gpu.lock')
 ROOT = Path(__file__).resolve().parents[4]
 
 
@@ -63,9 +63,11 @@ class PrivateLockMixin:
         return str(self.lock_dir / Path(canonical).name)
 
     def substitute(self, text):
-        """Rewrite the canonical literals in a FIXTURE COPY of a tool (never the tracked file)."""
+        """Rewrite the canonical literals in a FIXTURE COPY of a tool (never the tracked file):
+        the `~` spelling Python tools and docs use and the `$HOME` spelling of shell."""
         for canonical in CANONICAL:
-            text = text.replace(canonical, self.private(canonical))
+            for spelling in (canonical, '$HOME' + canonical[1:]):
+                text = text.replace(spelling, self.private(canonical))
         return text
 
     def proof_copy(self, directory=None):

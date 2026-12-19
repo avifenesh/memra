@@ -31,7 +31,7 @@
 //!
 //! PROTOCOL: warm up both arms, then iters x (E4M3 timed, Q8_0 timed) INTERLEAVED inside the loop so
 //! both share one clock/thermal regime; median of per-iteration times. Run under
-//! flock /tmp/memra-5090.lock. GPU temp is printed at entry and exit for the thermal-regime record.
+//! flock ~/.local/state/memra-5090.lock. GPU temp is printed at entry and exit for the thermal-regime record.
 //!
 //! THE BLOCK-128 ARM (lane/fp8-blk128-decode, 2026-08-05). A third arm was added, and it is the
 //! VERDICT INSTRUMENT for that lane: `qmatvec_e4m3_blk_mmvq` over the same raw e4m3 plane plus a

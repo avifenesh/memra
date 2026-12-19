@@ -23,7 +23,7 @@
 # (`fixture: prime finished before the disconnect`), not an engine pass or fail.
 #
 # usage: prime-cancel-gate.sh [--external-lock FD] <model.gguf> <server_bin> <evidence_dir>
-# Boots its own servers one at a time behind flock ${MEMRA_GPU_LOCK:-/tmp/memra-5090.lock}
+# Boots its own servers one at a time behind flock ${MEMRA_GPU_LOCK:-$HOME/.local/state/memra-5090.lock}
 # (bounded wait MEMRA_PCG_LOCK_WAIT seconds, default 600) or the collector's inherited lock FD.
 # Exit 0 = PASS (every clause), 1 = FAIL or fixture verdict (named), 2 = refused before any boot.
 set -euo pipefail
@@ -39,7 +39,7 @@ fi
 MODEL=$1
 BIN=$2
 EV=$3
-GPU_LOCK=${MEMRA_GPU_LOCK:-/tmp/memra-5090.lock}
+GPU_LOCK=${MEMRA_GPU_LOCK:-$HOME/.local/state/memra-5090.lock}
 PORT=${MEMRA_GATE_PORT:-18133}
 HERE=$(cd "$(dirname "$0")" && pwd)
 [ -f "$HERE/port-guard.sh" ] || {
@@ -48,7 +48,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 }
 . "$HERE/port-guard.sh"
 case "$GPU_LOCK" in
-    /tmp/memra-5090.lock|/tmp/memra-gpu.lock) ;;
+    "$HOME/.local/state/memra-5090.lock"|"$HOME/.local/state/memra-gpu.lock") ;;
     *) echo "REFUSED: noncanonical GPU lock" >&2; exit 2 ;;
 esac
 if [[ $LOCK_OWNER == internal-canonical ]]; then

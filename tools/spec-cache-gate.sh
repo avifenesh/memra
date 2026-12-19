@@ -74,11 +74,11 @@
 #   MEMRA_CACHEGATE_TEMP=<t>      measured-row temperature (default 0 = greedy)
 #   MEMRA_CACHEGATE_PASSES=<n>    interleaved passes (default 3)
 #   MEMRA_GATE_MTP_DRAFT=<f>      attach the real external MTP drafter and ASSERT the attach
-# Boots its own servers (flock /tmp/memra-5090.lock by default), one arm at a time,
+# Boots its own servers (flock ~/.local/state/memra-5090.lock by default), one arm at a time,
 # interleaved pass-major: off,a,b / off,a,b / off,a,b.
 set -euo pipefail
 MODEL=$1; BIN=$2; EV=$3
-GPU_LOCK=${MEMRA_GPU_LOCK:-/tmp/memra-5090.lock}
+GPU_LOCK=${MEMRA_GPU_LOCK:-$HOME/.local/state/memra-5090.lock}
 PORT=${MEMRA_GATE_PORT:-18086}
 HERE=$(cd "$(dirname "$0")" && pwd)
 # Port occupancy guard (GATE-INTEGRITY-20260819 A-16, deferred to this file's merge because

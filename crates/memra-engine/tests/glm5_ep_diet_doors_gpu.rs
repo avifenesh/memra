@@ -76,7 +76,7 @@ fn max_rel(a: &[f32], b: &[f32]) -> f64 {
 /// zeros + sequential `axpy_f32` chain compiles to exactly that FMA sequence (the A2
 /// slot-scheme contract quoted in the kernel header). Bitwise, every (token, col).
 #[test]
-#[ignore = "needs a CUDA device, run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device, run under flock ~/.local/state/memra-5090.lock"]
 fn gpu_diet_compact_scatter_matches_the_host_fma_chain_bitwise() {
     let _g = gpu_guard();
     force_true_f32();
@@ -181,7 +181,7 @@ fn gpu_diet_compact_scatter_matches_the_host_fma_chain_bitwise() {
 /// refuses an out-of-range window (the slab-tail landing is the ONE new transfer helper the
 /// diet adds, so its geometry is gated here rather than assumed).
 #[test]
-#[ignore = "needs a CUDA device, run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device, run under flock ~/.local/state/memra-5090.lock"]
 fn gpu_htod_f32_into_at_lands_at_offset_and_fails_closed() {
     let _g = gpu_guard();
     force_true_f32();
@@ -377,7 +377,7 @@ fn grouped_pairs_program(
 /// depend on which OTHER experts share its launch); the per-token partial add sits inside
 /// the chunked-prime band; the dropped-peer-partial red lands orders louder.
 #[test]
-#[ignore = "needs a CUDA device, run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device, run under flock ~/.local/state/memra-5090.lock"]
 fn gpu_grouped_prime_split_matches_plain_rows_bitwise_and_combine_in_band() {
     let _g = gpu_guard();
     force_true_f32();

@@ -36,7 +36,7 @@ set -uo pipefail
 MODEL=$1; BIN=$2; EV=$3; shift 3
 TEMPS=${*:-"1.5 2.5 4.0 8.0"}
 SEEDS_N=${MEMRA_BTP_SEEDS:-12}
-GPU_LOCK=${MEMRA_GPU_LOCK:-/tmp/memra-5090.lock}
+GPU_LOCK=${MEMRA_GPU_LOCK:-$HOME/.local/state/memra-5090.lock}
 PORT=${MEMRA_BTP_PORT:-18098}
 HERE=$(cd "$(dirname "$0")" && pwd)
 DRAFT=${MEMRA_BTP_DRAFT:-}

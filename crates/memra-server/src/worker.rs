@@ -53409,7 +53409,7 @@ mod tests {
     /// session's latent KV is ~13 GB, i.e. ~13,312 B/token with no ring class, plus the
     /// ~155 MB fixed per-entry residual the glm5b200 launcher's cache arithmetic uses.
     /// Run it with the lane's GPU lock held:
-    ///   MEMRA_CUDA_ARCH=100a MEMRA_GPU_LOCK=/tmp/memra-gpu.lock \
+    ///   MEMRA_CUDA_ARCH=100a flock ~/.local/state/memra-gpu.lock \
     ///     cargo test -p memra-server memory_admission_admits -- --ignored --nocapture
     #[test]
     #[ignore = "requires an exclusively locked CUDA device with >= 32 GiB free (the mixed-load admission cell)"]

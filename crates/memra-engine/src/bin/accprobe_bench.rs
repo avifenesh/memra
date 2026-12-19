@@ -37,7 +37,7 @@
 //!
 //! PROTOCOL (evidence discipline): warm up both arms, then reps x (F32 timed, S32 timed) INTERLEAVED
 //! inside the rep loop so both share one clock/thermal regime; median of reps; run under
-//! flock /tmp/memra-5090.lock. Temps are recorded by the caller's telemetry, not here.
+//! flock ~/.local/state/memra-5090.lock. Temps are recorded by the caller's telemetry, not here.
 //!
 //! usage: accprobe-bench [m] [reps] [27b|1p7b]        (default m=512, reps=9, 27b)
 

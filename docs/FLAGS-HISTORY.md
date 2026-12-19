@@ -6944,7 +6944,7 @@ never the per-output f32 accumulation order - see the `.cu` kernel comments for 
    runs, hiding DRAM latency without touching the fma accumulation order.
 
 A microbench, `crates/memra-engine/src/bin/b200_matvec_bench.rs`
-(`MEMRA_GPU_LOCK=/tmp/memra-gpu.lock cargo run -p memra-engine --release --bin b200_matvec_bench`),
+(`MEMRA_GPU_LOCK=~/.local/state/memra-gpu.lock cargo run -p memra-engine --release --bin b200_matvec_bench`),
 runs shipped-vs-arm for all five kernels directly (bypassing the dispatch, which is keyed on
 the build) with a bit-for-bit output check. **Since 2026-11-04 the four arms are the sm_100a
 default with no switch** (`b200_matvec_arm_on`; Removed doors, 2026-11-04): the bench's N=5
@@ -7060,7 +7060,7 @@ verdict per shape so it can never engage silently.
 BENCH: `crates/memra-engine/src/bin/b200_matvec_bench.rs`, extended to run shipped vs
 LT-reference vs v2 for every family (including a new `qmatvec_kda6_bf16f32` family), N=5
 interleaved, printing us, GB/s and bit-identity or max abs diff:
-`MEMRA_GPU_LOCK=/tmp/memra-gpu.lock cargo run -p memra-engine --release --bin b200_matvec_bench -- 5 3`.
+`MEMRA_GPU_LOCK=~/.local/state/memra-gpu.lock cargo run -p memra-engine --release --bin b200_matvec_bench -- 5 3`.
 
 **BOX RECEIPT (2026-09-02, B200 dev 0, `b200_matvec_bench 5 3`, int2 `18df26ad6`;
 [private detail removed]).** Median

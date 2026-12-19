@@ -48,7 +48,7 @@ Exit 0 = every assertion held; 1 = a verdict failed (red on `main` today); 2 = R
 
 usage: prefix-evict-reclaim-gate.py [--external-lock FD] --model GGUF --bin memra-server \
            --out NEW_DIR [--port N] [--prompt-words N] [--busy-tokens N]
-Lock: the canonical rig lock only (`/tmp/memra-gpu.lock` or `/tmp/memra-5090.lock`), held
+Lock: the canonical rig lock only (`~/.local/state/memra-gpu.lock` or `~/.local/state/memra-5090.lock`), held
 for the whole cell; `--external-lock FD` inherits the collector's FD (lead ruling 5) and is
 verified with tools/tier-lock-proof.py before anything binds a port or boots a server.
 """
@@ -70,7 +70,7 @@ import urllib.request
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-LOCKS = ("/tmp/memra-gpu.lock", "/tmp/memra-5090.lock")
+LOCKS = tuple(os.path.expanduser(p) for p in ("~/.local/state/memra-gpu.lock", "~/.local/state/memra-5090.lock"))
 MIB = 1 << 20
 GRANULE = 2 * MIB  # the driver's VMM allocation granularity on every card measured so far
 # SPEC_SHRINK_RESERVE (worker.rs): the plain path's transient reserve is min(cost, floor) and the
@@ -500,7 +500,7 @@ def main() -> None:
     ap.add_argument("--port", type=int, default=18113)
     ap.add_argument("--prompt-words", type=int, default=22000, help="words per long prompt (about 1.4 tokens each)")
     ap.add_argument("--busy-tokens", type=int, default=400, help="greedy generation length of the busy peer")
-    ap.add_argument("--gpu-lock", default=os.environ.get("MEMRA_GPU_LOCK", "/tmp/memra-gpu.lock"))
+    ap.add_argument("--gpu-lock", default=os.environ.get("MEMRA_GPU_LOCK", LOCKS[0]))
     args = ap.parse_args(argv)
 
     if args.gpu_lock not in LOCKS:

@@ -94,7 +94,7 @@
 //!   MEMRA_PP_STREAMS=0           the same-stream seam
 //!   MEMRA_PP_OVERLAP=1           double-buffered boundary slots
 //!
-//! Rig law: exactness only, never a timing number. Run under `flock /tmp/memra-5090.lock`
+//! Rig law: exactness only, never a timing number. Run under `flock ~/.local/state/memra-5090.lock`
 //! with `NVIDIA_TF32_OVERRIDE=0`.
 //!
 //! usage: glm5-hyper-ppn-gate [stages=2] [P=6] [N=8]

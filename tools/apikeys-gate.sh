@@ -5,7 +5,7 @@
 # (cache-hit oracle), per-tenant rate-limit headers, batch-class lane law, hot revoke.
 #
 # Usage: tools/apikeys-gate.sh [model.gguf] [out_dir]
-# GPU: single short-lived server; callers hold /tmp/memra-5090.lock around this script.
+# GPU: single short-lived server; callers hold ~/.local/state/memra-5090.lock around this script.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 

@@ -26,8 +26,8 @@
 #   MEMRA_CTX). The defaults are the shape that reproduced memra#680 on the local RTX 5090 (lane B day
 #   33, shape G2: 34 prefill-OOM 503s of 64 on the unfixed tree, when an env door armed it there).
 #   The binary is an argument, not built here, so the red arm (the unfixed tree) and the green arm
-#   run the same gate. Run under the rig lock (`/tmp/memra-gpu.lock` on a PRO box,
-#   `/tmp/memra-5090.lock` locally); the gate boots one server and never takes the lock itself.
+#   run the same gate. Run under the rig lock (`~/.local/state/memra-gpu.lock` on a PRO box,
+#   `~/.local/state/memra-5090.lock` locally); the gate boots one server and never takes the lock itself.
 #   Exit 0 when no verdict FAILED or on a SKIP; 1 on any FAIL; 2 on setup.
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 2

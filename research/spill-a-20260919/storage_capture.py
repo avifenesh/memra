@@ -46,7 +46,7 @@ def validate_storage_cell(journal, battery, envelopes=None):
             and end.get("duration_ns") == last - first, "invalid capture window")
     lock = json.loads((root / "lock.json").read_text())
     require(lock.get("rig") in battery.LOCKS and lock.get("rig") != "cpu"
-            and lock.get("lock") == battery.LOCKS[lock["rig"]]
+            and battery.lock_recorded(lock["rig"], lock.get("lock"))
             and lock.get("acquired") is True, "missing canonical collector lock")
     raw = battery.evidence(root, capture["raw_log"])
     lines = raw.read_text().splitlines()

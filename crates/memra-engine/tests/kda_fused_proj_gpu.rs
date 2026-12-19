@@ -21,7 +21,7 @@
 //! must fail on EXACTLY the mutated slice and pass on the other five (isolation, so a red
 //! result is attributable, not collateral).
 //!
-//! Rig law: correctness-only, run under `flock /tmp/memra-5090.lock`, TF32 forced off.
+//! Rig law: correctness-only, run under `flock ~/.local/state/memra-5090.lock`, TF32 forced off.
 
 use cudarc::driver::CudaSlice;
 use memra_engine::Engine;
@@ -481,7 +481,7 @@ const NAMES: [&str; 6] = ["wq", "wk", "wv", "f_a", "g_a", "b_proj"];
 /// engages under the env, and per width t=1..15: q8 rows BYTEWISE identical to the unfused
 /// arm, f32 rows within the calibrated band (measured value printed every run).
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn fused_door_is_bit_identical_on_q8_rows_and_banded_on_f32_rows_at_t_1_to_15() {
     let _gpu = gpu_guard();
     let h = Harness::new();
@@ -558,7 +558,7 @@ fn fused_door_is_bit_identical_on_q8_rows_and_banded_on_f32_rows_at_t_1_to_15() 
 /// fused-vs-reference within the Q8_0 operand floor. Toggles the per-call flag inside one
 /// process (that is the rollback seam working as designed).
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn whole_mixer_fused_matches_unfused_and_reference() {
     let _gpu = gpu_guard();
     let h = Harness::new();
@@ -624,7 +624,7 @@ fn whole_mixer_fused_matches_unfused_and_reference() {
 /// transposed-data twin (same length, loads, runs, finite — silently wrong) and assert the
 /// comparator fails on EXACTLY that slice and passes on the other five.
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn a_transposed_slice_fails_the_gate_on_exactly_that_slice_for_all_six() {
     let _gpu = gpu_guard();
     let h = Harness::new();
@@ -679,7 +679,7 @@ fn a_transposed_slice_fails_the_gate_on_exactly_that_slice_for_all_six() {
 /// GATE 4 — RED, dropped projection x6. For each range in turn: launch with that range removed
 /// (out_i = 0, output pre-zeroed) and assert the comparator fails on exactly that slice.
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn a_dropped_projection_fails_the_gate_on_exactly_that_slice_for_all_six() {
     let _gpu = gpu_guard();
     let h = Harness::new();
@@ -717,7 +717,7 @@ fn a_dropped_projection_fails_the_gate_on_exactly_that_slice_for_all_six() {
 /// the env but the wrong width (t=16, the GEMM tier) or an all-Float layer it refuses too, so
 /// serving shapes outside the claim fall through to the unchanged program.
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn flag_off_and_unqualified_shapes_never_engage() {
     let _gpu = gpu_guard();
     let h = Harness::new();

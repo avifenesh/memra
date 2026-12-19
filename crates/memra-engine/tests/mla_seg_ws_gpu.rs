@@ -48,7 +48,7 @@ fn decode_bits(
 }
 
 #[test]
-#[ignore = "needs a CUDA device, run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device, run under flock ~/.local/state/memra-5090.lock"]
 fn pooled_handoff_is_bit_identical_to_owned() {
     let _g = gpu_guard();
     let p = std::env::temp_dir().join(format!("memra-mla-segws-{}.gguf", std::process::id()));

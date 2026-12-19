@@ -36,7 +36,7 @@
 # Usage: tools/spec-ctx-edge-gate.sh <model.gguf> <memra-server binary> [out_dir]
 #   SCE_PORT (8193), SCE_ARMS (on,off,plain; they run in that order), SCE_OPEN (64), SCE_CTX (384).
 #   The binary is an argument, not built here, so the red arm (the unfixed tree) and the green arm
-#   run the same gate. Run under the rig lock (`flock /tmp/memra-5090.lock`, or the collector on a
+#   run the same gate. Run under the rig lock (`flock ~/.local/state/memra-5090.lock`, or the collector on a
 #   PRO box); the gate boots three servers in sequence and never takes the lock itself.
 #   Exit 0 when no verdict FAILED (SKIP lines do not fail it); 1 on any FAIL; 2 on setup.
 set -uo pipefail

@@ -79,7 +79,7 @@
 //! inflates), and are ATTRIBUTION on a 128-wide fixture — never a performance claim.
 //!
 //! usage: glm5-prime-v2-gate [T1=4096] [T2=8192] [CHUNK2=4096] [T3=2048]
-//!   run under `flock /tmp/memra-5090.lock` with `NVIDIA_TF32_OVERRIDE=0`.
+//!   run under `flock ~/.local/state/memra-5090.lock` with `NVIDIA_TF32_OVERRIDE=0`.
 use memra_engine::Engine;
 use memra_engine::MOE_GROUPED_PREFILL_DISPATCHES;
 use memra_engine::forward::argmax;

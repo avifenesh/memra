@@ -49,7 +49,7 @@
 //! prompts, and the 8-draw census on any flip, per the FLAGS row.
 //!
 //! GPU-gated (`#[ignore]`); rig law = exactness only, never timing. Run under
-//! `flock /tmp/memra-5090.lock` with `NVIDIA_TF32_OVERRIDE=0` and `-- --ignored --test-threads=1`.
+//! `flock ~/.local/state/memra-5090.lock` with `NVIDIA_TF32_OVERRIDE=0` and `-- --ignored --test-threads=1`.
 
 use memra_engine::Engine;
 use memra_engine::f16_ffi::bf16_tc_dispatches;

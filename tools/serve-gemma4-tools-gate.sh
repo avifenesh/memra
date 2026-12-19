@@ -52,7 +52,7 @@ PASS() { echo "  ok: $1"; }
 FAIL() { echo "  FAIL: $1"; FAILS=$((FAILS+1)); }
 
 # Serialize every 5090 boot behind the shared lock (owner law). Held for the whole gate.
-exec 9>/tmp/memra-5090.lock
+exec 9>"$HOME/.local/state/memra-5090.lock"
 flock -w "${GATE_LOCK_WAIT:-7200}" 9 || { echo "gemma4-tools-gate: could not take 5090 lock"; exit 1; }
 
 # Confirm the trunk carries the tooluse template BEFORE a costly boot.

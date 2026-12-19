@@ -26,7 +26,7 @@
 # EXACT; a canary run where bp or bps is EXACT means the comparator is blind.
 #
 # GPU: run under the rig lock (fast-gate's cmd rows hold it; standalone, wrap the call in
-# `flock /tmp/memra-5090.lock` on the local 5090). Prompts are generated from pinned seeds and
+# `flock ~/.local/state/memra-5090.lock` on the local 5090). Prompts are generated from pinned seeds and
 # checked against pinned sha256s, so the ids cannot drift silently. A green run without --log
 # removes its scratch dir; a red run keeps the raw log it names.
 set -uo pipefail

@@ -36,6 +36,6 @@ measurements already point against the mechanism.
 ## Revisit condition
 
 Reconsider only from the banked base-bound patch on an otherwise-idle RTX PRO
-6000 box while holding `/tmp/memra-gpu.lock`. Require B=12/B=16 gate2+gate3,
+6000 box while holding `~/.local/state/memra-gpu.lock`. Require B=12/B=16 gate2+gate3,
 same-process kernel timing, and balanced N>=5 ABBA with 250 ms telemetry. A
 second-card tenant invalidates the scored window.

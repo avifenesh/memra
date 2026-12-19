@@ -51,7 +51,7 @@
 //! proves `=2`'s bit-identity against BOTH the unfused chain and `=1`, and times all three
 //! arms at every tested t.
 //!
-//! Run under the fleet GPU lock: `MEMRA_GPU_LOCK=/tmp/memra-gpu.lock` (box1 / any 2x RTX
+//! Run under the fleet GPU lock: `MEMRA_GPU_LOCK=~/.local/state/memra-gpu.lock` (box1 / any 2x RTX
 //! PRO 6000 pair / B200 pods — see AGENTS.md "Lock names are a correctness surface").
 //!
 //! Usage: hc-fused-gate [device]   exit 0 on PASS (bit-identical unfused / fused(=1) /

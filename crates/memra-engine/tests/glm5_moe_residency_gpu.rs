@@ -78,7 +78,7 @@
 //! real checkpoint's name resolution, or any throughput figure.
 //!
 //! GPU-gated (`#[ignore]`); rig law = exactness only, never timing. Run under
-//! `flock /tmp/memra-5090.lock` with `NVIDIA_TF32_OVERRIDE=0` and `-- --ignored`.
+//! `flock ~/.local/state/memra-5090.lock` with `NVIDIA_TF32_OVERRIDE=0` and `-- --ignored`.
 
 use memra_engine::Engine;
 use memra_engine::hybrid::HybridModel;
@@ -578,7 +578,7 @@ fn compare_arms(resident: &Arm, cached: &Arm) -> usize {
 
 /// GATE — the §B.3 property for the NVFP4 macro-carrying expert class.
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn the_residency_path_is_bit_identical_to_stage_every_token() {
     let _gpu = gpu_guard();
 
@@ -644,7 +644,7 @@ fn the_residency_path_is_bit_identical_to_stage_every_token() {
 /// to the cached arm only; the resident arm stays honest, so a mutation that residency cannot
 /// carry correctly shows up as a row mismatch.
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn the_residency_gate_actually_binds() {
     let _gpu = gpu_guard();
 

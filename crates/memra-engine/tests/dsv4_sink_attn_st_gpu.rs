@@ -19,7 +19,7 @@
 //! decode shapes, the three-kernel replay program (plus the q transpose it needs) against
 //! the two-launch program.
 //!
-//! Rig law: run under `flock /tmp/memra-5090.lock`, TF32 forced off,
+//! Rig law: run under `flock ~/.local/state/memra-5090.lock`, TF32 forced off,
 //! `-- --ignored --test-threads=1`.
 
 use cudarc::driver::{CudaSlice, DevicePtr, DevicePtrMut};

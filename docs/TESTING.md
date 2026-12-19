@@ -85,7 +85,7 @@ one `daily-regression` issue per failing device ([daily regression](RELEASE-QUAL
 ### `tools/local-ci.sh` (tier 2)
 
 `tools/local-ci.sh` runs correctness only (`fast-gate.sh --tier 2` execs it with no arguments).
-`--perf` and `--perf-quick` add the perf cells. It takes `${MEMRA_CI_LOCK:-/tmp/memra-5090.lock}`
+`--perf` and `--perf-quick` add the perf cells. It takes `${MEMRA_CI_LOCK:-$HOME/.local/state/memra-5090.lock}`
 once for the whole GPU part. Models resolve under `MEMRA_MODELS_DIR`. **A stage whose model file
 is absent prints `SKIP` and the run continues**: read the SKIP lines before calling a run green.
 
@@ -290,7 +290,7 @@ Development mode cannot claim a hardware gate.
 logs `[load] placing <name>` first. `tp_ep` (`Dsv4Placement::SERVED`, TP/EP with exact attention TP2)
 is what `memra-server` loads; `pp` (PP-2) is what it loads with `MEMRA_DSV4_TOPOLOGY=pp`;
 `tp_ep_replicated` (replicated attention) is gate-only. A serving check takes the `tp_ep` cells
-first, on a 2x RTX PRO 6000 pair under `/tmp/memra-gpu.lock`; a PP-2 cell covers only `pp`. A gate
+first, on a 2x RTX PRO 6000 pair under `~/.local/state/memra-gpu.lock`; a PP-2 cell covers only `pp`. A gate
 with cells on more than one placement requires `--placement=<name>`. The selectors it replaced
 refuse and name the placement they meant: `--tpep` alone is `tp_ep_replicated`, and with the
 retired `MEMRA_DSV4_ATTENTION_TP_GATE=1` it is `tp_ep`; `DSV4_ROWS_GATE_TOPOLOGY=tp_ep` is `tp_ep`, `pp` or
@@ -317,7 +317,7 @@ each is ported (to chunked prefill, or by arming the reference executor before l
 with the expected result REFUSE.
 
 DSv4 mechanism gates run on one CUDA card under the rig lock with `NVIDIA_TF32_OVERRIDE=0`, or on
-the pair under `/tmp/memra-gpu.lock`. Receipts are under `research/dsv4f-bringup-20260923/`.
+the pair under `~/.local/state/memra-gpu.lock`. Receipts are under `research/dsv4f-bringup-20260923/`.
 
 | mechanism | command | card | receipt dir |
 |---|---|---|---|
@@ -373,8 +373,9 @@ directory:
 python3 tools/tier-battery.py --rig rtx5090|pro-single|pro-pair|pro-four --timeout <seconds> --out <new-dir> --execute <absolute-bin> <args>
 ```
 
-Locks: `rtx5090` takes `/tmp/memra-5090.lock`, the `pro-*` rigs `/tmp/memra-gpu.lock`, non-blocking
-(contention refuses, exit 2). The default rig is `pro-pair`; always state it. `--external-lock`
+Locks: `rtx5090` takes `~/.local/state/memra-5090.lock`, the `pro-*` rigs `~/.local/state/memra-gpu.lock`, non-blocking
+(contention refuses, exit 2). Receipts record that `~` spelling. A receipt that records the same name
+under `/tmp`, where the locks were before 2026-12-19, still validates; its date is not checked. The default rig is `pro-pair`; always state it. `--external-lock`
 hands the lock FD to a legacy shell gate through the `@COLLECTOR_LOCK_FD@` argument.
 `MEMRA_TIER_BATTERY_LOCK_DIR` re-roots both lock names for the collector's own tests only and needs
 `--private-lock-dir-for-tests`. A cell's status is `executed-not-qualified`, `failed` or `refused`;

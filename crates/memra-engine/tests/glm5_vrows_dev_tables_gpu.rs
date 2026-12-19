@@ -22,7 +22,7 @@
 //! is exactly the observed failure class — so the strides here are chosen to cross 4 GiB and
 //! 8 GiB rather than to look realistic at fixture scale.
 //!
-//! Rig law: correctness-only, run under `flock /tmp/memra-5090.lock`,
+//! Rig law: correctness-only, run under `flock ~/.local/state/memra-5090.lock`,
 //! `-- --ignored --test-threads=1`.
 
 use memra_engine::Engine;
@@ -140,7 +140,7 @@ fn check_case(
 }
 
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn dev_built_vrows_tables_match_the_host_arithmetic() -> Result<(), Box<dyn std::error::Error>> {
     let e = Engine::new(0)?;
     println!("[vrows-dev-tables] GPU0: {}", e.ctx().name()?);

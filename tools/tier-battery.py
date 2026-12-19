@@ -13,7 +13,13 @@ import re
 import shlex
 import sys
 
-CANONICAL_LOCKS = {"rtx5090": "/tmp/memra-5090.lock", "pro-single": "/tmp/memra-gpu.lock", "pro-pair": "/tmp/memra-gpu.lock", "pro-four": "/tmp/memra-gpu.lock", "cpu": None}
+# The table keeps the `~` spelling: it is what a receipt records, so a receipt names no home
+# directory and validates on any box. `campaign_lock` expands it where the file is opened.
+CANONICAL_LOCKS = {"rtx5090": "~/.local/state/memra-5090.lock", "pro-single": "~/.local/state/memra-gpu.lock", "pro-pair": "~/.local/state/memra-gpu.lock", "pro-four": "~/.local/state/memra-gpu.lock", "cpu": None}
+# Receipts captured before the two locks left /tmp (2026-12-19) record the same two names there
+# and stay valid evidence of a rig-locked campaign. The validators do not check a receipt's date:
+# a checkout from before the move still locks there, and its receipts read the same.
+RECORDED_LOCK_DIR_BEFORE_MOVE = "/tmp"
 # Test seam (lead ruling 12, 2026-09-21): the battery's CPU tests must never contend a serving
 # job's rig lock. MEMRA_TIER_BATTERY_LOCK_DIR re-roots the two canonical NAMES under a private
 # directory (`<dir>/memra-5090.lock`, `<dir>/memra-gpu.lock`); the names and the rig->name table
@@ -45,6 +51,19 @@ def lock_table(private_dir=None):
 
 
 LOCKS = lock_table(active_seam())
+
+
+def lock_recorded(rig, recorded):
+    """True when a receipt's lock is this process's lock for the rig: today's spelling, or the
+    canonical lock as a receipt from before the move recorded it. A private (test seam) table
+    matches only its own paths."""
+    current = LOCKS[rig]
+    if recorded == current:
+        return True
+    return (current is not None and current == CANONICAL_LOCKS.get(rig)
+            and recorded == f"{RECORDED_LOCK_DIR_BEFORE_MOVE}/{Path(current).name}")
+
+
 ROUTES = {"local", "pcie-p2p", "host-bounce", "host", "nvme"}
 IDENTITY = ("runtime_commit", "binary_sha256", "artifact_sha256", "plan_sha256", "layout_sha256", "prompt_sha256", "numeric_class", "context_tokens", "requests", "rig", "kind")
 CASES = {
@@ -89,7 +108,7 @@ def validate_row(row, root):
     require(row["cell"] in sum(CASES.values(), []), "unknown cell")
     require(row["arm"] in {"off", "on"}, "arm must explicitly be off/on")
     require(row["kind"] in {"cpu-fixture", "gpu"}, "unknown evidence class")
-    require(row["rig"] in LOCKS and row["lock"] == LOCKS[row["rig"]], "noncanonical rig lock")
+    require(row["rig"] in LOCKS and lock_recorded(row["rig"], row["lock"]), "noncanonical rig lock")
     require((row["kind"] == "cpu-fixture") == (row["rig"] == "cpu"), "fixture cannot claim hardware")
     require(row["route"] in ROUTES, "unknown route")
     require(type(row["direct_path_proven"]) is bool, "invalid direct-path evidence")
@@ -211,7 +230,9 @@ def validate_telemetry(samples, kind):
 def campaign_lock(rig, inherit=False):
     require(rig in LOCKS and LOCKS[rig] is not None, "GPU-shaped campaign requires canonical rig lock")
     # Never unlink a shared lock inode: waiters and other campaigns must see the same file.
-    with open(LOCKS[rig], "a") as handle:
+    path = Path(os.path.expanduser(LOCKS[rig]))
+    path.parent.mkdir(parents=True, exist_ok=True)  # a fresh box may have no ~/.local/state yet
+    with open(path, "a") as handle:
         fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
         try:
             yield handle if inherit else LOCKS[rig]
@@ -620,7 +641,7 @@ def validate_capture(record, root):
         proof = json.loads(evidence(root, record["lock_proof"]).read_text())
         require(proof.get("seam") == active_seam(),
                 f"lock proof seam={proof.get('seam')!r} is not this process's {LOCK_DIR_SEAM}={active_seam()!r}: a private-lock test capture never validates as a rig-locked cell")
-        require(proof["rig"] in LOCKS and proof["rig"] != "cpu" and proof["lock"] == LOCKS[proof["rig"]]
+        require(proof["rig"] in LOCKS and proof["rig"] != "cpu" and lock_recorded(proof["rig"], proof["lock"])
                 and proof["acquired"] is True and proof["owner"] == "collector"
                 and proof["mechanism"] == "inherited-flock-same-open-description"
                 and type(proof["device"]) is int and type(proof["inode"]) is int,
@@ -708,7 +729,7 @@ def validate_cell(path):
     lock = json.loads((root / "lock.json").read_text())
     require(lock.get("seam") == active_seam(),
             f"lock.json seam={lock.get('seam')!r} is not this process's {LOCK_DIR_SEAM}={active_seam()!r}: a private-lock test capture never validates as a rig-locked cell")
-    require(lock["rig"] in LOCKS and lock["rig"] != "cpu" and lock["lock"] == LOCKS[lock["rig"]]
+    require(lock["rig"] in LOCKS and lock["rig"] != "cpu" and lock_recorded(lock["rig"], lock["lock"])
             and lock["acquired"] is True, "missing/noncanonical collector lock")
     return {"kind": "capture-integrity", "status": capture["status"],
             "started_utc": start["started_utc"], "ended_utc": end["ended_utc"],
@@ -830,7 +851,7 @@ def validate_campaign(root):
     require(manifest["kind"] == "cpu-fixture" and manifest["status"] == "dry-run-not-qualification", "live qualification needs native runner bindings")
     require(manifest.get("seam") == active_seam(),
             f"manifest seam={manifest.get('seam')!r} is not this process's {LOCK_DIR_SEAM}={active_seam()!r}: a private-lock dry run never validates as a rig-locked campaign")
-    require(manifest["lock"] == LOCKS[manifest["rig_label_for_lock_only"]] and manifest["lock_acquired"] is True, "campaign lock metadata")
+    require(lock_recorded(manifest["rig_label_for_lock_only"], manifest["lock"]) and manifest["lock_acquired"] is True, "campaign lock metadata")
     n = manifest["AB_pairs"]
     require(n == manifest["BA_pairs"], "unbalanced order counts")
     orders = paired_orders(n)

@@ -82,7 +82,7 @@ a ballast the driver cannot hold, the window not reached).
 usage: drafter-admission-gate.py [--external-lock FD] --model GGUF [--draft DIR] --bin memra-server \\
            --out NEW_DIR [--port N] [--ctx N] [--prompt-words N] [--max-tokens N] \\
            [--max-steps N] [--band-mb N] [--busy-band-mb N]
-Lock: the canonical rig lock only (`/tmp/memra-gpu.lock` or `/tmp/memra-5090.lock`), held for
+Lock: the canonical rig lock only (`~/.local/state/memra-gpu.lock` or `~/.local/state/memra-5090.lock`), held for
 the whole cell; `--external-lock FD` inherits the caller's FD (`gpulock run` passes FD 9) and
 is verified with tools/tier-lock-proof.py before anything binds a port or boots a server.
 """
@@ -103,7 +103,7 @@ import urllib.request
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-LOCKS = ("/tmp/memra-gpu.lock", "/tmp/memra-5090.lock")
+LOCKS = tuple(os.path.expanduser(p) for p in ("~/.local/state/memra-gpu.lock", "~/.local/state/memra-5090.lock"))
 MIB = 1 << 20
 MB = 1_000_000  # the server's admission lines print decimal megabytes
 # SPEC_SHRINK_RESERVE (worker.rs): the transient floor a spec-capable model reserves until the

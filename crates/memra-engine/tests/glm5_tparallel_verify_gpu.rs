@@ -22,7 +22,7 @@
 //! because that IS the served contract, on top of walk rows already pinned bit-exact.
 //!
 //! Rig law (exactness only, never timing):
-//!   NVIDIA_TF32_OVERRIDE=0 flock /tmp/memra-5090.lock \
+//!   NVIDIA_TF32_OVERRIDE=0 flock ~/.local/state/memra-5090.lock \
 //!     cargo test -p memra-engine --test glm5_tparallel_verify_gpu -- --ignored --test-threads=1
 
 use memra_engine::Engine;
@@ -456,7 +456,7 @@ fn bit_diffs(a: &[f32], b: &[f32]) -> usize {
 // ---------------------------------------------------------------------------------------------
 
 #[test]
-#[ignore = "needs a CUDA device, run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device, run under flock ~/.local/state/memra-5090.lock"]
 fn gpu_verify_rows_match_plain_decode_rows_bitwise() {
     let _gpu = gpu_guard();
     let h = Harness::new(false);
@@ -508,7 +508,7 @@ fn gpu_verify_rows_match_plain_decode_rows_bitwise() {
 // ---------------------------------------------------------------------------------------------
 
 #[test]
-#[ignore = "needs a CUDA device, run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device, run under flock ~/.local/state/memra-5090.lock"]
 fn gpu_verify_batch_flag_ab_bitwise() {
     let _gpu = gpu_guard();
     let h = Harness::new(false);
@@ -610,7 +610,7 @@ fn gpu_verify_batch_flag_ab_bitwise() {
 // ---------------------------------------------------------------------------------------------
 
 #[test]
-#[ignore = "needs a CUDA device, run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device, run under flock ~/.local/state/memra-5090.lock"]
 fn gpu_batched_walk_sees_corrupted_conv_ring() {
     let _gpu = gpu_guard();
     let h = Harness::new(false);
@@ -671,7 +671,7 @@ fn gpu_batched_walk_sees_corrupted_conv_ring() {
 // ---------------------------------------------------------------------------------------------
 
 #[test]
-#[ignore = "needs a CUDA device, run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device, run under flock ~/.local/state/memra-5090.lock"]
 fn gpu_accept_j_then_continue_is_byte_identical_for_every_j() {
     let _gpu = gpu_guard();
     let h = Harness::new(false);
@@ -748,7 +748,7 @@ fn gpu_accept_j_then_continue_is_byte_identical_for_every_j() {
 // ---------------------------------------------------------------------------------------------
 
 #[test]
-#[ignore = "needs a CUDA device, run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device, run under flock ~/.local/state/memra-5090.lock"]
 fn gpu_stale_kda_state_mutation_bites() {
     let _gpu = gpu_guard();
     let h = Harness::new(false);
@@ -829,7 +829,7 @@ fn gpu_stale_kda_state_mutation_bites() {
 // ---------------------------------------------------------------------------------------------
 
 #[test]
-#[ignore = "needs a CUDA device, run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device, run under flock ~/.local/state/memra-5090.lock"]
 fn gpu_pool_keys_finalized_past_j_mutation_bites() {
     let _gpu = gpu_guard();
     let h = Harness::new(false);
@@ -904,7 +904,7 @@ fn plain_tape(h: &Harness, prompt: &[u32], max_new: usize) -> Vec<u32> {
 }
 
 #[test]
-#[ignore = "needs a CUDA device, run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device, run under flock ~/.local/state/memra-5090.lock"]
 fn gpu_spec_vs_plain_greedy_tape_byte_identity_k1_to_7() {
     let _gpu = gpu_guard();
     let h = Harness::new(true);
@@ -1024,7 +1024,7 @@ fn gpu_spec_vs_plain_greedy_tape_byte_identity_k1_to_7() {
 // ---------------------------------------------------------------------------------------------
 
 #[test]
-#[ignore = "needs a CUDA device, run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device, run under flock ~/.local/state/memra-5090.lock"]
 fn gpu_disabled_rollback_breaks_the_tape() {
     let _gpu = gpu_guard();
     let h = Harness::new(true);
@@ -1091,7 +1091,7 @@ fn gpu_disabled_rollback_breaks_the_tape() {
 // ---------------------------------------------------------------------------------------------
 
 #[test]
-#[ignore = "needs a CUDA device, run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device, run under flock ~/.local/state/memra-5090.lock"]
 fn gpu_frspec_trim_equivalence_partial_and_skipped_remap_red() {
     let _gpu = gpu_guard();
     // Ranks artifacts in a scratch dir, removed before the test returns (tmp hygiene).

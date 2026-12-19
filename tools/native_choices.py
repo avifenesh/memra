@@ -62,8 +62,9 @@ class Native:
         self.args=args;self.out=args.out; self.cv=threading.Condition();self.lines=[];self.events=[];self.ready=False
     def start(self):
         a=self.args;self.out.mkdir(parents=True)
-        assert os.path.samefile('/proc/self/fd/9','/tmp/memra-5090.lock')
-        assert os.environ['MEMRA_GPU_LOCK']=='/tmp/memra-5090.lock'
+        lock=os.path.expanduser('~/.local/state/memra-5090.lock')
+        assert os.path.samefile('/proc/self/fd/9',lock)
+        assert os.environ['MEMRA_GPU_LOCK']==lock
         assert sha(a.binary)==a.binary_sha and sha(a.model)==a.model_sha
         with socket.socket() as s:s.bind(('127.0.0.1',a.port))
         metadata='[models.fixture]\n'+''.join(f'default_{k}={v}\n' for k,v in VENDOR.items())

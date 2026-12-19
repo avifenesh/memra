@@ -28,10 +28,10 @@ class CollectorTests(private_lock.PrivateLockMixin, unittest.TestCase):
     def test_canonical_lock_exclusion_no_third_name(self):
         # The production table is exactly two names (AGENTS.md, lock names are a correctness
         # surface); the ruling-12 seam puts the SAME two names in this test's private directory.
-        self.assertEqual(B.CANONICAL_LOCKS, {'rtx5090': '/tmp/memra-5090.lock', 'pro-single': '/tmp/memra-gpu.lock',
-                                             'pro-pair': '/tmp/memra-gpu.lock', 'pro-four': '/tmp/memra-gpu.lock', 'cpu': None})
+        self.assertEqual(B.CANONICAL_LOCKS, {'rtx5090': '~/.local/state/memra-5090.lock', 'pro-single': '~/.local/state/memra-gpu.lock',
+                                             'pro-pair': '~/.local/state/memra-gpu.lock', 'pro-four': '~/.local/state/memra-gpu.lock', 'cpu': None})
         self.assertEqual(B.lock_table(), B.CANONICAL_LOCKS)
-        self.assertEqual(B.LOCKS['pro-pair'], self.private('/tmp/memra-gpu.lock'))
+        self.assertEqual(B.LOCKS['pro-pair'], self.private('~/.local/state/memra-gpu.lock'))
         self.assertEqual({Path(v).name for v in B.LOCKS.values() if v}, {'memra-5090.lock', 'memra-gpu.lock'})
         with B.campaign_lock('pro-pair') as lock:
             self.assertEqual(lock, B.LOCKS['pro-pair'])
@@ -42,6 +42,25 @@ class CollectorTests(private_lock.PrivateLockMixin, unittest.TestCase):
             with B.campaign_lock('invented'): pass
         with self.assertRaises(ValueError):
             B.lock_table(self.lock_dir/'absent')
+
+    def test_recorded_lock_is_todays_spelling_or_the_same_name_before_the_move(self):
+        # Committed receipts from before 2026-12-19 record the two names under the old directory.
+        # Only that exact form passes beside today's spelling, and only for the canonical table.
+        old = B.RECORDED_LOCK_DIR_BEFORE_MOVE
+        with self.canonical_locks():
+            self.assertTrue(B.lock_recorded('rtx5090', '~/.local/state/memra-5090.lock'))
+            self.assertTrue(B.lock_recorded('rtx5090', old + '/memra-5090.lock'))
+            self.assertTrue(B.lock_recorded('pro-pair', old + '/memra-gpu.lock'))
+            self.assertTrue(B.lock_recorded('cpu', None))
+            for rig, recorded in [('rtx5090', old + '/memra-gpu.lock'), ('pro-pair', old + '/memra-5090.lock'),
+                                  ('rtx5090', '/var' + old + '/memra-5090.lock'), ('rtx5090', old + '/x/memra-5090.lock'),
+                                  ('rtx5090', os.path.expanduser('~/.local/state/memra-5090.lock')),
+                                  ('rtx5090', 'memra-5090.lock'), ('rtx5090', None), ('cpu', old + '/memra-gpu.lock')]:
+                self.assertFalse(B.lock_recorded(rig, recorded), (rig, recorded))
+        # Under the seam the table is private: neither canonical form is this process's lock.
+        self.assertTrue(B.lock_recorded('rtx5090', self.private('~/.local/state/memra-5090.lock')))
+        self.assertFalse(B.lock_recorded('rtx5090', '~/.local/state/memra-5090.lock'))
+        self.assertFalse(B.lock_recorded('rtx5090', old + '/memra-5090.lock'))
 
     def test_private_lock_seam_receipts_never_validate_against_the_canonical_table(self):
         # A cell captured under MEMRA_TIER_BATTERY_LOCK_DIR records the private path, and the
@@ -62,7 +81,7 @@ class CollectorTests(private_lock.PrivateLockMixin, unittest.TestCase):
             self.assertEqual(proc.returncode, 0, proc.stderr)
             self.assertIn(f'tier-battery: MEMRA_TIER_BATTERY_LOCK_DIR={self.lock_dir}: PRIVATE lock directory (test seam); the rig lock is NOT held by this process', proc.stderr)
             self.assertEqual(json.loads((out/'lock.json').read_text()),
-                             {'rig': 'rtx5090', 'lock': self.private('/tmp/memra-5090.lock'), 'acquired': True,
+                             {'rig': 'rtx5090', 'lock': self.private('~/.local/state/memra-5090.lock'), 'acquired': True,
                               'seam': str(self.lock_dir)})
             validate = [sys.executable, str(ROOT/'tools/tier-battery.py'), '--validate', str(out)]
             seamed = subprocess.run(validate, capture_output=True, text=True, timeout=30)

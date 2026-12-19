@@ -51,7 +51,7 @@
 //! per call, which is what lets one process run both.
 //!
 //! GPU-gated (`#[ignore]`); rig law = exactness only, never timing. Run under
-//! `flock /tmp/memra-5090.lock` with `NVIDIA_TF32_OVERRIDE=0` and `-- --ignored`.
+//! `flock ~/.local/state/memra-5090.lock` with `NVIDIA_TF32_OVERRIDE=0` and `-- --ignored`.
 
 use memra_engine::Engine;
 use memra_engine::hybrid::HybridModel;
@@ -422,7 +422,7 @@ fn the_gate_prompt_really_is_split_into_several_prime_calls() {
 /// the chunk (the last call of any real prompt is a short one) and chunks that do not divide the
 /// indexer's `index_kpool`, so a boundary that split a pool would show up.
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn a_chunked_mhc_prime_matches_the_reference_executor() {
     let _gpu = gpu_guard();
     let h = Harness::new();
@@ -448,7 +448,7 @@ fn a_chunked_mhc_prime_matches_the_reference_executor() {
 /// the KDA conv ring and recurrent state, the MLA latent plane, and the indexer's resident pool
 /// keys with their `index_pools_ready` count.
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn a_chunked_prime_then_decode_matches_the_reference_executor() {
     let _gpu = gpu_guard();
     let h = Harness::new();
@@ -489,7 +489,7 @@ fn a_chunked_prime_then_decode_matches_the_reference_executor() {
 /// orders. Every row of the hidden stack is compared, not just the last, because a defect that
 /// only touched an interior chunk would not reach the last-row logits.
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn a_chunked_mhc_prime_stays_inside_the_near_tie_band_of_the_monolithic_prime() {
     let _gpu = gpu_guard();
     let h = Harness::new();
@@ -530,7 +530,7 @@ fn a_chunked_mhc_prime_stays_inside_the_near_tie_band_of_the_monolithic_prime() 
 /// row itself, which holds by construction at any position (a different token is a different
 /// embedding).
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn the_parity_comparison_has_teeth() {
     let _gpu = gpu_guard();
     let h = Harness::new();

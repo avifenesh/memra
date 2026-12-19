@@ -40,7 +40,7 @@
 # usage: sampled-restore-ab.sh <model.gguf> <server_bin> <evidence_dir>
 set -uo pipefail
 MODEL=$1; BIN=$2; EV=$3
-GPU_LOCK=${MEMRA_GPU_LOCK:-/tmp/memra-5090.lock}
+GPU_LOCK=${MEMRA_GPU_LOCK:-$HOME/.local/state/memra-5090.lock}
 PORT=${MEMRA_AB_PORT:-18096}
 HERE=$(cd "$(dirname "$0")" && pwd)
 # The QWEN attach is MEMRA_MTP_DRAFT; MEMRA_DRAFT is the GEMMA seam and attaches NOTHING on a

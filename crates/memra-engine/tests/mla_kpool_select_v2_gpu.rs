@@ -6,7 +6,7 @@
 //! sm_100a build the `mla_kpool_select` dispatch must take v2 (counted); a red arm (one selected
 //! pool's score sent to -inf) must move the v2 list.
 //!
-//! Run: `flock /tmp/memra-5090.lock cargo test --release -p memra-engine --test mla_kpool_select_v2_gpu -- --ignored --nocapture`
+//! Run: `flock ~/.local/state/memra-5090.lock cargo test --release -p memra-engine --test mla_kpool_select_v2_gpu -- --ignored --nocapture`
 use memra_engine::Engine;
 
 fn vecf(n: usize, seed: u64, amp: f32) -> Vec<f32> {
@@ -51,7 +51,7 @@ fn scores(n_pools: usize, seed: u64, flat: bool) -> Vec<f32> {
 }
 
 #[test]
-#[ignore = "needs a CUDA device, run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device, run under flock ~/.local/state/memra-5090.lock"]
 fn gpu_kpool_select_v2_matches_shipped_bitwise() {
     let e = Engine::new(0).expect("CUDA engine on device 0");
     set("MEMRA_B200_DSA_SELECT", "0"); // the single-CTA path is the subject

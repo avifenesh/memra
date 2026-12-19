@@ -20,7 +20,7 @@
 //!    macro plane. Red arms: swapped pair rows (row isolation) and dropped macro scales.
 //!
 //! Rig law (exactness only, never timing):
-//!   NVIDIA_TF32_OVERRIDE=0 flock /tmp/memra-5090.lock \
+//!   NVIDIA_TF32_OVERRIDE=0 flock ~/.local/state/memra-5090.lock \
 //!     cargo test -p memra-engine --test glm5_verify_batch_gpu -- --ignored --test-threads=1
 
 use memra_engine::Engine;
@@ -76,7 +76,7 @@ fn bit_diffs(a: &[f32], b: &[f32]) -> usize {
 // ---------------------------------------------------------------------------------------------
 
 #[test]
-#[ignore = "needs a CUDA device, run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device, run under flock ~/.local/state/memra-5090.lock"]
 fn gpu_tcols_matches_per_row_t1_program_bitwise() {
     let _gpu = gpu_guard();
     force_true_f32();
@@ -143,7 +143,7 @@ fn gpu_tcols_matches_per_row_t1_program_bitwise() {
 // ---------------------------------------------------------------------------------------------
 
 #[test]
-#[ignore = "needs a CUDA device, run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device, run under flock ~/.local/state/memra-5090.lock"]
 fn gpu_kda_scan_t_walk_matches_chained_t1_bitwise() {
     let _gpu = gpu_guard();
     force_true_f32();
@@ -279,7 +279,7 @@ fn gpu_kda_scan_t_walk_matches_chained_t1_bitwise() {
 // ---------------------------------------------------------------------------------------------
 
 #[test]
-#[ignore = "needs a CUDA device, run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device, run under flock ~/.local/state/memra-5090.lock"]
 fn gpu_kda_conv_prefill_arm_matches_decode_chain_and_reroll() {
     let _gpu = gpu_guard();
     force_true_f32();
@@ -579,7 +579,7 @@ fn moe_pairs_program(
 }
 
 #[test]
-#[ignore = "needs a CUDA device, run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device, run under flock ~/.local/state/memra-5090.lock"]
 fn gpu_moe_vrows_pairs_match_sequential_chain_bitwise() {
     let _gpu = gpu_guard();
     force_true_f32();

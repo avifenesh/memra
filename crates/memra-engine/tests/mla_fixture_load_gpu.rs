@@ -3,7 +3,7 @@
 //! device buffers + latent-cache geometry. No forward (increment 4).
 //!
 //! GPU-gated: `#[ignore]` by default (CI is compile-only / GPU-less). Run on the rig:
-//!   flock /tmp/memra-5090.lock cargo test -p memra-engine --test mla_fixture_load_gpu -- --ignored
+//!   flock ~/.local/state/memra-5090.lock cargo test -p memra-engine --test mla_fixture_load_gpu -- --ignored
 
 use memra_engine::Engine;
 use memra_engine::hybrid::{Ffn, HybridModel, Mixer};
@@ -11,7 +11,7 @@ use memra_gguf::GgufFile;
 use memra_gguf::micro_gguf::write_glm_dsa_micro;
 
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn gpu_load_glm_dsa_micro_fixture() {
     let p = std::env::temp_dir().join(format!("memra-mla-gpu-load-{}.gguf", std::process::id()));
     let d = write_glm_dsa_micro(&p, 0x6_10AD_0802).unwrap();

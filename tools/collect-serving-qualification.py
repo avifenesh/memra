@@ -246,7 +246,7 @@ def collect(args):
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=False)
     proof = subprocess.check_output(["python3", "tools/tier-lock-proof.py", "--fd", str(args.external_lock),
-                                     "--lock", "/tmp/memra-5090.lock", "--owner", "collector"],
+                                     "--lock", "~/.local/state/memra-5090.lock", "--owner", "collector"],
                                     pass_fds=(args.external_lock,), text=True)
     (out / "LOCK.json").write_text(proof)
     inspection = Path(args.inspection)

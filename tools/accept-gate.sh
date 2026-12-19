@@ -70,7 +70,7 @@
 #
 # NOT flock-wrapped: callers own the GPU lock (fast-gate's lockrun, local-ci's window
 # discipline) — self-locking here would self-deadlock under fast-gate. Standalone runs should
-# be wrapped: flock /tmp/memra-5090.lock tools/accept-gate.sh
+# be wrapped: flock ~/.local/state/memra-5090.lock tools/accept-gate.sh
 #
 # SKIPs cleanly (exit 0 + a "accept-gate: SKIP" line, fast-gate's verdict-word contract) when a
 # model or drafter artifact is absent.

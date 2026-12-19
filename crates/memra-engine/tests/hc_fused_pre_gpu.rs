@@ -16,7 +16,7 @@
 //! comparator on exactly its own slice and pass on the others — isolation, so a red result is
 //! attributable, not collateral.
 //!
-//! Rig law: correctness-only, run under `flock /tmp/memra-5090.lock`, TF32 forced off,
+//! Rig law: correctness-only, run under `flock ~/.local/state/memra-5090.lock`, TF32 forced off,
 //! `-- --ignored --test-threads=1`.
 
 use cudarc::driver::{CudaSlice, DevicePtr, DevicePtrMut};
@@ -268,7 +268,7 @@ fn assert_bits_ne(name: &str, got: &[f32], want: &[f32], shape: &str) {
 /// widths, a verify-walk width, a prefill width; glm5_next's hc=4 at both a mini and the
 /// real hidden width, plus hc=2 (shape generality inside the static-cap guard).
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn fused_prechain_is_bit_identical_to_the_unfused_chain() {
     let _gpu = gpu_guard();
     force_true_f32();
@@ -296,7 +296,7 @@ fn fused_prechain_is_bit_identical_to_the_unfused_chain() {
 /// (which is the whole point: the exit fires only where the remaining iterations are bitwise
 /// identity). Printed for the lane receipt.
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn stationarity_exit_is_bit_invisible_and_its_count_is_reported() {
     let _gpu = gpu_guard();
     force_true_f32();
@@ -333,7 +333,7 @@ fn stationarity_exit_is_bit_invisible_and_its_count_is_reported() {
 /// `comb`. A fourth arm flips one x element, which moves the shared rowsq rescale and must
 /// move every output.
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn scale_mutations_are_caught_on_exactly_their_own_output() {
     let _gpu = gpu_guard();
     force_true_f32();
@@ -580,7 +580,7 @@ fn tokens(n: usize, seed: u64) -> Vec<u32> {
 /// that never reached the fused launch would otherwise pass vacuously (wiring-assertions
 /// lesson).
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn decode_24_steps_are_byte_identical_on_vs_off_and_the_door_engages() {
     let _gpu = gpu_guard();
     force_true_f32();

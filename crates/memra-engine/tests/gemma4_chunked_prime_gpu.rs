@@ -35,7 +35,7 @@
 //! BEFORE the change too — its band is calibrated from that run, never widened afterwards.
 //!
 //! GPU-gated (`#[ignore]`); rig law = exactness only, never timing. Run under
-//! `flock /tmp/memra-5090.lock` with `NVIDIA_TF32_OVERRIDE=0` and `-- --ignored`.
+//! `flock ~/.local/state/memra-5090.lock` with `NVIDIA_TF32_OVERRIDE=0` and `-- --ignored`.
 
 use memra_engine::Engine;
 use memra_engine::hybrid::HybridModel;
@@ -484,7 +484,7 @@ fn the_mini_plan_is_gemma_residual_with_a_sliding_and_a_global_layer() {
 /// TRUTH ARM. The monolithic gemma prime must reproduce the reference executor. Green before
 /// and after the driver change; the band is set from the pre-change measurement.
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn a_monolithic_gemma_prime_matches_the_reference_executor() {
     let _gpu = gpu_guard();
     let h = Harness::new();
@@ -504,7 +504,7 @@ fn a_monolithic_gemma_prime_matches_the_reference_executor() {
 /// (an off-by-one on a 64-key window moves the output by ~1/64), which is a finding to settle
 /// against the vendor definition, not noise to band over.
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn truth_arm_divergence_with_the_window_live_versus_inactive() {
     let _gpu = gpu_guard();
     let vocab = VOCAB as usize;
@@ -527,7 +527,7 @@ fn truth_arm_divergence_with_the_window_live_versus_inactive() {
 /// ones that are not multiples of the internal chunk. Today gemma4 refuses `cache.pos != 0`,
 /// so this arm is RED until the generic driver carries gemma.
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn a_multi_call_gemma_prime_matches_the_single_call_prime() {
     let _gpu = gpu_guard();
     let h = Harness::new();
@@ -556,7 +556,7 @@ fn a_multi_call_gemma_prime_matches_the_single_call_prime() {
 /// Vacuity guard: the arm first proves the setting is honored (a chunked call must not be the
 /// monolithic one in disguise) by checking the driver's own range schedule.
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn an_internally_chunked_gemma_prime_matches_the_monolithic_prime() {
     let _gpu = gpu_guard();
     let h = Harness::new();
@@ -619,7 +619,7 @@ impl Drop for Pp2Door {
 /// a multi-range gemma prime that reached it returned wrong logits with no error. Truth arm
 /// against the reference executor, on the stage-owned serving cache.
 #[test]
-#[ignore = "needs 2 CUDA devices — run under flock /tmp/memra-gpu.lock"]
+#[ignore = "needs 2 CUDA devices — run under flock ~/.local/state/memra-gpu.lock"]
 fn a_pp2_multi_range_gemma_prime_matches_the_reference_executor() {
     let _gpu = gpu_guard();
     force_true_f32();
@@ -730,7 +730,7 @@ impl<'m> GreedyRun<'m> {
 /// Before the profile these gemma keys were process globals latched on first read, and the
 /// roster claim refused this pairing at load.
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn two_co_loaded_models_with_different_profiles_each_keep_their_own_program() {
     let _gpu = gpu_guard();
     set_prime_chunk("0");

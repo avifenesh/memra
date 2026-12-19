@@ -92,7 +92,7 @@
 # v0.93.0-shaped binary rather than passing vacuously). Greedy must stay green in BOTH
 # postures — that is the guard rail on every change in this arc.
 #
-# Boots its own servers one arm at a time (flock ${MEMRA_GPU_LOCK:-/tmp/memra-5090.lock}).
+# Boots its own servers one arm at a time (flock ${MEMRA_GPU_LOCK:-$HOME/.local/state/memra-5090.lock}).
 # Exit 0 = every assertion held. Evidence: <evidence_dir>/{arm}-{on,off}-r{1,2,3}.json,
 # <evidence_dir>/qwen-on-s*.json and logs.
 #
@@ -131,7 +131,7 @@ while [[ ${1:-} == --* ]]; do
         ;;
     esac
 done
-GPU_LOCK=${MEMRA_GPU_LOCK:-/tmp/memra-5090.lock}
+GPU_LOCK=${MEMRA_GPU_LOCK:-$HOME/.local/state/memra-5090.lock}
 # The launch wrapper is the lock arm: the default arm's per-boot `flock -w 300`, nothing under the
 # collector's hold (its FD carries the exclusion for the whole gate; a second flock on the same
 # inode would deadlock behind the collector, and a `-w` timeout would boot unlocked).

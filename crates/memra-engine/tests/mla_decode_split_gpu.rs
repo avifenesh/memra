@@ -10,7 +10,7 @@
 //! width (the tail guard) — plus a whole-model 24-step decode byte-identity twin on the
 //! DSA-indexed MLA mini fixture (the kpool gate's config), engagement counted.
 //!
-//! Rig law: correctness-only, run under `flock /tmp/memra-5090.lock`, TF32 forced off,
+//! Rig law: correctness-only, run under `flock ~/.local/state/memra-5090.lock`, TF32 forced off,
 //! `-- --ignored --test-threads=1`.
 
 use cudarc::driver::{CudaSlice, DevicePtr, DevicePtrMut};
@@ -175,7 +175,7 @@ fn decompress(
 /// mini geometry, at decode/verify widths, for split values that do and do NOT divide the
 /// output width (the tail guard), including split == out_dim (one output per block).
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn split_twins_are_bit_identical_to_the_unsplit_kernels_at_every_split() {
     let _gpu = gpu_guard();
     force_true_f32();
@@ -221,7 +221,7 @@ fn split_twins_are_bit_identical_to_the_unsplit_kernels_at_every_split() {
 /// RED — the comparator binds: a transposed weight (loads, runs, finite, silently wrong) and
 /// a one-element input flip must both move the split twin's output.
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn mutations_move_the_split_output() {
     let _gpu = gpu_guard();
     force_true_f32();
@@ -447,7 +447,7 @@ fn tokens(n: usize, seed: u64) -> Vec<u32> {
 /// (the fixture's kv_lora_rank/v_head_dim are 64 so the policy's 32-outputs-per-block floor
 /// still admits a split at 2 blocks) and the OFF arm must not.
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn decode_24_steps_are_byte_identical_split_on_vs_off_and_the_door_engages() {
     let _gpu = gpu_guard();
     force_true_f32();

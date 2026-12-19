@@ -62,7 +62,7 @@
 # Scratch and every boot's server log go to one run directory, not fixed /tmp names: green
 # removes it; a failed check or an early exit keeps it and prints its basename (saved stdout
 # never carries a home path). ST_OUT=<dir> banks them there instead, relative to the caller.
-# GPU: callers wrap in `flock /tmp/memra-5090.lock` per the box convention.
+# GPU: callers wrap in `flock ~/.local/state/memra-5090.lock` per the box convention.
 set -uo pipefail
 # A relative ST_OUT is the caller's, not the repo root's.
 case "${ST_OUT:-}" in ""|/*) ;; *) ST_OUT=$PWD/$ST_OUT ;; esac

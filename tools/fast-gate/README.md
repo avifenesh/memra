@@ -25,7 +25,7 @@ tools/fast-gate/fast-gate.sh --probes k27,amargin  # name the probes explicitly
 tools/fast-gate/fast-gate.sh --plan --diff origin/main   # print the plan as JSON, run nothing
 ```
 
-GPU steps run under `${MEMRA_GPU_LOCK:-/tmp/memra-5090.lock}` (an inherited lock on FD 9 is reused).
+GPU steps run under `${MEMRA_GPU_LOCK:-$HOME/.local/state/memra-5090.lock}` (an inherited lock on FD 9 is reused).
 Raw probe output is written to `$MEMRA_GATE_LOGDIR` (default: a new dated directory per run) before
 it is parsed.
 

@@ -68,7 +68,7 @@
 //! var set.
 //!
 //! GPU-gated (`#[ignore]`); rig law = exactness only, never timing. Run under
-//! `flock /tmp/memra-5090.lock` with `NVIDIA_TF32_OVERRIDE=0` and `-- --ignored`.
+//! `flock ~/.local/state/memra-5090.lock` with `NVIDIA_TF32_OVERRIDE=0` and `-- --ignored`.
 
 use memra_engine::Engine;
 use memra_engine::hybrid::HybridModel;
@@ -817,7 +817,7 @@ fn the_router_program_actually_binds() {
 /// `swiglu_preclamp_gpu`'s header could not make: before the fix the routed branch ran the
 /// softmax router and T=1 measured 1.820e-1; after it, 1.858e-4 — the q8-activation floor.
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn routed_prefill_matches_the_reference() {
     let _gpu = gpu_guard();
     let h = Harness::new();
@@ -839,7 +839,7 @@ fn routed_prefill_matches_the_reference() {
 /// GATE 4 — ROUTED EXPERTS through the prime + decode seam, whose MoE dispatch is a different arm
 /// (`moe_ffn_dev`/sequential at t=1) from prefill's. Both must consult the same router.
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn routed_prime_then_decode_matches_the_reference() {
     let _gpu = gpu_guard();
     let h = Harness::new();
@@ -879,7 +879,7 @@ fn routed_prime_then_decode_matches_the_reference() {
 /// the other three are the wrong answers a narrower fix would have produced. If any of these ever
 /// lands inside TOL, GATE 3 is worthless.
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn wrong_router_programs_fail_the_gate() {
     let _gpu = gpu_guard();
     let h = Harness::new();

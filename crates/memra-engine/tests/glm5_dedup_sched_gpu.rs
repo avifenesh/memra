@@ -277,7 +277,7 @@ fn run_pair(
 // -------------------------------------------------------------------------------------------
 
 #[test]
-#[ignore = "needs a CUDA device, run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device, run under flock ~/.local/state/memra-5090.lock"]
 fn gpu_token_major_down_is_bit_identical_and_keeps_its_slot_order() {
     let _gpu = gpu_guard();
     force_true_f32();
@@ -350,7 +350,7 @@ fn gpu_token_major_down_is_bit_identical_and_keeps_its_slot_order() {
 // -------------------------------------------------------------------------------------------
 
 #[test]
-#[ignore = "needs a CUDA device, run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device, run under flock ~/.local/state/memra-5090.lock"]
 fn gpu_down_tmaj_counters_move_on_and_are_flat_on_every_refusal() {
     let _gpu = gpu_guard();
     force_true_f32();

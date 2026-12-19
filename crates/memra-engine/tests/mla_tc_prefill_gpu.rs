@@ -36,7 +36,7 @@
 //!      counter FLAT — the decode path is untouched, gated not assumed.
 //!
 //! Rig law (exactness only, never timing):
-//!   NVIDIA_TF32_OVERRIDE=0 flock /tmp/memra-5090.lock \
+//!   NVIDIA_TF32_OVERRIDE=0 flock ~/.local/state/memra-5090.lock \
 //!     cargo test -p memra-engine --test mla_tc_prefill_gpu -- --ignored --test-threads=1
 
 use cudarc::driver::CudaSlice;
@@ -369,7 +369,7 @@ const F32_BAND: f32 = 1e-4;
 
 /// GATE 1 — small shapes, full GLM5_NEXT geometry, vs BOTH the CPU oracle and the f32 chain.
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn gpu_mla_tc_matches_cpu_oracle_and_f32_kernels_small() {
     let _gpu = gpu_guard();
     force_true_f32();
@@ -437,7 +437,7 @@ fn gpu_mla_tc_matches_cpu_oracle_and_f32_kernels_small() {
 /// oracle spot-checks two queries directly (a full-batch CPU pass at this geometry is hours of
 /// debug-build scalar arithmetic and would gate nothing more).
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn gpu_mla_tc_on_vs_off_at_t4096() {
     let _gpu = gpu_guard();
     force_true_f32();
@@ -492,7 +492,7 @@ fn c_query(c: &Case, d: &MlaDims, qi: usize) -> Case {
 /// the unmutated arm must FAIL each of them, or this gate could not have caught the same bug
 /// in the shipped chain.
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn gpu_mla_tc_red_mutations_fail_the_comparator() {
     let _gpu = gpu_guard();
     force_true_f32();
@@ -911,7 +911,7 @@ impl Drop for FlagOff {
 /// fixture family at the kernel's stamped latent width. Engagement is anchored on the dispatch
 /// counter, not the flag (LAW:wiring-assertions-match-prose).
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn gpu_mla_tc_mixer_matches_reference_mini512() {
     let _gpu = gpu_guard();
     let h = Harness::new();
@@ -996,7 +996,7 @@ fn gpu_mla_tc_mixer_matches_reference_mini512() {
 /// rows), the length class the census attributed. The reference is exact f32; the ON band is
 /// the bf16 class.
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock; reference execute at t=4096 is minutes of CPU"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock; reference execute at t=4096 is minutes of CPU"]
 fn gpu_mla_tc_mixer_matches_reference_t4096() {
     let _gpu = gpu_guard();
     let h = Harness::new();
@@ -1052,7 +1052,7 @@ fn gpu_mla_tc_mixer_matches_reference_t4096() {
 /// OFF; then every decode step runs once with the flag ON and once OFF. The t=1 program must
 /// never enter the door (counter FLAT) and the logits must match BIT FOR BIT.
 #[test]
-#[ignore = "needs a CUDA device — run under flock /tmp/memra-5090.lock"]
+#[ignore = "needs a CUDA device — run under flock ~/.local/state/memra-5090.lock"]
 fn gpu_mla_tc_decode_stays_byte_identical() {
     let _gpu = gpu_guard();
     let h = Harness::new();

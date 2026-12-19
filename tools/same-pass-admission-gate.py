@@ -396,7 +396,7 @@ def main() -> None:
                     help="where in [charge_A + reserve, charge_A + charge_B + reserve) to place free "
                          "(reserve: the applied reserve the probe reads)")
     ap.add_argument("--external-lock", type=int, help="an already-held GPU lock on this fd")
-    ap.add_argument("--gpu-lock", default="/tmp/memra-5090.lock")
+    ap.add_argument("--gpu-lock", default=os.path.expanduser("~/.local/state/memra-5090.lock"))
     args = ap.parse_args(argv)
     if args.external_lock is None:
         lock = open(args.gpu_lock, "a")
