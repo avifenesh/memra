@@ -4879,6 +4879,197 @@ fn host_rope_table(
 /// `idxdec` decode-row selection (see `IDX_DEC_DEFAULT`): leaves the block-list positions in
 /// the `qsa.devpos` slot and returns their count. Caller guarantees t == 1, a row past the
 /// horizon, a device raw cache holding the row, and a pooled mirror at most one block behind.
+/// `MEMRA_Q4E_IDX_ROWS=1`: verify-width decode selection for all t rows with ONE score launch
+/// and ONE top-k launch (one block per row), instead of t single-row passes that each re-read
+/// the whole pooled-key mirror (33 MB per layer at 256K) and ran top-k on one SM. The per-row
+/// prep (query norm + rope, pooled block append) runs in row order as before; scores and the
+/// tie-broken top-k are per-row exact, so selections are bit-identical.
+fn idx_rows_on() -> bool {
+    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *ON.get_or_init(|| std::env::var("MEMRA_Q4E_IDX_ROWS").as_deref() == Ok("1"))
+}
+
+/// Batched twin of `idx_dec_select_dev` for t verify rows. Writes row i's positions at
+/// `all_pos[off_i..off_i + count_i]` (rows packed) and returns the counts.
+#[allow(clippy::too_many_arguments)]
+fn idx_dec_select_dev_rows(
+    e: &Engine,
+    ws: &mut StepPool,
+    qsa: &QsaW,
+    eps: f32,
+    idx_proj: &CudaSlice<f32>,
+    qk_width: usize,
+    raw_dev: &Option<IdxRawDev>,
+    pooled_dev: &mut Option<CudaSlice<f32>>,
+    pooled_dev_rows: &mut usize,
+    base_pos: usize,
+    pos_off: usize,
+    t: usize,
+    all_pos: &mut CudaSlice<i32>,
+) -> Res<Vec<usize>> {
+    let overlay = &qsa.overlay;
+    let heads = overlay.query_heads as usize;
+    let dim = overlay.head_dim as usize;
+    let bs = overlay.block_size as usize;
+    let budget = overlay.budget_blocks as usize;
+    let rope_dims = overlay.rope_dimensions as usize;
+    let base = qsa.attn.rope.base;
+    let yarn = qsa.yarn.as_ref().map(|y| (y.ff_host.as_slice(), y.mscale));
+    let half = rope_dims.min(dim) / 2;
+    let hq = heads * dim;
+    let mut q_all = ws.take_f32(e, "idxrows.q", t * hq, 0)?;
+    let mut row1 = ws.take_f32(e, "idxrows.p1", qk_width, 0)?;
+    let mut q_dev = ws.take_f32(e, "idxdec.q", hq, 0)?;
+    let mut completes = Vec::with_capacity(t);
+    for i in 0..t {
+        e.copy_range_into(&mut row1, 0, idx_proj, i * qk_width, qk_width)?;
+        let visible = base_pos + i + 1;
+        let complete = visible / bs;
+        if complete <= budget {
+            return Err("idxrows: a row inside the indexer budget".into());
+        }
+        completes.push(complete);
+        let new_block = (*pooled_dev_rows < complete).then_some(*pooled_dev_rows);
+        let mut tab = Vec::with_capacity(2 * dim + 4 * half);
+        tab.extend_from_slice(&qsa.idx_q_norm);
+        tab.extend_from_slice(&qsa.idx_k_norm);
+        tab.extend(host_rope_table(
+            dim,
+            rope_dims,
+            base,
+            yarn,
+            base_pos + i + pos_off,
+        ));
+        match new_block {
+            Some(b) => tab.extend(host_rope_table(
+                dim,
+                rope_dims,
+                base,
+                yarn,
+                b * bs + pos_off,
+            )),
+            None => tab.extend(std::iter::repeat_n(0.0f32, 2 * half)),
+        }
+        let tab_dev = ws.take_f32_h2d(e, "idxdec.tab", &tab, 0)?;
+        let block_start: i32 = new_block.map(|b| (b * bs) as i32).unwrap_or(-1);
+        let row = new_block.unwrap_or(0);
+        {
+            let mirror = pooled_dev.as_mut().ok_or("idxrows: no pooled-key mirror")?;
+            let mut pooled_view = mirror.slice_mut(row * dim..(row + 1) * dim);
+            let cfg = LaunchConfig {
+                grid_dim: ((heads + usize::from(new_block.is_some())) as u32, 1, 1),
+                block_dim: (128, 1, 1),
+                shared_mem_bytes: 0,
+            };
+            let (hi, di, hf, bsi) = (heads as i32, dim as i32, half as i32, bs as i32);
+            let stream = e.gpu.stream();
+            let (name, rawp) = match raw_dev {
+                Some(IdxRawDev::Q8(raw)) => ("q4e_idx_dec_prep_q8", raw.device_ptr(&stream).0),
+                Some(IdxRawDev::F32(raw)) => ("q4e_idx_dec_prep_f32", raw.device_ptr(&stream).0),
+                _ => return Err("idxrows: raw-key device cache is not q8_0 or f32".into()),
+            };
+            let f = e.func(name);
+            let mut b = stream.launch_builder(&f);
+            b.arg(&row1)
+                .arg(&hi)
+                .arg(&di)
+                .arg(&tab_dev)
+                .arg(&eps)
+                .arg(&hf)
+                .arg(&rawp)
+                .arg(&block_start)
+                .arg(&bsi)
+                .arg(&mut q_dev)
+                .arg(&mut pooled_view);
+            unsafe {
+                b.launch(cfg)?;
+            }
+        }
+        ws.put_f32("idxdec.tab", tab_dev);
+        e.copy_range_into(&mut q_all, i * hq, &q_dev, 0, hq)?;
+        if let Some(b) = new_block {
+            *pooled_dev_rows = b + 1;
+        }
+    }
+    let stride = *completes.last().expect("t >= 1");
+    let mut scores = ws.take_f32(e, "idxrows.sc", t * stride, t * stride.next_power_of_two())?;
+    {
+        let mirror = pooled_dev.as_ref().ok_or("idxrows: no pooled-key mirror")?;
+        launch_qsa_index_score(
+            e,
+            &q_all,
+            mirror,
+            &mut scores,
+            heads,
+            dim,
+            stride,
+            t,
+            (dim as f32).sqrt(),
+        )?;
+    }
+    let cnts: Vec<i32> = completes.iter().map(|&c| c as i32).collect();
+    let cnt = ws.take_i32(e, "idxrows.cnt", &cnts, 0)?;
+    let mut sel = ws.take_i32_slot(e, "idxrows.sel", t * budget, 0)?;
+    {
+        let f = e.func("qsa_index_topk_u32");
+        let cfg = LaunchConfig {
+            grid_dim: (t as u32, 1, 1),
+            block_dim: (1024, 1, 1),
+            shared_mem_bytes: 0,
+        };
+        let (st, bu, ro) = (stride as i32, budget as i32, t as i32);
+        let stream = e.gpu.stream();
+        let mut b = stream.launch_builder(&f);
+        b.arg(&scores)
+            .arg(&cnt)
+            .arg(&mut sel)
+            .arg(&st)
+            .arg(&bu)
+            .arg(&ro);
+        unsafe {
+            b.launch(cfg)?;
+        }
+    }
+    let mut counts = Vec::with_capacity(t);
+    let mut off = 0usize;
+    for (i, &complete) in completes.iter().enumerate() {
+        let visible = base_pos + i + 1;
+        let count = budget * bs + (visible - complete * bs);
+        if all_pos.len() < off + count {
+            return Err("idxrows: position buffer too short".into());
+        }
+        let selv = sel.slice(i * budget..(i + 1) * budget);
+        let mut pv = all_pos.slice_mut(off..off + count);
+        let f = e.func("q4e_idx_dec_positions");
+        let cfg = LaunchConfig {
+            grid_dim: (count.div_ceil(256) as u32, 1, 1),
+            block_dim: (256, 1, 1),
+            shared_mem_bytes: 0,
+        };
+        let (bu, bsi, co, vi) = (budget as i32, bs as i32, complete as i32, visible as i32);
+        let stream = e.gpu.stream();
+        let mut b = stream.launch_builder(&f);
+        b.arg(&selv)
+            .arg(&bu)
+            .arg(&bsi)
+            .arg(&co)
+            .arg(&vi)
+            .arg(&mut pv);
+        unsafe {
+            b.launch(cfg)?;
+        }
+        counts.push(count);
+        off += count;
+    }
+    ws.put_f32("idxrows.q", q_all);
+    ws.put_f32("idxrows.p1", row1);
+    ws.put_f32("idxdec.q", q_dev);
+    ws.put_f32("idxrows.sc", scores);
+    ws.put_i32("idxrows.cnt", cnt);
+    ws.put_i32("idxrows.sel", sel);
+    Ok(counts)
+}
+
 #[allow(clippy::too_many_arguments)]
 fn idx_dec_select_dev(
     e: &Engine,
@@ -5758,6 +5949,29 @@ fn launch_qsa_index_score(
     }
     if rows > 65535 {
         return Err("qsa_index_score_f32: rows exceed grid.y (caller sub-batches)".into());
+    }
+    if rows > 1 && rows * heads <= 32 && head_dim <= 128 && idx_rows_on() {
+        let f = e.func("qsa_index_score_warp_rows_f32");
+        let cfg = LaunchConfig {
+            grid_dim: ((n_blocks * 32).div_ceil(256) as u32, 1, 1),
+            block_dim: (256, 1, 1),
+            shared_mem_bytes: 0,
+        };
+        let (h, hd, nb, r) = (heads as i32, head_dim as i32, n_blocks as i32, rows as i32);
+        let stream = e.gpu.stream();
+        let mut b = stream.launch_builder(&f);
+        b.arg(q)
+            .arg(pooled)
+            .arg(&mut *out)
+            .arg(&h)
+            .arg(&hd)
+            .arg(&nb)
+            .arg(&r)
+            .arg(&scale);
+        unsafe {
+            b.launch(cfg)?;
+        }
+        return Ok(());
     }
     if heads <= 32 && head_dim <= 128 {
         let f = e.func("qsa_index_score_warp_f32");
@@ -17101,7 +17315,24 @@ impl Qwen4ExpGpu {
             let mut all_pos = ws.take_i32_slot(e, "qsa.devpos.rows", t * per_row, 0)?;
             let mut counts = Vec::with_capacity(t);
             let mut off = 0usize;
-            for i in 0..t {
+            if idx_rows_on() && !idx_dec_audit_on() && t > 1 {
+                counts = idx_dec_select_dev_rows(
+                    e,
+                    ws,
+                    qsa,
+                    eps,
+                    &idx_proj,
+                    qk_width,
+                    raw_dev,
+                    pooled_dev,
+                    pooled_dev_rows,
+                    base_pos,
+                    pos_off,
+                    t,
+                    &mut all_pos,
+                )?;
+            }
+            for i in (if counts.is_empty() { 0 } else { t })..t {
                 e.copy_range_into(&mut row1, 0, &idx_proj, i * qk_width, qk_width)?;
                 let c = idx_dec_select_dev(
                     e,
