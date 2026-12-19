@@ -3462,44 +3462,36 @@ extern "C" __global__ void qsa_index_topk_u32(const float* __restrict__ scores,
         if (done_sh) break;
     }
     unsigned long long thr = prefix_sh;
-    // ---- ordered compaction: walk the row ASCENDING in blockDim tiles and append every
-    // block whose key is <= the threshold. Sequential tiles + a per-tile warp-ballot rank
-    // give ascending block order for free (no sort), which is the contract the host twin's
-    // `candidates.sort_unstable()` provides.
-    if (tid == 0) base_sh = 0u;
+    // ---- ordered compaction: thread j owns the contiguous slice [j*c, (j+1)*c) of the row,
+    // counts its keys <= thr, one block-wide exclusive scan of the counts gives each slice's
+    // output base, and every thread writes its slice's hits in ascending order. The same
+    // ascending block ids as walking the row tile by tile, with two barriers instead of four
+    // per 1,024 blocks.
+    __shared__ unsigned scan_sh[1024];
+    const int c = (n + nt - 1) / nt;
+    const int lo = tid * c;
+    const int hi = min(n, lo + c);
+    unsigned mine = 0u;
+    for (int i = lo; i < hi; i++) {
+        unsigned long long kk = ((unsigned long long)(~f32_total_asc_u32(s[i])) << 32) | (unsigned)i;
+        mine += (kk <= thr) ? 1u : 0u;
+    }
+    scan_sh[tid] = mine;
     __syncthreads();
-    int lane = tid & 31;
-    int warp = tid >> 5;
-    int nwarps = (nt + 31) >> 5;
-    for (int t0 = 0; t0 < n; t0 += nt) {
-        int i = t0 + tid;
-        int p = 0;
-        if (i < n) {
-            unsigned long long kk =
-                ((unsigned long long)(~f32_total_asc_u32(s[i])) << 32) | (unsigned)i;
-            p = (kk <= thr) ? 1 : 0;
+    // Hillis-Steele inclusive scan over nt (<= 1024) counts.
+    for (int o = 1; o < nt; o <<= 1) {
+        unsigned v = (tid >= o) ? scan_sh[tid - o] : 0u;
+        __syncthreads();
+        scan_sh[tid] += v;
+        __syncthreads();
+    }
+    unsigned pos = scan_sh[tid] - mine;
+    for (int i = lo; i < hi && pos < (unsigned)budget; i++) {
+        unsigned long long kk = ((unsigned long long)(~f32_total_asc_u32(s[i])) << 32) | (unsigned)i;
+        if (kk <= thr) {
+            out[(size_t)row * budget + pos] = i;
+            pos++;
         }
-        unsigned mask = __ballot_sync(0xffffffffu, p);
-        unsigned r = (unsigned)__popc(mask & ((1u << lane) - 1u));
-        if (lane == 0) wcnt[warp] = (unsigned)__popc(mask);
-        __syncthreads();
-        if (tid == 0) {
-            unsigned run = 0u;
-            for (int w = 0; w < nwarps; w++) {
-                unsigned c = wcnt[w];
-                wcnt[w] = run;
-                run += c;
-            }
-            tile_total = run;
-        }
-        __syncthreads();
-        if (p) {
-            unsigned pos = base_sh + wcnt[warp] + r;
-            if (pos < (unsigned)budget) out[(size_t)row * budget + pos] = i;
-        }
-        __syncthreads();
-        if (tid == 0) base_sh += tile_total;
-        __syncthreads();
     }
 }
 
