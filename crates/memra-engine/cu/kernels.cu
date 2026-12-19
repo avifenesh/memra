@@ -3495,6 +3495,154 @@ extern "C" __global__ void qsa_index_topk_u32(const float* __restrict__ scores,
     }
 }
 
+// Multi-CTA exact top-k: grid (C, rows), 256 threads, each thread holds IPT keys in registers.
+// Selects the k smallest keys of (~asc(score) << 32 | index), i.e. the same set as qsa_index_topk_u32,
+// written in ascending index order. CTAs of one row meet at a per-row barrier in global memory.
+#define MC_T 256
+#define MC_IPT 16
+static __device__ __forceinline__ void mc_row_barrier(unsigned* cnt, volatile unsigned* gen, unsigned C) {
+    __syncthreads();
+    if (threadIdx.x == 0) {
+        unsigned g = *gen;
+        __threadfence();
+        if (atomicInc(cnt, C - 1) == C - 1) {
+            atomicAdd((unsigned*)gen, 1u);
+        } else {
+            while (*gen == g) { }
+        }
+        __threadfence();
+    }
+    __syncthreads();
+}
+extern "C" __global__ void __launch_bounds__(MC_T) qsa_index_topk_mcta_u32(
+        const float* __restrict__ scores, const int* __restrict__ complete, int* __restrict__ out,
+        int stride, int budget, int rows, unsigned* __restrict__ bar, unsigned* __restrict__ ghist) {
+    const int row = blockIdx.y;
+    const unsigned C = gridDim.x;
+    const int cta = blockIdx.x;
+    const int tid = threadIdx.x;
+    if (row >= rows) return;
+    const int n = complete[row];
+    const int k = budget < n ? budget : n;
+    if (k <= 0) return;   // uniform across the row's CTAs: no barrier is entered
+    unsigned* cnt = bar + row * 2;
+    volatile unsigned* gen = (volatile unsigned*)(bar + row * 2 + 1);
+    // ghist layout: [rows][C][256] per-CTA counts (rewritten every pass after a barrier).
+    unsigned* my_h = ghist + ((size_t)row * C + cta) * 256;
+    const float* s = scores + (size_t)row * stride;
+    const int per_cta = MC_T * MC_IPT;
+    const int base = cta * per_cta + tid * MC_IPT;   // thread owns a contiguous slice
+    unsigned key[MC_IPT];
+    #pragma unroll
+    for (int u = 0; u < MC_IPT; u++) {
+        int i = base + u;
+        key[u] = i < n ? ~f32_total_asc_u32(s[i]) : 0xffffffffu;
+    }
+    __shared__ unsigned hist[256];
+    __shared__ unsigned prefix_sh, need_sh, done_sh, wsum[MC_T / 32];
+    unsigned T, m;
+    if (k >= n) {
+        T = 0xffffffffu; m = 0xffffffffu;
+    } else {
+        if (tid == 0) { prefix_sh = 0u; need_sh = (unsigned)k; done_sh = 0u; }
+        for (int pass = 0; pass < 4; pass++) {
+            const int shift = 24 - 8 * pass;
+            const unsigned hi_mask = pass == 0 ? 0u : (0xffffffffu << (shift + 8));
+            hist[tid] = 0u;
+            __syncthreads();
+            const unsigned pref = prefix_sh;
+            #pragma unroll
+            for (int u = 0; u < MC_IPT; u++) {
+                // padding keys (i >= n) are excluded explicitly
+                if (base + u < n && (key[u] & hi_mask) == (pref & hi_mask))
+                    atomicAdd(&hist[(key[u] >> shift) & 0xffu], 1u);
+            }
+            __syncthreads();
+            my_h[tid] = hist[tid];
+            mc_row_barrier(cnt, gen, C);
+            // every CTA sums the row's C histograms identically
+            unsigned tot = 0u;
+            for (unsigned c = 0; c < C; c++)
+                tot += ((volatile unsigned*)ghist)[((size_t)row * C + c) * 256 + tid];
+            // exclusive scan over 256 bins (warp shuffles + warp sums)
+            unsigned v = tot;
+            const int lane = tid & 31, w = tid >> 5;
+            #pragma unroll
+            for (int o = 1; o < 32; o <<= 1) { unsigned y = __shfl_up_sync(0xffffffffu, v, o); if (lane >= o) v += y; }
+            if (lane == 31) wsum[w] = v;
+            __syncthreads();
+            unsigned wb = 0u;
+            for (int j = 0; j < w; j++) wb += wsum[j];
+            const unsigned incl = wb + v, excl = incl - tot;
+            const unsigned need = need_sh;
+            __syncthreads();
+            if (excl < need && incl >= need) {
+                need_sh = need - excl;
+                prefix_sh = pref | ((unsigned)tid << shift);
+                if (tot == need - excl) { prefix_sh |= shift > 0 ? ((1u << shift) - 1u) : 0u; done_sh = 1u; }
+            }
+            // second barrier: nobody may overwrite my_h for the next pass before all CTAs summed
+            mc_row_barrier(cnt, gen, C);
+            if (done_sh) break;
+        }
+        T = prefix_sh;
+        m = done_sh ? 0xffffffffu : need_sh;   // ties at T: take the first m by index
+    }
+    // ---- ordered compaction across the row
+    unsigned lt = 0u, eq = 0u;
+    #pragma unroll
+    for (int u = 0; u < MC_IPT; u++) {
+        if (base + u < n) { lt += key[u] < T; eq += key[u] == T; }
+    }
+    // block scan of (lt, eq) packed? keep two scans via shuffles
+    __shared__ unsigned slt[MC_T / 32], seq[MC_T / 32], cta_tot[2];
+    const int lane = tid & 31, w = tid >> 5;
+    unsigned a = lt, b = eq;
+    #pragma unroll
+    for (int o = 1; o < 32; o <<= 1) {
+        unsigned ya = __shfl_up_sync(0xffffffffu, a, o), yb = __shfl_up_sync(0xffffffffu, b, o);
+        if (lane >= o) { a += ya; b += yb; }
+    }
+    if (lane == 31) { slt[w] = a; seq[w] = b; }
+    __syncthreads();
+    unsigned wa = 0u, wbq = 0u;
+    for (int j = 0; j < w; j++) { wa += slt[j]; wbq += seq[j]; }
+    unsigned lt_before = wa + a - lt, eq_before = wbq + b - eq;
+    if (tid == MC_T - 1) { cta_tot[0] = wa + a; cta_tot[1] = wbq + b; }
+    __syncthreads();
+    // publish CTA totals, meet, then sum the totals of the CTAs before me
+    if (tid == 0) { my_h[0] = cta_tot[0]; my_h[1] = cta_tot[1]; }
+    mc_row_barrier(cnt, gen, C);
+    if (tid < 32) {
+        unsigned pa = 0u, pb = 0u;
+        for (int c = tid; c < cta; c += 32) {
+            pa += ((volatile unsigned*)ghist)[((size_t)row * C + c) * 256 + 0];
+            pb += ((volatile unsigned*)ghist)[((size_t)row * C + c) * 256 + 1];
+        }
+        #pragma unroll
+        for (int o = 16; o > 0; o >>= 1) { pa += __shfl_xor_sync(0xffffffffu, pa, o); pb += __shfl_xor_sync(0xffffffffu, pb, o); }
+        if (tid == 0) { cta_tot[0] = pa; cta_tot[1] = pb; }
+    }
+    __syncthreads();
+    lt_before += cta_tot[0]; eq_before += cta_tot[1];
+    int* o = out + (size_t)row * budget;
+    #pragma unroll
+    for (int u = 0; u < MC_IPT; u++) {
+        int i = base + u;
+        if (i < n) {
+            unsigned kk = key[u];
+            bool sel = kk < T || (kk == T && eq_before < m);
+            if (sel) {
+                unsigned pos = lt_before + (eq_before < m ? eq_before : m);
+                if (pos < (unsigned)budget) o[pos] = i;
+            }
+            lt_before += kk < T; eq_before += kk == T;
+        }
+    }
+    // keep ghist reusable: the next launch's first barrier separates its writes from these reads
+    mc_row_barrier(cnt, gen, C);
+}
+
 // ---- Row-window column-slice copy (devtwin indexer cache): dst[dst_row + r][0..width)
 // = src[r*src_stride + src_col ..], r in [0, rows). Pure element moves — exact bytes,
 // no arithmetic; appends the k-part of the indexer projection rows to the DEVICE

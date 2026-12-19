@@ -3509,6 +3509,13 @@ const SDPA_MASK_TKV_BOUND: usize = 12288;
 /// prefill (receipts in research/qwen4exp-bringup-20260829/yarn/). Rollback:
 /// `MEMRA_Q4E_SEAMS=idxdev=0`.
 static IDX_DEV: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
+/// Multi-CTA exact indexer top-k for the batched decode rows (`MEMRA_Q4E_IDX_TOPK_MC=1`):
+/// the same selected blocks in the same order as `qsa_index_topk_u32`, spread over
+/// C CTAs per row instead of one SM per row.
+fn idx_topk_mc_on() -> bool {
+    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *ON.get_or_init(|| std::env::var("MEMRA_Q4E_IDX_TOPK_MC").is_ok_and(|v| v == "1"))
+}
 fn idx_dev_on() -> bool {
     IDX_DEV.load(std::sync::atomic::Ordering::Relaxed)
 }
@@ -5010,7 +5017,36 @@ fn idx_dec_select_dev_rows(
     let cnts: Vec<i32> = completes.iter().map(|&c| c as i32).collect();
     let cnt = ws.take_i32(e, "idxrows.cnt", &cnts, 0)?;
     let mut sel = ws.take_i32_slot(e, "idxrows.sel", t * budget, 0)?;
-    {
+    // Multi-CTA selection: C CTAs per row (keys in registers, 16 per thread), per-row
+    // barriers in global memory. Every CTA must be resident at once, so it runs only when
+    // the grid fits one CTA per SM; otherwise the one-CTA-per-row kernel below.
+    let mc_ctas = stride.div_ceil(256 * 16);
+    if idx_topk_mc_on() && mc_ctas >= 2 && mc_ctas * t <= crate::fa_sm_count().max(1) as usize {
+        let bar = ws.take_i32(e, "idxrows.bar", &vec![0i32; 2 * t], 0)?;
+        let mut gh = ws.take_i32_slot(e, "idxrows.gh", t * mc_ctas * 256, 0)?;
+        let f = e.func("qsa_index_topk_mcta_u32");
+        let cfg = LaunchConfig {
+            grid_dim: (mc_ctas as u32, t as u32, 1),
+            block_dim: (256, 1, 1),
+            shared_mem_bytes: 0,
+        };
+        let (st, bu, ro) = (stride as i32, budget as i32, t as i32);
+        let stream = e.gpu.stream();
+        let mut b = stream.launch_builder(&f);
+        b.arg(&scores)
+            .arg(&cnt)
+            .arg(&mut sel)
+            .arg(&st)
+            .arg(&bu)
+            .arg(&ro)
+            .arg(&bar)
+            .arg(&mut gh);
+        unsafe {
+            b.launch(cfg)?;
+        }
+        ws.put_i32("idxrows.bar", bar);
+        ws.put_i32("idxrows.gh", gh);
+    } else {
         let f = e.func("qsa_index_topk_u32");
         let cfg = LaunchConfig {
             grid_dim: (t as u32, 1, 1),
