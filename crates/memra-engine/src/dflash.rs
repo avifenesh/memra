@@ -2781,6 +2781,7 @@ impl DflashDraft {
         pos_d: &CudaSlice<i32>,
         meta: &CudaSlice<i32>,
         b: usize,
+        long: bool,
     ) -> Result<CudaSlice<f32>, Box<dyn std::error::Error>> {
         let c = &self.cfg;
         let (h, nh, nkv, hd) = (c.hidden, c.n_head, c.n_kv, c.head_dim);
@@ -2821,6 +2822,7 @@ impl DflashDraft {
                 scale,
                 true,
                 c.sliding_window,
+                long,
             )?;
             let o = self.mm(e, &l.wo, &attn, b, nh * hd, h)?;
             let o = self.d2_conv_finish(e, &d2.attn_conv[li], &o, &attn_dyn, b)?;
