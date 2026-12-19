@@ -439,14 +439,17 @@ def c_program(text):
         if match.lastgroup == "open":
             raise ValueError("unterminated comment or literal")
         return " " if match.group("comment") else match.group(0)
-    if 'R"' in text:
-        raise ValueError("raw string: line splicing does not apply inside it")
     text = text.replace("\r\n", "\n")
     # A lone CR ends a line for the compiler; form feed and vertical tab may sit between a
     # splicing backslash and its newline; `??/` is a backslash where trigraphs are on.
     if any(mark in text for mark in ("\r", "\f", "\v", "\0", "??/")):
         raise ValueError("a character that changes where a line ends")
-    spliced = re.sub(r"\\[ \t]*\n", "", text)
+    # GCC splices a backslash with blanks after it, the standard before C++23 does not.
+    if re.search(r"\\[ \t]+(?:\n|\Z)", text):
+        raise ValueError("a backslash followed by blanks")
+    spliced = text.replace("\\\n", "")
+    if 'R"' in spliced:  # after splicing, which can join the two characters
+        raise ValueError("raw string: line splicing does not apply inside it")
     lines = (line.rstrip(" \t") for line in _C_LEXEME.sub(strip, spliced).split("\n"))
     return [line for line in lines if line]
 
@@ -505,7 +508,8 @@ def unchanged_program(change, kind):
         return None
     try:
         same = reduce(old) == reduce(new)
-    except (ValueError, SyntaxError, IndexError, RecursionError):  # TOMLDecodeError is a ValueError
+    # TOMLDecodeError is a ValueError; a rules file of the wrong shape raises the type errors.
+    except (ValueError, SyntaxError, IndexError, RecursionError, TypeError, AttributeError):
         return None
     return why + ": no result can change" if same else None
 

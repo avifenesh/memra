@@ -395,6 +395,8 @@ class NonResultEdits(unittest.TestCase):
                   ("// header", "// header \\\x0c"),              # splices the next line into the comment
                   ("// header", "// header \\\x0b"),
                   ("// header", "// header ??/"),
+                  ("// header", "// header \\ "),                  # blanks after the backslash
+                  ("int tail", 'const char *s = R\\\n"(a)";\nint tail'),  # raw string once spliced
                   ("// trailing", "// trailing\rint extra;"),     # a lone CR ends the comment
                   ("int tail", 'const char *s = R"(a)";\nint tail'))
 
@@ -432,6 +434,10 @@ class NonResultEdits(unittest.TestCase):
                   ('class = "gate"\nwhy = "a release battery binary"',
                    'class = "cpu"\nwhy = "a release battery binary"'),
                   ('roster = ["qwen/qwen3.8-27b"]', 'roster = []'))
+
+    def test_a_rules_file_of_the_wrong_shape_is_not_judged(self):
+        broken = ci.Change(ci.RULES_PATH, old_text="rule = []\n", new_text="rule = [1]\n")
+        self.assertIsNone(ci.unchanged_program(broken, "gate"))
 
     def test_manifest_comments(self):
         self.no_evidence("Cargo.toml", ("# workspace", "# the workspace"))
