@@ -4830,6 +4830,18 @@ extern "C" __global__ void qmatvec_w8s_mma4_f32(
     w8s_mma_body<4>(q, s, x, y0, y1, y2, y3, r0, r1, r2, r3, in_f, t, xs);
 }
 
+// w8sdiet: bf16 rows of an int8 w8s slab (q * scale, round to nearest even), for prefill GEMMs.
+extern "C" __global__ void w8s_rows_to_bf16(const signed char* __restrict__ q,
+                                            const float* __restrict__ s,
+                                            unsigned short* __restrict__ out, long total, int in_f) {
+    const long i = (long)blockIdx.x * blockDim.x + threadIdx.x;
+    if (i >= total) return;
+    const long r = i / in_f;
+    const int c = (int)(i - r * in_f);
+    const float v = (float)q[i] * s[r * (in_f >> 5) + (c >> 5)];
+    out[i] = __bfloat16_as_ushort(__float2bfloat16(v));
+}
+
 // One thread per 32-weight group of a bf16 slab: absmax / 127 scale (f32), round to nearest.
 extern "C" __global__ void w8s_encode_bf16(const unsigned short* __restrict__ w,
                                            signed char* __restrict__ q, float* __restrict__ s,

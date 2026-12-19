@@ -8777,6 +8777,89 @@ fn w8s_check(e: &Engine, w: &CudaSlice<u8>, slab: &W8sSlab) -> Res<f32> {
 }
 
 /// Build and register the int8 copy of every dense trunk twin (QSA, GDN, shared expert).
+/// `MEMRA_Q4E_W8S_DIET=1`: after the w8s slabs are built, drop the bf16 twins they copy
+/// (about 2.95 GiB on the EXL3 24 GB build) and serve every use from the int8 slab: decode and
+/// verify rows on the w8s kernels, prefill GEMM chunks from bf16 rows rebuilt per matrix.
+/// Prefill then reads the same int8 weights decode reads.
+fn w8s_diet_on() -> bool {
+    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *ON.get_or_init(|| std::env::var("MEMRA_Q4E_W8S_DIET").as_deref() == Ok("1"))
+}
+
+/// The int8 slab behind a `w8sdiet` placeholder.
+fn w8s_diet_slab(e: &Engine, w: &CudaSlice<u8>) -> Res<Option<std::sync::Arc<W8sSlab>>> {
+    let key = w.device_ptr(&e.gpu.stream()).0;
+    let guard = w8_twins()
+        .lock()
+        .map_err(|_| "trunkw8 twin lock poisoned")?;
+    Ok(match guard.get(&key) {
+        Some(W8Entry::W8s { slab, .. }) => Some(slab.clone()),
+        _ => None,
+    })
+}
+
+/// Replace every trunk bf16 twin that has a w8s slab by a 256-byte placeholder (see
+/// `w8s_diet_on`). Returns bytes freed.
+fn w8s_diet(e: &Engine, layers: &mut [LayerW]) -> Res<usize> {
+    if !w8s_diet_on() || !w8s_on() {
+        return Ok(0);
+    }
+    let mut freed = 0usize;
+    let mut one = |slot: &mut Option<CudaSlice<u8>>| -> Res<()> {
+        let Some(w) = slot.as_ref() else {
+            return Ok(());
+        };
+        let old = w.device_ptr(&e.gpu.stream()).0;
+        let Some(slab) = w8s_slab_of(e, w) else {
+            return Ok(());
+        };
+        if slab.four {
+            return Ok(());
+        }
+        let placeholder = e.alloc_u8(256)?;
+        let key = placeholder.device_ptr(&e.gpu.stream()).0;
+        {
+            let mut m = w8s_slabs().lock().map_err(|_| "w8s lock poisoned")?;
+            m.remove(&old);
+            m.insert(key, slab.clone());
+        }
+        w8_twins()
+            .lock()
+            .map_err(|_| "trunkw8 twin lock poisoned")?
+            .insert(
+                key,
+                W8Entry::W8s {
+                    in_f: slab.in_f,
+                    rows: slab.rows,
+                    slab,
+                },
+            );
+        freed += w.len().saturating_sub(256);
+        *slot = Some(placeholder);
+        Ok(())
+    };
+    for lw in layers.iter_mut() {
+        match &mut lw.mixer {
+            MixerW::Qsa(q) => {
+                one(&mut q.proj_b16)?;
+                one(&mut q.wo_b16)?;
+            }
+            MixerW::Gdn(g) => {
+                one(&mut g.proj_b16)?;
+                one(&mut g.out_b16)?;
+            }
+        }
+        one(&mut lw.moe.shared_gu_b16)?;
+        one(&mut lw.moe.shared_down_b16)?;
+    }
+    e.gpu.stream().synchronize()?;
+    eprintln!(
+        "[w8sdiet] dropped {:.3} GiB of bf16 trunk twins",
+        freed as f64 / (1u64 << 30) as f64
+    );
+    Ok(freed)
+}
+
 fn w8s_register(e: &Engine, layers: &[LayerW], hidden: usize) -> Res<()> {
     if !w8s_on() {
         return Ok(());
@@ -8945,6 +9028,13 @@ fn trunk_w8_on() -> bool {
 /// (a stacked projection's parts), since a planar mirror cannot be sliced by rows.
 enum W8Entry {
     Twin(usize, CudaSlice<u8>),
+    /// `w8sdiet`: the bf16 twin was dropped; its w8s int8 slab serves decode and verify rows
+    /// on the w8s kernels, and prefill rebuilds bf16 rows from it.
+    W8s {
+        in_f: usize,
+        rows: usize,
+        slab: std::sync::Arc<W8sSlab>,
+    },
     Resident {
         in_f: usize,
         rows: usize,
@@ -8967,7 +9057,7 @@ pub fn trunk_w8_bytes() -> usize {
             g.values()
                 .map(|v| match v {
                     W8Entry::Twin(_, q) => q.len(),
-                    W8Entry::Resident { .. } => 0,
+                    W8Entry::Resident { .. } | W8Entry::W8s { .. } => 0,
                 })
                 .sum()
         })
@@ -8978,7 +9068,9 @@ pub fn trunk_w8_bytes() -> usize {
 fn w8_resident(e: &Engine, w: &CudaSlice<u8>) -> Option<(usize, usize)> {
     let key = w.device_ptr(&e.gpu.stream()).0;
     match w8_twins().lock().ok()?.get(&key) {
-        Some(W8Entry::Resident { in_f, rows, .. }) => Some((*in_f, *rows)),
+        Some(W8Entry::Resident { in_f, rows, .. }) | Some(W8Entry::W8s { in_f, rows, .. }) => {
+            Some((*in_f, *rows))
+        }
         _ => None,
     }
 }
@@ -9046,6 +9138,29 @@ fn w8_rows_bf16(
     row_off: usize,
     n: usize,
 ) -> Res<CudaSlice<u8>> {
+    if let Some(slab) = w8s_diet_slab(e, w)? {
+        if slab.four || row_off + n > slab.rows || slab.in_f != in_f {
+            return Err("w8sdiet: bf16 rows outside the int8 slab".into());
+        }
+        let mut out = e.alloc_u8_uninit(n * in_f * 2)?;
+        let qv = slab.q.slice(row_off * in_f..(row_off + n) * in_f);
+        let sv = slab.s.slice(row_off * in_f / 32..(row_off + n) * in_f / 32);
+        let total = (n * in_f) as i64;
+        let inf = in_f as i32;
+        let f = e.func("w8s_rows_to_bf16");
+        let cfg = LaunchConfig {
+            grid_dim: ((total as u64).div_ceil(256) as u32, 1, 1),
+            block_dim: (256, 1, 1),
+            shared_mem_bytes: 0,
+        };
+        let stream = e.gpu.stream();
+        let mut b = stream.launch_builder(&f);
+        b.arg(&qv).arg(&sv).arg(&mut out).arg(&total).arg(&inf);
+        unsafe {
+            b.launch(cfg)?;
+        }
+        return Ok(out);
+    }
     let key = w.device_ptr(&e.gpu.stream()).0;
     let guard = w8_twins()
         .lock()
@@ -9157,6 +9272,13 @@ fn w8_matvec_multi(
     x: &CudaSlice<f32>,
     parts: &[(u64, usize)],
 ) -> Res<bool> {
+    if let Some(slab) = w8s_diet_slab(e, w)? {
+        if parts.is_empty() || parts.len() > 4 || x.len() < in_f {
+            return Ok(false);
+        }
+        w8s_launch(e, &slab, 0, x, in_f, parts, 1)?;
+        return Ok(true);
+    }
     if parts.is_empty() || parts.len() > 4 || !matches!(in_f, 1024 | 2048 | 4096) || x.len() < in_f
     {
         return Ok(false);
@@ -9221,6 +9343,13 @@ fn w8_matvec_multi_t(
     parts: &[(u64, usize)],
     t: usize,
 ) -> Res<bool> {
+    if let Some(slab) = w8s_diet_slab(e, w)? {
+        if !(1..=12).contains(&t) || parts.is_empty() || parts.len() > 4 || x.len() < t * in_f {
+            return Ok(false);
+        }
+        w8s_launch(e, &slab, 0, x, in_f, parts, t)?;
+        return Ok(true);
+    }
     if !w8t_on()
         || !(2..=8).contains(&t)
         || parts.is_empty()
@@ -9344,6 +9473,22 @@ fn w8_matvec(
     let stream = e.gpu.stream();
     let key = w.device_ptr(&stream).0;
     let rb = Engine::q8_0_row_bytes(in_f);
+    if let Some(slab) = w8s_diet_slab(e, w)? {
+        if t > 12 {
+            return Ok(false);
+        }
+        let staged;
+        let xr: &CudaSlice<f32> = if x_off == 0 {
+            x
+        } else {
+            let mut b = e.uninit(t * in_f)?;
+            e.copy_range_into(&mut b, 0, x, x_off, t * in_f)?;
+            staged = b;
+            &staged
+        };
+        w8s_launch(e, &slab, row_off, xr, in_f, &[(y_ptr, out_f)], t)?;
+        return Ok(true);
+    }
     let mut guard = w8_twins()
         .lock()
         .map_err(|_| "trunkw8 twin lock poisoned")?;
@@ -14166,6 +14311,9 @@ impl Qwen4ExpGpu {
             false,
         )?;
         w8s_register(e, &layers, hidden)?;
+        #[allow(unused_mut)]
+        let mut layers = layers;
+        w8s_diet(e, &mut layers)?;
         if proj_b16_on() {
             let (mut idx, mut n) = (0, 0);
             for l in &layers {
