@@ -7944,6 +7944,45 @@ extern "C" __global__ void qsa_index_score_warp_f32(const float* __restrict__ q,
     if (lane == 0) out[(size_t)row * n_blocks + gw] = __fdiv_rn(score, scale);
 }
 
+// idxrows: qsa_index_score_warp_f32 for up to 32 / heads query rows per warp. Lane
+// (row * heads + h) runs the single-row kernel's head-h chain for that row (d ascending, IEEE
+// mul then add), each warp stages its key row ONCE for every row, and lane `row` folds the
+// row's relu terms in head order: per-(row, block) bit-identical to the single-row kernel.
+// grid ceil(n_blocks*32/256), block 256. rows * heads <= 32, head_dim <= 128.
+extern "C" __global__ void qsa_index_score_warp_rows_f32(const float* __restrict__ q,
+                                                        const float* __restrict__ pooled,
+                                                        float* __restrict__ out,
+                                                        int heads, int head_dim, int n_blocks,
+                                                        int rows, float scale) {
+    __shared__ float sq[128][33];
+    __shared__ float sk[8][128];
+    int warp = threadIdx.x >> 5, lane = threadIdx.x & 31;
+    const int nq = rows * heads;
+    for (int i = threadIdx.x; i < nq * head_dim; i += blockDim.x) {
+        int l = i / head_dim, d = i - l * head_dim;  // l = row * heads + h (q rows are [row][h][d])
+        sq[d][l] = q[i];
+    }
+    int gw = blockIdx.x * (blockDim.x >> 5) + warp;
+    bool live = gw < n_blocks;
+    if (live) {
+        const float* k = pooled + (size_t)gw * head_dim;
+        for (int d = lane; d < head_dim; d += 32) sk[warp][d] = k[d];
+    }
+    __syncthreads();
+    if (!live) return;
+    float dot = 0.0f;
+    if (lane < nq) {
+        for (int d = 0; d < head_dim; d++) dot = __fadd_rn(dot, __fmul_rn(sq[d][lane], sk[warp][d]));
+    }
+    float r = fmaxf(dot, 0.0f);
+    float score = 0.0f;
+    for (int h = 0; h < heads; h++) {
+        int src = (lane < rows ? lane : 0) * heads + h;
+        score = __fadd_rn(score, __shfl_sync(0xffffffffu, r, src));
+    }
+    if (lane < rows) out[(size_t)lane * n_blocks + gw] = __fdiv_rn(score, scale);
+}
+
 // Verify-width twin of q4e_w8_row (w8t seam): the row's weight blocks load ONCE (all NB in flight)
 // and feed T token columns; column c runs q4e_w8_row's exact chain (same blk order, same
 // acc += dw * ad * (float)s, same shfl_xor tree) against activation row c — every column is
