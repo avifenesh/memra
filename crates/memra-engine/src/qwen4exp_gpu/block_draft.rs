@@ -477,9 +477,20 @@ impl Qwen4ExpGpu {
                 last = logits;
             }
             if let Some(s) = &mut d2 {
-                let at = Instant::now();
-                s.taps.ingest(e, s.draft, &mut s.kv, state.pos)?;
-                report.draft_prefill_ms += at.elapsed().as_secs_f64() * 1000.;
+                // The drafter attends a sliding window: a prompt row before the last window
+                // that a decode query can see is never read. Skip those chunks and start the
+                // draft KV cold (floor) at the first chunk that reaches the window.
+                let window = s.draft.cfg.window_rows();
+                let from = prompt.len().saturating_sub(window) / chunk * chunk;
+                let start = state.pos - ids.len();
+                if state.pos > from {
+                    let at = Instant::now();
+                    if s.kv.len == 0 && start > 0 {
+                        s.kv = DflashKv::new_cold_at(e, &s.draft.cfg, state.capacity, start)?;
+                    }
+                    s.taps.ingest(e, s.draft, &mut s.kv, state.pos)?;
+                    report.draft_prefill_ms += at.elapsed().as_secs_f64() * 1000.;
+                }
             }
         }
         if last.len() != self.vocab || !last[..vocab].iter().all(|v| v.is_finite()) {
