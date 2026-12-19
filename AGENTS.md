@@ -112,7 +112,7 @@ The pre-push hook (`tools/hooks/pre-push`) refuses a push on perf-board drift, t
 
 ## Match validation to the changed behavior
 
-GitHub runners have no GPU. `.github/workflows/ci-public.yml` routes owner PRs and main pushes to thin lint/build and source-bound merge validation; external PRs, the daily default-branch run and release/publish dependencies run the complete CPU inventory in `.github/workflows/ci.yml`. `tools/validation_plan.py` maps changes to suites, and unknown ownership expands or refuses. Run the owner change's affected functional tests locally before pushing. GitHub does not enforce `ci/merge-result` until a protection rule requires it. nvcc compilation needs no GPU.
+GitHub runners have no GPU. `.github/workflows/ci-public.yml` routes owner PRs and main pushes to thin lint/build and source-bound merge validation; external PRs, the daily default-branch run and release/publish dependencies run the complete CPU inventory in `.github/workflows/ci.yml`. `tools/validation_plan.py` maps changes to suites, and unknown ownership expands or refuses. Run the owner change's affected functional tests locally before pushing. A ruleset on `main` requires a pull request and a green `ci/merge-result` on the exact pushed head, up to date with `main`, and has no bypass actors: a direct push is refused until that check passes. nvcc compilation needs no GPU.
 
 The GPU battery follows the change's content (owner, 2026-09-27: "we dont need to run full battery on every change, its depend on change content and what it touces."; 2026-11-02: "we can run regression tests once a day and fix per hardware instead of constantly running"):
 

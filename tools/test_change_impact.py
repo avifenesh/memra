@@ -415,9 +415,7 @@ class NonResultEdits(unittest.TestCase):
                          ('why = "CI workflow"', 'why = "the CI workflow"'),
                          ("# ---- build targets", "# ---- the build targets"),
                          ('note = "RTX 50-series', 'note = "The RTX 50-series'),
-                         ('"7200", "/tmp/memra-gpu.lock"', '"7200", "${HOME}/.local/state/memra-gpu.lock"')
-                         if '"7200", "/tmp/memra-gpu.lock"' in RULES_TEXT else
-                         ('"${HOME}/.local/state/memra-gpu.lock"', '"/var/lock/memra-gpu.lock"'))
+                         ('"7200", "${HOME}/.local/state/memra-gpu.lock"', '"7200", "/tmp/memra-gpu.lock"'))
         lock = re.search(r'lock = \["flock", "-w", "7200", "[^"]*"\]', RULES_TEXT).group(0)
         self.asks(path,
                   (lock, lock.replace("7200", "1")),

@@ -76,7 +76,8 @@ The commands and pass conditions of the CPU contracts and fixtures are in
 `trusted_public_ci.py result` checks every selected job and the contract execution receipt against
 the same commit; in full mode it requires `route` and `full` to succeed and `ci.yml` to report the
 exact head as validated. A skipped, failed or cancelled selected job, a stale receipt or a wrong
-commit fails it. It is not a required check until a branch protection rule requires it.
+commit fails it. The repository ruleset `main-pr-ci-merge-result` requires it on `main` (strict: the head must be up
+to date), together with a pull request, and lists no bypass actors.
 
 `tools/ci_merge_validation.json` binds the full command inventory, both workflows' bytes and the
 static merge guard inputs, so a changed command or a missing mapping cannot silently drop coverage;
