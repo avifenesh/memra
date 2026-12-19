@@ -28917,6 +28917,57 @@ impl Engine {
             0
         }
         .max(kv_floor);
+        if head_dim == 128 && sdpa_win_warp_on() && t_kv - kv_lo > 512 {
+            const S: usize = 8;
+            let mut part = self.uninit(t * n_head * S * 132)?;
+            let (nh, nhkv, ti, tkvi, cz, wi, lo, si) = (
+                n_head as i32,
+                n_head_kv as i32,
+                t as i32,
+                t_kv as i32,
+                causal as i32,
+                window as i32,
+                kv_lo as i32,
+                S as i32,
+            );
+            let stream = self.gpu.stream();
+            {
+                let f = self.func("sdpa_win_split_hd128_f32");
+                let cfg = LaunchConfig {
+                    grid_dim: (n_head as u32, t as u32, S as u32),
+                    block_dim: (128, 1, 1),
+                    shared_mem_bytes: 0,
+                };
+                let mut b = stream.launch_builder(&f);
+                b.arg(q)
+                    .arg(k)
+                    .arg(v)
+                    .arg(&mut part)
+                    .arg(&nh)
+                    .arg(&nhkv)
+                    .arg(&ti)
+                    .arg(&tkvi)
+                    .arg(&scale)
+                    .arg(&cz)
+                    .arg(&wi)
+                    .arg(&lo);
+                unsafe {
+                    b.launch(cfg)?;
+                }
+            }
+            let f = self.func("sdpa_win_combine_hd128_f32");
+            let cfg = LaunchConfig {
+                grid_dim: (n_head as u32, t as u32, 1),
+                block_dim: (32, 1, 1),
+                shared_mem_bytes: 0,
+            };
+            let mut b = stream.launch_builder(&f);
+            b.arg(&part).arg(o).arg(&nh).arg(&si);
+            unsafe {
+                b.launch(cfg)?;
+            }
+            return Ok(());
+        }
         if head_dim == 128 && sdpa_win_warp_on() {
             let f = self.func("sdpa_win_warp_hd128_f32");
             let cfg = LaunchConfig {
