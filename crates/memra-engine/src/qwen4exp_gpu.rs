@@ -2223,7 +2223,7 @@ fn idx_pf_select_dev(
         // parked in the step pool they would stay resident across layers.
         let mut scores_dev = e.uninit(n * batch_max)?;
         if idx_gemm_on() && n > 1 {
-            let sub = ((32usize << 20) / (heads * batch_max).max(1)).clamp(1, n);
+            let sub = (score_cap / (heads * batch_max).max(1)).clamp(1, n);
             let mut s_all = e.uninit(sub * heads * batch_max)?;
             let kview = mirror.slice(0..batch_max * dim);
             let mut r0 = 0;
@@ -8784,10 +8784,85 @@ fn w8s_check(e: &Engine, w: &CudaSlice<u8>, slab: &W8sSlab) -> Res<f32> {
 }
 
 /// Build and register the int8 copy of every dense trunk twin (QSA, GDN, shared expert).
+/// `w8sdiet` at load, one layer at a time: build the layer's w8s slabs and swap its bf16 twins
+/// for placeholders before the next layer loads, so the next layer's weights reuse the twins'
+/// blocks. Dropping all twins after the last layer left 8-50 MB holes inside pool chunks still
+/// holding live weights (1.3 GiB the pool could neither trim nor hand to a 143 MB KV buffer).
+fn w8s_layer_now(e: &Engine, lw: &mut LayerW, hidden: usize) -> Res<usize> {
+    if !w8s_on() || !w8s_diet_on() {
+        return Ok(0);
+    }
+    let mut plan: Vec<(&mut Option<CudaSlice<u8>>, usize)> = Vec::new();
+    let sff = lw
+        .moe
+        .shared_down_b16
+        .as_ref()
+        .map_or(0, |w| w.len() / (2 * hidden));
+    match &mut lw.mixer {
+        MixerW::Qsa(q) => {
+            let o_in = (q.attn.query_heads * q.attn.key_head_dim) as usize;
+            plan.push((&mut q.proj_b16, hidden));
+            plan.push((&mut q.wo_b16, o_in));
+        }
+        MixerW::Gdn(g) => {
+            let o_in = (g.plan.value_heads * g.plan.value_head_dim) as usize;
+            plan.push((&mut g.proj_b16, hidden));
+            plan.push((&mut g.out_b16, o_in));
+        }
+    }
+    plan.push((&mut lw.moe.shared_gu_b16, hidden));
+    plan.push((&mut lw.moe.shared_down_b16, sff));
+    let mut freed = 0usize;
+    for (slot, in_f) in plan {
+        let Some(w) = slot.as_ref() else { continue };
+        if in_f == 0 || in_f % 32 != 0 || w8s_slab_of(e, w).is_some() {
+            continue;
+        }
+        let slab = w8s_build(e, w, in_f)?;
+        let err = w8s_check(e, w, &slab)?;
+        if !(err <= 0.05) {
+            eprintln!(
+                "[w8s] refused a {}x{in_f} slab: max rel diff {err:.4}",
+                slab.rows
+            );
+            continue;
+        }
+        let slab = std::sync::Arc::new(slab);
+        let placeholder = e.alloc_u8(256)?;
+        let key = placeholder.device_ptr(&e.gpu.stream()).0;
+        w8s_slabs()
+            .lock()
+            .map_err(|_| "w8s lock poisoned")?
+            .insert(key, slab.clone());
+        w8_twins()
+            .lock()
+            .map_err(|_| "trunkw8 twin lock poisoned")?
+            .insert(
+                key,
+                W8Entry::W8s {
+                    in_f: slab.in_f,
+                    rows: slab.rows,
+                    slab,
+                },
+            );
+        freed += w.len().saturating_sub(256);
+        *slot = Some(placeholder);
+    }
+    e.gpu.stream().synchronize()?;
+    Ok(freed)
+}
+
 /// `MEMRA_Q4E_W8S_DIET=1`: after the w8s slabs are built, drop the bf16 twins they copy
 /// (about 2.95 GiB on the EXL3 24 GB build) and serve every use from the int8 slab: decode and
 /// verify rows on the w8s kernels, prefill GEMM chunks from bf16 rows rebuilt per matrix.
 /// Prefill then reads the same int8 weights decode reads.
+/// `MEMRA_Q4E_FA_Q8=1`: QSA masked prefill reads the q8_0 K/V cache directly
+/// (`fa_prefill_q8kv_pp_mask`), with no full-cache bf16 copy per chunk. Bit-identical.
+fn fa_q8_on() -> bool {
+    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *ON.get_or_init(|| std::env::var("MEMRA_Q4E_FA_Q8").as_deref() == Ok("1"))
+}
+
 pub(super) fn w8s_diet_on() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ON.get_or_init(|| std::env::var("MEMRA_Q4E_W8S_DIET").as_deref() == Ok("1"))
@@ -8817,6 +8892,9 @@ fn w8s_diet(e: &Engine, layers: &mut [LayerW]) -> Res<usize> {
             return Ok(());
         };
         let old = w.device_ptr(&e.gpu.stream()).0;
+        if w8s_diet_slab(e, w)?.is_some() {
+            return Ok(());
+        }
         let Some(slab) = w8s_slab_of(e, w) else {
             return Ok(());
         };
@@ -8860,9 +8938,14 @@ fn w8s_diet(e: &Engine, layers: &mut [LayerW]) -> Res<usize> {
         one(&mut lw.moe.shared_down_b16)?;
     }
     e.gpu.stream().synchronize()?;
+    // Hand the dropped twins' blocks back to the driver: left cached in the pool they are
+    // ~2.6 GiB of odd-sized holes, and a long request's per-layer KV needs large contiguous
+    // blocks.
+    let trimmed = e.pool_trim_to_zero();
     eprintln!(
-        "[w8sdiet] dropped {:.3} GiB of bf16 trunk twins",
-        freed as f64 / (1u64 << 30) as f64
+        "[w8sdiet] dropped {:.3} GiB of bf16 trunk twins (pool trim released {:.3} GiB)",
+        freed as f64 / (1u64 << 30) as f64,
+        trimmed as f64 / (1u64 << 30) as f64
     );
     Ok(freed)
 }
@@ -8899,6 +8982,12 @@ fn w8s_register(e: &Engine, layers: &[LayerW], hidden: usize) -> Res<()> {
         plan.push((&lw.moe.shared_down_b16, sff));
         for (slot, in_f) in plan {
             let Some(w) = slot else { continue };
+            if let Some(have) = w8s_slab_of(e, w) {
+                // built per layer at load (w8s_layer_now)
+                bytes += have.q.len() + 4 * have.s.len();
+                slabs += 1;
+                continue;
+            }
             if in_f == 0 || in_f % 32 != 0 {
                 continue;
             }
@@ -14242,6 +14331,7 @@ impl Qwen4ExpGpu {
             diet_stub(e, &mut output, &mut load_diet_freed)?;
         }
         let mut layers = Vec::with_capacity(plan.layers.len());
+        let mut w8s_layer_freed = 0usize;
         for layer in &plan.layers {
             let prefix = format!("trunk.layers.{}.", layer.index);
             let mut built = build_layer_w(
@@ -14258,6 +14348,7 @@ impl Qwen4ExpGpu {
             if diet_now {
                 diet_layer(e, &mut built, &mut load_diet_freed)?;
             }
+            w8s_layer_freed += w8s_layer_now(e, &mut built, hidden)?;
             layers.push(built);
         }
         // The MTP draft block (mtp-spec lane): built when its rows are present in the
@@ -14317,6 +14408,12 @@ impl Qwen4ExpGpu {
             rank,
             false,
         )?;
+        if w8s_layer_freed > 0 {
+            eprintln!(
+                "[w8sdiet] per-layer: dropped {:.3} GiB of bf16 trunk twins at load",
+                w8s_layer_freed as f64 / (1u64 << 30) as f64
+            );
+        }
         w8s_register(e, &layers, hidden)?;
         #[allow(unused_mut)]
         let mut layers = layers;
@@ -14784,6 +14881,12 @@ impl Qwen4ExpGpu {
         kv_engine: Option<&Engine>,
     ) -> Res<Qwen4ExpState> {
         let kv_e = kv_engine.unwrap_or(e);
+        if capacity >= 1 << 16 {
+            // A long state's per-layer KV wants large contiguous blocks: release what the
+            // pool holds cached first (see prefill_extend_ahead).
+            e.gpu.stream().synchronize()?;
+            e.pool_trim_to_zero();
+        }
         // Peer-resident KV is admissible only at smoke depth (see `peer_kv_max_cap`):
         // past the ceiling the block-list attention's scatter reads leave the reading
         // card's L2 behind and every selected position becomes a PCIe round trip.
@@ -14930,6 +15033,27 @@ impl Qwen4ExpGpu {
         let mut last = Vec::new();
         let pieces: Vec<&[u32]> = ids.chunks(chunk).collect();
         for (pi, piece) in pieces.iter().enumerate() {
+            // Past 64K positions each chunk's transients (bf16 K/V, indexer scores) and the
+            // growing indexer caches leave odd-sized blocks cached in the pool; hand them back
+            // so a 256K request's large allocations find contiguous memory.
+            if state.tokens.len() >= 1 << 16 {
+                e.gpu.stream().synchronize()?;
+                e.pool_trim_to_zero();
+            }
+            if state.tokens.len() % (1 << 15) < piece.len()
+                && std::env::var_os("MEMRA_Q4E_MEM_REPORT").is_some()
+            {
+                e.gpu.stream().synchronize()?;
+                let (reserved, used) = e.pool_reserved_used();
+                let (free, _) = e.ctx().mem_get_info().unwrap_or((0, 0));
+                eprintln!(
+                    "[mem] prefill at {}: pool reserved {:.2} GiB used {:.2} GiB, device free {:.2} GiB",
+                    state.tokens.len(),
+                    reserved as f64 / (1u64 << 30) as f64,
+                    used as f64 / (1u64 << 30) as f64,
+                    free as f64 / (1u64 << 30) as f64
+                );
+            }
             let is_last = pi + 1 == pieces.len();
             let head = if is_last {
                 HeadMode::LastRow
@@ -17459,9 +17583,32 @@ impl Qwen4ExpGpu {
                 let n_kv = t_kv * nkv * hd;
                 // q8q8 cache: dequantize straight to bf16 (the values the f32 -> bf16 pass would
                 // produce) and hand the masked kernel bf16 K/V — no f32 intermediates.
+                if let (QsaKvStore::Q8Q5 { k, v, v8: true }, true) = (&*kv, fa_q8_on()) {
+                    let mut attended = ws.take_f32(e, "qsa.att", t * nh * hd, 0)?;
+                    e.fa_prefill_masked_q8kv(
+                        &q,
+                        k,
+                        v,
+                        &mut attended,
+                        hd,
+                        nh,
+                        nkv,
+                        t,
+                        t_kv,
+                        scale,
+                        &keep_dev,
+                        words,
+                        q8_row_bytes(nkv * hd),
+                        v_row_bytes(true, nkv * hd),
+                    )?;
+                    return Ok(attended);
+                }
                 if let QsaKvStore::Q8Q5 { k, v, v8: true } = &*kv {
-                    let mut kb = e.alloc_u8_uninit(n_kv * 2)?;
-                    let mut vb = e.alloc_u8_uninit(n_kv * 2)?;
+                    // Parked in the step pool, grown by 1/8: a fresh pair per chunk and layer, each
+                    // a little larger than the last, fragmented the pool past ~150K positions.
+                    let need = n_kv * 2;
+                    let mut kb = ws.take_u8(e, "qsa.kvb16.k", need, need + need / 8)?;
+                    let mut vb = ws.take_u8(e, "qsa.kvb16.v", need, need + need / 8)?;
                     launch_q4e_kv_dequant_rows_bf16(e, k, v, &mut kb, &mut vb, t_kv, nkv * hd)?;
                     let mut attended = ws.take_f32(e, "qsa.att", t * nh * hd, 0)?;
                     e.fa_prefill_masked_bf16kv(
@@ -17478,6 +17625,8 @@ impl Qwen4ExpGpu {
                         &keep_dev,
                         words,
                     )?;
+                    ws.put_u8("qsa.kvb16.k", kb);
+                    ws.put_u8("qsa.kvb16.v", vb);
                     return Ok(attended);
                 }
                 let mut kf = e.uninit(n_kv)?;

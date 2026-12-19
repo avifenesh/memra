@@ -354,6 +354,26 @@ impl Qwen4ExpGpu {
         };
         let mut last = Vec::new();
         for ids in prompt.chunks(chunk) {
+            // Long prompts: release pool blocks the previous chunk's transients left cached
+            // (see prefill_extend_ahead).
+            if state.pos >= 1 << 16 {
+                e.gpu.stream().synchronize()?;
+                e.pool_trim_to_zero();
+            }
+            if state.pos % (1 << 15) < ids.len()
+                && std::env::var_os("MEMRA_Q4E_MEM_REPORT").is_some()
+            {
+                e.gpu.stream().synchronize()?;
+                let (reserved, used) = e.pool_reserved_used();
+                let (free, _) = e.ctx().mem_get_info().unwrap_or((0, 0));
+                eprintln!(
+                    "[mem] block prefill at {}: pool reserved {:.2} GiB used {:.2} GiB, device free {:.2} GiB",
+                    state.pos,
+                    reserved as f64 / (1u64 << 30) as f64,
+                    used as f64 / (1u64 << 30) as f64,
+                    free as f64 / (1u64 << 30) as f64
+                );
+            }
             let head = if state.pos + ids.len() == prompt.len() {
                 HeadMode::LastRow
             } else {
