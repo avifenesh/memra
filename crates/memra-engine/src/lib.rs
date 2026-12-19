@@ -29591,6 +29591,96 @@ impl Engine {
         Ok(())
     }
 
+    /// q8kv twin of `fa_prefill_masked_bf16kv`: reads the q8_0 K / q8_0 V cache rows directly
+    /// (inline dequant into the bf16 smem stage), so no [t_kv] bf16 copy exists. Bit-identical.
+    pub fn fa_prefill_masked_q8kv(
+        &self,
+        q: &CudaSlice<f32>,
+        kq: &CudaSlice<u8>,
+        vq: &CudaSlice<u8>,
+        o: &mut CudaSlice<f32>,
+        head_dim: usize,
+        n_head: usize,
+        n_head_kv: usize,
+        t: usize,
+        t_kv: usize,
+        scale: f32,
+        keep: &CudaSlice<i32>,
+        keep_words: usize,
+        k_tok_bytes: usize,
+        v_tok_bytes: usize,
+    ) -> Result<(), Box<dyn std::error::Error>> {
+        if head_dim != 256 || portable_mma_gated() {
+            return Err("fa_prefill_masked: head_dim 256 on the mma build only".into());
+        }
+        if keep.len() < t * keep_words || keep_words * 32 < t_kv {
+            return Err("fa_prefill_masked: keep bitmap shorter than [t, ceil(t_kv/32)]".into());
+        }
+        if kq.len() < t_kv * k_tok_bytes || vq.len() < t_kv * v_tok_bytes {
+            return Err("fa_prefill_masked_q8kv: q8 K/V shorter than t_kv rows".into());
+        }
+        const BK: usize = 32;
+        let (block_q, warps) = (64usize, 4u32);
+        // fah2 (default ON, MEMRA_FA_H2=0 off): two query heads of one KV group per CTA share each
+        // staged K/V tile (8 warps); bit-identical per output to the single-head kernel.
+        let h2 = {
+            static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+            *ON.get_or_init(|| std::env::var("MEMRA_FA_H2").as_deref() != Ok("0"))
+        } && n_head_kv > 0
+            && (n_head / n_head_kv).is_multiple_of(2);
+        let hpb: usize = if h2 { 2 } else { 1 };
+        let f = self.func(if h2 {
+            "fa_prefill_q8kv_pp_mask_h2"
+        } else {
+            "fa_prefill_q8kv_pp_mask"
+        });
+        let warps = warps * hpb as u32;
+        let kv_stages = 2;
+        let shmem = (2 * (kv_stages * 2 * BK * head_dim + hpb * block_q * BK)
+            + 4 * (hpb * block_q * BK + 2 * hpb * block_q)) as u32;
+        use cudarc::driver::sys::CUfunction_attribute_enum as A;
+        f.set_attribute(
+            A::CU_FUNC_ATTRIBUTE_MAX_DYNAMIC_SHARED_SIZE_BYTES,
+            shmem as i32,
+        )?;
+        let cfg = LaunchConfig {
+            grid_dim: (t.div_ceil(block_q) as u32, (n_head / hpb) as u32, 1),
+            block_dim: (32, warps, 1),
+            shared_mem_bytes: shmem,
+        };
+        let (ktb, vtb) = (k_tok_bytes as i64, v_tok_bytes as i64);
+        let (hd, nh, nhkv, ti, tkvi, cz, kw) = (
+            head_dim as i32,
+            n_head as i32,
+            n_head_kv as i32,
+            t as i32,
+            t_kv as i32,
+            1i32,
+            keep_words as i32,
+        );
+        let s = self.gpu.stream();
+        let mut b = s.launch_builder(&f);
+        b.arg(q)
+            .arg(kq)
+            .arg(vq)
+            .arg(o)
+            .arg(&hd)
+            .arg(&nh)
+            .arg(&nhkv)
+            .arg(&ti)
+            .arg(&tkvi)
+            .arg(&scale)
+            .arg(&cz)
+            .arg(keep)
+            .arg(&kw)
+            .arg(&ktb)
+            .arg(&vtb);
+        unsafe {
+            b.launch(cfg)?;
+        }
+        Ok(())
+    }
+
     /// Windowed FA prefill (gemma4 SWA layers past the sliding window, hd256): fa_prefill's
     /// exact dispatch (pp default, MEMRA_FA_FLOOR seam) with the sliding-window mask + tile
     /// skip in-kernel. Replaces the O(T*T_kv) scalar sdpa_naive_w on the prime path.

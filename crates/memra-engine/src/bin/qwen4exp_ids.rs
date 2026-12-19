@@ -193,6 +193,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         // Reset after the preceding request's state has gone out of scope.
         e.pool_high_water_reset_checked();
         let mut state = model.alloc_state_reserve(&e, capacity, chunk, None)?;
+        if std::env::var_os("MEMRA_Q4E_MEM_REPORT").is_some() {
+            let (reserved, used) = e.pool_reserved_used();
+            let (free, total) = e.ctx().mem_get_info().unwrap_or((0, 0));
+            eprintln!(
+                "[mem] state {capacity} rows: pool reserved {:.2} GiB used {:.2} GiB, device free {:.2} of {:.2} GiB",
+                reserved as f64 / (1u64 << 30) as f64,
+                used as f64 / (1u64 << 30) as f64,
+                free as f64 / (1u64 << 30) as f64,
+                total as f64 / (1u64 << 30) as f64
+            );
+        }
         // Teacher-forced scoring (Ada lane): the prefix [0, from) through chunked prefill, then
         // every later position in forwards of `score.chunk` (<= 12) rows, so the decode and
         // verify programs produce the logits. Rows go to `score.out` as f32 [rows, vocab];

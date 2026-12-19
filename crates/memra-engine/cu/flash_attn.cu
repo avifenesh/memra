@@ -1067,13 +1067,41 @@ static __device__ __forceinline__ int fa_next_live(const unsigned* __restrict__ 
         k += BK;
     return k;
 }
-template<int HD, int NW = N_WARPS, bool BF16KV = false, bool MASK = false, int HPB = 1>
+// q8kv: one 32-row K or V tile of a q8_0 cache (rows of k_tok_bytes, 34-byte blocks: f16 scale +
+// 32 int8) dequantized straight into a bf16 smem stage. Each value is
+// __float2bfloat16(__fmul_rn(d, q)) — q4e_deq_q8 then the bf16 rounding of
+// q4e_kv_dequant_rows_q8q8_bf16 — so the stage holds the bytes the bf16 cp.async path copied.
+template<int HEAD_DIM, int BKT>
+static __device__ __forceinline__ void fa_q8_fill(
+        __nv_bfloat16* __restrict__ dst, const uint8_t* __restrict__ src, long tok_bytes,
+        int row0, int nrows, int kv_head, int head_dim, int bt, int stride)
+{
+    for (int i8 = bt; i8 < BKT*HEAD_DIM/8; i8 += stride) {
+        const int kk = (i8 * 8) / HEAD_DIM, d = (i8 * 8) % HEAD_DIM;
+        __align__(16) __nv_bfloat16 h[8];
+        if (kk < nrows) {
+            const int e0 = kv_head * head_dim + d;
+            const uint8_t* blk = src + (size_t)(row0 + kk) * tok_bytes + (size_t)(e0 >> 5) * 34;
+            const float dsc = __half2float(*(const __half*)blk);
+            const int8_t* qs = (const int8_t*)(blk + 2) + (e0 & 31);
+            #pragma unroll
+            for (int j = 0; j < 8; ++j) h[j] = __float2bfloat16(__fmul_rn(dsc, (float)qs[j]));
+        } else {
+            #pragma unroll
+            for (int j = 0; j < 8; ++j) h[j] = __float2bfloat16(0.0f);
+        }
+        *(int4*)(dst + i8*8) = *(const int4*)h;
+    }
+}
+
+template<int HD, int NW = N_WARPS, bool BF16KV = false, bool MASK = false, int HPB = 1, bool Q8KV = false>
 static __device__ __forceinline__ void fa_prefill_f32_pp_body(
         const float* __restrict__ Q, const float* __restrict__ K,
         const float* __restrict__ V, float* __restrict__ O,
         int head_dim, int n_head, int n_head_kv, int T, int T_kv,
         float scale, int causal, int window = 0,
-        const unsigned* __restrict__ keep = nullptr, int keep_words = 0)
+        const unsigned* __restrict__ keep = nullptr, int keep_words = 0,
+        long k_tok_bytes = 0, long v_tok_bytes = 0)
 {
     constexpr int HEAD_DIM  = HD;
     constexpr int HD_KTILES = HD / K_STEP;
@@ -1125,7 +1153,13 @@ static __device__ __forceinline__ void fa_prefill_f32_pp_body(
             static_assert(BK == 32, "MASK tile skip assumes one keep word per KV tile");
             kf = fa_next_live<BQ>(keep, keep_words, q_base, T, T_kv, 0, (T_kv - T) + q_base + (BQ - 1), causal_i);
         }
-        if constexpr (BF16KV) {
+        if constexpr (Q8KV) {
+            static_assert(BF16KV, "q8kv rides the bf16 ring layout");
+            const int nk0 = max(0, min(BK, T_kv - kf));
+            const int bt0 = warp*WARP_SZ + lane;
+            fa_q8_fill<HEAD_DIM, BK>(sK, (const uint8_t*)K, k_tok_bytes, kf, nk0, kv_head, head_dim, bt0, NW*HPB*WARP_SZ);
+            fa_q8_fill<HEAD_DIM, BK>(sV, (const uint8_t*)V, v_tok_bytes, kf, nk0, kv_head, head_dim, bt0, NW*HPB*WARP_SZ);
+        } else if constexpr (BF16KV) {
             // ring prologue: tile 0 into stage 0 (after the sync — Q staging reused sK smem).
             const int nk0 = max(0, min(BK, T_kv - kf));
             const int bt0 = warp*WARP_SZ + lane;
@@ -1163,7 +1197,20 @@ static __device__ __forceinline__ void fa_prefill_f32_pp_body(
             int knext = k0 + BK;
             if constexpr (MASK) knext = fa_next_live<BQ>(keep, keep_words, q_base, T, T_kv, knext, q_pos_max, causal_i);
             const int bt = warp*WARP_SZ + lane;
-            if constexpr (BF16KV) {
+            if constexpr (Q8KV) {
+                // The current stage was filled (prologue / previous iteration) before the
+                // barrier; fill the NEXT tile into the other stage, which every warp finished
+                // reading in the previous iteration.
+                __syncthreads();
+                int nxt0 = knext;
+                if (nxt0 < T_kv && !(causal_i && nxt0 > q_pos_max)) {
+                    const int nnk = min(BK, T_kv - nxt0);
+                    __nv_bfloat16* nK = sK + (((MASK ? (stage_ ^ 1) : (k0 / BK + 1))) & 1) * BK*HEAD_DIM;
+                    __nv_bfloat16* nV = sV + (((MASK ? (stage_ ^ 1) : (k0 / BK + 1))) & 1) * BK*HEAD_DIM;
+                    fa_q8_fill<HEAD_DIM, BK>(nK, (const uint8_t*)K, k_tok_bytes, nxt0, nnk, kv_head, head_dim, bt, NW*HPB*WARP_SZ);
+                    fa_q8_fill<HEAD_DIM, BK>(nV, (const uint8_t*)V, v_tok_bytes, nxt0, nnk, kv_head, head_dim, bt, NW*HPB*WARP_SZ);
+                }
+            } else if constexpr (BF16KV) {
                 // ring: current tile was prefetched (prologue / previous iter); wait, then
                 // issue the NEXT tile into the other stage before this tile's mma.
                 asm volatile("cp.async.wait_group 0;");
@@ -3703,6 +3750,30 @@ extern "C" __global__ void __launch_bounds__(2*N_WARPS*WARP_SZ, 1) fa_prefill_bf
 {
     fa_prefill_f32_pp_body<256, N_WARPS, true, true, 2>(Q, K, V, O, head_dim, n_head, n_head_kv, T, T_kv,
                                                     scale, causal, 0, keep, keep_words);
+}
+// q8kv twins (qwen4_exp QSA prefill on the q8_0 K / q8_0 V cache): the masked kernels above with
+// the bf16 K/V stage filled by inline dequant of the cache rows instead of cp.async from a
+// pre-dequantized [t_kv] copy. The stage bytes are the same, so outputs are bit-identical to the
+// bf16 twins; what goes is the full-cache bf16 copy (0.54 GB at 256K) and its rewrite per chunk.
+extern "C" __global__ void __launch_bounds__(N_WARPS*WARP_SZ, FA_PP_MINBLOCKS) fa_prefill_q8kv_pp_mask(
+        const float* __restrict__ Q, const float* __restrict__ K,
+        const float* __restrict__ V, float* __restrict__ O,
+        int head_dim, int n_head, int n_head_kv, int T, int T_kv,
+        float scale, int causal, const unsigned* __restrict__ keep, int keep_words,
+        long k_tok_bytes, long v_tok_bytes)
+{
+    fa_prefill_f32_pp_body<256, N_WARPS, true, true, 1, true>(Q, K, V, O, head_dim, n_head, n_head_kv, T, T_kv,
+                                                    scale, causal, 0, keep, keep_words, k_tok_bytes, v_tok_bytes);
+}
+extern "C" __global__ void __launch_bounds__(2*N_WARPS*WARP_SZ, 1) fa_prefill_q8kv_pp_mask_h2(
+        const float* __restrict__ Q, const float* __restrict__ K,
+        const float* __restrict__ V, float* __restrict__ O,
+        int head_dim, int n_head, int n_head_kv, int T, int T_kv,
+        float scale, int causal, const unsigned* __restrict__ keep, int keep_words,
+        long k_tok_bytes, long v_tok_bytes)
+{
+    fa_prefill_f32_pp_body<256, N_WARPS, true, true, 2, true>(Q, K, V, O, head_dim, n_head, n_head_kv, T, T_kv,
+                                                    scale, causal, 0, keep, keep_words, k_tok_bytes, v_tok_bytes);
 }
 
 // ===================================================================== //
