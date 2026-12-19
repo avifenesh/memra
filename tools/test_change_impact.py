@@ -426,6 +426,7 @@ class NonResultEdits(unittest.TestCase):
                   (lock, re.sub(r'"[^"]*memra-gpu\.lock"', '"/proc/self/cwd/memra-gpu.lock"', lock)),
                   (lock, re.sub(r'"[^"]*memra-gpu\.lock"', '"${HOME}/x/memra-gpu.lock"', lock)),
                   (lock, re.sub(r'"[^"]*memra-gpu\.lock"', '"/tmp/../dev/shm/memra-gpu.lock"', lock)),
+                  (lock, re.sub(r'"[^"]*memra-gpu\.lock"', '"memra-gpu.lock"', lock)),  # relative
                   (lock, lock.replace('"flock", "-w", "7200"', '"env", "X=1", "Y=2"')),
                   (lock, re.sub(r'"[^"]*memra-gpu\.lock"', '"${MEMRA_ANY}/memra-gpu.lock"', lock)),
                   ('"gpulock", "run"', '"env", "run"'),
@@ -478,6 +479,10 @@ class TestOnlyReaders(unittest.TestCase):
             self.SRC: '#[path = "../tests/shared/mod.rs"]\nmod shared;\n',
             "crates/memra-server/tests/shared/mod.rs": "pub mod inner;\n",
             "crates/memra-server/tests/shared/inner.rs": reads}))
+        # An inline module whose path is the directory itself.
+        self.assertIn("serving", self.cells({
+            self.SRC: '#[path = "../tests"]\nmod shared {\n    pub mod inner;\n}\n',
+            "crates/memra-server/tests/inner.rs": f'pub const T: &str = include_str!("../../../{self.TOOL}");\n'}))
         # An included source that is not named .rs, and a binary the manifest puts under tests/.
         self.assertIn("serving", self.cells({
             self.SRC: 'include!("../tests/x.inc");\n',

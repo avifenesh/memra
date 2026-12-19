@@ -481,7 +481,7 @@ def toml_program(path, text):
         for device in document.get("device", {}).values():
             lock = device.get("lock", [])
             if len(lock) == 4 and lock[:2] == ["flock", "-w"] and (name := _LOCK_FILE.fullmatch(lock[3])):
-                lock[3] = name.group(1)
+                lock[3] = ("rig lock", name.group(1))  # a tuple: no TOML value reads as one
     return repr(document)
 
 
@@ -856,7 +856,8 @@ def diff_changes(repo, base, head, suffixes=(".rs", ".cu", ".cuh", ".h", ".c", "
 
 # A crate's test and bench targets are not compiled into any served or battery binary, so what
 # only they read cannot reach a result.
-TEST_SOURCE = re.compile(r"^(crates/[^/]+/(?:tests|benches))/")
+# The directory itself too: `#[path]` on an inline module can name it.
+TEST_SOURCE = re.compile(r"^(crates/[^/]+/(?:tests|benches))(?:/|$)")
 
 
 def _manifest_sources(repo, ref):
