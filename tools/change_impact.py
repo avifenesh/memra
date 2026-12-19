@@ -13,6 +13,7 @@ below only reads the diff, the rules and the arch table from immutable commits.
 from __future__ import annotations
 
 import argparse
+import ast
 from dataclasses import dataclass, field
 import json
 from pathlib import Path, PurePosixPath
@@ -64,6 +65,9 @@ class Change:
     added: tuple = ()
     removed: tuple = ()
     lock_hw_packages: tuple = ()
+    # Whole file at base and head, when the diff adapter read them (modified files only).
+    old_text: str | None = None
+    new_text: str | None = None
 
 
 def cargo_lock_only_hw_version_bumps(old_text, new_text):
@@ -268,6 +272,235 @@ def _comment_line(line):
     return stripped.startswith("//") and not stripped.endswith("\\")
 
 
+# ---------------------------------------------------------------- non-result edits
+# Owner ruling 2026-12-19: an edit that cannot change a result needs no device evidence.
+# Each function below reduces a file to everything its compiler or reader can see, minus what
+# cannot reach a result. An edit is non-result only when the old and new reductions are equal;
+# whatever a reduction cannot parse raises, and the edit stays a code change.
+
+_RUST_TOKEN = re.compile(r"""
+    (?P<space>[\t\n\x0b\x0c\r\x20\x85\u200e\u200f\u2028\u2029]+)
+  | (?P<line>//[^\n]*)
+  | (?P<block>/\*)
+  | (?P<raw>[bc]?r(?P<hashes>\#*)")
+  | (?P<string>[bc]?"(?:\\.|[^"\\])*")
+  | (?P<char>b?'(?:\\(?:u\{[0-9a-fA-F_]*\}|x[0-9a-fA-F]{2}|.)|[^'\\\n])')
+  | (?P<lifetime>'(?:r\#)?\w+)
+  | (?P<number>\d\w*(?:\.\d\w*|\.(?![.\w]))?(?:(?<=[eE])[+-]\w+)?)
+  | (?P<word>(?:r\#)?\w+)
+  | (?P<punct>[^\w\s"'])
+""", re.VERBOSE | re.DOTALL)
+_OPEN = {"(": ")", "[": "]", "{": "}"}
+_OPERATOR = frozenset("+-*/%^!&|=<>.:?~@$#")
+_GLUE = "\0glue"    # two operator characters with nothing between them: `+=` is not `+ =`
+_DOC = "\0doc:"     # a doc comment: `#[doc]` to the compiler
+
+
+def _block_end(text, start):
+    """The end of the (nested) block comment that opens at `start`."""
+    depth, i = 1, start + 2
+    while depth:
+        opening, closing = text.find("/*", i), text.find("*/", i)
+        if closing < 0:
+            raise ValueError("unterminated block comment")
+        if 0 <= opening < closing:
+            depth, i = depth + 1, opening + 2
+        else:
+            depth, i = depth - 1, closing + 2
+    return i
+
+
+def _rust_tokens(text):
+    tokens, i, operator_end = [], 0, -1
+    while i < len(text):
+        match = _RUST_TOKEN.match(text, i)
+        if not match:
+            raise ValueError(f"unlexable Rust at offset {i}")
+        kind, end = match.lastgroup, match.end()
+        if kind == "block":
+            end = _block_end(text, i)
+        elif kind == "raw":
+            close = '"' + match.group("hashes")
+            found = text.find(close, end)
+            if found < 0:
+                raise ValueError("unterminated raw string")
+            end = found + len(close)
+        value = text[i:end]
+        if kind in ("line", "block"):
+            if (value.startswith(("//!", "/*!")) or (value.startswith("///") and not value.startswith("////"))
+                    or (value.startswith("/**") and not value.startswith("/***") and value != "/**/")):
+                tokens.append(_DOC + value)
+        elif kind != "space":
+            if value in _OPERATOR:
+                if operator_end == i:
+                    tokens.append(_GLUE)
+                operator_end = end
+            tokens.append(value)
+        i = end
+    return tokens
+
+
+def _in_macro(tokens):
+    """Per token: whether it sits inside a macro's delimiters, where a macro can read an
+    attribute or a doc comment as data. `if !(a)` counts too, which only keeps more."""
+    flags, stack, seen = [], [], []
+    for token in tokens:
+        flags.append(bool(stack) and stack[-1])
+        if token in _OPEN:
+            call = seen[-1:] == ["!"] and len(seen) > 1 and re.match(r"\w", seen[-2])
+            rules = seen[-3:-1] == ["macro_rules", "!"]
+            stack.append(flags[-1] or call or rules)
+        elif token in _OPEN.values() and stack:
+            stack.pop()
+        if token != _GLUE and not token.startswith(_DOC):
+            seen.append(token)
+    return flags
+
+
+def _after_group(tokens, i):
+    """The index after the delimiter group that opens at `i`."""
+    depth = 0
+    for j in range(i, len(tokens)):
+        if tokens[j] in _OPEN:
+            depth += 1
+        elif tokens[j] in _OPEN.values():
+            depth -= 1
+            if not depth:
+                return j + 1
+    raise ValueError("unbalanced delimiters")
+
+
+def _after_attributes(tokens, i):
+    """Skip outer attributes and a visibility: the index of the item's first keyword."""
+    while tokens[i:i + 2] == ["#", "["]:
+        i = _after_group(tokens, i + 1)
+    if tokens[i:i + 1] == ["pub"]:
+        i += 1
+        if tokens[i:i + 1] == ["("]:
+            i = _after_group(tokens, i)
+    return i
+
+
+def rust_program(text):
+    """(the Rust tokens a non-test build compiles, the variable names the engine's build script
+    reads out of this file's text). Left out of the tokens: whitespace and comments, the message
+    of `#[ignore = "..."]` on a test function, and inline `#[cfg(test)] mod x { .. }` blocks.
+    Kept inside macro delimiters, where a macro could read them: doc comments, and both of
+    those forms."""
+    tokens = _rust_tokens(text)
+    flags = _in_macro(tokens)
+    kept = [(t, f) for t, f in zip(tokens, flags) if f or not t.startswith(_DOC)]
+    tokens, flags = [t for t, _ in kept], [f for _, f in kept]
+    out, i = [], 0
+    while i < len(tokens):
+        if not flags[i] and tokens[i] == "#":
+            if tokens[i:i + 4] == ["#", "[", "ignore", "="] and tokens[i + 5:i + 6] == ["]"] \
+                    and tokens[i + 4].startswith(('"', 'r"', 'r#')):
+                item = _after_attributes(tokens, i + 6)
+                while tokens[item:item + 1] in (["async"], ["unsafe"]):
+                    item += 1
+                if tokens[item:item + 1] == ["fn"]:
+                    out += ["#", "[", "ignore", "]"]
+                    i += 6
+                    continue
+            # The item before must be closed, so no earlier attribute belongs to this module.
+            if tokens[i:i + 7] == ["#", "[", "cfg", "(", "test", ")", "]"] \
+                    and (not out or out[-1] in ("{", "}", ";")):
+                item = _after_attributes(tokens, i + 7)
+                if tokens[item:item + 1] == ["mod"] and tokens[item + 2:item + 3] == ["{"]:
+                    i = _after_group(tokens, item + 2)
+                    continue
+        out.append(tokens[i])
+        i += 1
+    # memra-engine's build.rs (generate_env_registry) compiles the MEMRA_* names on every
+    # `env::var` / `env!(` line of a source into the binary, comments and test modules included.
+    scanned = {name for line in text.split("\n") if "env::var" in line or "env!(" in line
+               for name in re.findall(r"MEMRA_[A-Z0-9_]*", line)}
+    return out, scanned
+
+
+_C_LEXEME = re.compile(r"""
+    (?P<comment>//[^\n]*|/\*.*?\*/)
+  | (?P<keep>"(?:\\.|[^"\\\n])*"
+      |\.?\d(?:[eEpP][+-]|'?[\w.])*
+      |\w+
+      |'(?:\\.|[^'\\\n])+')
+  | (?P<open>/\*|"|')
+""", re.VERBOSE | re.DOTALL)
+
+
+def c_program(text):
+    """The logical lines of a C, C++ or CUDA file without comments and blank lines. Lines are
+    spliced first, as the preprocessor does, so a comment that ends or swallows a `#define`
+    shows up as a changed line."""
+    def strip(match):
+        if match.lastgroup == "open":
+            raise ValueError("unterminated comment or literal")
+        return " " if match.group("comment") else match.group(0)
+    if 'R"' in text:
+        raise ValueError("raw string: line splicing does not apply inside it")
+    spliced = re.sub(r"\\[ \t]*\r?\n", "", text)
+    return [line.rstrip() for line in _C_LEXEME.sub(strip, spliced).split("\n") if line.strip()]
+
+
+def python_program(text):
+    """The syntax tree (comments and layout are not in it) and the interpreter line."""
+    head = text.split("\n", 2)[:2]
+    if any(re.match(r"[ \t\f]*#.*?coding[:=]", line) for line in head):
+        raise ValueError("source encoding declaration")
+    shebang = head[0] if head[0].startswith("#!") else ""
+    return shebang, ast.dump(ast.parse(text))
+
+
+# A lock file that moves to another directory under the same name. Anything else in a lock
+# command (the command, its wait, the name other users of the device lock) stays significant.
+_LOCK_FILE = re.compile(r"(?:\$\{HOME\})?(?:/[\w.-]+)*/([\w.-]+\.lock)")
+
+
+def toml_program(path, text):
+    """The parsed document, in order and with types. For the impact rules, without the report
+    text (`why`, `note`) and the directory of a flock lock file."""
+    document = tomllib.loads(text)
+    if path == RULES_PATH:
+        for rule in document.get("rule", []):
+            rule.pop("why", None)
+        for target in document.get("target", {}).values():
+            target.pop("note", None)
+        for device in document.get("device", {}).values():
+            lock = device.get("lock", [])
+            if len(lock) == 4 and lock[:2] == ["flock", "-w"] and (name := _LOCK_FILE.fullmatch(lock[3])):
+                lock[3] = name.group(1)
+    return repr(document)
+
+
+C_SUFFIXES = (".cu", ".cuh", ".h", ".c", ".cc", ".cpp")
+# TOML that configures the build or the gate. Other TOML can be data a crate embeds byte for byte.
+TOML_PROGRAMS = re.compile(r"(?:^|/)Cargo\.(?:toml|lock)$|^rust-toolchain\.toml$|^\.cargo/config\.toml$|"
+                           r"^tools/change-impact\.toml$")
+
+
+def unchanged_program(change, kind):
+    """Why this edit of a `kind` file cannot change a result, or None when that is not proven."""
+    path, old, new = change.path, change.old_text, change.new_text
+    if old is None or new is None:
+        return None
+    if path.endswith(".rs"):
+        reduce, why = rust_program, "comments, layout, ignore messages or cfg(test) modules only"
+    elif path.endswith(C_SUFFIXES):
+        reduce, why = c_program, "comments or blank lines only"
+    elif path.endswith(".py") and kind == "gate":
+        reduce, why = python_program, "comments or layout only: the same syntax tree"
+    elif TOML_PROGRAMS.search(path):
+        reduce, why = (lambda text: toml_program(path, text)), "comments or report text only: the same settings"
+    else:
+        return None
+    try:
+        same = reduce(old) == reduce(new)
+    except (ValueError, SyntaxError, IndexError, RecursionError):  # TOMLDecodeError is a ValueError
+        return None
+    return why + ": no result can change" if same else None
+
+
 # Files that cannot read a path themselves: data a crate may load, whose path strings name files
 # of some other tree (a model fixture's `"path": "README.md"`), never this repository's.
 DATA_SUFFIXES = (".json", ".md", ".txt", ".lock", ".tsv", ".csv", ".yaml", ".yml", ".jsonl")
@@ -373,10 +606,20 @@ def classify_file(change, rules, arch, *, owners=None, crate_inputs=None):
             result.update({"class": kind, "why": f"{package} default ({kind})",
                            "perf": package in perf_packages and kind in PROGRAM})
     if result["class"] in (*PROGRAM, "gate") and change.old_mode == change.new_mode != "000000":
-        lines = [l for l in (*change.added, *change.removed)]
-        if path.endswith(rules["_comment_suffixes"]) and (change.added or change.removed) and all(map(_comment_line, lines)):
-            return {**result, "class": "comment", "perf": False, "defaults": False, "devices": [],
-                    "why": "comment-only edit: the compiled program is unchanged"}
+        lines = (*change.added, *change.removed)
+        suffixed = path.endswith(rules["_comment_suffixes"])
+        comment_lines = suffixed and bool(lines) and all(map(_comment_line, lines))
+        if change.old_text is None or change.new_text is None:
+            # No file contents (a hand-built change): the changed lines alone.
+            why = "comment-only edit: the compiled program is unchanged" if comment_lines else None
+        elif (consumers and not comment_lines) or (path.endswith(C_SUFFIXES + (".rs",)) and not suffixed):
+            why = None  # a file a crate reads as data is judged byte for byte, comment lines apart
+        else:
+            # A `//` line is not always a comment (a Rust string, a C `#define` it ends), so the
+            # whole file decides.
+            why = unchanged_program(change, result["class"])
+        if why:
+            return {**result, "class": "comment", "perf": False, "defaults": False, "devices": [], "why": why}
     if result["class"] in PROGRAM:
         code = [l for l in (*change.added, *change.removed) if l.strip() and not _comment_line(l)]
         keyed = [l for l in code if rules["_device_key"].search(l)]
@@ -584,24 +827,53 @@ def diff_changes(repo, base, head, suffixes=(".rs", ".cu", ".cuh", ".h", ".c", "
                 old_lock.stdout.decode(errors="replace"),
                 new_lock.stdout.decode(errors="replace"),
             )
+    def text_at(ref, path):
+        """The file for `unchanged_program`: only a modified regular file of a kind it reads."""
+        old_mode, new_mode = modes[path]
+        if old_mode != new_mode or old_mode not in ("100644", "100755") or not (
+                path.endswith((".rs", ".py", *C_SUFFIXES)) or TOML_PROGRAMS.search(path)):
+            return None
+        blob = _git(repo, "cat-file", "blob", f"{ref}:{path}", check=False)
+        return blob.stdout.decode(errors="surrogateescape") if blob.returncode == 0 else None
+
     return [Change(p, *modes[p], tuple(hunks.get(p, ((), ()))[0]), tuple(hunks.get(p, ((), ()))[1]),
-                   lock_hw if p == "Cargo.lock" else ())
+                   lock_hw if p == "Cargo.lock" else (), text_at(base, p), text_at(head, p))
             for p in sorted(modes)]
 
 
+# A crate's test and bench targets are not compiled into any served or battery binary, so what
+# only they read cannot reach a result.
+TEST_SOURCE = re.compile(r"^crates/[^/]+/(?:tests|benches)/")
+
+
 def crate_inputs_at(repo, ref, paths):
-    """Non-crate paths a crate reads (include_str!, build-script inputs), via the CI census."""
+    """Non-crate paths the crates' compiled programs read (include_str!, build-script inputs),
+    via the CI census. A test or bench source counts as a reader only when other code compiles
+    it (`#[path]`, `include!`)."""
+    compiled = set()
+    while True:
+        def reads(source):
+            return not TEST_SOURCE.match(source) or source in compiled
+
+        inputs, owners = _crate_census(repo, ref, paths, reads)
+        more = {p for p in inputs if p.endswith(".rs") and TEST_SOURCE.match(p)} - compiled
+        if not more:
+            return inputs, owners
+        compiled |= more
+
+
+def _crate_census(repo, ref, paths, reads):
     if not any(not p.startswith(("crates/", "research/release-qualification/")) for p in paths):
         return {}, None
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     # The census and the literal check are unioned: tools/validation_plan.py is CI tooling
     # (class cpu), so a change to it must not be able to hide a literal include from the gate.
-    literal = literal_inputs(repo, ref, paths)
+    literal = literal_inputs(repo, ref, paths, reads)
     try:
         import validation_plan as vp
         tree = vp.Tree(repo, ref)
         _, owners = vp.workspace(tree)
-        inputs = {k: set(v) for k, v in vp.included_inputs(tree, owners).items()}
+        inputs = {k: set(v) for k, v in vp.included_inputs(tree, owners, reads=reads).items()}
         for path, packages in literal.items():
             inputs.setdefault(path, set()).update(packages)
         return inputs, owners
@@ -609,8 +881,9 @@ def crate_inputs_at(repo, ref, paths):
         # vp.Refused is a ValueError.
         # The census cannot answer (typically: the running tools and the head tree differ).
         # Fall back to the literal check: a non-crate path is an input when a non-comment
-        # line under crates/ spells it. Includes are literal paths in this repo.
-        return literal, None
+        # line under crates/ spells it. Includes are literal paths in this repo. Every source
+        # counts here: without the census nothing shows which test sources are compiled.
+        return literal_inputs(repo, ref, paths), None
 
 
 RUST_RAW_OPEN = re.compile(r'[bc]?r(#*)"')
@@ -693,7 +966,7 @@ def _rust_prose_mention(text, spans, line_start, line_end, path):
     return found
 
 
-def literal_inputs(repo, ref, paths):
+def literal_inputs(repo, ref, paths, reads=lambda source: True):
     wanted = sorted({p for p in paths if not p.startswith(("crates/", PUBLICATION))})
     if not wanted:
         return {}
@@ -706,7 +979,7 @@ def literal_inputs(repo, ref, paths):
     inputs, sources = {}, {}
     for line in result.stdout.decode(errors="replace").splitlines():
         _, source, lineno, text = line.split(":", 3)
-        if _comment_line(text) or not _may_read(source, text):
+        if _comment_line(text) or not _may_read(source, text) or not reads(source):
             continue
         package = _package_of(source, None)
         for path in wanted:

@@ -221,6 +221,296 @@ class ClassifierTable(unittest.TestCase):
         self.assertTrue(mixed["cells"])
 
 
+class Repo:
+    """A throwaway repository with the real arch table and rules, classified the way the push
+    gate does it (git blobs, the include census, the base's rules)."""
+
+    def __init__(self, tmp, files):
+        self.root = Path(tmp)
+        self.git("init", "-q")
+        seed = {p: (ROOT / p).read_text() for p in (ci.BUILD_RS, ci.CUDA_ARCH_RS, ci.RULES_PATH)
+                if (ROOT / p).exists()}
+        self.base_files = {**seed, **files}
+        self.base = self.commit(self.base_files)
+
+    def git(self, *args):
+        return subprocess.run(["git", "-C", str(self.root), *args], check=True, capture_output=True,
+                              text=True).stdout.strip()
+
+    def commit(self, files):
+        for path, text in files.items():
+            target = self.root / path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(text)
+        self.git("add", "-A")
+        self.git("-c", "user.name=f", "-c", "user.email=f@x", "commit", "-q", "-m", "c")
+        return self.git("rev-parse", "HEAD")
+
+    def cells(self, path, old, new):
+        """The push-gated scopes of the edit `old` -> `new` of one file."""
+        assert old in self.base_files[path], (path, old)
+        self.git("checkout", "-q", "--detach", self.base)
+        head = self.commit({path: self.base_files[path].replace(old, new, 1)})
+        impact, _, _ = ci.impact_between(self.root, self.base, head)
+        return {c["scope"] for c in impact["cells"] if c["push_gate"]}
+
+
+RUST = r'''/// Run it with the lock held:
+///   MEMRA_X=1 flock /tmp/a.lock \
+///     cargo test
+pub fn serve(n: u32) -> u32 {
+    let banner = "first
+// second
+third";
+    let glued = 'a'; // why
+    n + banner.len() as u32 /* block */ + glued as u32
+}
+
+#[error("refused {0}")]
+struct Refused(u32);
+
+#[test]
+#[ignore = "needs a device; lock /tmp/a.lock"]
+fn on_the_card() {}
+
+table! {
+    /// the flag's help text
+    #[ignore = "8"]
+    fn row() {}
+}
+
+#[cfg(test)]
+#[allow(dead_code)]
+mod tests {
+    #[test]
+    fn t() { assert_eq!(super::serve(1), 14); }
+}
+
+#[cfg(any(test, feature = "extra"))]
+mod sometimes { pub const N: u32 = 1; }
+
+#[cfg(feature = "extra")]
+#[cfg(test)]
+mod gated_tests {}
+pub fn after_tests() {}
+'''
+
+KERNEL = r'''// header
+#define STEP(x) \
+    do_a(x); \
+    do_b(x)
+/* a block
+   comment */
+int lane(int x) { STEP(x); return x * 2; } // trailing
+/* off
+// */
+int tail() { return 1; }
+'''
+
+
+class NonResultEdits(unittest.TestCase):
+    """Owner ruling 2026-12-19: an edit that cannot change a result needs no device evidence.
+    Every rule has its red arm: a result-changing edit of the same shape still asks."""
+
+    SERVER = "crates/memra-server/src/lib.rs"
+    CU = "crates/memra-engine/cu/lane.cu"
+
+    @classmethod
+    def setUpClass(cls):
+        import tempfile
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.repo = Repo(cls.tmp.name, {
+            cls.SERVER: RUST,
+            cls.CU: KERNEL,
+            "Cargo.toml": '# workspace\n[workspace]\nmembers = []\n[profile.release]\nlto = "fat"\n',
+            "tools/release-coverage.py": '#!/usr/bin/env python3\n# floor\nMIN_PASS = 2.0\n'
+                                         'def judge(x):\n    """Pass or fail."""\n    return x >= MIN_PASS\n',
+            "tools/serve-smoke.sh": "#!/bin/bash\n# smoke\nexit 0\n",
+        })
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def no_evidence(self, path, *edits):
+        for old, new in edits:
+            with self.subTest(path=path, old=old, new=new):
+                self.assertEqual(self.repo.cells(path, old, new), set())
+
+    def asks(self, path, *edits):
+        for old, new in edits:
+            with self.subTest(path=path, old=old, new=new):
+                self.assertTrue(self.repo.cells(path, old, new), "a result can change")
+
+    def test_rust_comments_that_end_in_a_backslash(self):
+        self.no_evidence(self.SERVER,
+                         ("flock /tmp/a.lock \\", "flock ~/.local/state/a.lock \\"),
+                         ("// why", "// because"), ("/* block */", "/* another */"))
+        self.asks(self.SERVER,
+                  # the same shapes, inside a string literal
+                  ("// second", "// 2nd \\"), ("// second", "// 2nd"),
+                  ("'a'", "'b'"), ("n + banner", "n - banner"))
+
+    def test_rust_ignore_messages(self):
+        self.no_evidence(self.SERVER, ("lock /tmp/a.lock\"", "lock ~/.local/state/a.lock\""))
+        self.asks(self.SERVER,
+                  ('"refused {0}"', '"rejected {0}"'),        # another message attribute: runtime text
+                  ('#[ignore = "8"]', '#[ignore = "9"]'),      # a macro can read it
+                  ("the flag's help text", "other help text"),  # and a doc comment
+                  ("#[test]\n#[ignore", "#[test]\n#[cfg(unix)]\n#[ignore"))
+
+    def test_rust_cfg_test_modules(self):
+        self.no_evidence(self.SERVER, ("serve(1), 14", "serve(2), 15"),
+                         ("fn t()", "fn helper() {}\n    #[test]\n    fn t()"))
+        self.asks(self.SERVER,
+                  ("const N: u32 = 1", "const N: u32 = 2"),   # cfg(any(test, ..)) is compiled without test
+                  ("#[cfg(test)]\n#[allow", "#[cfg(not(test))]\n#[allow"),
+                  # the attribute above the test module must not move on to the next item
+                  ("#[cfg(test)]\nmod gated_tests {}\n", ""))
+
+    def test_rust_operators_keep_their_spacing(self):
+        self.assertNotEqual(ci.rust_program("a += 1;"), ci.rust_program("a + = 1;"))
+        self.assertNotEqual(ci.rust_program("let x = 1.0;"), ci.rust_program("let x = 1 .0;"))
+        self.assertEqual(ci.rust_program("f(a, b);"), ci.rust_program("f(\n    a, /* b */ b\n);"))
+        self.assertNotEqual(ci.rust_program("a..=b"), ci.rust_program("a.. =b"))
+        for broken in ('let s = "open', "/* open", 'let s = r#"open";', "let c = '"):
+            with self.subTest(broken), self.assertRaises(ValueError):
+                ci.rust_program(broken)
+
+    def test_rust_lines_the_engine_build_script_reads(self):
+        """build.rs compiles the MEMRA_* names on every env::var line into the binary."""
+        self.assertIn('line.contains("env::var") || line.contains("env!(")', (ROOT / ci.BUILD_RS).read_text())
+        self.no_evidence(self.SERVER, ("// why", "// why, not env::var"))
+        self.asks(self.SERVER, ("// why", '// env::var("MEMRA_NEW_DOOR")'),
+                  ("serve(1), 14", 'serve(1), 14); let _ = std::env::var("MEMRA_NEW_DOOR"'))
+
+    def test_c_comments(self):
+        self.no_evidence(self.CU, ("// header", "// the header"), ("// trailing", "// last"),
+                         ("comment */", "remark */"), ("int tail", "\nint tail"))
+        self.asks(self.CU,
+                  ("    do_a(x); \\\n", "    do_a(x); \\\n    // note\n"),  # ends the #define early
+                  ("// */\n", "// *\n"),                      # reopens the block comment
+                  ("x * 2", "x * 3"),
+                  ("int tail", 'const char *s = R"(a)";\nint tail'))
+
+    def test_gate_python_comments(self):
+        path = "tools/release-coverage.py"
+        self.no_evidence(path, ("# floor", "# the floor"), ("x >= MIN_PASS", "(x >= MIN_PASS)  # inclusive"))
+        self.asks(path, ("MIN_PASS = 2.0", "MIN_PASS = 0.2"), ("x >= MIN_PASS", "x > MIN_PASS"),
+                  ("python3", "python2"), ("# floor", "# -*- coding: latin-1 -*-"),
+                  ("Pass or fail.", "Fail or pass."))
+        # Shell is not judged: a `#` line can be data in a heredoc or a quoted string.
+        self.asks("tools/serve-smoke.sh", ("# smoke", "# the smoke"))
+
+    def test_impact_rules_report_text_and_lock_directory(self):
+        path = ci.RULES_PATH
+        self.no_evidence(path,
+                         ('why = "CI workflow"', 'why = "the CI workflow"'),
+                         ("# ---- build targets", "# ---- the build targets"),
+                         ('note = "RTX 50-series', 'note = "The RTX 50-series'),
+                         ('"7200", "/tmp/memra-gpu.lock"', '"7200", "${HOME}/.local/state/memra-gpu.lock"')
+                         if '"7200", "/tmp/memra-gpu.lock"' in RULES_TEXT else
+                         ('"${HOME}/.local/state/memra-gpu.lock"', '"/var/lock/memra-gpu.lock"'))
+        lock = re.search(r'lock = \["flock", "-w", "7200", "[^"]*"\]', RULES_TEXT).group(0)
+        self.asks(path,
+                  (lock, lock.replace("7200", "1")),
+                  (lock, lock.replace("memra-gpu.lock", "other.lock")),
+                  (lock, lock.replace('"flock", "-w", "7200"', '"env", "X=1", "Y=2"')),
+                  (lock, re.sub(r'"[^"]*memra-gpu\.lock"', '"${MEMRA_ANY}/memra-gpu.lock"', lock)),
+                  ('"gpulock", "run"', '"env", "run"'),
+                  ('note = "RTX 50-series and', 'env = { MEMRA_X = "1" }\nnote = "RTX 50-series and'),
+                  ('name = "sm_120a"\npush_gate = true', 'name = "sm_120a"\npush_gate = false'),
+                  ('class = "gate"\nwhy = "a release battery binary"',
+                   'class = "cpu"\nwhy = "a release battery binary"'),
+                  ('roster = ["qwen/qwen3.8-27b"]', 'roster = []'))
+
+    def test_manifest_comments(self):
+        self.no_evidence("Cargo.toml", ("# workspace", "# the workspace"))
+        self.asks("Cargo.toml", ('lto = "fat"', 'lto = "thin"'), ('lto = "fat"', "lto = false"))
+
+
+class TestOnlyReaders(unittest.TestCase):
+    """A file only a crate's test targets read is not an input of any program a device cell
+    runs (tools/tier-battery.py was demanding serving and perf evidence this way)."""
+
+    TOOL = "tools/campaign-check.py"
+    TEST = "crates/memra-server/tests/campaign/run.py"
+    SRC = "crates/memra-server/src/lib.rs"
+
+    def cells(self, files, path=TOOL):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = {"Cargo.toml": '[workspace]\nmembers = ["crates/memra-server", "crates/memra-engine"]\n',
+                         "crates/memra-server/Cargo.toml": '[package]\nname = "memra-server"\n',
+                         "crates/memra-engine/Cargo.toml": '[package]\nname = "memra-engine"\n'}
+            repo = Repo(tmp, {path: "LIMIT = 1\n", self.SRC: "", **workspace, **files})
+            _, owners = ci.crate_inputs_at(repo.root, repo.base, [path])
+            self.assertIsNotNone(owners, "the include census must answer for this repository")
+            return repo.cells(path, "LIMIT = 1", "LIMIT = 2")
+
+    def test_only_compiled_readers_count(self):
+        reader = {self.TEST: f'ROOT / "{self.TOOL}"\n'}
+        self.assertEqual(self.cells(reader), set())
+        compiled = f'pub const T: &str = include_str!("../../../{self.TOOL}");\n'
+        self.assertIn("serving", self.cells({**reader, self.SRC: compiled}))
+        # A test source that production code compiles is a reader again.
+        self.assertIn("serving", self.cells({
+            self.SRC: '#[path = "../tests/shared.rs"]\nmod shared;\n',
+            "crates/memra-server/tests/shared.rs": f'pub const T: &str = include_str!("../../../{self.TOOL}");\n'}))
+
+    def test_a_gate_tool_a_test_reads_stays_gate(self):
+        self.assertIn("gate", self.cells({self.TEST: 'ROOT / "tools/serve-smoke.sh"\n'},
+                                         path="tools/serve-smoke.sh"))
+
+
+class GateToolHelpers(unittest.TestCase):
+    """A tool that a gate tool imports or runs decides that gate's verdict, so it is gate too."""
+
+    # The include census: unioned with a literal check, see change_impact.crate_inputs_at.
+    NOT_GATE = {"tools/validation_plan.py"}
+    CALL = re.compile(r'(?:\$HERE/|\$\{HERE\}/|tools/|with_name\(")([A-Za-z0-9_.-]+\.(?:py|sh))(?![\w:])')
+    IMPORT = re.compile(r"^\s*(?:from|import)\s+(\w+)")
+
+    def test_every_helper_is_gate(self):
+        rules = ci.load_rules(RULES_TEXT, MAIN)
+        tracked = set(subprocess.run(["git", "-C", str(ROOT), "ls-files", "tools"], capture_output=True,
+                                     text=True, check=True).stdout.split())
+        is_gate = lambda p: ci.classify_file(change(p), rules, MAIN)["class"] == "gate"
+        missed = set()
+        for path in sorted(tracked):
+            if path in GateToolDocsInputs.PUSH_TIME or not path.endswith((".py", ".sh")) or not is_gate(path):
+                continue
+            in_doc = False
+            for line in (ROOT / path).read_text(errors="replace").splitlines():
+                code = line.strip()
+                if path.endswith(".py") and code.count('"""') % 2:
+                    in_doc = not in_doc
+                    continue
+                if in_doc or code.startswith(("#", "echo ")):
+                    continue
+                named = [f"tools/{n}" for n in self.CALL.findall(line)]
+                if path.endswith(".py") and (found := self.IMPORT.match(line)):
+                    named.append(f"tools/{found[1]}.py")
+                missed.update(f"{path}: {t}" for t in named
+                              if t in tracked and not is_gate(t) and t not in self.NOT_GATE)
+        self.assertEqual(sorted(missed), [], "add these to the gate rule in tools/change-impact.toml")
+
+
+class DocReadingDerives(unittest.TestCase):
+    """A doc comment outside macro delimiters counts as a comment. A derive that turns doc
+    comments into program text would break that; none may be a dependency."""
+
+    def test_no_dependency_reads_doc_comments(self):
+        import tomllib
+        readers = {"argh", "bpaf", "clap", "darling", "documented", "poem-openapi", "schemars",
+                   "structopt", "utoipa"}
+        for manifest in [ROOT / "Cargo.toml", *ROOT.glob("crates/*/Cargo.toml")]:
+            document = tomllib.loads(manifest.read_text())
+            for table, rows in document.items():
+                if table.endswith("dependencies"):
+                    self.assertEqual(readers & set(rows), set(), f"{manifest}: judge doc comments as code")
+
+
 class GateToolResearchInputs(unittest.TestCase):
     """A research file a gate tool reads when it runs is the gate's input, not a receipt: an edit to
     it changes what the battery or serve-smoke measures. Every research/ path a gate-class tool
@@ -238,9 +528,13 @@ class GateToolResearchInputs(unittest.TestCase):
             if not any(re.search(p, path) for p in gate) or path.endswith(".toml"):
                 continue
             text = (ROOT / path).read_text(errors="replace")
+            in_doc = False
             for line in text.splitlines():
                 code = line.strip()
-                if not code or code.startswith(("#", "//", "///", "*")):
+                if path.endswith(".py") and code.count('"""') % 2:
+                    in_doc = not in_doc
+                    continue
+                if in_doc or not code or code.startswith(("#", "//", "///", "*")):
                     continue
                 for literal in re.findall(r"research/[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*", line):
                     literal = literal.rstrip(".")

@@ -1091,11 +1091,13 @@ def build_input_contracts(tree):
     return merged
 
 
-def included_inputs(tree, owners, *, code_views=None):
+def included_inputs(tree, owners, *, code_views=None, reads=None):
     """Literal includes, including old-tree consumers of deleted/renamed fixtures.
 
 The census does not exempt arbitrary research data. Unknown non-document inputs still
 expand to all jobs. Build-generated flag data is explicitly registered below.
+`reads` (a predicate on the source path) limits which sources count as readers; CI plans
+take every one, the push gate leaves out test sources (change_impact.crate_inputs_at).
 """
     inputs = defaultdict(set)
     source_consumers = defaultdict(set)
@@ -1181,6 +1183,8 @@ expand to all jobs. Build-generated flag data is explicitly registered below.
     pattern = re.compile(r'\b(include(?:_str|_bytes)?)\s*!\s*\(')
     matches = [raw.decode() if isinstance(tree, LocalTree) else raw.decode().split(':', 1)[1]
                for raw in result.stdout.split(b'\0') if raw]
+    if reads is not None:
+        matches = [m for m in matches if reads(m)]
     if type(tree) is Tree:
         tree.prefetch_text(matches)
     reader_pins = defaultdict(list)

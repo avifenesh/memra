@@ -30,7 +30,7 @@ class decides the evidence:
 
 | what the change reaches | evidence before the push | produced by |
 |---|---|---|
-| `docs`, `tests`, `research`, `cpu`, `diagnostic`, `comment` | no device evidence; the CPU checks of what changed | docs: `tools/docs-registry-census.sh`, `python3 tools/check-support-states.py`, `git diff --check`. CPU tooling: its contract, failure-injection and integration tests ([CPU contracts](#cpu-contracts-and-fixtures)) |
+| `docs`, `tests`, `research`, `cpu`, `diagnostic`, `comment` ([edits that cannot change a result](RELEASE-QUALIFICATION.md#edits-that-cannot-change-a-result)) | no device evidence; the CPU checks of what changed | docs: `tools/docs-registry-census.sh`, `python3 tools/check-support-states.py`, `git diff --check`. CPU tooling: its contract, failure-injection and integration tests ([CPU contracts](#cpu-contracts-and-fixtures)) |
 | `kernel`, `build`, `numeric`, `defaults` | a passing device battery record on each push-gated target | `cell_evidence.py run --kinds battery` |
 | `serving` | battery and serve-smoke | `--kinds battery,serving` |
 | `perf` (a perf-relevant package, a rule or the diff content marks it) | interleaved A/B against the push base | `--kinds perf` |

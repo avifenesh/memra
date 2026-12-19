@@ -48,16 +48,37 @@ only for `90a`. Rules that need no device:
   (tokenizer, sampling, reference) are `numeric`: `memra_sampling::spec_stop` is the
   speculative-decode stop rule;
 - diagnostic binaries outside the release battery;
-- comment-only edits of `.rs`/`.cu` files: every changed line is a `//` comment. Blank lines and
-  a `//` line ending in a backslash count as code;
+- edits that cannot change a result (next section);
 - a non-crate path counts as a crate input when the CI include census
-  (`tools/validation_plan.py`) says a crate reads it, so `docs/FLAGS.md` is `numeric`.
+  (`tools/validation_plan.py`) says a crate's compiled program reads it, so `docs/FLAGS.md` is
+  `numeric`. A reader under `crates/*/tests/` or `benches/` counts only when other code compiles
+  that source (`#[path]`, `include!`): a test target is in no binary a cell runs.
 
 A change inside `model_packs/<pack>/` reaches only that pack. When the device battery runs none
 of the pack's models, the gate names it `UNCOVERED`: the pack's own gate is the evidence, as
 for the scoped battery in [AGENTS.md](../AGENTS.md#match-validation-to-the-changed-behavior).
 Kernels and engine files are never pack-local, even when named for one family: shared paths call
 into `glm5_*` and others.
+
+### Edits that cannot change a result
+
+Owner ruling, 2026-12-19: such an edit needs no device evidence. A modified file (same mode, not
+new, not deleted) is classed `comment` when its old and new contents reduce to the same thing.
+The whole file is read, never the changed lines alone, and anything the reduction cannot parse
+stays a code change. A file a crate reads as data is judged byte for byte, apart from comment
+lines in code.
+
+| file | left out of the comparison |
+|---|---|
+| `.rs` | whitespace and comments (a `//` line may end in a backslash: Rust has no continuation there); the message of `#[ignore = "..."]` on a function; inline `#[cfg(test)] mod x { .. }` blocks. Inside macro delimiters all three stay, because a macro can read them. `#[cfg(any(test, ..))]` is not a test module. The `MEMRA_*` names on `env::var` / `env!(` lines are compared too, wherever they sit: the engine's build script compiles them in |
+| `.cu`, `.cuh`, `.h`, `.c`, `.cc`, `.cpp` | comments, blank lines and trailing whitespace, after lines are spliced the way the preprocessor does it, so a comment that ends a `#define` or reopens a block comment is a change. A file with a raw string is not judged |
+| `.py` classed `gate` | comments and layout: the syntax tree and the shebang line must be equal. Docstrings are part of the tree |
+| `Cargo.toml`, `Cargo.lock`, `rust-toolchain.toml`, `.cargo/config.toml` | comments and layout: the parsed document must be equal, key order and types included |
+| `tools/change-impact.toml` | as above, plus the `why` and `note` report text and the directory of a `flock` lock file whose name stays (the command and its wait stay significant) |
+
+Not judged, so every edit still asks for evidence: shell scripts (a `#` line can be data in a
+heredoc or a quoted string), the battery's manifests, roster and floor tables, gate research data,
+and any change of code, a number, a string the program or a gate reads, or a lock command.
 
 The push base of main is its old value. The push base of any other branch is its merge base with
 `origin/main`, so a rebased topic answers only for its own commits. The rules in force are the
