@@ -2020,6 +2020,14 @@ fn ple_gate_dev_on() -> bool {
     PLE_GATE_DEV.load(std::sync::atomic::Ordering::Relaxed)
 }
 
+/// The PLE gate on `ple_gate_exact_f32` (default ON): the host loop's arithmetic with glibc's
+/// expf reproduced on the device, so the gate stays on the stream with the same bits.
+/// `MEMRA_Q4E_PLE_GATE_EXACT=0` restores the read-back and host loop.
+fn ple_gate_exact_on() -> bool {
+    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *ON.get_or_init(|| std::env::var("MEMRA_Q4E_PLE_GATE_EXACT").map_or(true, |v| v != "0"))
+}
+
 fn idx_pf_check_on() -> bool {
     static V: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *V.get_or_init(|| std::env::var("MEMRA_Q4E_IDXPF_CHECK").is_ok_and(|v| v == "1"))
@@ -21110,7 +21118,19 @@ impl Qwen4ExpGpu {
             // ple_gate_f32 is the host gate's arithmetic (correctly rounded exp), so the
             // chunk keeps its stream (no per-stream dtoh). `plegate=0`: the host gate.
             let mut gates = e.uninit(streams * t)?;
-            if !ple_gate_dev_on() {
+            if !ple_gate_dev_on() && ple_gate_exact_on() {
+                // Bit-identical to the host loop below, without its read-back.
+                let f = e.func("ple_gate_exact_f32");
+                let n = (streams * t) as i32;
+                let sq = (hidden as f32).sqrt();
+                let cfg = LaunchConfig::for_num_elems(n as u32);
+                let stream = e.gpu.stream();
+                let mut lb = stream.launch_builder(&f);
+                lb.arg(&dots_all).arg(&mut gates).arg(&n).arg(&sq);
+                unsafe {
+                    lb.launch(cfg)?;
+                }
+            } else if !ple_gate_dev_on() {
                 let mut host = e.dtoh(&dots_all)?;
                 for dot in host.iter_mut() {
                     let gate = *dot / (hidden as f32).sqrt();

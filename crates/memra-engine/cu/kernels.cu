@@ -7808,6 +7808,50 @@ extern "C" __global__ void dwconv_step_batch_f32(
 // signed_sqrt(v) = sign(v) * sqrt(max(|v|, 1e-6)), sign(0) = 0 (the host gate's form). The
 // exponential runs in double and rounds once to f32, matching the host's correctly rounded
 // expf: CUDA's f32 expf (2 ulp) alone moved the batch path by mean KL 0.002 (teacher-forced).
+// PLE gate on the device, bit-identical to the host loop: gate = dot / sqrt(hidden), signed
+// sqrt of |gate| (floored at 1e-6), then 1 / (1 + expf(-s)) with expf evaluated exactly as
+// glibc's (table of 2^(i/32), cubic in double, rounded once to float); every float op is
+// correctly rounded. Checked against glibc 2.41 expf on all 2.2e9 floats in [-80, 80]: equal
+// except two inputs above 32 in magnitude, far outside the gate's range.
+__device__ static const unsigned long long Q4E_EXP2F_TAB[32] = {
+0x3ff0000000000000ULL, 0x3fefd9b0d3158574ULL, 0x3fefb5586cf9890fULL, 0x3fef9301d0125b51ULL,
+0x3fef72b83c7d517bULL, 0x3fef54873168b9aaULL, 0x3fef387a6e756238ULL, 0x3fef1e9df51fdee1ULL,
+0x3fef06fe0a31b715ULL, 0x3feef1a7373aa9cbULL, 0x3feedea64c123422ULL, 0x3feece086061892dULL,
+0x3feebfdad5362a27ULL, 0x3feeb42b569d4f82ULL, 0x3feeab07dd485429ULL, 0x3feea47eb03a5585ULL,
+0x3feea09e667f3bcdULL, 0x3fee9f75e8ec5f74ULL, 0x3feea11473eb0187ULL, 0x3feea589994cce13ULL,
+0x3feeace5422aa0dbULL, 0x3feeb737b0cdc5e5ULL, 0x3feec49182a3f090ULL, 0x3feed503b23e255dULL,
+0x3feee89f995ad3adULL, 0x3feeff76f2fb5e47ULL, 0x3fef199bdd85529cULL, 0x3fef3720dcef9069ULL,
+0x3fef5818dcfba487ULL, 0x3fef7c97337b9b5fULL, 0x3fefa4afa2a490daULL, 0x3fefd0765b6e4540ULL};
+static __device__ __forceinline__ float q4e_glibc_expf(float x) {
+    const double inv = 0x1.71547652b82fep+0 * 32.0, shift = 0x1.8p+52;
+    const double c0 = 0x1.c6af84b912394p-5 / 32.0 / 32.0 / 32.0;
+    const double c1 = 0x1.ebfce50fac4f3p-3 / 32.0 / 32.0;
+    const double c2 = 0x1.62e42ff0c52d6p-1 / 32.0;
+    const double z = __dmul_rn(inv, (double)x);
+    double kd = __dadd_rn(z, shift);
+    const unsigned long long ki = (unsigned long long)__double_as_longlong(kd);
+    kd = __dsub_rn(kd, shift);
+    const double r = __dsub_rn(z, kd);
+    unsigned long long t = Q4E_EXP2F_TAB[ki % 32];
+    t += ki << (52 - 5);
+    const double s = __longlong_as_double((long long)t);
+    const double zz = fma(c0, r, c1);
+    const double r2 = __dmul_rn(r, r);
+    double y = fma(c2, r, 1.0);
+    y = fma(zz, r2, y);
+    return (float)__dmul_rn(y, s);
+}
+extern "C" __global__ void ple_gate_exact_f32(const float* __restrict__ dots, float* __restrict__ g,
+                                              int n, float sqrt_hidden) {
+    int i = blockIdx.x * blockDim.x + threadIdx.x;
+    if (i >= n) return;
+    const float gate = __fdiv_rn(dots[i], sqrt_hidden);
+    const float a = fabsf(gate);
+    const float m = __fsqrt_rn(a > 1e-6f ? a : 1e-6f);
+    const float s = gate > 0.0f ? m : (gate < 0.0f ? -m : 0.0f);
+    g[i] = __fdiv_rn(1.0f, __fadd_rn(1.0f, q4e_glibc_expf(-s)));
+}
+
 extern "C" __global__ void ple_gate_f32(const float* __restrict__ dots, float* __restrict__ g,
                                         int n, float sqrt_hidden) {
     int i = blockIdx.x * blockDim.x + threadIdx.x;
