@@ -382,6 +382,7 @@ class NonResultEdits(unittest.TestCase):
         self.assertIn('line.contains("env::var") || line.contains("env!(")', (ROOT / ci.BUILD_RS).read_text())
         self.no_evidence(self.SERVER, ("// why", "// why, not env::var"))
         self.asks(self.SERVER, ("// why", '// env::var("MEMRA_NEW_DOOR")'),
+                  ("// why", "// env::var MEMRA_NEW_DOOR*"),
                   ("serve(1), 14", 'serve(1), 14); let _ = std::env::var("MEMRA_NEW_DOOR"'))
 
     def test_c_comments(self):
@@ -391,6 +392,10 @@ class NonResultEdits(unittest.TestCase):
                   ("    do_a(x); \\\n", "    do_a(x); \\\n    // note\n"),  # ends the #define early
                   ("// */\n", "// *\n"),                      # reopens the block comment
                   ("x * 2", "x * 3"),
+                  ("// header", "// header \\\x0c"),              # splices the next line into the comment
+                  ("// header", "// header \\\x0b"),
+                  ("// header", "// header ??/"),
+                  ("// trailing", "// trailing\rint extra;"),     # a lone CR ends the comment
                   ("int tail", 'const char *s = R"(a)";\nint tail'))
 
     def test_gate_python_comments(self):
@@ -415,6 +420,10 @@ class NonResultEdits(unittest.TestCase):
         self.asks(path,
                   (lock, lock.replace("7200", "1")),
                   (lock, lock.replace("memra-gpu.lock", "other.lock")),
+                  # a directory that differs per tree, user or process
+                  (lock, re.sub(r'"[^"]*memra-gpu\.lock"', '"/proc/self/cwd/memra-gpu.lock"', lock)),
+                  (lock, re.sub(r'"[^"]*memra-gpu\.lock"', '"${HOME}/x/memra-gpu.lock"', lock)),
+                  (lock, re.sub(r'"[^"]*memra-gpu\.lock"', '"/tmp/../dev/shm/memra-gpu.lock"', lock)),
                   (lock, lock.replace('"flock", "-w", "7200"', '"env", "X=1", "Y=2"')),
                   (lock, re.sub(r'"[^"]*memra-gpu\.lock"', '"${MEMRA_ANY}/memra-gpu.lock"', lock)),
                   ('"gpulock", "run"', '"env", "run"'),
@@ -457,6 +466,20 @@ class TestOnlyReaders(unittest.TestCase):
         self.assertIn("serving", self.cells({
             self.SRC: '#[path = "../tests/shared.rs"]\nmod shared;\n',
             "crates/memra-server/tests/shared.rs": f'pub const T: &str = include_str!("../../../{self.TOOL}");\n'}))
+        reads = f'pub const T: &str = include_str!("../../../../{self.TOOL}");\n'
+        # A module that a compiled test source declares.
+        self.assertIn("serving", self.cells({
+            self.SRC: '#[path = "../tests/shared/mod.rs"]\nmod shared;\n',
+            "crates/memra-server/tests/shared/mod.rs": "pub mod inner;\n",
+            "crates/memra-server/tests/shared/inner.rs": reads}))
+        # An included source that is not named .rs, and a binary the manifest puts under tests/.
+        self.assertIn("serving", self.cells({
+            self.SRC: 'include!("../tests/x.inc");\n',
+            "crates/memra-server/tests/x.inc": f'pub const T: &str = include_str!("../../../{self.TOOL}");\n'}))
+        self.assertIn("serving", self.cells({
+            "crates/memra-server/Cargo.toml": '[package]\nname = "memra-server"\n'
+                                              '[[bin]]\nname = "x"\npath = "tests/x.rs"\n',
+            "crates/memra-server/tests/x.rs": f'const T: &str = include_str!("../../../{self.TOOL}");\n'}))
 
     def test_a_gate_tool_a_test_reads_stays_gate(self):
         self.assertIn("gate", self.cells({self.TEST: 'ROOT / "tools/serve-smoke.sh"\n'},
@@ -502,8 +525,8 @@ class DocReadingDerives(unittest.TestCase):
 
     def test_no_dependency_reads_doc_comments(self):
         import tomllib
-        readers = {"argh", "bpaf", "clap", "darling", "documented", "poem-openapi", "schemars",
-                   "structopt", "utoipa"}
+        readers = {"argh", "bpaf", "clap", "darling", "displaydoc", "documented", "poem-openapi",
+                   "schemars", "strum", "structopt", "utoipa"}
         for manifest in [ROOT / "Cargo.toml", *ROOT.glob("crates/*/Cargo.toml")]:
             document = tomllib.loads(manifest.read_text())
             for table, rows in document.items():

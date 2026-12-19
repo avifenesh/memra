@@ -51,8 +51,9 @@ only for `90a`. Rules that need no device:
 - edits that cannot change a result (next section);
 - a non-crate path counts as a crate input when the CI include census
   (`tools/validation_plan.py`) says a crate's compiled program reads it, so `docs/FLAGS.md` is
-  `numeric`. A reader under `crates/*/tests/` or `benches/` counts only when other code compiles
-  that source (`#[path]`, `include!`): a test target is in no binary a cell runs.
+  `numeric`. Readers under a crate's `tests/` or `benches/` count only when compiled code takes
+  something from that directory (a manifest path, `#[path]`, `include!`): a test target is in no
+  binary a cell runs.
 
 A change inside `model_packs/<pack>/` reaches only that pack. When the device battery runs none
 of the pack's models, the gate names it `UNCOVERED`: the pack's own gate is the evidence, as
@@ -65,16 +66,16 @@ into `glm5_*` and others.
 Owner ruling, 2026-12-19: such an edit needs no device evidence. A modified file (same mode, not
 new, not deleted) is classed `comment` when its old and new contents reduce to the same thing.
 The whole file is read, never the changed lines alone, and anything the reduction cannot parse
-stays a code change. A file a crate reads as data is judged byte for byte, apart from comment
-lines in code.
+stays a code change. A file outside `crates/` that a crate reads as data is judged byte for
+byte, apart from comment lines in code.
 
 | file | left out of the comparison |
 |---|---|
-| `.rs` | whitespace and comments (a `//` line may end in a backslash: Rust has no continuation there); the message of `#[ignore = "..."]` on a function; inline `#[cfg(test)] mod x { .. }` blocks. Inside macro delimiters all three stay, because a macro can read them. `#[cfg(any(test, ..))]` is not a test module. The `MEMRA_*` names on `env::var` / `env!(` lines are compared too, wherever they sit: the engine's build script compiles them in |
-| `.cu`, `.cuh`, `.h`, `.c`, `.cc`, `.cpp` | comments, blank lines and trailing whitespace, after lines are spliced the way the preprocessor does it, so a comment that ends a `#define` or reopens a block comment is a change. A file with a raw string is not judged |
+| `.rs` | whitespace and comments (a `//` line may end in a backslash: Rust has no continuation there); the message of `#[ignore = "..."]` on a function; inline `#[cfg(test)] mod x { .. }` blocks. Inside macro delimiters all three stay, because a macro can read them. `#[cfg(any(test, ..))]` is not a test module. Lines that name a `MEMRA_*` variable beside `env::var` / `env!(` are compared too, wherever they sit: the engine's build script compiles the names in |
+| `.cu`, `.cuh`, `.h`, `.c`, `.cc`, `.cpp` | comments, blank lines and trailing whitespace, after lines are spliced the way the preprocessor does it, so a comment that ends a `#define` or reopens a block comment is a change. A file with a raw string, a lone CR, a form feed, a vertical tab or a `??/` is not judged |
 | `.py` classed `gate` | comments and layout: the syntax tree and the shebang line must be equal. Docstrings are part of the tree |
 | `Cargo.toml`, `Cargo.lock`, `rust-toolchain.toml`, `.cargo/config.toml` | comments and layout: the parsed document must be equal, key order and types included |
-| `tools/change-impact.toml` | as above, plus the `why` and `note` report text and the directory of a `flock` lock file whose name stays (the command and its wait stay significant) |
+| `tools/change-impact.toml` | as above, plus the `why` and `note` report text and the directory of a `flock` lock file that moves between `/tmp` and `${HOME}/.local/state` under the same name (any other directory, the command and its wait stay significant) |
 
 Not judged, so every edit still asks for evidence: shell scripts (a `#` line can be data in a
 heredoc or a quoted string), the battery's manifests, roster and floor tables, gate research data,

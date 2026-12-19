@@ -17,6 +17,7 @@ import ast
 from dataclasses import dataclass, field
 import json
 from pathlib import Path, PurePosixPath
+import posixpath
 import re
 import subprocess
 import sys
@@ -382,8 +383,8 @@ def _after_attributes(tokens, i):
 
 
 def rust_program(text):
-    """(the Rust tokens a non-test build compiles, the variable names the engine's build script
-    reads out of this file's text). Left out of the tokens: whitespace and comments, the message
+    """(the Rust tokens a non-test build compiles, the lines of this file's text the engine's
+    build script reads variable names from). Left out of the tokens: whitespace and comments, the message
     of `#[ignore = "..."]` on a test function, and inline `#[cfg(test)] mod x { .. }` blocks.
     Kept inside macro delimiters, where a macro could read them: doc comments, and both of
     those forms."""
@@ -414,8 +415,9 @@ def rust_program(text):
         i += 1
     # memra-engine's build.rs (generate_env_registry) compiles the MEMRA_* names on every
     # `env::var` / `env!(` line of a source into the binary, comments and test modules included.
-    scanned = {name for line in text.split("\n") if "env::var" in line or "env!(" in line
-               for name in re.findall(r"MEMRA_[A-Z0-9_]*", line)}
+    # Those lines are compared whole, so how it splits a name off one does not matter here.
+    scanned = {line.strip() for line in text.split("\n")
+               if ("env::var" in line or "env!(" in line) and "MEMRA_" in line}
     return out, scanned
 
 
@@ -439,8 +441,14 @@ def c_program(text):
         return " " if match.group("comment") else match.group(0)
     if 'R"' in text:
         raise ValueError("raw string: line splicing does not apply inside it")
-    spliced = re.sub(r"\\[ \t]*\r?\n", "", text)
-    return [line.rstrip() for line in _C_LEXEME.sub(strip, spliced).split("\n") if line.strip()]
+    text = text.replace("\r\n", "\n")
+    # A lone CR ends a line for the compiler; form feed and vertical tab may sit between a
+    # splicing backslash and its newline; `??/` is a backslash where trigraphs are on.
+    if any(mark in text for mark in ("\r", "\f", "\v", "\0", "??/")):
+        raise ValueError("a character that changes where a line ends")
+    spliced = re.sub(r"\\[ \t]*\n", "", text)
+    lines = (line.rstrip(" \t") for line in _C_LEXEME.sub(strip, spliced).split("\n"))
+    return [line for line in lines if line]
 
 
 def python_program(text):
@@ -452,9 +460,10 @@ def python_program(text):
     return shebang, ast.dump(ast.parse(text))
 
 
-# A lock file that moves to another directory under the same name. Anything else in a lock
-# command (the command, its wait, the name other users of the device lock) stays significant.
-_LOCK_FILE = re.compile(r"(?:\$\{HOME\})?(?:/[\w.-]+)*/([\w.-]+\.lock)")
+# A rig lock that moves between the two directories every process of a user resolves alike,
+# under the same name. Any other directory can give each tree or process a lock of its own, and
+# anything else in a lock command (the command, its wait, the name) stays significant.
+_LOCK_FILE = re.compile(r"(?:/tmp|\$\{HOME\}/\.local/state)/([\w-]+(?:\.[\w-]+)*\.lock)")
 
 
 def toml_program(path, text):
@@ -843,20 +852,42 @@ def diff_changes(repo, base, head, suffixes=(".rs", ".cu", ".cuh", ".h", ".c", "
 
 # A crate's test and bench targets are not compiled into any served or battery binary, so what
 # only they read cannot reach a result.
-TEST_SOURCE = re.compile(r"^crates/[^/]+/(?:tests|benches)/")
+TEST_SOURCE = re.compile(r"^(crates/[^/]+/(?:tests|benches))/")
+
+
+def _manifest_sources(repo, ref):
+    """Source paths the crate manifests name for a library, binary or build script."""
+    listing = _git(repo, "ls-tree", "-d", "--name-only", ref, "--", "crates/").stdout.decode()
+    paths = []
+    for crate in listing.splitlines():
+        text = read_blob(repo, ref, f"{crate}/Cargo.toml")
+        if text is None:
+            continue
+        try:
+            manifest = tomllib.loads(text)
+        except tomllib.TOMLDecodeError as error:
+            raise ImpactError(f"{crate}/Cargo.toml: {error}") from error
+        named = [manifest.get("lib", {}).get("path"), manifest.get("package", {}).get("build")]
+        named += [target.get("path") for target in manifest.get("bin", [])]
+        paths += [posixpath.normpath(f"{crate}/{path}") for path in named if isinstance(path, str)]
+    return paths
 
 
 def crate_inputs_at(repo, ref, paths):
     """Non-crate paths the crates' compiled programs read (include_str!, build-script inputs),
-    via the CI census. A test or bench source counts as a reader only when other code compiles
-    it (`#[path]`, `include!`)."""
-    compiled = set()
+    via the CI census. A crate's test and bench sources are readers only when other code
+    compiles something in that directory (a manifest path, `#[path]`, `include!`); then all of
+    them count, since a compiled module can declare further modules there."""
+    compiled, named = set(), None
     while True:
         def reads(source):
-            return not TEST_SOURCE.match(source) or source in compiled
+            found = TEST_SOURCE.match(source)
+            return not found or found[1] in compiled
 
         inputs, owners = _crate_census(repo, ref, paths, reads)
-        more = {p for p in inputs if p.endswith(".rs") and TEST_SOURCE.match(p)} - compiled
+        if named is None:
+            named = _manifest_sources(repo, ref) if owners is not None else []
+        more = {m[1] for p in (*inputs, *named) if (m := TEST_SOURCE.match(p))} - compiled
         if not more:
             return inputs, owners
         compiled |= more
