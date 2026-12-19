@@ -5197,6 +5197,14 @@ pub fn probe_detected_gpu(
     })
 }
 
+/// DFlash2 windowed draft attention on the warp kernel (`MEMRA_SDPA_WIN_WARP=0` keeps the
+/// naive per-block kernel). Same masks; the softmax is accumulated online, so values move in
+/// the last bits and only draft proposals can change.
+fn sdpa_win_warp_on() -> bool {
+    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *ON.get_or_init(|| std::env::var("MEMRA_SDPA_WIN_WARP").map_or(true, |v| v != "0"))
+}
+
 impl Engine {
     pub fn new(ordinal: usize) -> Result<Self, Box<dyn std::error::Error>> {
         let gpu = memra_runtime::Gpu::new(ordinal)?;
@@ -28909,6 +28917,41 @@ impl Engine {
             0
         }
         .max(kv_floor);
+        if head_dim == 128 && sdpa_win_warp_on() {
+            let f = self.func("sdpa_win_warp_hd128_f32");
+            let cfg = LaunchConfig {
+                grid_dim: (n_head as u32, t as u32, 1),
+                block_dim: (256, 1, 1),
+                shared_mem_bytes: 0,
+            };
+            let (nh, nhkv, ti, tkvi, cz, wi, lo) = (
+                n_head as i32,
+                n_head_kv as i32,
+                t as i32,
+                t_kv as i32,
+                causal as i32,
+                window as i32,
+                kv_lo as i32,
+            );
+            let stream = self.gpu.stream();
+            let mut b = stream.launch_builder(&f);
+            b.arg(q)
+                .arg(k)
+                .arg(v)
+                .arg(o)
+                .arg(&nh)
+                .arg(&nhkv)
+                .arg(&ti)
+                .arg(&tkvi)
+                .arg(&scale)
+                .arg(&cz)
+                .arg(&wi)
+                .arg(&lo);
+            unsafe {
+                b.launch(cfg)?;
+            }
+            return Ok(());
+        }
         let smem = (t_kv - kv_lo) * 4;
         if smem > 48 * 1024 {
             return Err(format!(
