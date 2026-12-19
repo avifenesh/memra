@@ -59,12 +59,14 @@ impl AttentionReads {
 }
 
 pub enum BlockDraft<'a> {
-    DFlash2(&'a DflashDraft),
+    /// The drafter, plus an optional trimmed head its candidates are scored over.
+    DFlash2(&'a DflashDraft, Option<&'a super::tether::HeadTrim>),
     Tether(&'a Tether),
 }
 
 struct D2State<'a> {
     draft: &'a DflashDraft,
+    trim: Option<&'a super::tether::HeadTrim>,
     kv: DflashKv,
     taps: AttentionReads,
     noise: Vec<f32>,
@@ -92,13 +94,34 @@ impl D2State<'_> {
         // DFlash2 row zero is the known anchor; Tether row zero is a proposal.
         let mut rows = e.uninit(n * h)?;
         e.copy_range_into(&mut rows, 0, &block, h, n * h)?;
-        let mut logits = s.ws.take_f32(e, "d2.logits", n * m.vocab, 0)?;
-        m.project_head(e, &mut s.ws, &rows, &mut logits, n)?;
-        let proposals = self
-            .draft
-            .dflash2_propose_greedy_q(e, &logits, &rows, n, m.vocab, anchor, None)?;
-        s.ws.put_f32("d2.logits", logits);
-        Ok(proposals)
+        let d2 = self.draft.dflash2.as_ref().ok_or("not a DFlash2 drafter")?;
+        // Top-16 candidates over the trimmed head when one is armed, else the full head;
+        // the warp top-k (score desc, id asc) replaces the sharded selector.
+        let (width, name) = match self.trim {
+            Some(t) => (t.ids.len(), "d2.tlogits"),
+            None => (m.vocab, "d2.logits"),
+        };
+        let mut logits = s.ws.take_f32(e, name, n * width, 0)?;
+        match self.trim {
+            Some(t) => t.project(e, &rows, &mut logits, n)?,
+            None => m.project_head(e, &mut s.ws, &rows, &mut logits, n)?,
+        }
+        let (vals, idx) = match e.topk_rows_warp(&logits, n, width, d2.top_k)? {
+            Some(r) => r,
+            None => e.topk_rows(&logits, n, width, d2.top_k)?,
+        };
+        s.ws.put_f32(name, logits);
+        let hproj = e.matmul(&d2.hidden_proj, &rows, n)?;
+        let unary = e.dtoh(&vals)?;
+        let mut cand = e.dtoh_u32(&idx)?;
+        crate::dflash::dflash2_guard_candidates(&cand, width, "DFlash2 proposal")?;
+        if let Some(t) = self.trim {
+            for c in cand.iter_mut() {
+                *c = t.ids[*c as usize];
+            }
+        }
+        let hproj = e.dtoh(&hproj)?;
+        Ok(d2.walk_greedy_q(&unary, &cand, &hproj, anchor, n))
     }
 }
 
@@ -291,11 +314,11 @@ impl Qwen4ExpGpu {
         let mut captured = None;
         let h = self.hidden;
         let b = match &drafter {
-            BlockDraft::DFlash2(_) => 8, // mask block includes its known first row
-            BlockDraft::Tether(_) => 9,  // eight proposals plus the bonus
+            BlockDraft::DFlash2(..) => 8, // mask block includes its known first row
+            BlockDraft::Tether(_) => 9,   // eight proposals plus the bonus
         };
         let vocab = self.vocab - self.sampling_tail.as_ref().map_or(0, |tail| tail.len());
-        if let BlockDraft::DFlash2(draft) = &drafter {
+        if let BlockDraft::DFlash2(draft, _) = &drafter {
             let c = &draft.cfg;
             if self.exl3_head.is_none()
                 || self.layers.len() != 40
@@ -342,10 +365,11 @@ impl Qwen4ExpGpu {
         self.set_verify_want_argmax(state, true)?;
         let mut d2 = match &drafter {
             BlockDraft::Tether(_) => None,
-            BlockDraft::DFlash2(draft) => {
+            BlockDraft::DFlash2(draft, trim) => {
                 let mask = draft.cfg.mask_token_id as usize * h;
                 Some(D2State {
                     draft,
+                    trim: *trim,
                     kv: DflashKv::new(e, &draft.cfg, state.capacity)?,
                     taps: AttentionReads::new(e, self, draft, chunk.max(b))?,
                     noise: self.embed_host[mask..mask + h].repeat(b),
@@ -422,7 +446,7 @@ impl Qwen4ExpGpu {
                     pick
                 }
                 (BlockDraft::Tether(t), None) => t.propose(e, self, state, anchor, n)?,
-                (BlockDraft::DFlash2(_), Some(d)) => d.propose(e, self, state, anchor, n)?,
+                (BlockDraft::DFlash2(..), Some(d)) => d.propose(e, self, state, anchor, n)?,
                 _ => return Err("inconsistent block draft state".into()),
             };
             if proposals.len() != n || confidence.len() != n {

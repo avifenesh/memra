@@ -119,6 +119,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     } else {
         None
     };
+    // DFlash2 candidates over a trimmed head (same id-list format as the Tether trim).
+    let d2trim = match (d2.as_ref(), std::env::var_os("MEMRA_Q4E_D2_TRIM")) {
+        (Some(_), Some(file)) => {
+            let ids = std::fs::read_to_string(file)?
+                .split_whitespace()
+                .map(str::parse)
+                .collect::<Result<Vec<u32>, _>>()?;
+            Some(q::HeadTrim::build(&e, &model, &ids, "d2-trim")?)
+        }
+        _ => None,
+    };
     if defer {
         model.arm_spec_devchain(&e)?;
     } else if let Some(file) = args.get(4).filter(|_| !block) {
@@ -159,7 +170,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             serde_json::from_value(case.get("verify_graph").cloned().unwrap_or(json!(false)))?;
         let glu: bool =
             serde_json::from_value(case.get("verify_glu").cloned().unwrap_or(json!(false)))?;
-        if glu && (depth == 0 || inspect || (block && !tether)) {
+        if glu && (depth == 0 || inspect) {
             return Err("EXL3 verifier probe requires MTP or Tether".into());
         }
         q::verify_glu::arm(glu)?;
@@ -171,7 +182,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             || (graph && (!tether || inspect || adaptive))
             || (audit && !graph)
             || (depth == 0 && (adaptive || cutoff > 0.0 || verify_conv))
-            || (verify_graph && (depth == 0 || inspect || defer || (block && !tether)))
+            || (verify_graph && (depth == 0 || inspect || defer))
             || (verify_conv && inspect)
             || fixed.is_some_and(|c| !tether || !c.is_finite() || c <= 0.0 || cutoff > 0.0)
             || (inspect && (!tether || adaptive || cutoff > 0.0 || fixed.is_some()))
@@ -258,7 +269,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             None
         } else if let Some(draft) = d2
             .as_ref()
-            .map(q::BlockDraft::DFlash2)
+            .map(|d| q::BlockDraft::DFlash2(d, d2trim.as_ref()))
             .or_else(|| t4.as_ref().map(q::BlockDraft::Tether))
         {
             Some(model.block_generate_probe(

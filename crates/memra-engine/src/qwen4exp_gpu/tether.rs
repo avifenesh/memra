@@ -613,59 +613,10 @@ impl Tether {
     }
 
     /// Arm a trimmed draft head over `ids` (target vocabulary ids below the sampling tail).
-    /// The rows are decoded once from the EXL3 head (head applied to basis vectors), rounded
-    /// to bf16 and stored as a w8s int8 slab. Changes what Tether proposes, never the output.
+    /// Changes what Tether proposes, never the output.
     pub fn arm_trim(&mut self, e: &Engine, m: &Qwen4ExpGpu, ids: &[u32]) -> Res<()> {
-        let head = m
-            .exl3_head
-            .as_ref()
-            .ok_or("Tether trim needs the EXL3 head")?;
-        let mut ids: Vec<u32> = ids
-            .iter()
-            .copied()
-            .filter(|&i| (i as usize) < 248077)
-            .collect();
-        ids.sort_unstable();
-        ids.dedup();
-        let n = ids.len();
-        if n == 0 || n % 32 != 0 {
-            return Err("Tether trim wants a nonzero multiple of 32 ids".into());
-        }
-        const B: usize = 64;
-        let mut rows = vec![0u16; n * H];
-        let mut ws = super::StepPool::default();
-        let mut y = e.uninit(B * V)?;
-        for j0 in (0..H).step_by(B) {
-            let mut basis = vec![0f32; B * H];
-            for b in 0..B {
-                basis[b * H + j0 + b] = 1.0;
-            }
-            let x = e.htod(&basis)?;
-            head.apply(e, &mut ws, &x, &mut y, B)?;
-            let host = e.dtoh(&y)?;
-            for (r, &id) in ids.iter().enumerate() {
-                for b in 0..B {
-                    let v = host[b * V + id as usize];
-                    // round to nearest even bf16
-                    let bits = v.to_bits();
-                    let round = ((bits >> 16) & 1) + 0x7fff;
-                    rows[r * H + j0 + b] = ((bits + round) >> 16) as u16;
-                }
-            }
-        }
-        let bytes: Vec<u8> = rows.iter().flat_map(|v| v.to_le_bytes()).collect();
-        let b16 = e.htod_bytes(&bytes)?;
-        let slab = if super::tether4_on() {
-            super::w4s_build(e, &b16, H)?
-        } else {
-            super::w8s_build(e, &b16, H)?
-        };
-        e.gpu.stream().synchronize()?;
-        eprintln!(
-            "[tether-trim] {n} draft-head rows, {:.1} MiB int8",
-            (slab.q.len() + 4 * slab.s.len()) as f64 / (1u64 << 20) as f64
-        );
-        self.trim = Some((slab, ids));
+        let trim = HeadTrim::build(e, m, ids, "tether-trim")?;
+        self.trim = Some((trim.slab, trim.ids));
         Ok(())
     }
 
@@ -1118,6 +1069,85 @@ fn save(e: &Engine, dir: &Path, name: &str, x: &F) -> Res<()> {
     let data: Vec<u8> = e.dtoh(x)?.into_iter().flat_map(f32::to_le_bytes).collect();
     std::fs::write(dir.join(format!("{name}.f32")), data)?;
     Ok(())
+}
+
+/// A trimmed draft head: int8 (or int4 under `tether4`) rows of the target's EXL3 head for
+/// a token subset, decoded once from the head (head applied to basis vectors) and rounded to
+/// bf16 before quantization. Drafters score candidates over it; the target verify still reads
+/// the full head, so a trim moves acceptance only, never output.
+pub struct HeadTrim {
+    pub(super) slab: super::W8sSlab,
+    pub(super) ids: Vec<u32>,
+}
+
+impl HeadTrim {
+    pub fn build(e: &Engine, m: &Qwen4ExpGpu, ids: &[u32], tag: &str) -> Res<Self> {
+        let head = m
+            .exl3_head
+            .as_ref()
+            .ok_or("a trimmed draft head needs the EXL3 head")?;
+        let mut ids: Vec<u32> = ids
+            .iter()
+            .copied()
+            .filter(|&i| (i as usize) < 248077)
+            .collect();
+        ids.sort_unstable();
+        ids.dedup();
+        let n = ids.len();
+        if n == 0 || n % 32 != 0 {
+            return Err("a trimmed draft head wants a nonzero multiple of 32 ids".into());
+        }
+        const B: usize = 64;
+        let mut rows = vec![0u16; n * H];
+        let mut ws = super::StepPool::default();
+        let mut y = e.uninit(B * V)?;
+        for j0 in (0..H).step_by(B) {
+            let mut basis = vec![0f32; B * H];
+            for b in 0..B {
+                basis[b * H + j0 + b] = 1.0;
+            }
+            let x = e.htod(&basis)?;
+            head.apply(e, &mut ws, &x, &mut y, B)?;
+            let host = e.dtoh(&y)?;
+            for (r, &id) in ids.iter().enumerate() {
+                for b in 0..B {
+                    let v = host[b * V + id as usize];
+                    // round to nearest even bf16
+                    let bits = v.to_bits();
+                    let round = ((bits >> 16) & 1) + 0x7fff;
+                    rows[r * H + j0 + b] = ((bits + round) >> 16) as u16;
+                }
+            }
+        }
+        let bytes: Vec<u8> = rows.iter().flat_map(|v| v.to_le_bytes()).collect();
+        let b16 = e.htod_bytes(&bytes)?;
+        let slab = if super::tether4_on() {
+            super::w4s_build(e, &b16, H)?
+        } else {
+            super::w8s_build(e, &b16, H)?
+        };
+        e.gpu.stream().synchronize()?;
+        eprintln!(
+            "[{tag}] {n} draft-head rows, {:.1} MiB",
+            (slab.q.len() + 4 * slab.s.len()) as f64 / (1u64 << 20) as f64
+        );
+        Ok(Self { slab, ids })
+    }
+
+    /// Logits [n, ids.len()] of `rows` [n, H] over the trimmed rows.
+    pub(super) fn project(&self, e: &Engine, rows: &F, out: &mut F, n: usize) -> Res<()> {
+        let yp = out.device_ptr_mut(&e.gpu.stream()).0;
+        super::w8s_launch_with(
+            e,
+            &self.slab,
+            0,
+            rows,
+            H,
+            &[(yp, self.ids.len())],
+            n,
+            super::w8s_mma_tether_on(),
+        )
+    }
 }
 
 #[cfg(test)]

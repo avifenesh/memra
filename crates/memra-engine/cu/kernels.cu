@@ -2792,6 +2792,59 @@ extern "C" __global__ void topk_rows_wshard_merge_f32(const float* __restrict__ 
 // max, the ascending-t sum, or the output accumulation, so skipping it removes only
 // exact-zero terms from the same-order reductions (kernel_check `sdpa_naive_w_lo` pins the
 // bit-identity; the >48KB arm pins the legacy launch failure).
+// DFlash2 windowed draft attention, head_dim 128: one block per (head, query row), 8 warps
+// split the visible keys [kv_lo, T_kv), each lane holds 4 dims; per-warp online softmax,
+// merged across warps at the end. Same masks as sdpa_naive_w_lo_f32 (causal, old-side window,
+// floor via kv_lo); masked keys are skipped rather than scored at -1e30.
+extern "C" __global__ void __launch_bounds__(256) sdpa_win_warp_hd128_f32(
+        const float* __restrict__ Q, const float* __restrict__ K, const float* __restrict__ V,
+        float* __restrict__ O, int n_head, int n_head_kv, int T, int T_kv, float scale,
+        int causal, int window, int kv_lo) {
+    const int head = blockIdx.x, qt = blockIdx.y;
+    const int kv_head = head / (n_head / n_head_kv);
+    const int warp = threadIdx.x >> 5, lane = threadIdx.x & 31;
+    const int q_pos = (T_kv - T) + qt;
+    int hi = causal ? q_pos + 1 : T_kv;
+    int lo = kv_lo;
+    if (window > 0 && q_pos - (window - 1) > lo) lo = q_pos - (window - 1);
+    const float4 q = reinterpret_cast<const float4*>(Q + ((size_t)qt * n_head + head) * 128)[lane];
+    float m = -INFINITY, l = 0.f;
+    float4 acc = make_float4(0.f, 0.f, 0.f, 0.f);
+    for (int t = lo + warp; t < hi; t += 8) {
+        const float4 k = reinterpret_cast<const float4*>(K + ((size_t)t * n_head_kv + kv_head) * 128)[lane];
+        float s = q.x * k.x + q.y * k.y + q.z * k.z + q.w * k.w;
+        #pragma unroll
+        for (int o = 16; o > 0; o >>= 1) s += __shfl_xor_sync(0xffffffffu, s, o);
+        s *= scale;
+        const float mn = fmaxf(m, s);
+        const float c = __expf(m - mn), p = __expf(s - mn);
+        const float4 v = reinterpret_cast<const float4*>(V + ((size_t)t * n_head_kv + kv_head) * 128)[lane];
+        acc.x = acc.x * c + p * v.x; acc.y = acc.y * c + p * v.y;
+        acc.z = acc.z * c + p * v.z; acc.w = acc.w * c + p * v.w;
+        l = l * c + p; m = mn;
+    }
+    __shared__ float sm[8], sl[8];
+    __shared__ float4 sacc[8][32];
+    if (lane == 0) { sm[warp] = m; sl[warp] = l; }
+    sacc[warp][lane] = acc;
+    __syncthreads();
+    if (warp == 0) {
+        float M = -INFINITY;
+        for (int w = 0; w < 8; w++) M = fmaxf(M, sm[w]);
+        float L = 0.f; float4 a = make_float4(0.f, 0.f, 0.f, 0.f);
+        for (int w = 0; w < 8; w++) {
+            if (sm[w] == -INFINITY) continue;
+            const float c = __expf(sm[w] - M);
+            L += sl[w] * c;
+            const float4 b = sacc[w][lane];
+            a.x += b.x * c; a.y += b.y * c; a.z += b.z * c; a.w += b.w * c;
+        }
+        const float inv = L > 0.f ? 1.f / L : 0.f;
+        reinterpret_cast<float4*>(O + ((size_t)qt * n_head + head) * 128)[lane] =
+            make_float4(a.x * inv, a.y * inv, a.z * inv, a.w * inv);
+    }
+}
+
 extern "C" __global__ void sdpa_naive_w_lo_f32(const float* __restrict__ Q, const float* __restrict__ K,
                                                const float* __restrict__ V, float* __restrict__ O,
                                                int head_dim, int n_head, int n_head_kv, int T, int T_kv,

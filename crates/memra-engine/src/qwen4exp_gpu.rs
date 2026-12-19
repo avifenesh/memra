@@ -73,7 +73,7 @@ pub mod verify_conv;
 mod verify_graph;
 pub use block_draft::BlockDraft;
 pub use exl3::{gate_exl3_routed, verify_glu};
-pub use tether::Tether;
+pub use tether::{HeadTrim, Tether};
 
 type Res<T> = Result<T, Box<dyn std::error::Error>>;
 
@@ -15687,10 +15687,10 @@ impl Qwen4ExpGpu {
         // particular, the exact GDN snapshot writes are part of the capture.
         let mut graph = state.verify_graph.as_deref_mut().filter(|_| exact);
         if let Some(cache) = graph.as_deref_mut() {
-            if capture.is_some() || taps.is_some() || ws.topk_k != 0 {
-                return Err(
-                    "verify graph does not support capture, attention taps or sampling".into(),
-                );
+            // Attention taps are device copies from this width's parked scratch into the
+            // request's tap buffer, both at fixed addresses, so they capture like any copy.
+            if capture.is_some() || ws.topk_k != 0 {
+                return Err("verify graph does not support capture or sampling".into());
             }
             cache.check(self, e, t, &ptrs, &ptr_vals)?;
         }
