@@ -2845,6 +2845,94 @@ extern "C" __global__ void __launch_bounds__(256) sdpa_win_warp_hd128_f32(
     }
 }
 
+// Split-key variant for long windows: grid (n_head, T, S); block (head, qt, s) runs the
+// warp kernel's online softmax over its share of [lo, hi) with two keys in flight per warp,
+// and writes (m, l, acc[128]) to scratch; sdpa_win_combine_hd128_f32 merges the S parts.
+extern "C" __global__ void __launch_bounds__(128) sdpa_win_split_hd128_f32(
+        const float* __restrict__ Q, const float* __restrict__ K, const float* __restrict__ V,
+        float* __restrict__ part, int n_head, int n_head_kv, int T, int T_kv, float scale,
+        int causal, int window, int kv_lo) {
+    const int head = blockIdx.x, qt = blockIdx.y, sp = blockIdx.z, S = gridDim.z;
+    const int kv_head = head / (n_head / n_head_kv);
+    const int warp = threadIdx.x >> 5, lane = threadIdx.x & 31;
+    const int q_pos = (T_kv - T) + qt;
+    const int hi_all = causal ? q_pos + 1 : T_kv;
+    int lo_all = kv_lo;
+    if (window > 0 && q_pos - (window - 1) > lo_all) lo_all = q_pos - (window - 1);
+    const int n = hi_all > lo_all ? hi_all - lo_all : 0;
+    const int per = (n + S - 1) / S;
+    const int lo = lo_all + sp * per, hi = min(hi_all, lo + per);
+    const float4 q = reinterpret_cast<const float4*>(Q + ((size_t)qt * n_head + head) * 128)[lane];
+    float m = -INFINITY, l = 0.f;
+    float4 acc = make_float4(0.f, 0.f, 0.f, 0.f);
+    for (int t0 = lo + warp * 2; t0 < hi; t0 += 8) {
+        float s[2]; float4 v[2]; bool ok[2];
+        #pragma unroll
+        for (int u = 0; u < 2; u++) {
+            const int t = t0 + u;
+            ok[u] = t < hi;
+            const int tt = ok[u] ? t : t0;
+            const float4 k = reinterpret_cast<const float4*>(K + ((size_t)tt * n_head_kv + kv_head) * 128)[lane];
+            v[u] = reinterpret_cast<const float4*>(V + ((size_t)tt * n_head_kv + kv_head) * 128)[lane];
+            s[u] = q.x * k.x + q.y * k.y + q.z * k.z + q.w * k.w;
+        }
+        #pragma unroll
+        for (int o = 16; o > 0; o >>= 1) {
+            s[0] += __shfl_xor_sync(0xffffffffu, s[0], o);
+            s[1] += __shfl_xor_sync(0xffffffffu, s[1], o);
+        }
+        #pragma unroll
+        for (int u = 0; u < 2; u++) {
+            if (!ok[u]) continue;
+            const float sv = s[u] * scale;
+            const float mn = fmaxf(m, sv);
+            const float c = __expf(m - mn), p = __expf(sv - mn);
+            acc.x = acc.x * c + p * v[u].x; acc.y = acc.y * c + p * v[u].y;
+            acc.z = acc.z * c + p * v[u].z; acc.w = acc.w * c + p * v[u].w;
+            l = l * c + p; m = mn;
+        }
+    }
+    __shared__ float sm[4], sl[4];
+    __shared__ float4 sacc[4][32];
+    if (lane == 0) { sm[warp] = m; sl[warp] = l; }
+    sacc[warp][lane] = acc;
+    __syncthreads();
+    if (warp == 0) {
+        float M = -INFINITY;
+        for (int w = 0; w < 4; w++) M = fmaxf(M, sm[w]);
+        float L = 0.f; float4 a = make_float4(0.f, 0.f, 0.f, 0.f);
+        for (int w = 0; w < 4; w++) {
+            if (sm[w] == -INFINITY) continue;
+            const float c = __expf(sm[w] - M);
+            L += sl[w] * c;
+            const float4 b = sacc[w][lane];
+            a.x += b.x * c; a.y += b.y * c; a.z += b.z * c; a.w += b.w * c;
+        }
+        float* pp = part + (((size_t)qt * n_head + head) * S + sp) * 132;
+        reinterpret_cast<float4*>(pp)[lane] = a;
+        if (lane == 0) { pp[128] = M; pp[129] = L; }
+    }
+}
+extern "C" __global__ void __launch_bounds__(32) sdpa_win_combine_hd128_f32(
+        const float* __restrict__ part, float* __restrict__ O, int n_head, int S) {
+    const int head = blockIdx.x, qt = blockIdx.y, lane = threadIdx.x;
+    const float* base = part + ((size_t)qt * n_head + head) * S * 132;
+    float M = -INFINITY;
+    for (int s = 0; s < S; s++) M = fmaxf(M, base[s * 132 + 128]);
+    float L = 0.f; float4 a = make_float4(0.f, 0.f, 0.f, 0.f);
+    for (int s = 0; s < S; s++) {
+        const float ms = base[s * 132 + 128];
+        if (ms == -INFINITY) continue;
+        const float c = __expf(ms - M);
+        L += base[s * 132 + 129] * c;
+        const float4 b = reinterpret_cast<const float4*>(base + s * 132)[lane];
+        a.x += b.x * c; a.y += b.y * c; a.z += b.z * c; a.w += b.w * c;
+    }
+    const float inv = L > 0.f ? 1.f / L : 0.f;
+    reinterpret_cast<float4*>(O + ((size_t)qt * n_head + head) * 128)[lane] =
+        make_float4(a.x * inv, a.y * inv, a.z * inv, a.w * inv);
+}
+
 extern "C" __global__ void sdpa_naive_w_lo_f32(const float* __restrict__ Q, const float* __restrict__ K,
                                                const float* __restrict__ V, float* __restrict__ O,
                                                int head_dim, int n_head, int n_head_kv, int T, int T_kv,
