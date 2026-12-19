@@ -2934,6 +2934,102 @@ extern "C" __global__ void d2_put_rows_f32(float* __restrict__ dst, const float*
     for (int i = blockIdx.x * blockDim.x + threadIdx.x; i < n; i += gridDim.x * blockDim.x)
         dst[off + i] = src[i];
 }
+// GQA-shared windowed draft attention, head_dim 128: block (kv_head, split) stages each tile
+// of up to 32 keys (K and V) in shared memory once and serves all group x T queries of that
+// kv head from it; warp w owns queries w, w + 8, ... (lane holds 4 dims). Online softmax per
+// query; partials go to the same [qt][head][S] x 132 layout sdpa_win_combine_hd128_f32 reads.
+// Masks as sdpa_naive_w_lo_f32 (causal, old-side window, floor).
+#define GQ_MAXQ 8
+static __device__ __forceinline__ void sdpa_win_gqa_body(
+        const float* __restrict__ Q, const float* __restrict__ K, const float* __restrict__ V,
+        float* __restrict__ part, int n_head, int n_head_kv, int T, int T_kv, float scale,
+        int causal, int window, int kv_lo) {
+    const int kvh = blockIdx.x, sp = blockIdx.y, S = gridDim.y;
+    const int G = n_head / n_head_kv, nq = G * T;
+    const int warp = threadIdx.x >> 5, lane = threadIdx.x & 31;
+    // union of the queries' visible ranges
+    const int q_pos0 = T_kv - T;
+    int lo_all = kv_lo;
+    if (window > 0 && q_pos0 - (window - 1) > lo_all) lo_all = q_pos0 - (window - 1);
+    const int hi_all = causal ? T_kv : T_kv;
+    const int n = hi_all > lo_all ? hi_all - lo_all : 0;
+    const int per = (n + S - 1) / S;
+    const int lo = lo_all + sp * per, hi = min(hi_all, lo + per);
+    __shared__ float4 sk[32][32], sv[32][32];
+    float4 q[GQ_MAXQ]; float m[GQ_MAXQ], l[GQ_MAXQ]; float4 acc[GQ_MAXQ];
+    int qlo[GQ_MAXQ], qhi[GQ_MAXQ];
+    #pragma unroll
+    for (int j = 0; j < GQ_MAXQ; j++) {
+        const int qi = warp + 8 * j;
+        m[j] = -INFINITY; l[j] = 0.f; acc[j] = make_float4(0.f, 0.f, 0.f, 0.f);
+        qlo[j] = 0; qhi[j] = 0;
+        if (qi < nq) {
+            const int qt = qi / G, head = kvh * G + (qi - qt * G);
+            q[j] = reinterpret_cast<const float4*>(Q + ((size_t)qt * n_head + head) * 128)[lane];
+            const int qp = q_pos0 + qt;
+            int a = kv_lo;
+            if (window > 0 && qp - (window - 1) > a) a = qp - (window - 1);
+            qlo[j] = a; qhi[j] = causal ? qp + 1 : T_kv;
+        } else {
+            q[j] = make_float4(0.f, 0.f, 0.f, 0.f);
+        }
+    }
+    for (int t0 = lo; t0 < hi; t0 += 32) {
+        const int nt = min(32, hi - t0);
+        __syncthreads();
+        for (int i = warp; i < nt; i += 8) {
+            const size_t row = ((size_t)(t0 + i) * n_head_kv + kvh) * 128;
+            sk[i][lane] = reinterpret_cast<const float4*>(K + row)[lane];
+            sv[i][lane] = reinterpret_cast<const float4*>(V + row)[lane];
+        }
+        __syncthreads();
+        for (int i = 0; i < nt; i++) {
+            const int t = t0 + i;
+            const float4 k = sk[i][lane];
+            float s[GQ_MAXQ];
+            #pragma unroll
+            for (int j = 0; j < GQ_MAXQ; j++) s[j] = q[j].x * k.x + q[j].y * k.y + q[j].z * k.z + q[j].w * k.w;
+            #pragma unroll
+            for (int o = 16; o > 0; o >>= 1) {
+                #pragma unroll
+                for (int j = 0; j < GQ_MAXQ; j++) s[j] += __shfl_xor_sync(0xffffffffu, s[j], o);
+            }
+            const float4 v = sv[i][lane];
+            #pragma unroll
+            for (int j = 0; j < GQ_MAXQ; j++) {
+                if (t < qlo[j] || t >= qhi[j]) continue;
+                const float sv2 = s[j] * scale;
+                const float mn = fmaxf(m[j], sv2);
+                const float c = __expf(m[j] - mn), p = __expf(sv2 - mn);
+                acc[j].x = acc[j].x * c + p * v.x; acc[j].y = acc[j].y * c + p * v.y;
+                acc[j].z = acc[j].z * c + p * v.z; acc[j].w = acc[j].w * c + p * v.w;
+                l[j] = l[j] * c + p; m[j] = mn;
+            }
+        }
+    }
+    #pragma unroll
+    for (int j = 0; j < GQ_MAXQ; j++) {
+        const int qi = warp + 8 * j;
+        if (qi >= nq) continue;
+        const int qt = qi / G, head = kvh * G + (qi - qt * G);
+        float* pp = part + (((size_t)qt * n_head + head) * S + sp) * 132;
+        reinterpret_cast<float4*>(pp)[lane] = acc[j];
+        if (lane == 0) { pp[128] = m[j]; pp[129] = l[j]; }
+    }
+}
+extern "C" __global__ void __launch_bounds__(256) sdpa_win_gqa_hd128_f32(
+        const float* __restrict__ Q, const float* __restrict__ K, const float* __restrict__ V,
+        float* __restrict__ part, int n_head, int n_head_kv, int T, int T_kv, float scale,
+        int causal, int window, int kv_lo) {
+    sdpa_win_gqa_body(Q, K, V, part, n_head, n_head_kv, T, T_kv, scale, causal, window, kv_lo);
+}
+extern "C" __global__ void __launch_bounds__(256) sdpa_win_gqa_dev_hd128_f32(
+        const float* __restrict__ Q, const float* __restrict__ K, const float* __restrict__ V,
+        float* __restrict__ part, int n_head, int n_head_kv, int T, const int* __restrict__ meta,
+        float scale, int causal, int window) {
+    sdpa_win_gqa_body(Q, K, V, part, n_head, n_head_kv, T, meta[0] + T, scale, causal, window, meta[1]);
+}
+
 extern "C" __global__ void __launch_bounds__(32) sdpa_win_combine_hd128_f32(
         const float* __restrict__ part, float* __restrict__ O, int n_head, int S) {
     const int head = blockIdx.x, qt = blockIdx.y, lane = threadIdx.x;

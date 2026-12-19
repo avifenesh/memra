@@ -78,6 +78,8 @@ struct D2State<'a> {
 struct D2Graph {
     entry: GraphEntry,
     planes: Vec<u64>,
+    /// Captured for a window past 512 visible keys (the GQA-shared attention kernel).
+    long: bool,
     noise: CudaSlice<f32>,
     pos: CudaSlice<i32>,
     meta: CudaSlice<i32>,
@@ -118,7 +120,12 @@ impl D2State<'_> {
                 self.kv.phys(self.kv.len) as i32,
                 self.kv.phys_floor() as i32,
             ];
-            if self.graph.as_ref().is_none_or(|g| g.planes != planes) {
+            let long = meta[0] as usize + b - meta[1] as usize > 512;
+            if self
+                .graph
+                .as_ref()
+                .is_none_or(|g| g.planes != planes || g.long != long)
+            {
                 self.graph = None;
                 let noise = e.uninit(b * h)?;
                 let posd = e.alloc_i32_zeroed(b)?;
@@ -127,13 +134,14 @@ impl D2State<'_> {
                 let (draft, kv) = (self.draft, &mut self.kv);
                 // Capture records without executing; the replay below runs it.
                 let entry = e.capture_graph_retained_nowarm(|eng| {
-                    let o = draft.forward_round_dev(eng, kv, &noise, &posd, &metad, b)?;
+                    let o = draft.forward_round_dev(eng, kv, &noise, &posd, &metad, b, long)?;
                     eng.copy_range_into(&mut out, 0, &o, 0, b * h)?;
                     Ok(())
                 })?;
                 self.graph = Some(D2Graph {
                     entry,
                     planes,
+                    long,
                     noise,
                     pos: posd,
                     meta: metad,

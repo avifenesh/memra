@@ -5200,6 +5200,10 @@ pub fn probe_detected_gpu(
 /// DFlash2 windowed draft attention on the warp kernel (`MEMRA_SDPA_WIN_WARP=0` keeps the
 /// naive per-block kernel). Same masks; the softmax is accumulated online, so values move in
 /// the last bits and only draft proposals can change.
+fn sdpa_win_gqa_on() -> bool {
+    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *ON.get_or_init(|| std::env::var("MEMRA_SDPA_WIN_GQA").map_or(true, |v| v != "0"))
+}
 fn sdpa_win_warp_on() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ON.get_or_init(|| std::env::var("MEMRA_SDPA_WIN_WARP").map_or(true, |v| v != "0"))
@@ -28889,7 +28893,55 @@ impl Engine {
         scale: f32,
         causal: bool,
         window: usize,
+        long: bool,
     ) -> Result<(), Box<dyn std::error::Error>> {
+        if long && (n_head / n_head_kv) * t <= 64 && n_head % n_head_kv == 0 && sdpa_win_gqa_on() {
+            const SG: usize = 64;
+            let mut part = self.uninit(t * n_head * SG * 132)?;
+            let (nh, nhkv, ti, cz, wi, sgi) = (
+                n_head as i32,
+                n_head_kv as i32,
+                t as i32,
+                causal as i32,
+                window as i32,
+                SG as i32,
+            );
+            let stream = self.gpu.stream();
+            {
+                let f = self.func("sdpa_win_gqa_dev_hd128_f32");
+                let cfg = LaunchConfig {
+                    grid_dim: (n_head_kv as u32, SG as u32, 1),
+                    block_dim: (256, 1, 1),
+                    shared_mem_bytes: 0,
+                };
+                let mut b = stream.launch_builder(&f);
+                b.arg(q)
+                    .arg(k)
+                    .arg(v)
+                    .arg(&mut part)
+                    .arg(&nh)
+                    .arg(&nhkv)
+                    .arg(&ti);
+                b.arg(meta);
+                b.arg(&scale).arg(&cz).arg(&wi);
+
+                unsafe {
+                    b.launch(cfg)?;
+                }
+            }
+            let f = self.func("sdpa_win_combine_hd128_f32");
+            let cfg = LaunchConfig {
+                grid_dim: (n_head as u32, t as u32, 1),
+                block_dim: (32, 1, 1),
+                shared_mem_bytes: 0,
+            };
+            let mut b = stream.launch_builder(&f);
+            b.arg(&part).arg(o).arg(&nh).arg(&sgi);
+            unsafe {
+                b.launch(cfg)?;
+            }
+            return Ok(());
+        }
         const S: usize = 8;
         let mut part = self.uninit(t * n_head * S * 132)?;
         let (nh, nhkv, ti, cz, wi, si) = (
@@ -29009,6 +29061,54 @@ impl Engine {
         }
         .max(kv_floor);
         if head_dim == 128 && sdpa_win_warp_on() && t_kv - kv_lo > 512 {
+            if (n_head / n_head_kv) * t <= 64 && n_head % n_head_kv == 0 && sdpa_win_gqa_on() {
+                const SG: usize = 64;
+                let mut part = self.uninit(t * n_head * SG * 132)?;
+                let (nh, nhkv, ti, cz, wi, sgi) = (
+                    n_head as i32,
+                    n_head_kv as i32,
+                    t as i32,
+                    causal as i32,
+                    window as i32,
+                    SG as i32,
+                );
+                let stream = self.gpu.stream();
+                {
+                    let f = self.func("sdpa_win_gqa_hd128_f32");
+                    let cfg = LaunchConfig {
+                        grid_dim: (n_head_kv as u32, SG as u32, 1),
+                        block_dim: (256, 1, 1),
+                        shared_mem_bytes: 0,
+                    };
+                    let mut b = stream.launch_builder(&f);
+                    b.arg(q)
+                        .arg(k)
+                        .arg(v)
+                        .arg(&mut part)
+                        .arg(&nh)
+                        .arg(&nhkv)
+                        .arg(&ti);
+                    let (tkvi, lo) = (t_kv as i32, kv_lo as i32);
+                    b.arg(&tkvi);
+                    b.arg(&scale).arg(&cz).arg(&wi);
+                    b.arg(&lo);
+                    unsafe {
+                        b.launch(cfg)?;
+                    }
+                }
+                let f = self.func("sdpa_win_combine_hd128_f32");
+                let cfg = LaunchConfig {
+                    grid_dim: (n_head as u32, t as u32, 1),
+                    block_dim: (32, 1, 1),
+                    shared_mem_bytes: 0,
+                };
+                let mut b = stream.launch_builder(&f);
+                b.arg(&part).arg(o).arg(&nh).arg(&sgi);
+                unsafe {
+                    b.launch(cfg)?;
+                }
+                return Ok(());
+            }
             const S: usize = 8;
             let mut part = self.uninit(t * n_head * S * 132)?;
             let (nh, nhkv, ti, tkvi, cz, wi, lo, si) = (
