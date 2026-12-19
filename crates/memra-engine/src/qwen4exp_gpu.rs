@@ -5953,7 +5953,7 @@ fn launch_qsa_index_score(
     if rows > 1 && rows * heads <= 32 && head_dim <= 128 && idx_rows_on() {
         let f = e.func("qsa_index_score_warp_rows_f32");
         let cfg = LaunchConfig {
-            grid_dim: ((n_blocks * 32).div_ceil(256) as u32, 1, 1),
+            grid_dim: (n_blocks.div_ceil(32) as u32, 1, 1),
             block_dim: (256, 1, 1),
             shared_mem_bytes: 0,
         };

@@ -3420,11 +3420,23 @@ extern "C" __global__ void qsa_index_topk_u32(const float* __restrict__ scores,
         unsigned long long hi_mask = (pass == 0) ? 0ULL : (~0ULL << (shift + 8));
         for (int b = tid; b < 256; b += nt) hist[b] = 0u;
         __syncthreads();
-        for (int i = tid; i < n; i += nt) {
-            unsigned long long kk =
-                ((unsigned long long)(~f32_total_asc_u32(s[i])) << 32) | (unsigned)i;
-            if ((kk & hi_mask) == (pref & hi_mask))
-                atomicAdd(&hist[(unsigned)((kk >> shift) & 0xffULL)], 1u);
+        // Four loads in flight per thread (same keys, same counts as one at a time).
+        for (int i0 = tid; i0 < n; i0 += 4 * nt) {
+            float sv[4];
+            #pragma unroll
+            for (int u = 0; u < 4; u++) {
+                int i = i0 + u * nt;
+                sv[u] = i < n ? s[i] : 0.0f;
+            }
+            #pragma unroll
+            for (int u = 0; u < 4; u++) {
+                int i = i0 + u * nt;
+                if (i >= n) break;
+                unsigned long long kk =
+                    ((unsigned long long)(~f32_total_asc_u32(sv[u])) << 32) | (unsigned)i;
+                if ((kk & hi_mask) == (pref & hi_mask))
+                    atomicAdd(&hist[(unsigned)((kk >> shift) & 0xffULL)], 1u);
+            }
         }
         __syncthreads();
         if (tid == 0) {
@@ -7954,35 +7966,51 @@ extern "C" __global__ void qsa_index_score_warp_rows_f32(const float* __restrict
                                                         float* __restrict__ out,
                                                         int heads, int head_dim, int n_blocks,
                                                         int rows, float scale) {
+    // Four key blocks per warp: each active lane runs four independent chains (one per block,
+    // each in the single-row kernel's order: d ascending, IEEE mul then add), interleaved for
+    // ILP. grid ceil(n_blocks / 32) (8 warps x 4 blocks), block 256.
+    constexpr int BPW = 4;
     __shared__ float sq[128][33];
-    __shared__ float sk[8][128];
+    __shared__ float sk[8][BPW][128];
     int warp = threadIdx.x >> 5, lane = threadIdx.x & 31;
     const int nq = rows * heads;
     for (int i = threadIdx.x; i < nq * head_dim; i += blockDim.x) {
-        int l = i / head_dim, d = i - l * head_dim;  // l = row * heads + h (q rows are [row][h][d])
+        int l = i / head_dim, d = i - l * head_dim;
         sq[d][l] = q[i];
     }
-    int gw = blockIdx.x * (blockDim.x >> 5) + warp;
-    bool live = gw < n_blocks;
-    if (live) {
-        const float* k = pooled + (size_t)gw * head_dim;
-        for (int d = lane; d < head_dim; d += 32) sk[warp][d] = k[d];
+    const int gw0 = (blockIdx.x * (blockDim.x >> 5) + warp) * BPW;
+    #pragma unroll
+    for (int j = 0; j < BPW; j++) {
+        const int gw = gw0 + j;
+        if (gw < n_blocks) {
+            const float* k = pooled + (size_t)gw * head_dim;
+            for (int d = lane; d < head_dim; d += 32) sk[warp][j][d] = k[d];
+        }
     }
     __syncthreads();
-    if (!live) return;
-    float dot = 0.0f;
+    if (gw0 >= n_blocks) return;
+    float dot[BPW];
+    #pragma unroll
+    for (int j = 0; j < BPW; j++) dot[j] = 0.0f;
     if (lane < nq) {
-        for (int d = 0; d < head_dim; d++) dot = __fadd_rn(dot, __fmul_rn(sq[d][lane], sk[warp][d]));
+        for (int d = 0; d < head_dim; d++) {
+            const float qv = sq[d][lane];
+            #pragma unroll
+            for (int j = 0; j < BPW; j++) dot[j] = __fadd_rn(dot[j], __fmul_rn(qv, sk[warp][j][d]));
+        }
     }
-    float r = fmaxf(dot, 0.0f);
-    float score = 0.0f;
-    for (int h = 0; h < heads; h++) {
-        int src = (lane < rows ? lane : 0) * heads + h;
-        score = __fadd_rn(score, __shfl_sync(0xffffffffu, r, src));
+    #pragma unroll
+    for (int j = 0; j < BPW; j++) {
+        const int gw = gw0 + j;
+        float r = fmaxf(dot[j], 0.0f);
+        float score = 0.0f;
+        for (int h = 0; h < heads; h++) {
+            int src = (lane < rows ? lane : 0) * heads + h;
+            score = __fadd_rn(score, __shfl_sync(0xffffffffu, r, src));
+        }
+        if (lane < rows && gw < n_blocks) out[(size_t)lane * n_blocks + gw] = __fdiv_rn(score, scale);
     }
-    if (lane < rows) out[(size_t)lane * n_blocks + gw] = __fdiv_rn(score, scale);
 }
-
 // Verify-width twin of q4e_w8_row (w8t seam): the row's weight blocks load ONCE (all NB in flight)
 // and feed T token columns; column c runs q4e_w8_row's exact chain (same blk order, same
 // acc += dw * ad * (float)s, same shfl_xor tree) against activation row c — every column is
