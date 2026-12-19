@@ -28872,6 +28872,97 @@ impl Engine {
         Ok(())
     }
 
+    /// Graph-replayable DFlash2 windowed attention (head_dim 128): the split kernel with the
+    /// ring offset and floor read from `meta` ([first block row, floor], physical rows), then
+    /// the combine. Same masks as `sdpa_naive_w_lo`.
+    #[allow(clippy::too_many_arguments)]
+    pub fn sdpa_win_split_dev(
+        &self,
+        q: &CudaSlice<f32>,
+        k: &CudaSlice<f32>,
+        v: &CudaSlice<f32>,
+        o: &mut CudaSlice<f32>,
+        n_head: usize,
+        n_head_kv: usize,
+        t: usize,
+        meta: &CudaSlice<i32>,
+        scale: f32,
+        causal: bool,
+        window: usize,
+    ) -> Result<(), Box<dyn std::error::Error>> {
+        const S: usize = 8;
+        let mut part = self.uninit(t * n_head * S * 132)?;
+        let (nh, nhkv, ti, cz, wi, si) = (
+            n_head as i32,
+            n_head_kv as i32,
+            t as i32,
+            causal as i32,
+            window as i32,
+            S as i32,
+        );
+        let stream = self.gpu.stream();
+        {
+            let f = self.func("sdpa_win_split_dev_hd128_f32");
+            let cfg = LaunchConfig {
+                grid_dim: (n_head as u32, t as u32, S as u32),
+                block_dim: (128, 1, 1),
+                shared_mem_bytes: 0,
+            };
+            let mut b = stream.launch_builder(&f);
+            b.arg(q)
+                .arg(k)
+                .arg(v)
+                .arg(&mut part)
+                .arg(&nh)
+                .arg(&nhkv)
+                .arg(&ti)
+                .arg(meta)
+                .arg(&scale)
+                .arg(&cz)
+                .arg(&wi);
+            unsafe {
+                b.launch(cfg)?;
+            }
+        }
+        let f = self.func("sdpa_win_combine_hd128_f32");
+        let cfg = LaunchConfig {
+            grid_dim: (n_head as u32, t as u32, 1),
+            block_dim: (32, 1, 1),
+            shared_mem_bytes: 0,
+        };
+        let mut b = stream.launch_builder(&f);
+        b.arg(&part).arg(o).arg(&nh).arg(&si);
+        unsafe {
+            b.launch(cfg)?;
+        }
+        Ok(())
+    }
+
+    /// Copy `n` words of `src` into `dst` at row `meta[0]` (`row_words` per row).
+    pub fn d2_put_rows(
+        &self,
+        dst: &mut CudaSlice<f32>,
+        src: &CudaSlice<f32>,
+        meta: &CudaSlice<i32>,
+        row_words: usize,
+        n: usize,
+    ) -> Result<(), Box<dyn std::error::Error>> {
+        let f = self.func("d2_put_rows_f32");
+        let cfg = LaunchConfig {
+            grid_dim: (n.div_ceil(256).min(1024) as u32, 1, 1),
+            block_dim: (256, 1, 1),
+            shared_mem_bytes: 0,
+        };
+        let (rw, ni) = (row_words as i32, n as i32);
+        let stream = self.gpu.stream();
+        let mut b = stream.launch_builder(&f);
+        b.arg(dst).arg(src).arg(meta).arg(&rw).arg(&ni);
+        unsafe {
+            b.launch(cfg)?;
+        }
+        Ok(())
+    }
+
     /// Lo-clipped windowed sdpa_naive twin (lane/dflash2-longctx, DFLASH2-EVAL §10.6(c)).
     /// Same mask law as `sdpa_naive_w`, but keys below every query's window floor are never
     /// read: kv_lo = max(0, (t_kv - t) + 1 - window) — the oldest key visible to the OLDEST

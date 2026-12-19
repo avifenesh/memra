@@ -70,6 +70,23 @@ struct D2State<'a> {
     kv: DflashKv,
     taps: AttentionReads,
     noise: Vec<f32>,
+    graph: Option<D2Graph>,
+}
+
+/// The captured full-width draft forward (default on; `MEMRA_Q4E_D2_GRAPH=0` runs it eagerly): inputs and the ring
+/// offsets live in fixed buffers; recaptured when the KV planes move (ring growth).
+struct D2Graph {
+    entry: GraphEntry,
+    planes: Vec<u64>,
+    noise: CudaSlice<f32>,
+    pos: CudaSlice<i32>,
+    meta: CudaSlice<i32>,
+    out: CudaSlice<f32>,
+}
+
+fn d2_graph_on() -> bool {
+    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *ON.get_or_init(|| std::env::var("MEMRA_Q4E_D2_GRAPH").map_or(true, |v| v != "0"))
 }
 
 impl D2State<'_> {
@@ -84,16 +101,58 @@ impl D2State<'_> {
         let h = m.hidden;
         let off = anchor as usize * h;
         self.noise[..h].copy_from_slice(&m.embed_host[off..off + h]);
-        let pos: Vec<_> = (self.kv.len as i32..(self.kv.len + n + 1) as i32).collect();
-        let block = self.draft.forward_round(
-            e,
-            &mut self.kv,
-            &e.htod(&self.noise[..(n + 1) * h])?,
-            &pos,
-        )?;
-        // DFlash2 row zero is the known anchor; Tether row zero is a proposal.
+        let b = n + 1;
+        let pos: Vec<_> = (self.kv.len as i32..(self.kv.len + b) as i32).collect();
         let mut rows = e.uninit(n * h)?;
-        e.copy_range_into(&mut rows, 0, &block, h, n * h)?;
+        if d2_graph_on() && b == self.draft.cfg.block_size {
+            self.kv.ensure_room(e, b)?;
+            let stream = e.gpu.stream();
+            let planes: Vec<u64> = self
+                .kv
+                .k
+                .iter()
+                .chain(self.kv.v.iter())
+                .map(|p| p.device_ptr(&stream).0)
+                .collect();
+            let meta = [
+                self.kv.phys(self.kv.len) as i32,
+                self.kv.phys_floor() as i32,
+            ];
+            if self.graph.as_ref().is_none_or(|g| g.planes != planes) {
+                self.graph = None;
+                let noise = e.uninit(b * h)?;
+                let posd = e.alloc_i32_zeroed(b)?;
+                let metad = e.alloc_i32_zeroed(2)?;
+                let mut out = e.uninit(b * h)?;
+                let (draft, kv) = (self.draft, &mut self.kv);
+                // Capture records without executing; the replay below runs it.
+                let entry = e.capture_graph_retained_nowarm(|eng| {
+                    let o = draft.forward_round_dev(eng, kv, &noise, &posd, &metad, b)?;
+                    eng.copy_range_into(&mut out, 0, &o, 0, b * h)?;
+                    Ok(())
+                })?;
+                self.graph = Some(D2Graph {
+                    entry,
+                    planes,
+                    noise,
+                    pos: posd,
+                    meta: metad,
+                    out,
+                });
+            }
+            let g = self.graph.as_mut().ok_or("missing draft graph")?;
+            e.htod_f32_into(&self.noise[..b * h], &mut g.noise)?;
+            e.htod_i32_into(&mut g.pos, &pos)?;
+            e.htod_i32_into(&mut g.meta, &meta)?;
+            g.entry.0.launch()?;
+            // DFlash2 row zero is the known anchor; Tether row zero is a proposal.
+            e.copy_range_into(&mut rows, 0, &g.out, h, n * h)?;
+        } else {
+            let block =
+                self.draft
+                    .forward_round(e, &mut self.kv, &e.htod(&self.noise[..b * h])?, &pos)?;
+            e.copy_range_into(&mut rows, 0, &block, h, n * h)?;
+        }
         let d2 = self.draft.dflash2.as_ref().ok_or("not a DFlash2 drafter")?;
         // Top-16 candidates over the trimmed head when one is armed, else the full head;
         // the warp top-k (score desc, id asc) replaces the sharded selector.
@@ -373,6 +432,7 @@ impl Qwen4ExpGpu {
                     kv: DflashKv::new(e, &draft.cfg, state.capacity)?,
                     taps: AttentionReads::new(e, self, draft, chunk.max(b))?,
                     noise: self.embed_host[mask..mask + h].repeat(b),
+                    graph: None,
                 })
             }
         };

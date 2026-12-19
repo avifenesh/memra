@@ -2767,6 +2767,82 @@ impl DflashDraft {
         e.rms_norm(&x, &self.norm, &mut out, h, b, c.eps)?;
         Ok(out)
     }
+
+    /// [`Self::forward_round`] for graph capture and replay: the block's ring row and the
+    /// floor come from `meta` (device [ctx_phys, floor_phys]) and the rope positions from
+    /// `pos_d`, so one capture serves every round at block length `b`. The caller makes room
+    /// (`DflashKv::ensure_room`) before every replay and recaptures when the planes move.
+    /// Sliding-window causal DFlash2 with head_dim 128 only.
+    pub fn forward_round_dev(
+        &self,
+        e: &Engine,
+        kv: &mut DflashKv,
+        noise_emb: &CudaSlice<f32>,
+        pos_d: &CudaSlice<i32>,
+        meta: &CudaSlice<i32>,
+        b: usize,
+    ) -> Result<CudaSlice<f32>, Box<dyn std::error::Error>> {
+        let c = &self.cfg;
+        let (h, nh, nkv, hd) = (c.hidden, c.n_head, c.n_kv, c.head_dim);
+        let d2 = self
+            .dflash2
+            .as_ref()
+            .ok_or("forward_round_dev needs DFlash2")?;
+        if hd != 128 || c.is_causal != Some(true) || !c.layer_sliding.iter().all(|&s| s) {
+            return Err("forward_round_dev wants causal sliding DFlash2 with head_dim 128".into());
+        }
+        let mut x = e.clone_dtod(noise_emb)?;
+        for (li, l) in self.layers.iter().enumerate() {
+            let mut xn = e.uninit(b * h)?;
+            e.rms_norm(&x, &l.ln_in, &mut xn, h, b, c.eps)?;
+            let (xc, attn_dyn) = self.d2_conv_prepare(e, &d2.attn_conv[li], &xn, b)?;
+            let q0 = self.mm(e, &l.wq, &xc, b, h, nh * hd)?;
+            let k0b = self.mm(e, &l.wk, &xc, b, h, nkv * hd)?;
+            let v0b = self.mm(e, &l.wv, &xc, b, h, nkv * hd)?;
+            let mut q = e.uninit(b * nh * hd)?;
+            let mut kb = e.uninit(b * nkv * hd)?;
+            e.rms_norm(&q0, &l.q_norm, &mut q, hd, b * nh, c.eps)?;
+            e.rms_norm(&k0b, &l.k_norm, &mut kb, hd, b * nkv, c.eps)?;
+            self.rope_rows(e, &mut q, pos_d, nh, b)?;
+            self.rope_rows(e, &mut kb, pos_d, nkv, b)?;
+            e.d2_put_rows(&mut kv.k[li], &kb, meta, nkv * hd, b * nkv * hd)?;
+            e.d2_put_rows(&mut kv.v[li], &v0b, meta, nkv * hd, b * nkv * hd)?;
+            let mut attn = e.uninit(b * nh * hd)?;
+            let scale = 1.0f32 / (hd as f32).sqrt();
+            e.sdpa_win_split_dev(
+                &q,
+                &kv.k[li],
+                &kv.v[li],
+                &mut attn,
+                nh,
+                nkv,
+                b,
+                meta,
+                scale,
+                true,
+                c.sliding_window,
+            )?;
+            let o = self.mm(e, &l.wo, &attn, b, nh * hd, h)?;
+            let o = self.d2_conv_finish(e, &d2.attn_conv[li], &o, &attn_dyn, b)?;
+            let mut x1 = e.uninit(b * h)?;
+            e.add(&o, &x, &mut x1, b * h)?;
+            let mut x1n = e.uninit(b * h)?;
+            e.rms_norm(&x1, &l.ln_post, &mut x1n, h, b, c.eps)?;
+            let (x1c, mlp_dyn) = self.d2_conv_prepare(e, &d2.mlp_conv[li], &x1n, b)?;
+            let gate = self.mm(e, &l.w_gate, &x1c, b, h, c.n_ff)?;
+            let up_ = self.mm(e, &l.w_up, &x1c, b, h, c.n_ff)?;
+            let mut act = e.uninit(b * c.n_ff)?;
+            e.silu_mul(&gate, &up_, &mut act, b * c.n_ff)?;
+            let down = self.mm(e, &l.w_down, &act, b, c.n_ff, h)?;
+            let down = self.d2_conv_finish(e, &d2.mlp_conv[li], &down, &mlp_dyn, b)?;
+            let mut x2 = e.uninit(b * h)?;
+            e.add(&down, &x1, &mut x2, b * h)?;
+            x = x2;
+        }
+        let mut out = e.uninit(b * h)?;
+        e.rms_norm(&x, &self.norm, &mut out, h, b, c.eps)?;
+        Ok(out)
+    }
 }
 
 /// Emit an accepted draft run under the `max_new` budget: check BEFORE each push — at
