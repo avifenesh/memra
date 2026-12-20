@@ -1304,10 +1304,15 @@ fn serve_loop(
                 // On failure discard the session; never replay into partial state.
                 let out = match (&up.d2, slots[si].d2.as_mut()) {
                     // DFlash2: the tapped forward feeds the drafter's KV as the prompt goes in.
-                    (Some(d2), Some(sess)) => {
-                        up.model
-                            .d2_prefill(&up.e, &mut st, sess, &d2.draft, &a.prompt[s0..s1])
-                    }
+                    (Some(d2), Some(sess)) => up.model.d2_prefill(
+                        &up.e,
+                        &mut st,
+                        sess,
+                        &d2.draft,
+                        &a.prompt[s0..s1],
+                        &a.prompt[s1..],
+                        a.snap_at.min(a.prompt.len()),
+                    ),
                     _ => up.model.prefill_extend_ahead(
                         &up.e,
                         &a.prompt[s0..s1],
