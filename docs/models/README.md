@@ -25,6 +25,7 @@ Measured serving routes with no standing gate:
 - [DeepSeek-V4.1-Flash](deepseek-v41-flash.md) (one card, own route): NativeQualified on one RTX PRO 6000, a correctness route <!-- support: deepseek_v41-gpu-1x-pro6000 -->
 - [Hy4-flash](hy4-flash.md) (one GB10, own route): NativeQualified on one GB10, a correctness route; NativeReference on CPU <!-- support: hy_v4_flash-gpu-1x-gb10,hy_v4_flash-reference -->
 - [GLM-5.3-Flash](glm53-flash.md): its `glm5_next` pack is NativeReference <!-- support: glm5_next-reference -->
+- [Qwen4-35B-A3B on one RTX 4090](qwen4-35b-a3b-4090.md) (work in progress, EXL3 4-bit, 262K context with 8-bit KV, DFlash2 drafter, branch build)
 - [Inkling-2-Small (EXL3 2.35 bpw)](inkling2-small.md) (work in progress, one RTX PRO 6000, 2 × 256K with 8-bit KV, own native binary + [Layby](https://github.com/avifenesh/layby))
 - [Qwen3-Embedding-8B](qwen3-embedding-8b.md) and [Qwen3-Reranker-8B](qwen3-reranker-8b.md) (capture models)
 
