@@ -360,16 +360,7 @@ impl Dflash2Head {
         temp: f32,
         uniforms: &mut dyn FnMut() -> f32,
     ) -> (Vec<u32>, Vec<f32>, Vec<f32>) {
-        // `MEMRA_Q4E_D2_PROPOSAL_TOP_P` (default 0.9; 1 = the full candidate softmax): each
-        // slot's proposal is truncated to its nucleus. Rejection sampling stays exact.
-        static TOP_P: std::sync::OnceLock<f32> = std::sync::OnceLock::new();
-        let qtopp = *TOP_P.get_or_init(|| {
-            std::env::var("MEMRA_Q4E_D2_PROPOSAL_TOP_P")
-                .ok()
-                .and_then(|v| v.parse::<f32>().ok())
-                .filter(|p| *p > 0.0 && *p <= 1.0)
-                .unwrap_or(0.9)
-        });
+        let qtopp = proposal_top_p();
         memra_spec::dspark::dflash2_walk_sampled_p(
             &self.pred_codebook,
             &self.succ_codebook,
@@ -2616,6 +2607,20 @@ impl DflashKv {
     pub fn floor(&self) -> usize {
         self.floor
     }
+}
+
+/// `MEMRA_Q4E_PROPOSAL_TOP_P` (default 0.9; 1 = the full candidate softmax): the nucleus each
+/// sampled draft slot (DFlash2 and Tether selector walks) draws from. Rejection sampling stays
+/// exact for any proposal it samples from.
+pub fn proposal_top_p() -> f32 {
+    static TOP_P: std::sync::OnceLock<f32> = std::sync::OnceLock::new();
+    *TOP_P.get_or_init(|| {
+        std::env::var("MEMRA_Q4E_PROPOSAL_TOP_P")
+            .ok()
+            .and_then(|v| v.parse::<f32>().ok())
+            .filter(|p| *p > 0.0 && *p <= 1.0)
+            .unwrap_or(0.9)
+    })
 }
 
 impl DflashDraft {

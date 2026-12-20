@@ -617,7 +617,7 @@ impl Tether {
         // keep each position's candidate distribution for the rejection test.
         if let Some(s) = walk.filter(|s| !s.greedy() && super::block_draft::rs_on()) {
             let temp = s.temperature();
-            let (path, q, rows) = memra_spec::dspark::dflash2_walk_sampled(
+            let (path, q, rows) = memra_spec::dspark::dflash2_walk_sampled_p(
                 &self.pred,
                 &self.succ,
                 V,
@@ -629,6 +629,7 @@ impl Tether {
                 bonus,
                 n,
                 temp,
+                crate::dflash::proposal_top_p(),
                 &mut || s.uniform(),
             );
             return Ok(TetherSelection {
