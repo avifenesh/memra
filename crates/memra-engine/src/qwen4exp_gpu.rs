@@ -23192,6 +23192,8 @@ pub struct SpecReport {
     /// the generation ran plain decode steps (counted in `plain_steps`, not `rounds`).
     pub spec_off_at: Option<usize>,
     pub plain_steps: usize,
+    /// Rounds whose proposal came from the context lookup (`MEMRA_Q4E_D2_LOOKUP`).
+    pub lookup_rounds: usize,
     /// Per-round wall samples: (tokens committed so far, ms since generation start),
     /// appended after every round/plain step — lets a caller derive N timing sub-rounds
     /// from ONE generation (the x3-rounds protocol where a fresh prefill per timing

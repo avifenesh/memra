@@ -79,6 +79,23 @@ pub struct D2Session {
     graph: Option<D2Graph>,
     /// Captured per-round ingests, by committed row count (index = count - 1).
     ingest: Vec<Option<IngestGraph>>,
+    /// Context lookup index (see `D2Session::lookup_extend`).
+    lookup: Lookup,
+}
+
+/// Every 3-gram of the session's history mapped to the position after its latest occurrence,
+/// indexed incrementally as tokens commit.
+#[derive(Default)]
+struct Lookup {
+    next: std::collections::HashMap<(u32, u32, u32), usize>,
+    indexed: usize,
+}
+
+/// `MEMRA_Q4E_D2_LOOKUP` (default on; `0` off): DFlash2 rounds draw on the context
+/// (`lookup_strong`, `lookup_extend`).
+fn d2_lookup_on() -> bool {
+    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *ON.get_or_init(|| std::env::var("MEMRA_Q4E_D2_LOOKUP").as_deref() != Ok("0"))
 }
 
 /// A captured ingest of a fixed number of committed rows: the taps' ctx features, the draft
@@ -110,6 +127,85 @@ fn d2_graph_on() -> bool {
 }
 
 impl D2Session {
+    /// Context lookup: when the history's last two tokens and `anchor` occurred earlier and
+    /// what followed starts with the drafter's first proposal, that continuation (2..=n tokens)
+    /// replaces the proposal. The first token stays the drafter's sample (its row stays); each
+    /// later token is fixed given the first, so its proposal row is one-hot. Speculative
+    /// sampling stays exact. Returns the admitted length.
+    fn lookup_extend(
+        &mut self,
+        history: &[u32],
+        anchor: u32,
+        proposals: &mut [u32],
+        dist: &mut Option<(Vec<u32>, Vec<f32>, usize)>,
+    ) -> Option<usize> {
+        if !d2_lookup_on() || proposals.is_empty() {
+            return None;
+        }
+        self.lookup_index(history);
+        let len = history.len();
+        if len < 2 {
+            return None;
+        }
+        let p = *self
+            .lookup
+            .next
+            .get(&(history[len - 2], history[len - 1], anchor))?;
+        let n = proposals.len();
+        let cont = &history[p..(p + n).min(len)];
+        if cont.len() < 2 || cont[0] != proposals[0] {
+            return None;
+        }
+        let l = cont.len();
+        proposals[..l].copy_from_slice(cont);
+        if let Some((cand, rows, kk)) = dist.as_mut() {
+            let kk = *kk;
+            for (i, &x) in cont.iter().enumerate().skip(1) {
+                for j in 0..kk {
+                    cand[i * kk + j] = x;
+                    rows[i * kk + j] = if j == 0 { 1.0 } else { 0.0 };
+                }
+            }
+        }
+        Some(l)
+    }
+
+    /// A strong context match (the last three history tokens and `anchor` occurred earlier):
+    /// what followed, up to `n` tokens (at least 2), proposed with one-hot rows. The round then
+    /// skips the drafter's forward.
+    fn lookup_strong(&mut self, history: &[u32], anchor: u32, n: usize) -> Option<Vec<u32>> {
+        if !d2_lookup_on() {
+            return None;
+        }
+        self.lookup_index(history);
+        let len = history.len();
+        if len < 3 {
+            return None;
+        }
+        let p = *self
+            .lookup
+            .next
+            .get(&(history[len - 2], history[len - 1], anchor))?;
+        if p < 4 || history[p - 4] != history[len - 3] {
+            return None;
+        }
+        let cont = &history[p..(p + n).min(len)];
+        (cont.len() >= 2).then(|| cont.to_vec())
+    }
+
+    fn lookup_index(&mut self, history: &[u32]) {
+        let lk = &mut self.lookup;
+        if lk.indexed > history.len() {
+            lk.next.clear();
+            lk.indexed = 0;
+        }
+        for i in lk.indexed.max(3)..=history.len() {
+            lk.next
+                .insert((history[i - 3], history[i - 2], history[i - 1]), i);
+        }
+        lk.indexed = history.len().max(lk.indexed);
+    }
+
     /// Feed the rows committed since the last call (up to `end`) to the draft KV: a replay of
     /// the captured ingest for that row count when the drafter graph is on and the count fits
     /// a block, else the eager ingest. Same values either way.
@@ -694,6 +790,7 @@ impl Qwen4ExpGpu {
                         noise: self.embed_host[mask..mask + h].repeat(b),
                         graph: None,
                         ingest: Vec::new(),
+                        lookup: Lookup::default(),
                     },
                 })
             }
@@ -800,43 +897,67 @@ impl Qwen4ExpGpu {
             }
             let at = Instant::now();
             let n = next_depth.min(remaining - 1);
-            let (proposals, confidence, dist) = match (&drafter, &mut d2) {
-                (BlockDraft::Tether(t), None) if graph && n == depth && report.rounds > 0 => {
-                    let pick = t.graph_propose(
-                        e,
-                        self,
-                        state,
-                        anchor,
-                        n,
-                        &mut captured,
-                        audit,
-                        sampler.as_deref_mut(),
-                    )?;
-                    report.draft_graph_rounds += 1;
-                    pick
-                }
-                (BlockDraft::Tether(t), None) => {
-                    t.propose(e, self, state, anchor, n, sampler.as_deref_mut())?
-                }
-                (BlockDraft::DFlash2(..), Some(d)) => {
-                    let p = d.sess.propose(
-                        e,
-                        self,
-                        state,
-                        d.draft,
-                        d.trim,
-                        anchor,
-                        n,
-                        sampler.as_deref_mut(),
-                    )?;
-                    (p.path, p.confidence, p.dist)
-                }
-                _ => return Err("inconsistent block draft state".into()),
+            let strong = match &mut d2 {
+                Some(d) => d.sess.lookup_strong(&state.tokens, anchor, n),
+                None => None,
             };
-            if proposals.len() != n || confidence.len() != n {
+            let strong_len = strong.as_ref().map(|c| c.len());
+            let (mut proposals, confidence, mut dist) = if let Some(cont) = strong {
+                let dist = sampler
+                    .as_ref()
+                    .filter(|s| !s.greedy() && rs_on())
+                    .map(|_| (cont.clone(), vec![1.0f32; cont.len()], 1usize));
+                let conf = vec![1.0f32; cont.len()];
+                (cont, conf, dist)
+            } else {
+                match (&drafter, &mut d2) {
+                    (BlockDraft::Tether(t), None) if graph && n == depth && report.rounds > 0 => {
+                        let pick = t.graph_propose(
+                            e,
+                            self,
+                            state,
+                            anchor,
+                            n,
+                            &mut captured,
+                            audit,
+                            sampler.as_deref_mut(),
+                        )?;
+                        report.draft_graph_rounds += 1;
+                        pick
+                    }
+                    (BlockDraft::Tether(t), None) => {
+                        t.propose(e, self, state, anchor, n, sampler.as_deref_mut())?
+                    }
+                    (BlockDraft::DFlash2(..), Some(d)) => {
+                        let p = d.sess.propose(
+                            e,
+                            self,
+                            state,
+                            d.draft,
+                            d.trim,
+                            anchor,
+                            n,
+                            sampler.as_deref_mut(),
+                        )?;
+                        (p.path, p.confidence, p.dist)
+                    }
+                    _ => return Err("inconsistent block draft state".into()),
+                }
+            };
+            if strong_len.is_none() && (proposals.len() != n || confidence.len() != n) {
                 return Err("invalid draft proposal".into());
             }
-            let admitted = admit(&confidence);
+            let looked = match &mut d2 {
+                _ if strong_len.is_some() => strong_len,
+                Some(d) => d
+                    .sess
+                    .lookup_extend(&state.tokens, anchor, &mut proposals, &mut dist),
+                None => None,
+            };
+            let admitted = looked.unwrap_or_else(|| admit(&confidence));
+            if looked.is_some() {
+                report.lookup_rounds += 1;
+            }
             if !(1..=n).contains(&admitted) {
                 return Err("invalid proposal prefix length".into());
             }
@@ -960,6 +1081,7 @@ impl Qwen4ExpGpu {
             noise: self.embed_host[mask..mask + h].repeat(b),
             graph: None,
             ingest: Vec::new(),
+            lookup: Lookup::default(),
         })
     }
 
@@ -1055,24 +1177,38 @@ impl Qwen4ExpGpu {
             return Err("invalid DFlash2 step".into());
         }
         let mut sampler = sampler;
-        let D2Proposal {
-            path: proposals,
-            confidence,
-            dist,
-        } = sess.propose(
-            e,
-            self,
-            state,
-            draft,
-            trim,
-            bonus,
-            n,
-            sampler.as_deref_mut(),
-        )?;
-        if proposals.len() != n || confidence.len() != n {
-            return Err("invalid DFlash2 proposal".into());
-        }
-        let admitted = d2_admit(&confidence, cutoff);
+        let strong = sess.lookup_strong(&state.tokens, bonus, n);
+        let (proposals, dist, admitted) = if let Some(cont) = strong {
+            // one-hot rows: each copied token is fixed given the history
+            let dist = sampler
+                .as_ref()
+                .filter(|s| !s.greedy() && rs_on())
+                .map(|_| (cont.clone(), vec![1.0f32; cont.len()], 1usize));
+            let l = cont.len();
+            (cont, dist, l)
+        } else {
+            let D2Proposal {
+                path: mut proposals,
+                confidence,
+                mut dist,
+            } = sess.propose(
+                e,
+                self,
+                state,
+                draft,
+                trim,
+                bonus,
+                n,
+                sampler.as_deref_mut(),
+            )?;
+            if proposals.len() != n || confidence.len() != n {
+                return Err("invalid DFlash2 proposal".into());
+            }
+            let admitted = sess
+                .lookup_extend(&state.tokens, bonus, &mut proposals, &mut dist)
+                .unwrap_or_else(|| d2_admit(&confidence, cutoff));
+            (proposals, dist, admitted)
+        };
         let (committed, accepted) = self.verify_block(
             e,
             state,
