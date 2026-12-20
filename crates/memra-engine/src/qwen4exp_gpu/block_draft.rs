@@ -58,6 +58,45 @@ impl AttentionReads {
     }
 }
 
+impl Qwen4ExpGpu {
+    /// Teacher export for drafter training (Myron `dflash2 train`): prefill `ids` in `chunk`
+    /// pieces through the tapped forward and return, per row, the drafter's tap columns
+    /// ([t, taps * hidden], the reads a served round ingests) and the target's top-`k`
+    /// (id, logit) pairs, value-descending. The same checkpoint, kernels and head as serving.
+    pub fn teacher_rows(
+        &self,
+        e: &Engine,
+        ids: &[u32],
+        state: &mut Qwen4ExpState,
+        chunk: usize,
+        draft: &DflashDraft,
+        k: usize,
+    ) -> Res<(Vec<f32>, Vec<(u32, f32)>)> {
+        if !(1..=32).contains(&k) || chunk == 0 || ids.is_empty() {
+            return Err("teacher_rows: k in 1..=32, a chunk and ids".into());
+        }
+        let mut reads = AttentionReads::new(e, self, draft, chunk)?;
+        let mut taps = Vec::with_capacity(ids.len() * reads.width);
+        let mut top = Vec::with_capacity(ids.len() * k);
+        for piece in ids.chunks(chunk) {
+            state.ws.topk_k = k;
+            let fwd = self.forward_tapped(e, piece, state, None, HeadMode::All, Some(&mut reads));
+            state.ws.topk_k = 0;
+            fwd?;
+            let rows = std::mem::take(&mut state.ws.topk_out);
+            let stride = state.ws.topk_stride.max(k);
+            if rows.len() < piece.len() * stride {
+                return Err("teacher_rows: top-k rows missing".into());
+            }
+            for r in 0..piece.len() {
+                top.extend_from_slice(&rows[r * stride..r * stride + k]);
+            }
+            taps.extend(e.dtoh_view(&reads.values.slice(0..piece.len() * reads.width))?);
+        }
+        Ok((taps, top))
+    }
+}
+
 pub enum BlockDraft<'a> {
     /// The drafter, plus an optional trimmed head its candidates are scored over.
     DFlash2(&'a DflashDraft, Option<&'a super::tether::HeadTrim>),
