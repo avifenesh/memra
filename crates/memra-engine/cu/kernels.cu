@@ -5916,9 +5916,41 @@ extern "C" __global__ void qmatvec_bf16w_multi4_f32(
 // The token dim (blockIdx.y, mtp-spec verify chunks) runs the t == 1 program VERBATIM
 // per token at plane offset tok*hidden — per-token outputs are bit-identical to t == 1
 // launches (decode is tok == 0 of a t == 1 grid, indexing unchanged).
+// Eight consecutive gate weights (group g of a row starting at element `off`): bf16 twin, or
+// (`q` non-null) the w8s int8 slab with one f32 scale per 32 weights. The bf16 form is exact.
+__device__ __forceinline__ void hc_w8(const unsigned short* __restrict__ wrow,
+                                      const signed char* __restrict__ q,
+                                      const float* __restrict__ sc, size_t off, int g,
+                                      float w[8]) {
+    if (q) {
+        const size_t e0 = off + ((size_t)g << 3);
+        const uint2 pk = *reinterpret_cast<const uint2*>(q + e0);
+        const float s = sc[e0 >> 5];
+        w[0] = (float)(signed char)(pk.x & 0xff) * s;
+        w[1] = (float)(signed char)((pk.x >> 8) & 0xff) * s;
+        w[2] = (float)(signed char)((pk.x >> 16) & 0xff) * s;
+        w[3] = (float)(signed char)(pk.x >> 24) * s;
+        w[4] = (float)(signed char)(pk.y & 0xff) * s;
+        w[5] = (float)(signed char)((pk.y >> 8) & 0xff) * s;
+        w[6] = (float)(signed char)((pk.y >> 16) & 0xff) * s;
+        w[7] = (float)(signed char)(pk.y >> 24) * s;
+    } else {
+        const uint4 pk = reinterpret_cast<const uint4*>(wrow)[g];
+        w[0] = __uint_as_float(pk.x << 16);
+        w[1] = __uint_as_float(pk.x & 0xffff0000u);
+        w[2] = __uint_as_float(pk.y << 16);
+        w[3] = __uint_as_float(pk.y & 0xffff0000u);
+        w[4] = __uint_as_float(pk.z << 16);
+        w[5] = __uint_as_float(pk.z & 0xffff0000u);
+        w[6] = __uint_as_float(pk.w << 16);
+        w[7] = __uint_as_float(pk.w & 0xffff0000u);
+    }
+}
+
 extern "C" __global__ void hc_diet_stage1_f32(
         const unsigned long long* __restrict__ planes, const float* __restrict__ nw,
         const unsigned short* __restrict__ wdown, const unsigned short* __restrict__ winj,
+        const signed char* __restrict__ qdown, const float* __restrict__ sdown,
         float* __restrict__ parts, float* __restrict__ inj_parts, float* __restrict__ inv_out,
         int hidden, int rank, int streams, int n_inj, int rows_pb, float eps) {
     extern __shared__ float sm[]; // [hidden] normed row of this (stream, token)
@@ -5957,21 +5989,23 @@ extern "C" __global__ void hc_diet_stage1_f32(
         const unsigned short* wrow =
             (row < rank) ? wdown + ((size_t)s * rank + row) * (size_t)hidden
                          : winj + ((size_t)(row - rank) * streams + s) * (size_t)hidden;
-        const uint4* w4 = reinterpret_cast<const uint4*>(wrow);
+        const signed char* q = (row < rank) ? qdown : nullptr;
+        const size_t off = ((size_t)s * rank + row) * (size_t)hidden;
         float racc = 0.0f;
         for (int g = tid; g < n8; g += blockDim.x) {
-            uint4 pk = w4[g];
+            float w[8];
+            hc_w8(wrow, q, sdown, off, g, w);
             const float4* xv = reinterpret_cast<const float4*>(sm + ((long)g << 3));
             float4 xa = xv[0];
             float4 xb = xv[1];
-            racc = fmaf(__uint_as_float(pk.x << 16), xa.x, racc);
-            racc = fmaf(__uint_as_float(pk.x & 0xffff0000u), xa.y, racc);
-            racc = fmaf(__uint_as_float(pk.y << 16), xa.z, racc);
-            racc = fmaf(__uint_as_float(pk.y & 0xffff0000u), xa.w, racc);
-            racc = fmaf(__uint_as_float(pk.z << 16), xb.x, racc);
-            racc = fmaf(__uint_as_float(pk.z & 0xffff0000u), xb.y, racc);
-            racc = fmaf(__uint_as_float(pk.w << 16), xb.z, racc);
-            racc = fmaf(__uint_as_float(pk.w & 0xffff0000u), xb.w, racc);
+            racc = fmaf(w[0], xa.x, racc);
+            racc = fmaf(w[1], xa.y, racc);
+            racc = fmaf(w[2], xa.z, racc);
+            racc = fmaf(w[3], xa.w, racc);
+            racc = fmaf(w[4], xb.x, racc);
+            racc = fmaf(w[5], xb.y, racc);
+            racc = fmaf(w[6], xb.z, racc);
+            racc = fmaf(w[7], xb.w, racc);
         }
         for (int o = 16; o > 0; o >>= 1) racc += __shfl_down_sync(0xffffffff, racc, o);
         if ((tid & 31) == 0) red[tid >> 5] = racc;
@@ -6091,6 +6125,7 @@ extern "C" __global__ void hc_diet_stage3_f32(
 extern "C" __global__ void hc_diet_stage23_f32(
         const unsigned long long* __restrict__ planes, const float* __restrict__ nw,
         const float* __restrict__ inv_in, const unsigned short* __restrict__ wup,
+        const signed char* __restrict__ qup, const float* __restrict__ sup,
         const float* __restrict__ parts, const float* __restrict__ inj_parts, float* __restrict__ inj_all, float* __restrict__ mixed,
         int hidden, int rank, int streams, int dims_pb, float inv_streams, int n_inj, int t) {
     extern __shared__ float sm[]; // [rank] low_act, then [dims_pb*streams] up dots
@@ -6124,23 +6159,24 @@ extern "C" __global__ void hc_diet_stage23_f32(
         int d = d0 + i;
         float acc = 0.0f;
         if (d < hidden) {
-            const unsigned short* wrow = wup + ((size_t)s * hidden + d) * (size_t)rank;
+            const size_t off = ((size_t)s * hidden + d) * (size_t)rank;
+            const unsigned short* wrow = wup + off;
             if (vec8) {
-                const uint4* w4 = reinterpret_cast<const uint4*>(wrow);
                 int n8 = rank >> 3;
                 for (int g = lane; g < n8; g += 32) {
-                    uint4 pk = w4[g];
+                    float w[8];
+                    hc_w8(wrow, qup, sup, off, g, w);
                     const float4* xv = reinterpret_cast<const float4*>(sm + ((long)g << 3));
                     float4 xa = xv[0];
                     float4 xb = xv[1];
-                    acc = fmaf(__uint_as_float(pk.x << 16), xa.x, acc);
-                    acc = fmaf(__uint_as_float(pk.x & 0xffff0000u), xa.y, acc);
-                    acc = fmaf(__uint_as_float(pk.y << 16), xa.z, acc);
-                    acc = fmaf(__uint_as_float(pk.y & 0xffff0000u), xa.w, acc);
-                    acc = fmaf(__uint_as_float(pk.z << 16), xb.x, acc);
-                    acc = fmaf(__uint_as_float(pk.z & 0xffff0000u), xb.y, acc);
-                    acc = fmaf(__uint_as_float(pk.w << 16), xb.z, acc);
-                    acc = fmaf(__uint_as_float(pk.w & 0xffff0000u), xb.w, acc);
+                    acc = fmaf(w[0], xa.x, acc);
+                    acc = fmaf(w[1], xa.y, acc);
+                    acc = fmaf(w[2], xa.z, acc);
+                    acc = fmaf(w[3], xa.w, acc);
+                    acc = fmaf(w[4], xb.x, acc);
+                    acc = fmaf(w[5], xb.y, acc);
+                    acc = fmaf(w[6], xb.z, acc);
+                    acc = fmaf(w[7], xb.w, acc);
                 }
             } else {
                 for (int g = lane; g < rank; g += 32)
@@ -6216,6 +6252,7 @@ __device__ __forceinline__ void hc_diet_stage1_mt_body(
         const unsigned long long* __restrict__ planes, const float* __restrict__ nw,
         const float* __restrict__ inv_in,
         const unsigned short* __restrict__ wdown, const unsigned short* __restrict__ winj,
+        const signed char* __restrict__ qdown, const float* __restrict__ sdown,
         float* __restrict__ parts, float* __restrict__ inj_parts,
         int hidden, int rank, int streams, int n_inj, int rows_pb) {
     // Fast path (n8 == blockDim, the real geometry: hidden 2048, block 256): each thread owns ONE
@@ -6251,6 +6288,74 @@ __device__ __forceinline__ void hc_diet_stage1_mt_body(
         // so their DRAM reads overlap instead of one per barrier-separated row iteration.
         constexpr int PF = 8;
         uint4 pre[PF];
+        if (qdown) {
+            // int8 slab: 8 bytes per lane per row, prefetched the same way.
+            uint2 pre8[PF];
+            #pragma unroll
+            for (int r = 0; r < PF; r++) {
+                int row = blockIdx.x * rows_pb + r;
+                if (r < rows_pb && row < rank)
+                    pre8[r] = *reinterpret_cast<const uint2*>(
+                        qdown + ((size_t)s * rank + row) * (size_t)hidden + ((size_t)tid << 3));
+            }
+            const int nwarp = (blockDim.x + 31) / 32;
+            const int warp = tid >> 5, lane = tid & 31;
+            for (int r_local = 0; r_local < rows_pb; r_local++) {
+                int row = blockIdx.x * rows_pb + r_local;
+                if (row >= rank + n_inj) break;
+                float w[8];
+                if (row < rank) {
+                    uint2 pk;
+                    if (r_local < PF) {
+                        pk = pre8[0];
+                        #pragma unroll
+                        for (int r = 1; r < PF; r++) if (r == r_local) pk = pre8[r];
+                    } else {
+                        pk = *reinterpret_cast<const uint2*>(
+                            qdown + ((size_t)s * rank + row) * (size_t)hidden + ((size_t)tid << 3));
+                    }
+                    const size_t e0 = ((size_t)s * rank + row) * (size_t)hidden + ((size_t)tid << 3);
+                    const float sv = sdown[e0 >> 5];
+                    w[0] = (float)(signed char)(pk.x & 0xff) * sv;
+                    w[1] = (float)(signed char)((pk.x >> 8) & 0xff) * sv;
+                    w[2] = (float)(signed char)((pk.x >> 16) & 0xff) * sv;
+                    w[3] = (float)(signed char)(pk.x >> 24) * sv;
+                    w[4] = (float)(signed char)(pk.y & 0xff) * sv;
+                    w[5] = (float)(signed char)((pk.y >> 8) & 0xff) * sv;
+                    w[6] = (float)(signed char)((pk.y >> 16) & 0xff) * sv;
+                    w[7] = (float)(signed char)(pk.y >> 24) * sv;
+                } else {
+                    const unsigned short* wrow =
+                        winj + ((size_t)(row - rank) * streams + s) * (size_t)hidden;
+                    hc_w8(wrow, nullptr, nullptr, 0, tid, w);
+                }
+                float* buf = redT[r_local & 1];
+                #pragma unroll
+                for (int j = 0; j < T; j++) {
+                    float a = 0.0f;
+                    a = fmaf(w[0], xn[j][0], a);
+                    a = fmaf(w[1], xn[j][1], a);
+                    a = fmaf(w[2], xn[j][2], a);
+                    a = fmaf(w[3], xn[j][3], a);
+                    a = fmaf(w[4], xn[j][4], a);
+                    a = fmaf(w[5], xn[j][5], a);
+                    a = fmaf(w[6], xn[j][6], a);
+                    a = fmaf(w[7], xn[j][7], a);
+                    for (int o = 16; o > 0; o >>= 1) a += __shfl_down_sync(0xffffffff, a, o);
+                    if (lane == 0) buf[j * 32 + warp] = a;
+                }
+                __syncthreads();
+                for (int j = warp; j < T; j += nwarp) {
+                    float v = (lane < nwarp) ? buf[j * 32 + lane] : 0.0f;
+                    for (int o = 16; o > 0; o >>= 1) v += __shfl_down_sync(0xffffffff, v, o);
+                    if (lane == 0) {
+                        if (row < rank) parts[((size_t)j * streams + s) * rank + row] = v;
+                        else inj_parts[((size_t)j * n_inj + (row - rank)) * streams + s] = v;
+                    }
+                }
+            }
+            return;
+        }
         #pragma unroll
         for (int r = 0; r < PF; r++) {
             int row = blockIdx.x * rows_pb + r;
@@ -6331,21 +6436,17 @@ __device__ __forceinline__ void hc_diet_stage1_mt_body(
         const unsigned short* wrow =
             (row < rank) ? wdown + ((size_t)s * rank + row) * (size_t)hidden
                          : winj + ((size_t)(row - rank) * streams + s) * (size_t)hidden;
-        const uint4* w4 = reinterpret_cast<const uint4*>(wrow);
+        const signed char* qrow = (row < rank) ? qdown : nullptr;
+        const size_t off = ((size_t)s * rank + row) * (size_t)hidden;
         const float4* nw4 = reinterpret_cast<const float4*>(nwr);
         float racc[T];
         #pragma unroll
         for (int j = 0; j < T; j++) racc[j] = 0.0f;
         for (int g = tid; g < n8; g += blockDim.x) {
-            uint4 pk = w4[g];
-            float w0 = __uint_as_float(pk.x << 16);
-            float w1 = __uint_as_float(pk.x & 0xffff0000u);
-            float w2 = __uint_as_float(pk.y << 16);
-            float w3 = __uint_as_float(pk.y & 0xffff0000u);
-            float w4v = __uint_as_float(pk.z << 16);
-            float w5 = __uint_as_float(pk.z & 0xffff0000u);
-            float w6 = __uint_as_float(pk.w << 16);
-            float w7 = __uint_as_float(pk.w & 0xffff0000u);
+            float wv[8];
+            hc_w8(wrow, qrow, sdown, off, g, wv);
+            float w0 = wv[0], w1 = wv[1], w2 = wv[2], w3 = wv[3];
+            float w4v = wv[4], w5 = wv[5], w6 = wv[6], w7 = wv[7];
             float4 na = nw4[2 * g];
             float4 nb = nw4[2 * g + 1];
             #pragma unroll
@@ -6389,18 +6490,21 @@ __device__ __forceinline__ void hc_diet_stage1_mt_body(
 // Keep the original per-row FMA sequence, shuffle tree and output layout.
 extern "C" __global__ void hc_diet_stage1_pair2_f32(
         const unsigned long long* planes, const float* nw, const float* inv_in,
-        const unsigned short* wdown, const unsigned short* winj, float* parts, float* inj_parts) {
-    hc_diet_stage1_mt_body<2>(planes, nw, inv_in, wdown, winj, parts, inj_parts, 2048, 256, 4, 4, 2);
+        const unsigned short* wdown, const unsigned short* winj,
+        const signed char* qdown, const float* sdown, float* parts, float* inj_parts) {
+    hc_diet_stage1_mt_body<2>(planes, nw, inv_in, wdown, winj, qdown, sdown, parts, inj_parts, 2048, 256, 4, 4, 2);
 }
 extern "C" __global__ void hc_diet_stage1_pair3_f32(
         const unsigned long long* planes, const float* nw, const float* inv_in,
-        const unsigned short* wdown, const unsigned short* winj, float* parts, float* inj_parts) {
-    hc_diet_stage1_mt_body<3>(planes, nw, inv_in, wdown, winj, parts, inj_parts, 2048, 256, 4, 4, 2);
+        const unsigned short* wdown, const unsigned short* winj,
+        const signed char* qdown, const float* sdown, float* parts, float* inj_parts) {
+    hc_diet_stage1_mt_body<3>(planes, nw, inv_in, wdown, winj, qdown, sdown, parts, inj_parts, 2048, 256, 4, 4, 2);
 }
 extern "C" __global__ void hc_diet_stage1_pair4_f32(
         const unsigned long long* planes, const float* nw, const float* inv_in,
-        const unsigned short* wdown, const unsigned short* winj, float* parts, float* inj_parts) {
-    hc_diet_stage1_mt_body<4>(planes, nw, inv_in, wdown, winj, parts, inj_parts, 2048, 256, 4, 4, 2);
+        const unsigned short* wdown, const unsigned short* winj,
+        const signed char* qdown, const float* sdown, float* parts, float* inj_parts) {
+    hc_diet_stage1_mt_body<4>(planes, nw, inv_in, wdown, winj, qdown, sdown, parts, inj_parts, 2048, 256, 4, 4, 2);
 }
 
 // grid (ceil((rank+n_inj)/rows_pb), 1, streams), block 256. t <= 12.
@@ -6408,9 +6512,10 @@ extern "C" __global__ void hc_diet_stage1_mt_f32(
         const unsigned long long* __restrict__ planes, const float* __restrict__ nw,
         const float* __restrict__ inv_in,
         const unsigned short* __restrict__ wdown, const unsigned short* __restrict__ winj,
+        const signed char* __restrict__ qdown, const float* __restrict__ sdown,
         float* __restrict__ parts, float* __restrict__ inj_parts,
         int hidden, int rank, int streams, int n_inj, int rows_pb, int t) {
-#define HC_S1(N) case N: hc_diet_stage1_mt_body<N>(planes, nw, inv_in, wdown, winj, parts, inj_parts, hidden, rank, streams, n_inj, rows_pb); break;
+#define HC_S1(N) case N: hc_diet_stage1_mt_body<N>(planes, nw, inv_in, wdown, winj, qdown, sdown, parts, inj_parts, hidden, rank, streams, n_inj, rows_pb); break;
     switch (t) {
         HC_S1(1) HC_S1(2) HC_S1(3) HC_S1(4) HC_S1(5) HC_S1(6)
         HC_S1(7) HC_S1(8) HC_S1(9) HC_S1(10) HC_S1(11) HC_S1(12)
@@ -6426,6 +6531,7 @@ template <int T, bool FUSE2 = false>
 __device__ __forceinline__ void hc_diet_stage3_mt_body(
         const unsigned long long* __restrict__ planes, const float* __restrict__ nw,
         const float* __restrict__ inv_in, const unsigned short* __restrict__ wup,
+        const signed char* __restrict__ qup, const float* __restrict__ sup,
         const float* __restrict__ low_act, float* __restrict__ mixed,
         int hidden, int rank, int streams, int dims_pb, float inv_streams,
         const float* __restrict__ parts = nullptr, const float* __restrict__ inj_parts = nullptr,
@@ -6468,20 +6574,16 @@ __device__ __forceinline__ void hc_diet_stage3_mt_body(
         int s = k - i * streams;
         int d = d0 + i;
         if (d >= hidden) continue;
-        const uint4* w4 = reinterpret_cast<const uint4*>(wup + ((size_t)s * hidden + d) * (size_t)rank);
+        const size_t off = ((size_t)s * hidden + d) * (size_t)rank;
+        const unsigned short* wrow = wup + off;
         float acc[T];
         #pragma unroll
         for (int j = 0; j < T; j++) acc[j] = 0.0f;
         for (int g = lane; g < n8; g += 32) {
-            uint4 pk = w4[g];
-            float w0 = __uint_as_float(pk.x << 16);
-            float w1 = __uint_as_float(pk.x & 0xffff0000u);
-            float w2 = __uint_as_float(pk.y << 16);
-            float w3 = __uint_as_float(pk.y & 0xffff0000u);
-            float w4v = __uint_as_float(pk.z << 16);
-            float w5 = __uint_as_float(pk.z & 0xffff0000u);
-            float w6 = __uint_as_float(pk.w << 16);
-            float w7 = __uint_as_float(pk.w & 0xffff0000u);
+            float wv[8];
+            hc_w8(wrow, qup, sup, off, g, wv);
+            float w0 = wv[0], w1 = wv[1], w2 = wv[2], w3 = wv[3];
+            float w4v = wv[4], w5 = wv[5], w6 = wv[6], w7 = wv[7];
             #pragma unroll
             for (int j = 0; j < T; j++) {
                 const float4* xv = reinterpret_cast<const float4*>(sm + (size_t)j * rank + ((long)g << 3));
@@ -6533,11 +6635,12 @@ __device__ __forceinline__ void hc_diet_stage3_mt_body(
 extern "C" __global__ void hc_diet_stage23_mt_f32(
         const unsigned long long* __restrict__ planes, const float* __restrict__ nw,
         const float* __restrict__ inv_in, const unsigned short* __restrict__ wup,
+        const signed char* __restrict__ qup, const float* __restrict__ sup,
         const float* __restrict__ parts, const float* __restrict__ inj_parts,
         float* __restrict__ inj_all, float* __restrict__ mixed,
         int hidden, int rank, int streams, int dims_pb, int t, float inv_streams, int n_inj) {
     switch (t) {
-#define HC_S23(N) case N: hc_diet_stage3_mt_body<N, true>(planes, nw, inv_in, wup, nullptr, mixed, hidden, rank, streams, dims_pb, inv_streams, parts, inj_parts, inj_all, n_inj); return;
+#define HC_S23(N) case N: hc_diet_stage3_mt_body<N, true>(planes, nw, inv_in, wup, qup, sup, nullptr, mixed, hidden, rank, streams, dims_pb, inv_streams, parts, inj_parts, inj_all, n_inj); return;
         HC_S23(2) HC_S23(3) HC_S23(4) HC_S23(5) HC_S23(6) HC_S23(7)
         HC_S23(8) HC_S23(9) HC_S23(10) HC_S23(11) HC_S23(12)
 #undef HC_S23
@@ -6548,16 +6651,18 @@ extern "C" __global__ void hc_diet_stage23_mt_f32(
 extern "C" __global__ void hc_diet_stage3_mt_f32(
         const unsigned long long* __restrict__ planes, const float* __restrict__ nw,
         const float* __restrict__ inv_in, const unsigned short* __restrict__ wup,
+        const signed char* __restrict__ qup, const float* __restrict__ sup,
         const float* __restrict__ low_act, float* __restrict__ mixed,
         int hidden, int rank, int streams, int dims_pb, int t, float inv_streams) {
     if ((rank & 7) == 0 && t >= 1 && t <= 12) {
         switch (t) {
-#define HC_S3(N) case N: hc_diet_stage3_mt_body<N>(planes, nw, inv_in, wup, low_act, mixed, hidden, rank, streams, dims_pb, inv_streams); return;
+#define HC_S3(N) case N: hc_diet_stage3_mt_body<N>(planes, nw, inv_in, wup, qup, sup, low_act, mixed, hidden, rank, streams, dims_pb, inv_streams); return;
             HC_S3(1) HC_S3(2) HC_S3(3) HC_S3(4) HC_S3(5) HC_S3(6)
             HC_S3(7) HC_S3(8) HC_S3(9) HC_S3(10) HC_S3(11) HC_S3(12)
 #undef HC_S3
         }
     }
+    if (qup) __trap(); // the int8 slab rides the templated rows only
     extern __shared__ float sm[]; // [t*rank] low_act rows, then [dims_pb*streams*t] dots
     float* gdots = sm + (size_t)t * rank;
     int tid = threadIdx.x;
@@ -7771,6 +7876,7 @@ extern "C" __global__ void q4e_w8_matvec_rp(const unsigned char* __restrict__ W,
 extern "C" __global__ void hc_diet_stage1w_f32(
         const unsigned long long* __restrict__ planes, const float* __restrict__ nw,
         const unsigned short* __restrict__ wdown, const unsigned short* __restrict__ winj,
+        const signed char* __restrict__ qdown, const float* __restrict__ sdown,
         float* __restrict__ parts, float* __restrict__ inj_parts, float* __restrict__ inv_out,
         int hidden, int rank, int streams, int n_inj, int rows_pb, float eps) {
     extern __shared__ float sm[];
@@ -7807,21 +7913,23 @@ extern "C" __global__ void hc_diet_stage1w_f32(
         const unsigned short* wrow =
             (row < rank) ? wdown + ((size_t)s * rank + row) * (size_t)hidden
                          : winj + ((size_t)(row - rank) * streams + s) * (size_t)hidden;
-        const uint4* w4 = reinterpret_cast<const uint4*>(wrow);
+        const signed char* q = (row < rank) ? qdown : nullptr;
+        const size_t off = ((size_t)s * rank + row) * (size_t)hidden;
         float racc = 0.0f;
         for (int g = lane; g < n8; g += 32) {
-            uint4 pk = w4[g];
+            float w[8];
+            hc_w8(wrow, q, sdown, off, g, w);
             const float4* xv = reinterpret_cast<const float4*>(sm + ((long)g << 3));
             float4 xa = xv[0];
             float4 xb = xv[1];
-            racc = fmaf(__uint_as_float(pk.x << 16), xa.x, racc);
-            racc = fmaf(__uint_as_float(pk.x & 0xffff0000u), xa.y, racc);
-            racc = fmaf(__uint_as_float(pk.y << 16), xa.z, racc);
-            racc = fmaf(__uint_as_float(pk.y & 0xffff0000u), xa.w, racc);
-            racc = fmaf(__uint_as_float(pk.z << 16), xb.x, racc);
-            racc = fmaf(__uint_as_float(pk.z & 0xffff0000u), xb.y, racc);
-            racc = fmaf(__uint_as_float(pk.w << 16), xb.z, racc);
-            racc = fmaf(__uint_as_float(pk.w & 0xffff0000u), xb.w, racc);
+            racc = fmaf(w[0], xa.x, racc);
+            racc = fmaf(w[1], xa.y, racc);
+            racc = fmaf(w[2], xa.z, racc);
+            racc = fmaf(w[3], xa.w, racc);
+            racc = fmaf(w[4], xb.x, racc);
+            racc = fmaf(w[5], xb.y, racc);
+            racc = fmaf(w[6], xb.z, racc);
+            racc = fmaf(w[7], xb.w, racc);
         }
         for (int o = 16; o > 0; o >>= 1) racc += __shfl_xor_sync(0xffffffff, racc, o);
         if (lane == 0) {

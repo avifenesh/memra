@@ -107,9 +107,14 @@ struct GateW {
 
 /// Low-rank width of a gate — from the f32 slices, or from the bf16 stacked twin when
 /// `trunk_f32_diet` dropped them (the twin is [S, rank, hidden] bf16).
-fn gate_rank(gate: &GateW, hidden: usize, streams: usize) -> Res<usize> {
+fn gate_rank(e: &Engine, gate: &GateW, hidden: usize, streams: usize) -> Res<usize> {
     if gate.down[0].len() >= hidden {
         return Ok(gate.down[0].len() / hidden);
+    }
+    if let Some(w) = gate.down_b16.as_ref()
+        && let Some(slab) = w8s_diet_slab(e, w)?
+    {
+        return Ok(slab.rows / streams);
     }
     match gate.down_b16.as_ref() {
         Some(w) => Ok(w.len() / (2 * streams * hidden)),
@@ -7780,12 +7785,15 @@ fn launch_hc_diet_stage1(
         rows_pb as i32,
     );
     let winj = winj_b16.unwrap_or(wdown_b16); // unread when n_inj == 0
+    let (qd, sd) = hc_q8(e, wdown_b16)?;
     let stream = e.gpu.stream();
     let mut b = stream.launch_builder(&f);
     b.arg(ptrs)
         .arg(nw_stack)
         .arg(wdown_b16)
         .arg(winj)
+        .arg(&qd)
+        .arg(&sd)
         .arg(&mut *parts)
         .arg(&mut *inj_parts)
         .arg(&mut *inv_out)
@@ -7864,6 +7872,8 @@ fn launch_hc_diet_stage3(
     if mixed.len() < t * hidden {
         return Err("hc_diet_stage3_f32: output buffer too short".into());
     }
+    let rebuilt = gate_b16_rows(e, wup_b16)?;
+    let wup_b16 = rebuilt.as_ref().unwrap_or(wup_b16);
     let f = e.func("hc_diet_stage3_f32");
     let cfg = LaunchConfig {
         grid_dim: (hidden.div_ceil(DIMS_PB) as u32, t as u32, 1),
@@ -7952,10 +7962,13 @@ fn launch_hc_diet_stage1_mt(
         return Err("hc_diet_stage1_mt_f32: geometry".into());
     }
     let n_inj = if winj_b16.is_some() { streams } else { 0 };
+    let (qd, sd) = hc_q8(e, wdown_b16)?;
     // `hcw` arms the same warp-row program for verify rows that stage1w runs at t == 1 (lane g
     // order, eight-term chain, xor reduce, (x * inv) * nw rows), so verify stays bit-identical
     // to decode under the seam.
+    // the batch program reads bf16 rows only
     if (BATCH_GATE.load(std::sync::atomic::Ordering::Relaxed) || hc_warp_rows_on())
+        && qd == 0
         && t <= 12
         && (t * hidden * 4) <= 96 * 1024
     {
@@ -8046,6 +8059,8 @@ fn launch_hc_diet_stage1_mt(
         .arg(inv_in)
         .arg(wdown_b16)
         .arg(winj)
+        .arg(&qd)
+        .arg(&sd)
         .arg(&mut *parts)
         .arg(&mut *inj_parts);
     if !pair {
@@ -8073,6 +8088,7 @@ fn launch_hc_diet_stage3_mt(
     t: usize,
 ) -> Res<()> {
     const DIMS_PB: usize = 8;
+    let (qu, su) = hc_q8(e, wup_b16)?;
     if !(2..=12).contains(&t) || mixed.len() < t * hidden {
         return Err("hc_diet_stage3_mt_f32: geometry".into());
     }
@@ -8105,6 +8121,8 @@ fn launch_hc_diet_stage3_mt(
         .arg(nw_stack)
         .arg(inv_in)
         .arg(wup_b16)
+        .arg(&qu)
+        .arg(&su)
         .arg(low_act)
         .arg(&mut *mixed)
         .arg(&hi)
@@ -9089,6 +9107,21 @@ fn w8s_layer_now(e: &Engine, lw: &mut LayerW, hidden: usize) -> Res<usize> {
     }
     plan.push((&mut lw.moe.shared_gu_b16, hidden));
     plan.push((&mut lw.moe.shared_down_b16, sff));
+    if w8s_hc_on() {
+        for gate in [&mut lw.attn_gate, &mut lw.mlp_gate] {
+            // down [S, rank, hidden] (rows of `hidden`), up [S, hidden, rank] (rows of `rank`)
+            let streams = gate.norm.len().max(1);
+            let rank = gate
+                .down_b16
+                .as_ref()
+                .map_or(0, |d| d.len() / (2 * streams * hidden));
+            if rank == 0 || gate.up_b16.is_none() {
+                continue;
+            }
+            plan.push((&mut gate.down_b16, hidden));
+            plan.push((&mut gate.up_b16, rank));
+        }
+    }
     let mut freed = 0usize;
     for (slot, in_f) in plan {
         let Some(w) = slot.as_ref() else { continue };
@@ -9143,6 +9176,34 @@ fn fa_q8_on() -> bool {
 pub(super) fn w8s_diet_on() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ON.get_or_init(|| std::env::var("MEMRA_Q4E_W8S_DIET").as_deref() == Ok("1"))
+}
+
+/// Device (int8 codes, group scales) of a gate twin's w8s slab, or (0, 0) for a bf16 twin: the
+/// hc-diet kernels read either (`hc_w8`).
+fn hc_q8(e: &Engine, w: &CudaSlice<u8>) -> Res<(u64, u64)> {
+    Ok(match w8s_diet_slab(e, w)? {
+        Some(slab) => {
+            let stream = e.gpu.stream();
+            (slab.q.device_ptr(&stream).0, slab.s.device_ptr(&stream).0)
+        }
+        None => (0, 0),
+    })
+}
+
+/// A gate twin as bf16 for the bf16-only kernels: the twin itself, or (w8s placeholder) every
+/// row rebuilt from the int8 slab into a transient buffer.
+fn gate_b16_rows(e: &Engine, w: &CudaSlice<u8>) -> Res<Option<CudaSlice<u8>>> {
+    match w8s_diet_slab(e, w)? {
+        Some(slab) => Ok(Some(w8_rows_bf16(e, w, slab.in_f, 0, slab.rows)?)),
+        None => Ok(None),
+    }
+}
+
+/// `MEMRA_Q4E_W8S_HC` (default on with `MEMRA_Q4E_W8S_DIET=1`; `0` keeps them bf16): the
+/// hyper-connection gates' down/up twins join the w8s diet and the hc-diet kernels read int8.
+pub(super) fn w8s_hc_on() -> bool {
+    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *ON.get_or_init(|| std::env::var("MEMRA_Q4E_W8S_HC").as_deref() != Ok("0"))
 }
 
 /// The int8 slab behind a `w8sdiet` placeholder.
@@ -16200,7 +16261,7 @@ impl Qwen4ExpGpu {
         }
         let hidden = self.hidden;
         let streams = self.streams;
-        let rank = gate_rank(gate, hidden, streams)?;
+        let rank = gate_rank(e, gate, hidden, streams)?;
         let micro_norm = micro_norm_on();
         let micro_inj = micro_inj_on();
         // hcshort: short non-verify chunks (13..PFGEMM_MIN_T rows: a later turn's prefill) run
@@ -16271,6 +16332,7 @@ impl Qwen4ExpGpu {
         {
             let mut parts = ws.take_f32(e, "hc.parts", t * streams * rank, 0)?;
             let mut injp = ws.take_f32(e, "hc.injp", t * streams * streams, 0)?;
+            let (qu, su) = hc_q8(e, gate.up_b16.as_ref().expect("guarded above"))?;
             let mut inv = ws.take_f32(e, "hc.inv", t * streams, 0)?;
             let winj = if with_inject {
                 gate.inject_b16.as_ref()
@@ -16358,6 +16420,8 @@ impl Qwen4ExpGpu {
                     .arg(&gate.norm_stack)
                     .arg(&inv)
                     .arg(gate.up_b16.as_ref().expect("guarded above"))
+                    .arg(&qu)
+                    .arg(&su)
                     .arg(&parts)
                     .arg(&injp)
                     .arg(&mut all)
@@ -16410,6 +16474,8 @@ impl Qwen4ExpGpu {
                     .arg(&gate.norm_stack)
                     .arg(&inv)
                     .arg(gate.up_b16.as_ref().expect("guarded above"))
+                    .arg(&qu)
+                    .arg(&su)
                     .arg(&parts)
                     .arg(&injp)
                     .arg(&mut all)
@@ -16468,6 +16534,8 @@ impl Qwen4ExpGpu {
         let trunk_b16 = trunk_bf16_on();
         let mut parts = ws.take_f32(e, "hc.parts", streams * t * rank, 0)?;
         if let (true, Some(w)) = (trunk_b16, gate.down_b16.as_ref()) {
+            let rebuilt = gate_b16_rows(e, w)?;
+            let w = rebuilt.as_ref().unwrap_or(w);
             launch_qmatvec_bf16w(
                 e,
                 w,
@@ -16512,6 +16580,8 @@ impl Qwen4ExpGpu {
         // shares the one low_act plane across streams).
         let mut gates = ws.take_f32(e, "hc.gates", streams * t * hidden, 0)?;
         if let (true, Some(w)) = (trunk_b16, gate.up_b16.as_ref()) {
+            let rebuilt = gate_b16_rows(e, w)?;
+            let w = rebuilt.as_ref().unwrap_or(w);
             launch_qmatvec_bf16w(
                 e,
                 w,
@@ -16639,7 +16709,7 @@ impl Qwen4ExpGpu {
     ) -> Res<(CudaSlice<f32>, InjectOut)> {
         let hidden = self.hidden;
         let streams = self.streams;
-        let rank = gate_rank(gate, hidden, streams)?;
+        let rank = gate_rank(e, gate, hidden, streams)?;
         if gate.down[0].len() < rank * hidden {
             return Err(
                 "qwen4exp_gpu: gate f32 originals dropped (trunk_f32_diet) — the \
