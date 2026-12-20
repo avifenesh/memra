@@ -360,7 +360,17 @@ impl Dflash2Head {
         temp: f32,
         uniforms: &mut dyn FnMut() -> f32,
     ) -> (Vec<u32>, Vec<f32>, Vec<f32>) {
-        dflash2_walk_sampled(
+        // `MEMRA_Q4E_D2_PROPOSAL_TOP_P` (default 0.9; 1 = the full candidate softmax): each
+        // slot's proposal is truncated to its nucleus. Rejection sampling stays exact.
+        static TOP_P: std::sync::OnceLock<f32> = std::sync::OnceLock::new();
+        let qtopp = *TOP_P.get_or_init(|| {
+            std::env::var("MEMRA_Q4E_D2_PROPOSAL_TOP_P")
+                .ok()
+                .and_then(|v| v.parse::<f32>().ok())
+                .filter(|p| *p > 0.0 && *p <= 1.0)
+                .unwrap_or(0.9)
+        });
+        memra_spec::dspark::dflash2_walk_sampled_p(
             &self.pred_codebook,
             &self.succ_codebook,
             self.vocab,
@@ -372,6 +382,7 @@ impl Dflash2Head {
             anchor,
             nd,
             temp,
+            qtopp,
             uniforms,
         )
     }

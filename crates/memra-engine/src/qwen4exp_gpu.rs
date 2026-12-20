@@ -1137,6 +1137,13 @@ pub struct Qwen4ExpState {
 /// Verify-graph units per layer (see the forward's segment walk).
 const LAYER_UNITS: usize = 4;
 
+fn splitmix64(mut z: u64) -> u64 {
+    z = z.wrapping_add(0x9e37_79b9_7f4a_7c15);
+    z = (z ^ (z >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+    z = (z ^ (z >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+    z ^ (z >> 31)
+}
+
 /// Which part of a QSA layer `qsa_forward` runs (see its `phase` argument).
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 enum QsaPhase {
@@ -22675,7 +22682,9 @@ impl Q4eSampler {
         });
         Q4eSampler {
             cfg,
-            rng: SpecRng(seed | 1),
+            // splitmix64 of the seed: `seed | 1` mapped 2 and 3 (and every even seed and its
+            // successor) to one stream.
+            rng: SpecRng(splitmix64(seed) | 1),
             presence: 0.0,
             seen: std::collections::HashSet::new(),
         }
