@@ -85,6 +85,18 @@ struct Start {
     load: Arc<RouteLoad>,
 }
 
+/// `MEMRA_Q4E_TETHER_CUTOFF` (default 0.2): Tether's confidence admission on the server route.
+fn tether_cutoff() -> f32 {
+    static C: std::sync::OnceLock<f32> = std::sync::OnceLock::new();
+    *C.get_or_init(|| {
+        std::env::var("MEMRA_Q4E_TETHER_CUTOFF")
+            .ok()
+            .and_then(|v| v.parse::<f32>().ok())
+            .filter(|c| (0.0..=1.0).contains(c))
+            .unwrap_or(0.2)
+    })
+}
+
 struct Ready {
     max_seq: usize,
 }
@@ -349,7 +361,7 @@ fn route_cfg(
                     .ok()
                     .filter(|c| (0.0..=1.0).contains(c))
                     .ok_or("MEMRA_Q4E_D2_CUTOFF wants a number in 0..=1")?,
-                Err(_) => 0.5,
+                Err(_) => 0.3,
             };
             let trim = std::env::var_os("MEMRA_Q4E_D2_TRIM").map(PathBuf::from);
             Some((PathBuf::from(path), cutoff, trim))
@@ -599,7 +611,7 @@ fn bring_up(cfg: &EngineCfg) -> Result<Up, String> {
     if let Some((draft, depth)) = &tether {
         let bonus = Q4eSampler::new(0.0, 1.0, 0, 0).sample_row(&next);
         let (tokens, accepted) = model
-            .tether_step(&e, &mut st, draft, bonus, *depth, &[], None)
+            .tether_step(&e, &mut st, draft, bonus, *depth, &[], None, 0.0)
             .map_err(err)?;
         eprintln!(
             "[q4e-serve] Tether depth={depth} warm-up accepted={accepted} returned={}",
@@ -848,14 +860,15 @@ fn prepare(
             "min_p",
         ));
     }
-    if sc.penalty_repeat != 1.0 || sc.penalty_freq != 0.0 || sc.penalty_present != 0.0 {
+    if sc.penalty_repeat != 1.0 || sc.penalty_freq != 0.0 {
         return Err(EngineError::invalid_param(
-            "repetition / frequency / presence penalties are not implemented on the qwen4_moe route",
+            "repetition / frequency penalties are not implemented on the qwen4_moe route",
             "frequency_penalty",
         ));
     }
     let top_k = sc.top_k;
-    let sampler = Q4eSampler::new(sc.temperature, sc.top_p, top_k, sc.seed);
+    let sampler =
+        Q4eSampler::new(sc.temperature, sc.top_p, top_k, sc.seed).with_presence(sc.penalty_present);
     Ok((prompt, budget, sampler, top_k))
 }
 
@@ -1354,6 +1367,7 @@ fn serve_loop(
                             );
                         }
                         let t = a.sampler.sample_row(&logits);
+                        a.sampler.observe(t);
                         if a.stream.push(t) {
                             a.next = Some(t);
                         } else {
@@ -1455,6 +1469,7 @@ fn serve_loop(
                         n,
                         &stops,
                         (!a.sampler.greedy()).then_some(&mut a.sampler),
+                        tether_cutoff(),
                     )
                     .map_err(|e| e.to_string())
             }));
@@ -1490,15 +1505,19 @@ fn serve_loop(
                 let called = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
                     let t = a.next.expect("generating");
                     let st = slots[a.slot].state.as_mut().expect("state");
-                    if !a.sampler.greedy() && (1..=32).contains(&a.top_k) {
+                    let next = if let Some(k) = a.sampler.topk().filter(|_| !a.sampler.greedy()) {
                         up.model
-                            .decode_step_topk(&up.e, t, st, a.top_k)
+                            .decode_step_topk(&up.e, t, st, k)
                             .map(|top| a.sampler.sample_topk(&top))
                     } else {
                         up.model
                             .decode_step(&up.e, t, st)
                             .map(|row| a.sampler.sample_row(&row))
+                    };
+                    if let Ok(t) = &next {
+                        a.sampler.observe(*t);
                     }
+                    next
                 }));
                 match called {
                     Ok(Ok(t)) => {

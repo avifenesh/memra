@@ -264,6 +264,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             case.get("top_p").and_then(Value::as_f64).unwrap_or(1.0) as f32,
             case.get("top_k").and_then(Value::as_u64).unwrap_or(0) as usize,
             case.get("seed").and_then(Value::as_u64).unwrap_or(1),
+        )
+        .with_presence(
+            case.get("presence_penalty")
+                .and_then(Value::as_f64)
+                .unwrap_or(0.0) as f32,
         );
         let sampled = !sampler.greedy();
         if sampled && sampler.topk().is_none() {
@@ -355,7 +360,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 return Err("invalid prefill logits".into());
             }
             let mut next = if sampled {
-                sampler.sample_row(&logits)
+                let t = sampler.sample_row(&logits);
+                sampler.observe(t);
+                t
             } else {
                 logits
                     .iter()
@@ -385,7 +392,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     return Err("invalid decode logits".into());
                 }
                 next = if sampled {
-                    sampler.sample_topk(&top)
+                    let t = sampler.sample_topk(&top);
+                    sampler.observe(t);
+                    t
                 } else {
                     top[0].0
                 };

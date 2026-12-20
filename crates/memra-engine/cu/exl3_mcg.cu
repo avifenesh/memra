@@ -1158,6 +1158,107 @@ __global__ void exl3_bank_grouped(const Exl3Plane *planes, const uint32_t *ids,
   }
 }
 
+
+// Tensor-core variant of exl3_bank_grouped (MEMRA_EXL3_GROUPED_TC): the trellis tile's lane
+// layout is the m16n8k16 B fragment (lane holds k = 2*(lane%4)+{0,1,8,9}, n = lane/4 and +8),
+// so a warp decodes its tile, packs the codewords to fp16 and issues two mma.sync for up to
+// 16 rows of the group. Codewords are exact binary16 values; the rows' rotated inputs go in as
+// two fp16 terms (hi + lo), accumulated in fp32, so the result differs from the scalar kernel
+// only by summation order (KL at the chunk-size reorder floor).
+template<int R, int ILP>
+__global__ void exl3_bank_grouped_tc(const Exl3Plane *planes, const uint32_t *ids,
+                                     const uint32_t *order, const uint2 *groups,
+                                     const uint32_t *ngroups, int part, const float *x, float *y,
+                                     int k, int n) {
+  static_assert(R == 7 || R == 8 || R == 10);
+  if (blockIdx.y >= *ngroups) return;
+  constexpr unsigned words = 4 * R;
+  __shared__ float partial[8][16][16];
+  const unsigned tid = threadIdx.x, warp = tid / 32, lane = tid % 32;
+  const unsigned col = blockIdx.x;
+  const uint2 gr = groups[blockIdx.y];
+  const unsigned cnt = gr.y;
+  const unsigned r0 = lane / 4, r1 = r0 + 8;
+  const unsigned row0 = order[gr.x + (r0 < cnt ? r0 : 0)];
+  const unsigned row1 = order[gr.x + (r1 < cnt ? r1 : 0)];
+  const bool v0 = r0 < cnt, v1 = r1 < cnt;
+  const auto raw = planes[3 * ids[order[gr.x]] + part].raw;
+  const unsigned start = (lane * words + words * 32 - 16) % (words * 32);
+  const unsigned w0 = start / 32, w1 = (w0 + 1) % words, w2 = (w0 + 2) % words;
+  float c0[4] = {0.f, 0.f, 0.f, 0.f}, c1[4] = {0.f, 0.f, 0.f, 0.f};
+  const unsigned kk = 2 * (lane % 4);
+  for (unsigned base = warp; base < k / 16; base += 8 * ILP) {
+    uint32_t hi[ILP], mid[ILP], lo[ILP];
+#pragma unroll
+    for (unsigned j = 0; j < ILP; ++j) {
+      unsigned i = base + 8 * j;
+      const auto p = raw + (static_cast<size_t>(i) * (n / 16) + col) * words;
+      hi[j] = __ldcs(p + w0);
+      mid[j] = __ldcs(p + w1);
+      if constexpr (R != 8) lo[j] = __ldcs(p + w2);
+    }
+#pragma unroll
+    for (unsigned j = 0; j < ILP; ++j) {
+      const unsigned i = base + 8 * j;
+      unsigned u = __funnelshift_l(mid[j], hi[j], start % 32);
+      unsigned v;
+      if constexpr (R == 8) v = mid[j] << 16;
+      else v = __funnelshift_l(lo[j], mid[j], start % 32);
+      float w[8];
+#pragma unroll
+      for (unsigned q = 0; q < 8; ++q) {
+        const unsigned shift = (q + 1) * R / 2;
+        uint32_t code = shift < 32 ? __funnelshift_l(v, u, shift) >> 16 : (v << (shift - 32)) >> 16;
+        w[q] = decode_codeword<true>(code);
+      }
+      // B fragments: n8 block 0 (cols lane/4) = w[0..4), block 1 (cols lane/4 + 8) = w[4..8)
+      const __half2 b00 = __floats2half2_rn(w[0], w[1]), b01 = __floats2half2_rn(w[2], w[3]);
+      const __half2 b10 = __floats2half2_rn(w[4], w[5]), b11 = __floats2half2_rn(w[6], w[7]);
+      // A fragment: rows r0/r1, k = kk, kk+1 and kk+8, kk+9 of this 16-wide k tile
+      const float *x0 = x + (size_t)row0 * k + i * 16 + kk, *x1 = x + (size_t)row1 * k + i * 16 + kk;
+      const float2 a00 = v0 ? *reinterpret_cast<const float2 *>(x0) : make_float2(0.f, 0.f);
+      const float2 a10 = v1 ? *reinterpret_cast<const float2 *>(x1) : make_float2(0.f, 0.f);
+      const float2 a01 = v0 ? *reinterpret_cast<const float2 *>(x0 + 8) : make_float2(0.f, 0.f);
+      const float2 a11 = v1 ? *reinterpret_cast<const float2 *>(x1 + 8) : make_float2(0.f, 0.f);
+      // A = hi + lo (two fp16 terms): fp16-exact codewords times a near-fp32 input.
+      const __half2 A0 = __floats2half2_rn(a00.x, a00.y), A1 = __floats2half2_rn(a10.x, a10.y);
+      const __half2 A2 = __floats2half2_rn(a01.x, a01.y), A3 = __floats2half2_rn(a11.x, a11.y);
+      const float2 f0 = __half22float2(A0), f1 = __half22float2(A1), f2 = __half22float2(A2), f3 = __half22float2(A3);
+      const __half2 L0 = __floats2half2_rn(a00.x - f0.x, a00.y - f0.y), L1 = __floats2half2_rn(a10.x - f1.x, a10.y - f1.y);
+      const __half2 L2 = __floats2half2_rn(a01.x - f2.x, a01.y - f2.y), L3 = __floats2half2_rn(a11.x - f3.x, a11.y - f3.y);
+      const uint32_t ra0 = *reinterpret_cast<const uint32_t *>(&A0), ra1 = *reinterpret_cast<const uint32_t *>(&A1);
+      const uint32_t ra2 = *reinterpret_cast<const uint32_t *>(&A2), ra3 = *reinterpret_cast<const uint32_t *>(&A3);
+      const uint32_t rl0 = *reinterpret_cast<const uint32_t *>(&L0), rl1 = *reinterpret_cast<const uint32_t *>(&L1);
+      const uint32_t rl2 = *reinterpret_cast<const uint32_t *>(&L2), rl3 = *reinterpret_cast<const uint32_t *>(&L3);
+      const uint32_t rb00 = *reinterpret_cast<const uint32_t *>(&b00), rb01 = *reinterpret_cast<const uint32_t *>(&b01);
+      const uint32_t rb10 = *reinterpret_cast<const uint32_t *>(&b10), rb11 = *reinterpret_cast<const uint32_t *>(&b11);
+#define EXL3_MMA(C, A0r, A1r, A2r, A3r, B0r, B1r)                                                      \
+  asm volatile("mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 {%0,%1,%2,%3}, {%4,%5,%6,%7}, {%8,%9}, {%0,%1,%2,%3};\n" \
+               : "+f"(C[0]), "+f"(C[1]), "+f"(C[2]), "+f"(C[3])                                     \
+               : "r"(A0r), "r"(A1r), "r"(A2r), "r"(A3r), "r"(B0r), "r"(B1r))
+      EXL3_MMA(c0, rl0, rl1, rl2, rl3, rb00, rb01);
+      EXL3_MMA(c1, rl0, rl1, rl2, rl3, rb10, rb11);
+      EXL3_MMA(c0, ra0, ra1, ra2, ra3, rb00, rb01);
+      EXL3_MMA(c1, ra0, ra1, ra2, ra3, rb10, rb11);
+#undef EXL3_MMA
+    }
+  }
+  // C fragment: c[0], c[1] at (row lane/4, col 2*(lane%4) + {0,1}); c[2], c[3] at row + 8.
+  const unsigned cc = 2 * (lane % 4);
+  partial[warp][r0][cc] = c0[0]; partial[warp][r0][cc + 1] = c0[1];
+  partial[warp][r1][cc] = c0[2]; partial[warp][r1][cc + 1] = c0[3];
+  partial[warp][r0][8 + cc] = c1[0]; partial[warp][r0][8 + cc + 1] = c1[1];
+  partial[warp][r1][8 + cc] = c1[2]; partial[warp][r1][8 + cc + 1] = c1[3];
+  __syncthreads();
+  const unsigned r = tid / 16, c = tid % 16;
+  if (r < cnt) {
+    float a = 0.f;
+#pragma unroll
+    for (unsigned w2i = 0; w2i < 8; ++w2i) a += partial[w2i][r][c];
+    y[order[gr.x + r] * n + col * 16 + c] = a;
+  }
+}
+
 template<int R, int ILP>
 __global__ void exl3_bank_ilp(const Exl3Plane *planes, const uint32_t *ids,
                               int part, const float *x, float *y, int k, int n) {
@@ -1299,7 +1400,15 @@ extern "C" int memra_exl3_bank(const Exl3Plane *planes, const uint32_t *ids,
         cudaMallocAsync(&ng, sizeof(uint32_t), s) != cudaSuccess) return cudaGetLastError();
     exl3_group_build<<<1, 1024, 4 * experts * sizeof(uint32_t), s>>>(ids, pairs, experts, order, groups, ng);
     const dim3 grid(n / 16, max_groups);
-    switch (rate2) {
+    static const bool tc_on = [] {
+      const char *v = getenv("MEMRA_EXL3_GROUPED_TC");
+      return !(v && v[0] == '0');
+    }();
+    if (tc_on) switch (rate2) {
+      case 7: exl3_bank_grouped_tc<7, 4><<<grid, 256, 0, s>>>(planes, ids, order, groups, ng, part, xh, yh, k, n); break;
+      case 8: exl3_bank_grouped_tc<8, 4><<<grid, 256, 0, s>>>(planes, ids, order, groups, ng, part, xh, yh, k, n); break;
+      case 10: exl3_bank_grouped_tc<10, 4><<<grid, 256, 0, s>>>(planes, ids, order, groups, ng, part, xh, yh, k, n); break;
+    } else switch (rate2) {
       case 7: exl3_bank_grouped<7, 4><<<grid, 256, 0, s>>>(planes, ids, order, groups, ng, part, xh, yh, k, n); break;
       case 8: exl3_bank_grouped<8, 4><<<grid, 256, 0, s>>>(planes, ids, order, groups, ng, part, xh, yh, k, n); break;
       case 10: exl3_bank_grouped<10, 4><<<grid, 256, 0, s>>>(planes, ids, order, groups, ng, part, xh, yh, k, n); break;
