@@ -346,7 +346,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 "adaptive":adaptive,"cutoff":cutoff,"fixed_cost":fixed,"block_widths":widths,
                 "guard_stops":report.guard_stops,"zero_draft_rounds":report.zero_draft_rounds,
                 "rewind_ms":report.rewind_ms,"chain_ms":report.chain_ms,"replay_ms":report.replay_ms,
-                "accept_hist":report.accept_hist,"plain_steps":report.plain_steps,
+                "accept_hist":report.accept_hist,"plain_steps":report.plain_steps,"lookup_rounds":report.lookup_rounds,
                 "prefill_ms":report.prefill_ms,"first_token_ms":report.first_token_ms,"draft_ms":report.draft_ms,"verify_ms":report.verify_ms,
                 "round_wall_ms":report.round_wall,"draft_prefill_ms":report.draft_prefill_ms});
         } else {
