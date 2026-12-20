@@ -89,6 +89,35 @@ pub struct D2Session {
 struct Lookup {
     next: std::collections::HashMap<(u32, u32, u32), usize>,
     indexed: usize,
+    /// Committed tokens per round, moving averages over lookup rounds and drafter rounds, and
+    /// the lookup rounds seen: lookups stay on while they commit at least what the drafter does.
+    ema_look: f32,
+    ema_draft: f32,
+    looks: usize,
+    drafts: usize,
+}
+
+impl Lookup {
+    /// Lookup rounds are worth trying: the first few always, then while their average holds.
+    fn allowed(&self) -> bool {
+        const WARMUP: usize = 4;
+        self.looks < WARMUP || self.drafts < WARMUP || self.ema_look >= self.ema_draft
+    }
+
+    fn record(&mut self, looked: bool, committed: usize) {
+        const A: f32 = 0.125;
+        let (ema, n) = if looked {
+            (&mut self.ema_look, &mut self.looks)
+        } else {
+            (&mut self.ema_draft, &mut self.drafts)
+        };
+        *ema = if *n == 0 {
+            committed as f32
+        } else {
+            *ema + A * (committed as f32 - *ema)
+        };
+        *n += 1;
+    }
 }
 
 /// `MEMRA_Q4E_D2_LOOKUP` (default on; `0` off): DFlash2 rounds draw on the context
@@ -139,7 +168,7 @@ impl D2Session {
         proposals: &mut [u32],
         dist: &mut Option<(Vec<u32>, Vec<f32>, usize)>,
     ) -> Option<usize> {
-        if !d2_lookup_on() || proposals.is_empty() {
+        if !d2_lookup_on() || proposals.is_empty() || !self.lookup.allowed() {
             return None;
         }
         self.lookup_index(history);
@@ -174,7 +203,7 @@ impl D2Session {
     /// what followed, up to `n` tokens (at least 2), proposed with one-hot rows. The round then
     /// skips the drafter's forward.
     fn lookup_strong(&mut self, history: &[u32], anchor: u32, n: usize) -> Option<Vec<u32>> {
-        if !d2_lookup_on() {
+        if !d2_lookup_on() || !self.lookup.allowed() {
             return None;
         }
         self.lookup_index(history);
@@ -976,6 +1005,9 @@ impl Qwen4ExpGpu {
                     .map(|(c, q, k)| (c.as_slice(), q.as_slice(), *k)),
             )?;
             anchor = *committed.last().ok_or("empty verification result")?;
+            if let Some(d) = &mut d2 {
+                d.sess.lookup.record(looked.is_some(), committed.len());
+            }
             report.tokens.extend_from_slice(&committed);
             if adaptive {
                 next_depth = depth.min(accepted + 1);
@@ -1178,6 +1210,7 @@ impl Qwen4ExpGpu {
         }
         let mut sampler = sampler;
         let strong = sess.lookup_strong(&state.tokens, bonus, n);
+        let mut looked = strong.is_some();
         let (proposals, dist, admitted) = if let Some(cont) = strong {
             // one-hot rows: each copied token is fixed given the history
             let dist = sampler
@@ -1204,9 +1237,9 @@ impl Qwen4ExpGpu {
             if proposals.len() != n || confidence.len() != n {
                 return Err("invalid DFlash2 proposal".into());
             }
-            let admitted = sess
-                .lookup_extend(&state.tokens, bonus, &mut proposals, &mut dist)
-                .unwrap_or_else(|| d2_admit(&confidence, cutoff));
+            let ext = sess.lookup_extend(&state.tokens, bonus, &mut proposals, &mut dist);
+            looked |= ext.is_some();
+            let admitted = ext.unwrap_or_else(|| d2_admit(&confidence, cutoff));
             (proposals, dist, admitted)
         };
         let (committed, accepted) = self.verify_block(
@@ -1221,6 +1254,7 @@ impl Qwen4ExpGpu {
             dist.as_ref()
                 .map(|(c, q, k)| (c.as_slice(), q.as_slice(), *k)),
         )?;
+        sess.lookup.record(looked, committed.len());
         sess.ingest_round(e, draft, state.pos)?;
         Ok((committed, accepted, admitted))
     }
