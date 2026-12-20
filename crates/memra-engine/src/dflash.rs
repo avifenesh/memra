@@ -2637,6 +2637,33 @@ impl DflashDraft {
         Ok(())
     }
 
+    /// [`Self::ingest_ctx`] for graph capture and replay: the rope positions come from `pos_d`
+    /// and the ring row from `meta` (device [phys row of kv.len, floor]), so one capture serves
+    /// every round that ingests `t` rows. Same kernels and arithmetic as the eager form; the
+    /// caller makes room (`DflashKv::ensure_room`) and advances `kv.len` around each replay.
+    pub fn ingest_ctx_dev(
+        &self,
+        e: &Engine,
+        kv: &mut DflashKv,
+        feats: &CudaSlice<f32>,
+        pos_d: &CudaSlice<i32>,
+        meta: &CudaSlice<i32>,
+        t: usize,
+    ) -> Result<(), Box<dyn std::error::Error>> {
+        let c = &self.cfg;
+        let (h, nkv, hd) = (c.hidden, c.n_kv, c.head_dim);
+        for (li, l) in self.layers.iter().enumerate() {
+            let k0 = self.mm(e, &l.wk, feats, t, h, nkv * hd)?;
+            let v0 = self.mm(e, &l.wv, feats, t, h, nkv * hd)?;
+            let mut kn = e.uninit(t * nkv * hd)?;
+            e.rms_norm(&k0, &l.k_norm, &mut kn, hd, t * nkv, c.eps)?;
+            self.rope_rows(e, &mut kn, pos_d, nkv, t)?;
+            e.d2_put_rows(&mut kv.k[li], &kn, meta, nkv * hd, t * nkv * hd)?;
+            e.d2_put_rows(&mut kv.v[li], &v0, meta, nkv * hd, t * nkv * hd)?;
+        }
+        Ok(())
+    }
+
     /// Block forward over the CACHED ctx KV: only the block rows are projected per layer;
     /// block K/V land transiently at kv[len..len+b]. Bit-class-identical to forward_block
     /// (same kernels, same per-row programs; ONLY the ctx K/V recompute is cached).

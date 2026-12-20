@@ -77,6 +77,18 @@ pub struct D2Session {
     taps: AttentionReads,
     noise: Vec<f32>,
     graph: Option<D2Graph>,
+    /// Captured per-round ingests, by committed row count (index = count - 1).
+    ingest: Vec<Option<IngestGraph>>,
+}
+
+/// A captured ingest of a fixed number of committed rows: the taps' ctx features, the draft
+/// K/V projections, norm and rope, written into the ring at the device row in `meta`.
+struct IngestGraph {
+    entry: GraphEntry,
+    /// The KV planes and the taps buffer the capture reads and writes.
+    planes: Vec<u64>,
+    pos: CudaSlice<i32>,
+    meta: CudaSlice<i32>,
 }
 
 /// The captured full-width draft forward (default on; `MEMRA_Q4E_D2_GRAPH=0` runs it eagerly): inputs and the ring
@@ -98,6 +110,68 @@ fn d2_graph_on() -> bool {
 }
 
 impl D2Session {
+    /// Feed the rows committed since the last call (up to `end`) to the draft KV: a replay of
+    /// the captured ingest for that row count when the drafter graph is on and the count fits
+    /// a block, else the eager ingest. Same values either way.
+    fn ingest_round(&mut self, e: &Engine, draft: &DflashDraft, end: usize) -> Res<()> {
+        let n = end
+            .checked_sub(self.kv.len)
+            .ok_or("draft KV advanced past target")?;
+        let width = self.taps.width;
+        if !d2_graph_on()
+            || n == 0
+            || n > draft.cfg.block_size
+            || n > self.taps.values.len() / width
+            || end > self.kv.cap
+        {
+            return self.taps.ingest(e, draft, &mut self.kv, end);
+        }
+        self.kv.ensure_room(e, n)?;
+        let stream = e.gpu.stream();
+        let planes: Vec<u64> = self
+            .kv
+            .k
+            .iter()
+            .chain(self.kv.v.iter())
+            .chain(std::iter::once(&self.taps.values))
+            .map(|p| p.device_ptr(&stream).0)
+            .collect();
+        if self.ingest.len() < draft.cfg.block_size {
+            self.ingest.resize_with(draft.cfg.block_size, || None);
+        }
+        if self.ingest[n - 1]
+            .as_ref()
+            .is_none_or(|g| g.planes != planes)
+        {
+            self.ingest[n - 1] = None;
+            let posd = e.alloc_i32_zeroed(n)?;
+            let metad = e.alloc_i32_zeroed(2)?;
+            let (kv, values) = (&mut self.kv, &self.taps.values);
+            // Capture records without executing; the replay below runs it.
+            let entry = e.capture_graph_retained_nowarm(|eng| {
+                let feats = draft.ctx_features(eng, values, n)?;
+                draft.ingest_ctx_dev(eng, kv, &feats, &posd, &metad, n)
+            })?;
+            self.ingest[n - 1] = Some(IngestGraph {
+                entry,
+                planes,
+                pos: posd,
+                meta: metad,
+            });
+        }
+        let g = self.ingest[n - 1].as_mut().ok_or("missing ingest graph")?;
+        let pos: Vec<i32> = (self.kv.len as i32..end as i32).collect();
+        let meta = [
+            self.kv.phys(self.kv.len) as i32,
+            self.kv.phys_floor() as i32,
+        ];
+        e.htod_i32_into(&mut g.pos, &pos)?;
+        e.htod_i32_into(&mut g.meta, &meta)?;
+        g.entry.0.launch()?;
+        self.kv.len = end;
+        Ok(())
+    }
+
     #[allow(clippy::too_many_arguments)]
     fn propose(
         &mut self,
@@ -619,6 +693,7 @@ impl Qwen4ExpGpu {
                         taps: AttentionReads::new(e, self, draft, chunk.max(b))?,
                         noise: self.embed_host[mask..mask + h].repeat(b),
                         graph: None,
+                        ingest: Vec::new(),
                     },
                 })
             }
@@ -794,7 +869,7 @@ impl Qwen4ExpGpu {
             {
                 // Rejecting a suffix must never advance projectors or KV over it.
                 let at = Instant::now();
-                s.sess.taps.ingest(e, s.draft, &mut s.sess.kv, state.pos)?;
+                s.sess.ingest_round(e, s.draft, state.pos)?;
                 report.replay_ms += at.elapsed().as_secs_f64() * 1000.;
             }
             report
@@ -884,6 +959,7 @@ impl Qwen4ExpGpu {
             taps: AttentionReads::new(e, self, draft, chunk.max(b))?,
             noise: self.embed_host[mask..mask + h].repeat(b),
             graph: None,
+            ingest: Vec::new(),
         })
     }
 
@@ -1009,7 +1085,7 @@ impl Qwen4ExpGpu {
             dist.as_ref()
                 .map(|(c, q, k)| (c.as_slice(), q.as_slice(), *k)),
         )?;
-        sess.taps.ingest(e, draft, &mut sess.kv, state.pos)?;
+        sess.ingest_round(e, draft, state.pos)?;
         Ok((committed, accepted, admitted))
     }
 }
