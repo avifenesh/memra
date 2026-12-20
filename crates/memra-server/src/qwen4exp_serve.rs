@@ -459,6 +459,7 @@ pub fn checkpoint_logits(
         .turn_start
         .map(|id| (1..tokens.len()).filter(|&i| tokens[i] == id).collect())
         .unwrap_or_default();
+    let headers = with_grid(headers, tokens.len(), 0);
     let (mut filled, mut last) = (0, Vec::new());
     while filled < tokens.len() {
         let end = prefill_end(filled, tokens.len(), &headers, cfg.chunk);
@@ -791,10 +792,36 @@ struct Slot {
     /// DFlash2 drafting session of `state`, and the draft KV tail saved with `point`.
     d2: Option<memra_engine::qwen4exp_gpu::D2Session>,
     d2_point: Option<memra_engine::dflash::DflashKvTail>,
+    /// Checkpoints below `point` (ascending), each with its draft KV tail: the conversation's
+    /// first user-turn header (the end of the system prompt and tools) and every
+    /// `CHECKPOINT_EVERY` positions after it below `CHECKPOINT_BELOW`. A new conversation
+    /// that shares a prefix with this one restores at the longest matching checkpoint. They
+    /// stay valid while `point` moves on (rows below them are never rewritten); a restore at
+    /// one drops `point` and the checkpoints past it.
+    cps: Vec<(Qwen4ExpSnap, Option<memra_engine::dflash::DflashKvTail>)>,
     cache_ns: String,
     busy: bool,
     used: Instant,
 }
+
+impl Slot {
+    /// Forget the session: state, both restorable points and the drafting session.
+    fn clear(&mut self) {
+        self.state = None;
+        self.point = None;
+        self.d2 = None;
+        self.d2_point = None;
+        self.cps.clear();
+    }
+}
+
+/// Checkpoint spacing and range: every 4K positions below 64K (past 64K the pool is trimmed
+/// per chunk and device memory is kept for the context itself), at most `CHECKPOINTS` per slot
+/// (64 MiB of recurrent state each). Claude Code's first request is ~32.5K tokens whose first
+/// ~21K are the same for every session started in one directory.
+const CHECKPOINT_EVERY: usize = 4096;
+const CHECKPOINT_BELOW: usize = 1 << 16;
+const CHECKPOINTS: usize = 6;
 
 struct Active {
     rendered_at: Instant,
@@ -814,6 +841,8 @@ struct Active {
     /// where the prompt's restorable point goes: the start of its last turn header (the
     /// generation prompt a later turn renders differently); `usize::MAX` (none) without a header
     snap_at: usize,
+    /// where this prompt's checkpoints go (see `Slot::cps`), ascending
+    cp_at: Vec<usize>,
     cached: usize,
     stream: Stream,
     next: Option<u32>,
@@ -927,21 +956,30 @@ fn pick_slot(
     cache_ns: &str,
     prompt: &[u32],
     need: usize,
-) -> Option<(usize, usize)> {
-    let mut best: Option<(usize, usize)> = None;
+) -> Option<(usize, usize, Option<usize>)> {
+    let mut best: Option<(usize, usize, Option<usize>)> = None;
     for (i, s) in slots.iter().enumerate() {
         if s.busy || s.cache_ns != cache_ns {
             continue;
         }
-        if let (Some(st), Some(p)) = (s.state.as_ref(), s.point.as_ref()) {
+        let Some(st) = s.state.as_ref() else { continue };
+        if model.state_capacity(st) < need {
+            continue;
+        }
+        let points = s
+            .point
+            .as_ref()
+            .map(|p| (p, None))
+            .into_iter()
+            .chain(s.cps.iter().enumerate().map(|(ci, (p, _))| (p, Some(ci))));
+        for (p, cp) in points {
             let n = p.position();
             if n < prompt.len()
                 && p.tokens().len() == n
                 && prompt[..n] == *p.tokens()
-                && model.state_capacity(st) >= need
-                && best.is_none_or(|(_, b)| n > b)
+                && best.is_none_or(|(_, b, _)| n > b)
             {
-                best = Some((i, n));
+                best = Some((i, n, cp));
             }
         }
     }
@@ -976,7 +1014,7 @@ fn pick_slot(
         .enumerate()
         .filter(|(_, s)| !s.busy)
         .min_by_key(|(_, s)| (s.state.is_some(), s.used))
-        .map(|(i, _)| (i, 0))
+        .map(|(i, _)| (i, 0, None))
 }
 
 fn finish(name: &str, mut a: Active, slots: &mut [Slot], health: &Arc<RouteHealth>) {
@@ -1003,10 +1041,7 @@ fn finish(name: &str, mut a: Active, slots: &mut [Slot], health: &Arc<RouteHealt
     if a.fault {
         health.note_request_fault();
         // a faulted session's state is not trusted again
-        slots[a.slot].state = None;
-        slots[a.slot].point = None;
-        slots[a.slot].d2 = None;
-        slots[a.slot].d2_point = None;
+        slots[a.slot].clear();
     }
     slots[a.slot].busy = false;
     slots[a.slot].used = Instant::now();
@@ -1027,6 +1062,21 @@ fn finish(name: &str, mut a: Active, slots: &mut [Slot], health: &Arc<RouteHealt
 /// prefilled fresh, and a restorable point sits only at a header, so a request served from a
 /// restored point makes exactly the calls a fresh prefill makes (one numeric program per request).
 /// No row count from another request enters this schedule.
+/// A prompt's prefill boundaries past `from`: its turn headers plus the checkpoint grid
+/// (multiples of `CHECKPOINT_EVERY` below `CHECKPOINT_BELOW`), ascending. Every request
+/// splits at all of them, restored or fresh.
+fn with_grid(mut headers: Vec<usize>, len: usize, from: usize) -> Vec<usize> {
+    headers.extend(
+        (1..)
+            .map(|k| k * CHECKPOINT_EVERY)
+            .take_while(|&g| g < len.min(CHECKPOINT_BELOW))
+            .filter(|&g| g > from),
+    );
+    headers.sort_unstable();
+    headers.dedup();
+    headers
+}
+
 fn prefill_end(filled: usize, len: usize, headers: &[usize], chunk: usize) -> usize {
     let limit = headers
         .iter()
@@ -1051,6 +1101,7 @@ fn serve_loop(
             point: None,
             d2: None,
             d2_point: None,
+            cps: Vec::new(),
             cache_ns: String::new(),
             busy: false,
             used: Instant::now(),
@@ -1115,7 +1166,7 @@ fn serve_loop(
             && let Some(head) = pending.front()
         {
             let need = head.prompt.len() + head.budget + 8;
-            let Some((si, reuse)) =
+            let Some((si, reuse, from_cp)) =
                 pick_slot(&up.model, &slots, &head.req.cache_ns, &head.prompt, need)
             else {
                 break;
@@ -1125,30 +1176,47 @@ fn serve_loop(
             let admitted = std::panic::catch_unwind(std::panic::AssertUnwindSafe(
                 || -> Result<usize, String> {
                     if reuse > 0 {
-                        let Slot { state, point, .. } = &mut slots[si];
+                        let Slot {
+                            state,
+                            point,
+                            d2_point,
+                            cps,
+                            ..
+                        } = &mut slots[si];
                         let st = state.as_mut().expect("a reuse slot holds a state");
-                        let p = point.as_ref().expect("a reuse slot holds a point");
-                        up.model.restore(&up.e, st, p).map_err(|e| e.to_string())?;
+                        if let Some(ci) = from_cp {
+                            // the rows past the checkpoint are about to be rewritten
+                            *point = None;
+                            *d2_point = None;
+                            cps.truncate(ci + 1);
+                            let (p, _) = &cps[ci];
+                            up.model.restore(&up.e, st, p).map_err(|e| e.to_string())?;
+                        } else {
+                            let p = point.as_ref().expect("a reuse slot holds a point");
+                            up.model.restore(&up.e, st, p).map_err(|e| e.to_string())?;
+                        }
                         if let Some(d2) = &up.d2 {
                             let Slot {
                                 state,
                                 d2: sess,
                                 d2_point,
+                                cps,
                                 ..
                             } = &mut slots[si];
                             let st = state.as_ref().expect("a reuse slot holds a state");
+                            let tail = match from_cp {
+                                Some(ci) => cps[ci].1.as_ref(),
+                                None => d2_point.as_ref(),
+                            };
                             *sess = Some(
                                 up.model
-                                    .d2_session(&up.e, st, &d2.draft, cfg.chunk, d2_point.as_ref())
+                                    .d2_session(&up.e, st, &d2.draft, cfg.chunk, tail)
                                     .map_err(|e| e.to_string())?,
                             );
                         }
                         return Ok(reuse);
                     }
-                    slots[si].state = None;
-                    slots[si].point = None;
-                    slots[si].d2 = None;
-                    slots[si].d2_point = None;
+                    slots[si].clear();
                     slots[si].cache_ns.clone_from(&pr.req.cache_ns);
                     // room for later turns of the conversation (the reply and a new question land
                     // after the restorable point): ~10 KB a position, so 4K positions is ~40 MB
@@ -1160,10 +1228,7 @@ fn serve_loop(
                             // free every idle session's state and retry once
                             for (j, s) in slots.iter_mut().enumerate() {
                                 if j != si && !s.busy {
-                                    s.state = None;
-                                    s.point = None;
-                                    s.d2 = None;
-                                    s.d2_point = None;
+                                    s.clear();
                                 }
                             }
                             let _ = up.e.gpu.stream().synchronize();
@@ -1195,10 +1260,7 @@ fn serve_loop(
                 Ok(Ok(n)) => n,
                 Ok(Err(why)) => {
                     // A failed restore may already have changed recurrent state.
-                    slots[si].state = None;
-                    slots[si].point = None;
-                    slots[si].d2 = None;
-                    slots[si].d2_point = None;
+                    slots[si].clear();
                     eprintln!("[q4e-serve] request_id={:?}: {why}", pr.req.request_id);
                     fail_request(&mut pr.req, EngineError::engine(why));
                     pr.run.fail();
@@ -1259,6 +1321,25 @@ fn serve_loop(
                 })
                 .unwrap_or_default();
             let snap_at = headers.last().copied().unwrap_or(usize::MAX);
+            let first_header = headers.first().copied();
+            // checkpoints: a conversation's first prefill saves the end of its system part (the
+            // first header past the system turn), and every prompt saves the fixed grid points
+            // past its restored rows; both are prefill boundaries, the grid for every prompt, so
+            // the call schedule stays a function of the prompt alone
+            let headers = with_grid(headers, pr.prompt.len(), reused);
+            let mut cp_at: Vec<usize> = headers
+                .iter()
+                .copied()
+                .filter(|&g| g % CHECKPOINT_EVERY == 0 && g < CHECKPOINT_BELOW && g < snap_at)
+                .collect();
+            if let Some(h) = first_header
+                && reused == 0
+                && h < snap_at
+            {
+                cp_at.push(h);
+            }
+            cp_at.sort_unstable();
+            cp_at.dedup();
             if let Some(t) = pr.req.ttft.as_ref() {
                 t.mark_prime_start();
             }
@@ -1275,6 +1356,7 @@ fn serve_loop(
                 filled: reused,
                 headers,
                 snap_at,
+                cp_at,
                 cached: reused,
                 stream,
                 next: None,
@@ -1327,6 +1409,28 @@ fn serve_loop(
                 up.model.shed_workspace(&mut st);
                 let t_sn = Instant::now();
                 let res = out.map_err(|e| e.to_string()).and_then(|logits| {
+                    if a.cp_at.contains(&s1)
+                        && slots[si]
+                            .cps
+                            .iter()
+                            .filter(|(q, _)| q.position() < s1)
+                            .count()
+                            < CHECKPOINTS
+                    {
+                        // best effort: a failed checkpoint only costs a later cache hit
+                        if let Ok(p) = up.model.snapshot(&up.e, &st) {
+                            let tail = slots[si]
+                                .d2
+                                .as_ref()
+                                .and_then(|sess| up.model.d2_export(&up.e, sess, s1));
+                            let cps = &mut slots[si].cps;
+                            cps.retain(|(q, _)| q.position() < s1);
+                            // full: keep the early ones, which new conversations share
+                            if cps.len() < CHECKPOINTS {
+                                cps.push((p, tail));
+                            }
+                        }
+                    }
                     let point = if s1 == a.snap_at {
                         if let Some(sess) = slots[si].d2.as_ref() {
                             slots[si].d2_point = up.model.d2_export(&up.e, sess, s1);
@@ -1622,6 +1726,30 @@ mod tests {
         assert_eq!(ends(173, 301, &[173], 128), [301]);
         assert_eq!(ends(300, 301, &[], usize::MAX), [301]);
         assert_eq!(ends(0, 301, &[], 128), [128, 256, 301]);
+    }
+
+    /// Restoring at a checkpoint (a grid point or the first header) leaves the remaining calls
+    /// of a fresh prefill of the same prompt unchanged.
+    #[test]
+    fn a_restored_checkpoint_resumes_the_fresh_schedule() {
+        let (len, headers) = (40_000, vec![14_497usize, 32_500]);
+        for chunk in [512, 1024, 2048] {
+            let fresh = ends(0, len, &with_grid(headers.clone(), len, 0), chunk);
+            for cp in [
+                14_497,
+                2 * CHECKPOINT_EVERY,
+                3 * CHECKPOINT_EVERY,
+                4 * CHECKPOINT_EVERY,
+            ] {
+                assert!(
+                    fresh.contains(&cp),
+                    "fresh prefill splits at {cp} ({chunk})"
+                );
+                let later: Vec<usize> = headers.iter().copied().filter(|&h| h > cp).collect();
+                let rest: Vec<usize> = fresh.iter().copied().filter(|&e| e > cp).collect();
+                assert_eq!(ends(cp, len, &with_grid(later, len, cp), chunk), rest);
+            }
+        }
     }
 
     /// A request restored at any turn header makes exactly the remaining calls of a fresh

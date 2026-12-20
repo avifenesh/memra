@@ -153,6 +153,10 @@ fn tool_result_text(content: Option<&Value>) -> Result<String, String> {
 
 /// The `system` field: a string, or an array of `{type:"text"}` blocks (cache_control
 /// markers are accepted and ignored — prefix caching here is automatic, not opt-in).
+/// A block holding only Claude Code's `x-anthropic-billing-header:` line is client
+/// metadata for Anthropic's billing, not an instruction; its fingerprint changes with every
+/// prompt, so keeping it would put a different token run at the top of every conversation
+/// and defeat prefix reuse. It is dropped.
 fn system_text(v: &Value) -> Result<String, String> {
     match v {
         Value::String(s) => Ok(s.clone()),
@@ -160,11 +164,15 @@ fn system_text(v: &Value) -> Result<String, String> {
             let mut out = String::new();
             for p in parts {
                 match p.get("type").and_then(|t| t.as_str()) {
-                    Some("text") => out.push_str(
-                        p.get("text")
+                    Some("text") => {
+                        let text = p
+                            .get("text")
                             .and_then(|t| t.as_str())
-                            .ok_or("system text block has no text field")?,
-                    ),
+                            .ok_or("system text block has no text field")?;
+                        if !is_billing_header(text) {
+                            out.push_str(text);
+                        }
+                    }
                     other => {
                         return Err(format!("system block type {other:?} is not supported"));
                     }
@@ -176,6 +184,13 @@ fn system_text(v: &Value) -> Result<String, String> {
             "system must be a string or an array of text blocks, got {other}"
         )),
     }
+}
+
+/// Claude Code's per-request billing line (`x-anthropic-billing-header: cc_version=...;`),
+/// alone in its block.
+fn is_billing_header(text: &str) -> bool {
+    let t = text.trim();
+    t.starts_with("x-anthropic-billing-header:") && !t.contains('\n')
 }
 
 /// Translate one Anthropic Messages request into the internal OpenAI-chat request value.
@@ -1224,6 +1239,20 @@ fn messages_sse(
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn billing_header_block_is_dropped() {
+        let sys = serde_json::json!([
+            {"type": "text", "text": "x-anthropic-billing-header: cc_version=2.1.353.c26; cc_entrypoint=sdk-cli;"},
+            {"type": "text", "text": "You are a coding agent."}
+        ]);
+        let other = serde_json::json!([
+            {"type": "text", "text": "x-anthropic-billing-header: cc_version=2.1.353.b58; cc_entrypoint=sdk-cli;"},
+            {"type": "text", "text": "You are a coding agent."}
+        ]);
+        assert_eq!(system_text(&sys).unwrap(), "You are a coding agent.");
+        assert_eq!(system_text(&sys).unwrap(), system_text(&other).unwrap());
+    }
+
     use super::*;
     use crate::surfaces::{sse_frames, test_envelope};
     use crate::toolcall::ToolStreamParser;
