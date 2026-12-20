@@ -1040,10 +1040,12 @@ __device__ __forceinline__ void exl3_bank_tiles(const Exl3Plane *planes, const u
 
 
 // Prefill: pairs sorted by expert, grouped in runs of up to EXL3_G rows of the same expert, so
+// (EXL3_G * 16 must not exceed the 256-thread block: the final write uses one thread per value)
+//
 // each trellis tile is decoded once per group instead of once per pair. Per row the arithmetic
 // is exl3_bank_tiles' exactly (warp/lane split, ILP order, fmaf chain, shuffles, cross-warp
 // sum), so outputs are bit-identical to the per-pair kernel.
-#define EXL3_G 8
+#define EXL3_G 16
 __global__ void exl3_group_build(const uint32_t *ids, int pairs, int experts, uint32_t *order,
                                  uint2 *groups, uint32_t *ngroups) {
   extern __shared__ uint32_t sm[];
