@@ -802,7 +802,20 @@ struct Slot {
     cache_ns: String,
     busy: bool,
     used: Instant,
+    /// The side slot (see `SIDE_PROMPT`): drafts with DFlash2 like a conversation slot, never
+    /// with Tether.
+    side: bool,
 }
+
+/// With a drafter the route keeps one session for conversations plus a side slot that takes a
+/// small unrelated request (a client's title or quota call, at most `SIDE_PROMPT` prompt
+/// tokens and `SIDE_POSITIONS` positions) while the conversation slot holds at least
+/// `SIDE_KEEP` positions of a conversation, so that request does not evict it. Each slot holds
+/// its own DFlash2 session and verify graphs; a decode step serves each generating request on
+/// its own slot's path.
+const SIDE_PROMPT: usize = 8192;
+const SIDE_POSITIONS: usize = 16384;
+const SIDE_KEEP: usize = 4096;
 
 impl Slot {
     /// Forget the session: state, both restorable points and the drafting session.
@@ -986,6 +999,23 @@ fn pick_slot(
     if best.is_some() {
         return best;
     }
+    // A small unrelated request goes to the side slot when every conversation slot is busy or
+    // holds a conversation worth keeping.
+    let keeps = |s: &Slot| {
+        s.busy
+            || s.point
+                .as_ref()
+                .map(|p| p.position())
+                .or_else(|| s.cps.last().map(|(p, _)| p.position()))
+                .is_some_and(|n| n >= SIDE_KEEP)
+    };
+    if prompt.len() <= SIDE_PROMPT
+        && need <= SIDE_POSITIONS
+        && slots.iter().filter(|s| !s.side).all(keeps)
+        && let Some(i) = slots.iter().position(|s| s.side && !s.busy)
+    {
+        return Some((i, 0, None));
+    }
     if trace_on() {
         for (i, s) in slots.iter().enumerate() {
             if s.cache_ns == cache_ns
@@ -1013,6 +1043,7 @@ fn pick_slot(
         .iter()
         .enumerate()
         .filter(|(_, s)| !s.busy)
+        .filter(|(_, s)| !s.side)
         .min_by_key(|(_, s)| (s.state.is_some(), s.used))
         .map(|(i, _)| (i, 0, None))
 }
@@ -1095,8 +1126,9 @@ fn serve_loop(
 ) -> Option<String> {
     let mut pending: VecDeque<Prepared> = VecDeque::new();
     let mut act: Vec<Active> = Vec::new();
-    let mut slots: Vec<Slot> = (0..cfg.sessions)
-        .map(|_| Slot {
+    let side = usize::from(up.d2.is_some() || up.tether.is_some());
+    let mut slots: Vec<Slot> = (0..cfg.sessions + side)
+        .map(|i| Slot {
             state: None,
             point: None,
             d2: None,
@@ -1105,6 +1137,7 @@ fn serve_loop(
             cache_ns: String::new(),
             busy: false,
             used: Instant::now(),
+            side: i >= cfg.sessions,
         })
         .collect();
     let mut closing = false;
@@ -1162,7 +1195,7 @@ fn serve_loop(
             }
         });
         // admission: every head with a free slot, first come first served
-        while act.len() < cfg.sessions
+        while act.len() < slots.len()
             && let Some(head) = pending.front()
         {
             let need = head.prompt.len() + head.budget + 8;
@@ -1240,7 +1273,9 @@ fn serve_loop(
                                 })?
                         }
                     };
-                    if let Some((draft, depth)) = &up.tether {
+                    if let Some((draft, depth)) = &up.tether
+                        && !slots[si].side
+                    {
                         up.model
                             .arm_tether(&up.e, &mut st, draft, *depth, cfg.chunk)
                             .map_err(|e| e.to_string())?;
@@ -1503,113 +1538,114 @@ fn serve_loop(
             .collect();
         // A Tether session always prefills at least one fresh row after a
         // restore. This also refreshes the residual ring after a cancelled turn.
-        if let [i] = gens.as_slice()
-            && let Some(d2) = &up.d2
-            && (act[*i].sampler.greedy() || act[*i].sampler.topk().is_some())
-            && act[*i].stream.budget - act[*i].stream.ids.len() >= 2
-            && slots[act[*i].slot].d2.is_some()
-        {
-            let a = &mut act[*i];
-            let n = (d2.draft.cfg.block_size - 1).min(a.stream.budget - a.stream.ids.len() - 1);
-            let called = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                let Slot {
-                    state, d2: sess, ..
-                } = &mut slots[a.slot];
-                let st = state.as_mut().expect("state");
-                let sess = sess.as_mut().expect("DFlash2 session");
-                let mut stops = a.stream.eos.clone();
-                stops.extend_from_slice(&a.stream.stop_ids);
-                up.model
-                    .d2_step(
-                        &up.e,
-                        st,
-                        sess,
-                        &d2.draft,
-                        d2.trim.as_ref(),
-                        a.next.expect("generating"),
-                        n,
-                        d2.cutoff,
-                        &stops,
-                        (!a.sampler.greedy()).then_some(&mut a.sampler),
-                    )
-                    .map_err(|e| e.to_string())
-            }));
-            match called {
-                Ok(Ok((tokens, accepted, admitted))) => {
-                    a.steps += 1;
-                    let usage = a.stream.spec.get_or_insert_with(SpecUsage::default);
-                    usage.rounds += 1;
-                    usage.drafted += admitted as u64;
-                    for (j, t) in tokens.into_iter().enumerate() {
-                        if j < accepted {
-                            a.stream.spec.as_mut().unwrap().accepted += 1;
+        // Every generating request takes its own path: its slot's DFlash2 session, Tether on a
+        // conversation slot, else a plain step (the side slot, or a step a drafter cannot take).
+        for i in gens {
+            if let Some(d2) = &up.d2
+                && (act[i].sampler.greedy() || act[i].sampler.topk().is_some())
+                && act[i].stream.budget - act[i].stream.ids.len() >= 2
+                && slots[act[i].slot].d2.is_some()
+            {
+                let a = &mut act[i];
+                let n = (d2.draft.cfg.block_size - 1).min(a.stream.budget - a.stream.ids.len() - 1);
+                let called = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                    let Slot {
+                        state, d2: sess, ..
+                    } = &mut slots[a.slot];
+                    let st = state.as_mut().expect("state");
+                    let sess = sess.as_mut().expect("DFlash2 session");
+                    let mut stops = a.stream.eos.clone();
+                    stops.extend_from_slice(&a.stream.stop_ids);
+                    up.model
+                        .d2_step(
+                            &up.e,
+                            st,
+                            sess,
+                            &d2.draft,
+                            d2.trim.as_ref(),
+                            a.next.expect("generating"),
+                            n,
+                            d2.cutoff,
+                            &stops,
+                            (!a.sampler.greedy()).then_some(&mut a.sampler),
+                        )
+                        .map_err(|e| e.to_string())
+                }));
+                match called {
+                    Ok(Ok((tokens, accepted, admitted))) => {
+                        a.steps += 1;
+                        let usage = a.stream.spec.get_or_insert_with(SpecUsage::default);
+                        usage.rounds += 1;
+                        usage.drafted += admitted as u64;
+                        for (j, t) in tokens.into_iter().enumerate() {
+                            if j < accepted {
+                                a.stream.spec.as_mut().unwrap().accepted += 1;
+                            }
+                            if !a.stream.push(t) {
+                                done.push(i);
+                                break;
+                            }
+                            a.next = Some(t);
                         }
-                        if !a.stream.push(t) {
-                            done.push(*i);
-                            break;
-                        }
-                        a.next = Some(t);
                     }
-                }
-                Ok(Err(why)) => {
-                    fail_request(&mut a.req, EngineError::engine(why));
-                    a.fault = true;
-                    done.push(*i);
-                }
-                Err(_) => return Some("qwen4_moe DFlash2 decode panicked".into()),
-            }
-        } else if let [i] = gens.as_slice()
-            && let Some((draft, depth)) = &up.tether
-            && (act[*i].sampler.greedy() || act[*i].sampler.topk().is_some())
-            && act[*i].stream.budget - act[*i].stream.ids.len() >= 2
-        {
-            let a = &mut act[*i];
-            let n = (*depth).min(a.stream.budget - a.stream.ids.len() - 1);
-            let called = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                let st = slots[a.slot].state.as_mut().expect("state");
-                let mut stops = a.stream.eos.clone();
-                stops.extend_from_slice(&a.stream.stop_ids);
-                up.model
-                    .tether_step(
-                        &up.e,
-                        st,
-                        draft,
-                        a.next.expect("generating"),
-                        n,
-                        &stops,
-                        (!a.sampler.greedy()).then_some(&mut a.sampler),
-                        tether_cutoff(),
-                    )
-                    .map_err(|e| e.to_string())
-            }));
-            match called {
-                Ok(Ok((tokens, accepted))) => {
-                    a.steps += 1;
-                    let usage = a.stream.spec.get_or_insert_with(SpecUsage::default);
-                    usage.rounds += 1;
-                    usage.drafted += n as u64;
-                    // Stop strings and cancellation may end inside the verified
-                    // burst. Never forward its suffix or count it as consumed.
-                    for (j, t) in tokens.into_iter().enumerate() {
-                        if j < accepted {
-                            a.stream.spec.as_mut().unwrap().accepted += 1;
-                        }
-                        if !a.stream.push(t) {
-                            done.push(*i);
-                            break;
-                        }
-                        a.next = Some(t);
+                    Ok(Err(why)) => {
+                        fail_request(&mut a.req, EngineError::engine(why));
+                        a.fault = true;
+                        done.push(i);
                     }
+                    Err(_) => return Some("qwen4_moe DFlash2 decode panicked".into()),
                 }
-                Ok(Err(why)) => {
-                    fail_request(&mut a.req, EngineError::engine(why));
-                    a.fault = true;
-                    done.push(*i);
+            } else if let Some((draft, depth)) = &up.tether
+                && !slots[act[i].slot].side
+                && (act[i].sampler.greedy() || act[i].sampler.topk().is_some())
+                && act[i].stream.budget - act[i].stream.ids.len() >= 2
+            {
+                let a = &mut act[i];
+                let n = (*depth).min(a.stream.budget - a.stream.ids.len() - 1);
+                let called = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                    let st = slots[a.slot].state.as_mut().expect("state");
+                    let mut stops = a.stream.eos.clone();
+                    stops.extend_from_slice(&a.stream.stop_ids);
+                    up.model
+                        .tether_step(
+                            &up.e,
+                            st,
+                            draft,
+                            a.next.expect("generating"),
+                            n,
+                            &stops,
+                            (!a.sampler.greedy()).then_some(&mut a.sampler),
+                            tether_cutoff(),
+                        )
+                        .map_err(|e| e.to_string())
+                }));
+                match called {
+                    Ok(Ok((tokens, accepted))) => {
+                        a.steps += 1;
+                        let usage = a.stream.spec.get_or_insert_with(SpecUsage::default);
+                        usage.rounds += 1;
+                        usage.drafted += n as u64;
+                        // Stop strings and cancellation may end inside the verified
+                        // burst. Never forward its suffix or count it as consumed.
+                        for (j, t) in tokens.into_iter().enumerate() {
+                            if j < accepted {
+                                a.stream.spec.as_mut().unwrap().accepted += 1;
+                            }
+                            if !a.stream.push(t) {
+                                done.push(i);
+                                break;
+                            }
+                            a.next = Some(t);
+                        }
+                    }
+                    Ok(Err(why)) => {
+                        fail_request(&mut a.req, EngineError::engine(why));
+                        a.fault = true;
+                        done.push(i);
+                    }
+                    Err(_) => return Some("qwen4_moe Tether decode panicked".into()),
                 }
-                Err(_) => return Some("qwen4_moe Tether decode panicked".into()),
-            }
-        } else {
-            for i in gens {
+            } else {
                 let a = &mut act[i];
                 let called = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
                     let t = a.next.expect("generating");
