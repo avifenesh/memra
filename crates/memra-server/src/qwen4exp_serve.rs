@@ -85,6 +85,12 @@ struct Start {
     load: Arc<RouteLoad>,
 }
 
+/// `MEMRA_Q4E_FORCE_GREEDY=1`: every request decodes greedily (the drafters' exact path).
+fn force_greedy() -> bool {
+    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *ON.get_or_init(|| std::env::var("MEMRA_Q4E_FORCE_GREEDY").is_ok_and(|v| v == "1"))
+}
+
 struct Ready {
     max_seq: usize,
 }
@@ -92,6 +98,10 @@ struct Ready {
 struct EngineCfg {
     exl3: bool,
     tether: Option<(PathBuf, usize)>,
+    /// DFlash2 drafter: (checkpoint dir, admission cutoff, trimmed-head id list).
+    dflash2: Option<(PathBuf, f32, Option<PathBuf>)>,
+    /// Decode greedily whatever the request asks (the drafters' exact path is greedy).
+    force_greedy: bool,
     name: String,
     dir: PathBuf,
     tok: Arc<Tokenizer>,
@@ -336,9 +346,30 @@ fn route_cfg(
         }
         _ => None,
     };
+    let dflash2 = match std::env::var_os("MEMRA_Q4E_DFLASH2") {
+        Some(path) if !path.is_empty() => {
+            if !exl3 || sessions != 1 || tether.is_some() {
+                return Err("DFlash2 requires Qwen4 EXL3, one session and no Tether".into());
+            }
+            let cutoff = match std::env::var("MEMRA_Q4E_D2_CUTOFF") {
+                Ok(v) => v
+                    .parse::<f32>()
+                    .ok()
+                    .filter(|c| (0.0..=1.0).contains(c))
+                    .ok_or("MEMRA_Q4E_D2_CUTOFF wants a number in 0..=1")?,
+                Err(_) => 0.5,
+            };
+            let trim = std::env::var_os("MEMRA_Q4E_D2_TRIM").map(PathBuf::from);
+            Some((PathBuf::from(path), cutoff, trim))
+        }
+        _ => None,
+    };
+    let force_greedy = std::env::var("MEMRA_Q4E_FORCE_GREEDY").is_ok_and(|v| v == "1");
     let cfg = EngineCfg {
         exl3,
         tether,
+        dflash2,
+        force_greedy,
         turn_start,
         name: name.to_string(),
         dir: dir.to_path_buf(),
@@ -400,12 +431,22 @@ pub fn checkpoint_logits(
     let config_text = std::fs::read_to_string(dir.join("config.json"))
         .map_err(|e| format!("config.json: {e}"))?;
     let cfg = route_cfg("checkpoint", dir, &config_text, tok)?;
-    let Up { e, model, tether } = bring_up(&cfg)?;
+    let Up {
+        e,
+        model,
+        tether,
+        d2,
+    } = bring_up(&cfg)?;
     // the route masks head rows past the tokenizer (ids no text encodes) for sampling only;
     // the gate compares the head's own rows, so the runner keeps all of them
     let rows = model.vocab();
     let model = model.for_generation(&e, rows).map_err(|e| e.to_string())?;
-    let up = Up { e, model, tether };
+    let up = Up {
+        e,
+        model,
+        tether,
+        d2,
+    };
     let class = served_numeric_class()?;
     let err = |e: Box<dyn std::error::Error>| e.to_string();
     let mut st = up
@@ -452,6 +493,14 @@ struct Up {
     e: Engine,
     model: Qwen4ExpGpu,
     tether: Option<(Tether, usize)>,
+    d2: Option<D2Up>,
+}
+
+/// The loaded DFlash2 drafter, its trimmed head and admission cutoff.
+struct D2Up {
+    draft: memra_engine::dflash::DflashDraft,
+    trim: Option<memra_engine::qwen4exp_gpu::HeadTrim>,
+    cutoff: f32,
 }
 
 fn bring_up(cfg: &EngineCfg) -> Result<Up, String> {
@@ -494,6 +543,8 @@ fn bring_up(cfg: &EngineCfg) -> Result<Up, String> {
         "[q4e-serve] drafter={} mtp_loaded={}",
         if cfg.tether.is_some() {
             "tether-v4"
+        } else if cfg.dflash2.is_some() {
+            "dflash2"
         } else {
             "none"
         },
@@ -571,7 +622,43 @@ fn bring_up(cfg: &EngineCfg) -> Result<Up, String> {
         cfg.name,
         tw.elapsed().as_secs_f64()
     );
-    Ok(Up { e, model, tether })
+    let d2 = match &cfg.dflash2 {
+        Some((dir, cutoff, trim)) => {
+            let draft =
+                memra_engine::dflash::DflashDraft::load_causal_dflash2(&e, dir).map_err(err)?;
+            model.d2_check(&draft, cfg.chunk).map_err(err)?;
+            let trim = match trim {
+                Some(file) => {
+                    let ids = std::fs::read_to_string(file)
+                        .map_err(|x| x.to_string())?
+                        .split_whitespace()
+                        .map(str::parse)
+                        .collect::<Result<Vec<u32>, _>>()
+                        .map_err(|x| x.to_string())?;
+                    Some(q::HeadTrim::build(&e, &model, &ids, "d2-trim").map_err(err)?)
+                }
+                None => None,
+            };
+            eprintln!(
+                "[q4e-serve] DFlash2 from {} cutoff={cutoff} trim={} force_greedy={}",
+                dir.display(),
+                trim.is_some(),
+                cfg.force_greedy
+            );
+            Some(D2Up {
+                draft,
+                trim,
+                cutoff: *cutoff,
+            })
+        }
+        None => None,
+    };
+    Ok(Up {
+        e,
+        model,
+        tether,
+        d2,
+    })
 }
 
 fn engine_thread(cfg: EngineCfg, ready: Sender<Result<Ready, String>>, start: Receiver<Start>) {
@@ -700,6 +787,9 @@ struct Prepared {
 struct Slot {
     state: Option<Qwen4ExpState>,
     point: Option<Qwen4ExpSnap>,
+    /// DFlash2 drafting session of `state`, and the draft KV tail saved with `point`.
+    d2: Option<memra_engine::qwen4exp_gpu::D2Session>,
+    d2_point: Option<memra_engine::dflash::DflashKvTail>,
     cache_ns: String,
     busy: bool,
     used: Instant,
@@ -776,7 +866,11 @@ fn prepare(
         ));
     }
     let top_k = sc.top_k;
-    let sampler = Q4eSampler::new(sc.temperature, sc.top_p, top_k, sc.seed);
+    let sampler = if force_greedy() {
+        Q4eSampler::new(0.0, 1.0, 0, sc.seed)
+    } else {
+        Q4eSampler::new(sc.temperature, sc.top_p, top_k, sc.seed)
+    };
     Ok((prompt, budget, sampler, top_k))
 }
 
@@ -913,6 +1007,8 @@ fn finish(name: &str, mut a: Active, slots: &mut [Slot], health: &Arc<RouteHealt
         // a faulted session's state is not trusted again
         slots[a.slot].state = None;
         slots[a.slot].point = None;
+        slots[a.slot].d2 = None;
+        slots[a.slot].d2_point = None;
     }
     slots[a.slot].busy = false;
     slots[a.slot].used = Instant::now();
@@ -955,6 +1051,8 @@ fn serve_loop(
         .map(|_| Slot {
             state: None,
             point: None,
+            d2: None,
+            d2_point: None,
             cache_ns: String::new(),
             busy: false,
             used: Instant::now(),
@@ -1033,10 +1131,26 @@ fn serve_loop(
                         let st = state.as_mut().expect("a reuse slot holds a state");
                         let p = point.as_ref().expect("a reuse slot holds a point");
                         up.model.restore(&up.e, st, p).map_err(|e| e.to_string())?;
+                        if let Some(d2) = &up.d2 {
+                            let Slot {
+                                state,
+                                d2: sess,
+                                d2_point,
+                                ..
+                            } = &mut slots[si];
+                            let st = state.as_ref().expect("a reuse slot holds a state");
+                            *sess = Some(
+                                up.model
+                                    .d2_session(&up.e, st, &d2.draft, cfg.chunk, d2_point.as_ref())
+                                    .map_err(|e| e.to_string())?,
+                            );
+                        }
                         return Ok(reuse);
                     }
                     slots[si].state = None;
                     slots[si].point = None;
+                    slots[si].d2 = None;
+                    slots[si].d2_point = None;
                     slots[si].cache_ns.clone_from(&pr.req.cache_ns);
                     // room for later turns of the conversation (the reply and a new question land
                     // after the restorable point): ~10 KB a position, so 4K positions is ~40 MB
@@ -1050,6 +1164,8 @@ fn serve_loop(
                                 if j != si && !s.busy {
                                     s.state = None;
                                     s.point = None;
+                                    s.d2 = None;
+                                    s.d2_point = None;
                                 }
                             }
                             let _ = up.e.gpu.stream().synchronize();
@@ -1066,6 +1182,13 @@ fn serve_loop(
                             .arm_tether(&up.e, &mut st, draft, *depth, cfg.chunk)
                             .map_err(|e| e.to_string())?;
                     }
+                    if let Some(d2) = &up.d2 {
+                        slots[si].d2 = Some(
+                            up.model
+                                .arm_dflash2(&up.e, &mut st, &d2.draft, cfg.chunk)
+                                .map_err(|e| e.to_string())?,
+                        );
+                    }
                     slots[si].state = Some(st);
                     Ok(0)
                 },
@@ -1076,6 +1199,8 @@ fn serve_loop(
                     // A failed restore may already have changed recurrent state.
                     slots[si].state = None;
                     slots[si].point = None;
+                    slots[si].d2 = None;
+                    slots[si].d2_point = None;
                     eprintln!("[q4e-serve] request_id={:?}: {why}", pr.req.request_id);
                     fail_request(&mut pr.req, EngineError::engine(why));
                     pr.run.fail();
@@ -1179,13 +1304,20 @@ fn serve_loop(
                 let t_pf = Instant::now();
                 // Forward mutates the token history before its first allocation.
                 // On failure discard the session; never replay into partial state.
-                let out = up.model.prefill_extend_ahead(
-                    &up.e,
-                    &a.prompt[s0..s1],
-                    &mut st,
-                    cfg.chunk,
-                    &a.prompt[s1..],
-                );
+                let out = match (&up.d2, slots[si].d2.as_mut()) {
+                    // DFlash2: the tapped forward feeds the drafter's KV as the prompt goes in.
+                    (Some(d2), Some(sess)) => {
+                        up.model
+                            .d2_prefill(&up.e, &mut st, sess, &d2.draft, &a.prompt[s0..s1])
+                    }
+                    _ => up.model.prefill_extend_ahead(
+                        &up.e,
+                        &a.prompt[s0..s1],
+                        &mut st,
+                        cfg.chunk,
+                        &a.prompt[s1..],
+                    ),
+                };
                 // every chunk hands its chunk-sized workspace back, so interleaved prefills of
                 // several sessions reuse one pool region instead of holding one each
                 let pf_ms = t_pf.elapsed().as_secs_f64() * 1e3;
@@ -1193,6 +1325,9 @@ fn serve_loop(
                 let t_sn = Instant::now();
                 let res = out.map_err(|e| e.to_string()).and_then(|logits| {
                     let point = if s1 == a.snap_at {
+                        if let Some(sess) = slots[si].d2.as_ref() {
+                            slots[si].d2_point = up.model.d2_export(&up.e, sess, s1);
+                        }
                         Some(up.model.snapshot(&up.e, &st).map_err(|e| e.to_string())?)
                     } else {
                         None
@@ -1261,6 +1396,60 @@ fn serve_loop(
         // A Tether session always prefills at least one fresh row after a
         // restore. This also refreshes the residual ring after a cancelled turn.
         if let [i] = gens.as_slice()
+            && let Some(d2) = &up.d2
+            && act[*i].sampler.greedy()
+            && act[*i].stream.budget - act[*i].stream.ids.len() >= 2
+            && slots[act[*i].slot].d2.is_some()
+        {
+            let a = &mut act[*i];
+            let n = (d2.draft.cfg.block_size - 1).min(a.stream.budget - a.stream.ids.len() - 1);
+            let called = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                let Slot {
+                    state, d2: sess, ..
+                } = &mut slots[a.slot];
+                let st = state.as_mut().expect("state");
+                let sess = sess.as_mut().expect("DFlash2 session");
+                let mut stops = a.stream.eos.clone();
+                stops.extend_from_slice(&a.stream.stop_ids);
+                up.model
+                    .d2_step(
+                        &up.e,
+                        st,
+                        sess,
+                        &d2.draft,
+                        d2.trim.as_ref(),
+                        a.next.expect("generating"),
+                        n,
+                        d2.cutoff,
+                        &stops,
+                    )
+                    .map_err(|e| e.to_string())
+            }));
+            match called {
+                Ok(Ok((tokens, accepted, admitted))) => {
+                    a.steps += 1;
+                    let usage = a.stream.spec.get_or_insert_with(SpecUsage::default);
+                    usage.rounds += 1;
+                    usage.drafted += admitted as u64;
+                    for (j, t) in tokens.into_iter().enumerate() {
+                        if j < accepted {
+                            a.stream.spec.as_mut().unwrap().accepted += 1;
+                        }
+                        if !a.stream.push(t) {
+                            done.push(*i);
+                            break;
+                        }
+                        a.next = Some(t);
+                    }
+                }
+                Ok(Err(why)) => {
+                    fail_request(&mut a.req, EngineError::engine(why));
+                    a.fault = true;
+                    done.push(*i);
+                }
+                Err(_) => return Some("qwen4_moe DFlash2 decode panicked".into()),
+            }
+        } else if let [i] = gens.as_slice()
             && let Some((draft, depth)) = &up.tether
             && act[*i].sampler.greedy()
             && act[*i].stream.budget - act[*i].stream.ids.len() >= 2

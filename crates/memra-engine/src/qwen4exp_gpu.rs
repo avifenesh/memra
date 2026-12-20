@@ -71,7 +71,7 @@ mod exl3;
 mod tether;
 pub mod verify_conv;
 mod verify_graph;
-pub use block_draft::BlockDraft;
+pub use block_draft::{BlockDraft, D2Session};
 pub use exl3::{gate_exl3_routed, verify_glu};
 pub use tether::{HeadTrim, Tether};
 

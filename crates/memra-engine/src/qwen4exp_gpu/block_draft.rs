@@ -67,6 +67,12 @@ pub enum BlockDraft<'a> {
 struct D2State<'a> {
     draft: &'a DflashDraft,
     trim: Option<&'a super::tether::HeadTrim>,
+    sess: D2Session,
+}
+
+/// One DFlash2 drafting session (the draft KV, the target taps, the mask block and the
+/// captured draft forward). Owned by the caller (a serving slot) between rounds.
+pub struct D2Session {
     kv: DflashKv,
     taps: AttentionReads,
     noise: Vec<f32>,
@@ -91,12 +97,15 @@ fn d2_graph_on() -> bool {
     *ON.get_or_init(|| std::env::var("MEMRA_Q4E_D2_GRAPH").map_or(true, |v| v != "0"))
 }
 
-impl D2State<'_> {
+impl D2Session {
+    #[allow(clippy::too_many_arguments)]
     fn propose(
         &mut self,
         e: &Engine,
         m: &Qwen4ExpGpu,
         s: &mut Qwen4ExpState,
+        draft: &DflashDraft,
+        trim: Option<&super::tether::HeadTrim>,
         anchor: u32,
         n: usize,
     ) -> Res<(Vec<u32>, Vec<f32>)> {
@@ -106,7 +115,7 @@ impl D2State<'_> {
         let b = n + 1;
         let pos: Vec<_> = (self.kv.len as i32..(self.kv.len + b) as i32).collect();
         let mut rows = e.uninit(n * h)?;
-        if d2_graph_on() && b == self.draft.cfg.block_size {
+        if d2_graph_on() && b == draft.cfg.block_size {
             self.kv.ensure_room(e, b)?;
             let stream = e.gpu.stream();
             let planes: Vec<u64> = self
@@ -131,7 +140,7 @@ impl D2State<'_> {
                 let posd = e.alloc_i32_zeroed(b)?;
                 let metad = e.alloc_i32_zeroed(2)?;
                 let mut out = e.uninit(b * h)?;
-                let (draft, kv) = (self.draft, &mut self.kv);
+                let kv = &mut self.kv;
                 // Capture records without executing; the replay below runs it.
                 let entry = e.capture_graph_retained_nowarm(|eng| {
                     let o = draft.forward_round_dev(eng, kv, &noise, &posd, &metad, b, long)?;
@@ -157,19 +166,18 @@ impl D2State<'_> {
             e.copy_range_into(&mut rows, 0, &g.out, h, n * h)?;
         } else {
             let block =
-                self.draft
-                    .forward_round(e, &mut self.kv, &e.htod(&self.noise[..b * h])?, &pos)?;
+                draft.forward_round(e, &mut self.kv, &e.htod(&self.noise[..b * h])?, &pos)?;
             e.copy_range_into(&mut rows, 0, &block, h, n * h)?;
         }
-        let d2 = self.draft.dflash2.as_ref().ok_or("not a DFlash2 drafter")?;
+        let d2 = draft.dflash2.as_ref().ok_or("not a DFlash2 drafter")?;
         // Top-16 candidates over the trimmed head when one is armed, else the full head;
         // the warp top-k (score desc, id asc) replaces the sharded selector.
-        let (width, name) = match self.trim {
+        let (width, name) = match trim {
             Some(t) => (t.ids.len(), "d2.tlogits"),
             None => (m.vocab, "d2.logits"),
         };
         let mut logits = s.ws.take_f32(e, name, n * width, 0)?;
-        match self.trim {
+        match trim {
             Some(t) => t.project(e, &rows, &mut logits, n)?,
             None => m.project_head(e, &mut s.ws, &rows, &mut logits, n)?,
         }
@@ -182,7 +190,7 @@ impl D2State<'_> {
         let unary = e.dtoh(&vals)?;
         let mut cand = e.dtoh_u32(&idx)?;
         crate::dflash::dflash2_guard_candidates(&cand, width, "DFlash2 proposal")?;
-        if let Some(t) = self.trim {
+        if let Some(t) = trim {
             for c in cand.iter_mut() {
                 *c = t.ids[*c as usize];
             }
@@ -437,10 +445,12 @@ impl Qwen4ExpGpu {
                 Some(D2State {
                     draft,
                     trim: *trim,
-                    kv: DflashKv::new(e, &draft.cfg, state.capacity)?,
-                    taps: AttentionReads::new(e, self, draft, chunk.max(b))?,
-                    noise: self.embed_host[mask..mask + h].repeat(b),
-                    graph: None,
+                    sess: D2Session {
+                        kv: DflashKv::new(e, &draft.cfg, state.capacity)?,
+                        taps: AttentionReads::new(e, self, draft, chunk.max(b))?,
+                        noise: self.embed_host[mask..mask + h].repeat(b),
+                        graph: None,
+                    },
                 })
             }
         };
@@ -471,8 +481,14 @@ impl Qwen4ExpGpu {
             } else {
                 HeadMode::Skip
             };
-            let logits =
-                self.forward_tapped(e, ids, state, None, head, d2.as_mut().map(|s| &mut s.taps))?;
+            let logits = self.forward_tapped(
+                e,
+                ids,
+                state,
+                None,
+                head,
+                d2.as_mut().map(|s| &mut s.sess.taps),
+            )?;
             if head == HeadMode::LastRow {
                 last = logits;
             }
@@ -485,10 +501,10 @@ impl Qwen4ExpGpu {
                 let start = state.pos - ids.len();
                 if state.pos > from {
                     let at = Instant::now();
-                    if s.kv.len == 0 && start > 0 {
-                        s.kv = DflashKv::new_cold_at(e, &s.draft.cfg, state.capacity, start)?;
+                    if s.sess.kv.len == 0 && start > 0 {
+                        s.sess.kv = DflashKv::new_cold_at(e, &s.draft.cfg, state.capacity, start)?;
                     }
-                    s.taps.ingest(e, s.draft, &mut s.kv, state.pos)?;
+                    s.sess.taps.ingest(e, s.draft, &mut s.sess.kv, state.pos)?;
                     report.draft_prefill_ms += at.elapsed().as_secs_f64() * 1000.;
                 }
             }
@@ -525,7 +541,9 @@ impl Qwen4ExpGpu {
                     pick
                 }
                 (BlockDraft::Tether(t), None) => t.propose(e, self, state, anchor, n)?,
-                (BlockDraft::DFlash2(..), Some(d)) => d.propose(e, self, state, anchor, n)?,
+                (BlockDraft::DFlash2(..), Some(d)) => {
+                    d.sess.propose(e, self, state, d.draft, d.trim, anchor, n)?
+                }
                 _ => return Err("inconsistent block draft state".into()),
             };
             if proposals.len() != n || confidence.len() != n {
@@ -543,7 +561,7 @@ impl Qwen4ExpGpu {
                 anchor,
                 &proposals[..admitted],
                 stops,
-                d2.as_mut().map(|s| &mut s.taps),
+                d2.as_mut().map(|s| &mut s.sess.taps),
                 Some(&mut report),
             )?;
             anchor = *committed.last().ok_or("empty verification result")?;
@@ -561,7 +579,7 @@ impl Qwen4ExpGpu {
             {
                 // Rejecting a suffix must never advance projectors or KV over it.
                 let at = Instant::now();
-                s.taps.ingest(e, s.draft, &mut s.kv, state.pos)?;
+                s.sess.taps.ingest(e, s.draft, &mut s.sess.kv, state.pos)?;
                 report.replay_ms += at.elapsed().as_secs_f64() * 1000.;
             }
             report
@@ -571,5 +589,163 @@ impl Qwen4ExpGpu {
         report.total_ms = start.elapsed().as_secs_f64() * 1000.;
         report.draft_ms += report.chain_ms + report.replay_ms;
         Ok(report)
+    }
+}
+
+/// Confidence admission for a parallel drafter: keep the longest prefix whose cumulative
+/// selector confidence stays at or above `cutoff` (at least one proposal).
+fn d2_admit(q: &[f32], cutoff: f32) -> usize {
+    let mut score = 1.0;
+    for (i, &p) in q.iter().enumerate() {
+        score *= p;
+        if score < cutoff {
+            return i.max(1);
+        }
+    }
+    q.len()
+}
+
+impl Qwen4ExpGpu {
+    /// The target, taps, mask and vocabulary contract of the causal Qwen4 DFlash2 drafter.
+    pub fn d2_check(&self, draft: &DflashDraft, chunk: usize) -> Res<()> {
+        let c = &draft.cfg;
+        let vocab = self.vocab - self.sampling_tail.as_ref().map_or(0, |tail| tail.len());
+        if self.exl3_head.is_none()
+            || self.layers.len() != 40
+            || self.streams != 4
+            || c.target_layer_ids != [19, 23, 27, 31, 35]
+            || c.hidden != self.hidden
+            || c.is_causal != Some(true)
+            || c.block_size != 8
+            || chunk > c.sliding_window
+            || c.mask_token_id as usize != vocab
+            || draft.dflash2.as_ref().map(|d| d.vocab) != Some(self.vocab)
+        {
+            return Err("incompatible causal DFlash2 target, taps, mask or vocabulary".into());
+        }
+        Ok(())
+    }
+
+    /// Arm a fresh single-device state for DFlash2 drafting (before its first prompt row) and
+    /// open its drafting session.
+    pub fn arm_dflash2(
+        &self,
+        e: &Engine,
+        state: &mut Qwen4ExpState,
+        draft: &DflashDraft,
+        chunk: usize,
+    ) -> Res<D2Session> {
+        self.d2_check(draft, chunk)?;
+        if state.pos != 0 || state.verify.is_some() || state.tp2.is_some() || verify_fused_on() {
+            return Err("invalid DFlash2 session or verification mode".into());
+        }
+        let depth = draft.cfg.block_size - 1;
+        self.spec_arm_ring(e, state, depth + 1, (depth + 3).max(2 * chunk))?;
+        self.set_verify_want_argmax(state, true)?;
+        self.d2_session(e, state, draft, chunk, None)
+    }
+
+    /// A drafting session for an armed state: cold at `state.pos`, or rebuilt from a tail
+    /// exported at that position (`d2_export`).
+    pub fn d2_session(
+        &self,
+        e: &Engine,
+        state: &Qwen4ExpState,
+        draft: &DflashDraft,
+        chunk: usize,
+        tail: Option<&crate::dflash::DflashKvTail>,
+    ) -> Res<D2Session> {
+        let h = self.hidden;
+        let b = draft.cfg.block_size;
+        let mask = draft.cfg.mask_token_id as usize * h;
+        let kv = match tail.filter(|t| t.len == state.pos) {
+            Some(t) => DflashKv::from_tail(e, &draft.cfg, state.capacity, t)
+                .ok_or("DFlash2 tail import refused")?,
+            None if state.pos == 0 => DflashKv::new(e, &draft.cfg, state.capacity)?,
+            None => DflashKv::new_cold_at(e, &draft.cfg, state.capacity, state.pos)?,
+        };
+        Ok(D2Session {
+            kv,
+            taps: AttentionReads::new(e, self, draft, chunk.max(b))?,
+            noise: self.embed_host[mask..mask + h].repeat(b),
+            graph: None,
+        })
+    }
+
+    /// The draft KV rows a restore at `upto` needs (call right after prefilling to `upto`).
+    pub fn d2_export(
+        &self,
+        e: &Engine,
+        sess: &D2Session,
+        upto: usize,
+    ) -> Option<crate::dflash::DflashKvTail> {
+        sess.kv.export_tail(e, upto)
+    }
+
+    /// Prefill one chunk (at most the session's chunk rows) through the tapped forward and
+    /// feed its rows to the draft KV. Returns the last row's logits.
+    pub fn d2_prefill(
+        &self,
+        e: &Engine,
+        state: &mut Qwen4ExpState,
+        sess: &mut D2Session,
+        draft: &DflashDraft,
+        ids: &[u32],
+    ) -> Res<Vec<f32>> {
+        if ids.is_empty() {
+            return Err("empty DFlash2 prefill chunk".into());
+        }
+        if state.pos >= 1 << 16 {
+            e.gpu.stream().synchronize()?;
+            e.pool_trim_to_zero();
+        }
+        let logits =
+            self.forward_tapped(e, ids, state, None, HeadMode::LastRow, Some(&mut sess.taps))?;
+        sess.taps.ingest(e, draft, &mut sess.kv, state.pos)?;
+        Ok(logits)
+    }
+
+    /// One greedy DFlash2 round after the caller emitted `bonus`: draft up to `n` tokens,
+    /// admit the confident prefix (`cutoff`), verify on the target, feed the committed rows
+    /// to the draft KV. Returns (committed tokens, accepted, admitted); the last committed
+    /// token is the next round's bonus.
+    #[allow(clippy::too_many_arguments)]
+    pub fn d2_step(
+        &self,
+        e: &Engine,
+        state: &mut Qwen4ExpState,
+        sess: &mut D2Session,
+        draft: &DflashDraft,
+        trim: Option<&super::tether::HeadTrim>,
+        bonus: u32,
+        n: usize,
+        cutoff: f32,
+        stops: &[u32],
+    ) -> Res<(Vec<u32>, usize, usize)> {
+        let vocab = self.vocab - self.sampling_tail.as_ref().map_or(0, |tail| tail.len());
+        if state.pos == 0
+            || !(1..draft.cfg.block_size).contains(&n)
+            || bonus as usize >= vocab
+            || state.capacity.saturating_sub(state.pos) < n + 1
+            || state.verify.as_ref().is_none_or(|v| !v.want_argmax)
+        {
+            return Err("invalid DFlash2 step".into());
+        }
+        let (proposals, confidence) = sess.propose(e, self, state, draft, trim, bonus, n)?;
+        if proposals.len() != n || confidence.len() != n {
+            return Err("invalid DFlash2 proposal".into());
+        }
+        let admitted = d2_admit(&confidence, cutoff);
+        let (committed, accepted) = self.verify_block(
+            e,
+            state,
+            bonus,
+            &proposals[..admitted],
+            stops,
+            Some(&mut sess.taps),
+            None,
+        )?;
+        sess.taps.ingest(e, draft, &mut sess.kv, state.pos)?;
+        Ok((committed, accepted, admitted))
     }
 }
