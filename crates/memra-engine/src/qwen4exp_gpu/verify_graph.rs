@@ -26,7 +26,7 @@ pub(super) struct Cache {
 // Capturing a temporary host address can replay stale data even when
 // repeated runs of the graph agree with each other. Permit only kernels
 // and device copies (including the convolution and prefix snapshots).
-fn census(graph: &CudaGraph) -> Res<(usize, usize)> {
+fn census(graph: &CudaGraph, rewinds: bool) -> Res<(usize, usize)> {
     fn check(code: cu::CUresult) -> Res<()> {
         if code != cu::CUresult::CUDA_SUCCESS {
             return Err(format!("verify graph census: {code:?}").into());
@@ -62,7 +62,7 @@ fn census(graph: &CudaGraph) -> Res<(usize, usize)> {
         }
         // With the fused convolution armed, the kernel keeps the rewind history itself, so a
         // segment may legitimately capture no device copy.
-        if kernels == 0 || (copies == 0 && super::verify_conv::dispatches().is_none()) {
+        if kernels == 0 || (rewinds && copies == 0 && super::verify_conv::dispatches().is_none()) {
             return Err("verify graph lacks kernels or rewind copies".into());
         }
         Ok((kernels, copies))
@@ -110,17 +110,21 @@ impl Qwen4ExpGpu {
                     .into(),
             );
         }
+        // Segments run over half-layer units (2 * layer: mixer half, + 1: MLP half).
         let mut segments: Vec<(Range<usize>, bool)> = Vec::new();
-        for (i, layer) in self.layers.iter().enumerate() {
+        for u in 0..2 * self.layers.len() {
+            let layer = &self.layers[u / 2];
             // QSA updates its index and position-dependent KV. PLE gathers
-            // host rows. Both remain in the eager walk at the original point.
-            let capture = matches!(&layer.mixer, MixerW::Gdn(_)) && layer.ple.is_none();
+            // host rows. Both mixer halves remain in the eager walk at the original
+            // point; every MLP half (gate read, device-routed MoE, write back) captures.
+            let capture =
+                u % 2 == 1 || (matches!(&layer.mixer, MixerW::Gdn(_)) && layer.ple.is_none());
             if let Some((range, prev)) = segments.last_mut()
                 && *prev == capture
             {
                 range.end += 1;
             } else {
-                segments.push((i..i + 1, capture));
+                segments.push((u..u + 1, capture));
             }
         }
         if !segments.iter().any(|(_, capture)| *capture) {
@@ -215,7 +219,9 @@ impl Cache {
                     let entry = e.capture_graph_retained_nowarm(|eng| {
                         run(eng, &mut w.scratch, range.clone())
                     })?;
-                    let (kernels, copies) = census(&entry.0)?;
+                    // a segment holding a GDN mixer half must carry its rewind copies
+                    let rewinds = range.clone().any(|u| u % 2 == 0);
+                    let (kernels, copies) = census(&entry.0, rewinds)?;
                     w.kernels += kernels;
                     w.copies += copies;
                     w.build_us += start.elapsed().as_micros();

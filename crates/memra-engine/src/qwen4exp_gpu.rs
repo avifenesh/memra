@@ -15727,114 +15727,123 @@ impl Qwen4ExpGpu {
             }
             cache.check(self, e, t, &ptrs, &ptr_vals)?;
         }
+        // Units are half layers: 2 * li is layer li's mixer half (PLE, attention gate read,
+        // mixer, write back), 2 * li + 1 its MLP half (MLP gate read, MoE, write back). Between
+        // the halves every value lives in the fixed planes and the layer state, so a verify graph
+        // may capture an MLP half while its mixer half runs eagerly.
         let mut segment = |e: &Engine,
                            ws: &mut StepPool,
-                           layers: std::ops::Range<usize>|
+                           units: std::ops::Range<usize>|
          -> Res<()> {
-            for li in layers {
+            for u in units {
+                let li = u / 2;
                 let layer = &self.layers[li];
-                let lstate = &mut state.layers[li];
-                if li == 0
-                    && let Some(c) = capture.as_deref_mut()
-                {
-                    c.first_block.push((
-                        "entry",
-                        e.dtoh_view(&planes[0].slice((t - 1) * hidden..t * hidden))?,
-                    ));
-                }
-                if let (Some(ple), Some(ple_state)) = (layer.ple.as_ref(), lstate.ple.as_mut()) {
-                    let ps = if exact {
-                        stash_ple
-                            .as_mut()
-                            .and_then(|v| v.get_mut(li))
-                            .and_then(|s| s.as_mut())
-                    } else {
-                        None
-                    };
-                    self.ple_block(
-                        e,
-                        layer,
-                        ple,
-                        &ple.table,
-                        ple_state,
-                        &mut planes,
-                        tokens,
-                        t,
-                        exact,
-                        ps,
-                    )?;
-                }
-                let (mixed, inject) = prof_section(e, "hyper.read", || {
-                    self.gate_read(
-                        e,
-                        ws,
-                        &ptrs,
-                        &layer.attn_gate,
-                        &planes,
-                        t,
-                        layer.eps_attn,
-                        exact,
-                    )
-                })?;
-                if let Some(reads) = taps.as_deref_mut() {
-                    reads.capture(e, li, &mixed, hidden, t)?;
-                }
-                if li == 0
-                    && let Some(c) = capture.as_deref_mut()
-                {
-                    c.first_block.push((
-                        "attn_mix",
-                        e.dtoh_view(&mixed.slice((t - 1) * hidden..t * hidden))?,
-                    ));
-                }
-                let block_out = match &layer.mixer {
-                    MixerW::Qsa(qsa) => self.qsa_forward(
-                        e,
-                        ws,
-                        layer,
-                        qsa,
-                        &mixed,
-                        &mut lstate.mixer,
-                        base_pos,
-                        t,
-                        0,
-                        exact,
-                    )?,
-                    MixerW::Gdn(gdn) => {
-                        let gs = if exact {
-                            stash_gdn
+                if u % 2 == 0 {
+                    let lstate = &mut state.layers[li];
+                    if li == 0
+                        && let Some(c) = capture.as_deref_mut()
+                    {
+                        c.first_block.push((
+                            "entry",
+                            e.dtoh_view(&planes[0].slice((t - 1) * hidden..t * hidden))?,
+                        ));
+                    }
+                    if let (Some(ple), Some(ple_state)) = (layer.ple.as_ref(), lstate.ple.as_mut())
+                    {
+                        let ps = if exact {
+                            stash_ple
                                 .as_mut()
                                 .and_then(|v| v.get_mut(li))
                                 .and_then(|s| s.as_mut())
                         } else {
                             None
                         };
-                        self.gdn_forward(e, ws, layer, gdn, &mixed, &mut lstate.mixer, t, gs)?
+                        self.ple_block(
+                            e,
+                            layer,
+                            ple,
+                            &ple.table,
+                            ple_state,
+                            &mut planes,
+                            tokens,
+                            t,
+                            exact,
+                            ps,
+                        )?;
                     }
-                };
-                ws.put_f32("hc.mixed", mixed);
-                if li == 0
-                    && let Some(c) = capture.as_deref_mut()
-                {
-                    c.first_block.push((
-                        "attn_out",
-                        e.dtoh_view(&block_out.slice((t - 1) * hidden..t * hidden))?,
-                    ));
-                }
-                prof_section(e, "hyper.write", || {
-                    self.gate_write(e, &mut planes, &ptrs, &block_out, &inject, t)
-                })?;
-                if li == 0
-                    && let Some(c) = capture.as_deref_mut()
-                {
-                    let mut row = Vec::with_capacity(self.streams * hidden);
-                    for plane in &planes {
-                        row.extend(e.dtoh_view(&plane.slice((t - 1) * hidden..t * hidden))?);
+                    let (mixed, inject) = prof_section(e, "hyper.read", || {
+                        self.gate_read(
+                            e,
+                            ws,
+                            &ptrs,
+                            &layer.attn_gate,
+                            &planes,
+                            t,
+                            layer.eps_attn,
+                            exact,
+                        )
+                    })?;
+                    if let Some(reads) = taps.as_deref_mut() {
+                        reads.capture(e, li, &mixed, hidden, t)?;
                     }
-                    c.first_block.push(("attn_wide", row));
+                    if li == 0
+                        && let Some(c) = capture.as_deref_mut()
+                    {
+                        c.first_block.push((
+                            "attn_mix",
+                            e.dtoh_view(&mixed.slice((t - 1) * hidden..t * hidden))?,
+                        ));
+                    }
+                    let block_out = match &layer.mixer {
+                        MixerW::Qsa(qsa) => self.qsa_forward(
+                            e,
+                            ws,
+                            layer,
+                            qsa,
+                            &mixed,
+                            &mut lstate.mixer,
+                            base_pos,
+                            t,
+                            0,
+                            exact,
+                        )?,
+                        MixerW::Gdn(gdn) => {
+                            let gs = if exact {
+                                stash_gdn
+                                    .as_mut()
+                                    .and_then(|v| v.get_mut(li))
+                                    .and_then(|s| s.as_mut())
+                            } else {
+                                None
+                            };
+                            self.gdn_forward(e, ws, layer, gdn, &mixed, &mut lstate.mixer, t, gs)?
+                        }
+                    };
+                    ws.put_f32("hc.mixed", mixed);
+                    if li == 0
+                        && let Some(c) = capture.as_deref_mut()
+                    {
+                        c.first_block.push((
+                            "attn_out",
+                            e.dtoh_view(&block_out.slice((t - 1) * hidden..t * hidden))?,
+                        ));
+                    }
+                    prof_section(e, "hyper.write", || {
+                        self.gate_write(e, &mut planes, &ptrs, &block_out, &inject, t)
+                    })?;
+                    if li == 0
+                        && let Some(c) = capture.as_deref_mut()
+                    {
+                        let mut row = Vec::with_capacity(self.streams * hidden);
+                        for plane in &planes {
+                            row.extend(e.dtoh_view(&plane.slice((t - 1) * hidden..t * hidden))?);
+                        }
+                        c.first_block.push(("attn_wide", row));
+                    }
+                    ws.put_f32("mixer.out", block_out);
+                    put_inject(ws, inject);
+                    continue;
                 }
-                ws.put_f32("mixer.out", block_out);
-                put_inject(ws, inject);
                 let (mixed, inject) = prof_section(e, "hyper.read", || {
                     self.gate_read(
                         e,
@@ -15898,7 +15907,7 @@ impl Qwen4ExpGpu {
         if let Some(cache) = graph {
             cache.execute(e, ws, t, segment)?;
         } else {
-            segment(e, ws, 0..self.layers.len())?;
+            segment(e, ws, 0..2 * self.layers.len())?;
         }
 
         // Verify wide capture: the trunk's FINAL wide rows at their absolute positions,
