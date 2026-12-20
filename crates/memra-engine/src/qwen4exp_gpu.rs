@@ -1134,6 +1134,18 @@ pub struct Qwen4ExpState {
 /// drops — byte-identical to the prior pooled-alloc behavior, the A/B twin. A slot is
 /// allocated at `reserve` elements on first take (capacity-derived at the call sites)
 /// so a growing shape (the decode mask) never reallocates mid-run.
+/// Verify-graph units per layer (see the forward's segment walk).
+const LAYER_UNITS: usize = 4;
+
+/// Which part of a QSA layer `qsa_forward` runs (see its `phase` argument).
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum QsaPhase {
+    All,
+    Pre,
+    Mid,
+    Post,
+}
+
 #[derive(Default)]
 struct StepPool {
     f32s: std::collections::BTreeMap<&'static str, CudaSlice<f32>>,
@@ -15727,18 +15739,72 @@ impl Qwen4ExpGpu {
             }
             cache.check(self, e, t, &ptrs, &ptr_vals)?;
         }
-        // Units are half layers: 2 * li is layer li's mixer half (PLE, attention gate read,
-        // mixer, write back), 2 * li + 1 its MLP half (MLP gate read, MoE, write back). Between
-        // the halves every value lives in the fixed planes and the layer state, so a verify graph
-        // may capture an MLP half while its mixer half runs eagerly.
+        // Units are quarter layers (`LAYER_UNITS`): 4 * li is layer li's mixer entry (PLE,
+        // attention gate read, mixer; a split QSA layer runs only its projections here), + 1
+        // the QSA attention core (rope, KV append, selection, attention), + 2 the QSA output and
+        // write back, + 3 the MLP (gate read, MoE, write back). Between units every value lives
+        // in the fixed planes, the layer state or a parked workspace slot, so a verify graph
+        // captures every unit except the PLE layer's entry and the QSA cores.
         let mut segment = |e: &Engine,
                            ws: &mut StepPool,
                            units: std::ops::Range<usize>|
          -> Res<()> {
             for u in units {
-                let li = u / 2;
+                let li = u / LAYER_UNITS;
+                let part = u % LAYER_UNITS;
                 let layer = &self.layers[li];
-                if u % 2 == 0 {
+                let split = matches!(&layer.mixer, MixerW::Qsa(_)) && step_ws_on();
+                if part == 1 || part == 2 {
+                    let MixerW::Qsa(qsa) = &layer.mixer else {
+                        continue;
+                    };
+                    if !split {
+                        continue;
+                    }
+                    let lstate = &mut state.layers[li];
+                    let mixed = ws.take_f32(e, "hc.mixed", t * hidden, 0)?;
+                    if part == 1 {
+                        self.qsa_forward(
+                            e,
+                            ws,
+                            layer,
+                            qsa,
+                            &mixed,
+                            &mut lstate.mixer,
+                            base_pos,
+                            t,
+                            0,
+                            exact,
+                            QsaPhase::Mid,
+                        )?;
+                        ws.put_f32("hc.mixed", mixed);
+                        continue;
+                    }
+                    let block_out = self
+                        .qsa_forward(
+                            e,
+                            ws,
+                            layer,
+                            qsa,
+                            &mixed,
+                            &mut lstate.mixer,
+                            base_pos,
+                            t,
+                            0,
+                            exact,
+                            QsaPhase::Post,
+                        )?
+                        .ok_or("QSA output phase produced no rows")?;
+                    ws.put_f32("hc.mixed", mixed);
+                    let inject = take_inject(e, ws, self.streams, t)?;
+                    prof_section(e, "hyper.write", || {
+                        self.gate_write(e, &mut planes, &ptrs, &block_out, &inject, t)
+                    })?;
+                    ws.put_f32("mixer.out", block_out);
+                    put_inject(ws, inject);
+                    continue;
+                }
+                if part == 0 {
                     let lstate = &mut state.layers[li];
                     if li == 0
                         && let Some(c) = capture.as_deref_mut()
@@ -15795,18 +15861,40 @@ impl Qwen4ExpGpu {
                         ));
                     }
                     let block_out = match &layer.mixer {
-                        MixerW::Qsa(qsa) => self.qsa_forward(
-                            e,
-                            ws,
-                            layer,
-                            qsa,
-                            &mixed,
-                            &mut lstate.mixer,
-                            base_pos,
-                            t,
-                            0,
-                            exact,
-                        )?,
+                        MixerW::Qsa(qsa) if split => {
+                            self.qsa_forward(
+                                e,
+                                ws,
+                                layer,
+                                qsa,
+                                &mixed,
+                                &mut lstate.mixer,
+                                base_pos,
+                                t,
+                                0,
+                                exact,
+                                QsaPhase::Pre,
+                            )?;
+                            // the core and output units take these up
+                            ws.put_f32("hc.mixed", mixed);
+                            put_inject(ws, inject);
+                            continue;
+                        }
+                        MixerW::Qsa(qsa) => self
+                            .qsa_forward(
+                                e,
+                                ws,
+                                layer,
+                                qsa,
+                                &mixed,
+                                &mut lstate.mixer,
+                                base_pos,
+                                t,
+                                0,
+                                exact,
+                                QsaPhase::All,
+                            )?
+                            .ok_or("QSA produced no rows")?,
                         MixerW::Gdn(gdn) => {
                             let gs = if exact {
                                 stash_gdn
@@ -15907,7 +15995,7 @@ impl Qwen4ExpGpu {
         if let Some(cache) = graph {
             cache.execute(e, ws, t, segment)?;
         } else {
-            segment(e, ws, 0..2 * self.layers.len())?;
+            segment(e, ws, 0..LAYER_UNITS * self.layers.len())?;
         }
 
         // Verify wide capture: the trunk's FINAL wide rows at their absolute positions,
@@ -16677,18 +16765,21 @@ impl Qwen4ExpGpu {
             false,
         )?;
         let block_out = match &layer.mixer {
-            MixerW::Qsa(qsa) => self.qsa_forward(
-                e,
-                ws,
-                layer,
-                qsa,
-                &mixed,
-                &mut lstate.mixer,
-                base_pos,
-                1,
-                0,
-                false,
-            )?,
+            MixerW::Qsa(qsa) => self
+                .qsa_forward(
+                    e,
+                    ws,
+                    layer,
+                    qsa,
+                    &mixed,
+                    &mut lstate.mixer,
+                    base_pos,
+                    1,
+                    0,
+                    false,
+                    QsaPhase::All,
+                )?
+                .expect("QSA output"),
             MixerW::Gdn(gdn) => {
                 self.gdn_forward(e, ws, layer, gdn, &mixed, &mut lstate.mixer, 1, None)?
             }
@@ -17590,7 +17681,26 @@ impl Qwen4ExpGpu {
         // one cuBLASLt op in this path whose m > 1 algorithm may differ from the
         // decode-shape GEMV; m == 1 per token keeps rows bit-identical to decode.
         exact: bool,
-    ) -> Res<CudaSlice<f32>> {
+        // Verify graphs split the layer: `Pre` (projections, norms) and `Post` (output gate and
+        // projection) capture; `Mid` (rope, KV append, selection, attention) runs eagerly on the
+        // same parked slots. Each phase parks what the next one takes. `All` runs them in one go.
+        phase: QsaPhase,
+    ) -> Res<Option<CudaSlice<f32>>> {
+        if phase == QsaPhase::Post {
+            let attended = ws.take_f32(
+                e,
+                "qsa.att",
+                t * qsa.attn.query_heads as usize * qsa.attn.key_head_dim as usize,
+                0,
+            )?;
+            let gate = ws.take_f32(
+                e,
+                "qsa.gate",
+                t * qsa.attn.query_heads as usize * qsa.attn.key_head_dim as usize,
+                0,
+            )?;
+            return self.qsa_gate_out(e, ws, qsa, attended, gate, t).map(Some);
+        }
         let MixerState::Qsa {
             kv,
             raw_keys,
@@ -17618,32 +17728,47 @@ impl Qwen4ExpGpu {
 
         let n_rot = qsa.attn.rope.dimensions as usize;
         let base = qsa.attn.rope.base;
-        let (q, gate) = prof_section(e, "qsa.proj", || {
-            let mut q_fused = ws.take_f32(e, "qsa.qf", t * 2 * nh * hd, 0)?;
-            let mut k_new = ws.take_f32(e, "qsa.k", t * nkv * hd, 0)?;
-            let mut v_new = ws.take_f32(e, "qsa.v", t * nkv * hd, 0)?;
-            // Proj stack (round 4): wq/wk/wv in ONE launch over the row-stacked twin;
-            // per-row bit-identical to the per-mat launches (OFF arm = row-offset views
-            // of the same stack).
-            if stacked_rows_w8(
-                e,
-                qsa.proj_b16.as_ref(),
-                mixed,
-                &[
-                    (&q_fused, 2 * nh * hd),
-                    (&k_new, nkv * hd),
-                    (&v_new, nkv * hd),
-                ],
-                hidden,
-                t,
-            )? {
-            } else if let (true, Some(stack)) = (
-                t == 1 && proj_stack_on() && trunk_bf16_on(),
-                qsa.proj_b16.as_ref(),
-            ) {
-                launch_qmatvec_bf16w_multi4(
+        let mut parked = if phase == QsaPhase::Mid {
+            Some((
+                ws.take_f32(
                     e,
-                    stack,
+                    if qsa.q_norm.is_some() {
+                        "qsa.qn"
+                    } else {
+                        "qsa.q"
+                    },
+                    t * nh * hd,
+                    0,
+                )?,
+                ws.take_f32(e, "qsa.gate", t * nh * hd, 0)?,
+                ws.take_f32(
+                    e,
+                    if qsa.k_norm.is_some() {
+                        "qsa.kn"
+                    } else {
+                        "qsa.k"
+                    },
+                    t * nkv * hd,
+                    0,
+                )?,
+                ws.take_f32(e, "qsa.v", t * nkv * hd, 0)?,
+            ))
+        } else {
+            None
+        };
+        let proj = prof_section(e, "qsa.proj", || {
+            let (mut q, gate, mut k_new, v_new) = if let Some(p) = parked.take() {
+                p
+            } else {
+                let mut q_fused = ws.take_f32(e, "qsa.qf", t * 2 * nh * hd, 0)?;
+                let mut k_new = ws.take_f32(e, "qsa.k", t * nkv * hd, 0)?;
+                let mut v_new = ws.take_f32(e, "qsa.v", t * nkv * hd, 0)?;
+                // Proj stack (round 4): wq/wk/wv in ONE launch over the row-stacked twin;
+                // per-row bit-identical to the per-mat launches (OFF arm = row-offset views
+                // of the same stack).
+                if stacked_rows_w8(
+                    e,
+                    qsa.proj_b16.as_ref(),
                     mixed,
                     &[
                         (&q_fused, 2 * nh * hd),
@@ -17651,62 +17776,102 @@ impl Qwen4ExpGpu {
                         (&v_new, nkv * hd),
                     ],
                     hidden,
-                )?;
-            } else {
-                self.linear_trunk_stacked_into(
-                    e,
-                    &qsa.wq,
-                    &qsa.proj_b16,
-                    0,
-                    mixed,
-                    &mut q_fused,
                     t,
-                    hidden,
-                    2 * nh * hd,
-                )?;
-                self.linear_trunk_stacked_into(
-                    e,
-                    &qsa.wk,
-                    &qsa.proj_b16,
-                    2 * nh * hd,
-                    mixed,
-                    &mut k_new,
-                    t,
-                    hidden,
-                    nkv * hd,
-                )?;
-                self.linear_trunk_stacked_into(
-                    e,
-                    &qsa.wv,
-                    &qsa.proj_b16,
-                    2 * nh * hd + nkv * hd,
-                    mixed,
-                    &mut v_new,
-                    t,
-                    hidden,
-                    nkv * hd,
-                )?;
+                )? {
+                } else if let (true, Some(stack)) = (
+                    t == 1 && proj_stack_on() && trunk_bf16_on(),
+                    qsa.proj_b16.as_ref(),
+                ) {
+                    launch_qmatvec_bf16w_multi4(
+                        e,
+                        stack,
+                        mixed,
+                        &[
+                            (&q_fused, 2 * nh * hd),
+                            (&k_new, nkv * hd),
+                            (&v_new, nkv * hd),
+                        ],
+                        hidden,
+                    )?;
+                } else {
+                    self.linear_trunk_stacked_into(
+                        e,
+                        &qsa.wq,
+                        &qsa.proj_b16,
+                        0,
+                        mixed,
+                        &mut q_fused,
+                        t,
+                        hidden,
+                        2 * nh * hd,
+                    )?;
+                    self.linear_trunk_stacked_into(
+                        e,
+                        &qsa.wk,
+                        &qsa.proj_b16,
+                        2 * nh * hd,
+                        mixed,
+                        &mut k_new,
+                        t,
+                        hidden,
+                        nkv * hd,
+                    )?;
+                    self.linear_trunk_stacked_into(
+                        e,
+                        &qsa.wv,
+                        &qsa.proj_b16,
+                        2 * nh * hd + nkv * hd,
+                        mixed,
+                        &mut v_new,
+                        t,
+                        hidden,
+                        nkv * hd,
+                    )?;
+                }
+                let mut q = ws.take_f32(e, "qsa.q", t * nh * hd, 0)?;
+                let mut gate = ws.take_f32(e, "qsa.gate", t * nh * hd, 0)?;
+                e.q_gate_split(&q_fused, &mut q, &mut gate, hd, nh, t)?;
+                ws.put_f32("qsa.qf", q_fused);
+                let mut q = if let Some(norm) = qsa.q_norm.as_ref() {
+                    let mut dst = ws.take_f32(e, "qsa.qn", t * nh * hd, 0)?;
+                    e.rms_norm(&q, norm, &mut dst, hd, t * nh, eps)?;
+                    ws.put_f32("qsa.q", q);
+                    dst
+                } else {
+                    q
+                };
+                let mut k_new = if let Some(norm) = qsa.k_norm.as_ref() {
+                    let mut dst = ws.take_f32(e, "qsa.kn", t * nkv * hd, 0)?;
+                    e.rms_norm(&k_new, norm, &mut dst, hd, t * nkv, eps)?;
+                    ws.put_f32("qsa.k", k_new);
+                    dst
+                } else {
+                    k_new
+                };
+                (q, gate, k_new, v_new)
+            };
+            if phase == QsaPhase::Pre {
+                // Park the projected rows for the Mid phase (same slots, same addresses).
+                ws.put_f32(
+                    if qsa.q_norm.is_some() {
+                        "qsa.qn"
+                    } else {
+                        "qsa.q"
+                    },
+                    q,
+                );
+                ws.put_f32("qsa.gate", gate);
+                ws.put_f32(
+                    if qsa.k_norm.is_some() {
+                        "qsa.kn"
+                    } else {
+                        "qsa.k"
+                    },
+                    k_new,
+                );
+                ws.put_f32("qsa.v", v_new);
+                return Ok(None);
             }
-            let mut q = ws.take_f32(e, "qsa.q", t * nh * hd, 0)?;
-            let mut gate = ws.take_f32(e, "qsa.gate", t * nh * hd, 0)?;
-            e.q_gate_split(&q_fused, &mut q, &mut gate, hd, nh, t)?;
-            ws.put_f32("qsa.qf", q_fused);
-            let mut q = if let Some(norm) = qsa.q_norm.as_ref() {
-                let mut dst = ws.take_f32(e, "qsa.qn", t * nh * hd, 0)?;
-                e.rms_norm(&q, norm, &mut dst, hd, t * nh, eps)?;
-                ws.put_f32("qsa.q", q);
-                dst
-            } else {
-                q
-            };
-            let mut k_new = if let Some(norm) = qsa.k_norm.as_ref() {
-                let mut dst = ws.take_f32(e, "qsa.kn", t * nkv * hd, 0)?;
-                e.rms_norm(&k_new, norm, &mut dst, hd, t * nkv, eps)?;
-                ws.put_f32("qsa.k", k_new);
-                dst
-            } else {
-                k_new
-            };
             let positions: Vec<i32> = (0..t).map(|i| (base_pos + i + pos_off) as i32).collect();
             let pos_dev = ws.take_i32(e, "qsa.pos", &positions, 0)?;
             if let Some(yarn) = qsa.yarn.as_ref() {
@@ -17760,8 +17925,11 @@ impl Qwen4ExpGpu {
                 k_new,
             );
             ws.put_f32("qsa.v", v_new);
-            Ok((q, gate))
+            Ok(Some((q, gate)))
         })?;
+        let Some((q, gate)) = proj else {
+            return Ok(None);
+        };
         let t_kv = base_pos + t;
         ws.dev_sel = None;
         ws.dev_sel_rows = None;
@@ -18177,6 +18345,28 @@ impl Qwen4ExpGpu {
             },
             q,
         );
+        if phase == QsaPhase::Mid {
+            ws.put_f32("qsa.att", attended);
+            ws.put_f32("qsa.gate", gate);
+            return Ok(None);
+        }
+        self.qsa_gate_out(e, ws, qsa, attended, gate, t).map(Some)
+    }
+
+    /// The QSA output: sigmoid gate times attention, then the output projection. Parks the
+    /// attention and gate slots back.
+    fn qsa_gate_out(
+        &self,
+        e: &Engine,
+        ws: &mut StepPool,
+        qsa: &QsaW,
+        attended: CudaSlice<f32>,
+        gate: CudaSlice<f32>,
+        t: usize,
+    ) -> Res<CudaSlice<f32>> {
+        let hidden = self.hidden;
+        let nh = qsa.attn.query_heads as usize;
+        let hd = qsa.attn.key_head_dim as usize;
         let out = prof_section(e, "qsa.gate_wo", || {
             // fused per-(head, dim) sigmoid output gate (family convention).
             let mut sg = ws.take_f32(e, "qsa.sg", t * nh * hd, 0)?;
@@ -21437,7 +21627,20 @@ impl Qwen4ExpGpu {
                     let mstate = &mut st.layers[li].mixer;
                     let out = match &layer.mixer {
                         MixerW::Qsa(qsa) => self
-                            .qsa_forward(e, ws, layer, qsa, &mrow, mstate, base[bi], 1, 0, false)?,
+                            .qsa_forward(
+                                e,
+                                ws,
+                                layer,
+                                qsa,
+                                &mrow,
+                                mstate,
+                                base[bi],
+                                1,
+                                0,
+                                false,
+                                QsaPhase::All,
+                            )?
+                            .expect("QSA output"),
                         MixerW::Gdn(gdn) => {
                             self.gdn_forward(e, ws, layer, gdn, &mrow, mstate, 1, None)?
                         }
@@ -22219,7 +22422,9 @@ impl Qwen4ExpGpu {
                 t,
                 pos_off,
                 false,
+                QsaPhase::All,
             )
+            .map(|o| o.expect("QSA output"))
         })?;
         ws.put_f32("hc.mixed", mixed);
         prof_section(e, "mtp.hyper.write", || {
