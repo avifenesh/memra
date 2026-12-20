@@ -833,6 +833,9 @@ impl Slot {
 /// (64 MiB of recurrent state each). Claude Code's first request is ~32.5K tokens whose first
 /// ~21K are the same for every session started in one directory.
 const CHECKPOINT_EVERY: usize = 4096;
+/// Positions past which a request is a long-context one: it takes no grid checkpoints and frees
+/// the other idle sessions before it allocates.
+const LONG_CONTEXT: usize = 1 << 17;
 const CHECKPOINT_BELOW: usize = 1 << 16;
 const CHECKPOINTS: usize = 6;
 
@@ -1108,9 +1111,11 @@ fn with_grid(mut headers: Vec<usize>, len: usize, from: usize) -> Vec<usize> {
     headers
 }
 
-/// Past this position a prefill call takes at most `LONG_CHUNK` rows: at 256K a 1024-row chunk's
-/// transients no longer fit beside the context on a 24 GB card (512 leaves ~0.5 GB).
-const LONG_CHUNK_FROM: usize = 1 << 16;
+/// Past this position a prefill call takes at most `LONG_CHUNK` rows. With the int8 gate weights a
+/// 1024-row chunk fits all the way to 256K on a 24 GB card with DFlash2 armed (0.52 GB free past
+/// 196K in the probe); the last quarter keeps 512-row calls for the server's other slot and
+/// checkpoints.
+const LONG_CHUNK_FROM: usize = 3 << 16;
 const LONG_CHUNK: usize = 512;
 
 fn prefill_end(filled: usize, len: usize, headers: &[usize], chunk: usize) -> usize {
@@ -1261,6 +1266,18 @@ fn serve_loop(
                     }
                     slots[si].clear();
                     slots[si].cache_ns.clone_from(&pr.req.cache_ns);
+                    // A long context needs every byte the card has: other idle sessions go
+                    // first (their prefill transients and checkpoints are what a 256K prefill
+                    // runs out against).
+                    if need > LONG_CONTEXT {
+                        for (j, s) in slots.iter_mut().enumerate() {
+                            if j != si && !s.busy {
+                                s.clear();
+                            }
+                        }
+                        let _ = up.e.gpu.stream().synchronize();
+                        up.e.pool_trim_to_zero();
+                    }
                     // room for later turns of the conversation (the reply and a new question land
                     // after the restorable point): ~10 KB a position, so 4K positions is ~40 MB
                     let cap = (need.div_ceil(1024) * 1024 + TURN_HEADROOM).min(cfg.max_seq + 64);
@@ -1375,7 +1392,12 @@ fn serve_loop(
             let mut cp_at: Vec<usize> = headers
                 .iter()
                 .copied()
-                .filter(|&g| g % CHECKPOINT_EVERY == 0 && g < CHECKPOINT_BELOW && g < snap_at)
+                .filter(|&g| {
+                    g % CHECKPOINT_EVERY == 0
+                        && g < CHECKPOINT_BELOW
+                        && g < snap_at
+                        && pr.prompt.len() <= LONG_CONTEXT
+                })
                 .collect();
             if let Some(h) = first_header
                 && reused == 0
