@@ -749,13 +749,23 @@ __global__ void exl3_head_rows(const uint32_t *raw, const float *x, float *y,
     const auto src = raw + (static_cast<size_t>(tile) * (n / 16) + blockIdx.x) * words;
 #pragma unroll
     for (int j = lane; j < words; j += 32) buf[warp][j] = __ldcs(src + j);
+    // The lane's eight inputs per row are contiguous: two 16-byte loads per row instead of
+    // eight scalar ones. Same products, same order.
+    float xv[Rows][8];
+#pragma unroll
+    for (int r = 0; r < Rows; r++) {
+      const float4 *p = reinterpret_cast<const float4 *>(x + r * k + tile * 16 + base);
+      const float4 lo = __ldg(p), hi = __ldg(p + 1);
+      xv[r][0] = lo.x; xv[r][1] = lo.y; xv[r][2] = lo.z; xv[r][3] = lo.w;
+      xv[r][4] = hi.x; xv[r][5] = hi.y; xv[r][6] = hi.z; xv[r][7] = hi.w;
+    }
     __syncwarp();
 #pragma unroll
     for (int j = 0; j < 8; j++) {
       const float a = weight<Bits, true>(buf[warp], base + j, col);
 #pragma unroll
       for (int r = 0; r < Rows; r++)
-        sum[r] = fmaf(a, x[r * k + tile * 16 + base + j], sum[r]);
+        sum[r] = fmaf(a, xv[r][j], sum[r]);
     }
     __syncwarp();
   }
