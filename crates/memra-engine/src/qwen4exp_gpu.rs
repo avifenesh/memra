@@ -15285,6 +15285,25 @@ impl Qwen4ExpGpu {
         chunk: usize,
         upcoming: &[u32],
     ) -> Res<Vec<f32>> {
+        self.prefill_ahead_inner(e, ids, state, chunk, upcoming, None)
+    }
+
+    /// `prefill_extend_ahead`, optionally through the tapped forward feeding a DFlash2
+    /// session's draft KV per chunk; both paths gather the next chunk's PLE rows on host
+    /// threads while the current chunk runs.
+    pub(crate) fn prefill_ahead_inner(
+        &self,
+        e: &Engine,
+        ids: &[u32],
+        state: &mut Qwen4ExpState,
+        chunk: usize,
+        upcoming: &[u32],
+        mut d2: Option<(
+            &mut block_draft::D2Session,
+            &crate::dflash::DflashDraft,
+            usize,
+        )>,
+    ) -> Res<Vec<f32>> {
         if ids.is_empty() || chunk == 0 {
             return Err("qwen4exp_gpu: prefill_extend needs ids and a chunk size".into());
         }
@@ -15399,7 +15418,12 @@ impl Qwen4ExpGpu {
                     }
                     handles.push(parts);
                 }
-                last = self.forward_with(e, piece, state, None, head)?;
+                last = match d2.as_mut() {
+                    Some((sess, draft, need)) => {
+                        self.d2_forward_chunk(e, state, sess, draft, piece, head, *need)?
+                    }
+                    None => self.forward_with(e, piece, state, None, head)?,
+                };
                 for parts in handles {
                     let mut rows: Option<Vec<f32>> = Some(Vec::new());
                     for h in parts {

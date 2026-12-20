@@ -897,8 +897,12 @@ impl Qwen4ExpGpu {
         sess.kv.export_tail(e, upto)
     }
 
-    /// Prefill one chunk (at most the session's chunk rows) through the tapped forward and
-    /// feed its rows to the draft KV. Returns the last row's logits.
+    /// Prefill `ids` (one chunk, at most the session's chunk rows) through the tapped forward
+    /// and feed its rows to the draft KV, gathering `upcoming`'s PLE rows on host threads
+    /// meanwhile. `need`: the earliest position a draft-KV reader will look back from (the
+    /// prompt end, or an earlier snapshot point the caller exports at); rows more than a
+    /// drafter window before it are never read. Returns the last row's logits.
+    #[allow(clippy::too_many_arguments)]
     pub fn d2_prefill(
         &self,
         e: &Engine,
@@ -906,16 +910,43 @@ impl Qwen4ExpGpu {
         sess: &mut D2Session,
         draft: &DflashDraft,
         ids: &[u32],
+        upcoming: &[u32],
+        need: usize,
     ) -> Res<Vec<f32>> {
         if ids.is_empty() {
             return Err("empty DFlash2 prefill chunk".into());
         }
-        if state.pos >= 1 << 16 {
-            e.gpu.stream().synchronize()?;
-            e.pool_trim_to_zero();
+        self.prefill_ahead_inner(
+            e,
+            ids,
+            state,
+            ids.len(),
+            upcoming,
+            Some((sess, draft, need)),
+        )
+    }
+
+    /// One tapped prefill forward plus the draft-KV ingest of its rows. The drafter attends a
+    /// sliding window, so a chunk that ends a full window before `need` is never read: its
+    /// ingest is skipped and the draft KV restarts cold at the first chunk that reaches it.
+    pub(super) fn d2_forward_chunk(
+        &self,
+        e: &Engine,
+        state: &mut Qwen4ExpState,
+        sess: &mut D2Session,
+        draft: &DflashDraft,
+        ids: &[u32],
+        head: HeadMode,
+        need: usize,
+    ) -> Res<Vec<f32>> {
+        let start = state.pos;
+        let logits = self.forward_tapped(e, ids, state, None, head, Some(&mut sess.taps))?;
+        if state.pos <= need.saturating_sub(draft.cfg.window_rows()) {
+            return Ok(logits);
         }
-        let logits =
-            self.forward_tapped(e, ids, state, None, HeadMode::LastRow, Some(&mut sess.taps))?;
+        if sess.kv.len != start {
+            sess.kv = DflashKv::new_cold_at(e, &draft.cfg, state.capacity, start)?;
+        }
         sess.taps.ingest(e, draft, &mut sess.kv, state.pos)?;
         Ok(logits)
     }
