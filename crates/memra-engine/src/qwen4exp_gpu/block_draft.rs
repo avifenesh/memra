@@ -108,7 +108,8 @@ impl D2Session {
         trim: Option<&super::tether::HeadTrim>,
         anchor: u32,
         n: usize,
-    ) -> Res<(Vec<u32>, Vec<f32>)> {
+        walk: Option<&mut Q4eSampler>,
+    ) -> Res<D2Proposal> {
         let h = m.hidden;
         let off = anchor as usize * h;
         self.noise[..h].copy_from_slice(&m.embed_host[off..off + h]);
@@ -196,8 +197,60 @@ impl D2Session {
             }
         }
         let hproj = e.dtoh(&hproj)?;
-        Ok(d2.walk_greedy_q(&unary, &cand, &hproj, anchor, n))
+        // Sampled requests walk the selector stochastically at the request temperature and
+        // keep each position's candidate distribution for the rejection test.
+        if let Some(s) = walk.filter(|s| !s.greedy() && rs_on()) {
+            let temp = s.temperature();
+            let (path, q, rows) =
+                d2.walk_sampled(&unary, &cand, &hproj, anchor, n, temp, &mut || s.uniform());
+            return Ok(D2Proposal {
+                path,
+                confidence: q,
+                dist: Some((cand, rows, d2.top_k)),
+            });
+        }
+        let (path, confidence) = d2.walk_greedy_q(&unary, &cand, &hproj, anchor, n);
+        Ok(D2Proposal {
+            path,
+            confidence,
+            dist: None,
+        })
     }
+}
+
+/// A DFlash2 draft: the proposed path, each position's selector confidence, and for sampled
+/// walks the candidate ids and probabilities per position (`top_k` each).
+pub(super) struct D2Proposal {
+    path: Vec<u32>,
+    confidence: Vec<f32>,
+    dist: Option<(Vec<u32>, Vec<f32>, usize)>,
+}
+
+/// Speculative sampling with soft drafts (`MEMRA_Q4E_SPEC_RS`, default on) for sampled
+/// requests, DFlash2 and Tether alike.
+pub(super) fn rs_on() -> bool {
+    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *ON.get_or_init(|| std::env::var("MEMRA_Q4E_SPEC_RS").map_or(true, |v| v != "0"))
+}
+
+/// Draw from a (id, probability) list with one uniform; probabilities need not sum to 1.
+fn draw_from(dist: &[(u32, f32)], u: f32) -> Option<u32> {
+    let z: f32 = dist.iter().map(|&(_, p)| p).sum();
+    if !(z > 0.0) {
+        return None;
+    }
+    let target = u * z;
+    let mut acc = 0.0f32;
+    for &(id, p) in dist {
+        acc += p;
+        if target < acc {
+            return Some(id);
+        }
+    }
+    dist.iter()
+        .rev()
+        .find(|&&(_, p)| p > 0.0)
+        .map(|&(id, _)| id)
 }
 
 impl Qwen4ExpGpu {
@@ -241,6 +294,7 @@ impl Qwen4ExpGpu {
         bonus: u32,
         proposals: usize,
         stops: &[u32],
+        sampler: Option<&mut Q4eSampler>,
     ) -> Res<(Vec<u32>, usize)> {
         // An armed state can also come from the generic speculative API.
         // Check the target geometry before indexing the trained taps.
@@ -259,11 +313,24 @@ impl Qwen4ExpGpu {
         {
             return Err("invalid Tether step".into());
         }
-        let (ids, _) = draft.propose(e, self, state, bonus, proposals)?;
+        let mut sampler = sampler;
+        let (ids, _, dist) =
+            draft.propose(e, self, state, bonus, proposals, sampler.as_deref_mut())?;
         if ids.len() != proposals {
             return Err("missing Tether proposal".into());
         }
-        self.verify_block(e, state, bonus, &ids, stops, None, None)
+        self.verify_block(
+            e,
+            state,
+            bonus,
+            &ids,
+            stops,
+            None,
+            None,
+            sampler,
+            dist.as_ref()
+                .map(|(c, q, k)| (c.as_slice(), q.as_slice(), *k)),
+        )
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -276,6 +343,8 @@ impl Qwen4ExpGpu {
         stops: &[u32],
         taps: Option<&mut AttentionReads>,
         mut timing: Option<&mut SpecReport>,
+        sampler: Option<&mut Q4eSampler>,
+        dist: Option<(&[u32], &[f32], usize)>,
     ) -> Res<(Vec<u32>, usize)> {
         let vocab = self.vocab - self.sampling_tail.as_ref().map_or(0, |tail| tail.len());
         if proposals.iter().any(|&id| id as usize >= vocab) {
@@ -285,27 +354,113 @@ impl Qwen4ExpGpu {
         let mut feed = Vec::with_capacity(proposals.len() + 1);
         feed.push(anchor);
         feed.extend_from_slice(proposals);
-        self.forward_tapped(e, &feed, state, None, HeadMode::All, taps)?;
-        let targets = self.verify_argmax_rows(state)?;
-        if targets.len() != feed.len() || targets.iter().any(|&id| id as usize >= vocab) {
+        // Sampled verify: each row's target token is a draw from that row's filtered
+        // distribution (device top-k, host draw). A draft is kept only where the draw equals
+        // it, so every emitted token is a sample of the target (exact for any draft).
+        let (committed, accepted) = match sampler {
+            Some(s) => {
+                let k = s.topk().ok_or("sampled verify needs top_k in 1..=32")?;
+                state.ws.topk_k = k;
+                let fwd = self.forward_tapped(e, &feed, state, None, HeadMode::All, taps);
+                state.ws.topk_k = 0;
+                fwd?;
+                let rows = std::mem::take(&mut state.ws.topk_out);
+                let stride = state.ws.topk_stride.max(k);
+                if rows.len() < feed.len() * stride {
+                    return Err("sampled verify top-k rows missing".into());
+                }
+                let row = |r: usize| &rows[r * stride..r * stride + k];
+                match dist {
+                    // Speculative sampling against the drafter's own distribution: accept
+                    // x with probability min(1, p(x) / q(x)); on a rejection draw from the
+                    // normalized residual max(0, p - q); after a full run draw the bonus
+                    // from the last row. Every emitted token is a sample of the target.
+                    Some((cand, qrows, kk)) => {
+                        let mut out = Vec::with_capacity(feed.len());
+                        let mut accepted = 0;
+                        let mut ended = false;
+                        for (i, &x) in proposals.iter().enumerate() {
+                            let p = s.filtered(row(i));
+                            let qi = |y: u32| {
+                                (0..kk)
+                                    .find(|&j| cand[i * kk + j] == y)
+                                    .map_or(0.0, |j| qrows[i * kk + j])
+                            };
+                            let px = p.iter().find(|&&(id, _)| id == x).map_or(0.0, |&(_, v)| v);
+                            let qx = qi(x);
+                            let u = s.uniform();
+                            if qx > 0.0 && u * qx < px {
+                                out.push(x);
+                                accepted += 1;
+                                if stops.contains(&x) {
+                                    ended = true;
+                                    break;
+                                }
+                                continue;
+                            }
+                            let resid: Vec<(u32, f32)> = p
+                                .iter()
+                                .map(|&(id, v)| (id, (v - qi(id)).max(0.0)))
+                                .collect();
+                            let u = s.uniform();
+                            let y = draw_from(&resid, u)
+                                .or_else(|| draw_from(&p, u))
+                                .ok_or("empty target row")?;
+                            out.push(y);
+                            ended = true;
+                            break;
+                        }
+                        if !ended {
+                            let p = s.filtered(row(proposals.len()));
+                            out.push(draw_from(&p, s.uniform()).ok_or("empty target row")?);
+                        }
+                        (out, accepted)
+                    }
+                    // Deterministic draft: keep it where the target's own draw equals it.
+                    None => {
+                        let targets: Vec<u32> =
+                            (0..feed.len()).map(|r| s.sample_topk(row(r))).collect();
+                        let mut accepted = 0;
+                        let mut keep = 0;
+                        for (i, &id) in targets.iter().enumerate() {
+                            keep += 1;
+                            if proposals.get(i) != Some(&id) {
+                                break;
+                            }
+                            accepted += 1;
+                            if stops.contains(&id) {
+                                break;
+                            }
+                        }
+                        (targets[..keep].to_vec(), accepted)
+                    }
+                }
+            }
+            None => {
+                self.forward_tapped(e, &feed, state, None, HeadMode::All, taps)?;
+                let targets = self.verify_argmax_rows(state)?.to_vec();
+                let mut accepted = 0;
+                let mut keep = 0;
+                for (i, &id) in targets.iter().enumerate() {
+                    keep += 1;
+                    if proposals.get(i) != Some(&id) {
+                        break;
+                    }
+                    accepted += 1;
+                    if stops.contains(&id) {
+                        break;
+                    }
+                }
+                (targets[..keep].to_vec(), accepted)
+            }
+        };
+        if committed.is_empty() || committed.iter().any(|&id| id as usize >= vocab) {
             return Err("missing or invalid verification rows".into());
         }
         if let Some(report) = timing.as_deref_mut() {
             report.verify_ms += start.elapsed().as_secs_f64() * 1e3;
         }
-        let mut accepted = 0;
-        let mut keep = 0;
-        for (i, &id) in targets.iter().enumerate() {
-            keep += 1;
-            if proposals.get(i) != Some(&id) {
-                break;
-            }
-            accepted += 1;
-            if stops.contains(&id) {
-                break;
-            }
-        }
-        let committed = targets[..keep].to_vec();
+        let keep = committed.len();
         let rewind = Instant::now();
         self.verify_rewind(e, state, keep)?;
         if let Some(report) = timing {
@@ -362,6 +517,7 @@ impl Qwen4ExpGpu {
     ) -> Res<SpecReport> {
         self.block_generate_probe(
             e, drafter, prompt, max_new, depth, state, chunk, stops, adaptive, false, false, admit,
+            None,
         )
     }
 
@@ -381,6 +537,7 @@ impl Qwen4ExpGpu {
         graph: bool,
         audit: bool,
         mut admit: impl FnMut(&[f32]) -> usize,
+        mut sampler: Option<&mut Q4eSampler>,
     ) -> Res<SpecReport> {
         if (graph && (adaptive || !matches!(&drafter, BlockDraft::Tether(_)))) || (audit && !graph)
         {
@@ -512,7 +669,16 @@ impl Qwen4ExpGpu {
         if last.len() != self.vocab || !last[..vocab].iter().all(|v| v.is_finite()) {
             return Err("invalid block prefill logits".into());
         }
-        let mut anchor = host_argmax(&last) as u32;
+        if sampler
+            .as_ref()
+            .is_some_and(|s| s.topk().is_none() && !s.greedy())
+        {
+            return Err("sampled block generation needs top_k in 1..=32".into());
+        }
+        let mut anchor = match sampler.as_deref_mut() {
+            Some(s) => s.sample_row(&last),
+            None => host_argmax(&last) as u32,
+        };
         report.tokens.push(anchor);
         report.first_token_ms = start.elapsed().as_secs_f64() * 1000.;
         report.prefill_ms = report.first_token_ms - report.draft_prefill_ms;
@@ -521,11 +687,16 @@ impl Qwen4ExpGpu {
         while report.tokens.len() < max_new && !stops.contains(&anchor) {
             let remaining = max_new - report.tokens.len();
             if remaining == 1 {
-                let next = self.decode_step_topk(e, anchor, state, 1)?[0];
-                if !next.1.is_finite() {
+                let k = sampler.as_ref().and_then(|s| s.topk()).unwrap_or(1);
+                let top = self.decode_step_topk(e, anchor, state, k)?;
+                if top.is_empty() || !top[0].1.is_finite() {
                     return Err("invalid final target row".into());
                 }
-                report.tokens.push(next.0);
+                let next = match sampler.as_deref_mut() {
+                    Some(s) => s.sample_topk(&top),
+                    None => top[0].0,
+                };
+                report.tokens.push(next);
                 report.plain_steps += 1;
                 report
                     .round_wall
@@ -534,15 +705,36 @@ impl Qwen4ExpGpu {
             }
             let at = Instant::now();
             let n = next_depth.min(remaining - 1);
-            let (proposals, confidence) = match (&drafter, &mut d2) {
+            let (proposals, confidence, dist) = match (&drafter, &mut d2) {
                 (BlockDraft::Tether(t), None) if graph && n == depth && report.rounds > 0 => {
-                    let pick = t.graph_propose(e, self, state, anchor, n, &mut captured, audit)?;
+                    let pick = t.graph_propose(
+                        e,
+                        self,
+                        state,
+                        anchor,
+                        n,
+                        &mut captured,
+                        audit,
+                        sampler.as_deref_mut(),
+                    )?;
                     report.draft_graph_rounds += 1;
                     pick
                 }
-                (BlockDraft::Tether(t), None) => t.propose(e, self, state, anchor, n)?,
+                (BlockDraft::Tether(t), None) => {
+                    t.propose(e, self, state, anchor, n, sampler.as_deref_mut())?
+                }
                 (BlockDraft::DFlash2(..), Some(d)) => {
-                    d.sess.propose(e, self, state, d.draft, d.trim, anchor, n)?
+                    let p = d.sess.propose(
+                        e,
+                        self,
+                        state,
+                        d.draft,
+                        d.trim,
+                        anchor,
+                        n,
+                        sampler.as_deref_mut(),
+                    )?;
+                    (p.path, p.confidence, p.dist)
                 }
                 _ => return Err("inconsistent block draft state".into()),
             };
@@ -563,6 +755,9 @@ impl Qwen4ExpGpu {
                 stops,
                 d2.as_mut().map(|s| &mut s.sess.taps),
                 Some(&mut report),
+                sampler.as_deref_mut(),
+                dist.as_ref()
+                    .map(|(c, q, k)| (c.as_slice(), q.as_slice(), *k)),
             )?;
             anchor = *committed.last().ok_or("empty verification result")?;
             report.tokens.extend_from_slice(&committed);
@@ -721,6 +916,7 @@ impl Qwen4ExpGpu {
         n: usize,
         cutoff: f32,
         stops: &[u32],
+        sampler: Option<&mut Q4eSampler>,
     ) -> Res<(Vec<u32>, usize, usize)> {
         let vocab = self.vocab - self.sampling_tail.as_ref().map_or(0, |tail| tail.len());
         if state.pos == 0
@@ -731,7 +927,21 @@ impl Qwen4ExpGpu {
         {
             return Err("invalid DFlash2 step".into());
         }
-        let (proposals, confidence) = sess.propose(e, self, state, draft, trim, bonus, n)?;
+        let mut sampler = sampler;
+        let D2Proposal {
+            path: proposals,
+            confidence,
+            dist,
+        } = sess.propose(
+            e,
+            self,
+            state,
+            draft,
+            trim,
+            bonus,
+            n,
+            sampler.as_deref_mut(),
+        )?;
         if proposals.len() != n || confidence.len() != n {
             return Err("invalid DFlash2 proposal".into());
         }
@@ -744,6 +954,9 @@ impl Qwen4ExpGpu {
             stops,
             Some(&mut sess.taps),
             None,
+            sampler,
+            dist.as_ref()
+                .map(|(c, q, k)| (c.as_slice(), q.as_slice(), *k)),
         )?;
         sess.taps.ingest(e, draft, &mut sess.kv, state.pos)?;
         Ok((committed, accepted, admitted))

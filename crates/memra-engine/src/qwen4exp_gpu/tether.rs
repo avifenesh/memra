@@ -19,6 +19,16 @@ pub struct TetherSelection {
     pub path: Vec<u32>,
     pub confidence: Vec<f32>,
     pub candidates: Vec<u32>,
+    /// Sampled walks: each position's candidate probabilities (16 per position).
+    pub rows: Option<Vec<f32>>,
+}
+
+/// A Tether draft: path, confidences, and for sampled walks (candidates, probabilities, 16).
+pub(super) type TetherPick = (Vec<u32>, Vec<f32>, Option<(Vec<u32>, Vec<f32>, usize)>);
+
+fn pick(sel: TetherSelection) -> TetherPick {
+    let dist = sel.rows.map(|rows| (sel.candidates, rows, 16));
+    (sel.path, sel.confidence, dist)
 }
 
 struct Matrix {
@@ -582,6 +592,7 @@ impl Tether {
         bonus: u32,
         width: usize,
         map: Option<&[u32]>,
+        walk: Option<&mut super::Q4eSampler>,
     ) -> Res<TetherSelection> {
         // The selector takes 16 candidates over the head (full, or the trimmed rows whose
         // ascending ids keep the tie order). Exact warp merge (score desc, then id asc).
@@ -602,6 +613,31 @@ impl Tether {
         if !vals.iter().chain(&proj).all(|x| x.is_finite()) {
             return Err("nonfinite Tether selection".into());
         }
+        // Sampled requests walk the selector stochastically at the request temperature and
+        // keep each position's candidate distribution for the rejection test.
+        if let Some(s) = walk.filter(|s| !s.greedy() && super::block_draft::rs_on()) {
+            let temp = s.temperature();
+            let (path, q, rows) = memra_spec::dspark::dflash2_walk_sampled(
+                &self.pred,
+                &self.succ,
+                V,
+                256,
+                16,
+                &vals,
+                &ids,
+                &proj,
+                bonus,
+                n,
+                temp,
+                &mut || s.uniform(),
+            );
+            return Ok(TetherSelection {
+                path,
+                confidence: q,
+                candidates: ids,
+                rows: Some(rows),
+            });
+        }
         let (path, confidence) = dflash2_walk_greedy_q(
             &self.pred, &self.succ, V, 256, 16, &vals, &ids, &proj, bonus, n,
         );
@@ -609,6 +645,7 @@ impl Tether {
             path,
             confidence,
             candidates: ids,
+            rows: None,
         })
     }
 
@@ -671,9 +708,11 @@ impl Tether {
         s: &mut Qwen4ExpState,
         bonus: u32,
         n: usize,
-    ) -> Res<(Vec<u32>, Vec<f32>)> {
-        let selection = self.propose_inner(e, m, s, bonus, n, None, None)?;
-        Ok((selection.path, selection.confidence))
+        walk: Option<&mut super::Q4eSampler>,
+    ) -> Res<TetherPick> {
+        Ok(pick(
+            self.propose_inner(e, m, s, bonus, n, None, None, walk)?,
+        ))
     }
 
     pub(super) fn graph_propose(
@@ -685,9 +724,18 @@ impl Tether {
         n: usize,
         graph: &mut Option<DraftGraph>,
         audit: bool,
-    ) -> Res<(Vec<u32>, Vec<f32>)> {
-        let pick = self.propose_inner(e, m, s, bonus, n, None, Some((graph, audit)))?;
-        Ok((pick.path, pick.confidence))
+        walk: Option<&mut super::Q4eSampler>,
+    ) -> Res<TetherPick> {
+        Ok(pick(self.propose_inner(
+            e,
+            m,
+            s,
+            bonus,
+            n,
+            None,
+            Some((graph, audit)),
+            walk,
+        )?))
     }
 
     /// Inspect a draft on a plain decode trajectory without advancing it.
@@ -712,7 +760,7 @@ impl Tether {
         {
             return Err("invalid Tether inspection state".into());
         }
-        self.propose_inner(e, m, s, bonus, n, None, None)
+        self.propose_inner(e, m, s, bonus, n, None, None, None)
     }
 
     fn propose_inner(
@@ -724,6 +772,7 @@ impl Tether {
         n: usize,
         capture: Option<&Path>,
         replay: Option<(&mut Option<DraftGraph>, bool)>,
+        walk: Option<&mut super::Q4eSampler>,
     ) -> Res<TetherSelection> {
         let len = s.pos;
         let v = s.verify.as_ref().ok_or("missing Tether residual ring")?;
@@ -818,7 +867,7 @@ impl Tether {
                 }
             }
             let t_sel = std::time::Instant::now();
-            let out = self.project_select(e, m, s, &g.u, &g.head, n, bonus, None);
+            let out = self.project_select(e, m, s, &g.u, &g.head, n, bonus, None, walk);
             if tether_timing_on() {
                 eprintln!(
                     "[tether-timing] gather_us={} prep_us={} launch_us={} select_us={}",
@@ -846,7 +895,7 @@ impl Tether {
             }
             self.features(e, s, &win, h, capture)?
         };
-        self.project_select(e, m, s, &u, &head, n, bonus, capture)
+        self.project_select(e, m, s, &u, &head, n, bonus, capture, walk)
     }
 
     fn features(
@@ -910,19 +959,20 @@ impl Tether {
         n: usize,
         bonus: u32,
         capture: Option<&Path>,
+        walk: Option<&mut super::Q4eSampler>,
     ) -> Res<TetherSelection> {
         if let Some((slab, ids)) = self.trim.as_ref() {
             let w = ids.len();
             let mut logits = s.ws.take_f32(e, "tether.tlogits", n * w, 0)?;
             let yp = logits.device_ptr_mut(&e.gpu.stream()).0;
             super::w8s_launch_with(e, slab, 0, head, H, &[(yp, w)], n, w8s_mma_tether_on())?;
-            let proposals = self.select(e, u, &logits, n, bonus, w, Some(ids));
+            let proposals = self.select(e, u, &logits, n, bonus, w, Some(ids), walk);
             s.ws.put_f32("tether.tlogits", logits);
             return proposals;
         }
         let mut logits = s.ws.take_f32(e, "tether.logits", n * V, 0)?;
         m.project_head(e, &mut s.ws, head, &mut logits, n)?;
-        let proposals = self.select(e, u, &logits, n, bonus, V, None)?;
+        let proposals = self.select(e, u, &logits, n, bonus, V, None, walk)?;
         if let Some(dir) = capture {
             save(e, dir, "u", u)?;
             save(e, dir, "head", head)?;
@@ -961,7 +1011,7 @@ impl Tether {
             return Err("invalid retained prefix".into());
         }
         let proposals = self
-            .propose_inner(e, m, &mut s, bonus, 8, Some(dir), None)?
+            .propose_inner(e, m, &mut s, bonus, 8, Some(dir), None, None)?
             .path;
         println!("Tether retained=2 rejected=7 bonus={bonus} proposals={proposals:?}");
         Ok(())
@@ -1054,7 +1104,7 @@ impl Tether {
             check("u", &u)?;
             check("head", &head)?;
             let ids = self
-                .select(e, &u, &e.htod(&logits[..n * V])?, n, 314, V, None)?
+                .select(e, &u, &e.htod(&logits[..n * V])?, n, 314, V, None, None)?
                 .path;
             if ids != path[..n] {
                 return Err(format!("Tether width {n} selector mismatch: {ids:?}").into());

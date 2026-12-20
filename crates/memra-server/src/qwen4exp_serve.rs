@@ -85,12 +85,6 @@ struct Start {
     load: Arc<RouteLoad>,
 }
 
-/// `MEMRA_Q4E_FORCE_GREEDY=1`: every request decodes greedily (the drafters' exact path).
-fn force_greedy() -> bool {
-    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *ON.get_or_init(|| std::env::var("MEMRA_Q4E_FORCE_GREEDY").is_ok_and(|v| v == "1"))
-}
-
 struct Ready {
     max_seq: usize,
 }
@@ -100,8 +94,6 @@ struct EngineCfg {
     tether: Option<(PathBuf, usize)>,
     /// DFlash2 drafter: (checkpoint dir, admission cutoff, trimmed-head id list).
     dflash2: Option<(PathBuf, f32, Option<PathBuf>)>,
-    /// Decode greedily whatever the request asks (the drafters' exact path is greedy).
-    force_greedy: bool,
     name: String,
     dir: PathBuf,
     tok: Arc<Tokenizer>,
@@ -364,12 +356,10 @@ fn route_cfg(
         }
         _ => None,
     };
-    let force_greedy = std::env::var("MEMRA_Q4E_FORCE_GREEDY").is_ok_and(|v| v == "1");
     let cfg = EngineCfg {
         exl3,
         tether,
         dflash2,
-        force_greedy,
         turn_start,
         name: name.to_string(),
         dir: dir.to_path_buf(),
@@ -609,7 +599,7 @@ fn bring_up(cfg: &EngineCfg) -> Result<Up, String> {
     if let Some((draft, depth)) = &tether {
         let bonus = Q4eSampler::new(0.0, 1.0, 0, 0).sample_row(&next);
         let (tokens, accepted) = model
-            .tether_step(&e, &mut st, draft, bonus, *depth, &[])
+            .tether_step(&e, &mut st, draft, bonus, *depth, &[], None)
             .map_err(err)?;
         eprintln!(
             "[q4e-serve] Tether depth={depth} warm-up accepted={accepted} returned={}",
@@ -640,10 +630,9 @@ fn bring_up(cfg: &EngineCfg) -> Result<Up, String> {
                 None => None,
             };
             eprintln!(
-                "[q4e-serve] DFlash2 from {} cutoff={cutoff} trim={} force_greedy={}",
+                "[q4e-serve] DFlash2 from {} cutoff={cutoff} trim={}",
                 dir.display(),
-                trim.is_some(),
-                cfg.force_greedy
+                trim.is_some()
             );
             Some(D2Up {
                 draft,
@@ -866,11 +855,7 @@ fn prepare(
         ));
     }
     let top_k = sc.top_k;
-    let sampler = if force_greedy() {
-        Q4eSampler::new(0.0, 1.0, 0, sc.seed)
-    } else {
-        Q4eSampler::new(sc.temperature, sc.top_p, top_k, sc.seed)
-    };
+    let sampler = Q4eSampler::new(sc.temperature, sc.top_p, top_k, sc.seed);
     Ok((prompt, budget, sampler, top_k))
 }
 
@@ -1397,7 +1382,7 @@ fn serve_loop(
         // restore. This also refreshes the residual ring after a cancelled turn.
         if let [i] = gens.as_slice()
             && let Some(d2) = &up.d2
-            && act[*i].sampler.greedy()
+            && (act[*i].sampler.greedy() || act[*i].sampler.topk().is_some())
             && act[*i].stream.budget - act[*i].stream.ids.len() >= 2
             && slots[act[*i].slot].d2.is_some()
         {
@@ -1422,6 +1407,7 @@ fn serve_loop(
                         n,
                         d2.cutoff,
                         &stops,
+                        (!a.sampler.greedy()).then_some(&mut a.sampler),
                     )
                     .map_err(|e| e.to_string())
             }));
@@ -1451,7 +1437,7 @@ fn serve_loop(
             }
         } else if let [i] = gens.as_slice()
             && let Some((draft, depth)) = &up.tether
-            && act[*i].sampler.greedy()
+            && (act[*i].sampler.greedy() || act[*i].sampler.topk().is_some())
             && act[*i].stream.budget - act[*i].stream.ids.len() >= 2
         {
             let a = &mut act[*i];
@@ -1461,7 +1447,15 @@ fn serve_loop(
                 let mut stops = a.stream.eos.clone();
                 stops.extend_from_slice(&a.stream.stop_ids);
                 up.model
-                    .tether_step(&up.e, st, draft, a.next.expect("generating"), n, &stops)
+                    .tether_step(
+                        &up.e,
+                        st,
+                        draft,
+                        a.next.expect("generating"),
+                        n,
+                        &stops,
+                        (!a.sampler.greedy()).then_some(&mut a.sampler),
+                    )
                     .map_err(|e| e.to_string())
             }));
             match called {

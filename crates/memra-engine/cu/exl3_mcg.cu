@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <cuda_fp16.h>
 #include <cuda_runtime.h>
+#include <cstdlib>
 
 struct Exl3Plane {
   const uint32_t *raw;
@@ -1037,6 +1038,124 @@ __device__ __forceinline__ void exl3_bank_tiles(const Exl3Plane *planes, const u
   }
 }
 
+
+// Prefill: pairs sorted by expert, grouped in runs of up to EXL3_G rows of the same expert, so
+// each trellis tile is decoded once per group instead of once per pair. Per row the arithmetic
+// is exl3_bank_tiles' exactly (warp/lane split, ILP order, fmaf chain, shuffles, cross-warp
+// sum), so outputs are bit-identical to the per-pair kernel.
+#define EXL3_G 8
+__global__ void exl3_group_build(const uint32_t *ids, int pairs, int experts, uint32_t *order,
+                                 uint2 *groups, uint32_t *ngroups) {
+  extern __shared__ uint32_t sm[];
+  uint32_t *cnt = sm, *off = sm + experts, *gof = sm + 2 * experts, *fill = sm + 3 * experts;
+  const int tid = threadIdx.x, nt = blockDim.x;
+  for (int e = tid; e < experts; e += nt) { cnt[e] = 0; fill[e] = 0; }
+  __syncthreads();
+  for (int p = tid; p < pairs; p += nt) atomicAdd(&cnt[ids[p]], 1u);
+  __syncthreads();
+  if (tid == 0) {
+    uint32_t o = 0, g = 0;
+    for (int e = 0; e < experts; ++e) {
+      off[e] = o; gof[e] = g;
+      o += cnt[e]; g += (cnt[e] + EXL3_G - 1) / EXL3_G;
+    }
+    *ngroups = g;
+  }
+  __syncthreads();
+  for (int e = tid; e < experts; e += nt) {
+    const uint32_t c = cnt[e];
+    for (uint32_t j = 0; j * EXL3_G < c; ++j)
+      groups[gof[e] + j] = make_uint2(off[e] + j * EXL3_G, min((uint32_t)EXL3_G, c - j * EXL3_G));
+  }
+  for (int p = tid; p < pairs; p += nt) {
+    const uint32_t e = ids[p];
+    order[off[e] + atomicAdd(&fill[e], 1u)] = p;
+  }
+}
+
+template<int R, int ILP>
+__global__ void exl3_bank_grouped(const Exl3Plane *planes, const uint32_t *ids,
+                                  const uint32_t *order, const uint2 *groups,
+                                  const uint32_t *ngroups, int part, const float *x, float *y,
+                                  int k, int n) {
+  static_assert(R == 7 || R == 8 || R == 10);
+  if (blockIdx.y >= *ngroups) return;
+  constexpr unsigned words = 4 * R;
+  __shared__ float partial[EXL3_G][8][16];
+  const unsigned tid = threadIdx.x, warp = tid / 32, lane = tid % 32;
+  const unsigned col = blockIdx.x;
+  const uint2 gr = groups[blockIdx.y];
+  const unsigned cnt = gr.y;
+  unsigned rows[EXL3_G];
+#pragma unroll
+  for (unsigned r = 0; r < EXL3_G; ++r) rows[r] = order[gr.x + (r < cnt ? r : 0)];
+  const auto raw = planes[3 * ids[rows[0]] + part].raw;
+  const unsigned start = (lane * words + words * 32 - 16) % (words * 32);
+  const unsigned w0 = start / 32, w1 = (w0 + 1) % words, w2 = (w0 + 2) % words;
+  float sum[EXL3_G][2];
+#pragma unroll
+  for (unsigned r = 0; r < EXL3_G; ++r) { sum[r][0] = 0.f; sum[r][1] = 0.f; }
+  for (unsigned base = warp; base < k / 16; base += 8 * ILP) {
+    uint32_t hi[ILP], mid[ILP], lo[ILP];
+#pragma unroll
+    for (unsigned j = 0; j < ILP; ++j) {
+      unsigned i = base + 8 * j;
+      const auto p = raw + (static_cast<size_t>(i) * (n / 16) + col) * words;
+      hi[j] = __ldcs(p + w0);
+      mid[j] = __ldcs(p + w1);
+      if constexpr (R != 8) lo[j] = __ldcs(p + w2);
+    }
+    float wv[ILP][8];
+#pragma unroll
+    for (unsigned j = 0; j < ILP; ++j) {
+      unsigned u = __funnelshift_l(mid[j], hi[j], start % 32);
+      unsigned v;
+      if constexpr (R == 8) v = mid[j] << 16;
+      else v = __funnelshift_l(lo[j], mid[j], start % 32);
+#pragma unroll
+      for (unsigned i = 0; i < 8; ++i) {
+        const unsigned shift = (i + 1) * R / 2;
+        uint32_t code = shift < 32 ? __funnelshift_l(v, u, shift) >> 16 : (v << (shift - 32)) >> 16;
+        wv[j][i] = decode_codeword<true>(code);
+      }
+    }
+#pragma unroll
+    for (unsigned r = 0; r < EXL3_G; ++r) {
+      if (r >= cnt) break;
+#pragma unroll
+      for (unsigned j = 0; j < ILP; ++j) {
+        unsigned i = base + 8 * j;
+        const auto v = x + rows[r] * k + i * 16 + 2 * (lane % 4);
+        const float2 a = *reinterpret_cast<const float2 *>(v);
+        const float2 b = *reinterpret_cast<const float2 *>(v + 8);
+        const float xv[] = {a.x, a.y, b.x, b.y};
+#pragma unroll
+        for (unsigned q = 0; q < 8; ++q) sum[r][q / 4] = fmaf(wv[j][q], xv[q % 4], sum[r][q / 4]);
+      }
+    }
+  }
+#pragma unroll
+  for (unsigned r = 0; r < EXL3_G; ++r) {
+#pragma unroll
+    for (unsigned j = 0; j < 2; ++j) {
+      float a = sum[r][j];
+      a += __shfl_down_sync(0xffffffff, a, 2);
+      a += __shfl_down_sync(0xffffffff, a, 1);
+      if (!(lane & 3)) partial[r][warp][lane / 4 + 8 * j] = a;
+    }
+  }
+  __syncthreads();
+  if (tid < 16 * EXL3_G) {
+    const unsigned r = tid / 16, c = tid % 16;
+    if (r < cnt) {
+      float a = 0.f;
+#pragma unroll
+      for (unsigned w = 0; w < 8; ++w) a += partial[r][w][c];
+      y[rows[r] * n + col * 16 + c] = a;
+    }
+  }
+}
+
 template<int R, int ILP>
 __global__ void exl3_bank_ilp(const Exl3Plane *planes, const uint32_t *ids,
                               int part, const float *x, float *y, int k, int n) {
@@ -1164,7 +1283,27 @@ extern "C" int memra_exl3_bank(const Exl3Plane *planes, const uint32_t *ids,
   rotate<true, true><<<dim3(k/128, pairs), 128, 0, s>>>(
       x, nullptr, xh, k, k, k, 1, planes, part, repeat, ids);
   if (auto err = cudaGetLastError(); err != cudaSuccess) return err;
-  if (k % 512 == 0 && (rate2 == 7 || rate2 == 8 || rate2 == 10)) {
+  // Prefill-sized calls: group pairs by expert (same bits, one tile decode per group).
+  static const bool grouped_on = [] {
+    const char *v = getenv("MEMRA_EXL3_GROUPED");
+    return !(v && v[0] == '0');
+  }();
+  if (grouped_on && pairs >= 512 && k % 512 == 0 && (rate2 == 7 || rate2 == 8 || rate2 == 10)) {
+    const int experts = 1024;  // table capacity (ids index it)
+    uint32_t *order = nullptr, *ng = nullptr; uint2 *groups = nullptr;
+    const int max_groups = pairs / EXL3_G + experts;
+    if (cudaMallocAsync(&order, sizeof(uint32_t) * pairs, s) != cudaSuccess ||
+        cudaMallocAsync(&groups, sizeof(uint2) * max_groups, s) != cudaSuccess ||
+        cudaMallocAsync(&ng, sizeof(uint32_t), s) != cudaSuccess) return cudaGetLastError();
+    exl3_group_build<<<1, 1024, 4 * experts * sizeof(uint32_t), s>>>(ids, pairs, experts, order, groups, ng);
+    const dim3 grid(n / 16, max_groups);
+    switch (rate2) {
+      case 7: exl3_bank_grouped<7, 4><<<grid, 256, 0, s>>>(planes, ids, order, groups, ng, part, xh, yh, k, n); break;
+      case 8: exl3_bank_grouped<8, 4><<<grid, 256, 0, s>>>(planes, ids, order, groups, ng, part, xh, yh, k, n); break;
+      case 10: exl3_bank_grouped<10, 4><<<grid, 256, 0, s>>>(planes, ids, order, groups, ng, part, xh, yh, k, n); break;
+    }
+    cudaFreeAsync(order, s); cudaFreeAsync(groups, s); cudaFreeAsync(ng, s);
+  } else if (k % 512 == 0 && (rate2 == 7 || rate2 == 8 || rate2 == 10)) {
     const dim3 grid(n / 16, pairs);
     switch (rate2) {
       case 7: exl3_bank_ilp<7, 4><<<grid, 256, 0, s>>>(planes, ids, part, xh, yh, k, n); break;
