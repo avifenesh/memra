@@ -15697,8 +15697,9 @@ impl Qwen4ExpGpu {
         if let Some(cache) = graph.as_deref_mut() {
             // Attention taps are device copies from this width's parked scratch into the
             // request's tap buffer, both at fixed addresses, so they capture like any copy.
-            if capture.is_some() || ws.topk_k != 0 {
-                return Err("verify graph does not support capture or sampling".into());
+            // The sampled top-k readback runs after the captured segments (eagerly).
+            if capture.is_some() {
+                return Err("verify graph does not support capture".into());
             }
             cache.check(self, e, t, &ptrs, &ptr_vals)?;
         }
@@ -22440,12 +22441,66 @@ impl Q4eSampler {
         self.cfg.is_none()
     }
 
+    /// The device top-k a sampled verify row needs (`Some(k)`, 1..=32), or `None` when this
+    /// sampler is greedy or needs the full row.
+    pub fn topk(&self) -> Option<usize> {
+        self.cfg
+            .as_ref()
+            .map(|c| c.top_k)
+            .filter(|k| (1..=32).contains(k))
+    }
+
     /// One token from a full logits row.
     pub fn sample_row(&mut self, row: &[f32]) -> u32 {
         match self.cfg.as_ref() {
             None => host_argmax(row) as u32,
             Some(cfg) => sample_row(cfg, &mut self.rng, row),
         }
+    }
+
+    /// The distribution `sample_topk` draws from: (id, probability) over the top-k list after
+    /// temperature, top_k and top_p, renormalized. Greedy: the first entry with probability 1.
+    pub fn filtered(&self, top: &[(u32, f32)]) -> Vec<(u32, f32)> {
+        let Some(cfg) = self.cfg.as_ref() else {
+            return top
+                .first()
+                .map(|&(id, _)| vec![(id, 1.0)])
+                .unwrap_or_default();
+        };
+        let k = cfg.top_k.max(1).min(top.len());
+        let top = &top[..k];
+        let temp = cfg.temperature.max(1e-6);
+        let mx = top[0].1;
+        let mut probs: Vec<f32> = top.iter().map(|&(_, v)| ((v - mx) / temp).exp()).collect();
+        let sum: f32 = probs.iter().sum();
+        for p in &mut probs {
+            *p /= sum;
+        }
+        let mut cut = probs.len();
+        let mut acc = 0.0f32;
+        for (i, &p) in probs.iter().enumerate() {
+            acc += p;
+            if acc >= cfg.top_p {
+                cut = i + 1;
+                break;
+            }
+        }
+        let renorm: f32 = probs[..cut].iter().sum();
+        top[..cut]
+            .iter()
+            .zip(&probs[..cut])
+            .map(|(&(id, _), &p)| (id, p / renorm))
+            .collect()
+    }
+
+    /// One uniform draw in [0, 1) from this request's stream.
+    pub fn uniform(&mut self) -> f32 {
+        self.rng.next_f32()
+    }
+
+    /// The sampling temperature (0 when greedy).
+    pub fn temperature(&self) -> f32 {
+        self.cfg.as_ref().map_or(0.0, |c| c.temperature)
     }
 
     /// One token from a value-descending (id, logit) top-k list.

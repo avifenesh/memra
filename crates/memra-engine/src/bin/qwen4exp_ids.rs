@@ -253,6 +253,22 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         } else {
             None
         };
+        // Provider sampling for the run (`temperature` > 0 with `top_k` 1..=32, `top_p`,
+        // `seed`); greedy otherwise.
+        let temperature = case
+            .get("temperature")
+            .and_then(Value::as_f64)
+            .unwrap_or(0.0) as f32;
+        let mut sampler = q::Q4eSampler::new(
+            temperature,
+            case.get("top_p").and_then(Value::as_f64).unwrap_or(1.0) as f32,
+            case.get("top_k").and_then(Value::as_u64).unwrap_or(0) as usize,
+            case.get("seed").and_then(Value::as_u64).unwrap_or(1),
+        );
+        let sampled = !sampler.greedy();
+        if sampled && sampler.topk().is_none() {
+            return Err("a sampled case needs top_k in 1..=32".into());
+        }
         let mut tokens = Vec::with_capacity(limit);
         let mut stats = Value::Null;
         let mut times = Vec::new();
@@ -289,6 +305,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     widths.push((q.len(), keep));
                     keep
                 },
+                sampled.then_some(&mut sampler),
             )?)
         } else if let Some(ds) = &mut draft {
             Some(model.spec_generate_ext(
@@ -337,12 +354,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             {
                 return Err("invalid prefill logits".into());
             }
-            let mut next = logits
-                .iter()
-                .enumerate()
-                .max_by(|a, b| a.1.total_cmp(b.1).then(b.0.cmp(&a.0)))
-                .unwrap()
-                .0 as u32;
+            let mut next = if sampled {
+                sampler.sample_row(&logits)
+            } else {
+                logits
+                    .iter()
+                    .enumerate()
+                    .max_by(|a, b| a.1.total_cmp(b.1).then(b.0.cmp(&a.0)))
+                    .unwrap()
+                    .0 as u32
+            };
             loop {
                 tokens.push(next);
                 times.push(start.elapsed().as_secs_f64());
@@ -358,11 +379,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                         json!({"path":pick.path,"q":pick.confidence,"candidates":pick.candidates}),
                     );
                 }
-                let top = model.decode_step_topk(&e, next, &mut state, 1)?[0];
-                if !top.1.is_finite() {
+                let top =
+                    model.decode_step_topk(&e, next, &mut state, sampler.topk().unwrap_or(1))?;
+                if top.is_empty() || !top[0].1.is_finite() {
                     return Err("invalid decode logits".into());
                 }
-                next = top.0;
+                next = if sampled {
+                    sampler.sample_topk(&top)
+                } else {
+                    top[0].0
+                };
             }
         }
         let wall = start.elapsed().as_secs_f64();
