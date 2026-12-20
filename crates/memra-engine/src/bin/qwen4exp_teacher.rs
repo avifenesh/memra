@@ -25,6 +25,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let k: usize = args.get(5).map_or(Ok(20), |s| s.parse())?;
     std::fs::create_dir_all(out)?;
     q::apply_env_seams();
+    // Prompt prefill in serving rides the grouped MoE program; keep it with all-row heads.
+    q::set_prefill_grouped_all(true);
     let vocab = memra_tokenizer::Tokenizer::from_hf_dir(path)?.vocab_size();
     let e = Engine::new(0)?;
     let model = Qwen4ExpGpu::load_from_dir_with(
