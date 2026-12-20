@@ -640,6 +640,69 @@ pub fn dflash2_walk_sampled(
     temp: f32,
     uniforms: &mut dyn FnMut() -> f32,
 ) -> (Vec<u32>, Vec<f32>, Vec<f32>) {
+    dflash2_walk_sampled_p(
+        pred_codebook,
+        succ_codebook,
+        vocab,
+        rank,
+        top_k,
+        unary,
+        cand,
+        hproj,
+        anchor,
+        nd,
+        temp,
+        1.0,
+        uniforms,
+    )
+}
+
+/// Keep the smallest set of entries whose mass reaches `top_p` (descending, ties by index),
+/// zero the rest and renormalize.
+fn nucleus(probs: &mut [f32], top_p: f32) {
+    let mut order: Vec<usize> = (0..probs.len()).collect();
+    order.sort_by(|&a, &b| probs[b].total_cmp(&probs[a]).then(a.cmp(&b)));
+    let mut acc = 0f64;
+    let mut keep = probs.len();
+    for (i, &k) in order.iter().enumerate() {
+        acc += probs[k] as f64;
+        if acc >= top_p as f64 {
+            keep = i + 1;
+            break;
+        }
+    }
+    let mut z = 0f64;
+    for (i, &k) in order.iter().enumerate() {
+        if i < keep {
+            z += probs[k] as f64;
+        } else {
+            probs[k] = 0.0;
+        }
+    }
+    for p in probs.iter_mut() {
+        *p = (*p as f64 / z) as f32;
+    }
+}
+
+/// [`dflash2_walk_sampled`] with the proposal truncated to its `top_p` nucleus at each slot.
+/// Rejection sampling stays exact for any proposal it samples from; a proposal that leaves
+/// out tokens the target's own filter drops wastes less mass.
+#[allow(clippy::too_many_arguments)]
+pub fn dflash2_walk_sampled_p(
+    pred_codebook: &[u8],
+    succ_codebook: &[u8],
+    vocab: usize,
+    rank: usize,
+    top_k: usize,
+    unary: &[f32],
+    cand: &[u32],
+    hproj: &[f32],
+    anchor: u32,
+    nd: usize,
+    temp: f32,
+    top_p: f32,
+    uniforms: &mut dyn FnMut() -> f32,
+) -> (Vec<u32>, Vec<f32>, Vec<f32>) {
     assert!(
         temp > 0.0,
         "sampled walk is the T>0 arm; T=0 is walk_greedy"
@@ -683,7 +746,10 @@ pub fn dflash2_walk_sampled(
                 e0
             })
             .collect();
-        let probs: Vec<f32> = ex.iter().map(|&e0| (e0 / z) as f32).collect();
+        let mut probs: Vec<f32> = ex.iter().map(|&e0| (e0 / z) as f32).collect();
+        if top_p < 1.0 {
+            nucleus(&mut probs, top_p);
+        }
         let u = uniforms() as f64;
         let mut acc = 0f64;
         // FP-residue fallback (u >= f32-accumulated mass): choose the max-prob
