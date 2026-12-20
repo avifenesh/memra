@@ -1108,7 +1108,17 @@ fn with_grid(mut headers: Vec<usize>, len: usize, from: usize) -> Vec<usize> {
     headers
 }
 
+/// Past this position a prefill call takes at most `LONG_CHUNK` rows: at 256K a 1024-row chunk's
+/// transients no longer fit beside the context on a 24 GB card (512 leaves ~0.5 GB).
+const LONG_CHUNK_FROM: usize = 1 << 16;
+const LONG_CHUNK: usize = 512;
+
 fn prefill_end(filled: usize, len: usize, headers: &[usize], chunk: usize) -> usize {
+    let chunk = if filled >= LONG_CHUNK_FROM {
+        chunk.min(LONG_CHUNK)
+    } else {
+        chunk
+    };
     let limit = headers
         .iter()
         .copied()
@@ -1762,6 +1772,19 @@ mod tests {
         assert_eq!(ends(173, 301, &[173], 128), [301]);
         assert_eq!(ends(300, 301, &[], usize::MAX), [301]);
         assert_eq!(ends(0, 301, &[], 128), [128, 256, 301]);
+    }
+
+    #[test]
+    fn long_prompts_prefill_in_smaller_chunks() {
+        let e = ends(LONG_CHUNK_FROM - 1024, LONG_CHUNK_FROM + 1024, &[], 1024);
+        assert_eq!(
+            e,
+            [
+                LONG_CHUNK_FROM,
+                LONG_CHUNK_FROM + 512,
+                LONG_CHUNK_FROM + 1024
+            ]
+        );
     }
 
     /// Restoring at a checkpoint (a grid point or the first header) leaves the remaining calls
