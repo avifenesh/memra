@@ -22417,6 +22417,10 @@ fn sample_from_topk(cfg: &SpecSamplerCfg, rng: &mut SpecRng, top: &[(u32, f32)])
 pub struct Q4eSampler {
     cfg: Option<SpecSamplerCfg>,
     rng: SpecRng,
+    /// Presence penalty (subtracted from the logit of every token generated so far, before
+    /// temperature) and the generated set it applies to.
+    presence: f32,
+    seen: std::collections::HashSet<u32>,
 }
 
 impl Q4eSampler {
@@ -22434,6 +22438,21 @@ impl Q4eSampler {
         Q4eSampler {
             cfg,
             rng: SpecRng(seed | 1),
+            presence: 0.0,
+            seen: std::collections::HashSet::new(),
+        }
+    }
+
+    /// Set the presence penalty (0 = none).
+    pub fn with_presence(mut self, presence: f32) -> Self {
+        self.presence = presence;
+        self
+    }
+
+    /// Record an emitted token (the presence penalty's generated set).
+    pub fn observe(&mut self, id: u32) {
+        if self.presence != 0.0 {
+            self.seen.insert(id);
         }
     }
 
@@ -22441,26 +22460,54 @@ impl Q4eSampler {
         self.cfg.is_none()
     }
 
-    /// The device top-k a sampled verify row needs (`Some(k)`, 1..=32), or `None` when this
-    /// sampler is greedy or needs the full row.
+    /// The device top-k a sampled row needs (`Some(k)`, 1..=32), or `None` when this sampler
+    /// is greedy or needs the full row. With a presence penalty the device list is 32 wide so
+    /// the penalized re-ranking still finds the true top_k.
     pub fn topk(&self) -> Option<usize> {
         self.cfg
             .as_ref()
-            .map(|c| c.top_k)
+            .map(|c| {
+                if self.presence != 0.0 {
+                    32.max(c.top_k.min(32))
+                } else {
+                    c.top_k
+                }
+            })
             .filter(|k| (1..=32).contains(k))
     }
 
-    /// One token from a full logits row.
-    pub fn sample_row(&mut self, row: &[f32]) -> u32 {
-        match self.cfg.as_ref() {
-            None => host_argmax(row) as u32,
-            Some(cfg) => sample_row(cfg, &mut self.rng, row),
-        }
+    /// The list after the presence penalty (with `extra` tokens counted as generated),
+    /// re-sorted value-descending.
+    fn penalized(&self, top: &[(u32, f32)], extra: &[u32]) -> Vec<(u32, f32)> {
+        let mut v: Vec<(u32, f32)> = top
+            .iter()
+            .map(|&(id, x)| {
+                if self.seen.contains(&id) || extra.contains(&id) {
+                    (id, x - self.presence)
+                } else {
+                    (id, x)
+                }
+            })
+            .collect();
+        v.sort_by(|a, b| b.1.total_cmp(&a.1).then(a.0.cmp(&b.0)));
+        v
     }
 
     /// The distribution `sample_topk` draws from: (id, probability) over the top-k list after
-    /// temperature, top_k and top_p, renormalized. Greedy: the first entry with probability 1.
+    /// the presence penalty, temperature, top_k and top_p, renormalized. Greedy: the first entry.
     pub fn filtered(&self, top: &[(u32, f32)]) -> Vec<(u32, f32)> {
+        self.filtered_with(top, &[])
+    }
+
+    /// `filtered` with `extra` tokens counted as generated (rows inside a verify block).
+    pub fn filtered_with(&self, top: &[(u32, f32)], extra: &[u32]) -> Vec<(u32, f32)> {
+        let pen;
+        let top = if self.presence != 0.0 {
+            pen = self.penalized(top, extra);
+            &pen[..]
+        } else {
+            top
+        };
         let Some(cfg) = self.cfg.as_ref() else {
             return top
                 .first()
@@ -22503,12 +22550,44 @@ impl Q4eSampler {
         self.cfg.as_ref().map_or(0.0, |c| c.temperature)
     }
 
+    /// One token from a full logits row.
+    pub fn sample_row(&mut self, row: &[f32]) -> u32 {
+        match self.cfg.as_ref() {
+            None => host_argmax(row) as u32,
+            Some(cfg) if self.presence != 0.0 => {
+                let mut row = row.to_vec();
+                for &id in &self.seen {
+                    if let Some(x) = row.get_mut(id as usize) {
+                        *x -= self.presence;
+                    }
+                }
+                let cfg = cfg.clone();
+                sample_row(&cfg, &mut self.rng, &row)
+            }
+            Some(cfg) => sample_row(cfg, &mut self.rng, row),
+        }
+    }
+
     /// One token from a value-descending (id, logit) top-k list.
     pub fn sample_topk(&mut self, top: &[(u32, f32)]) -> u32 {
-        match self.cfg.as_ref() {
-            None => top.first().map_or(0, |&(id, _)| id),
-            Some(cfg) => sample_from_topk(cfg, &mut self.rng, top),
+        self.sample_topk_with(top, &[])
+    }
+
+    /// `sample_topk` with `extra` tokens counted as generated.
+    pub fn sample_topk_with(&mut self, top: &[(u32, f32)], extra: &[u32]) -> u32 {
+        if self.cfg.is_none() {
+            return top.first().map_or(0, |&(id, _)| id);
         }
+        let dist = self.filtered_with(top, extra);
+        let u = self.rng.next_f32();
+        let mut acc = 0.0f32;
+        for &(id, p) in &dist {
+            acc += p;
+            if u < acc {
+                return id;
+            }
+        }
+        dist.last().map_or(0, |&(id, _)| id)
     }
 }
 

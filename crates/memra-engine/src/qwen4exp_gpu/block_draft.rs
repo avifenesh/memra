@@ -295,6 +295,7 @@ impl Qwen4ExpGpu {
         proposals: usize,
         stops: &[u32],
         sampler: Option<&mut Q4eSampler>,
+        cutoff: f32,
     ) -> Res<(Vec<u32>, usize)> {
         // An armed state can also come from the generic speculative API.
         // Check the target geometry before indexing the trained taps.
@@ -314,16 +315,18 @@ impl Qwen4ExpGpu {
             return Err("invalid Tether step".into());
         }
         let mut sampler = sampler;
-        let (ids, _, dist) =
+        let (ids, confidence, dist) =
             draft.propose(e, self, state, bonus, proposals, sampler.as_deref_mut())?;
-        if ids.len() != proposals {
+        if ids.len() != proposals || confidence.len() != proposals {
             return Err("missing Tether proposal".into());
         }
+        // Confidence admission: the longest prefix whose cumulative confidence stays >= cutoff.
+        let admitted = d2_admit(&confidence, cutoff);
         self.verify_block(
             e,
             state,
             bonus,
-            &ids,
+            &ids[..admitted],
             stops,
             None,
             None,
@@ -380,7 +383,7 @@ impl Qwen4ExpGpu {
                         let mut accepted = 0;
                         let mut ended = false;
                         for (i, &x) in proposals.iter().enumerate() {
-                            let p = s.filtered(row(i));
+                            let p = s.filtered_with(row(i), &proposals[..i]);
                             let qi = |y: u32| {
                                 (0..kk)
                                     .find(|&j| cand[i * kk + j] == y)
@@ -411,15 +414,21 @@ impl Qwen4ExpGpu {
                             break;
                         }
                         if !ended {
-                            let p = s.filtered(row(proposals.len()));
+                            let p = s.filtered_with(row(proposals.len()), proposals);
                             out.push(draw_from(&p, s.uniform()).ok_or("empty target row")?);
+                        }
+                        for &id in &out {
+                            s.observe(id);
                         }
                         (out, accepted)
                     }
                     // Deterministic draft: keep it where the target's own draw equals it.
                     None => {
-                        let targets: Vec<u32> =
-                            (0..feed.len()).map(|r| s.sample_topk(row(r))).collect();
+                        let targets: Vec<u32> = (0..feed.len())
+                            .map(|r| {
+                                s.sample_topk_with(row(r), &proposals[..r.min(proposals.len())])
+                            })
+                            .collect();
                         let mut accepted = 0;
                         let mut keep = 0;
                         for (i, &id) in targets.iter().enumerate() {
@@ -431,6 +440,9 @@ impl Qwen4ExpGpu {
                             if stops.contains(&id) {
                                 break;
                             }
+                        }
+                        for &id in &targets[..keep] {
+                            s.observe(id);
                         }
                         (targets[..keep].to_vec(), accepted)
                     }
@@ -676,7 +688,11 @@ impl Qwen4ExpGpu {
             return Err("sampled block generation needs top_k in 1..=32".into());
         }
         let mut anchor = match sampler.as_deref_mut() {
-            Some(s) => s.sample_row(&last),
+            Some(s) => {
+                let t = s.sample_row(&last);
+                s.observe(t);
+                t
+            }
             None => host_argmax(&last) as u32,
         };
         report.tokens.push(anchor);
@@ -693,7 +709,11 @@ impl Qwen4ExpGpu {
                     return Err("invalid final target row".into());
                 }
                 let next = match sampler.as_deref_mut() {
-                    Some(s) => s.sample_topk(&top),
+                    Some(s) => {
+                        let t = s.sample_topk(&top);
+                        s.observe(t);
+                        t
+                    }
                     None => top[0].0,
                 };
                 report.tokens.push(next);
