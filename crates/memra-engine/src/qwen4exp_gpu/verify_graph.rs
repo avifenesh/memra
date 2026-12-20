@@ -15,10 +15,24 @@ struct Width {
     build_us: u128,
 }
 
+/// How a segment of units runs.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Run {
+    /// Captured once per width, replayed after.
+    Capture,
+    /// Eagerly, on the step's own workspace.
+    Eager,
+    /// Eagerly on the width's scratch, so it reads and writes the slots the captured
+    /// neighbours park (the QSA attention core).
+    Scratch,
+}
+
 pub(super) struct Cache {
     weights: usize,
     multi: bool,
-    segments: Vec<(Range<usize>, bool)>,
+    /// Unit ranges (`LAYER_UNITS` per layer), how each runs, and whether a captured one holds a
+    /// GDN mixer entry (and so must carry its rewind copies).
+    segments: Vec<(Range<usize>, Run, bool)>,
     bindings: Option<(u64, Vec<u64>)>,
     widths: BTreeMap<usize, Width>,
 }
@@ -110,24 +124,30 @@ impl Qwen4ExpGpu {
                     .into(),
             );
         }
-        // Segments run over half-layer units (2 * layer: mixer half, + 1: MLP half).
-        let mut segments: Vec<(Range<usize>, bool)> = Vec::new();
-        for u in 0..2 * self.layers.len() {
-            let layer = &self.layers[u / 2];
-            // QSA updates its index and position-dependent KV. PLE gathers
-            // host rows. Both mixer halves remain in the eager walk at the original
-            // point; every MLP half (gate read, device-routed MoE, write back) captures.
-            let capture =
-                u % 2 == 1 || (matches!(&layer.mixer, MixerW::Gdn(_)) && layer.ple.is_none());
-            if let Some((range, prev)) = segments.last_mut()
-                && *prev == capture
+        // Segments run over quarter-layer units (see the forward's segment walk).
+        let mut segments: Vec<(Range<usize>, Run, bool)> = Vec::new();
+        for u in 0..LAYER_UNITS * self.layers.len() {
+            let layer = &self.layers[u / LAYER_UNITS];
+            let part = u % LAYER_UNITS;
+            let qsa = matches!(&layer.mixer, MixerW::Qsa(_));
+            // PLE gathers host rows: that layer's entry stays eager. A QSA attention core
+            // updates its index and position-dependent KV: eager, on the width's scratch.
+            let run = match part {
+                0 if layer.ple.is_some() => Run::Eager,
+                1 if qsa => Run::Scratch,
+                _ => Run::Capture,
+            };
+            let gdn_entry = part == 0 && !qsa;
+            if let Some((range, prev, rewinds)) = segments.last_mut()
+                && *prev == run
             {
                 range.end += 1;
+                *rewinds |= gdn_entry;
             } else {
-                segments.push((u..u + 1, capture));
+                segments.push((u..u + 1, run, gdn_entry));
             }
         }
-        if !segments.iter().any(|(_, capture)| *capture) {
+        if !segments.iter().any(|(_, run, _)| *run == Run::Capture) {
             return Err("no eligible verify layers".into());
         }
         state.verify_graph = Some(Box::new(Cache {
@@ -147,8 +167,8 @@ impl Qwen4ExpState {
         let spans: Vec<_> = cache
             .segments
             .iter()
-            .filter(|(_, on)| *on)
-            .map(|(r, _)| [r.start, r.end])
+            .filter(|(_, run, _)| *run == Run::Capture)
+            .map(|(r, _, _)| [r.start, r.end])
             .collect();
         let widths: Vec<_> = cache
             .widths
@@ -205,9 +225,11 @@ impl Cache {
     ) -> Res<()> {
         let w = self.widths.entry(t).or_default();
         let mut index = 0;
-        for (range, capture) in &self.segments {
-            if !capture {
+        for (range, how, rewinds) in &self.segments {
+            if *how == Run::Eager {
                 run(e, eager, range.clone())?;
+            } else if *how == Run::Scratch {
+                run(e, &mut w.scratch, range.clone())?;
             } else if w.chunks == 0 {
                 // First use parks every workspace slot at this exact width.
                 run(e, &mut w.scratch, range.clone())?;
@@ -219,9 +241,7 @@ impl Cache {
                     let entry = e.capture_graph_retained_nowarm(|eng| {
                         run(eng, &mut w.scratch, range.clone())
                     })?;
-                    // a segment holding a GDN mixer half must carry its rewind copies
-                    let rewinds = range.clone().any(|u| u % 2 == 0);
-                    let (kernels, copies) = census(&entry.0, rewinds)?;
+                    let (kernels, copies) = census(&entry.0, *rewinds)?;
                     w.kernels += kernels;
                     w.copies += copies;
                     w.build_us += start.elapsed().as_micros();
