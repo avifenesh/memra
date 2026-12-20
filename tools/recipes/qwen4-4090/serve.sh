@@ -14,7 +14,7 @@ export MEMRA_MODELS="qwen4=$PWD/models/exl3-24gb" MEMRA_ADDR=${ADDR:-127.0.0.1:1
   MEMRA_Q4E_EXL3_TRUNK=bf16 MEMRA_Q4E_W8S_DIET=1 MEMRA_Q4E_IDX_SCORE_CAP_MF=8 MEMRA_Q4E_FA_Q8=1 \
   MEMRA_Q4E_IDX_ROWS=1 MEMRA_Q4E_IDX_TOPK_MC=1 \
   MEMRA_Q4E_SEAMS=kvq,idxq=q8,trunkw8=0,graph=1,w8s,w8tether,projb16,w8smma,hc23mt,w8smmatether,shexpar,gdnw,tether4,idxr16
-nohup memra/target/release/memra-server > logs/server.log 2>&1 < /dev/null &
+nohup "${CARGO_TARGET_DIR:-memra/target}/release/memra-server" > logs/server.log 2>&1 < /dev/null &
 for i in $(seq 1 100); do
   curl -sf "http://${MEMRA_ADDR}/readyz" > /dev/null && { echo "ready on http://${MEMRA_ADDR} after $((i * 3)) s"; exit 0; }
   sleep 3
