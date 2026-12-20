@@ -40,7 +40,8 @@ the release battery passes; the installer takes the latest release, and `main` c
 
 - **Work in progress: Qwen4-35B-A3B on one RTX 4090:** full 262,144-token context with 8-bit KV and
   the DFlash2 drafter on a 24 GB card. One request at a time, model card sampling (T 1.0, top_p 0.95,
-  top_k 20), 24 real prompts: up to **256 tok/s** decode (135 without the drafter), 336 on code edits;
+  top_k 20), 24 real document and chat prompts: up to **256 tok/s** decode (135 without the drafter); up
+  to 336 when the answer repeats code from the prompt (edit requests);
   231K-token prompt in 113 s. One-command setup, conditions and limits in the
   [recipe](docs/models/qwen4-35b-a3b-4090.md).
 - **Work in progress — Inkling-2-Small (EXL3 2.35 bpw) on 1× RTX PRO 6000 Blackwell:** Native
