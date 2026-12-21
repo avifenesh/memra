@@ -1077,9 +1077,6 @@ impl Qwen4ExpGpu {
 /// Confidence admission for a parallel drafter: keep the longest prefix whose cumulative
 /// selector confidence stays at or above `cutoff` (at least one proposal).
 fn d2_admit(q: &[f32], cutoff: f32) -> usize {
-    if let Some(fixed) = d2_fixed_cost() {
-        return d2_admit_rate(q, fixed);
-    }
     let mut score = 1.0;
     for (i, &p) in q.iter().enumerate() {
         score *= p;
@@ -1088,35 +1085,6 @@ fn d2_admit(q: &[f32], cutoff: f32) -> usize {
         }
     }
     q.len()
-}
-
-/// `MEMRA_Q4E_D2_FIXED_COST` (verify rows, unset = the confidence cutoff): admit the draft
-/// length that maximizes expected tokens per round cost, with a round costing `fixed` rows
-/// of work plus one per admitted draft row. Expected tokens: one guaranteed plus the sum of
-/// the cumulative confidence products.
-fn d2_fixed_cost() -> Option<f32> {
-    static V: std::sync::OnceLock<Option<f32>> = std::sync::OnceLock::new();
-    *V.get_or_init(|| {
-        std::env::var("MEMRA_Q4E_D2_FIXED_COST")
-            .ok()
-            .and_then(|s| s.parse::<f32>().ok())
-            .filter(|v| v.is_finite() && *v > 0.0)
-    })
-}
-
-fn d2_admit_rate(q: &[f32], fixed: f32) -> usize {
-    let (mut survival, mut expected) = (1.0f32, 1.0f32);
-    let (mut best, mut len) = (expected / fixed, 0usize);
-    for (i, &p) in q.iter().enumerate() {
-        survival *= p;
-        expected += survival;
-        let rate = expected / (fixed + (i + 1) as f32);
-        if rate > best {
-            best = rate;
-            len = i + 1;
-        }
-    }
-    len.max(1)
 }
 
 impl Qwen4ExpGpu {
