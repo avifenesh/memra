@@ -39,7 +39,7 @@ support and serving speed. Each claim lands with its gates and raw receipts. A t
 the release battery passes; the installer takes the latest release, and `main` can run ahead of it.
 
 - **Work in progress: Qwen4-35B-A3B on one RTX 4090:** full 262,144-token context with 8-bit KV and
-  the DFlash2 drafter on a 24 GB card. One request at a time, model card sampling (T 1.0, top_p 0.95,
+  the DFlash2 drafter on a 24 GB card, with image and video input. One request at a time, model card sampling (T 1.0, top_p 0.95,
   top_k 20), decode by domain with the drafter: math up to **399 tok/s**, code 291, chat 244, prose 235,
   Claude Code agent turns 226 (133 to 142 without it);
   231K-token prompt in 113 s. One-command setup, conditions and limits in the
