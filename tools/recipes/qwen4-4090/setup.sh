@@ -6,7 +6,7 @@
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)   # the recipe folder, resolved before any cd
 DIR=${1:-$HOME/qwen4-4090}
-COMMIT=c239598174ee4bbf1737bf088a70c16793a0f82d   # tested serving commit (branch perf/q4-vision-1221)
+COMMIT=6bb765f197b37e0829404e0766d3832e6a11ffd7   # tested serving commit (main)
 mkdir -p "$DIR/models" "$DIR/logs"
 cd "$DIR"
 command -v hf >/dev/null || { echo "install the Hugging Face CLI: pip install -U 'huggingface_hub[cli]'"; exit 1; }
