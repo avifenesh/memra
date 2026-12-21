@@ -1213,6 +1213,31 @@ extern "C" __global__ void rope_neox_f32(float* __restrict__ x, const int* __res
     base[j + half] = x0 * s + x1 * c;
 }
 
+// Interleaved multimodal NeoX RoPE (qwen4_moe image and video prompts): rope_neox_f32 with three
+// positions per token, [t, h, w] at pos3[3 * tok]; pair j takes h when j % 3 == 1 and j < lim_h,
+// w when j % 3 == 2 and j < lim_w, else t (vLLM apply_interleaved_rope, mrope_section [11, 11, 10]
+// -> lim_h 33, lim_w 30). A token with three equal positions rotates exactly as rope_neox_f32.
+extern "C" __global__ void rope_neox_mrope_f32(float* __restrict__ x, const int* __restrict__ pos3,
+                                               int head_dim, int n_dims, int n_heads,
+                                               float theta_scale, float freq_scale,
+                                               int lim_h, int lim_w) {
+    int hd2 = head_dim / 2;
+    int j = threadIdx.x;
+    if (j >= hd2) return;
+    int hr = blockIdx.x;
+    int tok = hr / n_heads;
+    float* base = x + (size_t)hr * head_dim;
+    int half = n_dims / 2;
+    if (j >= half) return;
+    int axis = (j % 3 == 1 && j < lim_h) ? 1 : ((j % 3 == 2 && j < lim_w) ? 2 : 0);
+    float theta = (float)pos3[3 * tok + axis] * powf(theta_scale, (float)j) * freq_scale;
+    float c = cosf(theta), s = sinf(theta);
+    float x0 = base[j];
+    float x1 = base[j + half];
+    base[j]        = x0 * c - x1 * s;
+    base[j + half] = x0 * s + x1 * c;
+}
+
 // The gated-attention q path in one kernel (GB10 prefill lane, 2026-11-07): q_gate_split_f32, then
 // rms_norm_f32_v2 over each q head row, then rope_neox_f32 on the first n_dims dims. One block of
 // blockDim = the rms_norm block per (token, head) row reads the fused [q | gate] head block once:

@@ -30,7 +30,7 @@ use crate::worker::{EngineError, Event, EventSender, ModelCaps, Request, SpecUsa
 use memra_engine::Engine;
 use memra_engine::decode::StopReason;
 use memra_engine::qwen4exp_gpu::{
-    LoadOptions, Q4eSampler, Qwen4ExpGpu, Qwen4ExpSnap, Qwen4ExpState, Tether,
+    LoadOptions, Q4eSampler, Qwen4ExpGpu, Qwen4ExpSnap, Qwen4ExpState, Qwen4Mm, Tether,
 };
 use memra_tokenizer::Tokenizer;
 use std::collections::VecDeque;
@@ -436,6 +436,8 @@ pub fn checkpoint_logits(
     let Up {
         e,
         model,
+        tower,
+        tower_dir,
         tether,
         d2,
     } = bring_up(&cfg)?;
@@ -446,6 +448,8 @@ pub fn checkpoint_logits(
     let up = Up {
         e,
         model,
+        tower,
+        tower_dir,
         tether,
         d2,
     };
@@ -495,6 +499,11 @@ impl Drop for ExitLatch {
 struct Up {
     e: Engine,
     model: Qwen4ExpGpu,
+    /// The vision tower (image and video input), when one is found (`vision_dir`). A request
+    /// that needs more than `LONG_CONTEXT` positions drops it from the device (~1.8 GB on a card
+    /// that needs every byte for a 256K context); the next image request loads it again.
+    tower: Option<memra_engine::vision::VisionTower>,
+    tower_dir: Option<PathBuf>,
     tether: Option<(Tether, usize)>,
     d2: Option<D2Up>,
 }
@@ -504,6 +513,22 @@ struct D2Up {
     draft: memra_engine::dflash::DflashDraft,
     trim: Option<memra_engine::qwen4exp_gpu::HeadTrim>,
     cutoff: f32,
+}
+
+/// Where the route's vision tower lives: `MEMRA_VISION_DIR` when set, else the checkpoint's
+/// sibling `<dir>-vision` holding `outside.safetensors` (the BF16 `model.visual.*` tensors; the
+/// EXL3 export quantizes the tower, so it is extracted from the FP8 or BF16 checkpoint).
+/// `MEMRA_VISION=0` turns image input off.
+fn vision_dir(dir: &Path) -> Option<PathBuf> {
+    if std::env::var("MEMRA_VISION").as_deref() == Ok("0") {
+        return None;
+    }
+    if let Some(d) = std::env::var_os("MEMRA_VISION_DIR").filter(|d| !d.is_empty()) {
+        return Some(PathBuf::from(d));
+    }
+    let name = dir.file_name()?.to_string_lossy();
+    let sib = dir.with_file_name(format!("{name}-vision"));
+    sib.join("outside.safetensors").is_file().then_some(sib)
 }
 
 fn bring_up(cfg: &EngineCfg) -> Result<Up, String> {
@@ -563,6 +588,30 @@ fn bring_up(cfg: &EngineCfg) -> Result<Up, String> {
             held as f64 / (1u64 << 30) as f64
         );
     }
+    // The tower loads before the expert promotion reads free memory, so the promotion budget
+    // leaves room for it.
+    let tower_dir = vision_dir(&cfg.dir);
+    let tower = match tower_dir.as_deref() {
+        Some(dir) => {
+            let t = memra_engine::vision::VisionTower::load(&e, dir).map_err(err)?;
+            if t.out_width() != model.hidden() {
+                return Err(format!(
+                    "vision tower at {} emits {} wide rows; the trunk is {} wide",
+                    dir.display(),
+                    t.out_width(),
+                    model.hidden()
+                ));
+            }
+            eprintln!(
+                "[q4e-serve] {}: image and video input from {}",
+                cfg.name,
+                dir.display()
+            );
+            crate::QWEN4_VISION_SERVING.store(true, std::sync::atomic::Ordering::Release);
+            Some(t)
+        }
+        None => None,
+    };
     let mut freed = 0usize;
     if q::seam_state("trunkw8") == Some(true) {
         freed += model.trunk_w8_diet(&e).map_err(err)?;
@@ -658,6 +707,8 @@ fn bring_up(cfg: &EngineCfg) -> Result<Up, String> {
     Ok(Up {
         e,
         model,
+        tower,
+        tower_dir,
         tether,
         d2,
     })
@@ -779,6 +830,11 @@ struct Prepared {
     req: Box<Request>,
     run: RouteRun,
     prompt: Vec<u32>,
+    /// Image and video units, one per pad run of `prompt`, in order.
+    images: Vec<memra_engine::vision_pre::VisionUnit>,
+    /// The first vision pad row (`usize::MAX` on a text prompt): rows below it have plain
+    /// positions, so restorable points at or below it serve any prompt with the same prefix.
+    vision_at: usize,
     budget: usize,
     sampler: Q4eSampler,
     top_k: usize,
@@ -880,9 +936,11 @@ fn prepare(
             "response_format",
         ));
     }
-    if !req.images.is_empty() {
+    if !req.images.is_empty()
+        && !crate::QWEN4_VISION_SERVING.load(std::sync::atomic::Ordering::Acquire)
+    {
         return Err(EngineError::invalid_param(
-            "image and video parts are not available on the qwen4_moe route",
+            "image and video input is not enabled on this qwen4_moe deployment (no vision tower)",
             "messages",
         ));
     }
@@ -939,6 +997,11 @@ fn render_loop(
         let pr = match prepare(&tok, max_seq, &mut req) {
             Ok((prompt, budget, sampler, top_k)) => Prepared {
                 rendered_at: Instant::now(),
+                images: std::mem::take(&mut req.images),
+                vision_at: prompt
+                    .iter()
+                    .position(|&t| t == Qwen4Mm::IMAGE_PAD || t == Qwen4Mm::VIDEO_PAD)
+                    .unwrap_or(usize::MAX),
                 req,
                 run,
                 prompt,
@@ -972,6 +1035,9 @@ fn pick_slot(
     cache_ns: &str,
     prompt: &[u32],
     need: usize,
+    // the longest restorable prefix this prompt may take: its first vision pad row (the pad ids
+    // say nothing of the image behind them)
+    limit: usize,
 ) -> Option<(usize, usize, Option<usize>)> {
     let mut best: Option<(usize, usize, Option<usize>)> = None;
     for (i, s) in slots.iter().enumerate() {
@@ -991,6 +1057,7 @@ fn pick_slot(
         for (p, cp) in points {
             let n = p.position();
             if n < prompt.len()
+                && n <= limit
                 && p.tokens().len() == n
                 && prompt[..n] == *p.tokens()
                 && best.is_none_or(|(_, b, _)| n > b)
@@ -1214,9 +1281,14 @@ fn serve_loop(
             && let Some(head) = pending.front()
         {
             let need = head.prompt.len() + head.budget + 8;
-            let Some((si, reuse, from_cp)) =
-                pick_slot(&up.model, &slots, &head.req.cache_ns, &head.prompt, need)
-            else {
+            let Some((si, reuse, from_cp)) = pick_slot(
+                &up.model,
+                &slots,
+                &head.req.cache_ns,
+                &head.prompt,
+                need,
+                head.vision_at,
+            ) else {
                 break;
             };
             let mut pr = pending.pop_front().expect("the head exists");
@@ -1274,6 +1346,12 @@ fn serve_loop(
                             if j != si && !s.busy {
                                 s.clear();
                             }
+                        }
+                        if pr.images.is_empty() && up.tower.take().is_some() {
+                            eprintln!(
+                                "[q4e-serve] {}: vision tower released for a {need}-position request",
+                                cfg.name
+                            );
                         }
                         let _ = up.e.gpu.stream().synchronize();
                         up.e.pool_trim_to_zero();
@@ -1337,6 +1415,53 @@ fn serve_loop(
                     return Some(why);
                 }
             };
+            // Every admission sets the state's multimodal side: the vision rows and [t, h, w]
+            // positions of an image prompt, or none (a text prompt in a slot an image prompt
+            // used before).
+            let images = std::mem::take(&mut pr.images);
+            let mm_set =
+                std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| -> Result<(), String> {
+                    let mm = if images.is_empty() {
+                        None
+                    } else {
+                        if up.tower.is_none()
+                            && let Some(dir) = up.tower_dir.as_deref()
+                        {
+                            let t0 = Instant::now();
+                            up.tower = Some(
+                                memra_engine::vision::VisionTower::load(&up.e, dir)
+                                    .map_err(|e| format!("vision tower: {e}"))?,
+                            );
+                            eprintln!(
+                                "[q4e-serve] {}: vision tower loaded again in {:.2}s",
+                                cfg.name,
+                                t0.elapsed().as_secs_f64()
+                            );
+                        }
+                        let tower = up
+                            .tower
+                            .as_ref()
+                            .ok_or("image input without a loaded vision tower")?;
+                        Some(std::sync::Arc::new(
+                            Qwen4Mm::build(&up.e, tower, &pr.prompt, &images, up.model.hidden())
+                                .map_err(|e| e.to_string())?,
+                        ))
+                    };
+                    let st = slots[si]
+                        .state
+                        .as_mut()
+                        .expect("an admitted slot holds a state");
+                    up.model.set_multimodal(st, mm).map_err(|e| e.to_string())
+                }));
+            drop(images);
+            if let Err(why) = mm_set.unwrap_or_else(|_| Err("the vision tower panicked".into())) {
+                slots[si].clear();
+                eprintln!("[q4e-serve] request_id={:?}: {why}", pr.req.request_id);
+                fail_request(&mut pr.req, EngineError::invalid_param(why, "messages"));
+                pr.run.fail();
+                health.end_request();
+                continue;
+            }
             let restore_ms = if reused > 0 {
                 let _ = up.e.gpu.stream().synchronize();
                 t_admit.elapsed().as_secs_f64() * 1e3
@@ -1382,7 +1507,13 @@ fn serve_loop(
                         .collect()
                 })
                 .unwrap_or_default();
-            let snap_at = headers.last().copied().unwrap_or(usize::MAX);
+            // An image prompt saves no point past its first vision pad: the pad ids that a later
+            // prompt would match say nothing of the image behind them.
+            let snap_at = headers
+                .last()
+                .copied()
+                .filter(|&h| h <= pr.vision_at)
+                .unwrap_or(usize::MAX);
             let first_header = headers.first().copied();
             // checkpoints: a conversation's first prefill saves the end of its system part (the
             // first header past the system turn), and every prompt saves the fixed grid points
@@ -1396,12 +1527,14 @@ fn serve_loop(
                     g % CHECKPOINT_EVERY == 0
                         && g < CHECKPOINT_BELOW
                         && g < snap_at
+                        && g <= pr.vision_at
                         && pr.prompt.len() <= LONG_CONTEXT
                 })
                 .collect();
             if let Some(h) = first_header
                 && reused == 0
                 && h < snap_at
+                && h <= pr.vision_at
             {
                 cp_at.push(h);
             }

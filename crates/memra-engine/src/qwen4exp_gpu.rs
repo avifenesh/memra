@@ -1127,6 +1127,9 @@ pub struct Qwen4ExpState {
     tp2: Option<Tp2State>,
     /// Verify-chunk stash (mtp-spec lane), armed by `spec_arm`.
     verify: Option<VerifyStash>,
+    /// The multimodal side of the current prompt (`set_multimodal`): [t, h, w] rope positions
+    /// and the vision rows of its pad runs. `None`: every row's rope position is its index.
+    mm: Option<std::sync::Arc<Qwen4Mm>>,
 }
 
 /// Named-slot device workspace for the forward step (perf lane item 2a: PROFILE-0
@@ -2108,7 +2111,7 @@ fn idx_pf_select_dev(
     pooled_dev_rows: &mut usize,
     base_pos: usize,
     t: usize,
-    pos_off: usize,
+    rope: RopeRows<'_>,
     first_scored: usize,
 ) -> Res<Vec<RowSel>> {
     let overlay = &qsa.overlay;
@@ -2145,7 +2148,7 @@ fn idx_pf_select_dev(
     }
     // Rope rows: the host twin's own table arithmetic (host_rope_table), rows threaded.
     let w = 2 * half;
-    let rope_rows = |positions: &[usize]| -> Vec<f32> {
+    let rope_rows = |positions: &[[usize; 3]]| -> Vec<f32> {
         let mut out = vec![0.0f32; positions.len().max(1) * w];
         let fill = |p0: usize, part: &mut [f32]| {
             for (i, row) in part.chunks_exact_mut(w).enumerate() {
@@ -2171,10 +2174,8 @@ fn idx_pf_select_dev(
         }
         out
     };
-    let qpos: Vec<usize> = (first_scored..t)
-        .map(|qt| base_pos + qt + pos_off)
-        .collect();
-    let bpos: Vec<usize> = (block0..last_complete).map(|b| b * bs + pos_off).collect();
+    let qpos: Vec<[usize; 3]> = (first_scored..t).map(|qt| rope.at(base_pos + qt)).collect();
+    let bpos: Vec<[usize; 3]> = (block0..last_complete).map(|b| rope.at(b * bs)).collect();
     let qrope = rope_rows(&qpos);
     let brope = rope_rows(&bpos);
     let mut norms = Vec::with_capacity(2 * dim);
@@ -4850,17 +4851,286 @@ fn host_rms_norm(x: &mut [f32], width: usize, weight: &[f32], epsilon: f32) {
     }
 }
 
+/// Qwen4's interleaved multimodal rope (vLLM `apply_interleaved_rope`, mrope_section
+/// [11, 11, 10] over the 32 frequency pairs of the 64 rotary dims): pair `c` takes the height
+/// position when `c % 3 == 1` and `c < 33`, the width position when `c % 3 == 2` and `c < 30`,
+/// else the temporal one. A text row has the same position on all three axes, so every pair
+/// reads the same value and the rotation is the plain 1D one bit for bit.
+pub const MROPE_SECTION: [usize; 3] = [11, 11, 10];
+
+#[inline]
+fn mrope_axis(pair: usize) -> usize {
+    if pair % 3 == 1 && pair < 3 * MROPE_SECTION[1] {
+        1
+    } else if pair % 3 == 2 && pair < 3 * MROPE_SECTION[2] {
+        2
+    } else {
+        0
+    }
+}
+
+/// The multimodal side of a prompt (image and video input): the [t, h, w] rope position of
+/// every prompt row, the position delta of every later row, and the vision embedding rows that
+/// replace the pad tokens' embeddings. Built by `Qwen4Mm::build`, set on a state with
+/// `Qwen4ExpGpu::set_multimodal` before its prefill. Rope POSITIONS come from here; the token
+/// INDEX (KV rows, masks, windows, indexer blocks) stays the cache row.
+pub struct Qwen4Mm {
+    /// [t, h, w] per prompt row `0..pos3.len()`.
+    pub pos3: Vec<[u32; 3]>,
+    /// Rows past the table sit at `row + delta` on every axis (vLLM's mrope_position_delta).
+    pub delta: i64,
+    /// Vision rows spliced over the pad tokens' embeddings at forward entry (prompt rows).
+    pub overlay: Option<crate::vision::EmbedOverlay>,
+}
+
+impl Qwen4Mm {
+    /// Image pad token (`<|image_pad|>`) and video pad token (`<|video_pad|>`) of Qwen4.
+    pub const IMAGE_PAD: u32 = 248056;
+    pub const VIDEO_PAD: u32 = 248057;
+
+    /// The multimodal side of prompt `ids`: every pad run (an image, or one temporal group of a
+    /// video) is matched in order with its unit of `units`, run through `tower` (one forward
+    /// per unit: video groups attend frame-locally, `VisionTower::forward_seq`) and placed over
+    /// the run's rows, and the [t, h, w] rope table is built from the runs' merged grids. A run
+    /// whose length or pad kind disagrees with its unit refuses (literal pad text in a message).
+    pub fn build(
+        e: &Engine,
+        tower: &crate::vision::VisionTower,
+        ids: &[u32],
+        units: &[crate::vision_pre::VisionUnit],
+        hidden: usize,
+    ) -> Res<Self> {
+        if tower.out_width() != hidden {
+            return Err(format!(
+                "vision tower emits {} wide rows; the trunk is {hidden} wide",
+                tower.out_width()
+            )
+            .into());
+        }
+        let mut runs: Vec<(usize, usize, u32)> = Vec::new();
+        let mut i = 0;
+        while i < ids.len() {
+            let id = ids[i];
+            if id == Self::IMAGE_PAD || id == Self::VIDEO_PAD {
+                let start = i;
+                while i < ids.len() && ids[i] == id {
+                    i += 1;
+                }
+                runs.push((start, i - start, id));
+            } else {
+                i += 1;
+            }
+        }
+        if runs.len() != units.len() {
+            return Err(format!(
+                "prompt carries {} vision pad run(s) but the request has {} unit(s); literal pad \
+                 tokens in message text are not allowed",
+                runs.len(),
+                units.len()
+            )
+            .into());
+        }
+        let total: usize = units.iter().map(|u| u.prep.n_tokens()).sum();
+        let mut rows = e.uninit(total.max(1) * hidden)?;
+        let mut spans = Vec::with_capacity(runs.len());
+        let mut grids = Vec::with_capacity(runs.len());
+        let mut off = 0usize;
+        for (&(start, len, id), unit) in runs.iter().zip(units) {
+            let want = if unit.video.is_some() {
+                Self::VIDEO_PAD
+            } else {
+                Self::IMAGE_PAD
+            };
+            let n = unit.prep.n_tokens();
+            if id != want || len != n {
+                return Err(format!(
+                    "vision pad run at token {start} ({len} rows) does not match its unit \
+                     ({n} rows, {})",
+                    if unit.video.is_some() {
+                        "video"
+                    } else {
+                        "image"
+                    }
+                )
+                .into());
+            }
+            let emb = tower.forward(e, &unit.prep.patches, unit.prep.gh, unit.prep.gw)?;
+            e.dtod_copy_into(&emb, &mut rows, off * hidden)?;
+            spans.push((start, off, n));
+            let m = crate::vision::V_MERGE;
+            grids.push((start, unit.prep.gh / m, unit.prep.gw / m));
+            off += n;
+        }
+        let (pos3, delta) = Self::positions(ids.len(), &grids)?;
+        Ok(Self {
+            pos3,
+            delta,
+            overlay: Some(crate::vision::EmbedOverlay::new(e, rows, spans)?),
+        })
+    }
+
+    /// vLLM `Qwen3VLForConditionalGeneration._get_mrope_input_positions`: text runs advance
+    /// (p, p, p); a pad run (one image, or one temporal group of a video) of merged grid
+    /// `(gh, gw)` (the patch grid / 2) sits at (st, st + row, st + col) and moves `st` on by
+    /// `max(gh, gw)`. `runs` lists every pad run as (first row, merged gh, merged gw), in
+    /// prompt order; each run must hold exactly `gh * gw` rows.
+    pub fn positions(
+        len: usize,
+        runs: &[(usize, usize, usize)],
+    ) -> Result<(Vec<[u32; 3]>, i64), String> {
+        let mut out: Vec<[u32; 3]> = Vec::with_capacity(len);
+        let mut st = 0usize; // next prompt row
+        let mut st_idx = 0usize; // next rope position
+        for &(start, gh, gw) in runs {
+            if start < st || start + gh * gw > len || gh == 0 || gw == 0 {
+                return Err(format!(
+                    "mrope: vision run at row {start} ({gh}x{gw}) does not fit the prompt"
+                ));
+            }
+            for i in 0..start - st {
+                let p = (st_idx + i) as u32;
+                out.push([p, p, p]);
+            }
+            st_idx += start - st;
+            for r in 0..gh {
+                for c in 0..gw {
+                    out.push([st_idx as u32, (st_idx + r) as u32, (st_idx + c) as u32]);
+                }
+            }
+            st_idx += gh.max(gw);
+            st = start + gh * gw;
+        }
+        for i in 0..len - st {
+            let p = (st_idx + i) as u32;
+            out.push([p, p, p]);
+        }
+        let max = out
+            .iter()
+            .flat_map(|p| p.iter())
+            .copied()
+            .max()
+            .unwrap_or(0) as i64;
+        let delta = if len == 0 { 0 } else { max + 1 - len as i64 };
+        Ok((out, delta))
+    }
+
+    /// The rope position of cache row `row`.
+    #[inline]
+    pub fn at(&self, row: usize) -> [usize; 3] {
+        match self.pos3.get(row) {
+            Some(p) => [p[0] as usize, p[1] as usize, p[2] as usize],
+            None => {
+                let p = (row as i64 + self.delta) as usize;
+                [p, p, p]
+            }
+        }
+    }
+}
+
+/// Where the rope of cache row `row` sits: `row + off` on every axis (`off` 1 on the MTP
+/// draft, 0 on the trunk), or the multimodal table of the state's prompt.
+#[derive(Clone, Copy)]
+struct RopeRows<'a> {
+    off: usize,
+    mm: Option<&'a Qwen4Mm>,
+}
+
+impl<'a> RopeRows<'a> {
+    const fn plain(off: usize) -> Self {
+        Self { off, mm: None }
+    }
+
+    fn of(mm: Option<&'a Qwen4Mm>) -> Self {
+        Self { off: 0, mm }
+    }
+
+    #[inline]
+    fn at(&self, row: usize) -> [usize; 3] {
+        match self.mm {
+            None => [row + self.off; 3],
+            Some(m) => m.at(row + self.off),
+        }
+    }
+}
+
+/// Upload rows `base..base + t`'s rope positions and rotate `x` ([t, n_heads, head_dim])
+/// in place: the plain kernels with one position a row when every row is a text row (the
+/// historical program), the mrope kernel with three a row otherwise.
+#[allow(clippy::too_many_arguments)] // allow: the rope kernels' own geometry, passed through
+fn rope_rows_dev(
+    e: &Engine,
+    ws: &mut StepPool,
+    qsa: &QsaW,
+    rope: &[[usize; 3]],
+    q: &mut CudaSlice<f32>,
+    k: &mut CudaSlice<f32>,
+    hd: usize,
+    n_rot: usize,
+    nh: usize,
+    nkv: usize,
+    base: f32,
+) -> Res<()> {
+    let t = rope.len();
+    if rope.iter().all(|p| p[0] == p[1] && p[1] == p[2]) {
+        let positions: Vec<i32> = rope.iter().map(|p| p[0] as i32).collect();
+        let pos_dev = ws.take_i32(e, "qsa.pos", &positions, 0)?;
+        if let Some(yarn) = qsa.yarn.as_ref() {
+            e.rope_neox_ffm(
+                q,
+                &pos_dev,
+                hd,
+                n_rot,
+                nh,
+                t,
+                base,
+                1.0,
+                &yarn.ff,
+                yarn.mscale,
+            )?;
+            e.rope_neox_ffm(
+                k,
+                &pos_dev,
+                hd,
+                n_rot,
+                nkv,
+                t,
+                base,
+                1.0,
+                &yarn.ff,
+                yarn.mscale,
+            )?;
+        } else {
+            e.rope_neox(q, &pos_dev, hd, n_rot, nh, t, base, 1.0)?;
+            e.rope_neox(k, &pos_dev, hd, n_rot, nkv, t, base, 1.0)?;
+        }
+        ws.put_i32("qsa.pos", pos_dev);
+        return Ok(());
+    }
+    if qsa.yarn.is_some() {
+        return Err("qwen4exp_gpu: multimodal rope with YaRN factors is not supported".into());
+    }
+    let pos3: Vec<i32> = rope.iter().flat_map(|p| p.map(|v| v as i32)).collect();
+    let pos_dev = ws.take_i32(e, "qsa.pos3", &pos3, 0)?;
+    let (lim_h, lim_w) = (3 * MROPE_SECTION[1], 3 * MROPE_SECTION[2]);
+    e.rope_neox_mrope(q, &pos_dev, hd, n_rot, nh, t, base, lim_h, lim_w)?;
+    e.rope_neox_mrope(k, &pos_dev, hd, n_rot, nkv, t, base, lim_h, lim_w)?;
+    ws.put_i32("qsa.pos3", pos_dev);
+    Ok(())
+}
+
 /// memra_reference `apply_rope_at_position` twin (NeoX split-half). `yarn` = the shared
 /// (divisor table, mscale) pair when the plan carries YaRN factors — identical divisor
 /// semantics to the reference (`frequency / divisor`, cos/sin scaled by mscale); `None`
 /// keeps the historical byte-exact plain path.
+/// `position` is [t, h, w]: `mrope_axis` picks each pair's axis (a text row has the same
+/// value on all three).
 fn host_rope_at(
     values: &mut [f32],
     head_dim: usize,
     dimensions: usize,
     base: f32,
     yarn: Option<(&[f32], f32)>,
-    position: usize,
+    position: [usize; 3],
 ) {
     let dimensions = dimensions.min(head_dim) / 2 * 2;
     let half = dimensions / 2;
@@ -4871,7 +5141,7 @@ fn host_rope_at(
                 Some((ff, _)) => frequency / ff[index],
                 None => frequency,
             };
-            let angle = position as f32 * frequency;
+            let angle = position[mrope_axis(index)] as f32 * frequency;
             let (sin, cos) = angle.sin_cos();
             let (sin, cos) = match yarn {
                 Some((_, mscale)) => (sin * mscale, cos * mscale),
@@ -4892,7 +5162,7 @@ fn host_rope_table(
     dimensions: usize,
     base: f32,
     yarn: Option<(&[f32], f32)>,
-    position: usize,
+    position: [usize; 3],
 ) -> Vec<f32> {
     let dimensions = dimensions.min(head_dim) / 2 * 2;
     let half = dimensions / 2;
@@ -4903,7 +5173,7 @@ fn host_rope_table(
             Some((ff, _)) => frequency / ff[index],
             None => frequency,
         };
-        let angle = position as f32 * frequency;
+        let angle = position[mrope_axis(index)] as f32 * frequency;
         let (sin, cos) = angle.sin_cos();
         let (sin, cos) = match yarn {
             Some((_, mscale)) => (sin * mscale, cos * mscale),
@@ -4942,7 +5212,7 @@ fn idx_dec_select_dev_rows(
     pooled_dev: &mut Option<CudaSlice<f32>>,
     pooled_dev_rows: &mut usize,
     base_pos: usize,
-    pos_off: usize,
+    rope: RopeRows<'_>,
     t: usize,
     all_pos: &mut CudaSlice<i32>,
 ) -> Res<Vec<usize>> {
@@ -4977,16 +5247,10 @@ fn idx_dec_select_dev_rows(
             rope_dims,
             base,
             yarn,
-            base_pos + i + pos_off,
+            rope.at(base_pos + i),
         ));
         match new_block {
-            Some(b) => tab.extend(host_rope_table(
-                dim,
-                rope_dims,
-                base,
-                yarn,
-                b * bs + pos_off,
-            )),
+            Some(b) => tab.extend(host_rope_table(dim, rope_dims, base, yarn, rope.at(b * bs))),
             None => tab.extend(std::iter::repeat_n(0.0f32, 2 * half)),
         }
         let tab_dev = ws.take_f32_h2d(e, "idxdec.tab", &tab, 0)?;
@@ -5152,7 +5416,7 @@ fn idx_dec_select_dev(
     raw_keys: &mut IdxRawCache,
     pooled_keys: &mut Vec<f32>,
     base_pos: usize,
-    pos_off: usize,
+    rope: RopeRows<'_>,
 ) -> Res<usize> {
     let overlay = &qsa.overlay;
     let heads = overlay.query_heads as usize;
@@ -5174,16 +5438,10 @@ fn idx_dec_select_dev(
         rope_dims,
         base,
         yarn,
-        base_pos + pos_off,
+        rope.at(base_pos),
     ));
     match new_block {
-        Some(b) => tab.extend(host_rope_table(
-            dim,
-            rope_dims,
-            base,
-            yarn,
-            b * bs + pos_off,
-        )),
+        Some(b) => tab.extend(host_rope_table(dim, rope_dims, base, yarn, rope.at(b * bs))),
         None => tab.extend(std::iter::repeat_n(0.0f32, 2 * half)),
     }
     let tab_dev = ws.take_f32_h2d(e, "idxdec.tab", &tab, 0)?;
@@ -5317,7 +5575,7 @@ fn idx_dec_select_dev(
             rope_dims,
             base,
             yarn,
-            pos_off,
+            rope,
         );
         let mut bad = 0u32;
         if let Some(b) = new_block {
@@ -5334,7 +5592,7 @@ fn idx_dec_select_dev(
         }
         let mut query = e.dtoh_view(&idx_proj.slice(0..heads * dim))?.to_vec();
         host_rms_norm(&mut query, dim, &qsa.idx_q_norm, eps);
-        host_rope_at(&mut query, dim, rope_dims, base, yarn, base_pos + pos_off);
+        host_rope_at(&mut query, dim, rope_dims, base, yarn, rope.at(base_pos));
         let q_back = e.dtoh_view(&q_dev.slice(0..heads * dim))?;
         if q_back
             .iter()
@@ -5429,7 +5687,7 @@ fn extend_pooled_keys(
     rope_dims: usize,
     rope_base: f32,
     yarn: Option<(&[f32], f32)>,
-    pos_off: usize,
+    rope: RopeRows<'_>,
 ) {
     let complete_total = raw_keys.rows(head_dim) / block_size;
     let cached = pooled_keys.len() / head_dim;
@@ -5455,7 +5713,7 @@ fn extend_pooled_keys(
             rope_dims,
             rope_base,
             yarn,
-            start + pos_off,
+            rope.at(start),
         );
         pooled_keys.extend_from_slice(&pooled);
     }
@@ -5598,8 +5856,9 @@ fn indexer_select_rows(
     exact: bool,
     // Rope-position offset: cache row i carries absolute position i + pos_off. 0 for
     // the trunk; 1 for the MTP draft, whose row i holds TARGET position i + 1
-    // (position 0 never enters the draft — SGLang alignment, SEMANTICS.md §MTP).
-    pos_off: usize,
+    // (position 0 never enters the draft — SGLang alignment, SEMANTICS.md §MTP). A
+    // multimodal prompt's rows take their [t, h, w] positions from its table.
+    rope: RopeRows<'_>,
 ) -> Res<Vec<RowSel>> {
     let heads = overlay.query_heads as usize;
     let head_dim = overlay.head_dim as usize;
@@ -5619,7 +5878,7 @@ fn indexer_select_rows(
         rope_dims,
         rope_base,
         yarn,
-        pos_off,
+        rope,
     );
     let threads = std::thread::available_parallelism()
         .map(|n| n.get())
@@ -5682,7 +5941,7 @@ fn indexer_select_rows(
                     rope_dims,
                     rope_base,
                     yarn,
-                    base_pos + qt + pos_off,
+                    rope.at(base_pos + qt),
                 );
             };
             if scored_rows.len() >= 64 {
@@ -5860,7 +6119,7 @@ fn indexer_select_rows(
     let pooled_ref: &[f32] = pooled_keys;
     let select_row = |qt: usize, threads_in_row: usize| -> RowSel {
         let row = base_pos + qt;
-        let position = row + pos_off;
+        let position = rope.at(row);
         let visible = row + 1;
         let complete = visible / block_size;
         // Structural fast path (perf lane, semantic no-op): with complete <= budget the
@@ -14565,6 +14824,11 @@ impl Qwen4ExpGpu {
         self.vocab
     }
 
+    /// Trunk hidden width (the vision tower's output width must match it).
+    pub fn hidden(&self) -> usize {
+        self.hidden
+    }
+
     pub fn for_generation(mut self, e: &Engine, tokens: usize) -> Res<Self> {
         if tokens == 0 || tokens > self.vocab || self.mtp_dev1.is_some() {
             return Err("invalid generation vocabulary or device placement".into());
@@ -15330,6 +15594,7 @@ impl Qwen4ExpGpu {
             graphs: StepGraphs::default(),
             tp2: None,
             verify: None,
+            mm: None,
         })
     }
 
@@ -15684,6 +15949,8 @@ impl Qwen4ExpGpu {
             && capture.is_none()
             && taps.is_none()
             && state.verify.is_none();
+        let mm = state.mm.clone();
+        let rope = RopeRows::of(mm.as_deref());
         let tokens = &state.tokens;
         let ws = &mut state.ws;
         // Verify instrument (mtp-spec lane): while armed, capture the final wide rows
@@ -15766,7 +16033,12 @@ impl Qwen4ExpGpu {
                 embedded[row * hidden..(row + 1) * hidden]
                     .copy_from_slice(&self.embed_host[token * hidden..(token + 1) * hidden]);
             }
-            let embedded_dev = ws.take_f32_h2d(e, "entry.embed", &embedded, cap * hidden)?;
+            let mut embedded_dev = ws.take_f32_h2d(e, "entry.embed", &embedded, cap * hidden)?;
+            // Image and video rows replace their pad tokens' embeddings before the copy into
+            // every stream (the PLE n-gram lookups keep reading the pad ids, as vLLM does).
+            if let Some(ov) = mm.as_ref().and_then(|m| m.overlay.as_ref()) {
+                ov.splice_into(e, &mut embedded_dev, base_pos, t, hidden)?;
+            }
             let mut planes: Vec<CudaSlice<f32>> = Vec::with_capacity(self.streams);
             for s in 0..self.streams {
                 let mut plane = ws.take_f32(e, PLANE_SLOTS[s], t * hidden, cap * hidden)?;
@@ -15841,7 +16113,7 @@ impl Qwen4ExpGpu {
                             &mut lstate.mixer,
                             base_pos,
                             t,
-                            0,
+                            rope,
                             exact,
                             QsaPhase::Mid,
                         )?;
@@ -15858,7 +16130,7 @@ impl Qwen4ExpGpu {
                             &mut lstate.mixer,
                             base_pos,
                             t,
-                            0,
+                            rope,
                             exact,
                             QsaPhase::Post,
                         )?
@@ -15939,7 +16211,7 @@ impl Qwen4ExpGpu {
                                 &mut lstate.mixer,
                                 base_pos,
                                 t,
-                                0,
+                                rope,
                                 exact,
                                 QsaPhase::Pre,
                             )?;
@@ -15958,7 +16230,7 @@ impl Qwen4ExpGpu {
                                 &mut lstate.mixer,
                                 base_pos,
                                 t,
-                                0,
+                                rope,
                                 exact,
                                 QsaPhase::All,
                             )?
@@ -16825,6 +17097,7 @@ impl Qwen4ExpGpu {
         planes: &mut [CudaSlice<f32>],
         tokens: &[u32],
         base_pos: usize,
+        rope: RopeRows<'_>,
     ) -> Res<()> {
         if let (Some(ple), Some(ple_state)) = (layer.ple.as_ref(), lstate.ple.as_mut()) {
             self.ple_block(
@@ -16852,7 +17125,7 @@ impl Qwen4ExpGpu {
                     &mut lstate.mixer,
                     base_pos,
                     1,
-                    0,
+                    rope,
                     false,
                     QsaPhase::All,
                 )?
@@ -17081,6 +17354,8 @@ impl Qwen4ExpGpu {
             graphs.a = (0..self.layers.len()).map(|_| None).collect();
             graphs.b = (0..self.layers.len()).map(|_| None).collect();
         }
+        let mm = state.mm.clone();
+        let rope = RopeRows::of(mm.as_deref());
         let ws = &mut state.ws;
         let tokens = &state.tokens;
         for (li, (layer, lstate)) in self.layers.iter().zip(state.layers.iter_mut()).enumerate() {
@@ -17097,12 +17372,23 @@ impl Qwen4ExpGpu {
                             &mut planes,
                             tokens,
                             base_pos,
+                            rope,
                         )
                     })?);
                 }
                 graphs.a[li].as_ref().unwrap().0.launch()?;
             } else {
-                self.layer_interior(e, ws, &ptrs, layer, lstate, &mut planes, tokens, base_pos)?;
+                self.layer_interior(
+                    e,
+                    ws,
+                    &ptrs,
+                    layer,
+                    lstate,
+                    &mut planes,
+                    tokens,
+                    base_pos,
+                    rope,
+                )?;
             }
             let b_ok = matches!(&layer.moe.bank.gate, BankHalf::Exl3(_))
                 || moe_sel_path_on()
@@ -17202,7 +17488,7 @@ impl Qwen4ExpGpu {
         mut idx_audit: Option<&mut Box<IdxAudit>>,
         base_pos: usize,
         t: usize,
-        pos_off: usize,
+        rope: RopeRows<'_>,
         exact: bool,
     ) -> Res<Vec<RowSel>> {
         let hidden = self.hidden;
@@ -17489,7 +17775,7 @@ impl Qwen4ExpGpu {
                     pooled_dev_rows,
                     base_pos,
                     t,
-                    pos_off,
+                    rope,
                     first_scored,
                 )
             })?;
@@ -17513,7 +17799,7 @@ impl Qwen4ExpGpu {
                     t,
                     t_kv,
                     false,
-                    pos_off,
+                    rope,
                 )?;
                 let last_complete = t_kv / block_size;
                 let mirror = pooled_dev.as_ref().ok_or("idxpf check: no mirror")?;
@@ -17573,7 +17859,7 @@ impl Qwen4ExpGpu {
                     pooled_dev,
                     pooled_dev_rows,
                     base_pos,
-                    pos_off,
+                    rope,
                     t,
                     &mut all_pos,
                 )?;
@@ -17593,7 +17879,7 @@ impl Qwen4ExpGpu {
                     raw_keys,
                     pooled_keys,
                     base_pos + i,
-                    pos_off,
+                    rope,
                 )?;
                 let p = ws.take_i32_slot(e, "qsa.devpos", c, 0)?;
                 {
@@ -17630,7 +17916,7 @@ impl Qwen4ExpGpu {
                 raw_keys,
                 pooled_keys,
                 base_pos,
-                pos_off,
+                rope,
             )?;
             ws.put_f32("qsa.idxp", idx_proj);
             ws.dev_sel = Some(count);
@@ -17687,7 +17973,7 @@ impl Qwen4ExpGpu {
                     t,
                     t_kv,
                     exact,
-                    pos_off,
+                    rope,
                 )
             })?;
             // Audit compare: recompute every scored row's selection from the f32 twin
@@ -17716,7 +18002,7 @@ impl Qwen4ExpGpu {
                         t,
                         t_kv,
                         exact,
-                        pos_off,
+                        rope,
                     )?;
                     use std::sync::atomic::Ordering::Relaxed;
                     for (a, b) in sels.iter().zip(&twin_sels) {
@@ -17751,9 +18037,10 @@ impl Qwen4ExpGpu {
         mstate: &mut MixerState,
         base_pos: usize,
         t: usize,
-        // Rope/indexer position offset (0 = trunk; 1 = the MTP draft, see
-        // `indexer_select_rows`). Causality stays cache-row based either way.
-        pos_off: usize,
+        // Rope/indexer positions (row + 0 on the trunk, row + 1 on the MTP draft, see
+        // `indexer_select_rows`; a multimodal prompt's [t, h, w] table). Causality stays cache-row
+        // based either way.
+        rope: RopeRows<'_>,
         // Verify-exact rows (mtp-spec): per-token indexer-projection launches — the
         // one cuBLASLt op in this path whose m > 1 algorithm may differ from the
         // decode-shape GEMV; m == 1 per token keeps rows bit-identical to decode.
@@ -17949,38 +18236,10 @@ impl Qwen4ExpGpu {
                 ws.put_f32("qsa.v", v_new);
                 return Ok(None);
             }
-            let positions: Vec<i32> = (0..t).map(|i| (base_pos + i + pos_off) as i32).collect();
-            let pos_dev = ws.take_i32(e, "qsa.pos", &positions, 0)?;
-            if let Some(yarn) = qsa.yarn.as_ref() {
-                e.rope_neox_ffm(
-                    &mut q,
-                    &pos_dev,
-                    hd,
-                    n_rot,
-                    nh,
-                    t,
-                    base,
-                    1.0,
-                    &yarn.ff,
-                    yarn.mscale,
-                )?;
-                e.rope_neox_ffm(
-                    &mut k_new,
-                    &pos_dev,
-                    hd,
-                    n_rot,
-                    nkv,
-                    t,
-                    base,
-                    1.0,
-                    &yarn.ff,
-                    yarn.mscale,
-                )?;
-            } else {
-                e.rope_neox(&mut q, &pos_dev, hd, n_rot, nh, t, base, 1.0)?;
-                e.rope_neox(&mut k_new, &pos_dev, hd, n_rot, nkv, t, base, 1.0)?;
-            }
-            ws.put_i32("qsa.pos", pos_dev);
+            let positions: Vec<[usize; 3]> = (0..t).map(|i| rope.at(base_pos + i)).collect();
+            rope_rows_dev(
+                e, ws, qsa, &positions, &mut q, &mut k_new, hd, n_rot, nh, nkv, base,
+            )?;
             // Explicit lengths: workspace slots may be larger than this chunk.
             match kv {
                 QsaKvStore::F32 { k, v } => {
@@ -18026,7 +18285,7 @@ impl Qwen4ExpGpu {
             idx_audit.as_mut(),
             base_pos,
             t,
-            pos_off,
+            rope,
             exact,
         )?;
         ws.dev_sel_ok = false;
@@ -18875,38 +19134,16 @@ impl Qwen4ExpGpu {
         } else {
             k_new
         };
-        let positions: Vec<i32> = base.iter().map(|&p| p as i32).collect();
-        let pos_dev = ws.take_i32(e, "qsa.pos", &positions, 0)?;
-        if let Some(yarn) = qsa.yarn.as_ref() {
-            e.rope_neox_ffm(
-                &mut q,
-                &pos_dev,
-                hd,
-                n_rot,
-                nh,
-                t,
-                rbase,
-                1.0,
-                &yarn.ff,
-                yarn.mscale,
-            )?;
-            e.rope_neox_ffm(
-                &mut k_new,
-                &pos_dev,
-                hd,
-                n_rot,
-                nkv,
-                t,
-                rbase,
-                1.0,
-                &yarn.ff,
-                yarn.mscale,
-            )?;
-        } else {
-            e.rope_neox(&mut q, &pos_dev, hd, n_rot, nh, t, rbase, 1.0)?;
-            e.rope_neox(&mut k_new, &pos_dev, hd, n_rot, nkv, t, rbase, 1.0)?;
-        }
-        ws.put_i32("qsa.pos", pos_dev);
+        let mms: Vec<Option<std::sync::Arc<Qwen4Mm>>> =
+            states.iter().map(|st| st.mm.clone()).collect();
+        let positions: Vec<[usize; 3]> = base
+            .iter()
+            .zip(&mms)
+            .map(|(&p, mm)| RopeRows::of(mm.as_deref()).at(p))
+            .collect();
+        rope_rows_dev(
+            e, ws, qsa, &positions, &mut q, &mut k_new, hd, n_rot, nh, nkv, rbase,
+        )?;
         let scale = match qsa.attn.scale {
             memra_gguf::model_plan::AttentionScale::InverseSqrtKeyDim => 1.0 / (hd as f32).sqrt(),
             memra_gguf::model_plan::AttentionScale::Fixed(scale) => scale,
@@ -18965,7 +19202,7 @@ impl Qwen4ExpGpu {
                 idx_audit.as_mut(),
                 base_pos,
                 1,
-                0,
+                RopeRows::of(mms[b].as_deref()),
                 false,
             )?;
             ws.dev_sel_ok = false;
@@ -21701,6 +21938,7 @@ impl Qwen4ExpGpu {
                 let mut mrow = ws.take_f32(e, "batch.mix.in", hidden, hidden)?;
                 for (bi, st) in states.iter_mut().enumerate() {
                     e.copy_range_into(&mut mrow, 0, &mixed, bi * hidden, hidden)?;
+                    let mm = st.mm.clone();
                     let mstate = &mut st.layers[li].mixer;
                     let out = match &layer.mixer {
                         MixerW::Qsa(qsa) => self
@@ -21713,7 +21951,7 @@ impl Qwen4ExpGpu {
                                 mstate,
                                 base[bi],
                                 1,
-                                0,
+                                RopeRows::of(mm.as_deref()),
                                 false,
                                 QsaPhase::All,
                             )?
@@ -22497,7 +22735,7 @@ impl Qwen4ExpGpu {
                 &mut dstate.mixer,
                 base,
                 t,
-                pos_off,
+                RopeRows::plain(pos_off),
                 false,
                 QsaPhase::All,
             )
@@ -22934,6 +23172,49 @@ struct SnapLayer {
 
 impl Qwen4ExpGpu {
     /// Snapshot `state` at its current position (see `Qwen4ExpSnap`).
+    /// Set the multimodal side of the prompt `state` is about to prefill (image and video
+    /// input: [t, h, w] rope positions and the vision rows of its pad runs), or clear it
+    /// (`None`, a text prompt: every row's rope position is its index, the historical program).
+    /// The table covers prompt rows only; every later row sits at `row + delta`.
+    pub fn set_multimodal(
+        &self,
+        state: &mut Qwen4ExpState,
+        mm: Option<std::sync::Arc<Qwen4Mm>>,
+    ) -> Res<()> {
+        if let Some(m) = mm.as_ref() {
+            if state.tp2.is_some() {
+                return Err(
+                    "qwen4exp_gpu: image and video prompts run on the single-card route".into(),
+                );
+            }
+            for layer in &self.layers {
+                if let MixerW::Qsa(qsa) = &layer.mixer {
+                    if qsa.yarn.is_some() {
+                        return Err("qwen4exp_gpu: multimodal rope with YaRN factors".into());
+                    }
+                    let pairs = qsa.attn.rope.dimensions as usize / 2;
+                    if pairs != MROPE_SECTION.iter().sum::<usize>() {
+                        return Err(format!(
+                            "qwen4exp_gpu: {pairs} rope pairs do not match mrope_section {MROPE_SECTION:?}"
+                        )
+                        .into());
+                    }
+                }
+            }
+            if let Some(ov) = m.overlay.as_ref() {
+                let rows: usize = ov.spans.iter().map(|s| s.2).sum();
+                if ov.rows.len() < rows * self.hidden {
+                    return Err("qwen4exp_gpu: vision overlay is narrower than the trunk".into());
+                }
+                if ov.spans.iter().any(|s| s.0 + s.2 > m.pos3.len()) {
+                    return Err("qwen4exp_gpu: vision rows past the prompt's position table".into());
+                }
+            }
+        }
+        state.mm = mm;
+        Ok(())
+    }
+
     pub fn snapshot(&self, e: &Engine, state: &Qwen4ExpState) -> Res<Qwen4ExpSnap> {
         if state.tp2.is_some() {
             return Err("qwen4exp_gpu: snapshot of a TP2 state".into());
@@ -27359,6 +27640,11 @@ impl Qwen4ExpGpu {
         token: u32,
         state: &mut Qwen4ExpState,
     ) -> Res<Vec<f32>> {
+        if state.mm.is_some() {
+            return Err(
+                "qwen4exp_gpu tp2: image and video prompts run on the single-card route".into(),
+            );
+        }
         if !trunk_bf16_on() || !hc_fused_gate_on() {
             return Err(
                 "qwen4exp_gpu tp2: requires set_trunk_bf16(true) and set_hc_fused_gate(true) \
@@ -27637,7 +27923,7 @@ impl Qwen4ExpGpu {
                             idx_audit.as_mut(),
                             base_pos,
                             1,
-                            0,
+                            RopeRows::plain(0),
                             false,
                         )?;
                         ws0.put_f32("hc.mixed", mixed0);
@@ -28207,6 +28493,11 @@ impl Qwen4ExpGpu {
         if ids.is_empty() || chunk == 0 {
             return Err("qwen4exp_gpu: prefill_extend_tp2 needs ids and a chunk size".into());
         }
+        if state.mm.is_some() {
+            return Err(
+                "qwen4exp_gpu tp2: image and video prompts run on the single-card route".into(),
+            );
+        }
         let mut last = Vec::new();
         for piece in ids.chunks(chunk) {
             let is_last =
@@ -28497,7 +28788,7 @@ impl Qwen4ExpGpu {
                             idx_audit.as_mut(),
                             base_pos,
                             t,
-                            0,
+                            RopeRows::plain(0),
                             false,
                         )?;
                         ws0.put_f32("hc.mixed", mixed0);
@@ -29658,6 +29949,61 @@ mod sel_group_tests {
 // coverage at all before this lane (`qwen4exp_gpu.rs` carried no test module).
 //
 // Lane: research/qwen4exp-bringup-20260829/ep2/EP2-DESIGN.md.
+#[cfg(test)]
+mod mrope_tests {
+    use super::{Qwen4Mm, host_rope_table, mrope_axis};
+
+    /// vLLM's layout on a small prompt: two text rows, a 2x3 merged image, two text rows.
+    #[test]
+    fn positions_follow_the_vllm_rule() {
+        let (pos, delta) = Qwen4Mm::positions(10, &[(2, 2, 3)]).unwrap();
+        let want: Vec<[u32; 3]> = vec![
+            [0, 0, 0],
+            [1, 1, 1],
+            [2, 2, 2],
+            [2, 2, 3],
+            [2, 2, 4],
+            [2, 3, 2],
+            [2, 3, 3],
+            [2, 3, 4],
+            [5, 5, 5],
+            [6, 6, 6],
+        ];
+        assert_eq!(pos, want);
+        assert_eq!(delta, -3);
+        let m = Qwen4Mm {
+            pos3: pos,
+            delta,
+            overlay: None,
+        };
+        assert_eq!(m.at(10), [7, 7, 7]);
+        // a text prompt: the table is the index and the delta is zero
+        let (pos, delta) = Qwen4Mm::positions(4, &[]).unwrap();
+        assert_eq!(pos, vec![[0, 0, 0], [1, 1, 1], [2, 2, 2], [3, 3, 3]]);
+        assert_eq!(delta, 0);
+        assert!(Qwen4Mm::positions(5, &[(2, 2, 2)]).is_err());
+    }
+
+    /// mrope_section [11, 11, 10] interleaved, and equal axes give the plain table bit for bit.
+    #[test]
+    fn interleaved_axes_and_text_identity() {
+        let axes: Vec<usize> = (0..32).map(mrope_axis).collect();
+        assert_eq!(&axes[..6], &[0, 1, 2, 0, 1, 2]);
+        assert_eq!(axes.iter().filter(|&&a| a == 1).count(), 11);
+        assert_eq!(axes.iter().filter(|&&a| a == 2).count(), 10);
+        assert_eq!(&axes[30..], &[0, 1]);
+        let a = host_rope_table(256, 64, 1e7, None, [1234, 1234, 1234]);
+        let mut b = vec![0.0f32; 64];
+        for i in 0..32 {
+            let f = 1e7f32.powf(-2.0 * i as f32 / 64.0);
+            let (s, c) = (1234.0 * f).sin_cos();
+            b[i] = c;
+            b[32 + i] = s;
+        }
+        assert!(a.iter().zip(&b).all(|(x, y)| x.to_bits() == y.to_bits()));
+    }
+}
+
 #[cfg(test)]
 mod tp2_placement_tests {
     use super::{LayerPlacement, Tp2Placement};

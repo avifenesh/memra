@@ -1,0 +1,86 @@
+[
+ {
+  "name": "stop_sign",
+  "steps": 45,
+  "kl_mrope_mean": 0.0475,
+  "kl_mrope_median": 0.0159,
+  "kl_flat_mean": 0.0862,
+  "kl_flat_median": 0.0192,
+  "steps_mrope_closer": 33,
+  "positions_equal_vllm": true,
+  "delta": -280,
+  "delta_vllm": -280
+ },
+ {
+  "name": "cherry_blossom",
+  "steps": 96,
+  "kl_mrope_mean": 0.119,
+  "kl_mrope_median": 0.006,
+  "kl_flat_mean": 0.0747,
+  "kl_flat_median": 0.0048,
+  "steps_mrope_closer": 33,
+  "positions_equal_vllm": true,
+  "delta": -330,
+  "delta_vllm": -330
+ },
+ {
+  "name": "chart",
+  "steps": 96,
+  "kl_mrope_mean": 0.0228,
+  "kl_mrope_median": 0.0,
+  "kl_flat_mean": 0.0355,
+  "kl_flat_median": 0.0,
+  "steps_mrope_closer": 64,
+  "positions_equal_vllm": true,
+  "delta": -280,
+  "delta_vllm": -280
+ },
+ {
+  "name": "terminal",
+  "steps": 87,
+  "kl_mrope_mean": 0.0504,
+  "kl_mrope_median": 0.0008,
+  "kl_flat_mean": 0.0724,
+  "kl_flat_median": 0.0007,
+  "steps_mrope_closer": 49,
+  "positions_equal_vllm": true,
+  "delta": -390,
+  "delta_vllm": -390
+ },
+ {
+  "name": "two_images",
+  "steps": 96,
+  "kl_mrope_mean": 0.0922,
+  "kl_mrope_median": 0.0048,
+  "kl_flat_mean": 0.0934,
+  "kl_flat_median": 0.0025,
+  "steps_mrope_closer": 40,
+  "positions_equal_vllm": true,
+  "delta": -560,
+  "delta_vllm": -560
+ },
+ {
+  "name": "text_only",
+  "steps": 57,
+  "kl_mrope_mean": 0.0246,
+  "kl_mrope_median": 0.0
+ },
+ {
+  "name": "text_street",
+  "steps": 70,
+  "kl_mrope_mean": 0.1457,
+  "kl_mrope_median": 0.0307
+ },
+ {
+  "name": "text_chart",
+  "steps": 84,
+  "kl_mrope_mean": 0.0298,
+  "kl_mrope_median": 0.0006
+ },
+ {
+  "name": "text_test",
+  "steps": 96,
+  "kl_mrope_mean": 0.015,
+  "kl_mrope_median": 0.0005
+ }
+]
