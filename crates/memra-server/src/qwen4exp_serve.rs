@@ -1430,10 +1430,24 @@ fn serve_loop(
                             && let Some(dir) = up.tower_dir.as_deref()
                         {
                             let t0 = Instant::now();
-                            up.tower = Some(
-                                memra_engine::vision::VisionTower::load(&up.e, dir)
-                                    .map_err(|e| format!("vision tower: {e}"))?,
-                            );
+                            let loaded = match memra_engine::vision::VisionTower::load(&up.e, dir) {
+                                Ok(t) => t,
+                                Err(first) => {
+                                    // An idle session's cache (a long conversation parked for
+                                    // reuse) holds the memory: free the idle ones, retry once.
+                                    for (j, s) in slots.iter_mut().enumerate() {
+                                        if j != si && !s.busy {
+                                            s.clear();
+                                        }
+                                    }
+                                    let _ = up.e.gpu.stream().synchronize();
+                                    up.e.pool_trim_to_zero();
+                                    memra_engine::vision::VisionTower::load(&up.e, dir).map_err(
+                                        |e| format!("vision tower: {e} (first try: {first})"),
+                                    )?
+                                }
+                            };
+                            up.tower = Some(loaded);
                             eprintln!(
                                 "[q4e-serve] {}: vision tower loaded in {:.2}s",
                                 cfg.name,
