@@ -176,6 +176,13 @@ pattern = '^research/release-qualification/|^research/INDEX\.md$'
 class = "research"
 why = "qualification metadata namespace (excluded from source inputs)"
 
+# Markdown and license texts inside a crate are documentation. A crate that compiles one in
+# (include_str!) is found by the include census first, which classifies the file by its reader.
+[[rule]]
+pattern = '^crates/.+(\.md|/LICENSE[^/]*)$'
+class = "docs"
+why = "documentation or license text inside a crate"
+
 # --- the gate itself: a change to what is required needs the battery it requires -----
 [[rule]]
 pattern = '^tools/(change-impact\.toml|change_impact\.py|cell_evidence\.py|qualify-release\.py|release_qualification\.py|release_inputs\.py|release_input_view\.py|check_hardware_gate\.py|release-battery\.sh|release-coverage\.py|release-roster\.tsv|argmax-margin-gate\.sh|argmax-margin-floors\.tsv|check-argmax-floors\.py|serve-smoke\.sh|cache-meter-gate\.py|prometheus_metrics\.py|cache_economics\.py|q35-cold-mixed-gate\.py|port-guard\.sh|chunk-invariance-gate\.sh|qualify-model-device-memory\.py|resolve-physical-gpu\.py|kernel-check-[a-z0-9]+\.cells|hooks/pre-push)$'
@@ -395,9 +402,10 @@ class = "research"
 why = "research receipt or data not read by any crate"
 
 [[rule]]
-pattern = '^(docs/.*|[^/]+)\.md$|^(LICENSE[^/]*|NOTICE|\.gitignore|\.ignore|\.gitattributes)$'
+pattern = '^(docs/.*|[^/]+)\.md$|^(LICENSE[^/]*|NOTICE|CITATION\.cff|\.gitignore|\.ignore|\.gitattributes)$'
 class = "docs"
 why = "documentation"
+
 
 [[rule]]
 pattern = '^docs/'

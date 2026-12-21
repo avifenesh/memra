@@ -470,9 +470,15 @@ _LOCK_FILE = re.compile(r"(?:/tmp|\$\{HOME\}/\.local/state)/([\w-]+(?:\.[\w-]+)*
 
 
 def toml_program(path, text):
-    """The parsed document, in order and with types. For the impact rules, without the report
-    text (`why`, `note`) and the directory of a flock lock file."""
+    """The parsed document, in order and with types. For a Cargo manifest, without the license
+    fields. For the impact rules, without the report text (`why`, `note`) and the directory of a
+    flock lock file."""
     document = tomllib.loads(text)
+    if path.endswith("Cargo.toml"):
+        # The license is package metadata: no build, test or served result reads it.
+        for table in (document.get("package", {}), document.get("workspace", {}).get("package", {})):
+            table.pop("license", None)
+            table.pop("license-file", None)
     if path == RULES_PATH:
         for rule in document.get("rule", []):
             rule.pop("why", None)
@@ -625,8 +631,12 @@ def classify_file(change, rules, arch, *, owners=None, crate_inputs=None):
         if change.old_text is None or change.new_text is None:
             # No file contents (a hand-built change): the changed lines alone.
             why = "comment-only edit: the compiled program is unchanged" if comment_lines else None
-        elif (consumers and not comment_lines) or (path.endswith(C_SUFFIXES + (".rs",)) and not suffixed):
-            why = None  # a file a crate reads as data is judged byte for byte, comment lines apart
+        elif ((consumers and not comment_lines and not TOML_PROGRAMS.search(path))
+              or (path.endswith(C_SUFFIXES + (".rs",)) and not suffixed)):
+            # A file a crate reads as data is judged byte for byte, comment lines apart. Build TOML
+            # is the exception: memra-server hashes the root manifest into its build identity,
+            # a label no result depends on, so the parsed settings decide as for any manifest.
+            why = None
         else:
             # A `//` line is not always a comment (a Rust string, a C `#define` it ends), so the
             # whole file decides.
@@ -1002,6 +1012,13 @@ def _rust_prose_mention(text, spans, line_start, line_end, path):
     return found
 
 
+def _spells(text, path):
+    """Whether `text` names `path` as a whole path, not as part of a longer name: LICENSE in
+    CUBLAS_STATUS_LICENSE_ERROR or LICENSE-MIT is not a read of LICENSE (2026-12-21: a vendored
+    CUTLASS enum made the repository LICENSE a numeric input of memra-engine)."""
+    return re.search(r"(?<![\w-])" + re.escape(path) + r"(?![\w-])", text) is not None
+
+
 def literal_inputs(repo, ref, paths, reads=lambda source: True):
     wanted = sorted({p for p in paths if not p.startswith(("crates/", PUBLICATION))})
     if not wanted:
@@ -1019,7 +1036,7 @@ def literal_inputs(repo, ref, paths, reads=lambda source: True):
             continue
         package = _package_of(source, None)
         for path in wanted:
-            if path not in text:
+            if not _spells(text, path):
                 continue
             if source.endswith(".rs"):
                 # A Rust message or comment that names a doc does not read it (2026-11-12:

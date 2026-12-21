@@ -151,6 +151,31 @@ class ClassifierTable(unittest.TestCase):
                 self.assertEqual(got, expected, ci.render(impact))
                 self.assertEqual(set(impact["uncovered"]), uncovered)
 
+    def test_license_and_crate_docs_need_no_cells(self):
+        rules = ci.load_rules(RULES_TEXT, MAIN)
+        for path in ("CITATION.cff", "LICENSE-MIT", "crates/memra-engine/THIRD-PARTY.md",
+                     "crates/memra-gguf/src/model_packs/whisper/fixtures/README.md",
+                     "crates/memra-5090/README.md", "crates/memra-engine/LICENSE-APACHE",
+                     "crates/memra-engine/third_party/cutlass/LICENSE.txt"):
+            with self.subTest(path):
+                impact = ci.classify([change(path)], rules, MAIN)
+                self.assertEqual(impact["cells"], [], ci.render(impact))
+                self.assertFalse(impact["uncovered"], ci.render(impact))
+
+    def test_a_manifest_a_crate_hashes_still_drops_its_license(self):
+        # memra-server's build identity hashes the root Cargo.toml; that read made a license
+        # edit a serving and perf change on every target (2026-12-21).
+        rules = ci.load_rules(RULES_TEXT, MAIN)
+        old = '[workspace]\nmembers = []\n[workspace.package]\nlicense = "FSL-1.1-ALv2"\n[profile.release]\nlto = "fat"\n'
+        reads = {"Cargo.toml": {"memra-server"}}
+        edit = lambda new, added, removed: ci.Change("Cargo.toml", added=(added,), removed=(removed,),
+                                                     old_text=old, new_text=new)
+        license = edit(old.replace('"FSL-1.1-ALv2"', '"Apache-2.0 OR MIT"'),
+                       'license = "Apache-2.0 OR MIT"', 'license = "FSL-1.1-ALv2"')
+        self.assertEqual(ci.classify([license], rules, MAIN, crate_inputs=reads)["cells"], [])
+        lto = edit(old.replace('"fat"', '"thin"'), 'lto = "thin"', 'lto = "fat"')
+        self.assertTrue(ci.classify([lto], rules, MAIN, crate_inputs=reads)["cells"])
+
     def test_requirements_and_push_gate(self):
         rules = ci.load_rules(RULES_TEXT, MAIN)
         impact = ci.classify([change("crates/memra-engine/cu/qmatvec.cu"), change("crates/memra-server/src/worker.rs")],
@@ -322,7 +347,8 @@ class NonResultEdits(unittest.TestCase):
         cls.repo = Repo(cls.tmp.name, {
             cls.SERVER: RUST,
             cls.CU: KERNEL,
-            "Cargo.toml": '# workspace\n[workspace]\nmembers = []\n[profile.release]\nlto = "fat"\n',
+            "Cargo.toml": '# workspace\n[workspace]\nmembers = []\n[workspace.package]\nlicense = "FSL-1.1-ALv2"\n'
+                          '[profile.release]\nlto = "fat"\n',
             "tools/release-coverage.py": '#!/usr/bin/env python3\n# floor\nMIN_PASS = 2.0\n'
                                          'def judge(x):\n    """Pass or fail."""\n    return x >= MIN_PASS\n',
             "tools/serve-smoke.sh": "#!/bin/bash\n# smoke\nexit 0\n",
@@ -441,6 +467,11 @@ class NonResultEdits(unittest.TestCase):
     def test_manifest_comments(self):
         self.no_evidence("Cargo.toml", ("# workspace", "# the workspace"))
         self.asks("Cargo.toml", ('lto = "fat"', 'lto = "thin"'), ('lto = "fat"', "lto = false"))
+
+    def test_manifest_license_fields(self):
+        # 2026-12-21: relicensing memra asked for sm_120a and sm_121a battery, perf and serving.
+        self.no_evidence("Cargo.toml", ('license = "FSL-1.1-ALv2"', 'license = "Apache-2.0 OR MIT"'),
+                         ('license = "FSL-1.1-ALv2"', 'license-file = "LICENSE-MIT"'))
 
 
 class TestOnlyReaders(unittest.TestCase):
@@ -689,6 +720,25 @@ class LiteralInputs(unittest.TestCase):
             run("add", "."); run("-c", "user.name=f", "-c", "user.email=f@x", "commit", "-qm", "a")
             found = ci.literal_inputs(tmp, "HEAD", ["docs/FLAGS.md", "docs/SERVING.md"])
             self.assertEqual(found, {"docs/SERVING.md": {"memra-server"}})
+
+    def test_a_longer_name_is_not_the_path(self):
+        # 2026-12-21: CUBLAS_STATUS_LICENSE_ERROR in a vendored CUTLASS header made the
+        # repository LICENSE a numeric input of memra-engine.
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            run = lambda *a: subprocess.run(["git", "-C", tmp, *a], check=True, capture_output=True)
+            run("init", "-q")
+            hpp = Path(tmp, "crates/memra-engine/third_party/x/wrappers.hpp")
+            hpp.parent.mkdir(parents=True)
+            hpp.write_text("switch (s) {\n    case CUBLAS_STATUS_LICENSE_ERROR:\n        return 1;\n}\n")
+            src = Path(tmp, "crates/memra-server/src/lib.rs")
+            src.parent.mkdir(parents=True)
+            src.write_text('pub fn mit() -> &\'static str { include_str!("../../../LICENSE-MIT") }\n')
+            run("add", "."); run("-c", "user.name=f", "-c", "user.email=f@x", "commit", "-qm", "a")
+            self.assertEqual(ci.literal_inputs(tmp, "HEAD", ["LICENSE"]), {})
+            src.write_text('pub fn text() -> &\'static str { include_str!("../../../LICENSE") }\n')
+            run("add", "."); run("-c", "user.name=f", "-c", "user.email=f@x", "commit", "-qm", "b")
+            self.assertEqual(ci.literal_inputs(tmp, "HEAD", ["LICENSE"]), {"LICENSE": {"memra-server"}})
 
 
 class DiffParse(unittest.TestCase):
