@@ -6594,62 +6594,43 @@ __device__ __forceinline__ void hc_diet_stage3_mt_body(
     int n_warps = blockDim.x >> 5;
     int n_dots = dims_pb * streams;
     int n8 = rank >> 3;
-    // Two (dim, stream) dots per warp step: both rows' weights load before either computes, so
-    // each lane keeps two loads in flight. Every dot keeps its own lane-strided fma chain and
-    // shfl tree in the original order: bit-identical to one dot per step.
-    for (int k = warp; k < n_dots; k += 2 * n_warps) {
-        int kk[2] = {k, k + n_warps};
-        bool ok[2];
-        size_t offs[2];
+    for (int k = warp; k < n_dots; k += n_warps) {
+        int i = k / streams;
+        int s = k - i * streams;
+        int d = d0 + i;
+        if (d >= hidden) continue;
+        const size_t off = ((size_t)s * hidden + d) * (size_t)rank;
+        const unsigned short* wrow = wup + off;
+        float acc[T];
         #pragma unroll
-        for (int r = 0; r < 2; r++) {
-            bool in = kk[r] < n_dots;
-            int i = in ? kk[r] / streams : 0;
-            int s = in ? kk[r] - i * streams : 0;
-            int d = d0 + i;
-            ok[r] = in && d < hidden;
-            offs[r] = ok[r] ? ((size_t)s * hidden + d) * (size_t)rank : 0;
-        }
-        float acc[2][T];
-        #pragma unroll
-        for (int r = 0; r < 2; r++)
-            #pragma unroll
-            for (int j = 0; j < T; j++) acc[r][j] = 0.0f;
+        for (int j = 0; j < T; j++) acc[j] = 0.0f;
         for (int g = lane; g < n8; g += 32) {
-            float wv[2][8];
-            #pragma unroll
-            for (int r = 0; r < 2; r++)
-                if (ok[r]) hc_w8(wup + offs[r], qup, sup, offs[r], g, wv[r]);
-            #pragma unroll
-            for (int r = 0; r < 2; r++) {
-                if (!ok[r]) continue;
-                #pragma unroll
-                for (int j = 0; j < T; j++) {
-                    const float4* xv = reinterpret_cast<const float4*>(sm + (size_t)j * rank + ((long)g << 3));
-                    float4 xa = xv[0];
-                    float4 xb = xv[1];
-                    float a = acc[r][j];
-                    a = fmaf(wv[r][0], xa.x, a);
-                    a = fmaf(wv[r][1], xa.y, a);
-                    a = fmaf(wv[r][2], xa.z, a);
-                    a = fmaf(wv[r][3], xa.w, a);
-                    a = fmaf(wv[r][4], xb.x, a);
-                    a = fmaf(wv[r][5], xb.y, a);
-                    a = fmaf(wv[r][6], xb.z, a);
-                    a = fmaf(wv[r][7], xb.w, a);
-                    acc[r][j] = a;
-                }
-            }
-        }
-        #pragma unroll
-        for (int r = 0; r < 2; r++) {
-            if (!ok[r]) continue; // uniform across the warp: depends on k only
+            float wv[8];
+            hc_w8(wrow, qup, sup, off, g, wv);
+            float w0 = wv[0], w1 = wv[1], w2 = wv[2], w3 = wv[3];
+            float w4v = wv[4], w5 = wv[5], w6 = wv[6], w7 = wv[7];
             #pragma unroll
             for (int j = 0; j < T; j++) {
-                float a = acc[r][j];
-                for (int o = 16; o > 0; o >>= 1) a += __shfl_down_sync(0xffffffff, a, o);
-                if (lane == 0) gdots[(size_t)kk[r] * T + j] = a;
+                const float4* xv = reinterpret_cast<const float4*>(sm + (size_t)j * rank + ((long)g << 3));
+                float4 xa = xv[0];
+                float4 xb = xv[1];
+                float a = acc[j];
+                a = fmaf(w0, xa.x, a);
+                a = fmaf(w1, xa.y, a);
+                a = fmaf(w2, xa.z, a);
+                a = fmaf(w3, xa.w, a);
+                a = fmaf(w4v, xb.x, a);
+                a = fmaf(w5, xb.y, a);
+                a = fmaf(w6, xb.z, a);
+                a = fmaf(w7, xb.w, a);
+                acc[j] = a;
             }
+        }
+        #pragma unroll
+        for (int j = 0; j < T; j++) {
+            float a = acc[j];
+            for (int o = 16; o > 0; o >>= 1) a += __shfl_down_sync(0xffffffff, a, o);
+            if (lane == 0) gdots[(size_t)k * T + j] = a;
         }
     }
     __syncthreads();
