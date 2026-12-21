@@ -588,19 +588,19 @@ fn bring_up(cfg: &EngineCfg) -> Result<Up, String> {
             held as f64 / (1u64 << 30) as f64
         );
     }
-    // The tower is checked at boot and then freed before the expert promotion reads free memory:
-    // it is loaded per image request and freed before that request's prefill, so text traffic
-    // keeps every byte (a resident f32 tower cost about 3.5 GB of headroom on a 24 GB card and a
-    // 231K-position prompt then ran out of memory).
+    // The tower is checked from its header at boot and never resident: it is loaded per image
+    // request and freed before that request's prefill, so text traffic keeps every byte (a
+    // resident f32 tower cost about 3.5 GB of headroom on a 24 GB card, and even one boot-time
+    // load left 1.8 GB behind; a 231K-position prompt then ran out of memory).
     let tower_dir = vision_dir(&cfg.dir);
     let tower = match tower_dir.as_deref() {
         Some(dir) => {
-            let t = memra_engine::vision::VisionTower::load(&e, dir).map_err(err)?;
-            if t.out_width() != model.hidden() {
+            let width = memra_engine::vision::VisionTower::probe_out_width(dir).map_err(err)?;
+            if width != model.hidden() {
                 return Err(format!(
                     "vision tower at {} emits {} wide rows; the trunk is {} wide",
                     dir.display(),
-                    t.out_width(),
+                    width,
                     model.hidden()
                 ));
             }
@@ -610,9 +610,6 @@ fn bring_up(cfg: &EngineCfg) -> Result<Up, String> {
                 dir.display()
             );
             crate::QWEN4_VISION_SERVING.store(true, std::sync::atomic::Ordering::Release);
-            drop(t);
-            let _ = e.gpu.stream().synchronize();
-            e.pool_trim_to_zero();
             None::<memra_engine::vision::VisionTower>
         }
         None => None,

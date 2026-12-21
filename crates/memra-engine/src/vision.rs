@@ -520,6 +520,28 @@ impl VisionTower {
         })
     }
 
+    /// The width `load` would report, read from the shard's header alone: no device memory and
+    /// no weight reads, so a server can check the tower at boot and load it only for image
+    /// requests.
+    pub fn probe_out_width(dir: &Path) -> Result<usize, Box<dyn std::error::Error>> {
+        let outside = dir.join("outside.safetensors");
+        let sh = StModel::open(if outside.exists() {
+            outside.as_path()
+        } else {
+            dir
+        })?;
+        let name = "model.visual.merger.linear_fc2.weight";
+        let (info, _) = sh
+            .raw(name)
+            .ok_or_else(|| format!("vision tensor missing: {name}"))?;
+        let n: u64 = info.ne().iter().product();
+        let n = n as usize;
+        if n == 0 || n % V_MERGED_IN != 0 {
+            return Err(format!("{name}: {n} values is not a multiple of {V_MERGED_IN}").into());
+        }
+        Ok(n / V_MERGED_IN)
+    }
+
     /// Embedding width this tower emits per merged token (the merger fc2 out_features,
     /// i.e. the trunk n_embd of the checkpoint the shard came from).
     pub fn out_width(&self) -> usize {
