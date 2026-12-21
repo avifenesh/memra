@@ -184,7 +184,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             || (depth == 0 && (adaptive || cutoff > 0.0 || verify_conv))
             || (verify_graph && (depth == 0 || inspect || defer))
             || (verify_conv && inspect)
-            || fixed.is_some_and(|c| !tether || !c.is_finite() || c <= 0.0 || cutoff > 0.0)
+            || fixed.is_some_and(|c| depth == 0 || !c.is_finite() || c <= 0.0 || cutoff > 0.0)
             || (inspect && (!tether || adaptive || cutoff > 0.0 || fixed.is_some()))
         {
             return Err("invalid speculative admission policy".into());
