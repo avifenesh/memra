@@ -494,7 +494,7 @@ if __name__ == "__main__":
     parser.add_argument("--out", required=True)
     parser.add_argument("--port", type=int, required=True)
     parser.add_argument("--external-lock", type=int,
-                        help="the inherited FD holding /tmp/memra-5090.lock (the RTX 5090 rig)")
+                        help="the inherited FD holding ~/.local/state/memra-5090.lock (the RTX 5090 rig)")
     parser.add_argument("--family", choices=("qwen35", "qwen4_moe"), default="qwen35")
     parser.add_argument("--lease", help="UNIT:LEASE_ID of the sparklock lease holding a DGX Spark")
     collect(parser.parse_args())
