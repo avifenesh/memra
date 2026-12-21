@@ -4978,8 +4978,14 @@ fn vision_enabled() -> bool {
     *ON.get_or_init(|| {
         std::env::var("MEMRA_VISION_DIR").is_ok()
             && std::env::var("MEMRA_VISION").as_deref() != Ok("0")
-    })
+    }) || QWEN4_VISION_SERVING.load(std::sync::atomic::Ordering::Acquire)
 }
+
+/// The qwen4_moe route serves image and video input: published by the route at bring-up when
+/// it loads a vision tower (`qwen4exp_serve::vision_dir`: `MEMRA_VISION_DIR`, or the checkpoint's
+/// `<dir>-vision` sibling), so a Qwen4 deployment takes images without an operator knob.
+pub(crate) static QWEN4_VISION_SERVING: std::sync::atomic::AtomicBool =
+    std::sync::atomic::AtomicBool::new(false);
 
 /// Gemma-4 vision seam (lane/gemma-vision): a deployment serves ONE vision family
 /// (one model per GPU), so this process-wide switch decides which placeholder + prep

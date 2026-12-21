@@ -1,0 +1,258 @@
+[
+ {
+  "name": "stop_sign",
+  "tower_vs_vllm": {
+   "rows": 300,
+   "cos_mean": 0.3818,
+   "cos_min": -0.03989,
+   "rel_l2": 1.48994
+  },
+  "forced_top1_agree_flat_positions": "41/45",
+  "prompt": 332,
+  "grids": [
+   [
+    30,
+    40
+   ]
+  ],
+  "delta": -280,
+  "pads": 300,
+  "first_top1_vllm": 32,
+  "first_top1_memra": 32,
+  "first_top1_match": true,
+  "first_top20_overlap": 14,
+  "first_max_abs_dlogprob_on_vllm_top20": 2.2807,
+  "first_kl_top20": 0.00064,
+  "forced_top1_agree": "42/45",
+  "greedy_first_divergence": 16,
+  "answer_len": 45,
+  "tower_ms": 850.4,
+  "prefill_ms": 296.0,
+  "vllm_answer": "A red stop sign stands prominently in the foreground of a bustling Chinatown street scene, with a black SUV driving past. Traditional Chinese architecture, including ornate red gates and stone lion statues, frames the lively urban backdrop.",
+  "memra_answer": "A red stop sign stands prominently in the foreground of a bustling Chinatown street scene. Behind it, a traditional Chinese archway with \"中華門\" (Chun Gan Men) inscribed on it frames a view of shops",
+  "vllm_sampled": "A stop sign stands in the foreground of a street scene in what appears to be a Chinatown district, with a large red and gold traditional Chinese archway visible in the background. A black SUV is driving past the archway, and white stone lion statues flank its entrance, while storefronts and pedestrians can be seen beyond."
+ },
+ {
+  "name": "cherry_blossom",
+  "tower_vs_vllm": {
+   "rows": 352,
+   "cos_mean": 0.41065,
+   "cos_min": -0.04191,
+   "rel_l2": 1.55959
+  },
+  "forced_top1_agree_flat_positions": "90/96",
+  "prompt": 393,
+  "grids": [
+   [
+    44,
+    32
+   ]
+  ],
+  "delta": -330,
+  "pads": 352,
+  "first_top1_vllm": 27775,
+  "first_top1_memra": 27775,
+  "first_top1_match": true,
+  "first_top20_overlap": 12,
+  "first_max_abs_dlogprob_on_vllm_top20": 7.819,
+  "first_kl_top20": 0.58953,
+  "forced_top1_agree": "85/96",
+  "greedy_first_divergence": 3,
+  "answer_len": 96,
+  "tower_ms": 921.9,
+  "prefill_ms": 239.3,
+  "vllm_answer": "Based on the image, we can see:\n\n*   **What is shown:** The iconic **Tokyo Skytree** in Japan, viewed from below through the branches of a cherry blossom tree in full bloom. The bright blue sky provides a beautiful backdrop for the pink flowers and the white lattice structure of the tower.\n*   **Season:** This scene is a classic symbol of **spring** in Japan. Cherry blossoms (sakura) typically bloom in late March to",
+  "memra_answer": "Based on the elements in the image, here is what is shown and the season it represents:\n\n**What is shown:**\n*   **The Landmark:** The tall structure in the background is the **Tokyo Skytree** (Tokyo, Japan), recognizable by its distinct white lattice tower design and bulbous observation deck.\n*   **The Foreground:** The image is framed by blooming **cherry blossom** (sakura) branches.\n*  ",
+  "vllm_sampled": "Based on the image, we can see:\n\n*   **What is shown:** The Tokyo Skytree, a famous broadcast and observation tower in Tokyo, Japan. It is viewed through the branches of a cherry blossom tree in full bloom, with a clear blue sky in the background.\n*   **What season:** This is almost certainly spring. Cherry blossoms (sakura) are iconic symbols of spring in Japan, and their blooming season is typically from late March to"
+ },
+ {
+  "name": "chart",
+  "tower_vs_vllm": {
+   "rows": 300,
+   "cos_mean": 0.47607,
+   "cos_min": 0.06352,
+   "rel_l2": 1.22589
+  },
+  "forced_top1_agree_flat_positions": "93/96",
+  "prompt": 339,
+  "grids": [
+   [
+    30,
+    40
+   ]
+  ],
+  "delta": -280,
+  "pads": 300,
+  "first_top1_vllm": 27775,
+  "first_top1_memra": 27775,
+  "first_top1_match": true,
+  "first_top20_overlap": 15,
+  "first_max_abs_dlogprob_on_vllm_top20": 4.0223,
+  "first_kl_top20": 0.00012,
+  "forced_top1_agree": "91/96",
+  "greedy_first_divergence": 5,
+  "answer_len": 96,
+  "tower_ms": 753.0,
+  "prefill_ms": 224.8,
+  "vllm_answer": "Based on the bar chart titled \"Quarterly revenue by region, 2025\":\n\n- The **blue bar** represents **North**.\n- The **orange bar** represents **South**.\n\nIn **Q3**:\n- The North (blue) bar reaches approximately **10 M$**.\n- The South (orange) bar reaches approximately **16.5 M$**.\n\nTherefore, **South** had higher revenue in Q3.\n\nThe",
+  "memra_answer": "Based on the bar chart \"Quarterly revenue by region, 2025\", let's analyze the data for Q3:\n\n1.  **Locate Q3 on the x-axis:** Find the group of bars labeled \"Q3\".\n2.  **Identify the bars:** The blue bar represents the \"North\" region, and the orange bar represents the \"South\" region (as indicated by the legend).\n3.  **Read the values",
+  "vllm_sampled": "Based on the bar chart titled \"Quarterly revenue by region, 2025\":\n\n- The blue bars represent **North** region.\n- The orange bars represent **South** region.\n\nFor **Q3**:\n- The **North** (blue) bar reaches approximately **10 M$**.\n- The **South** (orange) bar reaches approximately **16.5 M$**.\n\nTherefore, **South** had higher revenue in Q"
+ },
+ {
+  "name": "terminal",
+  "tower_vs_vllm": {
+   "rows": 416,
+   "cos_mean": 0.43014,
+   "cos_min": 0.03345,
+   "rel_l2": 1.19902
+  },
+  "forced_top1_agree_flat_positions": "83/87",
+  "prompt": 452,
+  "grids": [
+   [
+    32,
+    52
+   ]
+  ],
+  "delta": -390,
+  "pads": 416,
+  "first_top1_vllm": 760,
+  "first_top1_memra": 27775,
+  "first_top1_match": false,
+  "first_top20_overlap": 13,
+  "first_max_abs_dlogprob_on_vllm_top20": 7.5074,
+  "first_kl_top20": 2.90597,
+  "forced_top1_agree": "79/87",
+  "greedy_first_divergence": 0,
+  "answer_len": 87,
+  "tower_ms": 1230.8,
+  "prefill_ms": 248.6,
+  "vllm_answer": "The test that failed is `TestCheckoutTotal` in the `cart` package.\n\nThe error message is:\n`cart_test.go:47: expected total 129.95, got 119.95`\n\nThis indicates that the test expected a total of `129.95`, but the actual result returned by the code was `119.95`.",
+  "memra_answer": "Based on the terminal output provided in the image, here is the information about the failed test:\n\n*   **Failed Test:** `TestCheckoutTotal` (which is part of the `example.com/service/cart` package).\n*   **Error Message:** `cart_test.go:47: expected total 129.95, got 119.95`\n\nThis indicates that the test expected a",
+  "vllm_sampled": "The test **`TestCheckoutTotal`** failed in the **`example.com/service/cart`** package.\n\n### Error Message:\n```\ncart_test.go:47: expected total 129.95, got 119.95\n```\n\n### Breakdown:\n- **Test Name**: `TestCheckoutTotal`\n- **Package**: `example.com/service/cart`\n- **File & Line**: `cart_test.go:"
+ },
+ {
+  "name": "two_images",
+  "tower_vs_vllm": null,
+  "forced_top1_agree_flat_positions": "90/96",
+  "prompt": 645,
+  "grids": [
+   [
+    30,
+    40
+   ],
+   [
+    30,
+    40
+   ]
+  ],
+  "delta": -560,
+  "pads": 600,
+  "first_top1_vllm": 760,
+  "first_top1_memra": 760,
+  "first_top1_match": true,
+  "first_top20_overlap": 13,
+  "first_max_abs_dlogprob_on_vllm_top20": 5.8672,
+  "first_kl_top20": 0.45201,
+  "forced_top1_agree": "88/96",
+  "greedy_first_divergence": 7,
+  "answer_len": 96,
+  "tower_ms": 1517.9,
+  "prefill_ms": 355.2,
+  "vllm_answer": "The first image shows a street scene in a Chinatown, featuring a prominent red 'STOP' sign in the foreground. Behind it stands a large, traditional red and gold archway with Chinese characters, under which a dark SUV is driving past stone lion statues.\n\nThe second image is a bar chart titled 'Quarterly revenue by region, 2025', which compares the revenue in millions of dollars for the 'North' and 'South' regions across four quarters (",
+  "memra_answer": "The first image shows a street scene with a prominent red stop sign in the foreground. Behind it is a large, traditional Chinese-style archway, or pailou, with characters that read \"中華門\" (Zhōnghuá Mén), which translates to \"China Gate.\" The scene includes a black SUV driving by, stone guardian lion statues, and buildings with Western signage like \"OPTUS,\" suggesting a Chinatown district in an English-speaking country.\n\nThe second image",
+  "vllm_sampled": "The first image shows a street scene featuring a prominent red stop sign in the foreground, with a traditional Chinese-style archway (labeled \"中華門\" or Zhōnghuá Mén) spanning the street behind it. The area appears to be part of a Chinatown district, with decorative elements like stone lion statues, lanterns, and storefronts visible.\n\nThe second image is a bar chart titled \"Quarterly revenue by region, 2025,\" displaying"
+ },
+ {
+  "name": "text_only",
+  "tower_vs_vllm": null,
+  "forced_top1_agree_flat_positions": null,
+  "prompt": 28,
+  "grids": [],
+  "delta": 0,
+  "pads": 0,
+  "first_top1_vllm": 760,
+  "first_top1_memra": 760,
+  "first_top1_match": true,
+  "first_top20_overlap": 15,
+  "first_max_abs_dlogprob_on_vllm_top20": 7.6553,
+  "first_kl_top20": 0.43449,
+  "forced_top1_agree": "57/57",
+  "greedy_first_divergence": 57,
+  "answer_len": 57,
+  "tower_ms": 0.3,
+  "prefill_ms": 104.6,
+  "vllm_answer": "The three primary colors (in traditional color theory) are:\n\n1. **Red**\n2. **Blue**\n3. **Yellow**\n\nThese colors cannot be created by mixing other colors together, and they can be combined to produce a wide range of other colors.",
+  "memra_answer": "The three primary colors (in traditional color theory) are:\n\n1. **Red**\n2. **Blue**\n3. **Yellow**\n\nThese colors cannot be created by mixing other colors together, and they can be combined to produce a wide range of other colors.<|im_end|>",
+  "vllm_sampled": "The three primary colors are **red**, **blue**, and **yellow**. These are the traditional primary colors in color theory (subtractive color mixing), meaning they cannot be created by combining other colors, and all other colors can be made by mixing them together."
+ },
+ {
+  "name": "text_street",
+  "tower_vs_vllm": null,
+  "forced_top1_agree_flat_positions": null,
+  "prompt": 46,
+  "grids": [],
+  "delta": 0,
+  "pads": 0,
+  "first_top1_vllm": 15771,
+  "first_top1_memra": 8547,
+  "first_top1_match": false,
+  "first_top20_overlap": 19,
+  "first_max_abs_dlogprob_on_vllm_top20": 1.9801,
+  "first_kl_top20": 0.47359,
+  "forced_top1_agree": "62/70",
+  "greedy_first_divergence": 0,
+  "answer_len": 70,
+  "tower_ms": 0.2,
+  "prefill_ms": 158.3,
+  "vllm_answer": "Under the sweeping vermilion arch of a traditional pailou gate, the street churns with pedestrians threading between sizzling wok stalls and glowing lantern shops. A weathered red stop sign stands sentinel at the gate's base, its modern authority oddly tender beside the curl of dragon carvings and the thick, sweet smoke of roasting duck.",
+  "memra_answer": "Neon signs bled their glow into the humid evening air as vendors called out over sizzling woks and the crowd surged shoulder to shoulder beneath strings of red lanterns. At the mouth of the lane, a weathered stop sign stood beside the gate's upturned jade-green eaves, its blunt Western authority clashing with the curl of dragon",
+  "vllm_sampled": "Neon signs bled their glow into the afternoon haze as vendors called out over sizzling woks and the murmur of a dozen languages spilled from open doorways. At the mouth of the street, a red stop sign stood sentinel beneath the upturned eaves of a vermilion-lacquered gate, its golden roof tiles catching the last of the sunlight while shoppers shouldered past, unhurried, as though the small metal sign held no authority here."
+ },
+ {
+  "name": "text_chart",
+  "tower_vs_vllm": null,
+  "forced_top1_agree_flat_positions": null,
+  "prompt": 100,
+  "grids": [],
+  "delta": 0,
+  "pads": 0,
+  "first_top1_vllm": 550,
+  "first_top1_memra": 2,
+  "first_top1_match": false,
+  "first_top20_overlap": 16,
+  "first_max_abs_dlogprob_on_vllm_top20": 4.2051,
+  "first_kl_top20": 1.34483,
+  "forced_top1_agree": "82/84",
+  "greedy_first_divergence": 0,
+  "answer_len": 84,
+  "tower_ms": 0.2,
+  "prefill_ms": 94.0,
+  "vllm_answer": "## Answer\n\n**South** had higher revenue in Q3.\n\n- **South Q3:** 16.3\n- **North Q3:** 9.7\n\n**Difference:** 16.3 − 9.7 = **6.6**\n\nSouth exceeded North's Q3 revenue by **6.6** (in whatever units the chart uses, e.g., millions).",
+  "memra_answer": "# Q3 Revenue Comparison\n\nLooking at the Q3 values:\n\n- **North:** 9.7\n- **South:** 16.3\n\n**South** had higher revenue in Q3, by **6.6** (16.3 − 9.7 = 6.6).<|im_end|>\n<|endoftext|>",
+  "vllm_sampled": "## Comparing Q3 Revenue\n\nFrom the data provided:\n\n| Region | Q3 Revenue |\n|--------|-----------|\n| North  | 9.7       |\n| South  | 16.3      |\n\n**South** had higher revenue in Q3, by **6.6** (16.3 − 9.7 = 6.6).\n\nThis is a notably interesting gap, as North led in the other"
+ },
+ {
+  "name": "text_test",
+  "tower_vs_vllm": null,
+  "forced_top1_agree_flat_positions": null,
+  "prompt": 73,
+  "grids": [],
+  "delta": 0,
+  "pads": 0,
+  "first_top1_vllm": 2,
+  "first_top1_memra": 2,
+  "first_top1_match": true,
+  "first_top20_overlap": 18,
+  "first_max_abs_dlogprob_on_vllm_top20": 2.1388,
+  "first_kl_top20": 0.04756,
+  "forced_top1_agree": "93/96",
+  "greedy_first_divergence": 10,
+  "answer_len": 96,
+  "tower_ms": 0.2,
+  "prefill_ms": 86.9,
+  "vllm_answer": "# Test Failure Analysis\n\n## Failed Test\n\n**`TestCheckoutTotal`** — located in the file `cart_test.go` at line **47**.\n\n## Error Message\n\nThe test **expected** a total of **129.95**, but the function returned **119.95**.\n\n## What This Tells Us\n\n| Detail | Value |\n|---|---|\n| **Test name** | `TestCheckoutTotal` |",
+  "memra_answer": "# Test Failure Analysis\n\n## Failed Test\n\n**TestCheckoutTotal** (in `cart_test.go`, line 47)\n\n## Error Message\n\nThe test expected a total of **129.95** but received **119.95**.\n\n## What This Tells Us\n\n| Detail | Value |\n|---|---|\n| **Test name** | `TestCheckoutTotal` |\n| **File** | `cart_test.go",
+  "vllm_sampled": "## Test Failure Breakdown\n\n### **Failed Test**\n- **Test name:** `TestCheckoutTotal`\n- **File:** `cart_test.go`\n- **Line:** 47\n\n### **Error Message**\n- **Expected total:** `129.95`\n- **Actual (got):** `119.95`\n- **Discrepancy:** `$10.00`\n\n### What This Means\n\n"
+ }
+]

@@ -18399,6 +18399,51 @@ impl Engine {
         Ok(())
     }
 
+    /// Interleaved multimodal RoPE NEOX (qwen4_moe image and video prompts,
+    /// `rope_neox_mrope_f32`): `pos3` holds [t, h, w] per token; pair j < `lim_h` with
+    /// j % 3 == 1 rotates by h, j < `lim_w` with j % 3 == 2 by w, every other pair by t. Equal
+    /// positions reproduce `rope_neox` bit for bit.
+    #[allow(clippy::too_many_arguments)]
+    pub fn rope_neox_mrope(
+        &self,
+        x: &mut CudaSlice<f32>,
+        pos3: &CudaSlice<i32>,
+        head_dim: usize,
+        n_dims: usize,
+        n_heads: usize,
+        n_tokens: usize,
+        freq_base: f32,
+        lim_h: usize,
+        lim_w: usize,
+    ) -> Result<(), Box<dyn std::error::Error>> {
+        let f = self.func("rope_neox_mrope_f32");
+        let theta_scale = (freq_base).powf(-2.0 / n_dims as f32);
+        let grid = (n_heads * n_tokens) as u32;
+        let cfg = LaunchConfig {
+            grid_dim: (grid, 1, 1),
+            block_dim: ((head_dim / 2) as u32, 1, 1),
+            shared_mem_bytes: 0,
+        };
+        let (hd, nd, nh) = (head_dim as i32, n_dims as i32, n_heads as i32);
+        let (lh, lw) = (lim_h as i32, lim_w as i32);
+        let freq_scale = 1.0f32;
+        let __s_b = self.gpu.stream();
+        let mut b = __s_b.launch_builder(&f);
+        b.arg(x)
+            .arg(pos3)
+            .arg(&hd)
+            .arg(&nd)
+            .arg(&nh)
+            .arg(&theta_scale)
+            .arg(&freq_scale)
+            .arg(&lh)
+            .arg(&lw);
+        unsafe {
+            b.launch(cfg)?;
+        }
+        Ok(())
+    }
+
     /// gemma4: rope q and k in one launch (per-row chain = rope_neox / rope_neox_ff verbatim).
     #[allow(clippy::too_many_arguments)]
     pub fn rope_neox2(

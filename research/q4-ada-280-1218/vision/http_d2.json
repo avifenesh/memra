@@ -1,0 +1,182 @@
+{
+ "chat:stop_sign": {
+  "status": 200,
+  "s": 1.79,
+  "text": "A red stop sign stands prominently in the foreground of a Chinatown district, positioned just in front of a large, traditional archway labeled with Chinese characters. A dark SUV drives past the stone lion statues and red lanterns that decorate the street entrance.",
+  "usage": {
+   "prompt_tokens": 321,
+   "completion_tokens": 50,
+   "total_tokens": 371,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "elapsed_s": 0.981401094,
+   "spec": {
+    "rounds": 28,
+    "drafted": 67,
+    "accepted": 23,
+    "acceptance_rate": 0.34328358208955223
+   }
+  }
+ },
+ "chat:cherry_blossom": {
+  "status": 200,
+  "s": 2.03,
+  "text": "Based on the image, here are the details:\n\n**What is shown:**\nThe picture features the iconic **Tokyo Skytree** (a broadcasting and observation tower in Sumida, Tokyo, Japan). It is framed by blooming pink **cherry blossoms** (sakura) against a bright blue sky.\n\n**The season:**\nIt is likely **spring** (specifically late March to early April). Cherry blossoms are famous for blooming during this",
+  "usage": {
+   "prompt_tokens": 382,
+   "completion_tokens": 96,
+   "total_tokens": 478,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "elapsed_s": 1.080743232,
+   "spec": {
+    "rounds": 35,
+    "drafted": 105,
+    "accepted": 59,
+    "acceptance_rate": 0.5619047619047619
+   }
+  }
+ },
+ "chat:chart": {
+  "status": 200,
+  "s": 1.69,
+  "text": "To determine which region had higher revenue in Q3 and by how much, we need to look at the bar chart for the third quarter (Q3).\n\n1.  **Locate Q3 on the x-axis:** Find the group of bars labeled \"Q3\".\n2.  **Identify the bars:**\n    *   The blue bar represents \"North\".\n    *   The orange bar represents \"South\".\n3.  **Read the values:**",
+  "usage": {
+   "prompt_tokens": 328,
+   "completion_tokens": 96,
+   "total_tokens": 424,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "elapsed_s": 0.921149827,
+   "spec": {
+    "rounds": 27,
+    "drafted": 109,
+    "accepted": 68,
+    "acceptance_rate": 0.6238532110091743
+   }
+  }
+ },
+ "chat:terminal": {
+  "status": 200,
+  "s": 2.1,
+  "text": "Based on the terminal output in the image, here are the details of the failed test:\n\n*   **Failed Test:** `TestCheckoutTotal` (part of the `example.com/service/cart` package)\n*   **Error Message:** `cart_test.go:47: expected total 129.95, got 119.95`\n\nThis indicates that the test expected a total value of **129.95**, but",
+  "usage": {
+   "prompt_tokens": 441,
+   "completion_tokens": 96,
+   "total_tokens": 537,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "elapsed_s": 0.896822323,
+   "spec": {
+    "rounds": 24,
+    "drafted": 101,
+    "accepted": 70,
+    "acceptance_rate": 0.693069306930693
+   }
+  }
+ },
+ "chat:two_images": {
+  "status": 200,
+  "s": 2.54,
+  "text": "The first image is a photograph of a street scene in a Chinatown district, featuring a prominent red stop sign in the foreground and a large traditional archway labeled with Chinese characters in the background. \n\nThe second image is a grouped bar chart titled \"Quarterly revenue by region, 2025,\" which compares the revenue figures for the North and South regions across four quarters.",
+  "usage": {
+   "prompt_tokens": 634,
+   "completion_tokens": 77,
+   "total_tokens": 711,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "elapsed_s": 0.999968344,
+   "spec": {
+    "rounds": 26,
+    "drafted": 87,
+    "accepted": 52,
+    "acceptance_rate": 0.5977011494252874
+   }
+  }
+ },
+ "chat:text_only": {
+  "status": 200,
+  "s": 0.83,
+  "text": "The answer depends slightly on the context, as there are different color models used for light versus physical pigment.\n\nIn the context of **additive color** (used for screens, light, and photography), the three primary colors are:\n\n*   **Red**\n*   **Green**\n*   **Blue**\n\nHowever, in the context of **subtractive color** (used for painting, printing, and traditional art), the primary colors are typically defined as:",
+  "usage": {
+   "prompt_tokens": 17,
+   "completion_tokens": 96,
+   "total_tokens": 113,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "elapsed_s": 0.830755942,
+   "spec": {
+    "rounds": 33,
+    "drafted": 108,
+    "accepted": 62,
+    "acceptance_rate": 0.5740740740740741
+   }
+  }
+ },
+ "chat:text_street": {
+  "status": 200,
+  "s": 0.84,
+  "text": "Neon signs flicker to life above the bustling crowd as vendors call out in a symphony of dialects and tourists weave through the throng. Standing as a silent sentinel at the entrance to the traditional gate, the red stop sign commands a brief pause before the chaos of the street resumes.",
+  "usage": {
+   "prompt_tokens": 35,
+   "completion_tokens": 59,
+   "total_tokens": 94,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "elapsed_s": 0.835627649,
+   "spec": {
+    "rounds": 34,
+    "drafted": 60,
+    "accepted": 26,
+    "acceptance_rate": 0.43333333333333335
+   }
+  }
+ },
+ "chat:text_chart": {
+  "status": 200,
+  "s": 0.78,
+  "text": "To determine which region had higher revenue in Q3, we need to look at the third value in each data set, corresponding to the third quarter.\n\n**1. Identify Q3 Revenue for each region:**\n*   **North:** The data is (12.5, 18.2, **9.7**, 22.4). The Q3 revenue is **9.7**.\n*   **South:** The data is (10",
+  "usage": {
+   "prompt_tokens": 89,
+   "completion_tokens": 96,
+   "total_tokens": 185,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "elapsed_s": 0.772557122,
+   "spec": {
+    "rounds": 26,
+    "drafted": 109,
+    "accepted": 69,
+    "acceptance_rate": 0.6330275229357798
+   }
+  }
+ },
+ "chat:text_test": {
+  "status": 200,
+  "s": 0.81,
+  "text": "Based on the output you provided, here is the breakdown of the failure:\n\n*   **Which test failed:** `TestCheckoutTotal`\n*   **What was the error message:** `expected total 129.95, got 119.95`\n\n**Context:**\nThe test occurred in the file `cart_test.go` at line `47`. The discrepancy suggests a calculation error where the result is exactly **10.0",
+  "usage": {
+   "prompt_tokens": 62,
+   "completion_tokens": 96,
+   "total_tokens": 158,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "elapsed_s": 0.807628154,
+   "spec": {
+    "rounds": 24,
+    "drafted": 99,
+    "accepted": 71,
+    "acceptance_rate": 0.7171717171717171
+   }
+  }
+ }
+}
