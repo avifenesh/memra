@@ -3982,8 +3982,6 @@ extern "C" __global__ void qwen4exp_route_topk_f32(const float* __restrict__ log
     extern __shared__ float w[];
     unsigned long long* keys = (unsigned long long*)(w + experts);
     __shared__ float redf[32];
-    __shared__ unsigned long long red64[32];
-    __shared__ unsigned long long last_sh;
     __shared__ float bcast;
     __shared__ int top_i[32];
     __shared__ float top_w[32];
@@ -4040,32 +4038,26 @@ extern "C" __global__ void qwen4exp_route_topk_f32(const float* __restrict__ log
     }
     __syncthreads();
     int k = selected < experts ? selected : experts;
-    unsigned long long last = 0;
-    for (int j = 0; j < k; j++) {
-        unsigned long long m = ~0ULL;
-        for (int i = tid; i < experts; i += blockDim.x) {
-            unsigned long long kb = keys[i];
-            if (kb > last && kb < m) m = kb;
-        }
-        #pragma unroll
-        for (int off = 16; off > 0; off >>= 1)
-            m = min(m, __shfl_down_sync(0xffffffff, m, off));
-        if ((tid & 31) == 0) red64[tid >> 5] = m;
-        __syncthreads();
-        if (tid < 32) {
-            unsigned long long v = (tid < (blockDim.x + 31) / 32) ? red64[tid] : ~0ULL;
+    // Selection on warp 0 alone: k rounds of strict min over the same keys, reduced with
+    // xor shuffles so every lane holds the round's minimum (no block barrier per round).
+    // Same keys and the same strict-min rule as the block-wide version: identical output.
+    if (tid < 32) {
+        unsigned long long last = 0;
+        for (int j = 0; j < k; j++) {
+            unsigned long long m = ~0ULL;
+            for (int i = tid; i < experts; i += 32) {
+                unsigned long long kb = keys[i];
+                if (kb > last && kb < m) m = kb;
+            }
             #pragma unroll
             for (int off = 16; off > 0; off >>= 1)
-                v = min(v, __shfl_down_sync(0xffffffff, v, off));
+                m = min(m, __shfl_xor_sync(0xffffffff, m, off));
+            last = m;
             if (tid == 0) {
-                last_sh = v;
-                top_i[j] = (int)(v & 0xffffffffu);
-                top_w[j] = __uint_as_float(~(unsigned)(v >> 32));
+                top_i[j] = (int)(m & 0xffffffffu);
+                top_w[j] = __uint_as_float(~(unsigned)(m >> 32));
             }
         }
-        __syncthreads();
-        last = last_sh;
-        __syncthreads();
     }
     if (tid == 0) {
         // Host denominator: sum over the SELECTION order, then the floor via f32::max.
