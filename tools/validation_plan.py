@@ -1469,6 +1469,28 @@ def boundary_contract_inputs(tree, *, missing_ok=False, index_metadata=True):
         raise Refused('public-boundary input is missing: ' + sorted(set(inputs) - regular)[0])
 
 
+# License texts and notices are read by people and by packaging, never by a compiler or a test.
+_LICENSE_TEXT = re.compile(r'(?:^|/)(?:LICENSE[^/]*|NOTICE)$|^CITATION\.cff$')
+
+
+def _manifest_license_only(path, base_tree, head_tree):
+    """Whether a Cargo manifest edit changes nothing but its license metadata."""
+    if not (path == 'Cargo.toml' or path.endswith('/Cargo.toml')):
+        return False
+    try:
+        old, new = tomllib.loads(base_tree.read(path)), tomllib.loads(head_tree.read(path))
+    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError):
+        return False
+    if old == new:
+        return False  # nothing changed in the parsed manifest: not a license edit
+    for document in (old, new):
+        for table in (document.get('package', {}), document.get('workspace', {}).get('package', {})):
+            if isinstance(table, dict):
+                table.pop('license', None)
+                table.pop('license-file', None)
+    return old == new
+
+
 def make_plan(paths, base_tree, head_tree):
     paths = sorted(set(paths))
     if not paths:
@@ -1494,14 +1516,16 @@ def make_plan(paths, base_tree, head_tree):
         graph, owners = workspace(head_tree)
         if graph != base_graph or owners != base_owners:
             return full('workspace dependency or membership changed', paths)
+        # A license change builds and tests nothing: drop license-only manifest edits here.
+        metadata_only = {p for p in paths if _manifest_license_only(p, base_tree, head_tree)}
         workflow_path = '.github/workflows/ci.yml'
         workflow_contracts = (workflow_cpu_additions(base_tree, head_tree)
                               if workflow_path in paths else set())
-        if any(p in ('Cargo.toml', 'Cargo.lock', 'rust-toolchain.toml') or
+        if any(p not in metadata_only and (p in ('Cargo.toml', 'Cargo.lock', 'rust-toolchain.toml') or
                p.startswith('.cargo/') or (p.startswith('.github/')
                and not p.startswith('.github/ISSUE_TEMPLATE/')
                and not (p == workflow_path and workflow_contracts))
-               or p.endswith(('/Cargo.toml', '/build.rs'))
+               or p.endswith(('/Cargo.toml', '/build.rs')))
                for p in paths):
             return full('compiler/build/workflow/dependency input changed', paths)
         code_views = (_RustCodeViews() if all(
@@ -1526,6 +1550,8 @@ def make_plan(paths, base_tree, head_tree):
                     native_requirements.add('Changed native probe input ' + path + ': rerun pinned assertions for ' + ', '.join(sorted(probes)))
             package = owner(path, owners)
             consumers = input_consumers(path, includes)
+            if path in metadata_only or (_LICENSE_TEXT.search(path) and not consumers):
+                continue
             if package:
                 direct.add(package)
             direct.update(consumers)

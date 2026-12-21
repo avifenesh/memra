@@ -102,6 +102,31 @@ class ValidationPlanTests(unittest.TestCase):
         self.assertFalse(any(p['jobs'].values()))
         self.assertEqual(p['native']['scope'], 'none')
 
+    def test_license_only_change_runs_no_job(self):
+        # 2026-12-21: relicensing memra (license field, LICENSE texts, a copy in each crate)
+        # took the full suite, about 70 minutes.
+        self.put('Cargo.toml', self.repo.joinpath('Cargo.toml').read_text()
+                 + '[workspace.package]\nlicense = "FSL-1.1-ALv2"\n')
+        base = self.commit()
+        self.put('Cargo.toml', self.repo.joinpath('Cargo.toml').read_text().replace('FSL-1.1-ALv2', 'Apache-2.0 OR MIT'))
+        for path in ('LICENSE-APACHE', 'LICENSE-MIT', 'crates/memra-engine/LICENSE-MIT', 'CITATION.cff'):
+            self.put(path, 'license text\n')
+        head = self.commit()
+        changed = ['CITATION.cff', 'Cargo.toml', 'LICENSE-APACHE', 'LICENSE-MIT', 'crates/memra-engine/LICENSE-MIT']
+        p = vp.make_plan(changed, vp.Tree(self.repo, base), vp.Tree(self.repo, head))
+        self.assertEqual(p['mode'], 'scoped', p['reason'])
+        self.assertFalse(any(p['jobs'].values()))
+        self.assertEqual(p['packages'], [])
+
+    def test_a_manifest_edit_beyond_the_license_still_builds(self):
+        self.put('Cargo.toml', self.repo.joinpath('Cargo.toml').read_text()
+                 + '[workspace.package]\nlicense = "FSL-1.1-ALv2"\n[profile.release]\nlto = "fat"\n')
+        base = self.commit()
+        self.put('Cargo.toml', self.repo.joinpath('Cargo.toml').read_text().replace('"fat"', '"thin"'))
+        head = self.commit()
+        p = vp.make_plan(['Cargo.toml'], vp.Tree(self.repo, base), vp.Tree(self.repo, head))
+        self.assertEqual(p['mode'], 'full')
+
     def test_the_flags_registry_is_the_build_input_not_the_catalog(self):
         # build.rs reads crates/memra-engine/env-registry.txt, generated from docs/FLAGS.md
         # (tools/gen-env-registry.py; the flags census refuses a stale one), so a catalog edit
