@@ -7,7 +7,7 @@ members = ["crates/memra-net-guard", "crates/memra-cli", "crates/memra-probe", "
 # part of cutting vX.Y.Z (publish.yml refuses a tag/version mismatch).
 [workspace.package]
 version = "0.141.1"
-license = "FSL-1.1-ALv2"
+license = "Apache-2.0 OR MIT"
 repository = "https://github.com/avifenesh/memra"
 homepage = "https://github.com/avifenesh/memra"
 rust-version = "1.97"

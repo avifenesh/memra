@@ -37,7 +37,7 @@ members = []
 
 [workspace.package]
 version = "0.103.0"
-license = "FSL-1.1-ALv2"
+license = "Apache-2.0 OR MIT"
 
 [workspace.dependencies]
 memra-gguf = { path = "crates/memra-gguf", version = "=0.103.0" }

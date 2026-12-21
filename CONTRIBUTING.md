@@ -8,8 +8,8 @@ Issues are welcome at any time. A pull request is welcome when it carries the pr
 needs. GitHub runners have no GPU, so a change that reaches GPU code is judged on the output
 pasted in the PR. A PR that claims a passing gate or a speedup without that output is closed.
 
-By submitting a contribution, you agree to license it under [FSL-1.1-ALv2](LICENSE), including
-its future Apache-2.0 grant. If you cannot grant those rights, say so before you submit.
+Unless you say otherwise, a contribution you submit is dual-licensed under
+[Apache-2.0](LICENSE-APACHE) and [MIT](LICENSE-MIT), with no additional terms or conditions.
 
 ## Before you write code
 

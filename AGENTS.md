@@ -174,7 +174,7 @@ Estimate effort in agent-days: one agent-day is about one human-week, weekends i
 
 ## Public boundary
 
-memra is a public engine under FSL-1.1-ALv2, not a product (owner, 2026-08-16): an engine a reader can clone and serve with on hardware they own. The business lives in darklanes and on the website.
+memra is a public engine under Apache-2.0 OR MIT (relicensed from FSL-1.1-ALv2 on 2026-12-21), not a product (owner, 2026-08-16): an engine a reader can clone and serve with on hardware they own. The business lives in darklanes and on the website.
 
 - No product voice: no prices, packs, credits, trials, rate cards, support promises, launch narratives or "our customers".
 - Attribution stays: the author and the lab ([tiyuvta.ai](https://tiyuvta.ai)) are named at the top. The lab helps teams self-deploy and fine-tune open models; hosted inference is not the business. If the README links a hosted endpoint, call it a demo of the engine, never a hosted API or a product.

@@ -2,7 +2,7 @@
 
 [![ci](https://github.com/avifenesh/memra/actions/workflows/ci.yml/badge.svg)](https://github.com/avifenesh/memra/actions/workflows/ci.yml)
 [![release](https://img.shields.io/github/v/release/avifenesh/memra)](https://github.com/avifenesh/memra/releases/latest)
-[![License: FSL-1.1-ALv2](https://img.shields.io/badge/license-FSL--1.1--ALv2-blue.svg)](LICENSE)
+[![License: Apache-2.0 OR MIT](https://img.shields.io/badge/license-Apache--2.0%20OR%20MIT-blue.svg)](#license)
 
 **Memra is an LLM inference engine in Rust and CUDA for NVIDIA Blackwell: RTX PRO 6000, RTX
 50-series and DGX Spark.** One binary, `memra-server`, serves the OpenAI and Anthropic APIs from
@@ -239,7 +239,7 @@ the GPU cells a change reaches, and [CONTRIBUTING.md](CONTRIBUTING.md) says what
 
 ## License
 
-[FSL-1.1-ALv2](LICENSE): each version becomes available under Apache-2.0 two years after it is
-first made available; earlier revisions and package releases keep the license they shipped with.
+Licensed under either of [Apache License 2.0](LICENSE-APACHE) or [MIT](LICENSE-MIT), at your option.
+Revisions and package releases before this change keep the license they shipped with (FSL-1.1-ALv2).
 Some CUDA kernels port llama.cpp's ggml-cuda kernels (MIT; [THIRD-PARTY.md](crates/memra-engine/THIRD-PARTY.md)),
 and JSON-schema output runs on [llguidance](https://github.com/guidance-ai/llguidance).

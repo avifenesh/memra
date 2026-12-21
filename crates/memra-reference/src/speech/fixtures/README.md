@@ -9,5 +9,5 @@ Capture used transformers 5.16.1 and torch 2.14.0, one CPU thread, no GPU.
 PCM SHA256: 0922ee34005328549f1d04f89e34a31121f1f5380915db5a636c45472f755eb9
 Mel SHA256: 6a9ddd3de5bb388b22d27d86fcdef1c28e85065a58350d4213034fa43a2c423d
 
-Engine and authored fixture code use FSL-1.1-ALv2. These are operator correctness fixtures,
+Engine and authored fixture code use Apache-2.0 OR MIT. These are operator correctness fixtures,
 not model quality evidence. Native full-model and serving support remain unqualified.

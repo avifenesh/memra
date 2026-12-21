@@ -50,5 +50,5 @@ SPDX-License-Identifier: BSD-3-Clause
 ```
 
 Except for the separately licensed third-party material identified above, memra is distributed
-under FSL-1.1-ALv2 (repository-root LICENSE, Copyright 2026 Avi Fenesh). The third-party-derived
+under Apache-2.0 OR MIT (repository-root LICENSE-APACHE and LICENSE-MIT, Copyright 2026 Avi Fenesh). The third-party-derived
 files retain their MIT notices and remain available under the applicable third-party terms.

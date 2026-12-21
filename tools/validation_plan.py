@@ -1557,7 +1557,7 @@ def make_plan(paths, base_tree, head_tree):
                 continue
             if path.endswith('.md') and not path.startswith('crates/'):
                 continue
-            if path == 'LICENSE' or path.startswith('.github/ISSUE_TEMPLATE/'):
+            if path in ('LICENSE', 'LICENSE-APACHE', 'LICENSE-MIT') or path.startswith('.github/ISSUE_TEMPLATE/'):
                 continue
             return full('unmodelled input: ' + path, paths)
         if workflow_contracts and (direct or native_requirements):
