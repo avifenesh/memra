@@ -588,8 +588,10 @@ fn bring_up(cfg: &EngineCfg) -> Result<Up, String> {
             held as f64 / (1u64 << 30) as f64
         );
     }
-    // The tower loads before the expert promotion reads free memory, so the promotion budget
-    // leaves room for it.
+    // The tower is checked at boot and then freed before the expert promotion reads free memory:
+    // it is loaded per image request and freed before that request's prefill, so text traffic
+    // keeps every byte (a resident f32 tower cost about 3.5 GB of headroom on a 24 GB card and a
+    // 231K-position prompt then ran out of memory).
     let tower_dir = vision_dir(&cfg.dir);
     let tower = match tower_dir.as_deref() {
         Some(dir) => {
@@ -608,7 +610,10 @@ fn bring_up(cfg: &EngineCfg) -> Result<Up, String> {
                 dir.display()
             );
             crate::QWEN4_VISION_SERVING.store(true, std::sync::atomic::Ordering::Release);
-            Some(t)
+            drop(t);
+            let _ = e.gpu.stream().synchronize();
+            e.pool_trim_to_zero();
+            None::<memra_engine::vision::VisionTower>
         }
         None => None,
     };
@@ -1433,7 +1438,7 @@ fn serve_loop(
                                     .map_err(|e| format!("vision tower: {e}"))?,
                             );
                             eprintln!(
-                                "[q4e-serve] {}: vision tower loaded again in {:.2}s",
+                                "[q4e-serve] {}: vision tower loaded in {:.2}s",
                                 cfg.name,
                                 t0.elapsed().as_secs_f64()
                             );
@@ -1442,10 +1447,14 @@ fn serve_loop(
                             .tower
                             .as_ref()
                             .ok_or("image input without a loaded vision tower")?;
-                        Some(std::sync::Arc::new(
+                        let mm =
                             Qwen4Mm::build(&up.e, tower, &pr.prompt, &images, up.model.hidden())
-                                .map_err(|e| e.to_string())?,
-                        ))
+                                .map_err(|e| e.to_string());
+                        // free the tower before the prefill needs the memory
+                        up.tower = None;
+                        let _ = up.e.gpu.stream().synchronize();
+                        up.e.pool_trim_to_zero();
+                        Some(std::sync::Arc::new(mm?))
                     };
                     let st = slots[si]
                         .state
