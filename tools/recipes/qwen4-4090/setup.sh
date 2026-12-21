@@ -15,18 +15,21 @@ command -v nvcc >/dev/null || { echo "nvcc not found: install the CUDA 13 toolki
 command -v cargo >/dev/null || { echo "cargo not found: install rustup"; exit 1; }
 
 echo "[1/3] downloading model, drafter, n-gram table and vision tower shards (about 61 GB)"
-hf download Avifenesh/Qwen4-35B-A3B-EXL3-24GB --revision 0f66aed15f29b6cba390ec5a219482f2245baba8 \
-  --local-dir models/exl3-24gb > logs/dl-target.log 2>&1 &
-hf download RadixArk/Qwen4-35B-A3B-Dflash2 --revision 162f0a55c9d0649a91eaf7d4514df15f6c5c95c8 \
-  --local-dir models/dflash2 > logs/dl-dflash2.log 2>&1 &
-hf download Avifenesh/Qwen4-35B-A3B-4090-lane ngram/ngram-nvfp4.safetensors \
-  --local-dir models/lane > logs/dl-ngram.log 2>&1 &
+# Downloads run in the background; each one's exit status is checked before the files are used.
+DL_NAMES=() DL_PIDS=()
+dl() { local name=$1; shift; hf download "$@" > "logs/dl-$name.log" 2>&1 & DL_NAMES+=("$name") DL_PIDS+=($!); }
+dl target Avifenesh/Qwen4-35B-A3B-EXL3-24GB --revision 0f66aed15f29b6cba390ec5a219482f2245baba8 \
+  --local-dir models/exl3-24gb
+dl dflash2 RadixArk/Qwen4-35B-A3B-Dflash2 --revision 162f0a55c9d0649a91eaf7d4514df15f6c5c95c8 \
+  --local-dir models/dflash2
+dl ngram Avifenesh/Qwen4-35B-A3B-4090-lane ngram/ngram-nvfp4.safetensors \
+  --local-dir models/lane
 # The EXL3 export quantizes the vision tower; the BF16 tower comes from Qwen's FP8 checkpoint
 # (only the 4 shards that hold model.visual.*).
-hf download Qwen/Qwen4-35B-A3B-FP8 --revision 96ea0a8503cae69ab63ba4710bce595e50d2998e \
+dl vision Qwen/Qwen4-35B-A3B-FP8 --revision 96ea0a8503cae69ab63ba4710bce595e50d2998e \
   model.safetensors.index.json model-00011-of-00033.safetensors model-00031-of-00033.safetensors \
   model-00032-of-00033.safetensors model-00033-of-00033.safetensors \
-  --local-dir models/fp8-vision-src > logs/dl-vision.log 2>&1 &
+  --local-dir models/fp8-vision-src
 
 echo "[2/3] building memra-server at ${COMMIT:0:10} (10 to 20 minutes)"
 if [ ! -d memra ]; then
@@ -38,7 +41,15 @@ git -C memra fetch -q origin "$COMMIT"
 git -C memra checkout -q -f "$COMMIT"
 (cd memra && cargo build --release -p memra-server) > logs/build.log 2>&1 || { tail -30 logs/build.log; exit 1; }
 cp memra/research/q4-ada-280-1218/tether-trim-64k.txt trim64k.txt
-wait
+failed=0
+for i in "${!DL_PIDS[@]}"; do
+  wait "${DL_PIDS[$i]}" || { echo "download ${DL_NAMES[$i]} failed; see logs/dl-${DL_NAMES[$i]}.log"; tail -5 "logs/dl-${DL_NAMES[$i]}.log"; failed=1; }
+done
+[ "$failed" = 0 ] || { echo "rerun setup.sh to resume the downloads"; exit 1; }
+for f in models/exl3-24gb/config.json models/dflash2/config.json models/lane/ngram/ngram-nvfp4.safetensors \
+  models/fp8-vision-src/model-00011-of-00033.safetensors models/fp8-vision-src/model-00033-of-00033.safetensors; do
+  [ -s "$f" ] || { echo "missing after download: $f"; exit 1; }
+done
 ln -sf lane/ngram/ngram-nvfp4.safetensors models/ngram-nvfp4.safetensors
 # The server finds the tower in the model's sibling folder and loads it only for image requests.
 python3 "$HERE/extract_vision.py" models/fp8-vision-src models/exl3-24gb-vision/outside.safetensors
