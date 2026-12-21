@@ -536,7 +536,7 @@ impl VisionTower {
             .ok_or_else(|| format!("vision tensor missing: {name}"))?;
         let n: u64 = info.ne().iter().product();
         let n = n as usize;
-        if n == 0 || n % V_MERGED_IN != 0 {
+        if n == 0 || !n.is_multiple_of(V_MERGED_IN) {
             return Err(format!("{name}: {n} values is not a multiple of {V_MERGED_IN}").into());
         }
         Ok(n / V_MERGED_IN)

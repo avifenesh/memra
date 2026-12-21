@@ -9389,7 +9389,7 @@ fn w8s_layer_now(e: &Engine, lw: &mut LayerW, hidden: usize) -> Res<usize> {
         }
         let slab = w8s_build(e, w, in_f)?;
         let err = w8s_check(e, w, &slab)?;
-        if !(err <= 0.05) {
+        if err.is_nan() || err > 0.05 {
             eprintln!(
                 "[w8s] refused a {}x{in_f} slab: max rel diff {err:.4}",
                 slab.rows
@@ -9591,7 +9591,7 @@ fn w8s_register(e: &Engine, layers: &[LayerW], hidden: usize) -> Res<()> {
             let slab = w8s_build(e, w, in_f)?;
             let err = w8s_check(e, w, &slab)?;
             worst = worst.max(err);
-            if !(err <= 0.05) {
+            if err.is_nan() || err > 0.05 {
                 eprintln!(
                     "[w8s] refused a {}x{in_f} slab: max rel diff {err:.4}",
                     slab.rows
@@ -18196,7 +18196,7 @@ impl Qwen4ExpGpu {
                 let mut gate = ws.take_f32(e, "qsa.gate", t * nh * hd, 0)?;
                 e.q_gate_split(&q_fused, &mut q, &mut gate, hd, nh, t)?;
                 ws.put_f32("qsa.qf", q_fused);
-                let mut q = if let Some(norm) = qsa.q_norm.as_ref() {
+                let q = if let Some(norm) = qsa.q_norm.as_ref() {
                     let mut dst = ws.take_f32(e, "qsa.qn", t * nh * hd, 0)?;
                     e.rms_norm(&q, norm, &mut dst, hd, t * nh, eps)?;
                     ws.put_f32("qsa.q", q);
@@ -18204,7 +18204,7 @@ impl Qwen4ExpGpu {
                 } else {
                     q
                 };
-                let mut k_new = if let Some(norm) = qsa.k_norm.as_ref() {
+                let k_new = if let Some(norm) = qsa.k_norm.as_ref() {
                     let mut dst = ws.take_f32(e, "qsa.kn", t * nkv * hd, 0)?;
                     e.rms_norm(&k_new, norm, &mut dst, hd, t * nkv, eps)?;
                     ws.put_f32("qsa.k", k_new);
@@ -23023,7 +23023,7 @@ impl Q4eSampler {
             .as_ref()
             .map(|c| {
                 if self.presence != 0.0 {
-                    32.max(c.top_k.min(32))
+                    32 // presence scoring runs over a fixed 32-candidate window
                 } else {
                     c.top_k
                 }
@@ -23116,7 +23116,7 @@ impl Q4eSampler {
                         *x -= self.presence;
                     }
                 }
-                let cfg = cfg.clone();
+                let cfg = *cfg;
                 sample_row(&cfg, &mut self.rng, &row)
             }
             Some(cfg) => sample_row(cfg, &mut self.rng, row),

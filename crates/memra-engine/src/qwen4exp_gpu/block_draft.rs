@@ -474,7 +474,7 @@ pub(super) fn rs_on() -> bool {
 /// Draw from a (id, probability) list with one uniform; probabilities need not sum to 1.
 fn draw_from(dist: &[(u32, f32)], u: f32) -> Option<u32> {
     let z: f32 = dist.iter().map(|&(_, p)| p).sum();
-    if !(z > 0.0) {
+    if z.is_nan() || z <= 0.0 {
         return None;
     }
     let target = u * z;

@@ -839,7 +839,6 @@ struct Prepared {
     vision_at: usize,
     budget: usize,
     sampler: Q4eSampler,
-    top_k: usize,
 }
 
 /// A trunk session: its state, the restorable point at the end of its last prompt, and whether
@@ -921,7 +920,6 @@ struct Active {
     stream: Stream,
     next: Option<u32>,
     sampler: Q4eSampler,
-    top_k: usize,
     t0: Instant,
     steps: usize,
     fault: bool,
@@ -931,7 +929,7 @@ fn prepare(
     tok: &Arc<Tokenizer>,
     max_seq: usize,
     req: &mut Request,
-) -> Result<(Vec<u32>, usize, Q4eSampler, usize), EngineError> {
+) -> Result<(Vec<u32>, usize, Q4eSampler), EngineError> {
     if req.grammar.is_some() {
         return Err(EngineError::invalid_param(
             "response_format is not available on the qwen4_moe route",
@@ -974,7 +972,7 @@ fn prepare(
     let top_k = sc.top_k;
     let sampler =
         Q4eSampler::new(sc.temperature, sc.top_p, top_k, sc.seed).with_presence(sc.penalty_present);
-    Ok((prompt, budget, sampler, top_k))
+    Ok((prompt, budget, sampler))
 }
 
 fn render_loop(
@@ -997,7 +995,7 @@ fn render_loop(
         }
         health.begin_request();
         let pr = match prepare(&tok, max_seq, &mut req) {
-            Ok((prompt, budget, sampler, top_k)) => Prepared {
+            Ok((prompt, budget, sampler)) => Prepared {
                 rendered_at: Instant::now(),
                 images: std::mem::take(&mut req.images),
                 vision_at: prompt
@@ -1009,7 +1007,6 @@ fn render_loop(
                 prompt,
                 budget,
                 sampler,
-                top_k,
             },
             Err(e) => {
                 settle(run, &mut req, Err(e));
@@ -1581,7 +1578,6 @@ fn serve_loop(
                 stream,
                 next: None,
                 sampler: pr.sampler,
-                top_k: pr.top_k,
                 t0: Instant::now(),
                 steps: 0,
                 fault: false,

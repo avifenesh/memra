@@ -28940,7 +28940,11 @@ impl Engine {
         window: usize,
         long: bool,
     ) -> Result<(), Box<dyn std::error::Error>> {
-        if long && (n_head / n_head_kv) * t <= 64 && n_head % n_head_kv == 0 && sdpa_win_gqa_on() {
+        if long
+            && (n_head / n_head_kv) * t <= 64
+            && n_head.is_multiple_of(n_head_kv)
+            && sdpa_win_gqa_on()
+        {
             const SG: usize = 64;
             let mut part = self.uninit(t * n_head * SG * 132)?;
             let (nh, nhkv, ti, cz, wi, sgi) = (
@@ -29106,7 +29110,10 @@ impl Engine {
         }
         .max(kv_floor);
         if head_dim == 128 && sdpa_win_warp_on() && t_kv - kv_lo > 512 {
-            if (n_head / n_head_kv) * t <= 64 && n_head % n_head_kv == 0 && sdpa_win_gqa_on() {
+            if (n_head / n_head_kv) * t <= 64
+                && n_head.is_multiple_of(n_head_kv)
+                && sdpa_win_gqa_on()
+            {
                 const SG: usize = 64;
                 let mut part = self.uninit(t * n_head * SG * 132)?;
                 let (nh, nhkv, ti, cz, wi, sgi) = (
@@ -29923,6 +29930,7 @@ impl Engine {
 
     /// q8kv twin of `fa_prefill_masked_bf16kv`: reads the q8_0 K / q8_0 V cache rows directly
     /// (inline dequant into the bf16 smem stage), so no [t_kv] bf16 copy exists. Bit-identical.
+    #[allow(clippy::too_many_arguments)]
     pub fn fa_prefill_masked_q8kv(
         &self,
         q: &CudaSlice<f32>,

@@ -2816,6 +2816,7 @@ impl DflashDraft {
     /// `pos_d`, so one capture serves every round at block length `b`. The caller makes room
     /// (`DflashKv::ensure_room`) before every replay and recaptures when the planes move.
     /// Sliding-window causal DFlash2 with head_dim 128 only.
+    #[allow(clippy::too_many_arguments)]
     pub fn forward_round_dev(
         &self,
         e: &Engine,

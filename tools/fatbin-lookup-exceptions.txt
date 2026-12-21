@@ -99,3 +99,22 @@
 121a qmatvec_gemm_q8_0_wgmma  # wgmma is Hopper-only; every call site sits inside a
                               # `cfg!(memra_hopper_mma)` block, false on the 120a family, so the
                               # lookup is not in the binary. Twin of the 120a entry.
+
+# =============================================================================================
+# The Qwen4 SM89 four-tap GDN verify probe: built for sm_89 only, unreachable everywhere else.
+90a gdn_verify_conv4_f32  # SM89-only kernel (cu/kernels.cu: `#if __CUDA_ARCH__ == 890`). Its one
+                              # lookup (src/qwen4exp_gpu/verify_conv.rs launch) runs only when
+                              # verify_conv::enabled() is true, which requires the compile-time
+                              # `cfg!(memra_ada_mma)` (set only for SM89 builds) and an armed probe.
+100a gdn_verify_conv4_f32  # SM89-only kernel (cu/kernels.cu: `#if __CUDA_ARCH__ == 890`). Its one
+                              # lookup (src/qwen4exp_gpu/verify_conv.rs launch) runs only when
+                              # verify_conv::enabled() is true, which requires the compile-time
+                              # `cfg!(memra_ada_mma)` (set only for SM89 builds) and an armed probe.
+120a gdn_verify_conv4_f32  # SM89-only kernel (cu/kernels.cu: `#if __CUDA_ARCH__ == 890`). Its one
+                              # lookup (src/qwen4exp_gpu/verify_conv.rs launch) runs only when
+                              # verify_conv::enabled() is true, which requires the compile-time
+                              # `cfg!(memra_ada_mma)` (set only for SM89 builds) and an armed probe.
+121a gdn_verify_conv4_f32  # SM89-only kernel (cu/kernels.cu: `#if __CUDA_ARCH__ == 890`). Its one
+                              # lookup (src/qwen4exp_gpu/verify_conv.rs launch) runs only when
+                              # verify_conv::enabled() is true, which requires the compile-time
+                              # `cfg!(memra_ada_mma)` (set only for SM89 builds) and an armed probe.
