@@ -119,6 +119,8 @@ jobs:
           pkg="memra-$GITHUB_REF_NAME-linux-x86_64-glibc$glibc-sm${{ matrix.cuda_arch }}"
           mkdir -p "/tmp/$pkg"
           cp target/release/{run-gen,run-spec,memra-server,kernel-check} "/tmp/$pkg/"
+          # The engine is Apache-2.0 OR MIT; some kernels port MIT-licensed ggml-cuda code.
+          cp LICENSE-APACHE LICENSE-MIT crates/memra-engine/THIRD-PARTY.md "/tmp/$pkg/"
           {
             echo "memra $GITHUB_REF_NAME — prebuilt Linux x86_64 binaries (sm_${{ matrix.cuda_arch }} fatbin, embedded)"
             echo ""
