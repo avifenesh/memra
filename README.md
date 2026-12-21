@@ -40,9 +40,8 @@ the release battery passes; the installer takes the latest release, and `main` c
 
 - **Work in progress: Qwen4-35B-A3B on one RTX 4090:** full 262,144-token context with 8-bit KV and
   the DFlash2 drafter on a 24 GB card, with image and video input. One request at a time, model card sampling (T 1.0, top_p 0.95,
-  top_k 20), decode by domain with the drafter: math up to **399 tok/s**, code 291, chat 244, prose 235,
-  Claude Code agent turns 226 (133 to 142 without it);
-  231K-token prompt in 113 s. One-command setup, conditions and limits in the
+  top_k 20), decode by domain with the fine-tuned drafter: math up to **400 tok/s**, code 291, chat 247,
+  prose 235 (142 without it); prefill up to 4,285 tok/s, 231K-token prompt in 113 s. One-command setup, conditions and limits in the
   [recipe](docs/models/qwen4-35b-a3b-4090.md).
 - **Work in progress — Inkling-2-Small (EXL3 2.35 bpw) on 1× RTX PRO 6000 Blackwell:** Native
   EXL3 MoE engine for

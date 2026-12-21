@@ -20,7 +20,7 @@ DL_NAMES=() DL_PIDS=()
 dl() { local name=$1; shift; hf download "$@" > "logs/dl-$name.log" 2>&1 & DL_NAMES+=("$name") DL_PIDS+=($!); }
 dl target Avifenesh/Qwen4-35B-A3B-EXL3-24GB --revision 0f66aed15f29b6cba390ec5a219482f2245baba8 \
   --local-dir models/exl3-24gb
-dl dflash2 RadixArk/Qwen4-35B-A3B-Dflash2 --revision 162f0a55c9d0649a91eaf7d4514df15f6c5c95c8 \
+dl dflash2 Avifenesh/Qwen4-35B-A3B-Dflash2-agentic --revision 79e595c57df3ceaddefd88f5018e2ccdbf11bdd0 \
   --local-dir models/dflash2
 dl ngram Avifenesh/Qwen4-35B-A3B-4090-lane ngram/ngram-nvfp4.safetensors \
   --local-dir models/lane
