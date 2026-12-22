@@ -1,0 +1,24 @@
+{
+ "commit": "dbecd40e61f01175ccb7c42930e240ea794cc7f4",
+ "date": "2026-12-22",
+ "device": "rtx5090",
+ "failing": [],
+ "perf": {
+  "ornith-ai/ornith-1.5-35b-a3b": {
+   "base_median": 223.24,
+   "candidate_median": 223.47,
+   "delta_pct": 0.1,
+   "regressed": false
+  },
+  "qwen/qwen3.8-27b": {
+   "base_median": 47.36,
+   "candidate_median": 47.43,
+   "delta_pct": 0.15,
+   "regressed": false
+  }
+ },
+ "perf_base": "36df3892898ea4e19ed5b432fc0fbb663ae18611",
+ "record": "2026-12-22-dbecd40e61f0",
+ "status": "pass",
+ "target": "sm_120a"
+}
