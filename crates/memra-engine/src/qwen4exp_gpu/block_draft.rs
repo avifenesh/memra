@@ -515,6 +515,7 @@ impl Qwen4ExpGpu {
 
     /// Verify one block after the caller has emitted the known bonus. The last
     /// returned token is the bonus for the next round. Never emit draft logits.
+    /// Returns the committed tokens, how many were accepted and how many were verified.
     pub fn tether_step(
         &self,
         e: &Engine,
@@ -525,7 +526,7 @@ impl Qwen4ExpGpu {
         stops: &[u32],
         sampler: Option<&mut Q4eSampler>,
         cutoff: f32,
-    ) -> Res<(Vec<u32>, usize)> {
+    ) -> Res<(Vec<u32>, usize, usize)> {
         // An armed state can also come from the generic speculative API.
         // Check the target geometry before indexing the trained taps.
         draft.validate(self)?;
@@ -550,7 +551,7 @@ impl Qwen4ExpGpu {
             return Err("missing Tether proposal".into());
         }
         let admitted = admit(&confidence, dist.as_mut(), cutoff);
-        self.verify_block(
+        let (tokens, accepted) = self.verify_block(
             e,
             state,
             bonus,
@@ -561,7 +562,8 @@ impl Qwen4ExpGpu {
             sampler,
             dist.as_ref()
                 .map(|(c, q, k)| (c.as_slice(), q.as_slice(), *k)),
-        )
+        )?;
+        Ok((tokens, accepted, admitted))
     }
 
     #[allow(clippy::too_many_arguments)]

@@ -662,7 +662,7 @@ fn bring_up(cfg: &EngineCfg) -> Result<Up, String> {
     }
     if let Some((draft, depth)) = &tether {
         let bonus = Q4eSampler::new(0.0, 1.0, 0, 0).sample_row(&next);
-        let (tokens, accepted) = model
+        let (tokens, accepted, _) = model
             .tether_step(&e, &mut st, draft, bonus, *depth, &[], None, 0.0)
             .map_err(err)?;
         eprintln!(
@@ -1801,11 +1801,11 @@ fn serve_loop(
                         .map_err(|e| e.to_string())
                 }));
                 match called {
-                    Ok(Ok((tokens, accepted))) => {
+                    Ok(Ok((tokens, accepted, drafted))) => {
                         a.steps += 1;
                         let usage = a.stream.spec.get_or_insert_with(SpecUsage::default);
                         usage.rounds += 1;
-                        usage.drafted += n as u64;
+                        usage.drafted += drafted as u64;
                         // Stop strings and cancellation may end inside the verified
                         // burst. Never forward its suffix or count it as consumed.
                         for (j, t) in tokens.into_iter().enumerate() {
