@@ -292,7 +292,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 graph,
                 audit,
                 match rate.as_mut() {
-                    Some(len) => q::Admission::Greedy(len),
+                    Some(len) => q::Admission::WholeDraft(len),
                     None => q::Admission::Cutoff(cutoff),
                 },
                 sampled.then_some(&mut sampler),

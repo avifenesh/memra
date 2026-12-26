@@ -90,6 +90,8 @@ The ID probe accepts per-request JSON fields. Omit them for fixed depth.
   breaking ties toward shorter blocks, with a minimum of two proposals
   when available. The probabilities come from a softmax over the 16
   candidates; they are not calibrated acceptance rates.
+  Since 2026-12-26 a sampled request with soft drafts refuses `fixed_cost`:
+  the length would depend on every drawn token.
 * `inspect: true` follows plain greedy decoding and records the Tether
   candidates, chosen path and confidence at every nonterminal anchor.
   The [inspection runner](tools/ada_tether_inspect.py) reconstructs

@@ -102,9 +102,10 @@ impl Qwen4ExpGpu {
 pub enum Admission<'a> {
     /// The serving rule: cumulative confidence at or above this cutoff (at least one proposal).
     Cutoff(f32),
-    /// Any function of the whole draft. Its confidences depend on every drawn token, so a sampled
-    /// request would leave the target's distribution: greedy requests only.
-    Greedy(&'a mut dyn FnMut(&[f32]) -> usize),
+    /// Any function of the whole draft. A sampled draft's confidences depend on every drawn token,
+    /// so it would leave the target's distribution: greedy requests, or `MEMRA_Q4E_SPEC_RS=0`,
+    /// whose draft is deterministic.
+    WholeDraft(&'a mut dyn FnMut(&[f32]) -> usize),
 }
 
 pub enum BlockDraft<'a> {
@@ -715,6 +716,14 @@ impl Qwen4ExpGpu {
         {
             return Err("draft graph requires fixed proposal depth and Tether".into());
         }
+        if matches!(admission, Admission::WholeDraft(_))
+            && rs_on()
+            && sampler.as_ref().is_some_and(|s| !s.greedy())
+        {
+            return Err(
+                "this admission reads the whole draft: greedy, or MEMRA_Q4E_SPEC_RS=0".into(),
+            );
+        }
         let mut captured = None;
         let h = self.hidden;
         let b = match &drafter {
@@ -849,11 +858,6 @@ impl Qwen4ExpGpu {
         {
             return Err("sampled block generation needs top_k in 1..=32".into());
         }
-        if matches!(admission, Admission::Greedy(_))
-            && sampler.as_ref().is_some_and(|s| !s.greedy())
-        {
-            return Err("this admission reads the whole draft: greedy requests only".into());
-        }
         let mut anchor = match sampler.as_deref_mut() {
             Some(s) => {
                 let t = s.sample_row(&last);
@@ -953,7 +957,7 @@ impl Qwen4ExpGpu {
             let admitted = match (looked, &mut admission) {
                 (Some(l), _) => l,
                 (None, Admission::Cutoff(c)) => admit(&confidence, dist.as_mut(), *c),
-                (None, Admission::Greedy(len)) => len(&confidence),
+                (None, Admission::WholeDraft(len)) => len(&confidence),
             };
             if looked.is_none() {
                 report.block_widths.push((confidence.len(), admitted));
@@ -1142,7 +1146,7 @@ impl Qwen4ExpGpu {
         Ok(logits)
     }
 
-    /// One greedy DFlash2 round after the caller emitted `bonus`: draft up to `n` tokens,
+    /// One DFlash2 round, greedy or sampled, after the caller emitted `bonus`: draft up to `n` tokens,
     /// admit the confident prefix (`cutoff`), verify on the target, feed the committed rows
     /// to the draft KV. Returns (committed tokens, accepted, admitted); the last committed
     /// token is the next round's bonus.

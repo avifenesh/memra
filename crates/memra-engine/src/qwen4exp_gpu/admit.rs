@@ -218,7 +218,8 @@ mod tests {
             }
         }
 
-        /// One round after `history`'s last token: the committed tokens and the admitted length.
+        /// One round after `history`'s last token: the committed tokens, the admitted length and
+        /// whether the lookup proposed it.
         fn round(
             &self,
             s: &mut Q4eSampler,
@@ -226,7 +227,7 @@ mod tests {
             history: &[u32],
             cutoff: f32,
             mode: Mode,
-        ) -> (Vec<u32>, usize) {
+        ) -> (Vec<u32>, usize, bool) {
             let (&anchor, history) = history.split_last().unwrap();
             let n = self.depth;
             let cand: Vec<u32> = (0..n).flat_map(|_| 0..V as u32).collect();
@@ -238,7 +239,7 @@ mod tests {
                     |i: usize| &self.logits[if i == 0 { anchor } else { cont[i - 1] } as usize][..];
                 let (out, _) = accept_soft(s, row, &cont, &[], (&cont, &ones, 1)).unwrap();
                 lookup.record(true, out.len());
-                return (out, cont.len());
+                return (out, cont.len(), true);
             }
             let (mut path, conf, mut rows) = if mode == Mode::Match {
                 let (path, q) = dflash2_walk_greedy_q(
@@ -294,7 +295,7 @@ mod tests {
                 None => accept_match(s, row, path, &[]),
             };
             lookup.record(looked.is_some(), out.len());
-            (out, admitted)
+            (out, admitted, looked.is_some())
         }
 
         /// Chi-square of the emitted transitions against the target's filtered rows, as a normal
@@ -304,14 +305,16 @@ mod tests {
             let mut s = Q4eSampler::new(1.0, 0.95, V, 7);
             let law: Vec<Vec<(u32, f32)>> = self.logits.iter().map(|r| s.filtered(r)).collect();
             let mut count = vec![[0u64; V]; V];
-            let (mut rounds, mut cut, mut total) = (0u64, 0u64, 0usize);
+            let (mut rounds, mut cut, mut lookups, mut total) = (0u64, 0u64, 0u64, 0usize);
             while total < tokens {
                 // short sessions, so the lookup index and its averages restart
                 let (mut seq, mut lookup) = (vec![0u32], Lookup::default());
                 while seq.len() < 400 {
-                    let (out, admitted) = self.round(&mut s, &mut lookup, &seq, cutoff, mode);
+                    let (out, admitted, looked) =
+                        self.round(&mut s, &mut lookup, &seq, cutoff, mode);
                     rounds += 1;
                     cut += u64::from(admitted < self.depth);
+                    lookups += u64::from(looked);
                     for y in out {
                         count[*seq.last().unwrap() as usize][y as usize] += 1;
                         seq.push(y);
@@ -319,6 +322,12 @@ mod tests {
                 }
                 total += seq.len() - 1;
             }
+            // the lookup cells test nothing when no lookup fires (`MEMRA_Q4E_D2_LOOKUP=0`)
+            assert_eq!(
+                mode == Mode::Lookup,
+                lookups * 50 > rounds,
+                "{lookups} lookups"
+            );
             let (mut chi, mut df, mut gap) = (0f64, 0f64, 0f64);
             for (a, row) in count.iter().enumerate() {
                 let n: u64 = row.iter().sum();
@@ -409,6 +418,41 @@ mod tests {
     #[test]
     fn a_lookup_round_emits_the_target_law_at_every_cutoff() {
         check(Mode::Lookup);
+    }
+
+    /// A copied continuation shorter than the draft: once every copied token is accepted, the bonus
+    /// is the target's own draw, whatever the walk had proposed at the slots after it.
+    #[test]
+    fn a_short_continuation_draws_its_bonus_from_the_target() {
+        let history = [1u32, 2, 3, 4, 5, 1, 2];
+        let copied = [4u32, 5, 1, 2];
+        let certain: Vec<[(u32, f32); 1]> = copied.iter().map(|&x| [(x, 0.0)]).collect();
+        let bonus = [(8u32, 0.0f32), (9, 0.0)];
+        let mut s = Q4eSampler::new(1.0, 1.0, 2, 5);
+        let (mut eights, n) = (0u32, 20_000);
+        for _ in 0..n {
+            // the walk drew 4 and then put all its mass on 8
+            let mut path = vec![4u32, 8, 8, 8, 8, 8, 8];
+            let mut rows = Some((
+                [vec![4u32, 8], [8, 9].repeat(6)].concat(),
+                [vec![0.6f32, 0.4], [1.0, 0.0].repeat(6)].concat(),
+                2,
+            ));
+            let l = Lookup::default()
+                .extend(&history, 3, &mut path, &mut rows)
+                .unwrap();
+            assert_eq!(path[..l], copied);
+            let (c, q, k) = rows.as_ref().unwrap();
+            let row = |i: usize| certain.get(i).map_or(&bonus[..], |r| &r[..]);
+            let (out, accepted) = accept_soft(&mut s, row, &path[..l], &[], (c, q, *k)).unwrap();
+            assert_eq!((accepted, &out[..l]), (l, &copied[..]));
+            eights += u32::from(out[l] == 8);
+        }
+        let share = eights as f64 / n as f64;
+        assert!(
+            (share - 0.5).abs() < 0.02,
+            "bonus 8 drawn {share:.3} of the time"
+        );
     }
 
     /// Draft = target = (0.8, 0.2), cutoff 0.3: after an accepted first token the second must be
