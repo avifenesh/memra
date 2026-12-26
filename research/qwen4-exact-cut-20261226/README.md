@@ -84,6 +84,8 @@ slot whatever is drawn, leaves the law alone. That is the other 83 of the 144 sm
 - Not from this change: with a presence penalty the route ranks a fixed window of 32 candidates, in plain
   decode too. A request with `top_k` above 32 or unset is cut to 32, and at `top_k` 20 a token ranked below 32
   is missed once 13 of the top 32 carry the penalty.
+  Where: `Q4eSampler::topk` in `crates/memra-engine/src/qwen4exp_gpu.rs` (lines 23022 to 23033) returns 32
+  whenever the penalty is nonzero; `crates/memra-server/src/qwen4exp_serve.rs` line 974 sets the penalty. Not fixed.
 
 - Speed and acceptance on the real server before and after, sampled and greedy, and a greedy bit-identity
   check.
