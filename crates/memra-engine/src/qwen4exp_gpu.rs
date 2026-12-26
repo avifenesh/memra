@@ -66,6 +66,7 @@ use memra_reference::{ReferenceTensor, ReferenceWeights};
 
 use crate::Engine;
 
+mod admit;
 mod block_draft;
 mod exl3;
 mod tether;

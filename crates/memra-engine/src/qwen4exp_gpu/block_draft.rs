@@ -1,5 +1,6 @@
 //! Greedy block proposals. Both drafters use the same target-owned verification
 //! and rollback. Only DFlash2 allocates a draft KV or ingests target reads.
+use super::admit::{accept_match, accept_soft, d2_admit};
 use super::*;
 use crate::dflash::{DflashDraft, DflashKv};
 use std::time::Instant;
@@ -118,7 +119,7 @@ pub struct D2Session {
     graph: Option<D2Graph>,
     /// Captured per-round ingests, by committed row count (index = count - 1).
     ingest: Vec<Option<IngestGraph>>,
-    /// Context lookup index (see `D2Session::lookup_extend`).
+    /// Context lookup index (see `Lookup::extend`).
     lookup: Lookup,
 }
 
@@ -143,6 +144,83 @@ impl Lookup {
         self.looks < WARMUP || self.drafts < WARMUP || self.ema_look >= self.ema_draft
     }
 
+    /// Context lookup: when the history's last two tokens and `anchor` occurred earlier and
+    /// what followed starts with the drafter's first proposal, that continuation (2..=n tokens)
+    /// replaces the proposal. The first token stays the drafter's sample (its row stays); each
+    /// later token is fixed given the first, so its proposal row is one-hot. Speculative
+    /// sampling stays exact. Returns the admitted length.
+    pub(super) fn extend(
+        &mut self,
+        history: &[u32],
+        anchor: u32,
+        proposals: &mut [u32],
+        dist: &mut Option<(Vec<u32>, Vec<f32>, usize)>,
+    ) -> Option<usize> {
+        if !d2_lookup_on() || proposals.is_empty() || !self.allowed() {
+            return None;
+        }
+        self.index(history);
+        let len = history.len();
+        if len < 2 {
+            return None;
+        }
+        let p = *self
+            .next
+            .get(&(history[len - 2], history[len - 1], anchor))?;
+        let n = proposals.len();
+        let cont = &history[p..(p + n).min(len)];
+        if cont.len() < 2 || cont[0] != proposals[0] {
+            return None;
+        }
+        let l = cont.len();
+        proposals[..l].copy_from_slice(cont);
+        if let Some((cand, rows, kk)) = dist.as_mut() {
+            let kk = *kk;
+            for (i, &x) in cont.iter().enumerate().skip(1) {
+                for j in 0..kk {
+                    cand[i * kk + j] = x;
+                    rows[i * kk + j] = if j == 0 { 1.0 } else { 0.0 };
+                }
+            }
+        }
+        Some(l)
+    }
+
+    /// A strong context match (the last three history tokens and `anchor` occurred earlier):
+    /// what followed, up to `n` tokens (at least 2), proposed with one-hot rows. The round then
+    /// skips the drafter's forward.
+    pub(super) fn strong(&mut self, history: &[u32], anchor: u32, n: usize) -> Option<Vec<u32>> {
+        if !d2_lookup_on() || !self.allowed() {
+            return None;
+        }
+        self.index(history);
+        let len = history.len();
+        if len < 3 {
+            return None;
+        }
+        let p = *self
+            .next
+            .get(&(history[len - 2], history[len - 1], anchor))?;
+        if p < 4 || history[p - 4] != history[len - 3] {
+            return None;
+        }
+        let cont = &history[p..(p + n).min(len)];
+        (cont.len() >= 2).then(|| cont.to_vec())
+    }
+
+    fn index(&mut self, history: &[u32]) {
+        let lk = self;
+        if lk.indexed > history.len() {
+            lk.next.clear();
+            lk.indexed = 0;
+        }
+        for i in lk.indexed.max(3)..=history.len() {
+            lk.next
+                .insert((history[i - 3], history[i - 2], history[i - 1]), i);
+        }
+        lk.indexed = history.len().max(lk.indexed);
+    }
+
     fn record(&mut self, looked: bool, committed: usize) {
         const A: f32 = 0.125;
         let (ema, n) = if looked {
@@ -160,7 +238,7 @@ impl Lookup {
 }
 
 /// `MEMRA_Q4E_D2_LOOKUP` (default on; `0` off): DFlash2 rounds draw on the context
-/// (`lookup_strong`, `lookup_extend`).
+/// (`Lookup::strong`, `Lookup::extend`).
 fn d2_lookup_on() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ON.get_or_init(|| std::env::var("MEMRA_Q4E_D2_LOOKUP").as_deref() != Ok("0"))
@@ -195,85 +273,6 @@ fn d2_graph_on() -> bool {
 }
 
 impl D2Session {
-    /// Context lookup: when the history's last two tokens and `anchor` occurred earlier and
-    /// what followed starts with the drafter's first proposal, that continuation (2..=n tokens)
-    /// replaces the proposal. The first token stays the drafter's sample (its row stays); each
-    /// later token is fixed given the first, so its proposal row is one-hot. Speculative
-    /// sampling stays exact. Returns the admitted length.
-    fn lookup_extend(
-        &mut self,
-        history: &[u32],
-        anchor: u32,
-        proposals: &mut [u32],
-        dist: &mut Option<(Vec<u32>, Vec<f32>, usize)>,
-    ) -> Option<usize> {
-        if !d2_lookup_on() || proposals.is_empty() || !self.lookup.allowed() {
-            return None;
-        }
-        self.lookup_index(history);
-        let len = history.len();
-        if len < 2 {
-            return None;
-        }
-        let p = *self
-            .lookup
-            .next
-            .get(&(history[len - 2], history[len - 1], anchor))?;
-        let n = proposals.len();
-        let cont = &history[p..(p + n).min(len)];
-        if cont.len() < 2 || cont[0] != proposals[0] {
-            return None;
-        }
-        let l = cont.len();
-        proposals[..l].copy_from_slice(cont);
-        if let Some((cand, rows, kk)) = dist.as_mut() {
-            let kk = *kk;
-            for (i, &x) in cont.iter().enumerate().skip(1) {
-                for j in 0..kk {
-                    cand[i * kk + j] = x;
-                    rows[i * kk + j] = if j == 0 { 1.0 } else { 0.0 };
-                }
-            }
-        }
-        Some(l)
-    }
-
-    /// A strong context match (the last three history tokens and `anchor` occurred earlier):
-    /// what followed, up to `n` tokens (at least 2), proposed with one-hot rows. The round then
-    /// skips the drafter's forward.
-    fn lookup_strong(&mut self, history: &[u32], anchor: u32, n: usize) -> Option<Vec<u32>> {
-        if !d2_lookup_on() || !self.lookup.allowed() {
-            return None;
-        }
-        self.lookup_index(history);
-        let len = history.len();
-        if len < 3 {
-            return None;
-        }
-        let p = *self
-            .lookup
-            .next
-            .get(&(history[len - 2], history[len - 1], anchor))?;
-        if p < 4 || history[p - 4] != history[len - 3] {
-            return None;
-        }
-        let cont = &history[p..(p + n).min(len)];
-        (cont.len() >= 2).then(|| cont.to_vec())
-    }
-
-    fn lookup_index(&mut self, history: &[u32]) {
-        let lk = &mut self.lookup;
-        if lk.indexed > history.len() {
-            lk.next.clear();
-            lk.indexed = 0;
-        }
-        for i in lk.indexed.max(3)..=history.len() {
-            lk.next
-                .insert((history[i - 3], history[i - 2], history[i - 1]), i);
-        }
-        lk.indexed = history.len().max(lk.indexed);
-    }
-
     /// Feed the rows committed since the last call (up to `end`) to the draft KV: a replay of
     /// the captured ingest for that row count when the drafter graph is on and the count fits
     /// a block, else the eager ingest. Same values either way.
@@ -471,26 +470,6 @@ pub(super) fn rs_on() -> bool {
     *ON.get_or_init(|| std::env::var("MEMRA_Q4E_SPEC_RS").map_or(true, |v| v != "0"))
 }
 
-/// Draw from a (id, probability) list with one uniform; probabilities need not sum to 1.
-fn draw_from(dist: &[(u32, f32)], u: f32) -> Option<u32> {
-    let z: f32 = dist.iter().map(|&(_, p)| p).sum();
-    if z.is_nan() || z <= 0.0 {
-        return None;
-    }
-    let target = u * z;
-    let mut acc = 0.0f32;
-    for &(id, p) in dist {
-        acc += p;
-        if target < acc {
-            return Some(id);
-        }
-    }
-    dist.iter()
-        .rev()
-        .find(|&&(_, p)| p > 0.0)
-        .map(|&(id, _)| id)
-}
-
 impl Qwen4ExpGpu {
     /// Arm a single-device session before its first prompt. Restoring a prompt
     /// point requires prefilling a nonempty suffix to refresh the last wide row.
@@ -612,78 +591,8 @@ impl Qwen4ExpGpu {
                 }
                 let row = |r: usize| &rows[r * stride..r * stride + k];
                 match dist {
-                    // Speculative sampling against the drafter's own distribution: accept
-                    // x with probability min(1, p(x) / q(x)); on a rejection draw from the
-                    // normalized residual max(0, p - q); after a full run draw the bonus
-                    // from the last row. Every emitted token is a sample of the target.
-                    Some((cand, qrows, kk)) => {
-                        let mut out = Vec::with_capacity(feed.len());
-                        let mut accepted = 0;
-                        let mut ended = false;
-                        for (i, &x) in proposals.iter().enumerate() {
-                            let p = s.filtered_with(row(i), &proposals[..i]);
-                            let qi = |y: u32| {
-                                (0..kk)
-                                    .find(|&j| cand[i * kk + j] == y)
-                                    .map_or(0.0, |j| qrows[i * kk + j])
-                            };
-                            let px = p.iter().find(|&&(id, _)| id == x).map_or(0.0, |&(_, v)| v);
-                            let qx = qi(x);
-                            let u = s.uniform();
-                            if qx > 0.0 && u * qx < px {
-                                out.push(x);
-                                accepted += 1;
-                                if stops.contains(&x) {
-                                    ended = true;
-                                    break;
-                                }
-                                continue;
-                            }
-                            let resid: Vec<(u32, f32)> = p
-                                .iter()
-                                .map(|&(id, v)| (id, (v - qi(id)).max(0.0)))
-                                .collect();
-                            let u = s.uniform();
-                            let y = draw_from(&resid, u)
-                                .or_else(|| draw_from(&p, u))
-                                .ok_or("empty target row")?;
-                            out.push(y);
-                            ended = true;
-                            break;
-                        }
-                        if !ended {
-                            let p = s.filtered_with(row(proposals.len()), proposals);
-                            out.push(draw_from(&p, s.uniform()).ok_or("empty target row")?);
-                        }
-                        for &id in &out {
-                            s.observe(id);
-                        }
-                        (out, accepted)
-                    }
-                    // Deterministic draft: keep it where the target's own draw equals it.
-                    None => {
-                        let targets: Vec<u32> = (0..feed.len())
-                            .map(|r| {
-                                s.sample_topk_with(row(r), &proposals[..r.min(proposals.len())])
-                            })
-                            .collect();
-                        let mut accepted = 0;
-                        let mut keep = 0;
-                        for (i, &id) in targets.iter().enumerate() {
-                            keep += 1;
-                            if proposals.get(i) != Some(&id) {
-                                break;
-                            }
-                            accepted += 1;
-                            if stops.contains(&id) {
-                                break;
-                            }
-                        }
-                        for &id in &targets[..keep] {
-                            s.observe(id);
-                        }
-                        (targets[..keep].to_vec(), accepted)
-                    }
+                    Some(rows) => accept_soft(s, row, proposals, stops, rows)?,
+                    None => accept_match(s, row, proposals, stops),
                 }
             }
             None => {
@@ -966,7 +875,7 @@ impl Qwen4ExpGpu {
             let at = Instant::now();
             let n = next_depth.min(remaining - 1);
             let strong = match &mut d2 {
-                Some(d) => d.sess.lookup_strong(&state.tokens, anchor, n),
+                Some(d) => d.sess.lookup.strong(&state.tokens, anchor, n),
                 None => None,
             };
             let strong_len = strong.as_ref().map(|c| c.len());
@@ -1019,7 +928,8 @@ impl Qwen4ExpGpu {
                 _ if strong_len.is_some() => strong_len,
                 Some(d) => d
                     .sess
-                    .lookup_extend(&state.tokens, anchor, &mut proposals, &mut dist),
+                    .lookup
+                    .extend(&state.tokens, anchor, &mut proposals, &mut dist),
                 None => None,
             };
             let admitted = looked.unwrap_or_else(|| admit(&confidence));
@@ -1072,19 +982,6 @@ impl Qwen4ExpGpu {
         report.draft_ms += report.chain_ms + report.replay_ms;
         Ok(report)
     }
-}
-
-/// Confidence admission for a parallel drafter: keep the longest prefix whose cumulative
-/// selector confidence stays at or above `cutoff` (at least one proposal).
-fn d2_admit(q: &[f32], cutoff: f32) -> usize {
-    let mut score = 1.0;
-    for (i, &p) in q.iter().enumerate() {
-        score *= p;
-        if score < cutoff {
-            return i.max(1);
-        }
-    }
-    q.len()
 }
 
 impl Qwen4ExpGpu {
@@ -1248,7 +1145,7 @@ impl Qwen4ExpGpu {
             return Err("invalid DFlash2 step".into());
         }
         let mut sampler = sampler;
-        let strong = sess.lookup_strong(&state.tokens, bonus, n);
+        let strong = sess.lookup.strong(&state.tokens, bonus, n);
         let mut looked = strong.is_some();
         let (proposals, dist, admitted) = if let Some(cont) = strong {
             // one-hot rows: each copied token is fixed given the history
@@ -1276,7 +1173,9 @@ impl Qwen4ExpGpu {
             if proposals.len() != n || confidence.len() != n {
                 return Err("invalid DFlash2 proposal".into());
             }
-            let ext = sess.lookup_extend(&state.tokens, bonus, &mut proposals, &mut dist);
+            let ext = sess
+                .lookup
+                .extend(&state.tokens, bonus, &mut proposals, &mut dist);
             looked |= ext.is_some();
             let admitted = ext.unwrap_or_else(|| d2_admit(&confidence, cutoff));
             (proposals, dist, admitted)
