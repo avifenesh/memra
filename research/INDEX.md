@@ -7,6 +7,8 @@ Check here BEFORE re-running an experiment; add your lane's row at close. Full r
 live in each dir (jsonl/logs are out of default rg via the repo .ignore — `rg -u` to
 include). `rg '<topic>' research/INDEX.md` = the fast path to any lane's verdict.
 
+qwen4-exact-cut-20261226 | Verdict: the Qwen4 server route's sampled drafts were not exact at the cutoffs it is served with. ... Fixed by telling it. ... Speed before and after, and the effect on real text, are not measured yet. | README.md
+
 modelplan-onboarding-qwen4-exl3-20261215 | The higher-rate candidate reduced BF16-reference KL in both engines. ... The same target graph sped up both drafters. On 14 historical prompts, Tether went from 178.4 to 186.8 decode tokens/s and MTP from 184.5 to 192.3. ... Of 116 common starts where MTP advanced farther, admitting more of the same Tether draft could match it at only 12. ... The best simple rule saved eight simulated iterations across the eight prompts, but its interval included a slowdown. ... Real checkpoint, rewrite and serving qualification remain open. | README.md, ADA.md, PREFIX.md, SELECTOR.md
 
 qwen4moe-4090-20261214 | Measured: v3 is bit-identical across sm_89 and sm_120a; sel_g drifts only on sm_89 (compiler contraction). | README.md
