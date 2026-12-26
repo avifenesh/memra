@@ -24,7 +24,7 @@ pub struct TetherSelection {
 }
 
 /// A Tether draft: path, confidences, and for sampled walks (candidates, probabilities, 16).
-pub(super) type TetherPick = (Vec<u32>, Vec<f32>, Option<(Vec<u32>, Vec<f32>, usize)>);
+pub(super) type TetherPick = (Vec<u32>, Vec<f32>, Option<super::admit::Rows>);
 
 fn pick(sel: TetherSelection) -> TetherPick {
     let dist = sel.rows.map(|rows| (sel.candidates, rows, 16));

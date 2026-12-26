@@ -24,6 +24,9 @@
 //! Greedy drafts are unchanged by the rule: an argmax pick's probability IS the row max.
 //! `p_min <= 0` keeps every slot, so the unarmed program is untouched.
 //!
+//! A stop MAY read the draw when the verifier divides by the proposal the stop leaves behind:
+//! [`cut_on_draw`], used by the Qwen4 block drafters.
+//!
 //! This module is pure host code so the rule and its exactness proof run in the CUDA-free
 //! unit suite. The engine's drafting loops (memra-engine `spec.rs`, `glm_spec.rs`) call
 //! [`stops_at`] and [`conf_keep`]; the device side computes [`row_confidence`] with the
@@ -51,6 +54,60 @@ pub fn conf_keep(conf: &[f32], p_min: f32, pmin0: bool) -> usize {
         .enumerate()
         .take_while(|&(j, &c)| !stops_at(c, j, p_min, pmin0))
         .count()
+}
+
+/// Keep the longest prefix whose cumulative confidence stays at or above `cutoff`, at least one
+/// slot. For a deterministic draft (a greedy walk), whose confidences depend on the context only.
+/// A sampled draft goes through [`cut_on_draw`].
+pub fn cumulative_keep(conf: &[f32], cutoff: f32) -> usize {
+    let mut score = 1.0f32;
+    for (j, &q) in conf.iter().enumerate() {
+        score *= q;
+        if score < cutoff {
+            return j.max(1);
+        }
+    }
+    conf.len()
+}
+
+/// [`cumulative_keep`] for a SAMPLED draft, with the cut made part of the proposal.
+///
+/// `drawn[j]` is the probability of the token drawn at slot `j`, so this stop does read the draw,
+/// which THE RULE above forbids for a verifier that divides by the uncut `q`. It is exact here
+/// because the verifier is told. Before the draw at slot `j` the set of tokens the cut would keep
+/// is already fixed, `K_j = { x : drawn[0] * .. * drawn[j-1] * q_j(x) >= cutoff }` (every token
+/// at slot 0), so slot `j` proposes `x` with probability `q_j(x)` on `K_j` and nothing with the
+/// rest. This function zeroes `q_j` outside `K_j` in `rows` (`width` per slot). With `q' = q * 1_K`:
+/// - a kept token is accepted with `min(1, p/q')`, which is `min(1, p/q)`;
+/// - a rejected token AND a slot the cut dropped are drawn from `norm(max(0, p - q'))`.
+///
+/// The slot then emits `min(p, q') + (p - min(p, q')) = p`, for any `K_j` fixed before the draw.
+///
+/// Returns the kept length `m`. When `m < drawn.len()`, row `m` of `rows` belongs to the dropped
+/// slot, and the round's last token must be drawn from its residual, not from `p`.
+///
+/// # Panics
+/// When `width == 0` or `rows` holds fewer than `drawn.len()` rows.
+pub fn cut_on_draw(rows: &mut [f32], width: usize, drawn: &[f32], cutoff: f32) -> usize {
+    assert!(
+        width > 0 && rows.len() / width >= drawn.len(),
+        "cut_on_draw: row shape"
+    );
+    let mut score = 1.0f32;
+    for (j, &q) in drawn.iter().enumerate() {
+        if j > 0 {
+            for v in &mut rows[j * width..(j + 1) * width] {
+                if score * *v < cutoff {
+                    *v = 0.0;
+                }
+            }
+        }
+        score *= q;
+        if j > 0 && score < cutoff {
+            return j;
+        }
+    }
+    drawn.len()
 }
 
 /// Draw-independent slot confidence: the max probability of the slot's distribution.
@@ -564,5 +621,160 @@ mod tests {
         assert_eq!(conf_keep(&row_confidences(&rows, 2, 4), 0.7, true), 0);
         assert_eq!(conf_keep(&row_confidences(&rows, 2, 4), 0.0, true), 4);
         assert_eq!(conf_keep(&row_confidences(&rows, 2, 1), 0.7, false), 1);
+    }
+
+    // ---- the cut that reads the draw, told to the verifier (`cut_on_draw`) ----
+
+    /// What verify does with a cut chain.
+    #[derive(Clone, Copy, Debug, PartialEq)]
+    enum Cut {
+        /// Divides by the rows `cut_on_draw` left, and draws a dropped slot from its residual.
+        Told,
+        /// OLD Qwen4 route (red twin): the uncut rows, and a dropped slot drawn from `p`.
+        Untold,
+    }
+
+    /// One round with `cut_on_draw` deciding the length, then plain sampling to the horizon.
+    /// Every draft path is enumerated and handed to the production function; the accept walk is
+    /// done in exact rationals. Also returns how many paths were cut.
+    fn cut_round(m: &Model, k: usize, cutoff: f32, how: Cut, horizon: usize) -> (Law, usize) {
+        let (mut out, mut cuts) = (Law::new(), 0);
+        for code in 0..m.vocab.pow(k as u32) {
+            let path: Vec<usize> = (0..k)
+                .map(|j| code / m.vocab.pow(j as u32) % m.vocab)
+                .collect();
+            let q: Vec<Vec<Q>> = (0..k).map(|j| (m.q)(&path[..j])).collect();
+            let weight = (0..k).fold(Q::ONE, |w, j| w.mul(q[j][path[j]]));
+            if !weight.is_pos() {
+                continue;
+            }
+            let mut rows: Vec<f32> = q.iter().flatten().map(|v| v.f32()).collect();
+            let drawn: Vec<f32> = (0..k).map(|j| q[j][path[j]].f32()).collect();
+            let kept = cut_on_draw(&mut rows, m.vocab, &drawn, cutoff);
+            assert_eq!(
+                kept,
+                cumulative_keep(&drawn, cutoff),
+                "the same length as the plain rule"
+            );
+            cuts += usize::from(kept < k);
+            // the residual at a slot, given the rows verify divides by
+            let resid = |i: usize| -> Vec<Q> {
+                let p = (m.p)(&path[..i]);
+                (0..m.vocab)
+                    .map(|y| {
+                        let on = how == Cut::Untold || rows[i * m.vocab + y] > 0.0;
+                        let d = if on { p[y].sub(q[i][y]) } else { p[y] };
+                        if d.is_pos() { d } else { Q::ZERO }
+                    })
+                    .collect()
+            };
+            let mut emit = |i: usize, law: Vec<Q>, w: Q| {
+                let mass = law.iter().fold(Q::ZERO, |a, &b| a.add(b));
+                for y in 0..m.vocab {
+                    if law[y].is_pos() {
+                        let mut seq = path[..i].to_vec();
+                        seq.push(y);
+                        tail(m, &mut seq, horizon, w.mul(law[y].div(mass)), &mut out);
+                    }
+                }
+            };
+            let mut w = weight;
+            for i in 0..kept {
+                let acc = Q::ONE.min((m.p)(&path[..i])[path[i]].div(q[i][path[i]]));
+                let rej = Q::ONE.sub(acc);
+                if rej.is_pos() {
+                    emit(i, resid(i), w.mul(rej));
+                }
+                w = w.mul(acc);
+                if !w.is_pos() {
+                    break;
+                }
+            }
+            if w.is_pos() {
+                let law = if kept < k && how == Cut::Told {
+                    resid(kept)
+                } else {
+                    (m.p)(&path[..kept])
+                };
+                emit(kept, law, w);
+            }
+        }
+        (out, cuts)
+    }
+
+    /// Draft = target = (0.8, 0.2), cutoff 0.3: 0.928 for the likely second token when verify is
+    /// not told about the cut, 0.8 when it is.
+    #[test]
+    fn untold_cut_emits_0928_and_told_cut_emits_p() {
+        let m = Model {
+            vocab: 2,
+            p: &ab_fixed,
+            q: &ab_fixed,
+            r: &ab_fixed,
+        };
+        let (old, cuts) = cut_round(&m, 2, 0.3, Cut::Untold, 3);
+        assert_eq!(cuts, 3);
+        assert_eq!(marginal(&old, 1, 2), vec![Q::new(116, 125), Q::new(9, 125)]);
+        let (new, _) = cut_round(&m, 2, 0.3, Cut::Told, 3);
+        assert!(eq_law(&new, &target(&m, 3)));
+    }
+
+    #[test]
+    fn told_cut_is_exact_over_every_small_configuration() {
+        let (mut red, mut fired, mut armed) = (0, 0, 0);
+        for vocab in [2usize, 3] {
+            for salt in 0..6u64 {
+                let p = move |c: &[usize]| table(c, salt * 3 + 1, vocab, salt % 2 == 1);
+                let q = move |c: &[usize]| table(c, salt * 3 + 2, vocab, salt % 3 == 2);
+                let m = Model {
+                    vocab,
+                    p: &p,
+                    q: &q,
+                    r: &q,
+                };
+                for k in 1..=3usize {
+                    let want = target(&m, k + 1);
+                    for cutoff in [0.0f32, 0.05, 0.1, 0.2, 0.3, 0.6, 0.95] {
+                        let (got, cuts) = cut_round(&m, k, cutoff, Cut::Told, k + 1);
+                        assert!(
+                            eq_law(&got, &want),
+                            "told cut biased: vocab={vocab} salt={salt} k={k} cutoff={cutoff}"
+                        );
+                        let (old, _) = cut_round(&m, k, cutoff, Cut::Untold, k + 1);
+                        if cutoff == 0.0 || k == 1 {
+                            // nothing dropped by a draw: the two are the same program
+                            assert!(eq_law(&old, &want));
+                        } else {
+                            armed += 1;
+                            fired += usize::from(cuts > 0);
+                            red += usize::from(!eq_law(&old, &want));
+                        }
+                    }
+                }
+            }
+        }
+        assert!(
+            fired * 4 > armed * 3,
+            "the cut fired on only {fired}/{armed}"
+        );
+        assert!(
+            red * 4 > armed,
+            "the untold cut was biased on only {red}/{armed}"
+        );
+    }
+
+    #[test]
+    fn cumulative_rules_agree_and_mask_only_later_slots() {
+        assert_eq!(cumulative_keep(&[0.5, 0.5, 0.5, 1.0], 0.25), 2);
+        assert_eq!(cumulative_keep(&[0.5, 0.5, 0.5, 1.0], 0.6), 1);
+        assert_eq!(cumulative_keep(&[0.5, 0.5, 0.5, 1.0], 0.0), 4);
+        assert_eq!(cumulative_keep(&[0.01], 1.0), 1);
+        let mut rows = [0.5, 0.5, 0.7, 0.3, 0.9, 0.1];
+        assert_eq!(cut_on_draw(&mut rows, 2, &[0.5, 0.7, 0.1], 0.3), 2);
+        assert_eq!(rows, [0.5, 0.5, 0.7, 0.0, 0.9, 0.0]);
+        // slot 0 is always verified, so its row stays whole
+        let mut rows = [0.9, 0.1, 0.9, 0.1];
+        assert_eq!(cut_on_draw(&mut rows, 2, &[0.1, 0.9], 0.3), 1);
+        assert_eq!(rows, [0.9, 0.1, 0.0, 0.0]);
     }
 }

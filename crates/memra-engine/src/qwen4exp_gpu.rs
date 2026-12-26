@@ -72,7 +72,7 @@ mod exl3;
 mod tether;
 pub mod verify_conv;
 mod verify_graph;
-pub use block_draft::{BlockDraft, D2Session};
+pub use block_draft::{Admission, BlockDraft, D2Session};
 pub use exl3::{gate_exl3_routed, verify_glu};
 pub use tether::{HeadTrim, Tether};
 
@@ -23485,6 +23485,8 @@ pub struct SpecReport {
     /// and chain steps cut short (the sub-threshold token discarded uncounted).
     pub zero_draft_rounds: usize,
     pub guard_stops: usize,
+    /// Block drafters: (proposed, verified) per drafted round, lookup rounds left out.
+    pub block_widths: Vec<(usize, usize)>,
 }
 
 /// Bounded shape-aware spec admission (mtp10): rolling-accept-driven K decay. Every

@@ -1,6 +1,6 @@
 //! Greedy block proposals. Both drafters use the same target-owned verification
 //! and rollback. Only DFlash2 allocates a draft KV or ingests target reads.
-use super::admit::{accept_match, accept_soft, d2_admit};
+use super::admit::{Rows, accept_match, accept_soft, admit};
 use super::*;
 use crate::dflash::{DflashDraft, DflashKv};
 use std::time::Instant;
@@ -98,6 +98,15 @@ impl Qwen4ExpGpu {
     }
 }
 
+/// How the probe picks a round's verify width from the drafter's confidences.
+pub enum Admission<'a> {
+    /// The serving rule: cumulative confidence at or above this cutoff (at least one proposal).
+    Cutoff(f32),
+    /// Any function of the whole draft. Its confidences depend on every drawn token, so a sampled
+    /// request would leave the target's distribution: greedy requests only.
+    Greedy(&'a mut dyn FnMut(&[f32]) -> usize),
+}
+
 pub enum BlockDraft<'a> {
     /// The drafter, plus an optional trimmed head its candidates are scored over.
     DFlash2(&'a DflashDraft, Option<&'a super::tether::HeadTrim>),
@@ -126,7 +135,7 @@ pub struct D2Session {
 /// Every 3-gram of the session's history mapped to the position after its latest occurrence,
 /// indexed incrementally as tokens commit.
 #[derive(Default)]
-struct Lookup {
+pub(super) struct Lookup {
     next: std::collections::HashMap<(u32, u32, u32), usize>,
     indexed: usize,
     /// Committed tokens per round, moving averages over lookup rounds and drafter rounds, and
@@ -154,7 +163,7 @@ impl Lookup {
         history: &[u32],
         anchor: u32,
         proposals: &mut [u32],
-        dist: &mut Option<(Vec<u32>, Vec<f32>, usize)>,
+        dist: &mut Option<Rows>,
     ) -> Option<usize> {
         if !d2_lookup_on() || proposals.is_empty() || !self.allowed() {
             return None;
@@ -176,6 +185,9 @@ impl Lookup {
         proposals[..l].copy_from_slice(cont);
         if let Some((cand, rows, kk)) = dist.as_mut() {
             let kk = *kk;
+            // the walk's rows past the continuation propose nothing in this round
+            cand.truncate(l * kk);
+            rows.truncate(l * kk);
             for (i, &x) in cont.iter().enumerate().skip(1) {
                 for j in 0..kk {
                     cand[i * kk + j] = x;
@@ -221,7 +233,7 @@ impl Lookup {
         lk.indexed = history.len().max(lk.indexed);
     }
 
-    fn record(&mut self, looked: bool, committed: usize) {
+    pub(super) fn record(&mut self, looked: bool, committed: usize) {
         const A: f32 = 0.125;
         let (ema, n) = if looked {
             (&mut self.ema_look, &mut self.looks)
@@ -460,7 +472,7 @@ impl D2Session {
 pub(super) struct D2Proposal {
     path: Vec<u32>,
     confidence: Vec<f32>,
-    dist: Option<(Vec<u32>, Vec<f32>, usize)>,
+    dist: Option<Rows>,
 }
 
 /// Speculative sampling with soft drafts (`MEMRA_Q4E_SPEC_RS`, default on) for sampled
@@ -532,13 +544,12 @@ impl Qwen4ExpGpu {
             return Err("invalid Tether step".into());
         }
         let mut sampler = sampler;
-        let (ids, confidence, dist) =
+        let (ids, confidence, mut dist) =
             draft.propose(e, self, state, bonus, proposals, sampler.as_deref_mut())?;
         if ids.len() != proposals || confidence.len() != proposals {
             return Err("missing Tether proposal".into());
         }
-        // Confidence admission: the longest prefix whose cumulative confidence stays >= cutoff.
-        let admitted = d2_admit(&confidence, cutoff);
+        let admitted = admit(&confidence, dist.as_mut(), cutoff);
         self.verify_block(
             e,
             state,
@@ -651,7 +662,7 @@ impl Qwen4ExpGpu {
             chunk,
             stops,
             false,
-            |q| q.len(),
+            Admission::Cutoff(0.0),
         )
     }
 
@@ -672,11 +683,11 @@ impl Qwen4ExpGpu {
         chunk: usize,
         stops: &[u32],
         adaptive: bool,
-        admit: impl FnMut(&[f32]) -> usize,
+        admission: Admission<'_>,
     ) -> Res<SpecReport> {
         self.block_generate_probe(
-            e, drafter, prompt, max_new, depth, state, chunk, stops, adaptive, false, false, admit,
-            None,
+            e, drafter, prompt, max_new, depth, state, chunk, stops, adaptive, false, false,
+            admission, None,
         )
     }
 
@@ -695,7 +706,7 @@ impl Qwen4ExpGpu {
         adaptive: bool,
         graph: bool,
         audit: bool,
-        mut admit: impl FnMut(&[f32]) -> usize,
+        mut admission: Admission<'_>,
         mut sampler: Option<&mut Q4eSampler>,
     ) -> Res<SpecReport> {
         if (graph && (adaptive || !matches!(&drafter, BlockDraft::Tether(_)))) || (audit && !graph)
@@ -836,6 +847,11 @@ impl Qwen4ExpGpu {
         {
             return Err("sampled block generation needs top_k in 1..=32".into());
         }
+        if matches!(admission, Admission::Greedy(_))
+            && sampler.as_ref().is_some_and(|s| !s.greedy())
+        {
+            return Err("this admission reads the whole draft: greedy requests only".into());
+        }
         let mut anchor = match sampler.as_deref_mut() {
             Some(s) => {
                 let t = s.sample_row(&last);
@@ -932,7 +948,14 @@ impl Qwen4ExpGpu {
                     .extend(&state.tokens, anchor, &mut proposals, &mut dist),
                 None => None,
             };
-            let admitted = looked.unwrap_or_else(|| admit(&confidence));
+            let admitted = match (looked, &mut admission) {
+                (Some(l), _) => l,
+                (None, Admission::Cutoff(c)) => admit(&confidence, dist.as_mut(), *c),
+                (None, Admission::Greedy(len)) => len(&confidence),
+            };
+            if looked.is_none() {
+                report.block_widths.push((confidence.len(), admitted));
+            }
             if looked.is_some() {
                 report.lookup_rounds += 1;
             }
@@ -1177,7 +1200,7 @@ impl Qwen4ExpGpu {
                 .lookup
                 .extend(&state.tokens, bonus, &mut proposals, &mut dist);
             looked |= ext.is_some();
-            let admitted = ext.unwrap_or_else(|| d2_admit(&confidence, cutoff));
+            let admitted = ext.unwrap_or_else(|| admit(&confidence, dist.as_mut(), cutoff));
             (proposals, dist, admitted)
         };
         let (committed, accepted) = self.verify_block(

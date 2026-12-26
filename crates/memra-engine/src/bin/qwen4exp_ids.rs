@@ -9,20 +9,6 @@ use std::{
     time::Instant,
 };
 
-// For a parallel drafter the prefix is what matters: slot j is useful
-// only if every earlier token passes. Always keep at least one proposal
-// so the target uses the ordinary multi-row verifier and rewind path.
-fn prefix_len(q: &[f32], cutoff: f32) -> usize {
-    let mut score = 1.0;
-    for (i, &p) in q.iter().enumerate() {
-        score *= p;
-        if score < cutoff {
-            return i.max(1);
-        }
-    }
-    q.len()
-}
-
 // Same cost model as Tether v4: one guaranteed token plus the sum of
 // cumulative prefix probabilities. Clamp the winning width to at least two
 // (or one on short tails), and prefer the shorter block on equal rates.
@@ -277,7 +263,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let mut tokens = Vec::with_capacity(limit);
         let mut stats = Value::Null;
         let mut times = Vec::new();
-        let mut widths = Vec::new();
+        let mut rate = fixed.map(|c| move |q: &[f32]| best_rate_len(q, c));
         let mut trace = Vec::new();
         let profile = case["profile"] == true;
         q::verify_conv::arm(verify_conv)?;
@@ -305,10 +291,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 adaptive,
                 graph,
                 audit,
-                |q| {
-                    let keep = fixed.map_or_else(|| prefix_len(q, cutoff), |c| best_rate_len(q, c));
-                    widths.push((q.len(), keep));
-                    keep
+                match rate.as_mut() {
+                    Some(len) => q::Admission::Greedy(len),
+                    None => q::Admission::Cutoff(cutoff),
                 },
                 sampled.then_some(&mut sampler),
             )?)
@@ -343,7 +328,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 "verify_glu_banks":q::verify_glu::dispatches(),
                 "draft_graph":graph,"audit_graph":audit,"draft_graph_rounds":report.draft_graph_rounds,
                 "verify_graph":state.verify_graph_stats(),
-                "adaptive":adaptive,"cutoff":cutoff,"fixed_cost":fixed,"block_widths":widths,
+                "adaptive":adaptive,"cutoff":cutoff,"fixed_cost":fixed,"block_widths":report.block_widths,
                 "guard_stops":report.guard_stops,"zero_draft_rounds":report.zero_draft_rounds,
                 "rewind_ms":report.rewind_ms,"chain_ms":report.chain_ms,"replay_ms":report.replay_ms,
                 "accept_hist":report.accept_hist,"plain_steps":report.plain_steps,"lookup_rounds":report.lookup_rounds,
@@ -422,7 +407,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 #[cfg(test)]
 mod tests {
-    use super::{best_rate_len, prefix_len};
+    use super::best_rate_len;
 
     #[test]
     fn rate_gate_trades_expected_prefix_against_incremental_cost() {
@@ -431,14 +416,5 @@ mod tests {
         assert_eq!(best_rate_len(&[0.95, 0.9, 0.8, 0.01], 4.5), 3);
         assert_eq!(best_rate_len(&[1.0; 8], 4.5), 8);
         assert_eq!(best_rate_len(&[1.0; 8], 1.0), 2);
-    }
-
-    #[test]
-    fn prefix_gate_accounts_for_earlier_slots_and_keeps_equality() {
-        let q = [0.5, 0.5, 0.5, 1.0];
-        assert_eq!(prefix_len(&q, 0.25), 2);
-        assert_eq!(prefix_len(&q, 0.6), 1);
-        assert_eq!(prefix_len(&q, 0.0), 4);
-        assert_eq!(prefix_len(&[0.01], 1.0), 1);
     }
 }
