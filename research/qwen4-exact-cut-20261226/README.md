@@ -100,8 +100,8 @@ The intervals cover the spread over prompts only, not seeds or heat.
 | Tether, 0.2 | 16 x 3 | 124.6 | 125.2 | +0.5% [-0.9, +2.0], mostly clock | 0.0% [-1.7, +1.7] |
 
 For Tether, read the tokens per round: 0.0% [-1.7, +1.7]. The card's clock explains most of the +0.5% in speed. In
-two of the three seeds the fixed code ran first, on the cooler card, and in every seed the speed moved the way the
-clock did:
+two of the three seeds the fixed code ran first, at a higher mean clock, and in every seed the speed moved the way
+the clock did:
 
 | Seed | Speed | Mean clock, before and after | Clock | Tokens per round |
 |---|---:|---:|---:|---:|
