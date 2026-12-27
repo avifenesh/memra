@@ -41,7 +41,10 @@ the release battery passes; the installer takes the latest release, and `main` c
 - **Work in progress: Qwen4-35B-A3B on one RTX 4090:** full 262,144-token context with 8-bit KV and
   the DFlash2 drafter on a 24 GB card, with image and video input. One request at a time, model card sampling (T 1.0, top_p 0.95,
   top_k 20), decode by domain with the fine-tuned drafter: math up to **400 tok/s**, code 291, chat 247,
-  prose 235 (142 without it); prefill up to 4,285 tok/s, 231K-token prompt in 113 s. One-command setup, conditions and limits in the
+  prose 235 (142 without it); prefill up to 4,285 tok/s, 231K-token prompt in 113 s. The four decode speeds with the
+  drafter were measured with the sampling code of `bef446ae26`, whose output leaned towards the drafter's likely tokens.
+  [Fixed](research/qwen4-exact-cut-20261226/) on 2026-12-26: on an RTX 5090 Laptop GPU the drafter ran at 140.6 tok/s
+  before and after (95% interval of the change -1.6% to +1.6%). The 4090 has not been measured again. One-command setup, conditions and limits in the
   [recipe](docs/models/qwen4-35b-a3b-4090.md).
 - **Work in progress — Inkling-2-Small (EXL3 2.35 bpw) on 1× RTX PRO 6000 Blackwell:** Native
   EXL3 MoE engine for

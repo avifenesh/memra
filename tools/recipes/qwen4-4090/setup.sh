@@ -6,7 +6,7 @@
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)   # the recipe folder, resolved before any cd
 DIR=${1:-$HOME/qwen4-4090}
-COMMIT=bef446ae26f0a7a2fd72056602723681c48501a5   # main, Apache-2.0 OR MIT (engine code as tested at 6bb765f197)
+COMMIT=96c6e0042e337525bf8fc24c62f258b5c8d1b064   # main: engine as tested on the 4090 at 6bb765f197, plus the sampled-draft fix
 mkdir -p "$DIR/models" "$DIR/logs"
 cd "$DIR"
 command -v hf >/dev/null || { echo "install the Hugging Face CLI: pip install -U 'huggingface_hub[cli]'"; exit 1; }

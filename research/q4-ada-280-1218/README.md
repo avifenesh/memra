@@ -1,5 +1,10 @@
 # Qwen4-35B-A3B on one RTX 4090: toward 280 tok/s decode
 
+> **Correction, 2026-12-27.** From item 53 on, the sampled rates with soft drafts at a cutoff above 0 were measured with a sampler whose
+> output leaned towards the drafter's likely tokens. Where an item calls that path exact, it was not. The fault and the fix are in
+> [qwen4-exact-cut-20261226](../qwen4-exact-cut-20261226/), and [AFFECTED.md](../qwen4-exact-cut-20261226/AFFECTED.md)
+> lists the items. The numbers stay as recorded. Greedy, plain, sample-match and prefill numbers are not affected.
+
 Lane opened 2026-12-18 on `integrate/qwen4-exl3-1216` (`0631c9f`). Avi's goal: the best Qwen4 on a 24 GB card: full context (the config gives 1,048,576 positions), more than one session if possible, KV 8-bit, the n-gram table out of VRAM, Tether as the speculator (retrained on the final quant if that helps), and decode above 280 tok/s. Requantizing is allowed when it shows no large degradation. No deadline.
 
 All numbers below: instabox RTX 4090 (24 GB, i9-11900K, 19 GB RAM), driver 620.70.06, CUDA 13.2, the published [EXL3 24 GB](https://huggingface.co/Avifenesh/Qwen4-35B-A3B-EXL3-24GB/tree/0f66aed15f29b6cba390ec5a219482f2245baba8) build, `MEMRA_Q4E_EXL3_TRUNK=bf16`, seams `kvq,idxq=q8,trunkw8=0`, chunk 128. Decode rates come from `qwen4exp_ids` on eight chat prompts (code, an agent plan, prose, a JS refactor, a summary, Russian, Hebrew, math), reasoning off, greedy, 256 tokens each; decode excludes the first token.
