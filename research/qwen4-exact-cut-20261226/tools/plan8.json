@@ -1,0 +1,27 @@
+[
+ {
+  "bin": "server-main",
+  "drafter": "agentic",
+  "cutoff": 0.6,
+  "arm": "main-agentic-0.6",
+  "runs": [
+   {
+    "seed": 1,
+    "text": true
+   }
+  ]
+ },
+ {
+  "bin": "server-main",
+  "drafter": "agentic",
+  "cutoff": 0.6,
+  "arm": "main-agentic-0.6",
+  "runs": [
+   {
+    "seed": 1,
+    "greedy": true,
+    "text": true
+   }
+  ]
+ }
+]

@@ -1,0 +1,40 @@
+DFlash2 fine-tuned 0.6, fix tok/s: prompts 24 seeds [1, 2, 3] | 140.57 -> 140.57 | -0.00% [-1.57, +1.59] boot [-1.48, +1.43] | per seed +0.90 -0.49 -0.42
+   tokens/round: prompts 24 seeds [1, 2, 3] | 2.55 -> 2.56 | +0.27% [-2.60, +3.23] boot [-2.45, +2.91] | per seed +2.17 +0.31 -1.64
+   ms/round: prompts 24 seeds [1, 2, 3] | 18.13 -> 18.18 | +0.27% [-1.20, +1.77] boot [-1.14, +1.59] | per seed +1.26 +0.80 -1.23
+   greedy tok/s: prompts 24 seeds [1] | 147.03 -> 147.32 | +0.20% [-0.04, +0.44] boot [-0.01, +0.44] | per seed +0.20
+DFlash2 published 0.3, fix tok/s: prompts 24 seeds [1, 2, 3] | 142.83 -> 141.38 | -1.01% [-2.31, +0.30] boot [-2.26, +0.16] | per seed -1.17 -0.79 -1.08
+   tokens/round: prompts 24 seeds [1, 2, 3] | 2.62 -> 2.59 | -1.21% [-3.51, +1.15] boot [-3.39, +0.91] | per seed -1.26 -0.26 -2.11
+   ms/round: prompts 24 seeds [1, 2, 3] | 18.35 -> 18.31 | -0.20% [-1.36, +0.97] boot [-1.27, +0.91] | per seed -0.09 +0.53 -1.04
+   greedy tok/s: prompts 24 seeds [1] | 144.06 -> 144.17 | +0.08% [-0.15, +0.30] boot [-0.14, +0.28] | per seed +0.08
+Tether 0.2, fix, all tok/s: prompts 24 seeds [1, 2, 3] | 103.85 -> 103.89 | +0.03% [-0.32, +0.38] boot [-0.31, +0.33] | per seed -0.21 -0.03 +0.34
+   greedy tok/s: prompts 24 seeds [1] | 102.78 -> 102.35 | -0.42% [-0.95, +0.12] boot [-0.93, +0.06] | per seed -0.42
+main vs moved code tok/s: prompts 24 seeds [1] | 138.84 -> 138.29 | -0.39% [-0.65, -0.14] boot [-0.63, -0.16] | per seed -0.39
+   tokens/round: prompts 24 seeds [1] | 2.50 -> 2.50 | +0.00% [+0.00, +0.00] boot [+0.00, +0.00] | per seed +0.00
+   ms/round: prompts 24 seeds [1] | 18.01 -> 18.08 | +0.39% [+0.14, +0.65] boot [+0.16, +0.63] | per seed +0.39
+   greedy tok/s: prompts 24 seeds [1] | 146.48 -> 147.03 | +0.38% [+0.00, +0.76] boot [+0.04, +0.75] | per seed +0.38
+fine-tuned 0.6 -> 0.8 tok/s: prompts 24 seeds [6, 7] | 140.79 -> 143.56 | +1.97% [-0.43, +4.42] boot [+0.27, +4.59] | per seed +3.12 +0.83
+   tokens/round: prompts 24 seeds [6, 7] | 2.54 -> 2.46 | -3.20% [-8.29, +2.16] boot [-6.74, +2.52] | per seed -2.32 -4.07
+   ms/round: prompts 24 seeds [6, 7] | 18.03 -> 17.12 | -5.07% [-8.01, -2.03] boot [-7.22, -1.81] | per seed -5.28 -4.86
+published 0.3 -> 0.55 tok/s: prompts 24 seeds [6, 7] | 141.35 -> 142.76 | +1.00% [-1.80, +3.89] boot [-1.40, +3.88] | per seed +0.69 +1.32
+   tokens/round: prompts 24 seeds [6, 7] | 2.60 -> 2.42 | -6.72% [-10.80, -2.45] boot [-10.50, -2.78] | per seed -7.71 -5.72
+   ms/round: prompts 24 seeds [6, 7] | 18.36 -> 16.95 | -7.65% [-9.39, -5.87] boot [-9.33, -6.10] | per seed -8.34 -6.95
+Tether 0.2 -> 0.1, all tok/s: prompts 24 seeds [6, 7] | 103.65 -> 103.94 | +0.28% [-0.10, +0.66] boot [-0.05, +0.63] | per seed +0.15 +0.41
+SPEC_RS=0 -> soft drafts tok/s: prompts 24 seeds [4, 5] | 137.81 -> 140.63 | +2.04% [+0.07, +4.06] boot [+0.03, +3.71] | per seed +3.99 +0.13
+   tokens/round: prompts 24 seeds [4, 5] | 2.49 -> 2.54 | +1.96% [-1.60, +5.65] boot [-1.70, +4.93] | per seed +4.96 -0.96
+   ms/round: prompts 24 seeds [4, 5] | 18.02 -> 18.01 | -0.08% [-1.85, +1.72] boot [-1.87, +1.42] | per seed +0.94 -1.09
+Tether drafted requests only: prompts 2 seeds [1, 2, 3] | 120.45 -> 118.73 | -1.42% [-17.05, +17.15] boot [-2.75, -0.07] | per seed -1.80 -2.91 +0.47
+Tether side-slot requests (plain): prompts 22 seeds [1, 2, 3] | 102.46 -> 102.63 | +0.17% [-0.10, +0.43] boot [-0.08, +0.41] | per seed -0.07 +0.23 +0.33
+Tether 0.2->0.1 drafted only: prompts 2 seeds [6, 7] | 119.36 -> 119.37 | +0.01% [-19.72, +24.58] boot [-1.71, +1.75] | per seed -4.40 +4.62
+Tether 0.2->0.1 plain only: prompts 22 seeds [6, 7] | 102.33 -> 102.64 | +0.30% [-0.03, +0.64] boot [+0.01, +0.63] | per seed +0.57 +0.04
+SHORT Tether fix tok/s: prompts 16 seeds [1, 2, 3] | 124.57 -> 125.21 | +0.51% [-0.92, +1.96] boot [-0.77, +1.78] | per seed -2.87 +2.37 +2.12
+   tokens/round: prompts 16 seeds [1, 2, 3] | 2.21 -> 2.21 | -0.03% [-1.67, +1.65] boot [-1.57, +1.36] | per seed -0.15 +0.79 -0.72
+   ms/round: prompts 16 seeds [1, 2, 3] | 17.74 -> 17.64 | -0.54% [-1.46, +0.40] boot [-1.40, +0.27] | per seed +2.80 -1.54 -2.79
+   before drafted 48 of 48
+   after drafted 48 of 48
+SHORT Tether fix tok/s greedy: prompts 16 seeds [1] | 127.37 -> 119.68 | -6.04% [-8.48, -3.55] boot [-8.30, -3.95] | per seed -6.04
+   tokens/round: prompts 16 seeds [1] | 2.34 -> 2.34 | +0.00% [+0.00, +0.00] boot [+0.00, +0.00] | per seed +0.00
+   ms/round: prompts 16 seeds [1] | 18.36 -> 19.55 | +6.43% [+3.68, +9.26] boot [+4.11, +9.05] | per seed +6.43
+   before drafted 16 of 16
+   after drafted 16 of 16
+short greedy identical 16 of 16
+short greedy vs DFlash2 greedy 16 of 16

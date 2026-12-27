@@ -1,0 +1,50 @@
+[
+ {
+  "bin": "server-before",
+  "drafter": "agentic",
+  "cutoff": 0.6,
+  "arm": "before-agentic-0.6",
+  "runs": [
+   {
+    "seed": 3
+   }
+  ]
+ },
+ {
+  "bin": "server-after",
+  "drafter": "agentic",
+  "cutoff": 0.6,
+  "arm": "after-agentic-0.6",
+  "runs": [
+   {
+    "seed": 3
+   }
+  ]
+ },
+ {
+  "bin": "server-after",
+  "drafter": "agentic",
+  "cutoff": 0.6,
+  "arm": "after-agentic-0.6",
+  "runs": [
+   {
+    "seed": 1,
+    "greedy": true,
+    "text": true
+   }
+  ]
+ },
+ {
+  "bin": "server-before",
+  "drafter": "agentic",
+  "cutoff": 0.6,
+  "arm": "before-agentic-0.6",
+  "runs": [
+   {
+    "seed": 1,
+    "greedy": true,
+    "text": true
+   }
+  ]
+ }
+]

@@ -1,0 +1,263 @@
+== Sun Dec 27 04:54:53 AM IST 2026
+WHAT THIS FILE MEASURES (memra lane "exact cut", written by measure.sh, no agent involved)
+Model Qwen4-35B-A3B EXL3 on one RTX 5090 laptop GPU (not the RTX 4090 of the published numbers), context 24576,
+24 prompts, up to 1024 new tokens each, one request at a time. Sampled = temperature 1.0, top_p 0.95, top_k 20.
+Arms: before = 34686ca839 (old cut), after = 6e966d93b2 (fix; same server code as the branch head), main =
+dbecd40e61, match = after with MEMRA_Q4E_SPEC_RS=0. Name = arm-drafter-cutoff. agentic = fine-tuned DFlash2,
+radixark = published DFlash2. full-* = cutoff 0 traces, cut-* = traced runs at the served cutoff.
+Traced runs (full-, cut-) write a file per round, so their tok/s are NOT speed results.
+Speed: compare before and after per drafter from the other arms; see the temperature and clock table, a
+throttled run is not comparable. "surprisal minus entropy" is 0 on average for an exact sampler.
+State of the campaign: logs/measure.txt. Missing arms were not run.
+
+arm | seed | geomean tok/s | total tok/s | tokens/round | verified/round | accepted/round | ms/round | tokens
+full-after-agentic | 1 | 92.7 | 88.7 | 2.804 | 6.98 | 1.801 | 31.63 | 23804
+full-after-agentic | 2 | 90.7 | 86.6 | 2.881 | 6.98 | 1.878 | 33.26 | 23634
+full-after-agentic | mean | 91.7 (sd 1.4) | 87.6 | 2.843 | 6.98 | 1.839 | 32.44 |
+full-after-radixark | 1 | 91.8 | 87.3 | 2.765 | 6.98 | 1.761 | 31.68 | 23595
+full-after-radixark | 2 | 91.5 | 87.3 | 2.802 | 6.98 | 1.799 | 32.08 | 23834
+full-after-radixark | mean | 91.6 (sd 0.2) | 87.3 | 2.783 | 6.98 | 1.780 | 31.88 |
+full-after-tether | 1 | 98.7 | 98.5 | 23.729 | 4.99 | 1.052 | 240.97 | 23634
+full-after-tether | 2 | 99.6 | 99.6 | 23833.000 | 0.00 | 0.000 | 239226.67 | 23833
+full-after-tether | mean | 99.1 (sd 0.6) | 99.0 | 11928.364 | 2.49 | 0.526 | 119733.82 |
+before-agentic-0.6 | 1 | 138.3 | 136.2 | 2.393 | 2.39 | 1.391 | 17.58 | 23512
+before-agentic-0.6 | 2 | 140.9 | 138.6 | 2.432 | 2.41 | 1.429 | 17.55 | 23603
+before-agentic-0.6 | 3 | 142.6 | 140.1 | 2.479 | 2.46 | 1.476 | 17.70 | 23465
+before-agentic-0.6 | mean | 140.6 (sd 2.2) | 138.3 | 2.435 | 2.42 | 1.432 | 17.61 |
+after-agentic-0.6 | 1 | 139.5 | 137.6 | 2.449 | 2.48 | 1.446 | 17.79 | 23418
+after-agentic-0.6 | 2 | 140.2 | 138.1 | 2.445 | 2.46 | 1.442 | 17.70 | 23689
+after-agentic-0.6 | 3 | 142.0 | 139.8 | 2.453 | 2.42 | 1.450 | 17.54 | 23631
+after-agentic-0.6 | 4 | 141.4 | 139.4 | 2.458 | 2.45 | 1.455 | 17.63 | 23914
+after-agentic-0.6 | 5 | 139.8 | 137.4 | 2.384 | 2.37 | 1.381 | 17.36 | 23562
+after-agentic-0.6 | 6 | 139.2 | 136.6 | 2.389 | 2.40 | 1.385 | 17.48 | 23437
+after-agentic-0.6 | 7 | 142.4 | 139.9 | 2.445 | 2.41 | 1.442 | 17.49 | 23518
+after-agentic-0.6 | mean | 140.7 (sd 1.3) | 138.4 | 2.432 | 2.43 | 1.429 | 17.57 |
+after-agentic-0.6 greedy | 1 | 147.3 | 144.5 | 2.539 | 2.48 | 1.536 | 17.58 | 23629
+before-agentic-0.6 greedy | 1 | 147.0 | 144.2 | 2.539 | 2.48 | 1.536 | 17.61 | 23629
+before-tether-0.2 | 1 | 103.9 | 104.0 | 21.965 | 4.99 | 0.901 | 211.18 | 23634
+before-tether-0.2 | 2 | 103.9 | 104.0 | 23.435 | 4.99 | 1.011 | 225.38 | 23833
+before-tether-0.2 | 3 | 103.7 | 103.8 | 22.899 | 4.99 | 0.993 | 220.52 | 23494
+before-tether-0.2 | mean | 103.9 (sd 0.1) | 103.9 | 22.766 | 4.99 | 0.968 | 219.03 |
+after-tether-0.2 | 1 | 103.7 | 103.7 | 21.485 | 1.77 | 0.858 | 207.19 | 23634
+after-tether-0.2 | 2 | 103.9 | 104.0 | 22.720 | 1.92 | 0.949 | 218.54 | 23833
+after-tether-0.2 | 3 | 104.1 | 104.2 | 23.400 | 2.05 | 1.038 | 224.64 | 23494
+after-tether-0.2 | 6 | 103.6 | 103.6 | 22.701 | 1.89 | 0.988 | 219.03 | 23337
+after-tether-0.2 | 7 | 103.7 | 103.9 | 21.508 | 1.79 | 0.885 | 206.98 | 23336
+after-tether-0.2 | mean | 103.8 (sd 0.2) | 103.9 | 22.363 | 1.89 | 0.944 | 215.28 |
+after-tether-0.2 greedy | 1 | 102.4 | 102.4 | 25.994 | 2.53 | 1.250 | 253.91 | 23629
+before-tether-0.2 greedy | 1 | 102.8 | 102.8 | 25.994 | 5.00 | 1.250 | 252.78 | 23629
+before-radixark-0.3 | 1 | 143.8 | 141.0 | 2.533 | 2.58 | 1.529 | 17.97 | 23571
+before-radixark-0.3 | 2 | 142.3 | 140.4 | 2.504 | 2.53 | 1.501 | 17.84 | 23754
+before-radixark-0.3 | 3 | 142.4 | 140.0 | 2.474 | 2.49 | 1.470 | 17.67 | 23870
+before-radixark-0.3 | mean | 142.8 (sd 0.8) | 140.5 | 2.503 | 2.53 | 1.500 | 17.82 |
+after-radixark-0.3 | 1 | 142.1 | 139.7 | 2.507 | 2.56 | 1.503 | 17.95 | 23498
+after-radixark-0.3 | 2 | 141.2 | 138.8 | 2.477 | 2.52 | 1.474 | 17.84 | 23498
+after-radixark-0.3 | 3 | 140.8 | 138.6 | 2.436 | 2.44 | 1.434 | 17.58 | 23897
+after-radixark-0.3 | 6 | 142.0 | 138.9 | 2.476 | 2.52 | 1.473 | 17.83 | 23382
+after-radixark-0.3 | 7 | 140.7 | 138.5 | 2.457 | 2.48 | 1.453 | 17.74 | 23971
+after-radixark-0.3 | mean | 141.4 (sd 0.6) | 138.9 | 2.471 | 2.50 | 1.467 | 17.79 |
+after-radixark-0.3 greedy | 1 | 144.2 | 141.4 | 2.640 | 2.88 | 1.637 | 18.68 | 23629
+before-radixark-0.3 greedy | 1 | 144.1 | 141.3 | 2.640 | 2.88 | 1.637 | 18.68 | 23629
+cut-before-agentic | 11 | 138.3 | 135.9 | 2.464 | 2.45 | 1.461 | 18.13 | 23594
+cut-before-agentic | 12 | 135.0 | 131.7 | 2.443 | 2.45 | 1.440 | 18.54 | 23236
+cut-before-agentic | mean | 136.7 (sd 2.4) | 133.8 | 2.454 | 2.45 | 1.450 | 18.34 |
+cut-after-agentic | 11 | 138.3 | 135.9 | 2.448 | 2.42 | 1.445 | 18.01 | 23607
+cut-after-agentic | 12 | 136.6 | 133.7 | 2.486 | 2.48 | 1.482 | 18.59 | 23528
+cut-after-agentic | mean | 137.4 (sd 1.2) | 134.8 | 2.467 | 2.45 | 1.463 | 18.30 |
+cut-before-radixark | 11 | 138.6 | 135.9 | 2.476 | 2.49 | 1.473 | 18.22 | 23319
+cut-before-radixark | 12 | 136.2 | 134.0 | 2.509 | 2.54 | 1.506 | 18.72 | 23602
+cut-before-radixark | mean | 137.4 (sd 1.7) | 135.0 | 2.493 | 2.52 | 1.489 | 18.47 |
+cut-after-radixark | 11 | 136.6 | 134.4 | 2.448 | 2.48 | 1.445 | 18.22 | 23649
+cut-after-radixark | 12 | 134.2 | 131.6 | 2.441 | 2.47 | 1.438 | 18.55 | 23578
+cut-after-radixark | mean | 135.4 (sd 1.6) | 133.0 | 2.445 | 2.47 | 1.442 | 18.39 |
+cut-before-tether | 11 | 101.9 | 102.0 | 21.905 | 4.99 | 0.911 | 214.71 | 23438
+cut-before-tether | 12 | 99.5 | 99.5 | 23396.000 | 0.00 | 0.000 | 235089.89 | 23396
+cut-before-tether | mean | 100.7 (sd 1.7) | 100.8 | 11708.952 | 2.50 | 0.456 | 117652.30 |
+cut-after-tether | 11 | 102.3 | 102.4 | 24.064 | 2.09 | 1.100 | 235.07 | 23438
+cut-after-tether | 12 | 99.3 | 99.3 | 23396.000 | 0.00 | 0.000 | 235569.12 | 23396
+cut-after-tether | mean | 100.8 (sd 2.2) | 100.8 | 11710.032 | 1.05 | 0.550 | 117902.10 |
+match-agentic-0.6 | 4 | 136.0 | 134.1 | 2.341 | 2.39 | 1.338 | 17.46 | 23617
+match-agentic-0.6 | 5 | 139.7 | 137.3 | 2.405 | 2.41 | 1.402 | 17.52 | 23594
+match-agentic-0.6 | mean | 137.8 (sd 2.6) | 135.7 | 2.373 | 2.40 | 1.370 | 17.49 |
+after-agentic-0.8 | 6 | 143.6 | 141.3 | 2.347 | 2.11 | 1.344 | 16.61 | 23556
+after-agentic-0.8 | 7 | 143.6 | 141.1 | 2.351 | 2.11 | 1.348 | 16.66 | 23655
+after-agentic-0.8 | mean | 143.6 (sd 0.0) | 141.2 | 2.349 | 2.11 | 1.346 | 16.63 |
+after-radixark-0.55 | 6 | 142.9 | 140.8 | 2.331 | 2.08 | 1.328 | 16.56 | 23634
+after-radixark-0.55 | 7 | 142.6 | 140.7 | 2.328 | 2.08 | 1.325 | 16.55 | 23880
+after-radixark-0.55 | mean | 142.8 (sd 0.3) | 140.7 | 2.329 | 2.08 | 1.326 | 16.55 |
+after-tether-0.1 | 6 | 103.7 | 103.8 | 23.152 | 2.31 | 1.030 | 222.96 | 23337
+after-tether-0.1 | 7 | 104.2 | 104.2 | 24.799 | 2.43 | 1.173 | 237.90 | 23336
+after-tether-0.1 | mean | 103.9 (sd 0.3) | 104.0 | 23.975 | 2.37 | 1.101 | 230.43 |
+main-agentic-0.6 | 1 | 138.8 | 136.7 | 2.393 | 2.39 | 1.391 | 17.51 | 23512
+main-agentic-0.6 greedy | 1 | 146.5 | 143.7 | 2.539 | 2.48 | 1.536 | 17.67 | 23629
+doc | full-after-agentic 92.0 | full-after-radixark 91.7 | full-after-tether 95.9 | before-agentic-0.6 145.5 | after-agentic-0.6 142.3 | before-tether-0.2 108.5 | after-tether-0.2 108.0 | before-radixark-0.3 146.9 | after-radixark-0.3 144.4 | cut-before-agentic 132.1 | cut-after-agentic 133.7 | cut-before-radixark 138.2 | cut-after-radixark 131.0 | cut-before-tether 100.6 | cut-after-tether 101.4 | match-agentic-0.6 139.5 | after-agentic-0.8 149.0 | after-radixark-0.55 146.0 | after-tether-0.1 108.2 | main-agentic-0.6 143.5
+chat | full-after-agentic 74.2 | full-after-radixark 73.2 | full-after-tether 100.8 | before-agentic-0.6 126.0 | after-agentic-0.6 125.5 | before-tether-0.2 102.1 | after-tether-0.2 102.5 | before-radixark-0.3 126.4 | after-radixark-0.3 126.5 | cut-before-agentic 124.8 | cut-after-agentic 123.8 | cut-before-radixark 121.7 | cut-after-radixark 123.4 | cut-before-tether 101.0 | cut-after-tether 100.5 | match-agentic-0.6 124.3 | after-agentic-0.8 130.1 | after-radixark-0.55 128.3 | after-tether-0.1 102.7 | main-agentic-0.6 127.1
+code | full-after-agentic 97.0 | full-after-radixark 102.7 | full-after-tether 101.0 | before-agentic-0.6 143.2 | after-agentic-0.6 145.4 | before-tether-0.2 101.5 | after-tether-0.2 101.6 | before-radixark-0.3 147.0 | after-radixark-0.3 146.3 | cut-before-agentic 143.9 | cut-after-agentic 143.8 | cut-before-radixark 142.4 | cut-after-radixark 143.9 | cut-before-tether 100.7 | cut-after-tether 100.5 | match-agentic-0.6 145.3 | after-agentic-0.8 143.8 | after-radixark-0.55 149.8 | after-tether-0.1 101.7 | main-agentic-0.6 141.4
+math | full-after-agentic 140.5 | full-after-radixark 136.2 | full-after-tether 100.6 | before-agentic-0.6 170.4 | after-agentic-0.6 175.1 | before-tether-0.2 101.3 | after-tether-0.2 101.4 | before-radixark-0.3 178.0 | after-radixark-0.3 174.9 | cut-before-agentic 175.1 | cut-after-agentic 177.0 | cut-before-radixark 169.6 | cut-after-radixark 171.9 | cut-before-tether 100.9 | cut-after-tether 100.3 | match-agentic-0.6 168.1 | after-agentic-0.8 177.2 | after-radixark-0.55 174.3 | after-tether-0.1 101.7 | main-agentic-0.6 164.0
+prose | full-after-agentic 69.6 | full-after-radixark 68.7 | full-after-tether 100.6 | before-agentic-0.6 118.6 | after-agentic-0.6 119.6 | before-tether-0.2 101.5 | after-tether-0.2 101.4 | before-radixark-0.3 118.9 | after-radixark-0.3 118.2 | cut-before-agentic 118.7 | cut-after-agentic 119.7 | cut-before-radixark 119.8 | cut-after-radixark 117.7 | cut-before-tether 100.4 | cut-after-tether 100.8 | match-agentic-0.6 115.9 | after-agentic-0.8 118.9 | after-radixark-0.55 118.6 | after-tether-0.1 101.4 | main-agentic-0.6 118.0
+sampled text identical at equal seeds before-agentic-0.6 vs main-agentic-0.6: 24/24
+sampled text identical at equal seeds after-agentic-0.6 vs before-agentic-0.6: 1/72
+sampled text identical at equal seeds after-agentic-0.6 vs match-agentic-0.6: 0/48
+sampled text identical at equal seeds after-agentic-0.6 vs main-agentic-0.6: 1/24
+sampled text identical at equal seeds after-tether-0.2 vs before-tether-0.2: 66/72
+sampled text identical at equal seeds after-radixark-0.3 vs before-radixark-0.3: 0/72
+greedy text identical after-agentic-0.6 vs before-agentic-0.6: 24/24
+greedy text identical after-agentic-0.6 vs after-tether-0.2: 24/24
+greedy text identical after-agentic-0.6 vs before-tether-0.2: 24/24
+greedy text identical after-agentic-0.6 vs after-radixark-0.3: 24/24
+greedy text identical after-agentic-0.6 vs before-radixark-0.3: 24/24
+greedy text identical after-agentic-0.6 vs main-agentic-0.6: 24/24
+greedy text identical before-agentic-0.6 vs after-tether-0.2: 24/24
+greedy text identical before-agentic-0.6 vs before-tether-0.2: 24/24
+greedy text identical before-agentic-0.6 vs after-radixark-0.3: 24/24
+greedy text identical before-agentic-0.6 vs before-radixark-0.3: 24/24
+greedy text identical before-agentic-0.6 vs main-agentic-0.6: 24/24
+greedy text identical after-tether-0.2 vs before-tether-0.2: 24/24
+greedy text identical after-tether-0.2 vs after-radixark-0.3: 24/24
+greedy text identical after-tether-0.2 vs before-radixark-0.3: 24/24
+greedy text identical after-tether-0.2 vs main-agentic-0.6: 24/24
+greedy text identical before-tether-0.2 vs after-radixark-0.3: 24/24
+greedy text identical before-tether-0.2 vs before-radixark-0.3: 24/24
+greedy text identical before-tether-0.2 vs main-agentic-0.6: 24/24
+greedy text identical after-radixark-0.3 vs before-radixark-0.3: 24/24
+greedy text identical after-radixark-0.3 vs main-agentic-0.6: 24/24
+greedy text identical before-radixark-0.3 vs main-agentic-0.6: 24/24
+== heat per run
+{"arm": "full-after-agentic", "seed": 1, "greedy": false, "order": 0, "cooled_s": 0, "temp_start": 77.75, "temp_mean": 86.0, "temp_max": 87.41, "clock_mean": 1590, "clock_p5": 1492.0, "clock_max": 1890.0, "power_mean": 127.0, "throttled": 0.88}
+{"arm": "full-after-agentic", "seed": 2, "greedy": false, "order": 0, "cooled_s": 0, "temp_start": 86.5, "temp_mean": 86.4, "temp_max": 87.28, "clock_mean": 1489, "clock_p5": 1410.0, "clock_max": 1552.0, "power_mean": 116.7, "throttled": 1.0}
+{"arm": "full-after-radixark", "seed": 1, "greedy": false, "order": 1, "cooled_s": 0, "temp_start": 82.97, "temp_mean": 86.3, "temp_max": 87.72, "clock_mean": 1579, "clock_p5": 1530.0, "clock_max": 1822.0, "power_mean": 125.2, "throttled": 0.96}
+{"arm": "full-after-radixark", "seed": 2, "greedy": false, "order": 1, "cooled_s": 0, "temp_start": 84.5, "temp_mean": 86.3, "temp_max": 87.06, "clock_mean": 1553, "clock_p5": 1485.0, "clock_max": 1612.0, "power_mean": 122.2, "throttled": 1.0}
+{"arm": "full-after-tether", "seed": 1, "greedy": false, "order": 0, "cooled_s": 0, "temp_start": 81.34, "temp_mean": 86.2, "temp_max": 87.53, "clock_mean": 1755, "clock_p5": 1560.0, "clock_max": 1890.0, "power_mean": 130.4, "throttled": 0.94}
+{"arm": "full-after-tether", "seed": 2, "greedy": false, "order": 0, "cooled_s": 0, "temp_start": 86.41, "temp_mean": 86.4, "temp_max": 87.25, "clock_mean": 1733, "clock_p5": 1447.0, "clock_max": 1822.0, "power_mean": 125.8, "throttled": 1.0}
+{"arm": "before-agentic-0.6", "seed": 1, "greedy": false, "order": 0, "cooled_s": 66, "temp_start": 71.19, "temp_mean": 85.3, "temp_max": 89.12, "clock_mean": 1665, "clock_p5": 1560.0, "clock_max": 1942.0, "power_mean": 134.6, "throttled": 0.79}
+{"arm": "after-agentic-0.6", "seed": 1, "greedy": false, "order": 1, "cooled_s": 64, "temp_start": 66.75, "temp_mean": 85.2, "temp_max": 87.47, "clock_mean": 1659, "clock_p5": 1530.0, "clock_max": 1935.0, "power_mean": 135.2, "throttled": 0.8}
+{"arm": "after-agentic-0.6", "seed": 2, "greedy": false, "order": 2, "cooled_s": 62, "temp_start": 71.09, "temp_mean": 85.3, "temp_max": 87.81, "clock_mean": 1671, "clock_p5": 1552.0, "clock_max": 1927.0, "power_mean": 135.6, "throttled": 0.8}
+{"arm": "before-agentic-0.6", "seed": 2, "greedy": false, "order": 3, "cooled_s": 62, "temp_start": 70.66, "temp_mean": 85.2, "temp_max": 87.12, "clock_mean": 1665, "clock_p5": 1530.0, "clock_max": 1935.0, "power_mean": 135.7, "throttled": 0.78}
+{"arm": "before-agentic-0.6", "seed": 3, "greedy": false, "order": 0, "cooled_s": 62, "temp_start": 70.06, "temp_mean": 85.2, "temp_max": 87.81, "clock_mean": 1668, "clock_p5": 1552.0, "clock_max": 1957.0, "power_mean": 135.5, "throttled": 0.78}
+{"arm": "after-agentic-0.6", "seed": 3, "greedy": false, "order": 1, "cooled_s": 62, "temp_start": 69.0, "temp_mean": 85.2, "temp_max": 87.53, "clock_mean": 1665, "clock_p5": 1522.0, "clock_max": 1950.0, "power_mean": 136.0, "throttled": 0.77}
+{"arm": "after-agentic-0.6", "seed": 1, "greedy": true, "order": 2, "cooled_s": 62, "temp_start": 70.81, "temp_mean": 85.2, "temp_max": 87.97, "clock_mean": 1671, "clock_p5": 1537.0, "clock_max": 1950.0, "power_mean": 136.3, "throttled": 0.78}
+{"arm": "before-agentic-0.6", "seed": 1, "greedy": true, "order": 3, "cooled_s": 64, "temp_start": 70.94, "temp_mean": 85.1, "temp_max": 87.81, "clock_mean": 1668, "clock_p5": 1545.0, "clock_max": 1935.0, "power_mean": 136.0, "throttled": 0.77}
+{"arm": "before-tether-0.2", "seed": 1, "greedy": false, "order": 0, "cooled_s": 60, "temp_start": 68.94, "temp_mean": 85.5, "temp_max": 88.25, "clock_mean": 1805, "clock_p5": 1665.0, "clock_max": 2107.0, "power_mean": 135.3, "throttled": 0.82}
+{"arm": "after-tether-0.2", "seed": 1, "greedy": false, "order": 1, "cooled_s": 62, "temp_start": 66.81, "temp_mean": 85.4, "temp_max": 88.16, "clock_mean": 1801, "clock_p5": 1687.0, "clock_max": 2040.0, "power_mean": 134.9, "throttled": 0.82}
+{"arm": "after-tether-0.2", "seed": 2, "greedy": false, "order": 2, "cooled_s": 60, "temp_start": 70.25, "temp_mean": 85.5, "temp_max": 87.66, "clock_mean": 1807, "clock_p5": 1642.0, "clock_max": 2055.0, "power_mean": 135.0, "throttled": 0.82}
+{"arm": "before-tether-0.2", "seed": 2, "greedy": false, "order": 3, "cooled_s": 62, "temp_start": 67.56, "temp_mean": 85.4, "temp_max": 87.5, "clock_mean": 1798, "clock_p5": 1650.0, "clock_max": 2040.0, "power_mean": 134.7, "throttled": 0.82}
+{"arm": "before-tether-0.2", "seed": 3, "greedy": false, "order": 0, "cooled_s": 60, "temp_start": 69.25, "temp_mean": 85.4, "temp_max": 87.66, "clock_mean": 1801, "clock_p5": 1605.0, "clock_max": 2040.0, "power_mean": 134.5, "throttled": 0.83}
+{"arm": "after-tether-0.2", "seed": 3, "greedy": false, "order": 1, "cooled_s": 60, "temp_start": 59.94, "temp_mean": 85.4, "temp_max": 88.09, "clock_mean": 1798, "clock_p5": 1620.0, "clock_max": 2047.0, "power_mean": 134.4, "throttled": 0.82}
+{"arm": "after-tether-0.2", "seed": 1, "greedy": true, "order": 2, "cooled_s": 60, "temp_start": 70.88, "temp_mean": 85.5, "temp_max": 87.34, "clock_mean": 1797, "clock_p5": 1620.0, "clock_max": 2085.0, "power_mean": 133.0, "throttled": 0.83}
+{"arm": "before-tether-0.2", "seed": 1, "greedy": true, "order": 3, "cooled_s": 62, "temp_start": 72.09, "temp_mean": 85.5, "temp_max": 88.31, "clock_mean": 1812, "clock_p5": 1657.0, "clock_max": 2077.0, "power_mean": 133.7, "throttled": 0.82}
+{"arm": "before-radixark-0.3", "seed": 1, "greedy": false, "order": 0, "cooled_s": 62, "temp_start": 70.22, "temp_mean": 85.2, "temp_max": 87.69, "clock_mean": 1672, "clock_p5": 1552.0, "clock_max": 1935.0, "power_mean": 136.2, "throttled": 0.77}
+{"arm": "after-radixark-0.3", "seed": 1, "greedy": false, "order": 1, "cooled_s": 62, "temp_start": 71.66, "temp_mean": 85.2, "temp_max": 87.38, "clock_mean": 1670, "clock_p5": 1552.0, "clock_max": 1935.0, "power_mean": 135.8, "throttled": 0.78}
+{"arm": "after-radixark-0.3", "seed": 2, "greedy": false, "order": 2, "cooled_s": 60, "temp_start": 59.91, "temp_mean": 85.1, "temp_max": 88.62, "clock_mean": 1666, "clock_p5": 1552.0, "clock_max": 1920.0, "power_mean": 135.0, "throttled": 0.77}
+{"arm": "before-radixark-0.3", "seed": 2, "greedy": false, "order": 3, "cooled_s": 62, "temp_start": 59.84, "temp_mean": 85.1, "temp_max": 87.72, "clock_mean": 1667, "clock_p5": 1545.0, "clock_max": 1927.0, "power_mean": 135.2, "throttled": 0.78}
+{"arm": "before-radixark-0.3", "seed": 3, "greedy": false, "order": 0, "cooled_s": 62, "temp_start": 70.38, "temp_mean": 85.2, "temp_max": 87.69, "clock_mean": 1680, "clock_p5": 1560.0, "clock_max": 1957.0, "power_mean": 136.9, "throttled": 0.77}
+{"arm": "after-radixark-0.3", "seed": 3, "greedy": false, "order": 1, "cooled_s": 60, "temp_start": 72.19, "temp_mean": 85.2, "temp_max": 87.47, "clock_mean": 1677, "clock_p5": 1560.0, "clock_max": 1957.0, "power_mean": 136.2, "throttled": 0.78}
+{"arm": "after-radixark-0.3", "seed": 1, "greedy": true, "order": 2, "cooled_s": 62, "temp_start": 62.31, "temp_mean": 85.2, "temp_max": 87.62, "clock_mean": 1656, "clock_p5": 1522.0, "clock_max": 1905.0, "power_mean": 136.3, "throttled": 0.78}
+{"arm": "before-radixark-0.3", "seed": 1, "greedy": true, "order": 3, "cooled_s": 60, "temp_start": 71.78, "temp_mean": 85.3, "temp_max": 87.59, "clock_mean": 1665, "clock_p5": 1537.0, "clock_max": 1920.0, "power_mean": 135.8, "throttled": 0.78}
+{"arm": "cut-before-agentic", "seed": 11, "greedy": false, "order": 0, "cooled_s": 0, "temp_start": 82.19, "temp_mean": 86.1, "temp_max": 87.62, "clock_mean": 1618, "clock_p5": 1492.0, "clock_max": 1860.0, "power_mean": 129.4, "throttled": 0.89}
+{"arm": "cut-before-agentic", "seed": 12, "greedy": false, "order": 0, "cooled_s": 0, "temp_start": 87.81, "temp_mean": 86.4, "temp_max": 88.0, "clock_mean": 1574, "clock_p5": 1417.0, "clock_max": 1657.0, "power_mean": 124.0, "throttled": 1.0}
+{"arm": "cut-after-agentic", "seed": 11, "greedy": false, "order": 1, "cooled_s": 0, "temp_start": 83.44, "temp_mean": 86.2, "temp_max": 87.97, "clock_mean": 1626, "clock_p5": 1507.0, "clock_max": 1875.0, "power_mean": 130.4, "throttled": 0.91}
+{"arm": "cut-after-agentic", "seed": 12, "greedy": false, "order": 1, "cooled_s": 0, "temp_start": 88.5, "temp_mean": 86.4, "temp_max": 88.5, "clock_mean": 1576, "clock_p5": 1425.0, "clock_max": 1725.0, "power_mean": 124.3, "throttled": 1.0}
+{"arm": "cut-before-radixark", "seed": 11, "greedy": false, "order": 0, "cooled_s": 0, "temp_start": 83.97, "temp_mean": 86.2, "temp_max": 87.78, "clock_mean": 1624, "clock_p5": 1500.0, "clock_max": 1875.0, "power_mean": 130.1, "throttled": 0.91}
+{"arm": "cut-before-radixark", "seed": 12, "greedy": false, "order": 0, "cooled_s": 0, "temp_start": 87.12, "temp_mean": 86.4, "temp_max": 87.47, "clock_mean": 1576, "clock_p5": 1432.0, "clock_max": 1650.0, "power_mean": 124.4, "throttled": 1.0}
+{"arm": "cut-after-radixark", "seed": 11, "greedy": false, "order": 1, "cooled_s": 0, "temp_start": 79.75, "temp_mean": 86.2, "temp_max": 87.81, "clock_mean": 1619, "clock_p5": 1500.0, "clock_max": 1875.0, "power_mean": 129.6, "throttled": 0.91}
+{"arm": "cut-after-radixark", "seed": 12, "greedy": false, "order": 1, "cooled_s": 0, "temp_start": 86.0, "temp_mean": 86.4, "temp_max": 87.72, "clock_mean": 1573, "clock_p5": 1447.0, "clock_max": 1657.0, "power_mean": 124.2, "throttled": 1.0}
+{"arm": "cut-before-tether", "seed": 11, "greedy": false, "order": 0, "cooled_s": 0, "temp_start": 83.12, "temp_mean": 86.3, "temp_max": 88.34, "clock_mean": 1765, "clock_p5": 1537.0, "clock_max": 1957.0, "power_mean": 130.8, "throttled": 0.92}
+{"arm": "cut-before-tether", "seed": 12, "greedy": false, "order": 0, "cooled_s": 0, "temp_start": 84.09, "temp_mean": 86.4, "temp_max": 87.69, "clock_mean": 1732, "clock_p5": 1432.0, "clock_max": 1807.0, "power_mean": 125.6, "throttled": 1.0}
+{"arm": "cut-after-tether", "seed": 11, "greedy": false, "order": 1, "cooled_s": 0, "temp_start": 83.12, "temp_mean": 86.3, "temp_max": 88.06, "clock_mean": 1759, "clock_p5": 1545.0, "clock_max": 1965.0, "power_mean": 130.4, "throttled": 0.93}
+{"arm": "cut-after-tether", "seed": 12, "greedy": false, "order": 1, "cooled_s": 0, "temp_start": 87.97, "temp_mean": 86.4, "temp_max": 87.97, "clock_mean": 1728, "clock_p5": 1417.0, "clock_max": 1800.0, "power_mean": 125.3, "throttled": 1.0}
+{"arm": "after-agentic-0.6", "seed": 4, "greedy": false, "order": 0, "cooled_s": 60, "temp_start": 70.88, "temp_mean": 85.2, "temp_max": 87.12, "clock_mean": 1675, "clock_p5": 1537.0, "clock_max": 1935.0, "power_mean": 136.1, "throttled": 0.78}
+{"arm": "match-agentic-0.6", "seed": 4, "greedy": false, "order": 1, "cooled_s": 60, "temp_start": 71.03, "temp_mean": 85.2, "temp_max": 87.75, "clock_mean": 1674, "clock_p5": 1552.0, "clock_max": 1927.0, "power_mean": 135.9, "throttled": 0.78}
+{"arm": "match-agentic-0.6", "seed": 5, "greedy": false, "order": 2, "cooled_s": 60, "temp_start": 59.91, "temp_mean": 85.1, "temp_max": 87.97, "clock_mean": 1670, "clock_p5": 1537.0, "clock_max": 1935.0, "power_mean": 135.6, "throttled": 0.77}
+{"arm": "after-agentic-0.6", "seed": 5, "greedy": false, "order": 3, "cooled_s": 62, "temp_start": 71.44, "temp_mean": 85.2, "temp_max": 87.5, "clock_mean": 1683, "clock_p5": 1567.0, "clock_max": 1957.0, "power_mean": 136.9, "throttled": 0.76}
+{"arm": "after-agentic-0.6", "seed": 6, "greedy": false, "order": 0, "cooled_s": 60, "temp_start": 68.47, "temp_mean": 85.2, "temp_max": 88.0, "clock_mean": 1670, "clock_p5": 1545.0, "clock_max": 1927.0, "power_mean": 136.5, "throttled": 0.77}
+{"arm": "after-agentic-0.8", "seed": 6, "greedy": false, "order": 1, "cooled_s": 64, "temp_start": 70.97, "temp_mean": 85.1, "temp_max": 88.09, "clock_mean": 1684, "clock_p5": 1545.0, "clock_max": 1942.0, "power_mean": 136.9, "throttled": 0.77}
+{"arm": "after-agentic-0.8", "seed": 7, "greedy": false, "order": 2, "cooled_s": 60, "temp_start": 68.38, "temp_mean": 85.2, "temp_max": 87.62, "clock_mean": 1673, "clock_p5": 1567.0, "clock_max": 1950.0, "power_mean": 136.4, "throttled": 0.77}
+{"arm": "after-agentic-0.6", "seed": 7, "greedy": false, "order": 3, "cooled_s": 64, "temp_start": 66.09, "temp_mean": 85.2, "temp_max": 87.44, "clock_mean": 1675, "clock_p5": 1552.0, "clock_max": 1927.0, "power_mean": 136.6, "throttled": 0.77}
+{"arm": "after-radixark-0.3", "seed": 6, "greedy": false, "order": 0, "cooled_s": 60, "temp_start": 71.62, "temp_mean": 85.2, "temp_max": 87.69, "clock_mean": 1677, "clock_p5": 1560.0, "clock_max": 1935.0, "power_mean": 135.9, "throttled": 0.78}
+{"arm": "after-radixark-0.55", "seed": 6, "greedy": false, "order": 1, "cooled_s": 62, "temp_start": 59.91, "temp_mean": 85.1, "temp_max": 88.12, "clock_mean": 1674, "clock_p5": 1545.0, "clock_max": 1942.0, "power_mean": 135.9, "throttled": 0.76}
+{"arm": "after-radixark-0.55", "seed": 7, "greedy": false, "order": 2, "cooled_s": 62, "temp_start": 72.31, "temp_mean": 85.2, "temp_max": 87.69, "clock_mean": 1682, "clock_p5": 1567.0, "clock_max": 1957.0, "power_mean": 136.7, "throttled": 0.76}
+{"arm": "after-radixark-0.3", "seed": 7, "greedy": false, "order": 3, "cooled_s": 60, "temp_start": 71.97, "temp_mean": 85.3, "temp_max": 87.34, "clock_mean": 1672, "clock_p5": 1545.0, "clock_max": 1965.0, "power_mean": 135.4, "throttled": 0.78}
+{"arm": "after-tether-0.2", "seed": 6, "greedy": false, "order": 0, "cooled_s": 60, "temp_start": 70.69, "temp_mean": 85.5, "temp_max": 88.09, "clock_mean": 1796, "clock_p5": 1605.0, "clock_max": 2040.0, "power_mean": 134.1, "throttled": 0.83}
+{"arm": "after-tether-0.1", "seed": 6, "greedy": false, "order": 1, "cooled_s": 64, "temp_start": 69.56, "temp_mean": 85.4, "temp_max": 88.06, "clock_mean": 1805, "clock_p5": 1695.0, "clock_max": 2085.0, "power_mean": 135.1, "throttled": 0.82}
+{"arm": "after-tether-0.1", "seed": 7, "greedy": false, "order": 2, "cooled_s": 60, "temp_start": 71.56, "temp_mean": 85.5, "temp_max": 88.16, "clock_mean": 1809, "clock_p5": 1680.0, "clock_max": 2092.0, "power_mean": 135.2, "throttled": 0.82}
+{"arm": "after-tether-0.2", "seed": 7, "greedy": false, "order": 3, "cooled_s": 60, "temp_start": 59.91, "temp_mean": 85.4, "temp_max": 87.72, "clock_mean": 1801, "clock_p5": 1627.0, "clock_max": 2055.0, "power_mean": 134.5, "throttled": 0.82}
+{"arm": "main-agentic-0.6", "seed": 1, "greedy": false, "order": 0, "cooled_s": 62, "temp_start": 71.0, "temp_mean": 85.2, "temp_max": 87.91, "clock_mean": 1674, "clock_p5": 1552.0, "clock_max": 1942.0, "power_mean": 135.6, "throttled": 0.78}
+{"arm": "main-agentic-0.6", "seed": 1, "greedy": true, "order": 1, "cooled_s": 62, "temp_start": 59.91, "temp_mean": 85.1, "temp_max": 87.97, "clock_mean": 1653, "clock_p5": 1522.0, "clock_max": 1897.0, "power_mean": 134.6, "throttled": 0.77}
+== surprisal minus entropy
+traces/cut-after-agentic.jsonl: 19178 rounds, 47327 tokens, surprisal 0.3905, entropy 0.3953, gap -0.0048 nats/token, z -2.1
+traces/cut-after-radixark.jsonl: 19385 rounds, 47419 tokens, surprisal 0.3962, entropy 0.3979, gap -0.0016 nats/token, z -0.7
+traces/cut-after-tether.jsonl: 1060 rounds, 2296 tokens, surprisal 0.4140, entropy 0.4056, gap +0.0084 nats/token, z +0.8
+traces/cut-before-agentic.jsonl: 19154 rounds, 47021 tokens, surprisal 0.3856, entropy 0.3922, gap -0.0066 nats/token, z -2.9
+traces/cut-before-radixark.jsonl: 18892 rounds, 47114 tokens, surprisal 0.3851, entropy 0.3949, gap -0.0098 nats/token, z -4.2
+traces/cut-before-tether.jsonl: 1161 rounds, 2294 tokens, surprisal 0.4340, entropy 0.4438, gap -0.0098 nats/token, z -0.9
+traces/full-after-agentic.jsonl: 16758 rounds, 47630 tokens, surprisal 0.4007, entropy 0.3982, gap +0.0025 nats/token, z +1.1
+traces/full-after-radixark.jsonl: 17099 rounds, 47620 tokens, surprisal 0.3731, entropy 0.3755, gap -0.0024 nats/token, z -1.1
+traces/full-after-tether.jsonl: 1080 rounds, 2295 tokens, surprisal 0.4232, entropy 0.4305, gap -0.0074 nats/token, z -0.7
+agentic: 7.59 ms + 2.916 ms per row, from 192 requests
+agentic: best cutoff on the first half 0.8, on the second half +1.38% against 0.6
+  confirmation plan written
+7946 drafted rounds, 7 slots, 7.5947294751535175 ms + 2.9158195905052824 ms per row; mean acceptance by slot [0.664 0.571 0.506 0.451 0.411 0.377 0.353] survival [0.664 0.425 0.276 0.182 0.124 0.088 0.065]
+drawn      c 0.820:  143.7 tok/s, 2.310 tokens/round, 1.91 verified/round
+drawn      c 0.000:   91.3 tok/s, 2.823 tokens/round, 7.00 verified/round
+drawn      c 0.200:  128.9 tok/s, 2.681 tokens/round, 3.53 verified/round
+drawn      c 0.300:  134.4 tok/s, 2.625 tokens/round, 3.09 verified/round
+drawn      c 0.400:  137.8 tok/s, 2.565 tokens/round, 2.78 verified/round
+drawn      c 0.500:  140.0 tok/s, 2.503 tokens/round, 2.53 verified/round
+drawn      c 0.600:  141.7 tok/s, 2.447 tokens/round, 2.32 verified/round
+drawn*max  c 0.820:  143.6 tok/s, 2.315 tokens/round, 1.92 verified/round
+max        c 0.900:  143.5 tok/s, 2.246 tokens/round, 1.77 verified/round
+mean       c 0.800:  143.6 tok/s, 2.258 tokens/round, 1.79 verified/round
+fit        c 0.300:  142.9 tok/s, 2.499 tokens/round, 2.39 verified/round
+oracle     c 0.454:  160.2 tok/s, 2.699 tokens/round, 2.17 verified/round
+best drawn over best drawn: +0.00% [+0.00, +0.00]
+best drawn*max over best drawn: -0.06% [-0.11, -0.00]
+best max over best drawn: -0.15% [-0.37, +0.05]
+best mean over best drawn: -0.08% [-0.28, +0.12]
+best fit over best drawn: -0.52% [-0.84, -0.20]
+best oracle over best drawn: +11.56% [+11.10, +12.04]
+
+radixark: 7.50 ms + 2.915 ms per row, from 192 requests
+radixark: best cutoff on the first half 0.55, on the second half +1.42% against 0.3
+  confirmation plan written
+8139 drafted rounds, 7 slots, 7.504127255665568 ms + 2.9146993048033347 ms per row; mean acceptance by slot [0.649 0.543 0.482 0.418 0.377 0.34  0.318] survival [0.649 0.416 0.268 0.176 0.12  0.083 0.06 ]
+drawn      c 0.500:  146.0 tok/s, 2.379 tokens/round, 2.01 verified/round
+drawn      c 0.000:   89.9 tok/s, 2.771 tokens/round, 7.00 verified/round
+drawn      c 0.200:  140.7 tok/s, 2.583 tokens/round, 2.72 verified/round
+drawn      c 0.300:  143.9 tok/s, 2.513 tokens/round, 2.42 verified/round
+drawn      c 0.400:  145.5 tok/s, 2.443 tokens/round, 2.19 verified/round
+drawn      c 0.500:  146.0 tok/s, 2.379 tokens/round, 2.01 verified/round
+drawn      c 0.600:  145.9 tok/s, 2.315 tokens/round, 1.87 verified/round
+drawn*max  c 0.610:  145.5 tok/s, 2.326 tokens/round, 1.91 verified/round
+max        c 0.610:  144.9 tok/s, 2.350 tokens/round, 1.99 verified/round
+mean       c 0.500:  145.6 tok/s, 2.331 tokens/round, 1.92 verified/round
+fit        c 0.392:  146.5 tok/s, 2.389 tokens/round, 2.02 verified/round
+oracle     c 0.454:  160.9 tok/s, 2.676 tokens/round, 2.13 verified/round
+best drawn over best drawn: +0.00% [+0.00, +0.00]
+best drawn*max over best drawn: -0.39% [-0.63, -0.13]
+best max over best drawn: -0.79% [-1.09, -0.46]
+best mean over best drawn: -0.32% [-0.65, +0.03]
+best fit over best drawn: +0.28% [+0.03, +0.51]
+best oracle over best drawn: +10.18% [+9.65, +10.67]
+
+tether too few timed requests for a cost fit, using 7.0 + 0.25 ms
+tether: best cutoff on the first half 0.1, on the second half +1.02% against 0.2
+  confirmation plan written
+535 drafted rounds, 5 slots, 7.0 ms + 0.25 ms per row; mean acceptance by slot [0.593 0.44  0.347 0.242 0.264] survival [0.593 0.307 0.153 0.072 0.035]
+drawn      c 0.067:  269.2 tok/s, 2.131 tokens/round, 2.66 verified/round
+drawn      c 0.000:  254.2 tok/s, 2.160 tokens/round, 5.00 verified/round
+drawn      c 0.200:  266.1 tok/s, 2.066 tokens/round, 2.05 verified/round
+drawn      c 0.300:  262.3 tok/s, 2.021 tokens/round, 1.82 verified/round
+drawn      c 0.400:  257.4 tok/s, 1.973 tokens/round, 1.67 verified/round
+drawn      c 0.500:  254.1 tok/s, 1.942 tokens/round, 1.56 verified/round
+drawn      c 0.600:  249.0 tok/s, 1.895 tokens/round, 1.44 verified/round
+drawn*max  c 0.090:  268.6 tok/s, 2.137 tokens/round, 2.83 verified/round
+max        c 0.217:  268.0 tok/s, 2.122 tokens/round, 2.67 verified/round
+mean       c 0.090:  268.0 tok/s, 2.128 tokens/round, 2.76 verified/round
+fit        c 0.057:  269.8 tok/s, 2.128 tokens/round, 2.55 verified/round
+oracle     c 0.067:  280.3 tok/s, 2.156 tokens/round, 1.77 verified/round
+best drawn over best drawn: +0.00% [+0.00, +0.00]
+best drawn*max over best drawn: -0.22% [-0.65, +0.26]
+best max over best drawn: -0.43% [-1.02, +0.26]
+best mean over best drawn: -0.41% [-1.08, +0.29]
+best fit over best drawn: +0.22% [-0.26, +0.82]
+best oracle over best drawn: +4.13% [+3.55, +4.92]

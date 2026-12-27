@@ -1,0 +1,32 @@
+[
+ {
+  "bin": "server-before",
+  "drafter": "radixark",
+  "cutoff": 0.3,
+  "arm": "cut-before-radixark",
+  "trace": "~/.cache/memra-exact-spec/traces/cut-before-radixark.jsonl",
+  "runs": [
+   {
+    "seed": 11
+   },
+   {
+    "seed": 12
+   }
+  ]
+ },
+ {
+  "bin": "server-after",
+  "drafter": "radixark",
+  "cutoff": 0.3,
+  "arm": "cut-after-radixark",
+  "trace": "~/.cache/memra-exact-spec/traces/cut-after-radixark.jsonl",
+  "runs": [
+   {
+    "seed": 11
+   },
+   {
+    "seed": 12
+   }
+  ]
+ }
+]

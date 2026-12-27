@@ -2,10 +2,12 @@
 
 The route: a sampled request (temperature above 0) on the Qwen4 server route or its probe, drafted by
 DFlash2 or Tether with `MEMRA_Q4E_SPEC_RS` on and a cutoff above 0. It exists since f2925f7199
-(2026-12-20). No release tag contains it. The 4090 recipe builds `bef446ae26`, which does.
+(2026-12-20). No release tag contains it. The 4090 recipe built `bef446ae26`, which does, until 2026-12-27; it now builds
+`96c6e0042e`, which has the fix.
 
 These runs measured the speed of a sampler whose output leaned towards the drafter's likely tokens.
-Nothing here has been edited.
+The numbers stand as recorded. Since 2026-12-27 `README.md`, the 4090 page, the two FLAGS rows and the 4090 notes say so where
+they appear. No RTX 4090 has run the fixed code, so none of them has a replacement.
 
 | Where | Numbers | Settings |
 |---|---|---|
@@ -27,8 +29,9 @@ Nothing here has been edited.
 | same, item 70 | 313.3, 346.4, 335.6 and the seed pairs from 240.1 to 259.0 | DFlash2, cutoff 0.3 |
 | same, item 72 | per-domain table, both DFlash2 columns and Tether, agent turns included | cutoffs 0.3 and 0.6 |
 | same, item 73 | round profile and threshold sweep of the served drafter | cutoff 0.6; kernel times stand, the token rates do not |
-| `MEMRA_Q4E_SPEC_RS` on by default | chosen on item 53: soft drafts 264.0 against sample-match 247.8 tok/s | cutoffs 0.3 and 0.5 |
-| the default cutoffs themselves | Tether 0.2, DFlash2 0.3, recipe 0.6 | tuned on these runs |
+| merged pull requests memra#1424, #1427 and #1429 | the sampled decode rates in their descriptions | cutoffs 0.3 and 0.6 |
+| `MEMRA_Q4E_SPEC_RS` on by default | chosen on item 53: soft drafts 264.0 against sample-match 247.8 tok/s. Measured again on the fixed code: +2.0% on an RTX 5090 Laptop GPU | cutoffs 0.3 and 0.5 |
+| the default cutoffs themselves | Tether 0.2, DFlash2 0.3, recipe 0.6 | tuned on these runs, kept ([decision](../../docs/decisions/QWEN4-SAMPLED-CUT.md)) |
 
 Not affected: rates without a drafter, greedy runs (the notes were greedy up to item 52, and every
 greedy check after it), time to first token and prefill (items 54, 57, 59, 63), runs at cutoff 0 or with `MEMRA_Q4E_SPEC_RS=0`, and the

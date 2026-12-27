@@ -1,0 +1,68 @@
+agentic: 7.59 ms + 2.916 ms per row, from 192 requests
+agentic: best cutoff on the first half 0.8, on the second half +1.38% against 0.6
+  confirmation plan written
+7946 drafted rounds, 7 slots, 7.5947294751535175 ms + 2.9158195905052824 ms per row; mean acceptance by slot [0.664 0.571 0.506 0.451 0.411 0.377 0.353] survival [0.664 0.425 0.276 0.182 0.124 0.088 0.065]
+drawn      c 0.820:  143.7 tok/s, 2.310 tokens/round, 1.91 verified/round
+drawn      c 0.000:   91.3 tok/s, 2.823 tokens/round, 7.00 verified/round
+drawn      c 0.200:  128.9 tok/s, 2.681 tokens/round, 3.53 verified/round
+drawn      c 0.300:  134.4 tok/s, 2.625 tokens/round, 3.09 verified/round
+drawn      c 0.400:  137.8 tok/s, 2.565 tokens/round, 2.78 verified/round
+drawn      c 0.500:  140.0 tok/s, 2.503 tokens/round, 2.53 verified/round
+drawn      c 0.600:  141.7 tok/s, 2.447 tokens/round, 2.32 verified/round
+drawn*max  c 0.820:  143.6 tok/s, 2.315 tokens/round, 1.92 verified/round
+max        c 0.900:  143.5 tok/s, 2.246 tokens/round, 1.77 verified/round
+mean       c 0.800:  143.6 tok/s, 2.258 tokens/round, 1.79 verified/round
+fit        c 0.300:  142.9 tok/s, 2.499 tokens/round, 2.39 verified/round
+oracle     c 0.454:  160.2 tok/s, 2.699 tokens/round, 2.17 verified/round
+best drawn over best drawn: +0.00% [+0.00, +0.00]
+best drawn*max over best drawn: -0.06% [-0.11, -0.00]
+best max over best drawn: -0.15% [-0.37, +0.05]
+best mean over best drawn: -0.08% [-0.28, +0.12]
+best fit over best drawn: -0.52% [-0.84, -0.20]
+best oracle over best drawn: +11.56% [+11.10, +12.04]
+
+radixark: 7.50 ms + 2.915 ms per row, from 192 requests
+radixark: best cutoff on the first half 0.55, on the second half +1.42% against 0.3
+  confirmation plan written
+8139 drafted rounds, 7 slots, 7.504127255665568 ms + 2.9146993048033347 ms per row; mean acceptance by slot [0.649 0.543 0.482 0.418 0.377 0.34  0.318] survival [0.649 0.416 0.268 0.176 0.12  0.083 0.06 ]
+drawn      c 0.500:  146.0 tok/s, 2.379 tokens/round, 2.01 verified/round
+drawn      c 0.000:   89.9 tok/s, 2.771 tokens/round, 7.00 verified/round
+drawn      c 0.200:  140.7 tok/s, 2.583 tokens/round, 2.72 verified/round
+drawn      c 0.300:  143.9 tok/s, 2.513 tokens/round, 2.42 verified/round
+drawn      c 0.400:  145.5 tok/s, 2.443 tokens/round, 2.19 verified/round
+drawn      c 0.500:  146.0 tok/s, 2.379 tokens/round, 2.01 verified/round
+drawn      c 0.600:  145.9 tok/s, 2.315 tokens/round, 1.87 verified/round
+drawn*max  c 0.610:  145.5 tok/s, 2.326 tokens/round, 1.91 verified/round
+max        c 0.610:  144.9 tok/s, 2.350 tokens/round, 1.99 verified/round
+mean       c 0.500:  145.6 tok/s, 2.331 tokens/round, 1.92 verified/round
+fit        c 0.392:  146.5 tok/s, 2.389 tokens/round, 2.02 verified/round
+oracle     c 0.454:  160.9 tok/s, 2.676 tokens/round, 2.13 verified/round
+best drawn over best drawn: +0.00% [+0.00, +0.00]
+best drawn*max over best drawn: -0.39% [-0.63, -0.13]
+best max over best drawn: -0.79% [-1.09, -0.46]
+best mean over best drawn: -0.32% [-0.65, +0.03]
+best fit over best drawn: +0.28% [+0.03, +0.51]
+best oracle over best drawn: +10.18% [+9.65, +10.67]
+
+tether too few timed requests for a cost fit, using 7.0 + 0.25 ms
+tether: best cutoff on the first half 0.1, on the second half +1.02% against 0.2
+  confirmation plan written
+535 drafted rounds, 5 slots, 7.0 ms + 0.25 ms per row; mean acceptance by slot [0.593 0.44  0.347 0.242 0.264] survival [0.593 0.307 0.153 0.072 0.035]
+drawn      c 0.067:  269.2 tok/s, 2.131 tokens/round, 2.66 verified/round
+drawn      c 0.000:  254.2 tok/s, 2.160 tokens/round, 5.00 verified/round
+drawn      c 0.200:  266.1 tok/s, 2.066 tokens/round, 2.05 verified/round
+drawn      c 0.300:  262.3 tok/s, 2.021 tokens/round, 1.82 verified/round
+drawn      c 0.400:  257.4 tok/s, 1.973 tokens/round, 1.67 verified/round
+drawn      c 0.500:  254.1 tok/s, 1.942 tokens/round, 1.56 verified/round
+drawn      c 0.600:  249.0 tok/s, 1.895 tokens/round, 1.44 verified/round
+drawn*max  c 0.090:  268.6 tok/s, 2.137 tokens/round, 2.83 verified/round
+max        c 0.217:  268.0 tok/s, 2.122 tokens/round, 2.67 verified/round
+mean       c 0.090:  268.0 tok/s, 2.128 tokens/round, 2.76 verified/round
+fit        c 0.057:  269.8 tok/s, 2.128 tokens/round, 2.55 verified/round
+oracle     c 0.067:  280.3 tok/s, 2.156 tokens/round, 1.77 verified/round
+best drawn over best drawn: +0.00% [+0.00, +0.00]
+best drawn*max over best drawn: -0.22% [-0.65, +0.26]
+best max over best drawn: -0.43% [-1.02, +0.26]
+best mean over best drawn: -0.41% [-1.08, +0.29]
+best fit over best drawn: +0.22% [-0.26, +0.82]
+best oracle over best drawn: +4.13% [+3.55, +4.92]

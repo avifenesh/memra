@@ -1,0 +1,32 @@
+[
+ {
+  "bin": "server-before",
+  "drafter": "tether",
+  "cutoff": 0.2,
+  "arm": "cut-before-tether",
+  "trace": "~/.cache/memra-exact-spec/traces/cut-before-tether.jsonl",
+  "runs": [
+   {
+    "seed": 11
+   },
+   {
+    "seed": 12
+   }
+  ]
+ },
+ {
+  "bin": "server-after",
+  "drafter": "tether",
+  "cutoff": 0.2,
+  "arm": "cut-after-tether",
+  "trace": "~/.cache/memra-exact-spec/traces/cut-after-tether.jsonl",
+  "runs": [
+   {
+    "seed": 11
+   },
+   {
+    "seed": 12
+   }
+  ]
+ }
+]

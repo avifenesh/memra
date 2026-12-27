@@ -95,7 +95,7 @@ line here.
 | [GB10-DEVICE-PENALTY-DEFAULT.md](GB10-DEVICE-PENALTY-DEFAULT.md) | 2026-11-10 | Adopted | The device penalty arm is on for the dense and MoE Qwen3.5 classes on GB10, keyed by device name; every other family stays off there. |
 | [FA-VERIFY-ROWS.md](FA-VERIFY-ROWS.md) | 2026-11-10 | Adopted | A speculative verify reads the KV once through the rows walk from a measured depth floor per GQA shape, on every device, with no flag. |
 | [DFLASH2-SELECTOR-VT.md](DFLASH2-SELECTOR-VT.md) | 2026-12-01 | Adopted | Head-less DFlash2 checkpoints default to cumulative selector-q verify-window sizing (`DsparkVtPolicy::Confidence { tau: 0.25 }`) across standalone and HTTP serving for greedy and sampled decoding, with zero new flags. |
-| [QWEN4-SAMPLED-CUT.md](QWEN4-SAMPLED-CUT.md) | 2026-12-26 | Adopted | A sampled DFlash2 or Tether draft on the Qwen4 route is still cut on the tokens it drew, and verify divides by the proposal the cut leaves, so sampled output follows the target at every cutoff. The cutoffs, tuned on the old sampler, are to be measured again. |
+| [QWEN4-SAMPLED-CUT.md](QWEN4-SAMPLED-CUT.md) | 2026-12-26 | Adopted | A sampled DFlash2 or Tether draft on the Qwen4 route is still cut on the tokens it drew, and verify divides by the proposal the cut leaves, so sampled output follows the target at every cutoff. Speed is unchanged within the measured interval on an RTX 5090 Laptop GPU, and the cutoffs stay. |
 
 ## Prefill, attention and GEMM kernels
 

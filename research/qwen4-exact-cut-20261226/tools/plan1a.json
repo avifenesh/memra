@@ -1,0 +1,32 @@
+[
+ {
+  "bin": "server-after",
+  "drafter": "agentic",
+  "cutoff": 0,
+  "arm": "full-after-agentic",
+  "trace": "~/.cache/memra-exact-spec/traces/full-after-agentic.jsonl",
+  "runs": [
+   {
+    "seed": 1
+   },
+   {
+    "seed": 2
+   }
+  ]
+ },
+ {
+  "bin": "server-after",
+  "drafter": "radixark",
+  "cutoff": 0,
+  "arm": "full-after-radixark",
+  "trace": "~/.cache/memra-exact-spec/traces/full-after-radixark.jsonl",
+  "runs": [
+   {
+    "seed": 1
+   },
+   {
+    "seed": 2
+   }
+  ]
+ }
+]

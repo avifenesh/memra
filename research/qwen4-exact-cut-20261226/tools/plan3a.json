@@ -1,0 +1,46 @@
+[
+ {
+  "bin": "server-before",
+  "drafter": "tether",
+  "cutoff": 0.2,
+  "arm": "before-tether-0.2",
+  "runs": [
+   {
+    "seed": 1
+   }
+  ]
+ },
+ {
+  "bin": "server-after",
+  "drafter": "tether",
+  "cutoff": 0.2,
+  "arm": "after-tether-0.2",
+  "runs": [
+   {
+    "seed": 1
+   }
+  ]
+ },
+ {
+  "bin": "server-after",
+  "drafter": "tether",
+  "cutoff": 0.2,
+  "arm": "after-tether-0.2",
+  "runs": [
+   {
+    "seed": 2
+   }
+  ]
+ },
+ {
+  "bin": "server-before",
+  "drafter": "tether",
+  "cutoff": 0.2,
+  "arm": "before-tether-0.2",
+  "runs": [
+   {
+    "seed": 2
+   }
+  ]
+ }
+]

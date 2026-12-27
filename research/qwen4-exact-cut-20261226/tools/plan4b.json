@@ -1,0 +1,50 @@
+[
+ {
+  "bin": "server-before",
+  "drafter": "radixark",
+  "cutoff": 0.3,
+  "arm": "before-radixark-0.3",
+  "runs": [
+   {
+    "seed": 3
+   }
+  ]
+ },
+ {
+  "bin": "server-after",
+  "drafter": "radixark",
+  "cutoff": 0.3,
+  "arm": "after-radixark-0.3",
+  "runs": [
+   {
+    "seed": 3
+   }
+  ]
+ },
+ {
+  "bin": "server-after",
+  "drafter": "radixark",
+  "cutoff": 0.3,
+  "arm": "after-radixark-0.3",
+  "runs": [
+   {
+    "seed": 1,
+    "greedy": true,
+    "text": true
+   }
+  ]
+ },
+ {
+  "bin": "server-before",
+  "drafter": "radixark",
+  "cutoff": 0.3,
+  "arm": "before-radixark-0.3",
+  "runs": [
+   {
+    "seed": 1,
+    "greedy": true,
+    "text": true
+   }
+  ]
+ }
+]

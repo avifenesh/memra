@@ -1,0 +1,52 @@
+[
+ {
+  "bin": "server-after",
+  "drafter": "agentic",
+  "cutoff": 0.6,
+  "arm": "after-agentic-0.6",
+  "runs": [
+   {
+    "seed": 4
+   }
+  ]
+ },
+ {
+  "bin": "server-after",
+  "drafter": "agentic",
+  "cutoff": 0.6,
+  "arm": "match-agentic-0.6",
+  "runs": [
+   {
+    "seed": 4
+   }
+  ],
+  "env": {
+   "MEMRA_Q4E_SPEC_RS": "0"
+  }
+ },
+ {
+  "bin": "server-after",
+  "drafter": "agentic",
+  "cutoff": 0.6,
+  "arm": "match-agentic-0.6",
+  "runs": [
+   {
+    "seed": 5
+   }
+  ],
+  "env": {
+   "MEMRA_Q4E_SPEC_RS": "0"
+  }
+ },
+ {
+  "bin": "server-after",
+  "drafter": "agentic",
+  "cutoff": 0.6,
+  "arm": "after-agentic-0.6",
+  "runs": [
+   {
+    "seed": 5
+   }
+  ]
+ }
+]

@@ -1,0 +1,17 @@
+[
+ {
+  "bin": "server-after",
+  "drafter": "tether",
+  "cutoff": 0,
+  "arm": "full-after-tether",
+  "trace": "~/.cache/memra-exact-spec/traces/full-after-tether.jsonl",
+  "runs": [
+   {
+    "seed": 1
+   },
+   {
+    "seed": 2
+   }
+  ]
+ }
+]
