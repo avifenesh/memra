@@ -1,0 +1,113 @@
+Output of the CPU tests behind the table "Evidence without a GPU", 2026-12-27, build lines removed.
+"Untold" is the old rule, run by the red-twin test on the new code too.
+
+== new code (9bced2e6b8): cargo test --release -p memra-engine --lib qwen4exp_gpu::admit:: -- --nocapture --test-threads 1
+
+running 7 tests
+test qwen4exp_gpu::admit::tests::a_cut_the_verifier_is_not_told_about_skews_the_law ... dflash2 Untold cutoff 0: chi-square z 1.0, surprisal - entropy -0.0012, rounds cut 0.00
+dflash2 Untold cutoff 0.3: chi-square z 100.4, surprisal - entropy -0.0063, rounds cut 0.83
+dflash2 Untold cutoff 0.6: chi-square z 142.7, surprisal - entropy +0.0219, rounds cut 1.00
+tether Untold cutoff 0: chi-square z -0.8, surprisal - entropy -0.0014, rounds cut 0.00
+tether Untold cutoff 0.2: chi-square z 88.9, surprisal - entropy -0.0073, rounds cut 0.67
+tether Untold cutoff 0.3: chi-square z 79.0, surprisal - entropy -0.0064, rounds cut 0.68
+ok
+test qwen4exp_gpu::admit::tests::a_deterministic_draft_emits_the_target_law_at_every_cutoff ... dflash2 Match cutoff 0: chi-square z -0.4, surprisal - entropy -0.0019, rounds cut 0.00
+dflash2 Match cutoff 0.3: chi-square z 0.9, surprisal - entropy -0.0000, rounds cut 1.00
+dflash2 Match cutoff 0.6: chi-square z 0.2, surprisal - entropy -0.0003, rounds cut 1.00
+tether Match cutoff 0: chi-square z -0.4, surprisal - entropy -0.0013, rounds cut 0.00
+tether Match cutoff 0.2: chi-square z -1.0, surprisal - entropy +0.0000, rounds cut 0.22
+tether Match cutoff 0.3: chi-square z 0.9, surprisal - entropy -0.0000, rounds cut 0.89
+ok
+test qwen4exp_gpu::admit::tests::a_draft_without_rows_keeps_the_cumulative_rule ... ok
+test qwen4exp_gpu::admit::tests::a_lookup_round_emits_the_target_law_at_every_cutoff ... dflash2 Lookup cutoff 0: chi-square z 0.9, surprisal - entropy -0.0029, rounds cut 0.02
+dflash2 Lookup cutoff 0.3: chi-square z -0.6, surprisal - entropy -0.0009, rounds cut 0.76
+dflash2 Lookup cutoff 0.6: chi-square z -0.4, surprisal - entropy -0.0034, rounds cut 0.71
+tether Lookup cutoff 0: chi-square z 0.8, surprisal - entropy +0.0003, rounds cut 0.02
+tether Lookup cutoff 0.2: chi-square z -0.7, surprisal - entropy -0.0002, rounds cut 0.65
+tether Lookup cutoff 0.3: chi-square z -0.9, surprisal - entropy -0.0008, rounds cut 0.65
+ok
+test qwen4exp_gpu::admit::tests::a_sampled_round_emits_the_target_law_at_every_cutoff ... dflash2 Soft cutoff 0: chi-square z 1.0, surprisal - entropy -0.0012, rounds cut 0.00
+dflash2 Soft cutoff 0.3: chi-square z 0.5, surprisal - entropy +0.0021, rounds cut 0.83
+dflash2 Soft cutoff 0.6: chi-square z 1.2, surprisal - entropy +0.0036, rounds cut 1.00
+tether Soft cutoff 0: chi-square z -0.8, surprisal - entropy -0.0014, rounds cut 0.00
+tether Soft cutoff 0.2: chi-square z -0.7, surprisal - entropy -0.0030, rounds cut 0.69
+tether Soft cutoff 0.3: chi-square z -1.2, surprisal - entropy -0.0012, rounds cut 0.70
+ok
+test qwen4exp_gpu::admit::tests::a_short_continuation_draws_its_bonus_from_the_target ... ok
+test qwen4exp_gpu::admit::tests::two_token_case_keeps_the_second_token_at_080 ... second token is the likely one 0.8004 of the time
+ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 927 filtered out; finished in 2.10s
+
+== new code (9bced2e6b8): cargo test --release -p memra-sampling spec_stop -- --nocapture --test-threads 1
+spec_stop.rs of that commit in the 34686ca839 tree, with one println added for this run: the counts
+told_cut_is_exact_over_every_small_configuration asserts on.
+
+running 9 tests
+test spec_stop::tests::cumulative_rules_agree_and_mask_only_later_slots ... ok
+test spec_stop::tests::dflash2_counterexample_old_rule_emits_055_045_and_row_max_emits_p ... ok
+test spec_stop::tests::greedy_pick_confidence_equals_row_confidence ... ok
+test spec_stop::tests::mtp_counterexample_after_accepted_prefix ... ok
+test spec_stop::tests::mtp_counterexample_slot0_old_rule_emits_096_004_and_row_max_emits_p ... ok
+test spec_stop::tests::row_max_rule_is_exact_over_every_small_configuration ... ok
+test spec_stop::tests::stop_predicate_and_prefix_contracts ... ok
+test spec_stop::tests::told_cut_is_exact_over_every_small_configuration ... live cutoffs 144: cut fired on 131, untold cut biased on 61, told cut on 0
+ok
+test spec_stop::tests::untold_cut_emits_0928_and_told_cut_emits_p ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 30 filtered out; finished in 0.06s
+
+== old code (34686ca839) with the test module of 4a064f5db4 and the old rule under the new name: same engine command
+
+running 6 tests
+test qwen4exp_gpu::admit::tests::a_cut_the_verifier_is_not_told_about_skews_the_law ... dflash2 Untold cutoff 0: chi-square z 1.0, surprisal - entropy -0.0012, rounds cut 0.00
+dflash2 Untold cutoff 0.3: chi-square z 100.4, surprisal - entropy -0.0063, rounds cut 0.83
+dflash2 Untold cutoff 0.6: chi-square z 142.7, surprisal - entropy +0.0219, rounds cut 1.00
+tether Untold cutoff 0: chi-square z -0.8, surprisal - entropy -0.0014, rounds cut 0.00
+tether Untold cutoff 0.2: chi-square z 88.9, surprisal - entropy -0.0073, rounds cut 0.67
+tether Untold cutoff 0.3: chi-square z 79.0, surprisal - entropy -0.0064, rounds cut 0.68
+ok
+test qwen4exp_gpu::admit::tests::a_deterministic_draft_emits_the_target_law_at_every_cutoff ... dflash2 Match cutoff 0: chi-square z -0.4, surprisal - entropy -0.0019, rounds cut 0.00
+dflash2 Match cutoff 0.3: chi-square z 0.9, surprisal - entropy -0.0000, rounds cut 1.00
+dflash2 Match cutoff 0.6: chi-square z 0.2, surprisal - entropy -0.0003, rounds cut 1.00
+tether Match cutoff 0: chi-square z -0.4, surprisal - entropy -0.0013, rounds cut 0.00
+tether Match cutoff 0.2: chi-square z -1.0, surprisal - entropy +0.0000, rounds cut 0.22
+tether Match cutoff 0.3: chi-square z 0.9, surprisal - entropy -0.0000, rounds cut 0.89
+ok
+test qwen4exp_gpu::admit::tests::a_draft_without_rows_keeps_the_cumulative_rule ... ok
+test qwen4exp_gpu::admit::tests::a_lookup_round_emits_the_target_law_at_every_cutoff ... dflash2 Lookup cutoff 0: chi-square z 0.9, surprisal - entropy -0.0029, rounds cut 0.02
+dflash2 Lookup cutoff 0.3: chi-square z 72.2, surprisal - entropy -0.0038, rounds cut 0.76
+dflash2 Lookup cutoff 0.6: chi-square z 32.5, surprisal - entropy +0.0120, rounds cut 0.73
+tether Lookup cutoff 0: chi-square z 0.8, surprisal - entropy +0.0003, rounds cut 0.02
+tether Lookup cutoff 0.2: chi-square z 80.5, surprisal - entropy -0.0077, rounds cut 0.63
+tether Lookup cutoff 0.3: chi-square z 63.3, surprisal - entropy -0.0079, rounds cut 0.63
+
+thread 'qwen4exp_gpu::admit::tests::a_lookup_round_emits_the_target_law_at_every_cutoff' (2750567) panicked at crates/memra-engine/src/qwen4exp_gpu/admit.rs:370:13:
+dflash2 Lookup cutoff 0.3: emitted law is off, z 72.2
+FAILED
+test qwen4exp_gpu::admit::tests::a_sampled_round_emits_the_target_law_at_every_cutoff ... dflash2 Soft cutoff 0: chi-square z 1.0, surprisal - entropy -0.0012, rounds cut 0.00
+dflash2 Soft cutoff 0.3: chi-square z 100.4, surprisal - entropy -0.0063, rounds cut 0.83
+dflash2 Soft cutoff 0.6: chi-square z 142.7, surprisal - entropy +0.0219, rounds cut 1.00
+tether Soft cutoff 0: chi-square z -0.8, surprisal - entropy -0.0014, rounds cut 0.00
+tether Soft cutoff 0.2: chi-square z 88.9, surprisal - entropy -0.0073, rounds cut 0.67
+tether Soft cutoff 0.3: chi-square z 79.0, surprisal - entropy -0.0064, rounds cut 0.68
+
+thread 'qwen4exp_gpu::admit::tests::a_sampled_round_emits_the_target_law_at_every_cutoff' (2750568) panicked at crates/memra-engine/src/qwen4exp_gpu/admit.rs:370:13:
+dflash2 Soft cutoff 0.3: emitted law is off, z 100.4
+FAILED
+test qwen4exp_gpu::admit::tests::two_token_case_keeps_the_second_token_at_080 ... second token is the likely one 0.9281 of the time
+
+thread 'qwen4exp_gpu::admit::tests::two_token_case_keeps_the_second_token_at_080' (2750570) panicked at crates/memra-engine/src/qwen4exp_gpu/admit.rs:431:9:
+second token 0.9281, target 0.8
+FAILED
+
+failures:
+
+failures:
+    qwen4exp_gpu::admit::tests::a_lookup_round_emits_the_target_law_at_every_cutoff
+    qwen4exp_gpu::admit::tests::a_sampled_round_emits_the_target_law_at_every_cutoff
+    qwen4exp_gpu::admit::tests::two_token_case_keeps_the_second_token_at_080
+
+test result: FAILED. 3 passed; 3 failed; 0 ignored; 0 measured; 927 filtered out; finished in 2.10s
+
+error: test failed, to rerun pass `-p memra-engine --lib`

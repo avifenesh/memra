@@ -30,7 +30,7 @@ they appear. No RTX 4090 has run the fixed code, so none of them has a replaceme
 | same, item 72 | per-domain table, both DFlash2 columns and Tether, agent turns included | cutoffs 0.3 and 0.6 |
 | same, item 73 | round profile and threshold sweep of the served drafter | cutoff 0.6; kernel times stand, the token rates do not |
 | merged pull requests memra#1424, #1427 and #1429 | the sampled decode rates in their descriptions | cutoffs 0.3 and 0.6 |
-| `MEMRA_Q4E_SPEC_RS` on by default | chosen on item 53: soft drafts 264.0 against sample-match 247.8 tok/s. Measured again on the fixed code: +2.0% on an RTX 5090 Laptop GPU | cutoffs 0.3 and 0.5 |
+| `MEMRA_Q4E_SPEC_RS` on by default | chosen on item 53: soft drafts 264.0 against sample-match 247.8 tok/s. Measured again on the fixed code, on an RTX 5090 Laptop GPU: +2.0% [+0.1, +4.1], two seeds at +4.0% and +0.1%, so inconclusive to slightly positive | cutoffs 0.3 and 0.5 |
 | the default cutoffs themselves | Tether 0.2, DFlash2 0.3, recipe 0.6 | tuned on these runs, kept ([decision](../../docs/decisions/QWEN4-SAMPLED-CUT.md)) |
 
 Not affected: rates without a drafter, greedy runs (the notes were greedy up to item 52, and every

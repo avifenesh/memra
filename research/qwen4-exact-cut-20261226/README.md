@@ -91,12 +91,25 @@ from 4a064f5db4 plus 20eab73da2; the later commits do not touch the server's pat
 
 Change per prompt: the mean over the seeds of log(after) minus log(before), then a Student t interval over the
 prompts. A bootstrap over prompts gives these intervals to within 0.3 points ([raw/paired.txt](raw/paired.txt)).
+The intervals cover the spread over prompts only, not seeds or heat.
 
 | Drafter, cutoff | Prompts x seeds | Before | After | Change, 95% interval | Tokens per round |
 |---|---:|---:|---:|---:|---:|
 | DFlash2 fine-tuned, 0.6 | 24 x 3 | 140.6 tok/s | 140.6 | 0.0% [-1.6, +1.6] | +0.3% [-2.6, +3.2] |
 | DFlash2 published, 0.3 | 24 x 3 | 142.8 | 141.4 | -1.0% [-2.3, +0.3] | -1.2% [-3.5, +1.2] |
-| Tether, 0.2 | 16 x 3 | 124.6 | 125.2 | +0.5% [-0.9, +2.0] | 0.0% [-1.7, +1.7] |
+| Tether, 0.2 | 16 x 3 | 124.6 | 125.2 | +0.5% [-0.9, +2.0], mostly clock | 0.0% [-1.7, +1.7] |
+
+For Tether, read the tokens per round: 0.0% [-1.7, +1.7]. The card's clock explains most of the +0.5% in speed. In
+two of the three seeds the fixed code ran first, on the cooler card, and in every seed the speed moved the way the
+clock did:
+
+| Seed | Speed | Mean clock, before and after | Clock | Tokens per round |
+|---|---:|---:|---:|---:|
+| 1 | -2.9% | 1755, 1715 MHz | -2.3% | -0.2% |
+| 2 | +2.4% | 1663, 1705 | +2.5% | +0.8% |
+| 3 | +2.1% | 1649, 1701 | +3.1% | -0.7% |
+
+Scaled by the clock the change is about -0.6%. The clocks of the two DFlash2 comparisons agree to about 0.1%.
 
 The seeds are equal in both arms but the texts are not: the two samplers use their random numbers differently.
 
@@ -108,8 +121,9 @@ the same text for all three drafters. Current main (dbecd40e61) and the moved ol
 
 Plans 3a, 3b and 7 sent all 24 prompts to one server. Tether drafted 2 of them per server start and the other
 22 ran without a drafter. No controller switched it off. With a drafter loaded the route has one conversation
-slot and one side slot. A request of at most 8,192 prompt tokens that continues no conversation goes to the side
-slot while the conversation slot holds 4,096 positions or more, so that it does not evict the conversation.
+slot and one side slot. A request that continues no conversation goes to the side slot when it has at most 8,192
+prompt tokens and needs at most 16,384 positions, its token limit included, while the conversation slot holds
+4,096 positions or more. That way it does not evict the conversation.
 DFlash2 drafts on both slots, Tether only on the conversation slot (`Slot::side` in `qwen4exp_serve.rs`,
 4603ca2c7a). The second prompt has 8,037 tokens and stayed in the conversation slot, so everything after it was
 decoded plain. The rule reads only prompt lengths, so it is the same on every GPU.
@@ -150,6 +164,9 @@ evidence is the exact enumeration and the 100k-token test.
 | DFlash2 published, 0.3 to 0.55 | 24 x 2 | +1.0% [-1.8, +3.9] |
 | `MEMRA_Q4E_SPEC_RS=0` to soft drafts, fine-tuned at 0.6 | 24 x 2 | +2.0% [+0.1, +4.1] |
 
+Soft drafts against sample-match is inconclusive to slightly positive: the two seeds gave +4.0% and +0.1%, with the
+clock 0.4% higher on the soft side.
+
 For 0.6 to 0.8 the bootstrap interval is +0.3 to +4.6, so this card probably prefers the higher cutoff there. Two seeds
 do not settle it.
 
@@ -167,8 +184,8 @@ fine-tuned drafter and 0.8% [-1.1, -0.5] behind for the published one ([raw/choo
 ### Limits
 
 - One laptop GPU. It was heat-throttled for 76 to 83% of every timed DFlash2 and first-plan Tether pass, equal in both arms,
-  and for 44 to 67% in plans 9a and 9b, where the later pass of each plan ran at a lower clock. Read the
-  differences, not the speeds.
+  and for 44 to 67% in plans 9a and 9b, where the later pass of each plan ran at a lower clock.
+  That favours the fixed code, which ran first in two of three seeds. Read the differences, not the speeds.
 - 24 prompts, 24K context, one request at a time. Long contexts and agent turns were not measured.
 - No RTX 4090 run. The recorded 4090 speeds are neither confirmed nor replaced.
 - No presence penalty was set in any run.
@@ -176,7 +193,14 @@ fine-tuned drafter and 0.8% [-1.1, -0.5] behind for the published one ([raw/choo
 ### Files
 
 `raw/` holds one JSON line per request (`plan*.jsonl`, generated text removed, its SHA-256 kept), clock and heat per pass (`plan*.gpu.jsonl`) and
-the summaries. The traces (91 MB) are not in the repo; [raw/TRACES.sha256](raw/TRACES.sha256) names them. `tools/` holds the scripts and plans.
+the summaries. [raw/cpu-tests.txt](raw/cpu-tests.txt) is the output of the tests without a GPU, on the new code and on the old.
+
+The traces (91 MB) are not in the repo; [raw/TRACES.sha256](raw/TRACES.sha256) names them. `raw/tokens.csv.gz` and
+`raw/slots.csv.gz` (4.8 MB together, written by [tools/compact.py](tools/compact.py)) keep what the z scores and the replays
+need, per token and per drafted slot. [tools/recompute.py](tools/recompute.py) computes `exactness.txt`, `choose.txt`,
+`ratio.txt` and the chi-square from them and checks every line. It cannot check the tables against the traces.
+
+`tools/` holds the scripts and plans.
 SUMMARY.txt was written before plans 9a and 9b, and its Tether rows are the plain-decode ones.
 
 ## Open

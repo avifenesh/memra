@@ -16,7 +16,8 @@ the cutoffs tuned on the old sampler still hold?
   the rest of the row, accepts kept tokens with `min(1, p/q)` and draws rejections and dropped slots from
   the residual. The output is the target's for any keep set fixed before the draw. On an RTX 5090 Laptop GPU the
   speed change was 0.0% [-1.6, +1.6] for the fine-tuned DFlash2 at 0.6, -1.0% [-2.3, +0.3] for the published
-  one at 0.3 and +0.5% [-0.9, +2.0] for Tether at 0.2 (95% intervals over prompts, three seeds).
+  one at 0.3 (95% intervals over prompts only, three seeds). Tether at 0.2 commits the same tokens per round, 0.0%
+  [-1.7, +1.7]. Its speed read +0.5% [-0.9, +2.0], and most of that is the card's clock: about -0.6% when scaled by it.
 - **The same cutoffs:** DFlash2 0.3, Tether 0.2, 0.6 for the fine-tuned drafter in the 4090 recipe.
   - On that laptop GPU 0.8 and 0.55 measured +2.0% [-0.4, +4.4] and +1.0% [-1.8, +3.9] over 0.6 and 0.3. Two seeds, and
     neither interval excludes zero.
@@ -24,8 +25,9 @@ the cutoffs tuned on the old sampler still hold?
     That laptop GPU spends 2.9 ms per row on a base of 7.6. The recorded 4090 rates put it near 1.25 on 5. Replayed at
     that ratio, the cutoffs in use are within 0.4% of the best, and 0.8 and 0.55 are slightly slower than they are.
   - Tether at 0.1 was not measured: those runs decoded almost everything without Tether (receipt).
-- **`MEMRA_Q4E_SPEC_RS` stays on.** Soft drafts against the greedy draft with sample-match verify, both exact now: +2.0%
-  [+0.1, +4.1], fine-tuned DFlash2 at 0.6, two seeds, the laptop GPU.
+- **`MEMRA_Q4E_SPEC_RS` stays on.** Soft drafts against the greedy draft with sample-match verify, both exact now:
+  inconclusive to slightly positive, +2.0% [+0.1, +4.1] for the fine-tuned DFlash2 at 0.6 on the laptop GPU. The two
+  seeds gave +4.0% and +0.1%.
 - **No flag.** The old rule has no use: it was wrong at the cutoffs in service.
 
 ## Not chosen

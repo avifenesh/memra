@@ -1,7 +1,7 @@
 """results/*.jsonl -> per arm and seed: geometric mean of per-prompt decode tok/s, total tok/s, tokens per
 round, drafted per round, ms per round; greedy arms: which prompts gave the same text as each other arm."""
 import collections, json, math, sys
-print("""WHAT THIS FILE MEASURES (memra lane "exact cut", written by measure.sh, no agent involved)
+print("""WHAT THIS FILE MEASURES (memra lane "exact cut", written by measure.sh)
 Model Qwen4-35B-A3B EXL3 on one RTX 5090 laptop GPU (not the RTX 4090 of the published numbers), context 24576,
 24 prompts, up to 1024 new tokens each, one request at a time. Sampled = temperature 1.0, top_p 0.95, top_k 20.
 Arms: before = 34686ca839 (old cut), after = 6e966d93b2 (fix; same server code as the branch head), main =
